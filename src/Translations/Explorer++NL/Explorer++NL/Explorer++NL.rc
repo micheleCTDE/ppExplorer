@@ -1,0 +1,1503 @@
+// Microsoft Visual C++ generated resource script.
+//
+#include "resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "afxres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// Dutch (Belgium) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_NLB)
+#ifdef _WIN32
+LANGUAGE LANG_DUTCH, SUBLANG_DUTCH_BELGIAN
+#pragma code_page(1252)
+#endif //_WIN32
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+
+IDD_ABOUT DIALOGEX 0, 0, 267, 166
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Over Explorer++"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    DEFPUSHBUTTON   "OK",IDOK,212,146,50,14
+    CONTROL         231,IDC_ABOUT_STATIC_IMAGE,"Static",SS_BITMAP,0,0,16,14,WS_EX_STATICEDGE
+    LTEXT           "Explorer++ Version %s (%s)",IDC_STATIC_VERSIONNUMBER,5,63,246,8
+    LTEXT           "Copyright © 2005-2010 David Erceg",IDC_STATIC,5,91,118,8
+    LTEXT           "This program is freeware and released under the GNU General Public License",IDC_STATIC,9,130,245,8
+    CONTROL         "<a href=""http://www.explorerplusplus.com"">www.explorerplusplus.com</a>",IDC_SITELINK,
+                    "SysLink",WS_TABSTOP,5,105,91,12
+    LTEXT           "Build Date: %s",IDC_STATIC_BUILDDATE,5,77,246,8
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,5,121,259,20
+END
+
+IDD_OPTIONS_FILESFOLDERS DIALOGEX 0, 0, 230, 213
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Files and Folders"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    CONTROL         "Hide &protected operating system files",IDC_SETTINGS_CHECK_SYSTEMFILES,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,7,135,10
+    CONTROL         "Verberg bestandsextensies",IDC_SETTINGS_CHECK_EXTENSIONS,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,20,78,10
+    CONTROL         "&Always hide the link (.lnk) extension",IDC_SETTINGS_CHECK_LINK,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,33,131,10
+    CONTROL         "Insert ne&w items in their sorted positions",IDC_SETTINGS_CHECK_INSERTSORTED,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,46,146,10
+    CONTROL         "&Single-click to open an item (point to select)",IDC_SETTINGS_CHECK_SINGLECLICK,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,59,155,10
+    CONTROL         "Toon Mapgrootte",IDC_SETTINGS_CHECK_FOLDERSIZES,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,72,71,10
+    CONTROL         "Toon alle bestandsgroottes in bytes",IDC_SETTINGS_CHECK_SIZEBYTES,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,98,98,10
+    CONTROL         "Handle &zip files",IDC_SETTINGS_CHECK_ZIPFILES,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,111,63,10
+    CONTROL         "Gebruikersvriendelijke datumweergave",IDC_SETTINGS_CHECK_FRIENDLYDATES,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,124,95,10
+    CONTROL         "S&how infotips for files:",IDC_OPTIONS_CHECK_SHOWINFOTIPS,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,137,87,10
+    CONTROL         "Show s&ystem infotips",IDC_OPTIONS_RADIO_SYSTEMINFOTIPS,
+                    "Button",BS_AUTORADIOBUTTON | WS_TABSTOP,19,150,83,10
+    CONTROL         "Show &custom infotips",IDC_OPTIONS_RADIO_CUSTOMINFOTIPS,
+                    "Button",BS_AUTORADIOBUTTON,19,161,83,10
+    CONTROL         "Disable folder sizes on removable and network drives",IDC_SETTINGS_CHECK_FOLDERSIZESNETWORKREMOVABLE,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,19,85,185,10
+END
+
+IDD_OPTIONS_GENERAL DIALOGEX 0, 0, 230, 263
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION "Algemeen"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    GROUPBOX        "On Startup",IDC_STATIC,6,7,217,38
+    CONTROL         "Laadt de vorige tabbladen",IDC_STARTUP_PREVIOUSTABS,"Button",BS_AUTORADIOBUTTON | WS_TABSTOP,13,17,77,10
+    CONTROL         "Laadt de standaard map",IDC_STARTUP_DEFAULTFOLDER,"Button",BS_AUTORADIOBUTTON | WS_TABSTOP,13,30,77,10
+    GROUPBOX        "General settings",IDC_STATIC,6,115,217,66
+    CONTROL         "Run in &portable mode (save preferences to XML file)",IDC_OPTION_XML,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,13,129,182,10
+    LTEXT           "Default &new tab folder:",IDC_STATIC,13,144,76,8
+    EDITTEXT        IDC_DEFAULT_NEWTABDIR_EDIT,19,158,173,14,ES_AUTOHSCROLL
+    PUSHBUTTON      "",IDC_DEFAULT_NEWTABDIR_BUTTON,197,158,21,14,BS_ICON
+    GROUPBOX        "Language",IDC_STATIC,6,187,217,67
+    LTEXT           "To change the language Explorer++ uses, simply select one from the list below. Any language change will not take effect until Explorer++ is restarted.",IDC_STATIC,13,200,204,30
+    LTEXT           "&Language:",IDC_STATIC,13,236,35,8
+    COMBOBOX        IDC_OPTIONS_LANGUAGE,53,234,101,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    GROUPBOX        "Default File Manager",IDC_STATIC,6,51,217,58
+    CONTROL         "Replace &Explorer for filesystem folders",IDC_OPTION_REPLACEEXPLORER_FILESYSTEM,
+                    "Button",BS_AUTORADIOBUTTON,13,78,139,10
+    CONTROL         "&Don't replace Explorer",IDC_OPTION_REPLACEEXPLORER_NONE,
+                    "Button",BS_AUTORADIOBUTTON,13,65,87,10
+    CONTROL         "Replace Explorer for &all folders",IDC_OPTION_REPLACEEXPLORER_ALL,
+                    "Button",BS_AUTORADIOBUTTON,13,91,114,10
+END
+
+IDD_SETFILEATTRIBUTES DIALOGEX 0, 0, 265, 127
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Verander de bestandskenmerken"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "Gewijzigd Op:",IDC_STATIC,7,29,45,8
+    CONTROL         "",IDC_MODIFICATIONDATE,"SysDateTimePick32",DTS_RIGHTALIGN | DTS_SHOWNONE | WS_TABSTOP,75,28,62,13
+    CONTROL         "",IDC_MODIFICATIONTIME,"SysDateTimePick32",DTS_RIGHTALIGN | DTS_UPDOWN | WS_TABSTOP | 0x8,140,28,62,13
+    PUSHBUTTON      "Herstel",IDC_MODIFICATION_RESET,209,28,50,13
+    LTEXT           "Gemaakt Op:",IDC_STATIC,7,49,43,8
+    CONTROL         "",IDC_CREATIONDATE,"SysDateTimePick32",DTS_RIGHTALIGN | DTS_SHOWNONE | WS_TABSTOP,75,48,62,13
+    CONTROL         "",IDC_CREATIONTIME,"SysDateTimePick32",DTS_RIGHTALIGN | DTS_UPDOWN | WS_TABSTOP | 0x8,140,48,62,13
+    PUSHBUTTON      "Herstel",IDC_CREATION_RESET,209,48,50,13
+    LTEXT           "Laatst Geopend Op:",IDC_STATIC,7,71,66,8
+    CONTROL         "",IDC_ACCESSDATE,"SysDateTimePick32",DTS_RIGHTALIGN | DTS_SHOWNONE | WS_TABSTOP,75,68,62,13
+    CONTROL         "",IDC_ACCESSTIME,"SysDateTimePick32",DTS_RIGHTALIGN | DTS_UPDOWN | WS_TABSTOP | 0x8,140,68,62,13
+    PUSHBUTTON      "Herstel",IDC_ACCESS_RESET,209,68,50,13
+    CONTROL         "Archief",IDC_CHECK_ARCHIVE,"Button",BS_AUTO3STATE | WS_TABSTOP,19,107,39,10
+    CONTROL         "Alleen-lezen",IDC_CHECK_READONLY,"Button",BS_AUTO3STATE | WS_TABSTOP,19,125,55,10
+    CONTROL         "Verborgen",IDC_CHECK_HIDDEN,"Button",BS_AUTO3STATE | WS_TABSTOP,80,107,49,10
+    CONTROL         "Systeem",IDC_CHECK_SYSTEM,"Button",BS_AUTO3STATE | WS_TABSTOP,80,125,43,10
+    CONTROL         "Geïndexeerd",IDC_CHECK_INDEXED,"Button",BS_AUTO3STATE | WS_TABSTOP,135,107,57,10
+    DEFPUSHBUTTON   "OK",IDOK,209,95,50,14
+    PUSHBUTTON      "Annuleren",IDCANCEL,209,116,50,14
+    GROUPBOX        "Kenmerken",IDC_STATIC,7,91,194,51
+END
+
+IDD_DESTROYFILES DIALOGEX 0, 0, 305, 228
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Vernietig Bestanden"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    CONTROL         "",IDC_DESTROYFILES_LISTVIEW,"SysListView32",LVS_REPORT | LVS_SHOWSELALWAYS | LVS_ALIGNLEFT | WS_BORDER | WS_TABSTOP,5,5,237,118
+    PUSHBUTTON      "Verwijderen",IDC_DESTROYFILES_BUTTON_REMOVE,250,5,50,14
+    GROUPBOX        "Wegvaag methode",IDC_STATIC,5,134,238,52
+    CONTROL         "1-keer overschrijven (sneller)",IDC_DESTROYFILES_RADIO_ONEPASS,
+                    "Button",BS_AUTORADIOBUTTON | WS_GROUP,11,150,110,10
+    CONTROL         "3-keer overschrijven",IDC_DESTROYFILES_RADIO_THREEPASS,
+                    "Button",BS_AUTORADIOBUTTON,11,168,82,10
+    CONTROL         "Willekeurig geven van bestandsnamen -kenmerken",IDC_DESTROYFILES_CHECK_RANDOMIZE,
+                    "Button",BS_AUTOCHECKBOX | NOT WS_VISIBLE | WS_TABSTOP,11,195,178,10
+    DEFPUSHBUTTON   "OK",IDOK,195,210,50,14
+    PUSHBUTTON      "Annuleren",IDCANCEL,250,210,50,14
+END
+
+IDD_MASSRENAME DIALOGEX 0, 0, 308, 156
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Massaal Hernoemen"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "Naampatroon van doel:",IDC_STATIC,6,6,76,8
+    EDITTEXT        IDC_MASSRENAME_EDIT,86,4,214,13,ES_AUTOHSCROLL
+    PUSHBUTTON      "",IDC_MASSRENAME_MORE,300,3,18,14,BS_ICON
+    CONTROL         "",IDC_MASSRENAME_FILELISTVIEW,"SysListView32",LVS_REPORT | LVS_ALIGNLEFT | WS_BORDER | WS_TABSTOP,8,21,292,109
+    DEFPUSHBUTTON   "OK",IDOK,197,137,50,14
+    PUSHBUTTON      "Annuleren",IDCANCEL,250,137,50,14
+END
+
+IDD_SELECTGROUP DIALOGEX 0, 0, 246, 41
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Selecteer bestanden"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    DEFPUSHBUTTON   "OK",IDOK,140,22,50,14
+    PUSHBUTTON      "Annuleren",IDCANCEL,193,22,50,14
+    COMBOBOX        IDC_SELECTGROUP_COMBOBOX,4,4,239,13,CBS_DROPDOWN | CBS_SORT | WS_VSCROLL | WS_TABSTOP
+END
+
+IDD_DISPLAYCOLOURS DIALOGEX 0, 0, 435, 226
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Kies kleuren Voorbeeldvenster"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    GROUPBOX        "Kleur centrum",IDC_STATIC,4,2,208,102
+    LTEXT           "Rood:",IDC_STATIC,8,17,20,8
+    CONTROL         "",IDC_SLIDER_CENTRE_RED,"msctls_trackbar32",TBS_AUTOTICKS | WS_TABSTOP,34,12,148,23
+    EDITTEXT        IDC_EDIT_CENTRE_RED,182,13,25,16,ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT           "Groen:",IDC_STATIC,8,47,23,8
+    CONTROL         "",IDC_SLIDER_CENTRE_GREEN,"msctls_trackbar32",TBS_AUTOTICKS | WS_TABSTOP,34,44,148,23
+    EDITTEXT        IDC_EDIT_CENTRE_GREEN,182,44,25,16,ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT           "Blaauw:",IDC_STATIC,8,79,26,8
+    CONTROL         "",IDC_SLIDER_CENTRE_BLUE,"msctls_trackbar32",TBS_AUTOTICKS | WS_TABSTOP,34,76,148,23
+    EDITTEXT        IDC_EDIT_CENTRE_BLUE,182,74,25,16,ES_AUTOHSCROLL | ES_NUMBER
+    GROUPBOX        "Omgevende kleur",IDC_STATIC,219,2,208,104
+    LTEXT           "Rood:",IDC_STATIC,223,19,20,8
+    CONTROL         "",IDC_SLIDER_SURROUND_RED,"msctls_trackbar32",TBS_AUTOTICKS | WS_TABSTOP,249,14,148,23
+    EDITTEXT        IDC_EDIT_SURROUND_RED,397,15,25,16,ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT           "Groen:",IDC_STATIC,223,50,23,8
+    CONTROL         "",IDC_SLIDER_SURROUND_GREEN,"msctls_trackbar32",TBS_AUTOTICKS | WS_TABSTOP,249,46,148,23
+    EDITTEXT        IDC_EDIT_SURROUND_GREEN,397,46,25,16,ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT           "Blaauw:",IDC_STATIC,223,81,26,8
+    CONTROL         "",IDC_SLIDER_SURROUND_BLUE,"msctls_trackbar32",TBS_AUTOTICKS | WS_TABSTOP,249,78,148,23
+    EDITTEXT        IDC_EDIT_SURROUND_BLUE,397,77,25,16,ES_AUTOHSCROLL | ES_NUMBER
+	PUSHBUTTON      "Restore &Defaults",IDC_BUTTON_RESTOREDEFAULTS,8,109,63,17
+    PUSHBUTTON      "Kies lettertype...",IDC_BUTTON_DISPLAY_FONT,8,109,60,17
+    LTEXT           "",IDC_STATIC_PREVIEWDISPLAY,4,131,424,56,SS_SUNKEN
+    DEFPUSHBUTTON   "OK",IDOK,321,202,50,14
+    PUSHBUTTON      "Annuleren",IDCANCEL,377,202,50,14
+END
+
+IDD_FILTER DIALOGEX 0, 0, 277, 41
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Filterresultaten"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    COMBOBOX        IDC_FILTER_COMBOBOX,29,5,202,20,CBS_DROPDOWN | CBS_SORT | WS_VSCROLL | WS_TABSTOP
+    DEFPUSHBUTTON   "OK",IDOK,128,26,50,14
+    PUSHBUTTON      "Annuleren",IDCANCEL,181,26,50,14
+END
+
+IDD_ADD_BOOKMARK DIALOGEX 0, 0, 232, 167
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Toevoegen aan Favorieten"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "Naam",IDC_STATIC,4,5,22,8
+    EDITTEXT        IDC_BOOKMARK_NAME,46,4,182,14,ES_AUTOHSCROLL
+    LTEXT           "Create In",IDC_STATIC,4,24,32,8
+    CONTROL         "",IDC_BOOKMARK_CREATEIN,"ComboBoxEx32",CBS_DROPDOWNLIST | CBS_SORT | WS_VSCROLL | WS_TABSTOP,46,22,182,166
+    PUSHBUTTON      "New Folder...",IDC_BOOKMARK_NEWFOLDER,45,38,89,14
+    PUSHBUTTON      "Details >>",IDC_BOOKMARK_DETAILS,139,38,89,14
+    DEFPUSHBUTTON   "OK",IDOK,124,61,50,14
+    PUSHBUTTON      "Annuleren",IDCANCEL,178,61,50,14
+    LTEXT           "Location",IDC_STATIC_LOCATION,4,84,30,8
+    EDITTEXT        IDC_BOOKMARK_LOCATION,45,83,182,14,ES_AUTOHSCROLL
+    LTEXT           "Beschrijving",IDC_STATIC,4,102,42,8
+    EDITTEXT        IDC_BOOKMARK_DESCRIPTION,45,100,182,44,ES_MULTILINE | ES_WANTRETURN | WS_VSCROLL
+    CONTROL         "Show on Bookmarks Toolbar",IDC_BOOKMARK_TOOLBAR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,45,150,105,10
+    CONTROL         "",IDC_BOOKMARK_SEPARATOR,"Static",SS_ETCHEDHORZ,3,56,225,1
+END
+
+IDD_ORGANIZE_BOOKMARKS DIALOGEX 0, 0, 470, 206
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Favorieten indelen"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    CONTROL         "",IDC_ORGANIZE_FOLDERS,"SysTreeView32",TVS_HASBUTTONS | TVS_SHOWSELALWAYS | WS_BORDER | WS_HSCROLL | WS_TABSTOP,3,5,118,198
+    CONTROL         "",IDC_ORGANIZE_BOOKMARKS,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_EDITLABELS | LVS_ALIGNLEFT | WS_BORDER | WS_TABSTOP,125,5,288,198
+    PUSHBUTTON      "Omhoog",IDC_ORGANIZE_MOVEUP,419,5,50,14
+    PUSHBUTTON      "Omlaag",IDC_ORGANIZE_MOVEDOWN,419,21,50,14
+    PUSHBUTTON      "Verwijder",IDC_ORGANIZE_DELETE,419,37,50,14
+    PUSHBUTTON      "Eigenschappen",IDC_ORGANIZE_PROPERTIES,419,53,50,14
+END
+
+IDD_OPTIONS_DEFAULT DIALOGEX 0, 0, 230, 213
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Standaard Instellingen"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "The following options are used to control program-wide default behaviour. Each new tab inherets these settings, after which they may be changed on a per-tab basis.",IDC_STATIC,6,7,214,32
+    GROUPBOX        "Default view",IDC_STATIC,6,40,215,46
+    CONTROL         "Miniatuurweergaven",IDC_DEFAULT_THUMBNAILS,"Button",BS_AUTORADIOBUTTON | WS_TABSTOP,14,52,51,10
+    CONTROL         "Tegels",IDC_DEFAULT_TILES,"Button",BS_AUTORADIOBUTTON | WS_TABSTOP,80,51,30,10
+    CONTROL         "Pictogrammen",IDC_DEFAULT_ICONS,"Button",BS_AUTORADIOBUTTON | WS_TABSTOP,125,50,33,10
+    CONTROL         "Lijst",IDC_DEFAULT_LIST,"Button",BS_AUTORADIOBUTTON | WS_TABSTOP,14,68,27,10
+    CONTROL         "&Details",IDC_DEFAULT_DETAILS,"Button",BS_AUTORADIOBUTTON | WS_TABSTOP,80,68,37,10
+    CONTROL         "Kleine Pictogrammen",IDC_DEFAULT_SMALLICONS,"Button",BS_AUTORADIOBUTTON | WS_TABSTOP,125,68,51,10
+    CONTROL         "Toon Verborgen bestanden",IDC_SHOWHIDDENGLOBAL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,96,73,10
+    CONTROL         "Automatisch Rangschikken",IDC_AUTOARRANGEGLOBAL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,95,96,59,10
+    CONTROL         "In groepen weergeven",IDC_SHOWINGROUPSGLOBAL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,111,65,10
+    CONTROL         "Oplopend Rangschikken",IDC_SORTASCENDINGGLOBAL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,95,111,63,10
+    PUSHBUTTON      "Defa&ult Columns....",IDC_BUTTON_DEFAULTCOLUMNS,6,131,76,14
+END
+
+IDD_BOOKMARK_PROPERTIES DIALOGEX 0, 0, 212, 134
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Eigenschappen Favorieten"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "Naam:",IDC_STATIC,4,6,22,8
+    EDITTEXT        IDC_BP_EDIT_NAME,47,3,160,14,ES_AUTOHSCROLL
+    LTEXT           "Beschrijving:",IDC_STATIC,4,43,42,8
+    EDITTEXT        IDC_BP_EDIT_LOCATION,47,22,160,14,ES_AUTOHSCROLL
+    LTEXT           "Locatie:",IDC_STATIC,4,24,26,8
+    EDITTEXT        IDC_BP_EDIT_DESCRIPTION,47,41,160,52,ES_MULTILINE | ES_WANTRETURN | WS_VSCROLL
+    CONTROL         "Show on Bookmarks Toolbar",IDC_BP_SHOWONTOOLBAR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,47,100,105,10
+    DEFPUSHBUTTON   "OK",IDOK,102,114,50,14
+    PUSHBUTTON      "Annuleren",IDCANCEL,157,114,50,14
+END
+
+IDD_SPLITFILE DIALOGEX 0, 0, 235, 86
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Splits Bestand"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "Splits grootte:",IDC_STATIC,20,6,46,8
+    EDITTEXT        IDC_SPLIT_EDIT_SIZE,68,3,40,12,ES_AUTOHSCROLL | ES_NUMBER
+    COMBOBOX        IDC_SPLIT_COMBOBOX_SIZES,114,3,48,30,CBS_DROPDOWN | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Output Map:",IDC_STATIC,3,24,42,8
+    EDITTEXT        IDC_SPLIT_EDIT_OUTPUT,67,23,153,12,ES_AUTOHSCROLL
+    PUSHBUTTON      "...",IDC_SPLIT_BUTTON_OUTPUT,225,23,17,12
+    CONTROL         "",IDC_SPLIT_PROGRESS,"msctls_progress32",WS_BORDER,5,49,237,9
+    DEFPUSHBUTTON   "OK",IDOK,138,65,50,14
+    PUSHBUTTON      "Sluiten",IDCANCEL,192,65,50,14
+END
+
+IDD_MERGEFILES DIALOGEX 0, 0, 354, 177
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Samenvoegen Bestanden"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    CONTROL         "",IDC_MERGE_LISTVIEW,"SysListView32",LVS_REPORT | LVS_SHOWSELALWAYS | LVS_ALIGNLEFT | WS_BORDER | WS_TABSTOP,4,5,329,96
+    PUSHBUTTON      "Omhoog",IDC_MERGE_BUTTON_MOVEUP,342,5,50,14
+    PUSHBUTTON      "Omlaag",IDC_MERGE_BUTTON_MOVEDOWN,342,24,50,14
+    PUSHBUTTON      "Verwijder",IDC_MERGE_BUTTON_REMOVE,342,43,50,14
+    LTEXT           "Output Bestand:",IDC_STATIC,4,112,54,8
+    EDITTEXT        IDC_MERGE_EDIT_FILENAME,59,111,253,12,ES_AUTOHSCROLL
+    PUSHBUTTON      "...",IDC_MERGE_BUTTON_OUTPUT,320,111,13,12
+    CONTROL         "",IDC_MERGE_PROGRESS,"msctls_progress32",WS_BORDER,4,133,293,10
+    DEFPUSHBUTTON   "OK",IDOK,286,156,50,14
+    PUSHBUTTON      "Sluiten",IDCANCEL,342,156,50,14
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,4,150,387,1
+END
+
+IDD_NEWBOOKMARKFOLDER DIALOGEX 0, 0, 183, 65
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "New Folder"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "&Name:",IDC_STATIC,4,7,22,8
+    EDITTEXT        IDC_NEWFOLDER_NAME,43,4,134,14,ES_AUTOHSCROLL
+    LTEXT           "&Create In:",IDC_STATIC,4,26,34,8
+    CONTROL         "",IDC_NEWFOLDER_CREATEIN,"ComboBoxEx32",CBS_DROPDOWNLIST | CBS_SORT | WS_VSCROLL | WS_TABSTOP,43,24,134,135
+    DEFPUSHBUTTON   "OK",IDOK,73,45,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,127,45,50,14
+END
+
+IDD_BOOKMARKFOLDER_PROPERTIES DIALOGEX 0, 0, 212, 113
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Folder Properties"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "Na&me:",-1,4,6,22,8
+    EDITTEXT        IDC_BFP_NAME,47,3,160,14,ES_AUTOHSCROLL
+    LTEXT           "Descri&ption:",-1,4,25,39,8
+    EDITTEXT        IDC_BFP_DESCRIPTION,47,23,160,52,ES_MULTILINE | ES_WANTRETURN | WS_VSCROLL
+    CONTROL         "&Show on Bookmarks Toolbar",IDC_BFP_SHOWONTOOLBAR,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,47,81,105,10
+    DEFPUSHBUTTON   "OK",IDOK,102,95,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,157,95,50,14
+END
+
+IDD_RENAMETAB DIALOGEX 0, 0, 280, 57
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Rename Tab"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    CONTROL         "Use current fol&ders name",IDC_RENAMETAB_USEFOLDERNAME,
+                    "Button",BS_AUTORADIOBUTTON | WS_TABSTOP,5,5,97,10
+    CONTROL         "Use &custom name:",IDC_RENAMETAB_USECUSTOMNAME,"Button",BS_AUTORADIOBUTTON | WS_TABSTOP,5,20,75,10
+    EDITTEXT        IDC_RENAMETAB_NEWTABNAME,81,19,193,13,ES_AUTOHSCROLL
+    DEFPUSHBUTTON   "OK",IDOK,170,39,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,224,39,50,14
+END
+
+IDD_SETDEFAULTCOLUMNS DIALOGEX 0, 0, 200, 290
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Set Default Columns"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "&Folder type:",IDC_STATIC,3,40,40,8
+    COMBOBOX        IDC_DEFAULTCOLUMNS_COMBOBOX,46,39,95,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "",IDC_DEFAULTCOLUMNS_LISTVIEW,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_ALIGNLEFT | LVS_NOCOLUMNHEADER | WS_BORDER | WS_TABSTOP,3,56,137,174
+    PUSHBUTTON      "Move &Up",IDC_DEFAULTCOLUMNS_MOVEUP,145,56,50,14
+    PUSHBUTTON      "Move &Down",IDC_DEFAULTCOLUMNS_MOVEDOWN,145,72,50,14
+    PUSHBUTTON      "&Enable",IDC_DEFAULTCOLUMNS_ENABLE,145,88,50,14
+    PUSHBUTTON      "Di&sable",IDC_DEFAULTCOLUMNS_DISABLE,145,104,50,14
+    DEFPUSHBUTTON   "OK",IDOK,92,272,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,145,272,50,14
+    LTEXT           "Description:",IDC_STATIC,3,236,39,8
+    LTEXT           "",IDC_DEFAULTCOLUMNS_DESCRIPTION,45,236,149,23
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,4,267,191,1
+    LTEXT           "The default columns for each folder type can be set below. These columns will be used for each new tab, at which point they can be changed on a per-tab basis.",IDC_STATIC,3,7,191,29
+END
+
+IDD_SELECTCOLUMNS DIALOGEX 0, 0, 200, 238
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Selecteer Kolommen"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    DEFPUSHBUTTON   "OK",IDOK,101,239,50,14
+    PUSHBUTTON      "Annuleren",IDCANCEL,154,239,50,14
+    CONTROL         "",IDC_COLUMNS_LISTVIEW,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_ALIGNLEFT | LVS_NOCOLUMNHEADER | WS_BORDER | WS_TABSTOP,5,11,144,174
+    PUSHBUTTON      "Omhoog",IDC_COLUMNS_MOVEUP,154,11,50,14
+    PUSHBUTTON      "Omlaag",IDC_COLUMNS_MOVEDOWN,154,27,50,14
+    PUSHBUTTON      "Inschakelen",IDC_COLUMNS_ENABLE,154,43,50,14
+    PUSHBUTTON      "Uitschakelen",IDC_COLUMNS_DISABLE,154,59,50,14
+    LTEXT           "Beschrijving:",IDC_STATIC,5,194,42,8
+    LTEXT           "",IDC_COLUMNS_DESCRIPTION,55,194,149,23
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,4,229,200,1
+END
+
+IDD_EDITAPPLICATIONBUTTON DIALOGEX 0, 0, 249, 86
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Edit Application Button"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "&Name:",IDC_STATIC,4,6,22,8
+    EDITTEXT        IDC_APP_EDIT_NAME,41,4,183,14,ES_AUTOHSCROLL
+    LTEXT           "&Command:",IDC_STATIC,4,25,35,8
+    EDITTEXT        IDC_APP_EDIT_COMMAND,41,24,183,14,ES_AUTOHSCROLL
+    PUSHBUTTON      "...",IDC_APP_BUTTON_COMMAND,229,24,17,14
+    CONTROL         "&Show name on application toolbar",IDC_CHECK_SHOWAPPNAME,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,41,45,123,10
+    DEFPUSHBUTTON   "OK",IDOK,143,68,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,196,68,50,14
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,4,62,242,20
+END
+
+IDD_NEWCOLORRULE DIALOGEX 0, 0, 245, 152
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "New Color Rule"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "&Description:",IDC_STATIC,7,10,39,8
+    EDITTEXT        IDC_EDIT_DESCRIPTION,68,7,170,14,ES_AUTOHSCROLL
+    LTEXT           "&Color:",IDC_STATIC,7,30,20,8
+    CONTROL         "",IDC_STATIC_COLOR,"Static",SS_SIMPLE | SS_NOTIFY | SS_SUNKEN | WS_GROUP,68,27,32,14,WS_EX_STATICEDGE
+    PUSHBUTTON      "Chan&ge color...",IDC_BUTTON_CHANGECOLOR,108,26,62,14
+    LTEXT           "Filename &pattern:",IDC_STATIC_FILENAMEFILTER,7,50,58,8
+    EDITTEXT        IDC_EDIT_FILENAMEPATTERN,68,48,170,14,ES_AUTOHSCROLL
+    GROUPBOX        "Attributes",IDC_STATIC_ATTRIBUTES,8,75,230,53
+    CONTROL         "Co&mpressed",IDC_CHECK_COMPRESSED,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,19,89,55,10
+    CONTROL         "&Encrypted",IDC_CHECK_ENCRYPTED,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,83,89,49,10
+    CONTROL         "&Archive",IDC_CHECK_ARCHIVE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,141,89,40,10
+    CONTROL         "&Hidden",IDC_CHECK_HIDDEN,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,191,89,38,10
+    CONTROL         "I&ndexed",IDC_CHECK_INDEXED,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,19,110,43,10
+    CONTROL         "&Read-only",IDC_CHECK_READONLY,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,83,110,49,10
+    CONTROL         "S&ystem",IDC_CHECK_SYSTEM,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,141,110,39,10
+    DEFPUSHBUTTON   "OK",IDOK,134,134,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,188,134,50,14
+END
+
+IDD_SEARCH DIALOGEX 0, 0, 343, 310
+STYLE DS_SETFONT | DS_FIXEDSYS | WS_POPUP | WS_CLIPCHILDREN | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+CAPTION "Search"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "Search &Directory:",IDC_STATIC,7,9,57,8
+    PUSHBUTTON      "",IDC_BUTTON_DIRECTORY,315,7,19,14,BS_ICON
+    LTEXT           "&Named:",IDC_STATIC,7,29,26,8
+    GROUPBOX        "Attributes",IDC_STATIC,7,50,301,39,0,WS_EX_TRANSPARENT
+    CONTROL         "&Archive",IDC_CHECK_ARCHIVE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,67,40,10
+    CONTROL         "&Hidden",IDC_CHECK_HIDDEN,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,70,67,38,10
+    CONTROL         "&Read-only",IDC_CHECK_READONLY,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,122,67,49,10
+    CONTROL         "S&ystem",IDC_CHECK_SYSTEM,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,185,67,39,10
+    CONTROL         "Search Su&bfolders",IDC_CHECK_SEARCHSUBFOLDERS,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,98,74,10
+    CONTROL         "",IDC_LISTVIEW_SEARCHRESULTS,"SysListView32",LVS_REPORT | LVS_SHOWSELALWAYS | LVS_SHAREIMAGELISTS | LVS_ALIGNLEFT | WS_BORDER | WS_TABSTOP,6,119,328,129
+    LTEXT           "Status:",IDC_STATIC_STATUSLABEL,7,257,24,8
+    LTEXT           "",IDC_STATIC_STATUS,35,257,299,18
+    CONTROL         "",IDC_STATIC_ETCHEDHORZ,"Static",SS_ETCHEDHORZ,7,283,328,1
+    DEFPUSHBUTTON   "Search",IDSEARCH,229,291,50,14
+    PUSHBUTTON      "Close",IDEXIT,284,291,50,14
+    CONTROL         "",IDC_COMBO_DIRECTORY,"ComboBoxEx32",CBS_DROPDOWN | CBS_SORT | WS_VSCROLL | WS_TABSTOP,67,7,241,200
+    CONTROL         "",IDC_COMBO_NAME,"ComboBoxEx32",CBS_DROPDOWN | CBS_SORT | WS_VSCROLL | WS_TABSTOP,67,26,241,198
+END
+
+IDD_OPTIONS_TABS DIALOGEX 0, 0, 242, 135
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Tabbladen"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    CONTROL         "Forceer dezelfde breedte voor alle tabbladen",IDC_TABS_SAMEWIDTH,
+                    "Button",BS_AUTOCHECKBOX | NOT WS_VISIBLE | WS_TABSTOP,10,12,161,10
+    CONTROL         "Vraag bevestiging vóór het sluiten van alle tabbladen",IDC_TABS_CLOSECONFIRMATION,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,46,186,10
+    CONTROL         "Open nieuwe tabbladen naast de huidige",IDC_TABS_OPENNEXTTOCURRENT,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,63,147,10
+    CONTROL         "Open each folder in its own &tab",IDC_SETTINGS_CHECK_ALWAYSNEWTAB,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,46,116,10
+    CONTROL         "&Double-click to close a tab",IDC_TABS_DOUBLECLICKCLOSE,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,59,99,10
+END
+
+IDD_OPTIONS_WINDOW DIALOGEX 0, 0, 230, 213
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Window"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    CONTROL         "Allow &multiple instances",IDC_OPTION_MULTIPLEINSTANCES,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,7,91,10
+    CONTROL         "&Show file previews in display window",IDC_OPTION_FILEPREVIEWS,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,20,133,10
+    CONTROL         "Show full &path in title bar",IDC_SETTINGS_CHECK_TITLEPATH,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,33,95,10
+    CONTROL         "Show &username in title bar",IDC_OPTION_USERNAMEINTITLEBAR,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,46,101,10
+    CONTROL         "&Disable treeview delay",IDC_OPTION_TREEVIEWDELAY,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,72,88,10
+    CONTROL         "Extend tab &control across entire window",IDC_OPTION_EXTENDTABCONTROL,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,85,145,10
+    CONTROL         "Show &gridlines in details view",IDC_OPTION_GRIDLINES,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,98,108,10
+    CONTROL         "Full row selection in details &view",IDC_OPTION_FULLROWSELECT,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,111,117,10
+    CONTROL         "Show privilege level in title bar",IDC_OPTION_PRIVILEGELEVELINTITLEBAR,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,59,113,10
+END
+
+IDD_CUSTOMIZECOLORS DIALOGEX 0, 0, 363, 152
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Customize Colors"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    CONTROL         "",IDC_LISTVIEW_COLORRULES,"SysListView32",LVS_REPORT | LVS_SHOWSELALWAYS | LVS_EDITLABELS | LVS_ALIGNLEFT | WS_BORDER | WS_TABSTOP,6,7,297,140
+    PUSHBUTTON      "&New...",IDC_BUTTON_NEW,308,7,50,14
+    PUSHBUTTON      "&Edit...",IDC_BUTTON_EDIT,308,26,50,14
+    PUSHBUTTON      "Move &Up",IDC_BUTTON_MOVEUP,308,45,50,14
+    PUSHBUTTON      "Move &Down",IDC_BUTTON_MOVEDOWN,308,64,50,14
+    PUSHBUTTON      "Dele&te",IDC_BUTTON_DELETE,308,83,50,14
+    DEFPUSHBUTTON   "OK",IDOK,308,133,50,14
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// DESIGNINFO
+//
+
+#ifdef APSTUDIO_INVOKED
+GUIDELINES DESIGNINFO 
+BEGIN
+    IDD_OPTIONS_GENERAL, DIALOG
+    BEGIN
+        RIGHTMARGIN, 228
+        BOTTOMMARGIN, 262
+    END
+
+    IDD_DESTROYFILES, DIALOG
+    BEGIN
+        RIGHTMARGIN, 303
+    END
+
+    IDD_WILDCARDSELECT, DIALOG
+    BEGIN
+        RIGHTMARGIN, 276
+    END
+
+    IDD_DISPLAYCOLOURS, DIALOG
+    BEGIN
+        LEFTMARGIN, 2
+        TOPMARGIN, 1
+    END
+
+    IDD_ADD_BOOKMARK, DIALOG
+    BEGIN
+        BOTTOMMARGIN, 166
+    END
+
+    IDD_SELECTCOLUMNS, DIALOG
+    BEGIN
+        RIGHTMARGIN, 198
+        BOTTOMMARGIN, 236
+    END
+
+    IDD_SEARCH, DIALOG
+    BEGIN
+        RIGHTMARGIN, 341
+        BOTTOMMARGIN, 309
+    END
+END
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Menu
+//
+
+IDR_MAINMENU MENU 
+BEGIN
+    POPUP "&Bestand"
+    BEGIN
+        MENUITEM "Nieuw Tabblad\tCtrl+T",       IDM_FILE_NEWTAB
+        MENUITEM "Sluit Tabblad\tCtrl+W",       IDM_FILE_CLOSETAB
+        MENUITEM "Clone Window",                IDM_FILE_CLONEWINDOW
+        MENUITEM SEPARATOR
+        MENUITEM "opslaan Mappenlijst",         IDM_FILE_SAVEDIRECTORYLISTING
+        MENUITEM "Toon Commando-Prompt",        IDM_FILE_SHOWCOMMANDPROMPT
+        MENUITEM "Kopieer Map-pad",             IDM_FILE_COPYFOLDERPATH
+        MENUITEM "Kopieer Bestandspaden",       IDM_FILE_COPYITEMPATH
+        MENUITEM "Copy &Universal File Paths",  IDM_FILE_COPYUNIVERSALFILEPATHS
+        MENUITEM "Kopieer Kolomtekst",          IDM_FILE_COPYCOLUMNTEXT
+        MENUITEM SEPARATOR
+        MENUITEM "Instellen Bestandskenmerken...", IDM_FILE_SETFILEATTRIBUTES
+        MENUITEM "Verwijderen\tDelete",         IDM_FILE_DELETE
+        MENUITEM "Permanent Verwijderen\tShift+Delete", IDM_FILE_DELETEPERMANENTLY
+        MENUITEM "Naam Wijzigen\tF2",           IDM_FILE_RENAME
+        MENUITEM "Eigenschappen\tAlt+Enter",    IDM_FILE_PROPERTIES
+        MENUITEM SEPARATOR
+        MENUITEM "Sluiten",                     IDM_FILE_EXIT
+    END
+    POPUP "Be&werken"
+    BEGIN
+        MENUITEM "Undo\tCtrl+Z",                IDM_EDIT_UNDO
+        MENUITEM SEPARATOR
+        MENUITEM "Knippen\tCtrl+X",             IDM_EDIT_CUT
+        MENUITEM "Kopiëren\tCtrl+C",            IDM_EDIT_COPY
+        MENUITEM "Plakken\tCtrl+V",             IDM_EDIT_PASTE
+        MENUITEM "Snelkoppeling Plakken\tCtrl+Shift+V", IDM_EDIT_PASTESHORTCUT
+        MENUITEM "Vaste Koppeling  Plakken",    IDM_EDIT_PASTEHARDLINK
+        MENUITEM SEPARATOR
+        MENUITEM "naar Map Kopiëren\tCtrl+Shift+C", IDM_EDIT_COPYTOFOLDER
+        MENUITEM "naar Map Verplaatsen\tCtrl+Shift+M", IDM_EDIT_MOVETOFOLDER
+        MENUITEM SEPARATOR
+        MENUITEM "Opslaan File Slack...",       IDM_EDIT_SHOWFILESLACK
+        MENUITEM "Weergeven Snelkoppelingsbron", IDM_EDIT_RESOLVELINK
+    END
+    POPUP "Selectie"
+    BEGIN
+        MENUITEM "Alles Selecteren\tCtrl+A",    IDM_EDIT_SELECTALL
+        MENUITEM "Selectie omkeren\tCtrl+I",    IDM_EDIT_INVERTSELECTION
+        MENUITEM "Alles Selecteren van hetzelfde Type", IDM_EDIT_SELECTALLFOLDERS
+        MENUITEM "Niets Selecteren\tCtrl+Shift+N", IDM_EDIT_SELECTNONE
+        MENUITEM "Selecteren met Jokerteken...", IDM_EDIT_WILDCARDSELECTION
+        MENUITEM "Deselecteren met Jokerteken...", IDM_EDIT_WILDCARDDESELECT
+    END
+    POPUP "Bee&ld"
+    BEGIN
+        MENUITEM "Status Balk",                 IDM_VIEW_STATUSBAR
+        MENUITEM "Mappen",                      IDM_VIEW_FOLDERS
+        MENUITEM "Voorbeeldvenster",            IDM_VIEW_DISPLAYWINDOW
+        POPUP "Werkbalken"
+        BEGIN
+            MENUITEM "Adresbalk",                   IDM_TOOLBARS_ADDRESSBAR
+            MENUITEM "Werkbalk",                    IDM_TOOLBARS_MAINTOOLBAR
+            MENUITEM "Bookmarks",                   IDM_TOOLBARS_BOOKMARKSTOOLBAR
+            MENUITEM "Drives",                      IDM_TOOLBARS_DRIVES
+            MENUITEM "Application Toolbar",         IDM_TOOLBARS_APPLICATIONTOOLBAR
+            MENUITEM SEPARATOR
+            MENUITEM "Lock Toolbars",               IDM_TOOLBARS_LOCKTOOLBARS
+            MENUITEM "Aanpassen...",                IDM_TOOLBARS_CUSTOMIZE
+        END
+        MENUITEM SEPARATOR
+        MENUITEM "Placeholder",                 IDM_VIEW_PLACEHOLDER
+        MENUITEM SEPARATOR
+        MENUITEM "&Auto Arrange",               IDM_ARRANGEICONSBY_AUTOARRANGE
+        MENUITEM SEPARATOR
+        MENUITEM "Pictogrammen schikken op",    IDM_VIEW_SORTBY
+        MENUITEM "&Group By",                   IDM_VIEW_GROUPBY
+        MENUITEM "Toon verborgen bestanden\tCtrl+H", IDM_VIEW_SHOWHIDDENFILES
+        MENUITEM "Vernieuwen\tF5",              IDM_VIEW_REFRESH
+        MENUITEM "Selecteer Kolommen...",       IDM_VIEW_SELECTCOLUMNS
+        MENUITEM "Kolombreedte auto-aanpassen", IDM_VIEW_AUTOSIZECOLUMNS
+        MENUITEM "Save Column Layout as Default", IDM_VIEW_SAVECOLUMNLAYOUTASDEFAULT
+        MENUITEM "Opmaakkleuren veranderen...", IDM_VIEW_CHANGEDISPLAYCOLOURS
+        MENUITEM SEPARATOR
+        POPUP "Filter"
+        BEGIN
+            MENUITEM "Filterresultaten...",         IDM_FILTER_FILTERRESULTS
+            MENUITEM "Filter toepassen",            IDM_FILTER_APPLYFILTER
+        END
+    END
+    POPUP "Acties"
+    BEGIN
+        MENUITEM "Nieuwe Map",                  IDM_ACTIONS_NEWFOLDER
+        MENUITEM SEPARATOR
+        MENUITEM "Splitsen Bestand...",         IDM_ACTIONS_SPLITFILE
+        MENUITEM "Samenvoegen Bestanden...",    IDM_ACTIONS_MERGEFILES
+        MENUITEM "Vernietigen Bestanden...",    IDM_ACTIONS_DESTROYFILES
+    END
+    POPUP "&Ga naar"
+    BEGIN
+        MENUITEM "Vorige\tAlt+Left",            IDM_GO_BACK
+        MENUITEM "Volgende\tAlt+Right",         IDM_GO_FORWARD
+        MENUITEM "Bovenliggende map\tBackspace", IDM_GO_UPONELEVEL
+        MENUITEM SEPARATOR
+        MENUITEM "Placeholder",                 IDM_GO_MYCOMPUTER
+        MENUITEM "Placeholder",                 IDM_GO_MYDOCUMENTS
+        MENUITEM "Placeholder",                 IDM_GO_MYMUSIC
+        MENUITEM "Placeholder",                 IDM_GO_MYPICTURES
+        MENUITEM "Placeholder",                 IDM_GO_DESKTOP
+        MENUITEM SEPARATOR
+        MENUITEM "Placeholder",                 IDM_GO_RECYCLEBIN
+        MENUITEM "Placeholder",                 IDM_GO_CONTROLPANEL
+        MENUITEM "Placeholder",                 IDM_GO_PRINTERS
+        MENUITEM "Placeholder",                 IDM_GO_CDBURNING
+        MENUITEM "Placeholder",                 IDM_GO_MYNETWORKPLACES
+        MENUITEM "Placeholder",                 IDM_GO_NETWORKCONNECTIONS
+    END
+    POPUP "Favorieten"
+    BEGIN
+        MENUITEM "Dit Tabblad toevoegen aan favorieten...\tCtrl+D", IDM_BOOKMARKS_BOOKMARKTHISTAB
+        MENUITEM "Favorieten indelen...",       IDM_BOOKMARKS_ORGANIZEBOOKMARKS
+        MENUITEM SEPARATOR
+    END
+    POPUP "E&xtra"
+    BEGIN
+        MENUITEM "&Search...\tCtrl+F",          IDM_TOOLS_SEARCH
+        MENUITEM "&Customize Colors...",        IDM_TOOLS_CUSTOMIZECOLORS
+        MENUITEM SEPARATOR
+        MENUITEM "Opties...",                   IDM_TOOLS_OPTIONS
+    END
+    POPUP "&Help"
+    BEGIN
+        MENUITEM "Help\tF1",                    IDM_HELP_HELP
+        MENUITEM SEPARATOR
+        MENUITEM "Over Explorer++...",          IDM_HELP_ABOUT
+    END
+END
+
+IDR_MAINMENU_RCLICK MENU 
+BEGIN
+    POPUP "Popup"
+    BEGIN
+        POPUP "Beeld"
+        BEGIN
+            MENUITEM "PlaceHolder",                 IDM_VIEW_PLACEHOLDER
+            MENUITEM SEPARATOR
+            MENUITEM "Auto Arrange",                IDM_ARRANGEICONSBY_AUTOARRANGE
+        END
+        MENUITEM "Rangschikken op",             IDM_POPUP_SORTBY
+        MENUITEM "Group &By",                   IDM_POPUP_GROUPBY
+        MENUITEM "Vernieuwen",                  IDM_VIEW_REFRESH
+        MENUITEM SEPARATOR
+        MENUITEM "Plakken",                     IDM_EDIT_PASTE
+        MENUITEM "Plakken Snelkoppeling",       IDM_EDIT_PASTESHORTCUT
+        MENUITEM SEPARATOR
+        MENUITEM "Map aan Favorieten toevoegen...", IDM_BOOKMARKS_BOOKMARKTHISTAB
+        MENUITEM "Kopiëren map-pad",            IDM_FILE_COPYFOLDERPATH
+        MENUITEM SEPARATOR
+        MENUITEM "Eigenschappen",               IDM_RCLICK_PROPERTIES
+    END
+END
+
+IDR_ARRANGEMENU MENU 
+BEGIN
+    POPUP "Popup"
+    BEGIN
+        MENUITEM SEPARATOR
+        MENUITEM "Oplopend (A-Z)",              IDM_ARRANGEICONSBY_ASCENDING
+        MENUITEM "Aflopend (Z-A)",              IDM_ARRANGEICONSBY_DESCENDING
+        MENUITEM SEPARATOR
+        MENUITEM "&More...",                    IDM_SORTBY_MORE
+    END
+END
+
+IDR_TAB_RCLICK MENU 
+BEGIN
+    POPUP "Popup"
+    BEGIN
+        MENUITEM "&Nieuwe Tabblad\tCtrl+T",     IDM_FILE_NEWTAB
+        MENUITEM "Dupliceer Tabblad",           IDM_TAB_DUPLICATETAB
+        MENUITEM "Open Parent in New Tab",      IDM_TAB_OPENPARENTINNEWTAB
+        MENUITEM SEPARATOR
+        MENUITEM "&Vernieuwen",                 IDM_TAB_REFRESH
+        MENUITEM "&Alles Vernieuwen",           IDM_TAB_REFRESHALL
+        MENUITEM SEPARATOR
+        MENUITEM "Rename Tab...",               IDM_TAB_RENAMETAB
+        MENUITEM "Vergrendel Tabblad",          IDM_TAB_LOCKTAB
+        MENUITEM "Vergrendel Tabblad en Adres", IDM_TAB_LOCKTABANDADDRESS
+        MENUITEM SEPARATOR
+        MENUITEM "Sluit &Overige Tabbladen",    IDM_TAB_CLOSEOTHERTABS
+        MENUITEM "&Sluit Tabblad\tCtrl+W",      IDM_TAB_CLOSETAB
+    END
+END
+
+IDR_VIEWS_MENU MENU 
+BEGIN
+    POPUP "Popup"
+    BEGIN
+        MENUITEM "Placeholder",                 IDM_VIEW_PLACEHOLDER
+    END
+END
+
+IDR_TOOLBAR_MENU MENU 
+BEGIN
+    POPUP "Popup"
+    BEGIN
+        MENUITEM "Adresbalk",                   IDM_TOOLBARS_ADDRESSBAR
+        MENUITEM "Werkbalk",                    IDM_TOOLBARS_MAINTOOLBAR
+        MENUITEM "Bookmarks",                   IDM_TOOLBARS_BOOKMARKSTOOLBAR
+        MENUITEM "Drives",                      IDM_TOOLBARS_DRIVES
+        MENUITEM "Application Toolbar",         IDM_TOOLBARS_APPLICATIONTOOLBAR
+        MENUITEM SEPARATOR
+        MENUITEM "Lock Toolbars",               IDM_TOOLBARS_LOCKTOOLBARS
+        MENUITEM "Aanpassen...",                IDM_TOOLBARS_CUSTOMIZE
+    END
+END
+
+IDR_BOOKMARKSTOOLBAR_MENU MENU 
+BEGIN
+    POPUP "Popup"
+    BEGIN
+        MENUITEM "Open",                        IDM_BT_OPEN
+        MENUITEM "Open in New Tab",             IDM_BT_OPENINNEWTAB
+        MENUITEM SEPARATOR
+        MENUITEM "New Bookmark...",             IDM_BT_NEWBOOKMARK
+        MENUITEM "New Folder...",               IDM_BT_NEWFOLDER
+        MENUITEM SEPARATOR
+        MENUITEM "Delete",                      IDM_BT_DELETE
+        MENUITEM SEPARATOR
+        MENUITEM "Properties",                  IDM_BT_PROPERTIES
+    END
+END
+
+IDR_BOOKMARK_MENU MENU 
+BEGIN
+    POPUP "Popup"
+    BEGIN
+        MENUITEM "Open",                        IDM_BOOKMARK_OPEN
+        MENUITEM "Open in New Tab",             IDM_BOOKMARK_OPENINNEWTAB
+        MENUITEM SEPARATOR
+        MENUITEM "Show on Bookmarks Toolbar",   IDM_BOOKMARK_SHOWONTOOLBAR
+        MENUITEM SEPARATOR
+        MENUITEM "Delete",                      IDM_BOOKMARK_DELETE
+        MENUITEM SEPARATOR
+        MENUITEM "New Bookmark...",             IDM_BOOKMARK_NEWBOOKMARK
+        MENUITEM "New Folder...",               IDM_BOOKMARK_NEWFOLDER
+        MENUITEM SEPARATOR
+        MENUITEM "Properties",                  IDM_BOOKMARK_PROPERTIES
+    END
+END
+
+IDR_APPLICATIONTOOLBAR_MENU MENU 
+BEGIN
+    POPUP "Popup"
+    BEGIN
+        MENUITEM "Open",                        IDM_APP_OPEN
+        MENUITEM SEPARATOR
+        MENUITEM "New Application Button...",   IDM_APP_NEW
+        MENUITEM SEPARATOR
+        MENUITEM "Delete",                      IDM_APP_DELETE
+        MENUITEM "Properties",                  IDM_APP_PROPERTIES
+    END
+END
+
+IDR_HEADER_MENU MENU 
+BEGIN
+    POPUP "Popup"
+    BEGIN
+        MENUITEM SEPARATOR
+        MENUITEM "More...",                     IDM_HEADER_MORE
+    END
+END
+
+IDR_DISPLAYWINDOW_RCLICK MENU 
+BEGIN
+    POPUP "Popup"
+    BEGIN
+        MENUITEM "&Change Colors...",           IDM_VIEW_CHANGEDISPLAYCOLOURS
+        MENUITEM SEPARATOR
+        MENUITEM "Hide &Display Window",        IDM_DW_HIDEDISPLAYWINDOW
+    END
+END
+
+IDR_MASSRENAME_MENU MENU 
+BEGIN
+    POPUP "Popup"
+    BEGIN
+        MENUITEM "$F &Filename",                IDM_MASSRENAME_FILENAME
+        MENUITEM "$B &Basename",                IDM_MASSRENAME_BASENAME
+        MENUITEM "$E &Extension",               IDM_MASSRENAME_EXTENSION
+        MENUITEM "$N &Counter",                 IDM_MASSRENAME_COUNTER
+    END
+END
+
+IDR_GROUPBY_MENU MENU 
+BEGIN
+    POPUP "Popup"
+    BEGIN
+        MENUITEM SEPARATOR
+        MENUITEM "&Ascending",                  IDM_ARRANGEICONSBY_ASCENDING
+        MENUITEM "&Descending",                 IDM_ARRANGEICONSBY_DESCENDING
+        MENUITEM SEPARATOR
+        MENUITEM "&More...",                    IDM_SORTBY_MORE
+    END
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Version
+//
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,1,0,0
+ PRODUCTVERSION 1,1,0,0
+ FILEFLAGSMASK 0x17L
+#ifdef _DEBUG
+ FILEFLAGS 0x3L
+#else
+ FILEFLAGS 0x2L
+#endif
+ FILEOS 0x4L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "081304b0"
+        BEGIN
+            VALUE "FileDescription", "Explorer++ Translation DLL"
+            VALUE "FileVersion", "1.1"
+            VALUE "InternalName", "Explorer++ Dutch Translation DLL"
+            VALUE "LegalCopyright", "(C) 2005-2009 David Erceg"
+            VALUE "OriginalFilename", "Explorer++NL.dll"
+            VALUE "ProductName", "Explorer++"
+            VALUE "ProductVersion", "1.1"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x813, 1200
+    END
+END
+
+
+#ifdef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// TEXTINCLUDE
+//
+
+1 TEXTINCLUDE 
+BEGIN
+    "resource.h\0"
+END
+
+2 TEXTINCLUDE 
+BEGIN
+    "#include ""afxres.h""\r\0"
+END
+
+3 TEXTINCLUDE 
+BEGIN
+    "\r\n"
+    "\0"
+END
+
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// String Table
+//
+
+STRINGTABLE 
+BEGIN
+    IDM_FILE_SAVEDIRECTORYLISTING 
+                            "Bewaart een mappenlijst voor de geselecteerde map."
+    IDS_MERGE_COLUMN_TEXT   "Samen te voegen bestanden"
+    IDS_OK                  "OK"
+    IDS_MERGE_NOINPUT       "Geen input-bestanden gespecifieerd"
+    IDS_MERGE_OUTPUTINVALID "Het gespecifieerde output-bestand is ongeldig"
+    IDS_CANCEL              "Annuleren"
+    IDS_MERGE_SELECTDESTINATION "Selecteer een doelmap"
+    IDS_SORTBY_NAME         "Naam"
+    IDS_SORTBY_SIZE         "Grootte"
+    IDS_SORTBY_TYPE         "Type"
+    IDS_SORTBY_DATEMODIFIED "Gewijzigd op"
+    IDS_SORTBY_TOTALSIZE    "Totale Grootte"
+    IDS_SORTBY_FREESPACE    "Vrije Ruimte"
+    IDS_SORTBY_DATEDELETED  "Verwijderd Op"
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_FILE_NEWTAB         "Maakt een nieuw tabblad."
+    IDM_FILE_CLOSETAB       "Sluit het huidige tabblad."
+    IDM_FILE_SHOWCOMMANDPROMPT 
+                            "Toont een commando-prompt voor de huidige map."
+    IDM_FILE_COPYFOLDERPATH "Kopieert het map-pad in dit tabblad als tekst."
+    IDM_FILE_COPYITEMPATH   "Kopieert het volledige pad van de geselecteerde items."
+    IDM_FILE_DELETE         "Verplaatst de geselecteerde items naar de Prullenbak."
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_FILE_RENAME         "Hernoemt de geselecteerde items."
+    IDM_FILE_PROPERTIES     "Toont de eigenschappen van de geselecteerde items."
+    IDM_EDIT_CUT            "Knipt de geselecteerde items en plaatst ze op het klembord."
+    IDM_EDIT_COPY           "Kopieert de geselecteerde items en plaatst ze op het klembord."
+    IDM_EDIT_PASTE          "Plak elk bestand vanuit het klembord."
+    IDM_EDIT_PASTESHORTCUT  "Maakt een snelkoppeling naar elk bestand in het klembord."
+    IDM_EDIT_COPYTOFOLDER   "Kopieert de geselecteerde items naar een andere map."
+    IDM_EDIT_MOVETOFOLDER   "Verplaatst de geselecteerde items naar een andere map."
+    IDM_EDIT_SELECTALL      "Selecteert alle items in dit tabblad."
+    IDM_EDIT_INVERTSELECTION 
+                            "Selecteert de items die niet geselecteerd zijn; deselecteert de items die dat wel zijn."
+    IDM_EDIT_SELECTNONE     "Deselecteert alle items in dit tabblad."
+    IDM_VIEW_STATUSBAR      "Toont/Verbergt de Statusbalk."
+    IDM_VIEW_FOLDERS        "Toont/Verbergt het mappen paneel."
+    IDM_VEW_ADDRESSBAR      "Toont/Verbergt de Adresbalk."
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_EDIT_WILDCARDSELECTION "Selecteert items gebaseerd op een jokerteken bevattend filter."
+    IDM_BOOKMARKS_ORGANIZEBOOKMARKS 
+                            "Staat toe favorieten te hernoemen, te verwijderen en hun beschrijving te veranderen."
+    IDM_VIEW_DISPLAYWINDOW  "Toont/Verbergt het Voorbeeldvenster."
+    IDM_VIEW_CHANGEDISPLAYCOLOURS 
+                            "Configureert de kleuren van het voorbeeldvenster."
+    IDM_EDIT_WILDCARDDESELECT "Deselecteert items gebaseerd op een jokerteken bevattend filter."
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_TOOLS_OPTIONS       "Configureren van programma-instellingen."
+    IDM_HELP_HELP           "Deze functie is nog niet geïmplementeerd."
+    IDM_HELP_ABOUT          "Toont programma-informatie, versienummer en auteursrechten."
+    IDM_VIEW_SHOWHIDDENFILES "Toont/Verbergt verborgen bestanden."
+    IDM_VIEW_REFRESH        "Vernieuwt de inhoud van dit tabblad."
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_FILE_DELETEPERMANENTLY "Verwijdert de geselecteerde items permanent."
+    IDM_TAB_CLOSEOTHERTABS  "Sluit alle tabbladen behalve deze."
+    IDM_TAB_REFRESHALL      "Vernieuwt de inhoud van alle tabbladen."
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_FILE_EXIT           "Sluit dit programma."
+    IDM_EDIT_SELECTALLOFSAMETYPE 
+                            "Selecteert alle items van hetzelfe bestandstype als de huidige selectie."
+    IDM_FILE_SETFILEATTRIBUTES 
+                            "Verandert bestandskenmerken en datums voor de geselecteerde items."
+    IDM_EDIT_SHOWFILESLACK  "Toont alle mogelijk aanwezige data in de slack ruimte van de geselecteerde items."
+    IDM_EDIT_RESOLVELINK    "Localiseert het doel van elke geselecteerde snelkoppeling."
+    IDM_RCLICK_PROPERTIES   "Toont de eigenschappen van deze map."
+    IDM_BOOKMARKS_BOOKMARKTHISTAB "Voegt deze map toe aan de favorieten."
+    IDM_BOOKMARKS_BOOKMARKALLTABS "Voegt alle open mappen toe aan de favorieten."
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_VIEW_THUMBNAILS     "Items als Miniaturenweergaven weergeven."
+    IDM_VIEW_TILES          "Informatie over elk item in dit tabblad in een tegel weergeven."
+    IDM_VIEW_ICONS          "Items weergeven als grote pictogrammen."
+    IDM_VIEW_SMALLICONS     "Items weergeven als kleine pictogrammen."
+    IDM_VIEW_LIST           "Items in een lijst weergeven."
+    IDM_VIEW_DETAILS        "Informatie over elk item in dit tabblad weergeven."
+    IDM_VIEW_LARGEICONS     "Displays items using large icons"
+    IDM_VIEW_EXTRALARGEICONS "Displays items using extra large icons"
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_ARRANGEICONSBY_NAME "Items in het venster rangschikken op naam."
+    IDM_ARRANGEICONSBY_SIZE "Items in het venster rangschikken op Grootte."
+    IDM_ARRANGEICONSBY_TYPE "Items in het venster rangschikken op type."
+    IDM_ARRANGEICONSBY_DATEMODIFIED 
+                            "Items in het venster rangschikken op gewijzigd op; van oud naar nieuw."
+    IDM_ARRANGEICONSBY_ASCENDING "rangschikt in oplopende volgorde."
+    IDM_ARRANGEICONSBY_DESCENDING "rangschikt in aflopende volgorde."
+    IDM_ARRANGEICONSBY_SHOWINGROUPS 
+                            "Items in dit venster groeperen op de sorteereigenschap."
+    IDM_ARRANGEICONSBY_AUTOARRANGE "Items automatisch rangschikken."
+    IDM_GO_BACK             "Teruggaan naar de vorige map."
+    IDM_GO_FORWARD          "Ga naar de volgende map."
+    IDM_GO_UPONELEVEL       "Blader door de bovenliggende map."
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_EDIT_PASTEHARDLINK  "Maak een vaste koppeling naar een bestand op het klembord."
+    IDM_VIEW_SELECTCOLUMNS  "Configureert de kolommen in het gedetailleerde beeld."
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_SORTBY_NAME         "Items rangschikken op Naam"
+    IDM_SORTBY_SIZE         "Items rangschikken op Grootte"
+    IDM_SORTBY_TYPE         "Items rangschikken op Type"
+    IDM_SORTBY_DATEMODIFIED "Items rangschikken op Gewijzigd Op"
+    IDM_SORTBY_TOTALSIZE    "Items rangschikken op totale Grootte"
+    IDM_SORTBY_FREESPACE    "Items rangschikken op hoeveelheid beschikbare vrije ruimte"
+    IDM_SORTBY_DATEDELETED  "Items rangschikken op Verwijderd Op"
+    IDM_SORTBY_ORIGINALLOCATION "Items rangschikken op oorspronkelijke locatie"
+    IDM_SORTBY_ATTRIBUTES   "Items rangschikken op Kenmerken"
+    IDM_SORTBY_REALSIZE     "Items rangschikken op Grootte op Schijf"
+    IDM_SORTBY_SHORTNAME    "Items rangschikken op hun korte (8.3) naam"
+    IDM_SORTBY_OWNER        "Items rangschikken op Eigenaar"
+    IDM_SORTBY_PRODUCTNAME  "Items rangschikken op Productnaam"
+    IDM_SORTBY_COMPANY      "Items rangschikken op Bedrijf"
+    IDM_SORTBY_DESCRIPTION  "Items rangschikken op Beschrijving"
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_SORTBY_FILEVERSION  "Items rangschikken op bestandsversie"
+    IDM_SORTBY_PRODUCTVERSION "Items rangschikken op productversie"
+    IDM_SORTBY_SHORTCUTTO   "Items rangschikken op snelkoppeling"
+    IDM_SORTBY_HARDLINKS    "Items rangschikken op aantal vaste koppelingen"
+    IDM_SORTBY_EXTENSION    "Items rangschikken op extensie"
+    IDM_SORTBY_CREATED      "Items rangschikken op Gemaakt Op"
+    IDM_SORTBY_ACCESSED     "Items rangschikken op Laatst Geopend Op"
+    IDM_SORTBY_TITLE        "Items rangschikken op Titel"
+    IDM_SORTBY_SUBJECT      "Items rangschikken op Onderwerp"
+    IDM_SORTBY_AUTHOR       "Items rangschikken op Auteur"
+    IDM_SORTBY_KEYWORDS     "Items rangschikken op Trefwoorden"
+    IDM_SORTBY_COMMENTS     "Items rangschikken op Opmerkingen"
+    IDM_SORTBY_CAMERAMODEL  "Items rangschikken op Cameramodel"
+    IDM_SORTBY_DATETAKEN    "Items rangschikken op Afbeelding Gemaakt Op"
+    IDM_SORTBY_WIDTH        "Items rangschikken op Breedte"
+    IDM_SORTBY_HEIGHT       "Items rangschikken op Hoogte"
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_SORTBY_VIRTUALCOMMENTS "Items rangschikken op Opmerkingen"
+    IDM_SORTBY_FILESYSTEM   "Items rangschikken op bestandssysteem"
+    IDM_SORTBY_VIRTUALTYPE  "Items rangschikken op type"
+    IDM_SORTBY_NUMPRINTERDOCUMENTS 
+                            "Items rangschikken op hun aantal geassocieerde documenten"
+    IDM_SORTBY_PRINTERSTATUS "Items rangschikken op hun Status"
+    IDM_SORTBY_PRINTERCOMMENTS "Items rangschikken op Opmerkingen"
+    IDM_SORTBY_PRINTERLOCATION "Items rangschikken op locatie"
+    IDM_SORTBY_NETWORKADAPTER_STATUS "Items rangschikken op status"
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_FILTER_APPLYFILTER  "Activates/deactivates the filter"
+    IDM_FILTER_FILTERRESULTS "Allows a wildcard filter to be specified"
+    IDM_FILE_COPYCOLUMNTEXT "Kopieert de geselecteerde items' kolom tekst."
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_TAB_DUPLICATETAB    "Dupliceert het gespecifieerde tabblad."
+    IDM_TAB_LOCKTAB         "Voorkomt dat het gespecifieerde tabblad wordt gesloten."
+    IDM_TAB_REFRESH         "Vernieuwt de inhoud van het gespecifieerde tabblad."
+    IDM_TAB_CLOSETAB        "Sluit het gespecifieerde tabblad."
+    IDM_TAB_LOCKTABANDADDRESS 
+                            "Voorkomt dat het gespecifieerde tabblad wordt gesloten."
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_ACTIONS_SPLITFILE   "Splitst het geselecteerde bestand in een aantal kleinere bestanden."
+    IDM_ACTIONS_MERGEFILES  "Nog niet geïmplementeerd"
+    IDM_ACTIONS_DESTROYFILES 
+                            "Verwijdert permanent de geselecteerde bestanden, zodanig dat ze niet herstelt kunnen worden."
+    IDM_ACTIONS_NEWFOLDER   "Maakt een nieuwe map."
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_TOOLBARS_ADDRESSBAR "Toont/Verbergt de adresbalk."
+    IDM_TOOLBARS_CUSTOMIZE  "aanpassen van de hoofdwerkbalk."
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_TOOLBARS_MAINTOOLBAR "Toont/Verbergt de hoofdwerkbalk."
+    IDM_TOOLBARS_BOOKMARKSTOOLBAR "Shows/Hides the bookmarks toolbar"
+END
+
+STRINGTABLE 
+BEGIN
+    IDS_SORTBY_ORIGINALLOCATION "Originele Locatie"
+    IDS_SORTBY_ATTRIBUTES   "Kenmerken"
+    IDS_SORTBY_REALSIZE     "Werkelijk Grootte"
+    IDS_SORTBY_SHORTNAME    "Korte Naam"
+    IDS_SORTBY_OWNER        "Eigenaar"
+    IDS_SORTBY_PRODUCTNAME  "Productnaam"
+    IDS_SORTBY_COMPANY      "Bedrijf"
+    IDS_SORTBY_DESCRIPTION  "Beschrijving"
+    IDS_SORTBY_FILEVERSION  "Bestandversie"
+    IDS_SORTBY_PRODUCTVERSION "Productversie"
+    IDS_SORTBY_SHORTCUTTO   "Snelkoppeling naar"
+    IDS_SORTBY_HARDLINKS    "Vaste Koppelingen"
+    IDS_SORTBY_EXTENSION    "Extensies"
+    IDS_SORTBY_CREATED      "Gemaakt Op"
+    IDS_SORTBY_ACCESSED     "Laatst Geopend Op"
+    IDS_SORTBY_TITLE        "Titel"
+END
+
+STRINGTABLE 
+BEGIN
+    IDS_SORTBY_SUBJECT      "Onderwerp"
+    IDS_SORTBY_AUTHOR       "Auteur"
+    IDS_SORTBY_KEYWORDS     "Trefwoorden"
+    IDS_SORTBY_COMMENT      "Opmerkingen"
+    IDS_SORTBY_CAMERAMODEL  "Cameramodel"
+    IDS_SORTBY_DATETAKEN    "Afbeelding gemaakt Op"
+    IDS_SORTBY_WIDTH        "Breedte"
+    IDS_SORTBY_HEIGHT       "Hoogte"
+    IDS_SORTBY_FILESYSTEM   "Bestandssysteem"
+    IDS_SORTBY_NUMPRINTERDOCUMENTS "Aantal Documenten"
+    IDS_SORTBY_PRINTERSTATUS "Status"
+    IDS_SORTBY_PRINTERLOCATION "Locatie"
+    IDS_SORTBY_NETWORKADAPTERSTATUS "Status"
+    IDS_VERSION             "Versie"
+    IDS_ADDRESSBAR          "Adres"
+    IDS_GO                  "Ga naar"
+END
+
+STRINGTABLE 
+BEGIN
+    IDS_HIDEFOLDERSPANE     "Verberg het mappenpaneel"
+    IDS_FILERENAMEERROR     "The specified file could not be renamed. Please ensure that it is not in use."
+    IDS_TOOLBAR_BACK        "Vorige"
+    IDS_TOOLBAR_FORWARD     "Volgende"
+    IDS_TOOLBAR_UP          "Up"
+END
+
+STRINGTABLE 
+BEGIN
+    IDS_TOOLBAR_FOLDERS     "Mappen"
+    IDS_TOOLBAR_COPYTO      "Copy To"
+    IDS_TOOLBAR_MOVETO      "Move To"
+END
+
+STRINGTABLE 
+BEGIN
+    IDS_TOOLBAR_NEWFOLDER   "Nieuwe Map"
+    IDS_TOOLBAR_COPY        "Kopiëren"
+    IDS_TOOLBAR_CUT         "Knippen"
+    IDS_TOOLBAR_PASTE       "Plakken"
+    IDS_TOOLBAR_DELETE      "Verwijderen"
+    IDS_TOOLBAR_VIEWS       "Views"
+    IDS_TOOLBAR_SEARCH      "Search"
+    IDS_TOOLBAR_PROPERTIES  "Eigenschappen"
+    IDS_TOOLBAR_REFRESH     "Vernieuwen"
+    IDS_GENERAL_SELECTED_ONEITEM "item geselecteerd"
+END
+
+STRINGTABLE 
+BEGIN
+    IDS_GENERAL_SELECTED_MOREITEMS "geselecteerde items"
+    IDS_GENERAL_ONEITEM     "item"
+    IDS_GENERAL_MOREITEMS   "items"
+    IDS_GENERAL_VIRTUALFOLDER "Virtueel Folder"
+    IDS_GENERAL_FREE        "free"
+    IDS_GENERAL_FREESPACE   "Free Space"
+    IDS_GENERAL_TOTALSIZE   "Totaal Grootte"
+    IDS_TOOLBAR_ADDBOOKMARK "Bookmark the current tab"
+    IDS_TOOLBAR_NEWTAB      "Create a new tab"
+    IDS_TOOLBAR_SHOWCOMMANDPROMPT "Show Command Prompt"
+    IDS_TOOLBAR_ORGANIZEBOOKMARKS "Organize Bookmarks"
+    IDS_SEPARATOR           "Separator"
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_TAB_RENAMETAB       "Allows the specfiied tab to be renamed"
+    IDM_VIEW_SETDEFAULTCOLUMNS "Sets the default columns used for each tab"
+    IDM_EDIT_UNDO           "Undo any previous file operation"
+    IDM_TOOLBARS_DRIVES     "Shows/Hides the drives toolbar"
+END
+
+STRINGTABLE 
+BEGIN
+    IDS_NEWFOLDERERROR      "The folder could not be created. Please ensure you have sufficient priveleges to create a new folder in this directory."
+    IDS_BOOKMARKDLG_NAME    "Name"
+    IDS_BOOKMARKDLG_LOCATION "Location"
+    IDS_BOOKMARKDLG_DESCRIPTION "Description"
+    IDS_ERR_FILENAMEINVALID "A file name cannot contain any of the following characters:\n\t \\ / : * ? "" < > |"
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_BT_OPEN             "Opens the selected bookmark within the current tab"
+    IDM_BT_NEWBOOKMARK      "Creates a new bookmark"
+    IDM_BT_NEWFOLDER        "Creates a new bookmark folder"
+    IDM_BT_DELETE           "Deletes the selected bookmark"
+    IDM_BT_PROPERTIES       "Shows the properties of the selected bookmark"
+    IDM_BT_OPENINNEWTAB     "Opens the selected bookmark in a new tab"
+    IDM_TOOLBARS_LOCKTOOLBARS "Prevents the toolbars from been moved"
+    IDM_TOOLBARS_APPLICATIONTOOLBAR "Shows/Hides the application toolbar"
+END
+
+STRINGTABLE 
+BEGIN
+    IDS_COLUMN_DESCRIPTION_NAME "Bestandsnaam"
+    IDS_COLUMN_DESCRIPTION_TYPE "Bestandstype"
+    IDS_COLUMN_DESCRIPTION_SIZE "Logische bestandsgrootte"
+    IDS_COLUMN_DESCRIPTION_MODIFIED "Wijzigingsdatum Bestand"
+    IDS_COLUMN_DESCRIPTION_ATTRIBUTES "Bestandskenmerken"
+    IDS_COLUMN_DESCRIPTION_REALSIZE "Fysieke bestandsgrootte"
+    IDS_COLUMN_DESCRIPTION_SHORTNAME "DOS 8.3 naam"
+    IDS_COLUMN_DESCRIPTION_OWNER "Eigenaar Bestand"
+    IDS_COLUMN_DESCRIPTION_PRODUCTNAME 
+                            "Productnaam geassocieerd met uitvoerbaar bestand"
+    IDS_COLUMN_DESCRIPTION_COMPANY "Bedrijf geassocieerd met uitvoerbaar bestand"
+    IDS_COLUMN_DESCRIPTION_DESCRIPTION "Beschrijving Bestand"
+    IDS_COLUMN_DESCRIPTION_FILEVERSION 
+                            "Versie geassocieerd met uitvoerbaar bestand of DLL"
+    IDS_COLUMN_DESCRIPTION_PRODUCTVERSION "Product versie"
+    IDS_COLUMN_DESCRIPTION_SHORTCUTTO "Doel geassoceerd met een snelkoppeling"
+    IDS_COLUMN_DESCRIPTION_HARDLINKS 
+                            "Geeft aantal vaste koppelingen aan, geassocieerd met een bestand"
+    IDS_COLUMN_DESCRIPTION_EXTENSION "Bestandsnaam extensie"
+END
+
+STRINGTABLE 
+BEGIN
+    IDS_COLUMN_DESCRIPTION_CREATED "Datum Aangemaakt"
+    IDS_COLUMN_DESCRIPTION_ACCESSED "Datum laatst geopend"
+    IDS_COLUMN_DESCRIPTION_TITLE "Bestandstitel"
+    IDS_COLUMN_DESCRIPTION_SUBJECT "Bestandsonderwerp"
+    IDS_COLUMN_DESCRIPTION_AUTHOR "Auteur geassoceerd met een bestand"
+    IDS_COLUMN_DESCRIPTION_KEYWORDS "Trefwoorden geassocieerd met een bestand"
+    IDS_COLUMN_DESCRIPTION_COMMENT "Opmerkingen geassocieerd met een bestand"
+    IDS_COLUMN_DESCRIPTION_CAMERAMODEL 
+                            "Cameramodel geassocieerd met een afbeeldingsbestand"
+    IDS_COLUMN_DESCRIPTION_DATETAKEN "opname gemaakt op"
+    IDS_COLUMN_DESCRIPTION_WIDTH "Afbeeldingsbreedte"
+    IDS_COLUMN_DESCRIPTION_HEIGHT "Afbeeldingshoogte"
+    IDS_COLUMN_DESCRIPTION_TOTALSIZE "Totale grootte van een schijf"
+    IDS_COLUMN_DESCRIPTION_FREESPACE "Beschikbare vrije ruimte op een schijf"
+    IDS_COLUMN_DESCRIPTION_FILESYSTEM "Geïnstalleerd Bestandssysteem op een schijf"
+    IDS_COLUMN_DESCRIPTION_NUMPRINTERDOCUMENTS 
+                            "Number of documents associated with a printer"
+    IDS_COLUMN_DESCRIPTION_PRINTERCOMMENTS 
+                            "opmerkingen geassocieerd met een printer"
+END
+
+STRINGTABLE 
+BEGIN
+    IDS_COLUMN_DESCRIPTION_PRINTERLOCATION "Locatie van een printer"
+    IDS_COLUMN_DESCRIPTION_NETWORKADAPTER_STATUS "Status van een netwerkadapter"
+    IDS_NETWORKADAPTER_CONNECTED "Verbonden"
+    IDS_NETWORKADAPTER_DISCONNECTED "Uitgeschakeld"
+    IDS_NETWORKADAPTER_TESTING "Testen"
+    IDS_NETWORKADAPTER_UNKNOWN "Onbekend"
+    IDS_NETWORKADAPTER_DORMANT "Slapend"
+    IDS_NETWORKADAPTER_NOTPRESENT "Niet aanwezig"
+    IDS_NETWORKADAPTER_LOWLAYER "diepere laag niet operationeel"
+    IDS_ERR_FILEMANAGERSETTING 
+                            "Error encountered while changing default file manager status. Please ensure you have administrator privileges."
+    IDS_BOOKMARK_DELETE     "Are you sure you want to delete this bookmark?"
+    IDS_APPLICATIONBUTTON_DELETE 
+                            "Are you sure you want to delete this application button?"
+    IDS_VIEW_EXTRALARGEICONS "Extra Large Icons"
+    IDS_VIEW_LARGEICONS     "Large Icons"
+    IDS_VIEW_MEDIUMICONS    "Medium Icons"
+    IDS_VIEW_ICONS          "Icons"
+END
+
+STRINGTABLE 
+BEGIN
+    IDS_VIEW_SMALLICONS     "Small Icons"
+    IDS_COLUMN_NAME_NAME    "Naam"
+    IDS_COLUMN_NAME_TYPE    "Type"
+    IDS_COLUMN_NAME_SIZE    "Grootte"
+    IDS_COLUMN_NAME_DATEMODIFIED "Gewijzigd op"
+    IDS_COLUMN_NAME_ATTRIBUTES "Kenmerken"
+    IDS_COLUMN_NAME_REALSIZE "Size On Disk"
+    IDS_COLUMN_NAME_SHORTNAME "8.3 Name"
+    IDS_COLUMN_NAME_OWNER   "Eigenaar"
+    IDS_COLUMN_NAME_PRODUCTNAME "Productnaam"
+    IDS_COLUMN_NAME_COMPANY "Bedrijf"
+    IDS_COLUMN_NAME_DESCRIPTION "Beschrijving"
+    IDS_COLUMN_NAME_FILEVERSION "Bestandversie"
+    IDS_COLUMN_NAME_PRODUCTVERSION "Productversie"
+    IDS_COLUMN_NAME_SHORTCUTTO "Snelkoppeling naar"
+    IDS_COLUMN_NAME_HARDLINKS "Vaste Koppelingen"
+END
+
+STRINGTABLE 
+BEGIN
+    IDS_COLUMN_NAME_EXTENSION "Extensies"
+    IDS_COLUMN_NAME_CREATED "Gemaakt Op"
+    IDS_COLUMN_NAME_ACCESSED "Laatst Geopend Op"
+    IDS_COLUMN_NAME_TITLE   "Titel"
+    IDS_COLUMN_NAME_SUBJECT "Onderwerp"
+    IDS_COLUMN_NAME_AUTHOR  "Auteur"
+    IDS_COLUMN_NAME_KEYWORDS "Trefwoorden"
+    IDS_COLUMN_NAME_COMMENT "Opmerkingen"
+    IDS_COLUMN_NAME_CAMERAMODEL "Cameramodel"
+    IDS_COLUMN_NAME_DATETAKEN "Afbeelding gemaakt Op"
+    IDS_COLUMN_NAME_WIDTH   "Breedte"
+    IDS_COLUMN_NAME_HEIGHT  "Hoogte"
+    IDS_COLUMN_NAME_VIRTUALCOMMENTS "Opmerkingen"
+    IDS_COLUMN_NAME_TOTALSIZE "Total Size"
+    IDS_COLUMN_NAME_FREESPACE "Free Space"
+    IDS_COLUMN_NAME_FILESYSTEM "Bestandssysteem"
+END
+
+STRINGTABLE 
+BEGIN
+    IDS_COLUMN_NAME_VIRTUALTYPE "Type"
+    IDS_COLUMN_NAME_ORIGINALLOCATION "Original Location"
+    IDS_COLUMN_NAME_DATEDELETED "Date Deleted"
+    IDS_COLUMN_NAME_NUMPRINTERDOCUMENTS "Documents"
+    IDS_COLUMN_NAME_PRINTERSTATUS "Status"
+    IDS_COLUMN_NAME_PRINTERCOMMENTS "Opmerkingen"
+    IDS_COLUMN_NAME_PRINTERLOCATION "Locatie"
+    IDS_COLUMN_NAME_NETWORKADAPTER_STATUS "Status"
+    IDS_VIEW_LIST           "List"
+    IDS_VIEW_DETAILS        "Details"
+    IDS_VIEW_THUMBNAILS     "Thumbnails"
+    IDS_VIEW_TILES          "Tiles"
+    IDS_COLUMN_DESCRIPTION_BITRATE "Bit rate"
+    IDS_COLUMN_NAME_BITRATE "Bit rate"
+    IDS_COLUMN_NAME_COPYRIGHT "Copyright"
+    IDS_COLUMN_NAME_DURATION "Duration"
+END
+
+STRINGTABLE 
+BEGIN
+    IDS_ERR_FILENAMEINVALID_MSGTITLE "File name invalid"
+    IDS_OPTIONSDIALOG_TITLE "Options"
+    IDS_DEFAULTSETTINGS_NEWTAB "Select a default directory for new tabs"
+    IDS_FOLDERPANE_HEADER   "Folders"
+    IDS_DEFAULTCOLUMNS_GENERAL "General"
+    IDS_GENERAL_DATEMODIFIED "Date Modified"
+    IDS_GENERAL_NEW         "Ne&w"
+    IDS_GENERAL_TOTALFILESIZE "Total File Size"
+    IDS_GENERAL_CALCULATING "Calculating..."
+    IDS_TAB_CLOSE_TIP       "Close the current tab"
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_HEADER_MORE         "Select additional columns to show."
+    IDM_FILE_CLONEWINDOW    "Clones the current window"
+    IDM_DW_CHANGEDETAILS    "Changes the details shown within the display window"
+    IDM_DW_HIDEDISPLAYWINDOW "Hides the Display Window"
+    IDM_GROUPBY_ASCENDING   "Sorts groups in increasing order"
+    IDM_GROUPBY_DESCENDING  "Sorts groups in decreasing order"
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_FILE_COPYUNIVERSALFILEPATHS 
+                            "Copies the universal paths of all selected items"
+    IDM_TOOLS_SEARCHFORFILES "Search for files"
+    IDM_TOOLS_CUSTOMIZECOLORS "Customizes the colors used within the listview"
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_TOOLS_ADJUSTCOLORFILTERING "Configures color filtering"
+END
+
+STRINGTABLE 
+BEGIN
+    IDS_COLUMN_NAME_PROTECTED "Protected"
+    IDS_COLUMN_NAME_RATING  "Rating"
+    IDS_COLUMN_NAME_ALBUMARTIST "Album artist"
+    IDS_COLUMN_NAME_ALBUM   "Album"
+    IDS_COLUMN_NAME_BEATSPERMINUTE "Beats-per-minute"
+    IDS_COLUMN_NAME_COMPOSER "Composer"
+    IDS_COLUMN_NAME_CONDUCTOR "Conductor"
+    IDS_COLUMN_NAME_DIRECTOR "Director"
+    IDS_COLUMN_NAME_GENRE   "Genre"
+    IDS_COLUMN_NAME_LANGUAGE "Language"
+    IDS_COLUMN_NAME_BROADCASTDATE "Broadcast date"
+    IDS_COLUMN_NAME_CHANNEL "Channel"
+    IDS_COLUMN_NAME_STATIONNAME "Station name"
+    IDS_COLUMN_NAME_MOOD    "Mood"
+    IDS_COLUMN_NAME_PARENTALRATING "Parental rating"
+    IDS_COLUMN_NAME_PARENTALRATINGREASON "Parental rating reason"
+END
+
+STRINGTABLE 
+BEGIN
+    IDS_COLUMN_NAME_PERIOD  "Period"
+    IDS_COLUMN_NAME_PRODUCER "Producer"
+    IDS_COLUMN_NAME_PUBLISHER "Publisher"
+    IDS_COLUMN_NAME_WRITER  "Writer"
+    IDS_COLUMN_NAME_YEAR    "Year"
+    IDS_COLUMN_NAME_PRINTERMODEL "Model"
+    IDS_COLORRULE_DELETE    "Are you sure you want to delete this color rule?"
+    IDS_WILDCARDDESELECTION "Wildcard Deselection"
+    IDS_EDITCOLORRULE       "Edit Color Rule"
+    IDS_STOP                "Stop"
+    IDS_SEARCHING           "Searching %s..."
+    IDS_GENERAL_NEWAPPLICATIONBUTTON "New Application Button"
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_TOOLS_SEARCH        "Search for files"
+    IDM_VIEW_SAVECOLUMNLAYOUTASDEFAULT 
+                            "Set the layout of the current columns as the default layout"
+END
+
+STRINGTABLE 
+BEGIN
+    IDM_APP_OPEN            "Opens the selected application."
+    IDM_APP_NEW             "Creates a new application button"
+    IDM_APP_DELETE          "Deletes the selected application button"
+    IDM_APP_PROPERTIES      "Shows the properties of the selected application button"
+END
+
+#endif    // Dutch (Belgium) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+
+#ifndef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 3 resource.
+//
+
+
+/////////////////////////////////////////////////////////////////////////////
+#endif    // not APSTUDIO_INVOKED
+
