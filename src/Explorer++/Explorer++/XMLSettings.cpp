@@ -41,8 +41,7 @@ on each attribute. If the hash function or any of
 the attribute names change in any way, these values
 will need to be changed correspondingly. */
 #define HASH_ALWAYSOPENINNEWTAB		1123321600
-#define HASH_ALWAYSSHOWSIZESINBYTES	1986148483
-#define HASH_AUTOARRANGEGLOBAL		151507311
+#define HASH_AUTOARRANGE			2003969022
 #define HASH_CONFIRMCLOSETABS		2636757395
 #define HASH_DISPLAYCENTRECOLOR		3404143227
 #define HASH_DISPLAYFONT			362757714
@@ -61,36 +60,38 @@ will need to be changed correspondingly. */
 #define HASH_SHOWFOLDERSIZES		3684676528
 #define HASH_SHOWFRIENDLYDATES		467626964
 #define HASH_SHOWFULLTITLEPATH		1871292168
-#define HASH_SHOWGRIDLINESGLOBAL	1707929656
-#define HASH_SHOWHIDDENGLOBAL		558199811
+#define HASH_SHOWGRIDLINES			3344834567
+#define HASH_SHOWHIDDENFILES		536220357
 #define HASH_SHOWSTATUSBAR			3554629247
 #define HASH_SHOWINFOTIPS			3018038962
 #define HASH_SHOWTOOLBAR			1852868921
-#define HASH_SORTASCENDINGGLOBAL	2605638058
+#define HASH_SORTASCENDING			132932601
 #define HASH_STARTUPMODE			1344265373
 #define HASH_TOOLBARSTATE			3436473849
 #define HASH_TREEVIEWDELAYENABLED	2186637066
 #define HASH_TREEVIEWWIDTH			4257779536
-#define HASH_VIEWMODEGLOBAL			3743629718
+#define HASH_VIEWMODE				1621246693
 #define HASH_POSITION				3300187802
 #define HASH_LOCKTOOLBARS			3842965076
 #define HASH_NEWTABDIRECTORY		3570078203
 #define HASH_INFOTIPTYPE			3366492864
 #define HASH_SHOWAPPLICATIONTOOLBAR	101571053
 #define HASH_USEFULLROWSELECT		3780943197
-#define HASH_SHOWINGROUPSGLOBAL		4239388334
+#define HASH_SHOWINGROUPS			1809382909
 #define HASH_EXTENDTABCONTROL		4097866437
 #define HASH_SHOWFILEPREVIEWS		1834921243
 #define HASH_REPLACEEXPLORERMODE	2422294263
 #define HASH_SHOWUSERNAMETITLEBAR	2618183549
-#define HASH_HIDESYSTEMFILESGLOBAL	1667356744
-#define HASH_HIDELINKEXTENSIONGLOBAL	1073100667
-#define HASH_HIDERECYCLEBINGLOBAL	3329734032
-#define HASH_HIDESYSVOLINFOGLOBAL	3592382252
+#define HASH_HIDESYSTEMFILES		229260311
+#define HASH_HIDELINKEXTENSION		2319446282
+#define HASH_HIDERECYCLEBIN			4027958111
+#define HASH_HIDESYSVOLINFO			1739550715
 #define HASH_ALLOWMULTIPLEINSTANCES	3463984536
 #define HASH_ONECLICKACTIVATE		1118178238
 #define HASH_FORCESAMETABWIDTH		2315576081
 #define HASH_DOUBLECLICKTABCLOSE	1866215987
+#define HASH_DRIVESTBDISPLAYNAME    3967574143
+#define HASH_DRIVESTBOPENINNEWTAB   1401722866
 #define HASH_HANDLEZIPFILES			1074212343
 #define HASH_INSERTSORTED			1109371947
 #define HASH_SHOWPRIVILEGETITLEBAR	4071561587
@@ -221,7 +222,7 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("AlwaysShowTabBar"),NXMLSettings::EncodeBoolValue(m_bAlwaysShowTabBar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("AutoArrangeGlobal"),NXMLSettings::EncodeBoolValue(m_bAutoArrangeGlobal));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("AutoArrange"),NXMLSettings::EncodeBoolValue(m_pCommonSettings->m_bAutoArrange));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("CheckBoxSelection"),NXMLSettings::EncodeBoolValue(m_bCheckBoxSelection));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -229,7 +230,7 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ConfirmCloseTabs"),NXMLSettings::EncodeBoolValue(m_bConfirmCloseTabs));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DisableFolderSizesNetworkRemovable"),NXMLSettings::EncodeBoolValue(m_bDisableFolderSizesNetworkRemovable));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DisableFolderSizesNetworkRemovable"),NXMLSettings::EncodeBoolValue(m_pCommonSettings->m_bDisableFolderSizesNetworkRemovable));
 
 	COLORREF CentreColor;
 
@@ -286,25 +287,29 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DoubleClickTabClose"),NXMLSettings::EncodeBoolValue(m_bDoubleClickTabClose));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DrivesTBDisplayName"),NXMLSettings::EncodeBoolValue(m_bDrivesTBDisplayName));
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DrivesTBOpenInNewTab"),NXMLSettings::EncodeBoolValue(m_bDrivesTBOpenInNewTab));
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ExtendTabControl"),NXMLSettings::EncodeBoolValue(m_bExtendTabControl));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ForceSameTabWidth"),NXMLSettings::EncodeBoolValue(m_bForceSameTabWidth));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ForceSize"),NXMLSettings::EncodeBoolValue(m_bForceSize));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ForceSize"),NXMLSettings::EncodeBoolValue(m_pCommonSettings->m_bForceSize));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HandleZipFiles"),NXMLSettings::EncodeBoolValue(m_bHandleZipFiles));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HandleZipFiles"),NXMLSettings::EncodeBoolValue(m_pCommonSettings->m_bHandleZipFiles));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideLinkExtensionGlobal"),NXMLSettings::EncodeBoolValue(m_bHideLinkExtensionGlobal));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideLinkExtension"),NXMLSettings::EncodeBoolValue(m_pCommonSettings->m_bHideLinkExtension));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideRecycleBinGlobal"),NXMLSettings::EncodeBoolValue(m_bHideRecycleBinGlobal));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideRecycleBin"),NXMLSettings::EncodeBoolValue(m_pCommonSettings->m_bHideRecycleBin));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideSystemFilesGlobal"),NXMLSettings::EncodeBoolValue(m_bHideSystemFilesGlobal));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideSystemFiles"),NXMLSettings::EncodeBoolValue(m_pCommonSettings->m_bHideSystemFiles));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideSysVolInfoGlobal"),NXMLSettings::EncodeBoolValue(m_bHideSysVolInfoGlobal));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideSysVolInfo"),NXMLSettings::EncodeBoolValue(m_pCommonSettings->m_bHideSysVolInfo));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("InfoTipType"),NXMLSettings::EncodeIntValue(m_InfoTipType));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("InfoTipType"),NXMLSettings::EncodeIntValue(m_pCommonSettings->m_InfoTipType));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("InsertSorted"),NXMLSettings::EncodeBoolValue(m_bInsertSorted));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("InsertSorted"),NXMLSettings::EncodeBoolValue(m_pCommonSettings->m_bInsertSorted));
 
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	_itow_s(m_Language,szValue,SIZEOF_ARRAY(szValue),10);
@@ -324,16 +329,14 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("NewTabDirectory"),m_DefaultTabDirectory);
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("OneClickActivate"),NXMLSettings::EncodeBoolValue(m_bOneClickActivate));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("OneClickActivate"),NXMLSettings::EncodeBoolValue(m_pCommonSettings->m_bOneClickActivate));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("OverwriteExistingFilesConfirmation"),NXMLSettings::EncodeBoolValue(m_bOverwriteExistingFilesConfirmation));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("OverwriteExistingFilesConfirmation"),NXMLSettings::EncodeBoolValue(m_pCommonSettings->m_bOverwriteExistingFilesConfirmation));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("PlayNavigationSound"),NXMLSettings::EncodeBoolValue(m_bPlayNavigationSound));
-
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("PlayNavigationSound"),NXMLSettings::EncodeBoolValue(m_pCommonSettings->m_bPlayNavigationSound));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	_itow_s(m_ReplaceExplorerMode,szValue,SIZEOF_ARRAY(szValue),10);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ReplaceExplorerMode"),szValue);
-
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowAddressBar"),NXMLSettings::EncodeBoolValue(m_bShowAddressBar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -345,25 +348,25 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowDisplayWindow"),NXMLSettings::EncodeBoolValue(m_bShowDisplayWindow));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowExtensions"),NXMLSettings::EncodeBoolValue(m_bShowExtensionsGlobal));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowExtensions"),NXMLSettings::EncodeBoolValue(m_pCommonSettings->m_bShowExtensions));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFilePreviews"),NXMLSettings::EncodeBoolValue(m_bShowFilePreviews));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFolders"),NXMLSettings::EncodeBoolValue(m_bShowFolders));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFolderSizes"),NXMLSettings::EncodeBoolValue(m_bShowFolderSizes));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFolderSizes"),NXMLSettings::EncodeBoolValue(m_pCommonSettings->m_bShowFolderSizes));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFriendlyDates"),NXMLSettings::EncodeBoolValue(m_bShowFriendlyDatesGlobal));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFriendlyDates"),NXMLSettings::EncodeBoolValue(m_pCommonSettings->m_bShowFriendlyDates));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFullTitlePath"),NXMLSettings::EncodeBoolValue(m_bShowFullTitlePath));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowGridlinesGlobal"),NXMLSettings::EncodeBoolValue(m_bShowGridlinesGlobal));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowGridlines"),NXMLSettings::EncodeBoolValue(m_pCommonSettings->m_bShowGridlines));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowHiddenGlobal"),NXMLSettings::EncodeBoolValue(m_bShowHiddenGlobal));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowHiddenFiles"),NXMLSettings::EncodeBoolValue(m_pCommonSettings->m_bShowHiddenFiles));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowInfoTips"),NXMLSettings::EncodeBoolValue(m_bShowInfoTips));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowInfoTips"),NXMLSettings::EncodeBoolValue(m_pCommonSettings->m_bShowInfoTips));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowInGroupsGlobal"),NXMLSettings::EncodeBoolValue(m_bShowInGroupsGlobal));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowInGroups"),NXMLSettings::EncodeBoolValue(m_pCommonSettings->m_bShowInGroups));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowPrivilegeLevelInTitleBar"),NXMLSettings::EncodeBoolValue(m_bShowPrivilegeLevelInTitleBar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -379,7 +382,7 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("SizeDisplayFormat"),NXMLSettings::EncodeIntValue(m_SizeDisplayFormat));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("SortAscendingGlobal"),NXMLSettings::EncodeBoolValue(m_bSortAscendingGlobal));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("SortAscending"),NXMLSettings::EncodeBoolValue(m_pCommonSettings->m_bSortAscending));
 
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	_itow_s(m_StartupMode,szValue,SIZEOF_ARRAY(szValue),10);
@@ -433,8 +436,8 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("TreeViewWidth"),szValue);
 
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	_itow_s(m_ViewModeGlobal,szValue,SIZEOF_ARRAY(szValue),10);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ViewModeGlobal"),szValue);
+	_itow_s(m_pCommonSettings->m_ViewMode,szValue,SIZEOF_ARRAY(szValue),10);
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ViewMode"),szValue);
 
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsnt,pe);
 
@@ -541,9 +544,6 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 						else
 							MapTabAttributeValue(bstrName,bstrValue,&pSettings[i],&pTabInfo[i]);
 					}
-
-					pSettings[i].bShowFolderSizes = m_bShowFolderSizes;
-					pSettings[i].bDisableFolderSizesNetworkRemovable = m_bDisableFolderSizesNetworkRemovable;
 
 					hr = pNode->get_firstChild(&pColumnsNode);
 
@@ -706,9 +706,6 @@ void Explorerplusplus::SaveTabSettingsToXMLnternal(MSXML2::IXMLDOMDocument *pXML
 
 		m_pShellBrowser[(int)tcItem.lParam]->GetFilter(szFilter,SIZEOF_ARRAY(szFilter));
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Filter"),szFilter);
-
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ShowGridlines"),
-			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->QueryGridlinesActive()));
 
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ShowHidden"),
 			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->QueryShowHidden()));
@@ -2195,8 +2192,8 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_bAlwaysShowTabBar = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_AUTOARRANGEGLOBAL:
-		m_bAutoArrangeGlobal = NXMLSettings::DecodeBoolValue(wszValue);
+	case HASH_AUTOARRANGE:
+		m_pCommonSettings->m_bAutoArrange = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_CHECKBOXSELECTION:
@@ -2212,7 +2209,7 @@ WCHAR *wszName,WCHAR *wszValue)
 		break;
 
 	case HASH_DISABLEFOLDERSIZENETWORKREMOVABLE:
-		m_bDisableFolderSizesNetworkRemovable = NXMLSettings::DecodeBoolValue(wszValue);
+		m_pCommonSettings->m_bDisableFolderSizesNetworkRemovable = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_DISPLAYCENTRECOLOR:
@@ -2240,6 +2237,14 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_bDoubleClickTabClose = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
+	case HASH_DRIVESTBDISPLAYNAME:
+		m_bDrivesTBDisplayName = NXMLSettings::DecodeBoolValue(wszValue);
+		break;
+
+	case HASH_DRIVESTBOPENINNEWTAB:
+		m_bDrivesTBOpenInNewTab = NXMLSettings::DecodeBoolValue(wszValue);
+		break;
+
 	case HASH_EXTENDTABCONTROL:
 		m_bExtendTabControl = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
@@ -2249,31 +2254,31 @@ WCHAR *wszName,WCHAR *wszValue)
 		break;
 
 	case HASH_FORCESIZE:
-		m_bForceSize = NXMLSettings::DecodeBoolValue(wszValue);
+		m_pCommonSettings->m_bForceSize = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_HANDLEZIPFILES:
-		m_bHandleZipFiles = NXMLSettings::DecodeBoolValue(wszValue);
+		m_pCommonSettings->m_bHandleZipFiles = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_HIDELINKEXTENSIONGLOBAL:
-		m_bHideLinkExtensionGlobal = NXMLSettings::DecodeBoolValue(wszValue);
+	case HASH_HIDELINKEXTENSION:
+		m_pCommonSettings->m_bHideLinkExtension = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_HIDESYSTEMFILESGLOBAL:
-		m_bHideSystemFilesGlobal = NXMLSettings::DecodeBoolValue(wszValue);
+	case HASH_HIDESYSTEMFILES:
+		m_pCommonSettings->m_bHideSystemFiles = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_INSERTSORTED:
-		m_bInsertSorted = NXMLSettings::DecodeBoolValue(wszValue);
+		m_pCommonSettings->m_bInsertSorted = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_HIDERECYCLEBINGLOBAL:
-		m_bHideRecycleBinGlobal = NXMLSettings::DecodeBoolValue(wszValue);
+	case HASH_HIDERECYCLEBIN:
+		m_pCommonSettings->m_bHideRecycleBin = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_HIDESYSVOLINFOGLOBAL:
-		m_bHideSysVolInfoGlobal = NXMLSettings::DecodeBoolValue(wszValue);
+	case HASH_HIDESYSVOLINFO:
+		m_pCommonSettings->m_bHideSysVolInfo = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_LANGUAGE:
@@ -2298,15 +2303,15 @@ WCHAR *wszName,WCHAR *wszValue)
 		break;
 
 	case HASH_ONECLICKACTIVATE:
-		m_bOneClickActivate = NXMLSettings::DecodeBoolValue(wszValue);
+		m_pCommonSettings->m_bOneClickActivate = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_OVERWRITEEXISTINGFILESCONFIRMATION:
-		m_bOverwriteExistingFilesConfirmation = NXMLSettings::DecodeBoolValue(wszValue);
+		m_pCommonSettings->m_bOverwriteExistingFilesConfirmation = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_PLAYNAVIGATIONSOUND:
-		m_bPlayNavigationSound = NXMLSettings::DecodeBoolValue(wszValue);
+		m_pCommonSettings->m_bPlayNavigationSound = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_REPLACEEXPLORERMODE:
@@ -2334,7 +2339,7 @@ WCHAR *wszName,WCHAR *wszValue)
 		break;
 
 	case HASH_SHOWEXTENSIONS:
-		m_bShowExtensionsGlobal = NXMLSettings::DecodeBoolValue(wszValue);
+		m_pCommonSettings->m_bShowExtensions = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_SHOWFILEPREVIEWS:
@@ -2346,31 +2351,31 @@ WCHAR *wszName,WCHAR *wszValue)
 		break;
 
 	case HASH_SHOWFOLDERSIZES:
-		m_bShowFolderSizes = NXMLSettings::DecodeBoolValue(wszValue);
+		m_pCommonSettings->m_bShowFolderSizes = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_SHOWFRIENDLYDATES:
-		m_bShowFriendlyDatesGlobal = NXMLSettings::DecodeBoolValue(wszValue);
+		m_pCommonSettings->m_bShowFriendlyDates = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_SHOWFULLTITLEPATH:
 		m_bShowFullTitlePath = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_SHOWGRIDLINESGLOBAL:
-		m_bShowGridlinesGlobal = NXMLSettings::DecodeBoolValue(wszValue);
+	case HASH_SHOWGRIDLINES:
+		m_pCommonSettings->m_bShowGridlines = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_SHOWHIDDENGLOBAL:
-		m_bShowHiddenGlobal = NXMLSettings::DecodeBoolValue(wszValue);
+	case HASH_SHOWHIDDENFILES:
+		m_pCommonSettings->m_bShowHiddenFiles = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_SHOWINFOTIPS:
-		m_bShowInfoTips = NXMLSettings::DecodeBoolValue(wszValue);
+		m_pCommonSettings->m_bShowInfoTips = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_SHOWINGROUPSGLOBAL:
-		m_bShowInGroupsGlobal = NXMLSettings::DecodeBoolValue(wszValue);
+	case HASH_SHOWINGROUPS:
+		m_pCommonSettings->m_bShowInGroups = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_SHOWPRIVILEGETITLEBAR:
@@ -2401,8 +2406,8 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_SizeDisplayFormat = (SizeDisplayFormat_t)NXMLSettings::DecodeIntValue(wszValue);
 		break;
 
-	case HASH_SORTASCENDINGGLOBAL:
-		m_bSortAscendingGlobal = NXMLSettings::DecodeBoolValue(wszValue);
+	case HASH_SORTASCENDING:
+		m_pCommonSettings->m_bSortAscending = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_STARTUPMODE:
@@ -2506,8 +2511,8 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_TreeViewWidth = NXMLSettings::DecodeIntValue(wszValue);
 		break;
 
-	case HASH_VIEWMODEGLOBAL:
-		m_ViewModeGlobal = NXMLSettings::DecodeIntValue(wszValue);
+	case HASH_VIEWMODE:
+		m_pCommonSettings->m_ViewMode = NXMLSettings::DecodeIntValue(wszValue);
 		break;
 
 	case HASH_POSITION:
@@ -2565,7 +2570,7 @@ WCHAR *wszName,WCHAR *wszValue)
 		break;
 
 	case HASH_INFOTIPTYPE:
-		m_InfoTipType = NXMLSettings::DecodeIntValue(wszValue);
+		m_pCommonSettings->m_InfoTipType = NXMLSettings::DecodeIntValue(wszValue);
 		break;
 	}
 }
@@ -2585,10 +2590,6 @@ InitialSettings_t *pSettings,TabInfo_t *pTabInfo)
 	{
 		StringCchCopy(pSettings->szFilter,SIZEOF_ARRAY(pSettings->szFilter),
 			wszValue);
-	}
-	else if(lstrcmp(wszName,L"ShowGridlines") == 0)
-	{
-		pSettings->bGridlinesActive = NXMLSettings::DecodeBoolValue(wszValue);
 	}
 	else if(lstrcmp(wszName,L"ShowHidden") == 0)
 	{

@@ -43,6 +43,7 @@
 #define IDR_GROUPBY_MENU                225
 #define IDD_OPTIONS_WINDOW              227
 #define IDD_CUSTOMIZECOLORS             228
+#define IDR_VIEWBY_MENU                 234
 #define IDC_DEFAULTCOLUMNS_DESCRIPTION  1001
 #define IDC_COLUMNS_DESCRIPTION         1001
 #define IDC_SETTINGS_CHECK_EXTENSIONS   1002
@@ -112,13 +113,13 @@
 #define IDC_ORGANIZE_PROPERTIES         1116
 #define IDC_ORGANIZE_MOVEUP             1117
 #define IDC_STATIC_PREVIEWDISPLAY       1118
-#define IDC_SHOWHIDDENGLOBAL            1123
+#define IDC_SHOWHIDDENFILES	            1123
 #define IDC_DEFAULT_SMALLICONS          1124
 #define IDC_DEFAULT_LIST                1125
 #define IDC_DEFAULT_DETAILS             1126
-#define IDC_SORTASCENDINGGLOBAL         1128
-#define IDC_AUTOARRANGEGLOBAL           1129
-#define IDC_SHOWINGROUPSGLOBAL          1130
+#define IDC_SORTASCENDING		        1128
+#define IDC_AUTOARRANGE					1129
+#define IDC_SHOWINGROUPS				1130
 #define IDC_BP_EDIT_NAME                1131
 #define IDC_BP_EDIT_LOCATION            1132
 #define IDC_BP_EDIT_DESCRIPTION         1133
@@ -230,8 +231,9 @@
 #define IDC_CHECK_CASEINSENSITIVE       1282
 #define IDC_SETTINGS_CHECK_RECYCLE_BIN  1283
 #define IDC_SETTINGS_CHECK_SYSVOL_INFO  1284
-#define IDC_SYSLINK1                    1285
 #define IDC_LINK_STATUS                 1285
+#define IDC_DRIVES_DISPLAY_NAME         1286
+#define IDC_DRIVES_OPEN_IN_NEWTAB       1287
 #define IDS_COLUMN_DESCRIPTION_NAME     2000
 #define IDS_COLUMN_DESCRIPTION_TYPE     2001
 #define IDS_COLUMN_DESCRIPTION_SIZE     2002
@@ -523,7 +525,10 @@
 #define IDM_TAB_LOCKTAB                 40249
 #define IDM_TAB_REFRESH                 40250
 #define IDM_TAB_CLOSETAB                40251
+#define IDM_TAB_REOPENTAB               40252
 #define IDM_TAB_LOCKTABANDADDRESS       40253
+#define IDM_TAB_MOVETONEWWINDOW         40254
+#define IDM_TAB_DULICATETONEWWINDOW     40255
 #define IDM_ACTIONS_SPLITFILE           40257
 #define IDM_ACTIONS_MERGEFILES          40260
 #define IDM_ACTIONS_DESTROYFILES        40261
@@ -565,6 +570,7 @@
 #define IDM_VIEW_GROUPBY                40377
 #define IDM_POPUP_GROUPBY               40378
 #define IDM_POPUP_SORTBY                40379
+#define IDM_POPUP_VIEWBY                40380
 #define IDM_GROUPBY_ASCENDING           40382
 #define IDM_GROUPBY_DESCENDING          40383
 #define IDM_TOOLS_ADJUSTCOLORFILTERING  40387
@@ -579,6 +585,7 @@
 #define IDM_MASSRENAME_COUNTER          40416
 #define IDM_TOOLS_SEARCH                40417
 #define IDM_VIEW_SAVECOLUMNLAYOUTASDEFAULT 40419
+#define IDM_VIEW_VIEWBY                 40428
 #define IDM_SORTBY_NAME                 50000
 #define IDM_SORTBY_SIZE                 50001
 #define IDM_SORTBY_TYPE                 50002
@@ -670,9 +677,9 @@
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        232
-#define _APS_NEXT_COMMAND_VALUE         40428
-#define _APS_NEXT_CONTROL_VALUE         1286
-#define _APS_NEXT_SYMED_VALUE           101
+#define _APS_NEXT_RESOURCE_VALUE        236
+#define _APS_NEXT_COMMAND_VALUE         40430
+#define _APS_NEXT_CONTROL_VALUE         1288
+#define _APS_NEXT_SYMED_VALUE           102
 #endif
 #endif

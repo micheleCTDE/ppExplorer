@@ -6,8 +6,9 @@
 #include <list>
 #include <vector>
 #include "../Helper/Buffer.h"
-#include "../Helper/iDirectoryMonitor.h"
+#include "../Helper/GlobalSettings.h"
 #include "../Helper/DropHandler.h"
+#include "../Helper/iDirectoryMonitor.h"
 
 using namespace std;
 
@@ -42,13 +43,10 @@ public:
 	HTREEITEM			LocateDeletedItem(IN TCHAR *szFullFileName);
 	HTREEITEM			LocateItemByPath(TCHAR *szItemPath,BOOL bExpand);
 	void				EraseItems(HTREEITEM hParent);
-	HTREEITEM			CheckAgainstDesktop(TCHAR *szFullFileName);
+	HTREEITEM			LocateItemOnDesktopTree(TCHAR *szFullFileName);
 	BOOL				QueryDragging(void);
 	DWORD WINAPI		Thread_SubFolders(LPVOID pParam);
 	DWORD WINAPI		Thread_AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
-	void				SetShowHidden(BOOL bShowHidden);
-	void				SetHideRecycleBin(BOOL bHideRecycleBin);
-	void				SetHideSysVolInfo(BOOL bHideSysVolInfo);
 	void				RefreshAllIcons(void);
 
 	/* Sorting. */
@@ -73,7 +71,6 @@ private:
 	LRESULT		OnSetCursor(void);
 
 	void		DirectoryModified(DWORD dwAction,TCHAR *szFullFileName);
-
 	void		DirectoryAltered(void);
 	HTREEITEM	AddRoot(void);
 	void		AddItem(TCHAR *szFullFileName);
@@ -83,6 +80,7 @@ private:
 	void		RemoveItem(TCHAR *szFullFileName);
 	void		RemoveItem(HTREEITEM hItem);
 	void		UpdateParent(TCHAR *szParent);
+	void		UpdateParent(HTREEITEM hParent);
 	LRESULT CALLBACK	OnDeviceChange(WPARAM wParam,LPARAM lParam);
 	void		OnGetDisplayInfo(LPARAM lParam);
 	void		UpdateChildren(HTREEITEM hParent,LPITEMIDLIST pidlParent);
@@ -117,6 +115,8 @@ private:
 	void		MonitorDrive(TCHAR *szDrive);
 	HTREEITEM	DetermineDriveSortedPosition(HTREEITEM hParent,TCHAR *szItemName);
 	HTREEITEM	DetermineItemSortedPosition(HTREEITEM hParent,TCHAR *szItem);
+	BOOL		IsDesktop(TCHAR *szPath);
+	BOOL		IsDesktopSubChild(TCHAR *szFullFileName);
 
 
 
@@ -155,15 +155,13 @@ private:
 		int		iMonitorId;
 	} DriveEvent_t;
 
+	CGlobalSettings		*m_pCommonSettings;
 	HWND				m_hTreeView;
 	HWND				m_hParent;
 	int					m_iRefCount;
 	IDirectoryMonitor	*m_pDirMon;
 	TCHAR				m_szOldName[MAX_PATH];
 	BOOL				m_bRightClick;
-	BOOL				m_bShowHidden;
-	BOOL				m_bHideRecycleBin;
-	BOOL				m_bHideSysVolInfo;
 
 	/* Subfolder thread. */
 	CRITICAL_SECTION	m_csSubFolders;

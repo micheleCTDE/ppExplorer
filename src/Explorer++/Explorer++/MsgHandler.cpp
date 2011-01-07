@@ -116,6 +116,7 @@ void Explorerplusplus::OnWindowCreate(void)
 	SetMenu(m_hContainer,LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_MAINMENU)));
 	m_hArrangeSubMenu				= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_ARRANGEMENU)),0);
 	m_hGroupBySubMenu				= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_GROUPBY_MENU)),0);
+	m_hViewBySubMenu				= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_VIEWBY_MENU)),0);
 	m_hBookmarksMenu				= GetSubMenu(GetMenu(m_hContainer),6);
 	m_hTabRightClickMenu			= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_TAB_RCLICK)),0);
 	m_hToolbarRightClickMenu		= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_TOOLBAR_MENU)),0);
@@ -123,7 +124,6 @@ void Explorerplusplus::OnWindowCreate(void)
 	m_hApplicationRightClickMenu	= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_APPLICATIONTOOLBAR_MENU)),0);
 	m_hDisplayWindowRightClickMenu	= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_DISPLAYWINDOW_RCLICK)),0);
 	m_hViewsMenu					= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_VIEWS_MENU)),0);
-
 	HBITMAP hb;
 
 	/* Large and small image lists for the main toolbar. */
@@ -155,10 +155,6 @@ void Explorerplusplus::OnWindowCreate(void)
 	size initially. */
 	ResizeWindows();
 
-	/* Settings cannot be applied until
-	all child windows have been created. */
-	ApplyLoadedSettings();
-
 	/* Taskbar thumbnails can only be shown in
 	Windows 7, so we'll set the internal setting to
 	false if we're running on an earlier version
@@ -181,9 +177,6 @@ void Explorerplusplus::OnWindowCreate(void)
 	pLoadSave->Release();
 	pLoadSave = NULL;
 
-
-
-
 	SHChangeNotifyEntry shcne;
 
 	/* Don't need to specify any file for this notification. */
@@ -194,9 +187,6 @@ void Explorerplusplus::OnWindowCreate(void)
 	be done after the tabs have been created. */
 	SHChangeNotifyRegister(m_hContainer,SHCNRF_ShellLevel,SHCNE_ASSOCCHANGED,
 		WM_USER_ASSOCCHANGED,1,&shcne);
-
-
-
 
 	/* Mark the main menus as owner drawn. */
 	InitializeMenus();
@@ -656,13 +646,13 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bO
 	if(SUCCEEDED(hr))
 	{
 		if((uAttributes & SFGAO_FOLDER) && (uAttributes & SFGAO_STREAM) &&
-			!m_bHandleZipFiles)
+			!m_pCommonSettings->m_bHandleZipFiles)
 		{
 			/* Don't open zip file as folder. */
 			OpenFileItem(pidlItem,EMPTY_STRING);
 		}
 		else if(((uAttributes & SFGAO_FOLDER) && (uAttributes & SFGAO_STREAM)
-			&& m_bHandleZipFiles) || ((uAttributes & SFGAO_FOLDER) && !bControlPanelParent))
+			&& m_pCommonSettings->m_bHandleZipFiles) || ((uAttributes & SFGAO_FOLDER) && !bControlPanelParent))
 		{
 			OpenFolderItem(pidlItem,bOpenInNewTab,bOpenInNewWindow);
 		}
@@ -1773,6 +1763,12 @@ HRESULT Explorerplusplus::BrowseFolder(TCHAR *szPath,UINT wFlags)
 HRESULT Explorerplusplus::BrowseFolder(TCHAR *szPath,UINT wFlags,
 BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow)
 {
+	return BrowseFolder(szPath, wFlags, bOpenInNewTab, bSwitchToNewTab, bOpenInNewWindow, FALSE, NULL);
+}
+
+HRESULT Explorerplusplus::BrowseFolder(TCHAR *szPath,UINT wFlags,
+BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow,BOOL bUseCustomName,TCHAR *szName)
+{
 	LPITEMIDLIST	pidl = NULL;
 	HRESULT			hr = S_FALSE;
 
@@ -1781,7 +1777,7 @@ BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow)
 	by the shellbrowser (e.g. when browsing back/forward). */
 	hr = GetIdlFromParsingName(szPath,&pidl);
 
-	BrowseFolder(pidl,wFlags,bOpenInNewTab,bSwitchToNewTab,bOpenInNewWindow);
+	BrowseFolder(pidl,wFlags,bOpenInNewTab,bSwitchToNewTab,bOpenInNewWindow,bUseCustomName,szName);
 
 	if(SUCCEEDED(hr))
 	{
@@ -1818,6 +1814,12 @@ HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 
 HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,
 BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow)
+{
+	return BrowseFolder(pidlDirectory, wFlags, bOpenInNewTab, bSwitchToNewTab, bOpenInNewWindow, FALSE, 0);
+}
+
+HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,
+BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow,BOOL bUseCustomName,TCHAR *szName)
 {
 	HRESULT hr = E_FAIL;
 	int iTabObjectIndex = -1;
@@ -1860,10 +1862,24 @@ BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow)
 		}
 		else
 		{
-			if(m_TabInfo[m_iObjectIndex].bAddressLocked)
-				hr = CreateNewTab(pidlDirectory,NULL,NULL,TRUE,&iTabObjectIndex);
+			if (m_TabInfo[m_iObjectIndex].bAddressLocked)
+			{
+				bSwitchToNewTab = TRUE;
+			}
+			TabInfo_t tabInfo;
+			tabInfo.bUseCustomName = bUseCustomName;
+			tabInfo.bAddressLocked = FALSE;
+			tabInfo.bLocked = FALSE;
+			if (bUseCustomName != FALSE && szName != NULL)
+			{
+				StringCchCopy(tabInfo.szName, SIZEOF_ARRAY(tabInfo.szName),szName);
+			}
 			else
-				hr = CreateNewTab(pidlDirectory,NULL,NULL,bSwitchToNewTab,&iTabObjectIndex);
+			{
+				tabInfo.bUseCustomName = FALSE;
+				StringCchCopy(tabInfo.szName, SIZEOF_ARRAY(tabInfo.szName),_T(""));
+			}
+			hr = CreateNewTab(pidlDirectory,NULL,&tabInfo,bSwitchToNewTab,&iTabObjectIndex);
 		}
 
 		if(SUCCEEDED(hr))
@@ -2967,7 +2983,7 @@ void Explorerplusplus::SetupJumplistTasks()
 
 void Explorerplusplus::PlayNavigationSound(void)
 {
-	if(m_bPlayNavigationSound)
+	if(m_pCommonSettings->m_bPlayNavigationSound)
 	{
 		PlaySound(MAKEINTRESOURCE(IDR_WAVE_NAVIGATIONSTART),NULL,
 			SND_RESOURCE|SND_ASYNC);

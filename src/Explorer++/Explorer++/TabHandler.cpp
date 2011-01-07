@@ -149,7 +149,7 @@ int *pTabObjectIndex)
 	if(m_hListView[iTabId] == NULL)
 		return E_FAIL;
 
-	ListView_ActivateOneClickSelect(m_hListView[iTabId],m_bOneClickActivate);
+	ListView_ActivateOneClickSelect(m_hListView[iTabId],m_pCommonSettings->m_bOneClickActivate);
 
 	/* Set the listview to its initial size. */
 	SetListViewInitialPosition(m_hListView[iTabId]);
@@ -161,17 +161,10 @@ int *pTabObjectIndex)
 		BOOL bFound = FALSE;
 
 		/* These settings are program-wide. */
-		is.bGridlinesActive		= m_bShowGridlinesGlobal;
-		is.bShowHidden			= m_bShowHiddenGlobal;
-		is.bShowInGroups		= m_bShowInGroupsGlobal;
-		is.bSortAscending		= m_bSortAscendingGlobal;
-		is.bAutoArrange			= m_bAutoArrangeGlobal;
-		is.bShowFolderSizes		= m_bShowFolderSizes;
-		is.bDisableFolderSizesNetworkRemovable = m_bDisableFolderSizesNetworkRemovable;
-		is.bHideSystemFiles		= m_bHideSystemFilesGlobal;
-		is.bHideLinkExtension	= m_bHideLinkExtensionGlobal;
-		is.bHideRecycleBin		= m_bHideRecycleBinGlobal;
-		is.bHideSysVolInfo		= m_bHideSysVolInfoGlobal;
+		is.bShowHidden			= m_pCommonSettings->m_bShowHiddenFiles;
+		is.bShowInGroups		= m_pCommonSettings->m_bShowInGroups;
+		is.bSortAscending		= m_pCommonSettings->m_bSortAscending;
+		is.bAutoArrange			= m_pCommonSettings->m_bAutoArrange;
 
 		/* Check if there are any specific settings saved
 		for the specified directory. */
@@ -204,7 +197,7 @@ int *pTabObjectIndex)
 		else
 		{
 			is.SortMode				= DEFAULT_SORT_MODE;
-			is.ViewMode				= m_ViewModeGlobal;
+			is.ViewMode				= m_pCommonSettings->m_ViewMode;
 			is.bApplyFilter			= FALSE;
 
 			StringCchCopy(is.szFilter,SIZEOF_ARRAY(is.szFilter),EMPTY_STRING);
@@ -221,7 +214,6 @@ int *pTabObjectIndex)
 		pSettings = &is;
 	}
 
-	pSettings->bForceSize	= m_bForceSize;
 	pSettings->sdf			= m_SizeDisplayFormat;
 
 	InitializeFolderView(m_hContainer,m_hListView[iTabId],
@@ -247,15 +239,6 @@ int *pTabObjectIndex)
 
 	m_pFolderView[iTabId]->SetId(iTabId);
 	m_pFolderView[iTabId]->SetResourceModule(g_hLanguageModule);
-
-	m_pShellBrowser[iTabId]->SetHideSystemFiles(m_bHideSystemFilesGlobal);
-	m_pShellBrowser[iTabId]->SetShowExtensions(m_bShowExtensionsGlobal);
-	m_pShellBrowser[iTabId]->SetHideLinkExtension(m_bHideLinkExtensionGlobal);
-	m_pShellBrowser[iTabId]->SetShowFolderSizes(m_bShowFolderSizes);
-	m_pShellBrowser[iTabId]->SetShowFriendlyDates(m_bShowFriendlyDatesGlobal);
-	m_pShellBrowser[iTabId]->SetInsertSorted(m_bInsertSorted);
-	m_pShellBrowser[iTabId]->SetHideRecycleBin(m_bHideRecycleBinGlobal);
-	m_pShellBrowser[iTabId]->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
 
 	/* Browse folder sends a message back to the main window, which
 	attempts to contact the new tab (needs to be created before browsing
@@ -284,11 +267,6 @@ int *pTabObjectIndex)
 	/* SBSP_SAMEBROWSER is used internally. Ignored
 	by the shellbrowser. */
 	uFlags = SBSP_ABSOLUTE;
-
-	/* These settings are applied to all tabs (i.e. they
-	are not tab specific). Send them to the browser
-	regardless of whether it loads its own settings or not. */
-	PushGlobalSettingsToTab(iTabId);
 
 	hr = m_pShellBrowser[iTabId]->BrowseFolder(pidlDirectory,uFlags);
 
@@ -1057,6 +1035,13 @@ HRESULT Explorerplusplus::CloseTab(int TabIndex)
 
 	ListViewIndex = (int)tcItem.lParam;
 
+	ClosedTabInfo_t closedTabInfo;
+	closedTabInfo.tabInfo = m_TabInfo[ListViewIndex];
+	m_pShellBrowser[ListViewIndex]->QueryCurrentDirectory(MAX_PATH,closedTabInfo.szDirectory);
+	m_closedTabs.push(closedTabInfo);
+
+	lEnableMenuItem(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,TRUE);
+
 	EnterCriticalSection(&g_csDirMonCallback);
 	ReleaseTabId(ListViewIndex);
 	LeaveCriticalSection(&g_csDirMonCallback);
@@ -1292,6 +1277,8 @@ void Explorerplusplus::OnInitTabMenu(WPARAM wParam)
 	lCheckMenuItem(hTabMenu,IDM_TAB_LOCKTABANDADDRESS,m_TabInfo[(int)tcItem.lParam].bAddressLocked);
 	lEnableMenuItem(hTabMenu,IDM_TAB_CLOSETAB,
 		!(m_TabInfo[(int)tcItem.lParam].bLocked || m_TabInfo[(int)tcItem.lParam].bAddressLocked));
+	if (m_closedTabs.size() == 0)
+		lEnableMenuItem(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,FALSE);
 }
 
 void Explorerplusplus::OnTabCtrlLButtonDown(WPARAM wParam,LPARAM lParam)
@@ -1478,12 +1465,43 @@ void Explorerplusplus::ProcessTabCommand(UINT uMenuID,int iTabHit)
 			OnLockTabAndAddress(iTabHit);
 			break;
 
+		case IDM_TAB_DULICATETONEWWINDOW:
+			{
+				LPITEMIDLIST pidlDirectory = NULL;
+				pidlDirectory = m_pShellBrowser[iTabHit]->QueryCurrentDirectoryIdl();
+				BrowseFolder(pidlDirectory,SBSP_ABSOLUTE,TRUE,TRUE,TRUE);
+			}
+			break;
+
+		case IDM_TAB_MOVETONEWWINDOW:
+			{
+				LPITEMIDLIST pidlDirectory = NULL;
+				pidlDirectory = m_pShellBrowser[iTabHit]->QueryCurrentDirectoryIdl();
+				BrowseFolder(pidlDirectory,SBSP_ABSOLUTE,TRUE,TRUE,TRUE);
+				CloseTab(iTabHit);
+			}
+			break;
+
 		case IDM_TAB_CLOSEOTHERTABS:
 			CloseOtherTabs(iTabHit);
 			break;
 
 		case IDM_TAB_CLOSETAB:
 			CloseTab(iTabHit);
+			break;
+
+		case IDM_TAB_REOPENTAB:
+			{
+				if (m_closedTabs.size() > 0)
+				{
+					ClosedTabInfo_t closedTab = m_closedTabs.top();
+					BrowseFolder(closedTab.szDirectory,SBSP_ABSOLUTE,TRUE,TRUE,FALSE,
+						closedTab.tabInfo.bUseCustomName,closedTab.tabInfo.szName);
+					m_closedTabs.pop();
+				}
+				if (m_closedTabs.size() == 0)
+					lEnableMenuItem(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,FALSE);
+			}
 			break;
 
 		default:

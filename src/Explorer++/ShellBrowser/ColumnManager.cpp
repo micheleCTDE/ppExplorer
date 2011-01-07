@@ -518,7 +518,7 @@ int CFolderView::SetAllFolderSizeColumnData(void)
 							m_pExtraItemInfo[(int)lvItem.lParam].bFolderSizeRetrieved = TRUE;
 
 							FormatSizeString(lTotalFolderSize,lpszFileSize,SIZEOF_ARRAY(lpszFileSize),
-								m_bForceSize,m_SizeDisplayFormat);
+								m_pCommonSettings->m_bForceSize,m_SizeDisplayFormat);
 
 							ListView_SetItemText(m_hListView,iItem,iColumnIndex,lpszFileSize);
 						}
@@ -583,7 +583,7 @@ int CFolderView::SetSizeColumnData(HWND hListView,int iItem,int iColumn)
 			lFileSize.HighPart = m_pwfdFiles[(int)lvItem.lParam].nFileSizeHigh;
 
 			FormatSizeString(lFileSize,lpszFileSize,SIZEOF_ARRAY(lpszFileSize),
-				m_bForceSize,m_SizeDisplayFormat);
+				m_pCommonSettings->m_bForceSize,m_SizeDisplayFormat);
 
 			ListView_SetItemText(hListView,iItem,iColumn,lpszFileSize);
 		}
@@ -630,7 +630,7 @@ int CFolderView::SetRealSizeColumnData(HWND hListView,int iItem,int iColumn)
 			lRealFileSize.HighPart = m_pwfdFiles[(int)File.lParam].nFileSizeHigh;
 
 			FormatSizeString(lRealFileSize,lpszFileSize,SIZEOF_ARRAY(lpszFileSize),
-				m_bForceSize,m_SizeDisplayFormat);
+				m_pCommonSettings->m_bForceSize,m_SizeDisplayFormat);
 		}
 
 		ListView_SetItemText(hListView,iItem,iColumn,lpszFileSize);
@@ -683,8 +683,8 @@ void CFolderView::SetTotalSizeColumnData(int iItem,int iColumn,BOOL bTotalSize)
 	LPITEMIDLIST pidlComplete	= NULL;
 	IShellFolder *pShellFolder	= NULL;
 	LPITEMIDLIST pidlRelative	= NULL;
-	ULARGE_INTEGER nTotalBytes;
-	ULARGE_INTEGER nFreeBytes;
+	ULARGE_INTEGER nTotalBytes	= {0,0};
+	ULARGE_INTEGER nFreeBytes	= {0,0};
 	LVITEM File;
 	TCHAR szItem[MAX_PATH];
 	TCHAR szSizeBuf[32];
@@ -711,21 +711,29 @@ void CFolderView::SetTotalSizeColumnData(int iItem,int iColumn,BOOL bTotalSize)
 
 		if(bRoot)
 		{
-			BOOL bRes;
+			BOOL bRes = FALSE;
+			SHFILEINFO shfi;
 
-			bRes = GetDiskFreeSpaceEx(szItem,NULL,&nTotalBytes,&nFreeBytes);
+			SHGetFileInfo(szItem,0,&shfi,sizeof(shfi),SHGFI_TYPENAME);
+
+			if (StrStrI(shfi.szTypeName,_T("Inch Floppy Disk")) == NULL)
+			{
+				// GetDiskFreeSpaceEx is slow for floppy drives (and makes a loud sound).
+				// so ignore drives of type: *-Inch Floppy Disk.
+				bRes = GetDiskFreeSpaceEx(szItem,NULL,&nTotalBytes,&nFreeBytes);
+			}
 
 			if(bRes)
 			{
 				if(bTotalSize)
 				{
 					FormatSizeString(nTotalBytes,szSizeBuf,
-						SIZEOF_ARRAY(szSizeBuf),m_bForceSize,m_SizeDisplayFormat);
+						SIZEOF_ARRAY(szSizeBuf),m_pCommonSettings->m_bForceSize,m_SizeDisplayFormat);
 				}
 				else
 				{
 					FormatSizeString(nFreeBytes,szSizeBuf,
-						SIZEOF_ARRAY(szSizeBuf),m_bForceSize,m_SizeDisplayFormat);
+						SIZEOF_ARRAY(szSizeBuf),m_pCommonSettings->m_bForceSize,m_SizeDisplayFormat);
 				}
 			}
 			else
@@ -816,17 +824,17 @@ int CFolderView::SetTimeColumnData(HWND hListView,int iItem,int iColumn,int Time
 		{
 		case COLUMN_TIME_MODIFIED:
 			iReturn = CreateFileTimeString(&m_pwfdFiles[(int)File.lParam].ftLastWriteTime,
-				lpszFileTime,SIZEOF_ARRAY(lpszFileTime),m_bShowFriendlyDates);
+				lpszFileTime,SIZEOF_ARRAY(lpszFileTime),m_pCommonSettings->m_bShowFriendlyDates);
 			break;
 
 		case COLUMN_TIME_CREATED:
 			iReturn = CreateFileTimeString(&m_pwfdFiles[(int)File.lParam].ftCreationTime,
-				lpszFileTime,SIZEOF_ARRAY(lpszFileTime),m_bShowFriendlyDates);
+				lpszFileTime,SIZEOF_ARRAY(lpszFileTime),m_pCommonSettings->m_bShowFriendlyDates);
 			break;
 
 		case COLUMN_TIME_ACCESSED:
 			iReturn = CreateFileTimeString(&m_pwfdFiles[(int)File.lParam].ftLastAccessTime,
-				lpszFileTime,SIZEOF_ARRAY(lpszFileTime),m_bShowFriendlyDates);
+				lpszFileTime,SIZEOF_ARRAY(lpszFileTime),m_pCommonSettings->m_bShowFriendlyDates);
 			break;
 		}
 

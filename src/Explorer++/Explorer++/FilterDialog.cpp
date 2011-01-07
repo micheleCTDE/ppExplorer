@@ -82,6 +82,8 @@ INT_PTR CALLBACK Explorerplusplus::FilterProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 						Filter_t	Filter;
 						int			iBufSize;
 
+						m_pActiveShellBrowser->SetDirChangedKeepFilter(true);
+
 						hComboBox = GetDlgItem(hDlg,IDC_FILTER_COMBOBOX);
 
 						iBufSize = GetWindowTextLength(hComboBox);
@@ -100,6 +102,8 @@ INT_PTR CALLBACK Explorerplusplus::FilterProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 						FilterSaveState(hDlg);
 
 						EndDialog(hDlg,0);
+
+						m_pActiveShellBrowser->SetDirChangedKeepFilter(false);
 					}
 					break;
 

@@ -282,7 +282,7 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 				if(bValid)
 				{
 					FormatSizeString(pDWFolderSizeCompletion->liFolderSize,szFolderSize,
-						SIZEOF_ARRAY(szFolderSize),m_bForceSize,m_SizeDisplayFormat);
+						SIZEOF_ARRAY(szFolderSize),m_pCommonSettings->m_bForceSize,m_SizeDisplayFormat);
 
 					LoadString(g_hLanguageModule,IDS_GENERAL_TOTALSIZE,
 						szTotalSize,SIZEOF_ARRAY(szTotalSize));
@@ -530,7 +530,14 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			{
 				pszDrivePath = (TCHAR *)tbButton.dwData;
 
-				BrowseFolder(pszDrivePath,SBSP_ABSOLUTE);
+				if (m_bDrivesTBOpenInNewTab == TRUE)
+				{
+					BrowseFolder(pszDrivePath,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
+				}
+				else
+				{
+					BrowseFolder(pszDrivePath,SBSP_ABSOLUTE);
+				}
 			}
 		}
 	}
@@ -723,6 +730,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		case IDM_TOOLBARS_DRIVES:
 			m_bShowDrivesToolbar = !m_bShowDrivesToolbar;
 			ShowMainRebarBand(m_hDrivesToolbar,m_bShowDrivesToolbar);
+			DrivesToolbarRefreshAllIcons(); // Refresh volume labels
 			AdjustFolderPanePosition();
 			ResizeWindows();
 			break;
@@ -1304,6 +1312,40 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			}
 			break;
 
+		case IDM_BOOKMARKS_BOOKMARKALLTABS:
+			{
+				AddBookmarkInfo_t abi;
+
+				abi.pContainer		= (void *)this;
+				abi.pParentBookmark	= NULL;
+
+				int NumTabs = TabCtrl_GetItemCount(m_hTabCtrl);
+				for (int i = 0;i < NumTabs;i++)
+				{
+					TCITEM tcItem;
+
+					tcItem.mask = TCIF_PARAM;
+					TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
+
+					abi.pidlDirectory	= m_pShellBrowser[tcItem.lParam]->QueryCurrentDirectoryIdl();
+					abi.bExpandInitial	= FALSE;
+
+					DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_ADD_BOOKMARK),
+						hwnd,BookmarkTabDlgProcStub,(LPARAM)&abi);
+
+					CoTaskMemFree(abi.pidlDirectory);
+				}
+
+				/* It's possible the dialog may have been cancelled
+				or closed, but that the bookmarks menu still needs
+				to be updated. This is the case when (for example),
+				a new bookmark folder is created, and the dialog
+				is cancelled. */
+				InsertBookmarksIntoMenu();
+			}
+
+			break;
+
 		case TOOLBAR_ORGANIZEBOOKMARKS:
 		case IDM_BOOKMARKS_ORGANIZEBOOKMARKS:
 			DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_ORGANIZE_BOOKMARKS),
@@ -1517,7 +1559,7 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 	switch(nmhdr->code)
 	{
 		case NM_CLICK:
-			if(m_bOneClickActivate)
+			if(m_pCommonSettings->m_bOneClickActivate)
 				OnListViewDoubleClick(&((NMITEMACTIVATE *)lParam)->hdr);
 			break;
 

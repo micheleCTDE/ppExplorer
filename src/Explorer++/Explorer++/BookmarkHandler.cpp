@@ -81,12 +81,11 @@ void Explorerplusplus::InsertBookmarksIntoMenu(void)
 	int				nBookmarksAddedToMenu;
 	int				i = 0;
 
-	nBookmarksAddedToMenu = GetMenuItemCount(m_hBookmarksMenu) - 3;
+	nBookmarksAddedToMenu = GetMenuItemCount(m_hBookmarksMenu) - MENU_BOOKMARK_STARTPOS;
 
 	if(nBookmarksAddedToMenu > 0)
 	{
-		/* First, delete any previous bookmarks from the
-		menu. */
+		/* First, delete any previous bookmarks from the menu. */
 		for(i = nBookmarksAddedToMenu - 1;i >= 0;i--)
 		{
 			mii.cbSize	= sizeof(mii);

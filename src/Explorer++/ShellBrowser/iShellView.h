@@ -69,15 +69,8 @@ typedef struct
 	BOOL	bShowInGroups;
 	BOOL	bShowHidden;
 	BOOL	bAutoArrange;
-	BOOL	bGridlinesActive;
 	BOOL	bApplyFilter;
-	BOOL	bShowFolderSizes;
-	BOOL	bDisableFolderSizesNetworkRemovable;
 	BOOL	bHideSystemFiles;
-	BOOL	bHideLinkExtension;
-	BOOL	bHideRecycleBin;
-	BOOL	bHideSysVolInfo;
-	BOOL	bForceSize;
 	SizeDisplayFormat_t	sdf;
 	TCHAR	szFilter[512];
 
@@ -90,14 +83,6 @@ typedef struct
 	list<Column_t>	*pNetworkConnectionsColumnList;
 	list<Column_t>	*pMyNetworkPlacesColumnList;
 } InitialSettings_t;
-
-typedef struct
-{
-	BOOL bShowExtensions;
-	BOOL bShowSizesInBytes;
-	BOOL bShowFriendlyDates;
-	BOOL bShowFolderSizes;
-} GlobalSettings_t;
 
 typedef struct
 {
@@ -343,6 +328,8 @@ __interface IShellBrowser2 : IUnknown
 	virtual BOOL			GetFilterStatus(void);
 	virtual void			GetFilter(TCHAR *szFilter,int cchMax);
 	virtual void			SetFilter(TCHAR *szFilter);
+	virtual void			SetDirChangedKeepFilter(bool bValue);
+	virtual bool			GetDirChangedKeepFilter();
 	virtual BOOL			ToggleSortAscending(void);
 	virtual BOOL			ToggleAutoArrange(void);
 	virtual BOOL			QuerySortAscending(void);
@@ -357,11 +344,9 @@ __interface IShellBrowser2 : IUnknown
 	virtual BOOL			QueryDragging(void);
 	virtual void			ColumnClicked(int iColumn);
 	virtual void			QueryCurrentSortModes(list<int> *pSortModes);
-	virtual void			SetGlobalSettings(GlobalSettings_t *gs);
 	virtual int				QueryNumSelected(void);
 	virtual size_t			QueryNumActiveColumns(void);
-	virtual void			ToggleGridlines(void);
-	virtual BOOL			QueryGridlinesActive(void);
+	virtual void			SetGridlines(void);
 	virtual HICON			GetItemIcon(int iItem);
 	virtual void			ExportCurrentColumns(list<Column_t> *pColumns);
 	virtual void			ImportColumns(list<Column_t> *pColumns,BOOL bColumnsSwapped);
@@ -370,24 +355,6 @@ __interface IShellBrowser2 : IUnknown
 	virtual void			QueueRename(LPITEMIDLIST pidlItem);
 	virtual void			RefreshAllIcons(void);
 	virtual void			OnDeviceChange(WPARAM wParam,LPARAM lParam);
-	virtual void			SetHideSystemFiles(BOOL bHideSystemFiles);
-	virtual BOOL			GetHideSystemFiles(void);
-	virtual void			SetShowExtensions(BOOL bShowExtensions);
-	virtual BOOL			GetShowExtensions(void);
-	virtual void			SetHideLinkExtension(BOOL bHideLinkExtension);
-	virtual BOOL			GetHideLinkExtension(void);
-	virtual void			SetShowFolderSizes(BOOL bShowFolderSizes);
-	virtual BOOL			GetShowFolderSizes(void);
-	virtual void			SetDisableFolderSizesNetworkRemovable(BOOL bDisableFolderSizesNetworkRemovable);
-	virtual void			SetShowFriendlyDates(BOOL bShowFriendlyDates);
-	virtual BOOL			GetShowFriendlyDates(void);
-	virtual void			SetInsertSorted(BOOL bInsertSorted);
-	virtual BOOL			GetInsertSorted(void);
-	virtual void			SetHideRecycleBin(BOOL bHideRecycleBin);
-	virtual BOOL			GetHideRecycleBin(void);
-	virtual void			SetHideSysVolInfo(BOOL bHideSysVolInfo);
-	virtual BOOL			GetHideSysVolInfo(void);
-	virtual void			SetForceSize(BOOL bForceSize);
 	virtual void			SetSizeDisplayFormat(SizeDisplayFormat_t sdf);
 };
 

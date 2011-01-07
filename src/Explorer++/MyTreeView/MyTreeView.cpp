@@ -57,8 +57,9 @@ list<TreeViewInfo_t> g_pTreeViewInfoList;
 CMyTreeView::CMyTreeView(HWND hTreeView,HWND hParent,IDirectoryMonitor *pDirMon,
 HANDLE hIconsThread)
 {
-	m_hTreeView = hTreeView;
-	m_hParent = hParent;
+	m_hTreeView			= hTreeView;
+	m_hParent			= hParent;
+	m_pCommonSettings	= CGlobalSettings::GetInstance();
 	
 	SetWindowSubclass(m_hTreeView,TreeViewProcStub,0,(DWORD_PTR)this);
 
@@ -85,10 +86,6 @@ HANDLE hIconsThread)
 	m_bDragging			= FALSE;
 	m_bDragCancelled	= FALSE;
 	m_bDragAllowed		= FALSE;
-
-	m_bShowHidden		= TRUE;
-	m_bHideRecycleBin	= FALSE;
-	m_bHideSysVolInfo	= FALSE;
 
 	InitializeDragDropHelpers();
 
@@ -605,7 +602,7 @@ HTREEITEM hParent)
 
 	EnumFlags = SHCONTF_FOLDERS;
 
-	if(m_bShowHidden)
+	if(m_pCommonSettings->m_bShowHiddenFiles)
 		EnumFlags |= SHCONTF_INCLUDEHIDDEN;
 
 	hr = pShellFolder->EnumObjects(NULL,EnumFlags,&pEnumIDList);
@@ -645,14 +642,16 @@ HTREEITEM hParent)
 						StrRetToBuf(&str,rgelt,ItemName,SIZEOF_ARRAY(ItemName));
 
 						// Hides $RECYCLE.BIN folder
-						if(m_bHideRecycleBin)
+						if(m_pCommonSettings->m_bHideRecycleBin)
 						{
-							if (lstrcmpi(ItemName,_T("$RECYCLE.BIN")) == 0)
+							if (lstrcmpi(ItemName,_T("$RECYCLE.BIN")) == 0 ||
+								lstrcmpi(ItemName,_T("RECYCLER")) == 0 ||
+								lstrcmpi(ItemName,_T("RECYCLE BIN")) == 0)
 								bSkipItem = TRUE;
 						}
 
 						// Hides "System Volume Information" folder
-						if(m_bHideSysVolInfo)
+						if(m_pCommonSettings->m_bHideSysVolInfo)
 						{
 							if (lstrcmpi(ItemName,_T("System Volume Information")) == 0)
 								bSkipItem = TRUE;
@@ -852,7 +851,7 @@ LPITEMIDLIST pidlDirectory,HTREEITEM hParent)
 
 	EnumFlags = SHCONTF_FOLDERS;
 
-	if(m_bShowHidden)
+	if(m_pCommonSettings->m_bShowHiddenFiles)
 		EnumFlags |= SHCONTF_INCLUDEHIDDEN;
 
 	hr = pShellFolder->EnumObjects(NULL,EnumFlags,&pEnumIDList);
@@ -1287,7 +1286,7 @@ HTREEITEM CMyTreeView::LocateItemInternal(LPITEMIDLIST pidlDirectory,BOOL bOnlyL
 
 	/* Keep searching until the specified item
 	is found or it is found the item does not
-	exist in the trrview.
+	exist in the treeview.
 	Look through each item, once an ancestor is
 	found, look through it's children, expanding
 	the parent node if necessary. */
@@ -1433,47 +1432,63 @@ HTREEITEM CMyTreeView::LocateItemByPath(TCHAR *szItemPath,BOOL bExpand)
 	return hItem;
 }
 
-HTREEITEM CMyTreeView::CheckAgainstDesktop(TCHAR *szFullFileName)
+/* Locate an item which is a Desktop (sub)child, if visible.
+   Does not expand any item */
+HTREEITEM CMyTreeView::LocateItemOnDesktopTree(TCHAR *szFullFileName)
 {
 	HTREEITEM	hItem;
 	TVITEMEX	tvItem;
-	TCHAR		szPath[MAX_PATH];
 	TCHAR		szFileName[MAX_PATH];
 	TCHAR		szDesktop[MAX_PATH];
-	TCHAR		szCurrent[MAX_PATH];
-	BOOL		bDesktop;
+	TCHAR		szCurrentItem[MAX_PATH];
+	TCHAR		*pItemName, *next_token;
+	BOOL		bDesktop, bFound;
 
-	StringCchCopy(szPath,MAX_PATH,szFullFileName);
-	PathRemoveFileSpec(szPath);
+	bDesktop = IsDesktopSubChild(szFullFileName);
 
+	if (!bDesktop)
+		return NULL;
+
+	StringCchCopy(szFileName,SIZEOF_ARRAY(szFileName), szFullFileName);
+	
 	SHGetFolderPath(NULL,CSIDL_DESKTOP,NULL,SHGFP_TYPE_CURRENT,szDesktop);
 
-	bDesktop = (lstrcmp(szPath,szDesktop) == 0);
+	pItemName = &szFileName[lstrlen(szDesktop)];
+	if(lstrlen(szFullFileName) > lstrlen(szDesktop))
+		pItemName++;  // Skip the "\\" after the desktop folder name
+	
+	next_token = NULL;
+	pItemName = cstrtok_s(pItemName,_T("\\"),&next_token);
 
-	/* Is this item on the desktop? */
-	if(bDesktop)
+	hItem = TreeView_GetRoot(m_hTreeView);
+
+	while(pItemName != NULL)
 	{
-		StringCchCopy(szFileName,MAX_PATH,szFullFileName);
-		PathStripPath(szFileName);
+		hItem = TreeView_GetChild(m_hTreeView,hItem);
+		bFound = FALSE;
 
-		hItem = TreeView_GetChild(m_hTreeView,TreeView_GetRoot(m_hTreeView));
-
-		while(hItem != NULL)
+		while(hItem != NULL && bFound == FALSE)
 		{
 			tvItem.mask			= TVIF_TEXT;
 			tvItem.hItem		= hItem;
-			tvItem.pszText		= szCurrent;
+			tvItem.pszText		= szCurrentItem;
 			tvItem.cchTextMax	= MAX_PATH;
 			TreeView_GetItem(m_hTreeView,&tvItem);
 
-			if(lstrcmp(szCurrent,szFileName) == 0)
-				return hItem;
-
-			hItem = TreeView_GetNextSibling(m_hTreeView,hItem);
+			if(lstrcmp(szCurrentItem,pItemName) == 0)
+				bFound = TRUE;
+			else
+				hItem = TreeView_GetNextSibling(m_hTreeView,hItem);
 		}
+
+		if(bFound == FALSE) 
+			return NULL;   // The item is not displayed on the desktop
+
+		// Item found, pass to sub-level
+		pItemName = cstrtok_s(next_token,_T("\\"),&next_token);
 	}
 
-	return NULL;
+	return hItem;
 }
 
 void CMyTreeView::EraseItems(HTREEITEM hParent)
@@ -1498,7 +1513,7 @@ void CMyTreeView::EraseItems(HTREEITEM hParent)
 		pItemInfo = &m_pItemInfo[(int)Item.lParam];
 
 		CoTaskMemFree((LPVOID)pItemInfo->pidl);
-		CoTaskMemFree((LPVOID)pItemInfo->pridl);
+		CoTaskMemFree((LPVOID)pItemInfo->pridl); 
 
 		/* Free up this items id. */
 		m_uItemMap[(int)Item.lParam] = 0;
@@ -1750,9 +1765,15 @@ void CMyTreeView::MonitorDrive(TCHAR *szDrive)
 	HDEVNOTIFY				hDevNotify;
 	DriveEvent_t			de;
 	int						iMonitorId;
+	SHFILEINFO				shfi;
 
-	/* Remote (i.e. network) drives will NOT be monitored. */
-	if(GetDriveType(szDrive) != DRIVE_REMOTE)
+	/* Remote (i.e. network) drives will NOT be monitored.
+	   CreateFile is slow for floppy drives (and makes a loud sound).
+	   so ignore drives of type: *-Inch Floppy Disk. */
+	SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_TYPENAME);
+
+	if(GetDriveType(szDrive) != DRIVE_REMOTE && 
+	   StrStrI(shfi.szTypeName,_T("Inch Floppy Disk")) == NULL)
 	{
 		hDrive = CreateFile(szDrive,
 			FILE_LIST_DIRECTORY,FILE_SHARE_READ|
@@ -1846,21 +1867,6 @@ ULONG __stdcall CMyTreeView::Release(void)
 BOOL CMyTreeView::QueryDragging(void)
 {
 	return m_bDragging;
-}
-
-void CMyTreeView::SetShowHidden(BOOL bShowHidden)
-{
-	m_bShowHidden = bShowHidden;
-}
-
-void CMyTreeView::SetHideRecycleBin(BOOL bHideRecycleBin)
-{
-	m_bHideRecycleBin = bHideRecycleBin;
-}
-
-void CMyTreeView::SetHideSysVolInfo(BOOL bHideSysVolInfo)
-{
-	m_bHideSysVolInfo = bHideSysVolInfo;
 }
 
 void CMyTreeView::RefreshAllIcons(void)
@@ -1990,4 +1996,22 @@ HRESULT CMyTreeView::OnBeginDrag(int iItemId,DragTypes_t DragType)
 	}
 
 	return hr;
+}
+
+BOOL CMyTreeView::IsDesktop(TCHAR *szPath)
+{
+	TCHAR szDesktop[MAX_PATH];
+
+	SHGetFolderPath(NULL,CSIDL_DESKTOP,NULL,SHGFP_TYPE_CURRENT,szDesktop);
+
+	return (lstrcmp(szPath,szDesktop) == 0);
+}
+
+BOOL CMyTreeView::IsDesktopSubChild(TCHAR *szFullFileName)
+{
+	TCHAR szDesktop[MAX_PATH];
+
+	SHGetFolderPath(NULL,CSIDL_DESKTOP,NULL,SHGFP_TYPE_CURRENT,szDesktop);
+
+	return (wcsncmp(szFullFileName,szDesktop,lstrlen(szDesktop)) == 0);
 }

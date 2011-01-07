@@ -170,6 +170,27 @@ ensure you have administrator privileges."),WINDOW_NAME,MB_ICONWARNING|MB_OK);
 
 			bExit = TRUE;
 		}
+		else if(lstrcmp(szPath,_T(".")) == 0)
+		{
+			TCHAR szParsingPath[MAX_PATH];
+			TCHAR szCurrentDirectory[MAX_PATH];
+
+			GetCurrentDirectory(SIZEOF_ARRAY(szCurrentDirectory),szCurrentDirectory);
+
+			/* To handle folders and drives correctly, we need to check when to add a 
+			   backslash to the path. For example
+			   - c: drive     : "GetCurrentDirectory" returns "c:\"
+			   - c:\dir folder: "GetCurrentDirectory" returns "c:\dir" */
+			int cdlgh = lstrlen(szCurrentDirectory);
+			if(szCurrentDirectory[cdlgh-1]!='\\' && cdlgh < MAX_PATH)
+			{
+				szCurrentDirectory[cdlgh]='\\';
+				szCurrentDirectory[cdlgh+1]='\0';
+			}
+
+			StringCchCopy(TabDirectory.Dir,SIZEOF_ARRAY(TabDirectory.Dir),szCurrentDirectory);
+			g_TabDirs.push_back(TabDirectory);
+		}
 		else
 		{
 			TCHAR szParsingPath[MAX_PATH];

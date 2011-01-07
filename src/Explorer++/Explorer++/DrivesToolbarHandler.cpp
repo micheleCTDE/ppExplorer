@@ -14,6 +14,7 @@
 #include "stdafx.h"
 #include "Explorer++.h"
 
+#include <sstream>
 
 LRESULT CALLBACK DrivesToolbarSubclassStub(HWND hwnd,UINT uMsg,
 WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
@@ -101,19 +102,46 @@ LRESULT Explorerplusplus::InsertDriveIntoDrivesToolbar(TCHAR *szDrive)
 	TBBUTTON	tbButton;
 	SHFILEINFO	shfi;
 	LRESULT		lResult;
-	TCHAR		szDisplayName[32];
+	TCHAR		szDisplayName[MAX_PATH];
 	TCHAR		*szItemData = NULL;
 	TCHAR		*pszDrivePath = NULL;
 	int			iPos = 0;
 	int			nButtons = 0;
 	int			i = 0;
 
+	// Update volume label.
 	StringCchCopy(szDisplayName,SIZEOF_ARRAY(szDisplayName),szDrive);
 
 	/* If the last character is a backslash (\), remove it, by
 	replacing it with a NULL character. */
 	if(szDisplayName[lstrlen(szDisplayName) - 1] == '\\')
 		szDisplayName[lstrlen(szDisplayName) - 1] = '\0';
+
+	// Add volume label to button text.
+	if (m_bDrivesTBDisplayName == TRUE)
+	{
+		TCHAR		szVolume[MAX_PATH];
+		SHFILEINFO	shfi;
+
+		szVolume[0] = '\0';
+
+		// GetVolumeInformation is slow for floppy drives (and makes a loud sound)
+		// so ignore drives of type: *-Inch Floppy Disk.
+		SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_TYPENAME);
+
+		if(StrStrI(shfi.szTypeName,_T("Inch Floppy Disk")) == NULL)
+		{
+			GetVolumeInformation(szDrive, szVolume, SIZEOF_ARRAY(szVolume), NULL,NULL,NULL,NULL,NULL);
+			if(lstrcmpi(szVolume,_T(""))!=0)
+			{
+				std::wstringstream sDisplayName;
+				sDisplayName << szDisplayName << TEXT(" (") << szVolume << TEXT(")");
+				std::wstring wDisplayName = sDisplayName.str();
+				size_t tSize = (wDisplayName.length() + 1) * sizeof(TCHAR);
+				memcpy(szDisplayName, wDisplayName.c_str(), tSize);
+			}
+		}
+	}
 
 	/* Get the drives icon. */
 	SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX|SHGFI_USEFILEATTRIBUTES);
@@ -229,6 +257,9 @@ void Explorerplusplus::UpdateDrivesToolbarIcon(TCHAR *szDrive)
 				SendMessage(m_hDrivesToolbar,TB_CHANGEBITMAP,
 					(WPARAM)tbButton.idCommand,(LPARAM)shfi.iIcon);
 
+				/* Update volume label. */ 
+				DrivesToolbarUpdateVolumeLabel(tbButton, szDrive);
+
 				break;
 			}
 		}
@@ -239,7 +270,7 @@ void Explorerplusplus::DrivesToolbarRefreshAllIcons(void)
 {
 	TBBUTTON tbButton;
 	SHFILEINFO shfi;
-	TCHAR *pszDrive = NULL;
+	TCHAR *szDrive = NULL;
 	LRESULT lResult;
 	int nButtons;
 	int i = 0;
@@ -255,14 +286,63 @@ void Explorerplusplus::DrivesToolbarRefreshAllIcons(void)
 
 		if(lResult)
 		{
-			pszDrive = (TCHAR *)tbButton.dwData;
+			szDrive = (TCHAR *)tbButton.dwData;
 
 			/* Get the drives icon. */
-			SHGetFileInfo(pszDrive,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
+			SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
 
 			/* Update the drives icon. */
 			SendMessage(m_hDrivesToolbar,TB_CHANGEBITMAP,
 				(WPARAM)tbButton.idCommand,(LPARAM)shfi.iIcon);
+
+			/* Update volume label. */ 
+			DrivesToolbarUpdateVolumeLabel(tbButton, szDrive);
 		}
 	}
+}
+
+void Explorerplusplus::DrivesToolbarUpdateVolumeLabel(TBBUTTON tbButton, TCHAR *szDrive)
+{
+	// Update volume label.
+	TCHAR szDisplayName[MAX_PATH];
+	StringCchCopy(szDisplayName,SIZEOF_ARRAY(szDisplayName),szDrive);
+
+	/* If the last character is a backslash (\), remove it, by
+	replacing it with a NULL character. */
+	if(szDisplayName[lstrlen(szDisplayName) - 1] == '\\')
+		szDisplayName[lstrlen(szDisplayName) - 1] = '\0';
+
+	// Add volume label to button text.
+	if (m_bDrivesTBDisplayName == TRUE)
+	{
+		TCHAR		szVolume[MAX_PATH];
+		SHFILEINFO	shfi;
+
+		szVolume[0] = '\0';
+
+		// GetVolumeInformation is slow for floppy drives (and makes a loud sound)
+		// so ignore drives of type: *-Inch Floppy Disk.
+		SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_TYPENAME);
+
+		if(StrStrI(shfi.szTypeName,_T("Inch Floppy Disk")) == NULL)
+		{
+			GetVolumeInformation(szDrive, szVolume, SIZEOF_ARRAY(szVolume), NULL,NULL,NULL,NULL,NULL);
+			if(lstrcmpi(szVolume,_T(""))!=0)
+			{
+				std::wstringstream sDisplayName;
+				sDisplayName << szDisplayName << TEXT(" (") << szVolume << TEXT(")");
+				std::wstring wDisplayName = sDisplayName.str();
+				size_t tSize = (wDisplayName.length() + 1) * sizeof(TCHAR);
+				memcpy(szDisplayName, wDisplayName.c_str(), tSize);
+			}
+		}
+	}
+
+	// Relabel existing button
+	TBBUTTONINFO tbInfo;
+	tbInfo.cbSize = sizeof(TBBUTTONINFO);
+	tbInfo.dwMask = TBIF_TEXT;
+	tbInfo.pszText = szDisplayName;
+	SendMessage(m_hDrivesToolbar, TB_SETBUTTONINFO, 
+		(WPARAM)tbButton.idCommand, (LPARAM)&tbInfo);
 }
