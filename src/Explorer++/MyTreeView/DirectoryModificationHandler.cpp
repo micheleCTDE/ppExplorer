@@ -113,15 +113,18 @@ void CMyTreeView::DirectoryAlteredAddFile(TCHAR *szFullFileName)
 void CMyTreeView::DirectoryAlteredRemoveFile(TCHAR *szFullFileName)
 {
 	TCHAR		szParent[MAX_PATH];
-	HTREEITEM	hItem, hDeskItem, hDeskParent;
+	HTREEITEM	hItem;
+	HTREEITEM	hDeskItem;
+	HTREEITEM	hDeskParent;
 
 	StringCchCopy(szParent,SIZEOF_ARRAY(szParent),szFullFileName);
 	PathRemoveFileSpec(szParent);
 
 	/* If the item is on the desktop, we need to remove the item 
-	   from the desktop tree branch as well */
+	   from the desktop tree branch as well. */
 	hDeskParent = LocateItemOnDesktopTree(szParent);  
 	hDeskItem	= LocateItemOnDesktopTree(szFullFileName); 
+
 	if(hDeskItem != NULL)
 	{
 		RemoveItem(hDeskItem);
@@ -135,7 +138,7 @@ void CMyTreeView::DirectoryAlteredRemoveFile(TCHAR *szFullFileName)
 
 	/* The parent item should be updated (if it is in the tree), regardless of whether the
 	   actual item was found. For example, the number of children may need to be set to 0
-	   to remove the "+" sign from the tree. The update should be done after the removal */
+	   to remove the "+" sign from the tree. The update should be done after the removal. */
 	UpdateParent(hDeskParent);
 	UpdateParent(szParent);
 
@@ -165,14 +168,14 @@ void CMyTreeView::DirectoryAlteredRemoveFile(TCHAR *szFullFileName)
 
 void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 {
-	HTREEITEM	hItem, hDeskItem;
+	HTREEITEM hItem;
+	HTREEITEM hDeskItem;
 
 	/* If the item is on the desktop, it is a special case.
 	   We need to update the treeview in two places:
 	   1) the root item
 	   2) the user's desktop folder if the tree is expanded to that folder
 		  (i.e. c:\users\'username'\Desktop) */
-
 	hDeskItem = LocateItemOnDesktopTree(m_szAlteredOldFileName);  
 
 	if(hDeskItem != NULL)
@@ -181,8 +184,7 @@ void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 		RenameItem(hDeskItem,szFullFileName);
 	}
 
-	/* Check if the file currently exists in the treeview. In case the item
-	   is on the desktop, this wouls locate the user's desktop folder */
+	/* Check if the file currently exists in the treeview. */
 	hItem = LocateItemByPath(m_szAlteredOldFileName,FALSE);
 
 	if(hItem != NULL)
@@ -338,7 +340,8 @@ void CMyTreeView::AddDrive(TCHAR *szDrive)
 void CMyTreeView::AddItem(TCHAR *szFullFileName)
 {
 	TCHAR			szDirectory[MAX_PATH];
-	HTREEITEM		hParent, hDeskParent;
+	HTREEITEM		hParent;
+	HTREEITEM		hDeskParent;
 
 	/* If the specified item is a drive, it
 	will need to be handled differently,
@@ -358,8 +361,9 @@ void CMyTreeView::AddItem(TCHAR *szFullFileName)
 
 		hParent = LocateExistingItem(szDirectory);
 
-		/* If this items' parent isn't currently shown on the treeview and
-		   the item is not on the desktop, exit without doing anything further. */
+		/* If this items' parent isn't currently shown on the
+		treeview and the item is not on the desktop, exit without
+		doing anything further. */
 		if(hParent == NULL && hDeskParent == NULL)
 			return;
 
@@ -367,8 +371,9 @@ void CMyTreeView::AddItem(TCHAR *szFullFileName)
 
 		if(hDeskParent != NULL)
 		{
-			/* If the item is on the desktop, it is a special case.
-			   We need to update the treeview also starting from the root item */
+			/* If the item is on the desktop, it is a special
+			case. We need to update the treeview also starting
+			from the root item. */
 			AddItemInternal(hDeskParent,szFullFileName);
 		}
 	}

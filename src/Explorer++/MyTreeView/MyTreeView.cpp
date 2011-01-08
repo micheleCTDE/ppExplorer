@@ -1441,21 +1441,28 @@ HTREEITEM CMyTreeView::LocateItemOnDesktopTree(TCHAR *szFullFileName)
 	TCHAR		szFileName[MAX_PATH];
 	TCHAR		szDesktop[MAX_PATH];
 	TCHAR		szCurrentItem[MAX_PATH];
-	TCHAR		*pItemName, *next_token;
-	BOOL		bDesktop, bFound;
+	TCHAR		*pItemName = NULL;
+	TCHAR		*next_token = NULL;
+	BOOL		bDesktop;
+	BOOL		bFound;
 
 	bDesktop = IsDesktopSubChild(szFullFileName);
 
 	if (!bDesktop)
+	{
 		return NULL;
+	}
 
 	StringCchCopy(szFileName,SIZEOF_ARRAY(szFileName), szFullFileName);
 	
 	SHGetFolderPath(NULL,CSIDL_DESKTOP,NULL,SHGFP_TYPE_CURRENT,szDesktop);
 
 	pItemName = &szFileName[lstrlen(szDesktop)];
+
 	if(lstrlen(szFullFileName) > lstrlen(szDesktop))
+	{
 		pItemName++;  // Skip the "\\" after the desktop folder name
+	}
 	
 	next_token = NULL;
 	pItemName = cstrtok_s(pItemName,_T("\\"),&next_token);
@@ -1467,7 +1474,7 @@ HTREEITEM CMyTreeView::LocateItemOnDesktopTree(TCHAR *szFullFileName)
 		hItem = TreeView_GetChild(m_hTreeView,hItem);
 		bFound = FALSE;
 
-		while(hItem != NULL && bFound == FALSE)
+		while(hItem != NULL && !bFound)
 		{
 			tvItem.mask			= TVIF_TEXT;
 			tvItem.hItem		= hItem;
@@ -1476,13 +1483,19 @@ HTREEITEM CMyTreeView::LocateItemOnDesktopTree(TCHAR *szFullFileName)
 			TreeView_GetItem(m_hTreeView,&tvItem);
 
 			if(lstrcmp(szCurrentItem,pItemName) == 0)
+			{
 				bFound = TRUE;
+			}
 			else
+			{
 				hItem = TreeView_GetNextSibling(m_hTreeView,hItem);
+			}
 		}
 
-		if(bFound == FALSE) 
-			return NULL;   // The item is not displayed on the desktop
+		if(!bFound)
+		{
+			return NULL;
+		}
 
 		// Item found, pass to sub-level
 		pItemName = cstrtok_s(next_token,_T("\\"),&next_token);
