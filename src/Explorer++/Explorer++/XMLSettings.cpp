@@ -87,6 +87,7 @@ will need to be changed correspondingly. */
 #define HASH_HIDELINKEXTENSIONGLOBAL	1073100667
 #define HASH_HIDERECYCLEBINGLOBAL	3329734032
 #define HASH_HIDESYSVOLINFOGLOBAL	3592382252
+#define HASH_FILERENAMESELECTFULL   4088813488
 #define HASH_ALLOWMULTIPLEINSTANCES	3463984536
 #define HASH_ONECLICKACTIVATE		1118178238
 #define HASH_FORCESAMETABWIDTH		2315576081
@@ -288,6 +289,8 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DoubleClickTabClose"),NXMLSettings::EncodeBoolValue(m_bDoubleClickTabClose));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ExtendTabControl"),NXMLSettings::EncodeBoolValue(m_bExtendTabControl));
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("FileRenameSelectFullGlobal"),NXMLSettings::EncodeBoolValue(m_bFileRenameSelectFullGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ForceSameTabWidth"),NXMLSettings::EncodeBoolValue(m_bForceSameTabWidth));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -2282,6 +2285,10 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	case HASH_HIDESYSVOLINFOGLOBAL:
 		m_bHideSysVolInfoGlobal = NXMLSettings::DecodeBoolValue(wszValue);
+		break;
+
+	case HASH_FILERENAMESELECTFULL:
+		m_bFileRenameSelectFullGlobal = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_LANGUAGE:

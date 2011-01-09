@@ -138,6 +138,7 @@ LONG Explorerplusplus::SaveSettings(void)
 		SaveDwordToRegistry(hSettingsKey,_T("TVAutoExpandSelected"),m_bTVAutoExpandSelected);
 		SaveDwordToRegistry(hSettingsKey,_T("HideRecycleBinGlobal"),m_bHideRecycleBinGlobal);
 		SaveDwordToRegistry(hSettingsKey,_T("HideSysVolInfoGlobal"),m_bHideSysVolInfoGlobal);
+		SaveDwordToRegistry(hSettingsKey,_T("FileRenameSelectFullGlobal"),m_bFileRenameSelectFullGlobal);
 
 		/* Display window settings. */
 		SaveDwordToRegistry(hSettingsKey,_T("DisplayWindowHeight"),m_DisplayWindowHeight);
@@ -263,6 +264,7 @@ LONG Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
 		ReadDwordFromRegistry(hSettingsKey,_T("HideLinkExtensionGlobal"),(LPDWORD)&m_bHideLinkExtensionGlobal);
 		ReadDwordFromRegistry(hSettingsKey,_T("HideRecycleBinGlobal"),(LPDWORD)&m_bHideRecycleBinGlobal);
 		ReadDwordFromRegistry(hSettingsKey,_T("HideSysVolInfoGlobal"),(LPDWORD)&m_bHideSysVolInfoGlobal);
+		ReadDwordFromRegistry(hSettingsKey,_T("FileRenameSelectFullGlobal"),(LPDWORD)&m_bFileRenameSelectFullGlobal);
 
 		/* Display window settings. */
 		ReadDwordFromRegistry(hSettingsKey,_T("DisplayWindowHeight"),(LPDWORD)&m_DisplayWindowHeight);

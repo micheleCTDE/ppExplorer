@@ -89,7 +89,7 @@ BOOL Explorerplusplus::HandleShellMenuItem(LPITEMIDLIST pidlParent,
 	{
 		if(pfcmi->uFrom == FROM_LISTVIEW)
 		{
-			OnFileRename();
+			OnFileRename(IDM_FILE_RENAME);
 		}
 		else if(pfcmi->uFrom == FROM_TREEVIEW)
 		{

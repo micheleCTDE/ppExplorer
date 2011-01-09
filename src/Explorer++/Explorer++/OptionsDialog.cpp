@@ -509,6 +509,8 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_RECYCLE_BIN,BST_CHECKED);
 				if(m_bHideSysVolInfoGlobal)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_SYSVOL_INFO,BST_CHECKED);
+				if(m_bFileRenameSelectFullGlobal)
+					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_FILE_RENAME,BST_CHECKED);
 
 				hCBSize = GetDlgItem(hDlg,IDC_COMBO_FILESIZES);
 
@@ -634,6 +636,9 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 						m_bHideSysVolInfoGlobal = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_SYSVOL_INFO)
 							== BST_CHECKED);
 
+						m_bFileRenameSelectFullGlobal = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_FILE_RENAME)
+							== BST_CHECKED);
+						
 						hCBSize = GetDlgItem(hDlg,IDC_COMBO_FILESIZES);
 
 						iSel = (int)SendMessage(hCBSize,CB_GETCURSEL,0,0);
@@ -669,6 +674,7 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 						// Now, push each of the required settings to the treeview
 						m_pMyTreeView->SetHideRecycleBin(m_bHideRecycleBinGlobal);
 						m_pMyTreeView->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
+						m_pMyTreeView->SetFileRenameSelectFull(m_bFileRenameSelectFullGlobal);
 
 						SaveAllSettings();
 					}

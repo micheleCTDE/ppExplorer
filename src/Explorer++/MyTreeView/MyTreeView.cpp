@@ -82,13 +82,14 @@ HANDLE hIconsThread)
 
 	AddRoot();
 
-	m_bDragging			= FALSE;
-	m_bDragCancelled	= FALSE;
-	m_bDragAllowed		= FALSE;
+	m_bDragging				= FALSE;
+	m_bDragCancelled		= FALSE;
+	m_bDragAllowed			= FALSE;
 
-	m_bShowHidden		= TRUE;
-	m_bHideRecycleBin	= FALSE;
-	m_bHideSysVolInfo	= FALSE;
+	m_bShowHidden			= TRUE;
+	m_bHideRecycleBin		= FALSE;
+	m_bHideSysVolInfo		= FALSE;
+	m_bFileRenameSelectFull = FALSE;
 
 	InitializeDragDropHelpers();
 
@@ -1900,6 +1901,10 @@ void CMyTreeView::SetHideSysVolInfo(BOOL bHideSysVolInfo)
 	m_bHideSysVolInfo = bHideSysVolInfo;
 }
 
+void CMyTreeView::SetFileRenameSelectFull(BOOL bFileRenameSelectFull)
+{
+	m_bFileRenameSelectFull = bFileRenameSelectFull;
+}
 void CMyTreeView::RefreshAllIcons(void)
 {
 	HTREEITEM	hRoot;

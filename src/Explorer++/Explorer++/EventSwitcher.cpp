@@ -63,17 +63,34 @@ void Explorerplusplus::OnCopy(BOOL bCopy)
 	}
 }
 
-void Explorerplusplus::OnFileRename(void)
+void Explorerplusplus::OnFileRename(WPARAM wParam)
 {
 	HWND	hFocus;
 
 	if(m_bListViewRenaming)
 	{
-		SendMessage(ListView_GetEditControl(m_hActiveListView),
-			WM_USER_KEYDOWN,VK_F2,0);
+		if (LOWORD(wParam) == IDA_FILE_RENAME_SHIFT)
+		{
+			SendMessage(ListView_GetEditControl(m_hActiveListView),
+				WM_USER_KEYDOWN,VK_F2,VK_SHIFT);
+		}
+		else
+		{
+			SendMessage(ListView_GetEditControl(m_hActiveListView),
+				WM_USER_KEYDOWN,VK_F2,0);
+		}
 	}
 	else
 	{
+		if (LOWORD(wParam) == IDA_FILE_RENAME_SHIFT)
+		{
+			m_bListViewRenamingFromShift = TRUE;
+		}
+		else
+		{
+			m_bListViewRenamingFromShift = FALSE;
+		}
+
 		hFocus = GetFocus();
 
 		if(hFocus == m_hActiveListView)

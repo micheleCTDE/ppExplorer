@@ -480,7 +480,7 @@ private:
 	void					OnWindowCreate(void);
 	void					OnComboBoxKeyDown(WPARAM wParam);
 	void					OnNewTab(void);
-	void					OnFileRename(void);
+	void					OnFileRename(WPARAM wParam);
 	void					OnFileDelete(BOOL bPermanent);
 	void					OnWildcardSelect(BOOL bSelect);
 	void					OnSaveFileSlack(void);
@@ -1272,6 +1272,7 @@ private:
 	BOOL					m_bHideLinkExtensionGlobal;
 	BOOL					m_bHideRecycleBinGlobal;
 	BOOL					m_bHideSysVolInfoGlobal;
+	BOOL					m_bFileRenameSelectFullGlobal;
 	
 	/* Windows 7 taskbar thumbnail previews. */
 	DwmInvalidateIconicBitmapsProc	DwmInvalidateIconicBitmaps;
@@ -1354,6 +1355,7 @@ private:
 	/* Rename support. */
 	BOOL					m_bListViewBeginRename;
 	BOOL					m_bListViewRenaming;
+	BOOL					m_bListViewRenamingFromShift;
 	int						m_iItemEditing;
 
 	/* Tab handler data. */

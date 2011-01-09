@@ -79,6 +79,8 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,200,105,10
     CONTROL         "Hide ""System &Volume Information"" folder",IDC_SETTINGS_CHECK_SYSVOL_INFO,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,213,150,10
+    CONTROL         "F&ile rename initial selection is ""full name""",IDC_SETTINGS_CHECK_FILE_RENAME,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,226,151,10
 END
 
 IDD_OPTIONS_GENERAL DIALOGEX 0, 0, 250, 283

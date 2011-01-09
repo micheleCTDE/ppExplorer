@@ -361,6 +361,7 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bHideLinkExtensionGlobal		= FALSE;
 	m_bHideRecycleBinGlobal			= FALSE;
 	m_bHideSysVolInfoGlobal			= FALSE;
+	m_bFileRenameSelectFullGlobal	= FALSE;
 }
 
 HMENU Explorerplusplus::CreateRebarHistoryMenu(BOOL bBack)

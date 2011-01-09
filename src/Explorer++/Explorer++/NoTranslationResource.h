@@ -46,6 +46,7 @@
 #define IDA_PREVIOUSWINDOW              40350
 #define IDA_RCLICK                      40352
 #define IDA_FILE_RENAME                 40377
+#define IDA_FILE_RENAME_SHIFT           40378
 #define IDM_TOOLS_SEARCH                40417
 #define IDA_HOME                        40420
 #define IDA_TAB1                        40423
@@ -63,7 +64,7 @@
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        241
-#define _APS_NEXT_COMMAND_VALUE         40433
+#define _APS_NEXT_COMMAND_VALUE         40432
 #define _APS_NEXT_CONTROL_VALUE         1255
 #define _APS_NEXT_SYMED_VALUE           101
 #endif

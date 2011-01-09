@@ -663,41 +663,42 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 		{
 		case VK_F2:
 			{
-				/* Cycle between:
-				- Selecting filename (no extension)
-				- Selecting whole name
-				- Selecting only extension */
+				/* Using F2 cycles between:
+				   1) file name only
+				   2) file name + extension 
+				   3) file extension only
+				
+				   Using Shift+F2 cycles between (opposite direction of F2):
+				   1) file name only
+				   2) file extension only
+				   3) file name + extension */
 
 				TCHAR szFileName[MAX_PATH];
-				DWORD dwAttributes;
 				BOOL bExtensionFound = FALSE;
-				BOOL bSelectionSet = FALSE;
 				int i;
 
 				SendMessage(hwnd,WM_GETTEXT,
 					(WPARAM)SIZEOF_ARRAY(szFileName),
 					(LPARAM)szFileName);
 
-				dwAttributes = m_pActiveShellBrowser->QueryFileAttributes(m_iItemEditing);
-
-				if((dwAttributes & FILE_ATTRIBUTE_DIRECTORY) !=
-					FILE_ATTRIBUTE_DIRECTORY)
+				for(i = lstrlen(szFileName) - 1;i >= 0;i--)
 				{
-					for(i = lstrlen(szFileName) - 1;i >= 0;i--)
+					if(szFileName[i] == '.')
 					{
-						if(szFileName[i] == '.')
-						{
-							bExtensionFound = TRUE;
-							break;
-						}
+						bExtensionFound = TRUE;
+						break;
 					}
+				}
 
-					if(bExtensionFound)
+				if(bExtensionFound)
+				{
+					if (lParam == VK_SHIFT)
 					{
+						// Shift + F2
 						if(m_ListViewEditingStage == LISTVIEW_RENAME_FILENAME)
 						{
-							SendMessage(hwnd,EM_SETSEL,i + 1,lstrlen(szFileName));
 							m_ListViewEditingStage = LISTVIEW_RENAME_EXTENSION;
+							SendMessage(hwnd,EM_SETSEL,i + 1,lstrlen(szFileName));
 						}
 						else if(m_ListViewEditingStage == LISTVIEW_RENAME_EXTENSION)
 						{
@@ -707,15 +708,27 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 						else if(m_ListViewEditingStage == LISTVIEW_RENAME_ENTIRE)
 						{
 							m_ListViewEditingStage = LISTVIEW_RENAME_FILENAME;
-
 							SendMessage(hwnd,EM_SETSEL,0,i);
 						}
 					}
-
-
-					if(m_ListViewEditingStage == LISTVIEW_RENAME_ENTIRE || !bSelectionSet)
+					else
 					{
-
+						// F2
+						if(m_ListViewEditingStage == LISTVIEW_RENAME_FILENAME)
+						{
+							m_ListViewEditingStage = LISTVIEW_RENAME_ENTIRE;
+							SendMessage(hwnd,EM_SETSEL,0,-1);
+						}
+						else if(m_ListViewEditingStage == LISTVIEW_RENAME_EXTENSION)
+						{
+							m_ListViewEditingStage = LISTVIEW_RENAME_FILENAME;
+							SendMessage(hwnd,EM_SETSEL,0,i);
+						}
+						else if(m_ListViewEditingStage == LISTVIEW_RENAME_ENTIRE)
+						{
+							m_ListViewEditingStage = LISTVIEW_RENAME_EXTENSION;
+							SendMessage(hwnd,EM_SETSEL,i + 1,lstrlen(szFileName));
+						}
 					}
 				}
 			}
@@ -750,7 +763,6 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 			if(m_bListViewBeginRename)
 			{
 				TCHAR	szFileName[MAX_PATH];
-				DWORD	dwAttributes;
 				BOOL	bExtensionFound = FALSE;
 				int		i;
 
@@ -758,34 +770,41 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 					(WPARAM)SIZEOF_ARRAY(szFileName),
 					(LPARAM)szFileName);
 
-				dwAttributes = m_pActiveShellBrowser->QueryFileAttributes(m_iItemEditing);
-
-				if((dwAttributes & FILE_ATTRIBUTE_DIRECTORY) !=
-					FILE_ATTRIBUTE_DIRECTORY)
+				for(i = lstrlen(szFileName) - 1;i >= 0;i--)
 				{
-					for(i = lstrlen(szFileName) - 1;i >= 0;i--)
+					if(szFileName[i] == '.')
 					{
-						if(szFileName[i] == '.')
-						{
-							bExtensionFound = TRUE;
-							break;
-						}
+						bExtensionFound = TRUE;
+						break;
 					}
+				}
 
-					/* Select all text up to the '.' character
-					before the extension. */
-					/* wParam represents the lower bound; lParam
-					the upper bound. Modify them so that all the
-					items text is selected, except for any extension. */
+				/* If initial file rename selection is NOT set to fullname:
+				   1) F2 or "rename" from menu -> select filename without extension
+				   2) Shift+F2				   -> select fullname (filename + extension)
+				
+				   If initial file rename selection is set to fullname:
+				   1) F2 or "rename" from menu -> select fullname (filename + extension)
+				   2) Shift+F2				   -> select filename without extension
 
-					if(bExtensionFound)
+				   (wParam represents the lower bound; lParam
+				    the upper bound. Modify them so that all the
+				    items text is selected, except for any extension) */
+				m_ListViewEditingStage = LISTVIEW_RENAME_FILENAME;
+	
+				if(bExtensionFound)
+				{
+					if ((!m_bFileRenameSelectFullGlobal && !m_bListViewRenamingFromShift) ||
+						(m_bFileRenameSelectFullGlobal  &&  m_bListViewRenamingFromShift))
 					{
 						wParam = 0;
 						lParam = i;
 					}
+					else
+					{
+						m_ListViewEditingStage = LISTVIEW_RENAME_ENTIRE;
+					}
 				}
-
-				//m_bListViewBeginRename = FALSE;
 			}
 		}
 		break;
@@ -814,7 +833,6 @@ BOOL Explorerplusplus::OnListViewBeginLabelEdit(LPARAM lParam)
 	it does not work in Windows XP. */
 	SetWindowSubclass(hEdit,ListViewEditProcStub,0,(DWORD_PTR)this);
 
-	m_ListViewEditingStage = LISTVIEW_RENAME_FILENAME;
 	m_iItemEditing = pnmdi->item.iItem;
 
 	m_bListViewRenaming = TRUE;

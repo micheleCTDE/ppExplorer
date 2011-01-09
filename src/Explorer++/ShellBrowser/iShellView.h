@@ -386,9 +386,7 @@ __interface IShellBrowser2 : IUnknown
 	virtual void			SetInsertSorted(BOOL bInsertSorted);
 	virtual BOOL			GetInsertSorted(void);
 	virtual void			SetHideRecycleBin(BOOL bHideRecycleBin);
-	virtual BOOL			GetHideRecycleBin(void);
 	virtual void			SetHideSysVolInfo(BOOL bHideSysVolInfo);
-	virtual BOOL			GetHideSysVolInfo(void);
 	virtual void			SetForceSize(BOOL bForceSize);
 	virtual void			SetSizeDisplayFormat(SizeDisplayFormat_t sdf);
 };

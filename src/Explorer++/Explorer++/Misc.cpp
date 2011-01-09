@@ -363,6 +363,7 @@ void Explorerplusplus::ApplyLoadedSettings(void)
 	m_pMyTreeView->SetShowHidden(m_bShowHiddenGlobal);
 	m_pMyTreeView->SetHideRecycleBin(m_bHideRecycleBinGlobal);
 	m_pMyTreeView->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
+	m_pMyTreeView->SetFileRenameSelectFull(m_bFileRenameSelectFullGlobal);
 }
 
 void Explorerplusplus::ApplyToolbarSettings(void)
