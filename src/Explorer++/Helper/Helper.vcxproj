@@ -231,7 +231,6 @@
     <ClCompile Include="BaseDialog.cpp" />
     <ClCompile Include="Bookmark.cpp" />
     <ClCompile Include="Buffer.cpp" />
-    <ClCompile Include="GlobalSettings.cpp" />
     <ClCompile Include="ContextMenuManager.cpp" />
     <ClCompile Include="Controls.c">
       <CompileAs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CompileAsCpp</CompileAs>
@@ -296,7 +295,6 @@
     <ClInclude Include="FileContextMenuManager.h" />
     <ClInclude Include="FileOperations.h" />
     <ClInclude Include="FolderSize.h" />
-    <ClInclude Include="GlobalSettings.h" />
     <ClInclude Include="Helper.h" />
     <ClInclude Include="iDataObject.h" />
     <ClInclude Include="iDirectoryMonitor.h" />
