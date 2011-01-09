@@ -5,10 +5,9 @@
 #include <commctrl.h>
 #include <gdiplus.h>
 #include "../Helper/Buffer.h"
-#include "../Helper/GlobalSettings.h"
-#include "../Helper/DropHandler.h"
-#include "../Helper/FileOperations.h"
 #include "../Helper/Helper.h"
+#include "../Helper/FileOperations.h"
+#include "../Helper/DropHandler.h"
 
 using namespace Gdiplus;
 
@@ -291,6 +290,7 @@ public:
 
 	/* Settings. */
 	void				SetUserOptions(InitialSettings_t *is);
+	void				SetGlobalSettings(GlobalSettings_t *gs);
 	InitialSettings_t	*QueryUserOptions(void);
 
 	/* ID. */
@@ -424,7 +424,8 @@ public:
 	void				ColumnClicked(int iClickedColumn);
 	void				QueryCurrentSortModes(list<int> *pSortModes);
 	size_t				QueryNumActiveColumns(void);
-	void				SetGridlines(void);
+	void				ToggleGridlines(void);
+	BOOL				QueryGridlinesActive(void);
 	void				SetResourceModule(HINSTANCE hResourceModule);
 	void				ImportAllColumns(ColumnExport_t *pce);
 	void				ExportAllColumns(ColumnExport_t *pce);
@@ -579,6 +580,24 @@ private:
 	void				ApplyHeaderSortArrow(void);
 	void				QueryFullItemNameInternal(int iItemInternal,TCHAR *szFullFileName);
 	void				CopyColumnsInternal(list<Column_t> *pInternalColumns,list<Column_t> *pColumns);
+	void				SetHideSystemFiles(BOOL bHideSystemFiles);
+	BOOL				GetHideSystemFiles(void);
+	void				SetShowExtensions(BOOL bShowExtensions);
+	BOOL				GetShowExtensions(void);
+	void				SetHideLinkExtension(BOOL bHideLinkExtension);
+	BOOL				GetHideLinkExtension(void);
+	void				SetShowFolderSizes(BOOL bShowFolderSizes);
+	BOOL				GetShowFolderSizes(void);
+	void				SetDisableFolderSizesNetworkRemovable(BOOL bDisableFolderSizesNetworkRemovable);
+	void				SetShowFriendlyDates(BOOL bShowFriendlyDates);
+	BOOL				GetShowFriendlyDates(void);
+	void				SetInsertSorted(BOOL bInsertSorted);
+	BOOL				GetInsertSorted(void);
+	void				SetHideRecycleBin(BOOL bHideRecycleBin);
+	BOOL				GetHideRecycleBin(void);
+	void				SetHideSysVolInfo(BOOL bHideSysVolInfo);
+	BOOL				GetHideSysVolInfo(void);
+	void				SetForceSize(BOOL bForceSize);
 	void				SetSizeDisplayFormat(SizeDisplayFormat_t sdf);
 
 
@@ -587,12 +606,13 @@ private:
 	/* ------ Internal state. ------ */
 
 	int					m_iRefCount;
+
 	HWND				m_hListView;
 	HWND				m_hOwner;
+
 	BOOL				m_bPerformingDrag;
 	BOOL				m_bNotifiedOfTermination;
 	HIMAGELIST			m_hListViewImageList;
-	CGlobalSettings		*m_pCommonSettings;
 
 	/* Stores a WIN32_FIND_DATA structure for each file.
 	Only valid for 'real' files. */
@@ -624,8 +644,12 @@ private:
 	BOOL				m_bVirtualFolder;
 	BOOL				m_bFolderVisited;
 	BOOL				m_bCurrentFolderRenamed;
+	BOOL				m_bShowGridlines;
 	BOOL				m_bFolderChanging;
+	BOOL				m_bShowFolderSizes;
+	BOOL				m_bDisableFolderSizesNetworkRemovable;
 	BOOL				m_bViewSet;
+	BOOL				m_bForceSize;
 	SizeDisplayFormat_t	m_SizeDisplayFormat;
 	int					m_nTotalItems;
 	int					m_PreviousNumSelected;
@@ -651,7 +675,15 @@ private:
 	BOOL				m_bAutoArrange;
 	BOOL				m_bShowInGroups;
 	BOOL				m_bSortAscending;
+	BOOL				m_bShowFriendlyDates;
+	BOOL				m_bGridlinesActive;
 	BOOL				m_bShowHidden;
+	BOOL				m_bShowExtensions;
+	BOOL				m_bHideSystemFiles;
+	BOOL				m_bHideLinkExtension;
+	BOOL				m_bInsertSorted;
+	BOOL				m_bHideRecycleBin;
+	BOOL				m_bHideSysVolInfo;
 
 	/* ID. */
 	int					m_ID;

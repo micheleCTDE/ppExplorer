@@ -518,7 +518,7 @@ int CFolderView::SetAllFolderSizeColumnData(void)
 							m_pExtraItemInfo[(int)lvItem.lParam].bFolderSizeRetrieved = TRUE;
 
 							FormatSizeString(lTotalFolderSize,lpszFileSize,SIZEOF_ARRAY(lpszFileSize),
-								m_pCommonSettings->m_bForceSize,m_SizeDisplayFormat);
+								m_bForceSize,m_SizeDisplayFormat);
 
 							ListView_SetItemText(m_hListView,iItem,iColumnIndex,lpszFileSize);
 						}
@@ -583,7 +583,7 @@ int CFolderView::SetSizeColumnData(HWND hListView,int iItem,int iColumn)
 			lFileSize.HighPart = m_pwfdFiles[(int)lvItem.lParam].nFileSizeHigh;
 
 			FormatSizeString(lFileSize,lpszFileSize,SIZEOF_ARRAY(lpszFileSize),
-				m_pCommonSettings->m_bForceSize,m_SizeDisplayFormat);
+				m_bForceSize,m_SizeDisplayFormat);
 
 			ListView_SetItemText(hListView,iItem,iColumn,lpszFileSize);
 		}
@@ -630,7 +630,7 @@ int CFolderView::SetRealSizeColumnData(HWND hListView,int iItem,int iColumn)
 			lRealFileSize.HighPart = m_pwfdFiles[(int)File.lParam].nFileSizeHigh;
 
 			FormatSizeString(lRealFileSize,lpszFileSize,SIZEOF_ARRAY(lpszFileSize),
-				m_pCommonSettings->m_bForceSize,m_SizeDisplayFormat);
+				m_bForceSize,m_SizeDisplayFormat);
 		}
 
 		ListView_SetItemText(hListView,iItem,iColumn,lpszFileSize);
@@ -728,12 +728,12 @@ void CFolderView::SetTotalSizeColumnData(int iItem,int iColumn,BOOL bTotalSize)
 				if(bTotalSize)
 				{
 					FormatSizeString(nTotalBytes,szSizeBuf,
-						SIZEOF_ARRAY(szSizeBuf),m_pCommonSettings->m_bForceSize,m_SizeDisplayFormat);
+						SIZEOF_ARRAY(szSizeBuf),m_bForceSize,m_SizeDisplayFormat);
 				}
 				else
 				{
 					FormatSizeString(nFreeBytes,szSizeBuf,
-						SIZEOF_ARRAY(szSizeBuf),m_pCommonSettings->m_bForceSize,m_SizeDisplayFormat);
+						SIZEOF_ARRAY(szSizeBuf),m_bForceSize,m_SizeDisplayFormat);
 				}
 			}
 			else
@@ -824,17 +824,17 @@ int CFolderView::SetTimeColumnData(HWND hListView,int iItem,int iColumn,int Time
 		{
 		case COLUMN_TIME_MODIFIED:
 			iReturn = CreateFileTimeString(&m_pwfdFiles[(int)File.lParam].ftLastWriteTime,
-				lpszFileTime,SIZEOF_ARRAY(lpszFileTime),m_pCommonSettings->m_bShowFriendlyDates);
+				lpszFileTime,SIZEOF_ARRAY(lpszFileTime),m_bShowFriendlyDates);
 			break;
 
 		case COLUMN_TIME_CREATED:
 			iReturn = CreateFileTimeString(&m_pwfdFiles[(int)File.lParam].ftCreationTime,
-				lpszFileTime,SIZEOF_ARRAY(lpszFileTime),m_pCommonSettings->m_bShowFriendlyDates);
+				lpszFileTime,SIZEOF_ARRAY(lpszFileTime),m_bShowFriendlyDates);
 			break;
 
 		case COLUMN_TIME_ACCESSED:
 			iReturn = CreateFileTimeString(&m_pwfdFiles[(int)File.lParam].ftLastAccessTime,
-				lpszFileTime,SIZEOF_ARRAY(lpszFileTime),m_pCommonSettings->m_bShowFriendlyDates);
+				lpszFileTime,SIZEOF_ARRAY(lpszFileTime),m_bShowFriendlyDates);
 			break;
 		}
 

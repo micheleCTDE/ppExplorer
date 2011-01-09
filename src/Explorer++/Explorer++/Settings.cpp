@@ -74,7 +74,7 @@ LONG Explorerplusplus::SaveSettings(void)
 
 		/* User settings. */
 		SaveDwordToRegistry(hSettingsKey,_T("LastSelectedTab"),m_iLastSelectedTab);
-		SaveDwordToRegistry(hSettingsKey,_T("ShowExtensions"),m_pCommonSettings->m_bShowExtensions);
+		SaveDwordToRegistry(hSettingsKey,_T("ShowExtensions"),m_bShowExtensionsGlobal);
 		SaveDwordToRegistry(hSettingsKey,_T("ShowStatusBar"),m_bShowStatusBar);
 		SaveDwordToRegistry(hSettingsKey,_T("ShowFolders"),m_bShowFolders);
 		SaveDwordToRegistry(hSettingsKey,_T("ShowAddressBar"),m_bShowAddressBar);
@@ -85,15 +85,15 @@ LONG Explorerplusplus::SaveSettings(void)
 		SaveDwordToRegistry(hSettingsKey,_T("ShowFullTitlePath"),m_bShowFullTitlePath);
 		SaveDwordToRegistry(hSettingsKey,_T("AlwaysOpenNewTab"),m_bAlwaysOpenNewTab);
 		SaveDwordToRegistry(hSettingsKey,_T("TreeViewWidth"),m_TreeViewWidth);
-		SaveDwordToRegistry(hSettingsKey,_T("ShowFriendlyDates"),m_pCommonSettings->m_bShowFriendlyDates);
+		SaveDwordToRegistry(hSettingsKey,_T("ShowFriendlyDates"),m_bShowFriendlyDatesGlobal);
 		SaveDwordToRegistry(hSettingsKey,_T("ShowDisplayWindow"),m_bShowDisplayWindow);
-		SaveDwordToRegistry(hSettingsKey,_T("ShowFolderSizes"),m_pCommonSettings->m_bShowFolderSizes);
-		SaveDwordToRegistry(hSettingsKey,_T("DisableFolderSizesNetworkRemovable"),m_pCommonSettings->m_bDisableFolderSizesNetworkRemovable);
+		SaveDwordToRegistry(hSettingsKey,_T("ShowFolderSizes"),m_bShowFolderSizes);
+		SaveDwordToRegistry(hSettingsKey,_T("DisableFolderSizesNetworkRemovable"),m_bDisableFolderSizesNetworkRemovable);
 		SaveDwordToRegistry(hSettingsKey,_T("StartupMode"),m_StartupMode);
 		SaveDwordToRegistry(hSettingsKey,_T("NextToCurrent"),m_bOpenNewTabNextToCurrent);
 		SaveDwordToRegistry(hSettingsKey,_T("ConfirmCloseTabs"),m_bConfirmCloseTabs);
-		SaveDwordToRegistry(hSettingsKey,_T("ShowInfoTips"),m_pCommonSettings->m_bShowInfoTips);
-		SaveDwordToRegistry(hSettingsKey,_T("InfoTipType"),m_pCommonSettings->m_InfoTipType);
+		SaveDwordToRegistry(hSettingsKey,_T("ShowInfoTips"),m_bShowInfoTips);
+		SaveDwordToRegistry(hSettingsKey,_T("InfoTipType"),m_InfoTipType);
 		SaveDwordToRegistry(hSettingsKey,_T("TreeViewDelayEnabled"),m_bTreeViewDelayEnabled);
 		SaveDwordToRegistry(hSettingsKey,_T("LockToolbars"),m_bLockToolbars);
 		SaveDwordToRegistry(hSettingsKey,_T("ExtendTabControl"),m_bExtendTabControl);
@@ -102,21 +102,21 @@ LONG Explorerplusplus::SaveSettings(void)
 		SaveDwordToRegistry(hSettingsKey,_T("ReplaceExplorerMode"),m_ReplaceExplorerMode);
 		SaveDwordToRegistry(hSettingsKey,_T("ShowUserNameTitleBar"),m_bShowUserNameInTitleBar);
 		SaveDwordToRegistry(hSettingsKey,_T("AllowMultipleInstances"),m_bAllowMultipleInstances);
-		SaveDwordToRegistry(hSettingsKey,_T("OneClickActivate"),m_pCommonSettings->m_bOneClickActivate);
+		SaveDwordToRegistry(hSettingsKey,_T("OneClickActivate"),m_bOneClickActivate);
 		SaveDwordToRegistry(hSettingsKey,_T("ForceSameTabWidth"),m_bForceSameTabWidth);
 		SaveDwordToRegistry(hSettingsKey,_T("DoubleClickTabClose"),m_bDoubleClickTabClose);
-		SaveDwordToRegistry(hSettingsKey,_T("HandleZipFiles"),m_pCommonSettings->m_bHandleZipFiles);
-		SaveDwordToRegistry(hSettingsKey,_T("InsertSorted"),m_pCommonSettings->m_bInsertSorted);
+		SaveDwordToRegistry(hSettingsKey,_T("HandleZipFiles"),m_bHandleZipFiles);
+		SaveDwordToRegistry(hSettingsKey,_T("InsertSorted"),m_bInsertSorted);
 		SaveDwordToRegistry(hSettingsKey,_T("ShowPrivilegeLevelInTitleBar"),m_bShowPrivilegeLevelInTitleBar);
 		SaveDwordToRegistry(hSettingsKey,_T("AlwaysShowTabBar"),m_bAlwaysShowTabBar);
 		SaveDwordToRegistry(hSettingsKey,_T("CheckBoxSelection"),m_bCheckBoxSelection);
-		SaveDwordToRegistry(hSettingsKey,_T("ForceSize"),m_pCommonSettings->m_bForceSize);
+		SaveDwordToRegistry(hSettingsKey,_T("ForceSize"),m_bForceSize);
 		SaveDwordToRegistry(hSettingsKey,_T("SizeDisplayFormat"),m_SizeDisplayFormat);
 		SaveDwordToRegistry(hSettingsKey,_T("CloseMainWindowOnTabClose"),m_bCloseMainWindowOnTabClose);
 		SaveDwordToRegistry(hSettingsKey,_T("ShowTabBarAtBottom"),m_bShowTabBarAtBottom);
-		SaveDwordToRegistry(hSettingsKey,_T("OverwriteExistingFilesConfirmation"),m_pCommonSettings->m_bOverwriteExistingFilesConfirmation);
+		SaveDwordToRegistry(hSettingsKey,_T("OverwriteExistingFilesConfirmation"),m_bOverwriteExistingFilesConfirmation);
 		SaveDwordToRegistry(hSettingsKey,_T("LargeToolbarIcons"),m_bLargeToolbarIcons);
-		SaveDwordToRegistry(hSettingsKey,_T("PlayNavigationSound"),m_pCommonSettings->m_bPlayNavigationSound);
+		SaveDwordToRegistry(hSettingsKey,_T("PlayNavigationSound"),m_bPlayNavigationSound);
 		SaveDwordToRegistry(hSettingsKey,_T("DrivesTBDisplayName"),m_bDrivesTBDisplayName);
 		SaveDwordToRegistry(hSettingsKey,_T("DrivesTBOpenInNewTab"),m_bDrivesTBOpenInNewTab);
 
@@ -125,19 +125,19 @@ LONG Explorerplusplus::SaveSettings(void)
 		SaveDwordToRegistry(hSettingsKey,_T("Language"),m_Language);
 
 		/* Global settings. */
-		SaveDwordToRegistry(hSettingsKey,_T("ShowHiddenFiles"),m_pCommonSettings->m_bShowHiddenFiles);
-		SaveDwordToRegistry(hSettingsKey,_T("ViewMode"),m_pCommonSettings->m_ViewMode);
-		SaveDwordToRegistry(hSettingsKey,_T("ShowGridlines"),m_pCommonSettings->m_bShowGridlines);
-		SaveDwordToRegistry(hSettingsKey,_T("ShowInGroups"),m_pCommonSettings->m_bShowInGroups);
-		SaveDwordToRegistry(hSettingsKey,_T("AutoArrange"),m_pCommonSettings->m_bAutoArrange);
-		SaveDwordToRegistry(hSettingsKey,_T("SortAscending"),m_pCommonSettings->m_bSortAscending);
-		SaveDwordToRegistry(hSettingsKey,_T("HideSystemFiles"),m_pCommonSettings->m_bHideSystemFiles);
-		SaveDwordToRegistry(hSettingsKey,_T("HideLinkExtension"),m_pCommonSettings->m_bHideLinkExtension);
+		SaveDwordToRegistry(hSettingsKey,_T("ShowHiddenGlobal"),m_bShowHiddenGlobal);
+		SaveDwordToRegistry(hSettingsKey,_T("ViewModeGlobal"),m_ViewModeGlobal);
+		SaveDwordToRegistry(hSettingsKey,_T("ShowGridlinesGlobal"),m_bShowGridlinesGlobal);
+		SaveDwordToRegistry(hSettingsKey,_T("ShowInGroupsGlobal"),m_bShowInGroupsGlobal);
+		SaveDwordToRegistry(hSettingsKey,_T("AutoArrangeGlobal"),m_bAutoArrangeGlobal);
+		SaveDwordToRegistry(hSettingsKey,_T("SortAscendingGlobal"),m_bSortAscendingGlobal);
+		SaveDwordToRegistry(hSettingsKey,_T("HideSystemFilesGlobal"),m_bHideSystemFilesGlobal);
+		SaveDwordToRegistry(hSettingsKey,_T("HideLinkExtensionGlobal"),m_bHideLinkExtensionGlobal);
 		SaveDwordToRegistry(hSettingsKey,_T("ShowTaskbarThumbnails"),m_bShowTaskbarThumbnails);
 		SaveDwordToRegistry(hSettingsKey,_T("SynchronizeTreeview"),m_bSynchronizeTreeview);
 		SaveDwordToRegistry(hSettingsKey,_T("TVAutoExpandSelected"),m_bTVAutoExpandSelected);
-		SaveDwordToRegistry(hSettingsKey,_T("HideRecycleBin"),m_pCommonSettings->m_bHideRecycleBin);
-		SaveDwordToRegistry(hSettingsKey,_T("HideSysVolInfo"),m_pCommonSettings->m_bHideSysVolInfo);
+		SaveDwordToRegistry(hSettingsKey,_T("HideRecycleBinGlobal"),m_bHideRecycleBinGlobal);
+		SaveDwordToRegistry(hSettingsKey,_T("HideSysVolInfoGlobal"),m_bHideSysVolInfoGlobal);
 
 		/* Display window settings. */
 		SaveDwordToRegistry(hSettingsKey,_T("DisplayWindowHeight"),m_DisplayWindowHeight);
@@ -196,7 +196,7 @@ LONG Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
 	{
 		/* User setiings. */
 		ReadDwordFromRegistry(hSettingsKey,_T("LastSelectedTab"),(LPDWORD)&m_iLastSelectedTab);
-		ReadDwordFromRegistry(hSettingsKey,_T("ShowExtensions"),(LPDWORD)&m_pCommonSettings->m_bShowExtensions);
+		ReadDwordFromRegistry(hSettingsKey,_T("ShowExtensions"),(LPDWORD)&m_bShowExtensionsGlobal);
 		ReadDwordFromRegistry(hSettingsKey,_T("ShowStatusBar"),(LPDWORD)&m_bShowStatusBar);
 		ReadDwordFromRegistry(hSettingsKey,_T("ShowFolders"),(LPDWORD)&m_bShowFolders);
 		ReadDwordFromRegistry(hSettingsKey,_T("ShowAddressBar"),(LPDWORD)&m_bShowAddressBar);
@@ -207,15 +207,15 @@ LONG Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
 		ReadDwordFromRegistry(hSettingsKey,_T("ShowFullTitlePath"),(LPDWORD)&m_bShowFullTitlePath);
 		ReadDwordFromRegistry(hSettingsKey,_T("AlwaysOpenNewTab"),(LPDWORD)&m_bAlwaysOpenNewTab);
 		ReadDwordFromRegistry(hSettingsKey,_T("TreeViewWidth"),(LPDWORD)&m_TreeViewWidth);
-		ReadDwordFromRegistry(hSettingsKey,_T("ShowFriendlyDates"),(LPDWORD)&m_pCommonSettings->m_bShowFriendlyDates);
+		ReadDwordFromRegistry(hSettingsKey,_T("ShowFriendlyDates"),(LPDWORD)&m_bShowFriendlyDatesGlobal);
 		ReadDwordFromRegistry(hSettingsKey,_T("ShowDisplayWindow"),(LPDWORD)&m_bShowDisplayWindow);
-		ReadDwordFromRegistry(hSettingsKey,_T("ShowFolderSizes"),(LPDWORD)&m_pCommonSettings->m_bShowFolderSizes);
-		ReadDwordFromRegistry(hSettingsKey,_T("DisableFolderSizesNetworkRemovable"),(LPDWORD)&m_pCommonSettings->m_bDisableFolderSizesNetworkRemovable);
+		ReadDwordFromRegistry(hSettingsKey,_T("ShowFolderSizes"),(LPDWORD)&m_bShowFolderSizes);
+		ReadDwordFromRegistry(hSettingsKey,_T("DisableFolderSizesNetworkRemovable"),(LPDWORD)&m_bDisableFolderSizesNetworkRemovable);
 		ReadDwordFromRegistry(hSettingsKey,_T("StartupMode"),(LPDWORD)&m_StartupMode);
 		ReadDwordFromRegistry(hSettingsKey,_T("NextToCurrent"),(LPDWORD)&m_bOpenNewTabNextToCurrent);
 		ReadDwordFromRegistry(hSettingsKey,_T("ConfirmCloseTabs"),(LPDWORD)&m_bConfirmCloseTabs);
-		ReadDwordFromRegistry(hSettingsKey,_T("ShowInfoTips"),(LPDWORD)&m_pCommonSettings->m_bShowInfoTips);
-		ReadDwordFromRegistry(hSettingsKey,_T("InfoTipType"),(LPDWORD)&m_pCommonSettings->m_InfoTipType);
+		ReadDwordFromRegistry(hSettingsKey,_T("ShowInfoTips"),(LPDWORD)&m_bShowInfoTips);
+		ReadDwordFromRegistry(hSettingsKey,_T("InfoTipType"),(LPDWORD)&m_InfoTipType);
 		ReadDwordFromRegistry(hSettingsKey,_T("TreeViewDelayEnabled"),(LPDWORD)&m_bTreeViewDelayEnabled);
 		ReadDwordFromRegistry(hSettingsKey,_T("LockToolbars"),(LPDWORD)&m_bLockToolbars);
 		ReadDwordFromRegistry(hSettingsKey,_T("ExtendTabControl"),(LPDWORD)&m_bExtendTabControl);
@@ -224,24 +224,24 @@ LONG Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
 		ReadDwordFromRegistry(hSettingsKey,_T("ReplaceExplorerMode"),(LPDWORD)&m_ReplaceExplorerMode);
 		ReadDwordFromRegistry(hSettingsKey,_T("ShowUserNameTitleBar"),(LPDWORD)&m_bShowUserNameInTitleBar);
 		ReadDwordFromRegistry(hSettingsKey,_T("AllowMultipleInstances"),(LPDWORD)&m_bAllowMultipleInstances);
-		ReadDwordFromRegistry(hSettingsKey,_T("OneClickActivate"),(LPDWORD)&m_pCommonSettings->m_bOneClickActivate);
+		ReadDwordFromRegistry(hSettingsKey,_T("OneClickActivate"),(LPDWORD)&m_bOneClickActivate);
 		ReadDwordFromRegistry(hSettingsKey,_T("ForceSameTabWidth"),(LPDWORD)&m_bForceSameTabWidth);
 		ReadDwordFromRegistry(hSettingsKey,_T("DoubleClickTabClose"),(LPDWORD)&m_bDoubleClickTabClose);
-		ReadDwordFromRegistry(hSettingsKey,_T("HandleZipFiles"),(LPDWORD)&m_pCommonSettings->m_bHandleZipFiles);
-		ReadDwordFromRegistry(hSettingsKey,_T("InsertSorted"),(LPDWORD)&m_pCommonSettings->m_bInsertSorted);
+		ReadDwordFromRegistry(hSettingsKey,_T("HandleZipFiles"),(LPDWORD)&m_bHandleZipFiles);
+		ReadDwordFromRegistry(hSettingsKey,_T("InsertSorted"),(LPDWORD)&m_bInsertSorted);
 		ReadDwordFromRegistry(hSettingsKey,_T("ShowPrivilegeLevelInTitleBar"),(LPDWORD)&m_bShowPrivilegeLevelInTitleBar);
 		ReadDwordFromRegistry(hSettingsKey,_T("AlwaysShowTabBar"),(LPDWORD)&m_bAlwaysShowTabBar);
 		ReadDwordFromRegistry(hSettingsKey,_T("CheckBoxSelection"),(LPDWORD)&m_bCheckBoxSelection);
-		ReadDwordFromRegistry(hSettingsKey,_T("ForceSize"),(LPDWORD)&m_pCommonSettings->m_bForceSize);
+		ReadDwordFromRegistry(hSettingsKey,_T("ForceSize"),(LPDWORD)&m_bForceSize);
 		ReadDwordFromRegistry(hSettingsKey,_T("SizeDisplayFormat"),(LPDWORD)&m_SizeDisplayFormat);
 		ReadDwordFromRegistry(hSettingsKey,_T("CloseMainWindowOnTabClose"),(LPDWORD)&m_bCloseMainWindowOnTabClose);
 		ReadDwordFromRegistry(hSettingsKey,_T("ShowTabBarAtBottom"),(LPDWORD)&m_bShowTabBarAtBottom);
 		ReadDwordFromRegistry(hSettingsKey,_T("ShowTaskbarThumbnails"),(LPDWORD)&m_bShowTaskbarThumbnails);
 		ReadDwordFromRegistry(hSettingsKey,_T("SynchronizeTreeview"),(LPDWORD)&m_bSynchronizeTreeview);
 		ReadDwordFromRegistry(hSettingsKey,_T("TVAutoExpandSelected"),(LPDWORD)&m_bTVAutoExpandSelected);
-		ReadDwordFromRegistry(hSettingsKey,_T("OverwriteExistingFilesConfirmation"),(LPDWORD)&m_pCommonSettings->m_bOverwriteExistingFilesConfirmation);
+		ReadDwordFromRegistry(hSettingsKey,_T("OverwriteExistingFilesConfirmation"),(LPDWORD)&m_bOverwriteExistingFilesConfirmation);
 		ReadDwordFromRegistry(hSettingsKey,_T("LargeToolbarIcons"),(LPDWORD)&m_bLargeToolbarIcons);
-		ReadDwordFromRegistry(hSettingsKey,_T("PlayNavigationSound"),(LPDWORD)&m_pCommonSettings->m_bPlayNavigationSound);
+		ReadDwordFromRegistry(hSettingsKey,_T("PlayNavigationSound"),(LPDWORD)&m_bPlayNavigationSound);
 		ReadDwordFromRegistry(hSettingsKey,_T("DrivesTBDisplayName"),(LPDWORD)&m_bDrivesTBDisplayName);
 		ReadDwordFromRegistry(hSettingsKey,_T("DrivesTBOpenInNewTab"),(LPDWORD)&m_bDrivesTBOpenInNewTab);
 
@@ -253,16 +253,16 @@ LONG Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
 			m_bLanguageLoaded = TRUE;
 
 		/* Global settings. */
-		ReadDwordFromRegistry(hSettingsKey,_T("ShowHiddenFiles"),(LPDWORD)&m_pCommonSettings->m_bShowHiddenFiles);
-		ReadDwordFromRegistry(hSettingsKey,_T("ViewMode"),(LPDWORD)&m_pCommonSettings->m_ViewMode);
-		ReadDwordFromRegistry(hSettingsKey,_T("ShowGridlines"),(LPDWORD)&m_pCommonSettings->m_bShowGridlines);
-		ReadDwordFromRegistry(hSettingsKey,_T("ShowInGroups"),(LPDWORD)&m_pCommonSettings->m_bShowInGroups);
-		ReadDwordFromRegistry(hSettingsKey,_T("AutoArrange"),(LPDWORD)&m_pCommonSettings->m_bAutoArrange);
-		ReadDwordFromRegistry(hSettingsKey,_T("SortAscending"),(LPDWORD)&m_pCommonSettings->m_bSortAscending);
-		ReadDwordFromRegistry(hSettingsKey,_T("HideSystemFiles"),(LPDWORD)&m_pCommonSettings->m_bHideSystemFiles);
-		ReadDwordFromRegistry(hSettingsKey,_T("HideLinkExtension"),(LPDWORD)&m_pCommonSettings->m_bHideLinkExtension);
-		ReadDwordFromRegistry(hSettingsKey,_T("HideRecycleBin"),(LPDWORD)&m_pCommonSettings->m_bHideRecycleBin);
-		ReadDwordFromRegistry(hSettingsKey,_T("HideSysVolInfo"),(LPDWORD)&m_pCommonSettings->m_bHideSysVolInfo);
+		ReadDwordFromRegistry(hSettingsKey,_T("ShowHiddenGlobal"),(LPDWORD)&m_bShowHiddenGlobal);
+		ReadDwordFromRegistry(hSettingsKey,_T("ViewModeGlobal"),(LPDWORD)&m_ViewModeGlobal);
+		ReadDwordFromRegistry(hSettingsKey,_T("ShowGridlinesGlobal"),(LPDWORD)&m_bShowGridlinesGlobal);
+		ReadDwordFromRegistry(hSettingsKey,_T("ShowInGroupsGlobal"),(LPDWORD)&m_bShowInGroupsGlobal);
+		ReadDwordFromRegistry(hSettingsKey,_T("AutoArrangeGlobal"),(LPDWORD)&m_bAutoArrangeGlobal);
+		ReadDwordFromRegistry(hSettingsKey,_T("SortAscendingGlobal"),(LPDWORD)&m_bSortAscendingGlobal);
+		ReadDwordFromRegistry(hSettingsKey,_T("HideSystemFilesGlobal"),(LPDWORD)&m_bHideSystemFilesGlobal);
+		ReadDwordFromRegistry(hSettingsKey,_T("HideLinkExtensionGlobal"),(LPDWORD)&m_bHideLinkExtensionGlobal);
+		ReadDwordFromRegistry(hSettingsKey,_T("HideRecycleBinGlobal"),(LPDWORD)&m_bHideRecycleBinGlobal);
+		ReadDwordFromRegistry(hSettingsKey,_T("HideSysVolInfoGlobal"),(LPDWORD)&m_bHideSysVolInfoGlobal);
 
 		/* Display window settings. */
 		ReadDwordFromRegistry(hSettingsKey,_T("DisplayWindowHeight"),(LPDWORD)&m_DisplayWindowHeight);
@@ -680,6 +680,7 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 				SaveDwordToRegistry(hTabKey,_T("ApplyFilter"),m_pShellBrowser[(int)tcItem.lParam]->GetFilterStatus());
 				SaveDwordToRegistry(hTabKey,_T("ShowHidden"),m_pShellBrowser[(int)tcItem.lParam]->QueryShowHidden());
 				SaveDwordToRegistry(hTabKey,_T("AutoArrange"),m_pFolderView[(int)tcItem.lParam]->GetAutoArrange());
+				SaveDwordToRegistry(hTabKey,_T("ShowGridlines"),m_pShellBrowser[(int)tcItem.lParam]->QueryGridlinesActive());
 
 				TCHAR szFilter[512];
 
@@ -795,7 +796,11 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 			ReadDwordFromRegistry(hTabKey,_T("ApplyFilter"),(LPDWORD)&Settings.bApplyFilter);
 			ReadDwordFromRegistry(hTabKey,_T("ShowHidden"),(LPDWORD)&Settings.bShowHidden);
 			ReadDwordFromRegistry(hTabKey,_T("AutoArrange"),(LPDWORD)&Settings.bAutoArrange);
+			ReadDwordFromRegistry(hTabKey,_T("ShowGridlines"),(LPDWORD)&Settings.bGridlinesActive);
 			ReadStringFromRegistry(hTabKey,_T("Filter"),Settings.szFilter,SIZEOF_ARRAY(Settings.szFilter));
+
+			Settings.bShowFolderSizes = m_bShowFolderSizes;
+			Settings.bDisableFolderSizesNetworkRemovable = m_bDisableFolderSizesNetworkRemovable;
 
 			list<Column_t>	RealFolderColumnList;
 			list<Column_t>	MyComputerColumnList;

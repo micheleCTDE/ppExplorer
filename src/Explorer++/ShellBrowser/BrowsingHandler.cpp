@@ -281,7 +281,7 @@ void inline CFolderView::InsertAwaitingItems(BOOL bInsertIntoGroup)
 		/* If the user has selected to disable folder sizes
 		on removable drives or networks, and we are currently
 		on such a drive, do not calculate folder sizes. */
-		if(m_pCommonSettings->m_bShowFolderSizes && !(m_pCommonSettings->m_bDisableFolderSizesNetworkRemovable && bNetworkRemovable))
+		if(m_bShowFolderSizes && !(m_bDisableFolderSizesNetworkRemovable && bNetworkRemovable))
 			QueueUserAPC(SetAllFolderSizeColumnDataAPC,m_hFolderSizeThread,(ULONG_PTR)this);
 	}
 
@@ -306,14 +306,14 @@ BOOL CFolderView::IsFileFiltered(int iItemInternal)
 	}
 
 	// Hides system files
-	if(m_pCommonSettings->m_bHideSystemFiles)
+	if(m_bHideSystemFiles)
 	{
 		bHideSystemFile = (m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_SYSTEM)
 			== FILE_ATTRIBUTE_SYSTEM;
 	}
 
 	// Hides $RECYCLE.BIN folder
-	if(m_pCommonSettings->m_bHideRecycleBin && 
+	if(m_bHideRecycleBin && 
 		((m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY))
 	{
 		if (lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("$RECYCLE.BIN")) == 0 ||
@@ -324,7 +324,7 @@ BOOL CFolderView::IsFileFiltered(int iItemInternal)
 	}
 
 	// Hides "System Volume Information" folder
-	if(m_pCommonSettings->m_bHideSysVolInfo && 
+	if(m_bHideSysVolInfo && 
 		((m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY))
 	{
 		if (lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("System Volume Information")) == 0)
@@ -343,7 +343,7 @@ TCHAR *CFolderView::ProcessItemFileName(int iItemInternal)
 	TCHAR *pExt = NULL;
 	TCHAR *pszDisplay = NULL;
 
-	if(m_pCommonSettings->m_bHideLinkExtension &&
+	if(m_bHideLinkExtension &&
 		((m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != FILE_ATTRIBUTE_DIRECTORY))
 	{
 		pExt = PathFindExtension(m_pExtraItemInfo[iItemInternal].szDisplayName);
@@ -358,7 +358,7 @@ TCHAR *CFolderView::ProcessItemFileName(int iItemInternal)
 	/* We'll hide the extension, provided it is meant
 	to be hidden, and the filename does not begin with
 	a period, and the item is not a directory. */
-	if((!m_pCommonSettings->m_bShowExtensions || bHideExtension) &&
+	if((!m_bShowExtensions || bHideExtension) &&
 		m_pExtraItemInfo[iItemInternal].szDisplayName[0] != '.' &&
 		(m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != FILE_ATTRIBUTE_DIRECTORY)
 	{

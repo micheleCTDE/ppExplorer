@@ -913,8 +913,8 @@ BOOL Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 	{
 		BOOL bExtensionHidden = FALSE;
 
-		bExtensionHidden = (!m_pCommonSettings->m_bShowExtensions) ||
-			(m_pCommonSettings->m_bHideLinkExtension && lstrcmpi(PathFindExtension(OldName),_T(".lnk")) == 0);
+		bExtensionHidden = (!m_bShowExtensionsGlobal) ||
+			(m_bHideLinkExtensionGlobal && lstrcmpi(PathFindExtension(OldName),_T(".lnk")) == 0);
 
 		/* If file extensions are turned off, the new filename
 		will be incorrect (i.e. it will be missing the extension).
@@ -1014,7 +1014,7 @@ void Explorerplusplus::OnListViewGetInfoTip(LPARAM lParam)
 	/* The pszText member of pGetInfoTip will contain the text of the
 	item if its name is truncated in the listview. Always concatenate
 	the rest of the info tip onto the name if it is there. */
-	if(m_pCommonSettings->m_bShowInfoTips)
+	if(m_bShowInfoTips)
 	{
 		CreateFileInfoTip(pGetInfoTip->iItem,szInfoTip,SIZEOF_ARRAY(szInfoTip));
 
@@ -1037,7 +1037,7 @@ void Explorerplusplus::CreateFileInfoTip(int iItem,TCHAR *szInfoTip,UINT cchMax)
 
 	/* Use Explorer infotips if the option is selected, or this is a
 	virtual folder. Otherwise, show the modified date. */
-	if((m_pCommonSettings->m_InfoTipType == INFOTIP_SYSTEM) || m_pActiveShellBrowser->InVirtualFolder())
+	if((m_InfoTipType == INFOTIP_SYSTEM) || m_pActiveShellBrowser->InVirtualFolder())
 	{
 		LPITEMIDLIST	pidlDirectory = NULL;
 		LPITEMIDLIST	pridlItem = NULL;
@@ -1063,7 +1063,7 @@ void Explorerplusplus::CreateFileInfoTip(int iItem,TCHAR *szInfoTip,UINT cchMax)
 		pwfd = m_pActiveShellBrowser->QueryFileFindData(iItem);
 
 		CreateFileTimeString(&pwfd->ftLastWriteTime,
-			szDateModified,SIZEOF_ARRAY(szDateModified),m_pCommonSettings->m_bShowFriendlyDates);
+			szDateModified,SIZEOF_ARRAY(szDateModified),m_bShowFriendlyDatesGlobal);
 
 		LoadString(g_hLanguageModule,IDS_GENERAL_DATEMODIFIED,szDate,
 				SIZEOF_ARRAY(szDate));
@@ -1832,7 +1832,7 @@ void Explorerplusplus::OnListViewPaste(void)
 		szDestination[lstrlen(szDestination) + 1] = '\0';
 
 		pClipboardHandler->CopyClipboardData(pClipboardObject,
-			m_hContainer,szDestination,this,!m_pCommonSettings->m_bOverwriteExistingFilesConfirmation);
+			m_hContainer,szDestination,this,!m_bOverwriteExistingFilesConfirmation);
 
 		pClipboardHandler->Release();
 		pClipboardObject->Release();

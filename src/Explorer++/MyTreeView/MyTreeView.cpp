@@ -57,9 +57,8 @@ list<TreeViewInfo_t> g_pTreeViewInfoList;
 CMyTreeView::CMyTreeView(HWND hTreeView,HWND hParent,IDirectoryMonitor *pDirMon,
 HANDLE hIconsThread)
 {
-	m_hTreeView			= hTreeView;
-	m_hParent			= hParent;
-	m_pCommonSettings	= CGlobalSettings::GetInstance();
+	m_hTreeView = hTreeView;
+	m_hParent = hParent;
 	
 	SetWindowSubclass(m_hTreeView,TreeViewProcStub,0,(DWORD_PTR)this);
 
@@ -86,6 +85,10 @@ HANDLE hIconsThread)
 	m_bDragging			= FALSE;
 	m_bDragCancelled	= FALSE;
 	m_bDragAllowed		= FALSE;
+
+	m_bShowHidden		= TRUE;
+	m_bHideRecycleBin	= FALSE;
+	m_bHideSysVolInfo	= FALSE;
 
 	InitializeDragDropHelpers();
 
@@ -602,7 +605,7 @@ HTREEITEM hParent)
 
 	EnumFlags = SHCONTF_FOLDERS;
 
-	if(m_pCommonSettings->m_bShowHiddenFiles)
+	if(m_bShowHidden)
 		EnumFlags |= SHCONTF_INCLUDEHIDDEN;
 
 	hr = pShellFolder->EnumObjects(NULL,EnumFlags,&pEnumIDList);
@@ -642,7 +645,7 @@ HTREEITEM hParent)
 						StrRetToBuf(&str,rgelt,ItemName,SIZEOF_ARRAY(ItemName));
 
 						// Hides $RECYCLE.BIN folder
-						if(m_pCommonSettings->m_bHideRecycleBin)
+						if(m_bHideRecycleBin)
 						{
 							if (lstrcmpi(ItemName,_T("$RECYCLE.BIN")) == 0 ||
 								lstrcmpi(ItemName,_T("RECYCLER")) == 0 ||
@@ -651,7 +654,7 @@ HTREEITEM hParent)
 						}
 
 						// Hides "System Volume Information" folder
-						if(m_pCommonSettings->m_bHideSysVolInfo)
+						if(m_bHideSysVolInfo)
 						{
 							if (lstrcmpi(ItemName,_T("System Volume Information")) == 0)
 								bSkipItem = TRUE;
@@ -851,7 +854,7 @@ LPITEMIDLIST pidlDirectory,HTREEITEM hParent)
 
 	EnumFlags = SHCONTF_FOLDERS;
 
-	if(m_pCommonSettings->m_bShowHiddenFiles)
+	if(m_bShowHidden)
 		EnumFlags |= SHCONTF_INCLUDEHIDDEN;
 
 	hr = pShellFolder->EnumObjects(NULL,EnumFlags,&pEnumIDList);
@@ -1526,7 +1529,7 @@ void CMyTreeView::EraseItems(HTREEITEM hParent)
 		pItemInfo = &m_pItemInfo[(int)Item.lParam];
 
 		CoTaskMemFree((LPVOID)pItemInfo->pidl);
-		CoTaskMemFree((LPVOID)pItemInfo->pridl); 
+		CoTaskMemFree((LPVOID)pItemInfo->pridl);
 
 		/* Free up this items id. */
 		m_uItemMap[(int)Item.lParam] = 0;
@@ -1880,6 +1883,21 @@ ULONG __stdcall CMyTreeView::Release(void)
 BOOL CMyTreeView::QueryDragging(void)
 {
 	return m_bDragging;
+}
+
+void CMyTreeView::SetShowHidden(BOOL bShowHidden)
+{
+	m_bShowHidden = bShowHidden;
+}
+
+void CMyTreeView::SetHideRecycleBin(BOOL bHideRecycleBin)
+{
+	m_bHideRecycleBin = bHideRecycleBin;
+}
+
+void CMyTreeView::SetHideSysVolInfo(BOOL bHideSysVolInfo)
+{
+	m_bHideSysVolInfo = bHideSysVolInfo;
 }
 
 void CMyTreeView::RefreshAllIcons(void)

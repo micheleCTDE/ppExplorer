@@ -475,39 +475,39 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 				HWND hCBSize;
 				int i = 0;
 
-				if(m_pCommonSettings->m_bHideSystemFiles)
+				if(m_bHideSystemFilesGlobal)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_SYSTEMFILES,BST_CHECKED);
-				if(!m_pCommonSettings->m_bShowExtensions)
+				if(!m_bShowExtensionsGlobal)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_EXTENSIONS,BST_CHECKED);
-				if(m_pCommonSettings->m_bHideLinkExtension)
+				if(m_bHideLinkExtensionGlobal)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_LINK,BST_CHECKED);
-				if(m_pCommonSettings->m_bInsertSorted)
+				if(m_bInsertSorted)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_INSERTSORTED,BST_CHECKED);
-				if(m_pCommonSettings->m_bOneClickActivate)
+				if(m_bOneClickActivate)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_SINGLECLICK,BST_CHECKED);
-				if(m_pCommonSettings->m_bOverwriteExistingFilesConfirmation)
+				if(m_bOverwriteExistingFilesConfirmation)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_EXISTINGFILESCONFIRMATION,BST_CHECKED);
-				if(m_pCommonSettings->m_bPlayNavigationSound)
+				if(m_bPlayNavigationSound)
 					CheckDlgButton(hDlg,IDC_OPTIONS_PLAYNAVIGATIONSOUND,BST_CHECKED);
-				if(m_pCommonSettings->m_bShowFolderSizes)
+				if(m_bShowFolderSizes)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_FOLDERSIZES,BST_CHECKED);
-				if(m_pCommonSettings->m_bDisableFolderSizesNetworkRemovable)
+				if(m_bDisableFolderSizesNetworkRemovable)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_FOLDERSIZESNETWORKREMOVABLE,BST_CHECKED);
-				if(m_pCommonSettings->m_bForceSize)
+				if(m_bForceSize)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_FORCESIZE,BST_CHECKED);
-				if(m_pCommonSettings->m_bHandleZipFiles)
+				if(m_bHandleZipFiles)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_ZIPFILES,BST_CHECKED);
-				if(m_pCommonSettings->m_bShowFriendlyDates)
+				if(m_bShowFriendlyDatesGlobal)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_FRIENDLYDATES,BST_CHECKED);
-				if(m_pCommonSettings->m_bShowInfoTips)
+				if(m_bShowInfoTips)
 					CheckDlgButton(hDlg,IDC_OPTIONS_CHECK_SHOWINFOTIPS,BST_CHECKED);
-				if(m_pCommonSettings->m_InfoTipType == INFOTIP_SYSTEM)
+				if(m_InfoTipType == INFOTIP_SYSTEM)
 					CheckDlgButton(hDlg,IDC_OPTIONS_RADIO_SYSTEMINFOTIPS,BST_CHECKED);
 				else
 					CheckDlgButton(hDlg,IDC_OPTIONS_RADIO_CUSTOMINFOTIPS,BST_CHECKED);
-				if(m_pCommonSettings->m_bHideRecycleBin)
+				if(m_bHideRecycleBinGlobal)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_RECYCLE_BIN,BST_CHECKED);
-				if(m_pCommonSettings->m_bHideSysVolInfo)
+				if(m_bHideSysVolInfoGlobal)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_SYSVOL_INFO,BST_CHECKED);
 
 				hCBSize = GetDlgItem(hDlg,IDC_COMBO_FILESIZES);
@@ -521,7 +521,7 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 						SendMessage(hCBSize,CB_SETCURSEL,i,0);
 				}
 
-				EnableWindow(hCBSize,m_pCommonSettings->m_bForceSize);
+				EnableWindow(hCBSize,m_bForceSize);
 
 				SetInfoTipWindowStates(hDlg);
 				SetFolderSizeWindowState(hDlg);
@@ -543,7 +543,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 			case IDC_SETTINGS_CHECK_FRIENDLYDATES:
 			case IDC_SETTINGS_CHECK_RECYCLE_BIN:
 			case IDC_SETTINGS_CHECK_SYSVOL_INFO:
-			case IDC_COMBO_FILESIZES:
 				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 				break;
 
@@ -585,54 +584,54 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 						int nTabs;
 						int i = 0;
 
-						m_pCommonSettings->m_bHideSystemFiles = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_SYSTEMFILES)
+						m_bHideSystemFilesGlobal = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_SYSTEMFILES)
 							== BST_CHECKED);
 
-						m_pCommonSettings->m_bShowExtensions = !(IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_EXTENSIONS)
+						m_bShowExtensionsGlobal = !(IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_EXTENSIONS)
 							== BST_CHECKED);
 
-						m_pCommonSettings->m_bHideLinkExtension = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_LINK)
+						m_bHideLinkExtensionGlobal = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_LINK)
 							== BST_CHECKED);
 
-						m_pCommonSettings->m_bInsertSorted = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_INSERTSORTED)
+						m_bInsertSorted = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_INSERTSORTED)
 							== BST_CHECKED);
 
-						m_pCommonSettings->m_bOneClickActivate = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_SINGLECLICK)
+						m_bOneClickActivate = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_SINGLECLICK)
 							== BST_CHECKED);
 
-						m_pCommonSettings->m_bOverwriteExistingFilesConfirmation = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_EXISTINGFILESCONFIRMATION)
+						m_bOverwriteExistingFilesConfirmation = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_EXISTINGFILESCONFIRMATION)
 							== BST_CHECKED);
 
-						m_pCommonSettings->m_bPlayNavigationSound = (IsDlgButtonChecked(hDlg,IDC_OPTIONS_PLAYNAVIGATIONSOUND)
+						m_bPlayNavigationSound = (IsDlgButtonChecked(hDlg,IDC_OPTIONS_PLAYNAVIGATIONSOUND)
 							== BST_CHECKED);
 
-						m_pCommonSettings->m_bShowFolderSizes = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_FOLDERSIZES)
+						m_bShowFolderSizes = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_FOLDERSIZES)
 							== BST_CHECKED);
 
-						m_pCommonSettings->m_bDisableFolderSizesNetworkRemovable = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_FOLDERSIZESNETWORKREMOVABLE)
+						m_bDisableFolderSizesNetworkRemovable = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_FOLDERSIZESNETWORKREMOVABLE)
 							== BST_CHECKED);
 
-						m_pCommonSettings->m_bForceSize = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_FORCESIZE)
+						m_bForceSize = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_FORCESIZE)
 							== BST_CHECKED);
 
-						m_pCommonSettings->m_bHandleZipFiles = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_ZIPFILES)
+						m_bHandleZipFiles = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_ZIPFILES)
 							== BST_CHECKED);
 
-						m_pCommonSettings->m_bShowFriendlyDates = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_FRIENDLYDATES)
+						m_bShowFriendlyDatesGlobal = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_FRIENDLYDATES)
 							== BST_CHECKED);
 
-						m_pCommonSettings->m_bShowInfoTips = (IsDlgButtonChecked(hDlg,IDC_OPTIONS_CHECK_SHOWINFOTIPS)
+						m_bShowInfoTips = (IsDlgButtonChecked(hDlg,IDC_OPTIONS_CHECK_SHOWINFOTIPS)
 							== BST_CHECKED);
 
 						if(IsDlgButtonChecked(hDlg,IDC_OPTIONS_RADIO_SYSTEMINFOTIPS) == BST_CHECKED)
-							m_pCommonSettings->m_InfoTipType = INFOTIP_SYSTEM;
+							m_InfoTipType = INFOTIP_SYSTEM;
 						else
-							m_pCommonSettings->m_InfoTipType = INFOTIP_CUSTOM;
+							m_InfoTipType = INFOTIP_CUSTOM;
 
-						m_pCommonSettings->m_bHideRecycleBin = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_RECYCLE_BIN)
+						m_bHideRecycleBinGlobal = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_RECYCLE_BIN)
 							== BST_CHECKED);
 						
-						m_pCommonSettings->m_bHideSysVolInfo = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_SYSVOL_INFO)
+						m_bHideSysVolInfoGlobal = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_SYSVOL_INFO)
 							== BST_CHECKED);
 
 						hCBSize = GetDlgItem(hDlg,IDC_COMBO_FILESIZES);
@@ -640,21 +639,36 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 						iSel = (int)SendMessage(hCBSize,CB_GETCURSEL,0,0);
 						m_SizeDisplayFormat = (SizeDisplayFormat_t)SendMessage(hCBSize,CB_GETITEMDATA,iSel,0);
 
-						/* Now, push each of the required settings to the individual tabs...*/
 						nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
 
+						/* Now, push each of the required settings to the
+						individual tabs...*/
 						for(i = 0;i < nTabs;i++)
 						{
 							tcItem.mask	= TCIF_PARAM;
 							TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
 
 							/* Each one of the options should also be pushed to new tabs when they are created. */
+							m_pShellBrowser[(int)tcItem.lParam]->SetHideSystemFiles(m_bHideSystemFilesGlobal);
+							m_pShellBrowser[(int)tcItem.lParam]->SetShowExtensions(m_bShowExtensionsGlobal);
+							m_pShellBrowser[(int)tcItem.lParam]->SetHideLinkExtension(m_bHideLinkExtensionGlobal);
+							m_pShellBrowser[(int)tcItem.lParam]->SetShowFolderSizes(m_bShowFolderSizes);
+							m_pShellBrowser[(int)tcItem.lParam]->SetDisableFolderSizesNetworkRemovable(m_bDisableFolderSizesNetworkRemovable);
+							m_pShellBrowser[(int)tcItem.lParam]->SetShowFriendlyDates(m_bShowFriendlyDatesGlobal);
+							m_pShellBrowser[(int)tcItem.lParam]->SetInsertSorted(m_bInsertSorted);
+							m_pShellBrowser[(int)tcItem.lParam]->SetForceSize(m_bForceSize);
 							m_pShellBrowser[(int)tcItem.lParam]->SetSizeDisplayFormat(m_SizeDisplayFormat);
+							m_pShellBrowser[(int)tcItem.lParam]->SetHideRecycleBin(m_bHideRecycleBinGlobal);
+							m_pShellBrowser[(int)tcItem.lParam]->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
 
 							RefreshTab((int)tcItem.lParam);
 
-							ListView_ActivateOneClickSelect(m_hListView[(int)tcItem.lParam],m_pCommonSettings->m_bOneClickActivate);
+							ListView_ActivateOneClickSelect(m_hListView[(int)tcItem.lParam],m_bOneClickActivate);
 						}
+
+						// Now, push each of the required settings to the treeview
+						m_pMyTreeView->SetHideRecycleBin(m_bHideRecycleBinGlobal);
+						m_pMyTreeView->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
 
 						SaveAllSettings();
 					}
@@ -720,7 +734,7 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 				CheckDlgButton(hDlg,IDC_OPTION_TREEVIEWDELAY,BST_CHECKED);
 			if(m_bExtendTabControl)
 				CheckDlgButton(hDlg,IDC_OPTION_EXTENDTABCONTROL,BST_CHECKED);
-			if(m_pCommonSettings->m_bShowGridlines)
+			if(m_bShowGridlinesGlobal)
 				CheckDlgButton(hDlg,IDC_OPTION_GRIDLINES,BST_CHECKED);
 			if(m_bCheckBoxSelection)
 				CheckDlgButton(hDlg,IDC_OPTION_CHECKBOXSELECTION,BST_CHECKED);
@@ -796,7 +810,7 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 					m_bExtendTabControl = (IsDlgButtonChecked(hDlg,IDC_OPTION_EXTENDTABCONTROL)
 						== BST_CHECKED);
 
-					m_pCommonSettings->m_bShowGridlines = (IsDlgButtonChecked(hDlg,IDC_OPTION_GRIDLINES)
+					m_bShowGridlinesGlobal = (IsDlgButtonChecked(hDlg,IDC_OPTION_GRIDLINES)
 						== BST_CHECKED);
 
 					bCheckBoxSelection = (IsDlgButtonChecked(hDlg,IDC_OPTION_CHECKBOXSELECTION)
@@ -882,7 +896,10 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 						tcItem.mask	= TCIF_PARAM;
 						TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
 
-						m_pShellBrowser[(int)tcItem.lParam]->SetGridlines();
+						if(m_pShellBrowser[(int)tcItem.lParam]->QueryGridlinesActive() != m_bShowGridlinesGlobal)
+						{
+							m_pShellBrowser[(int)tcItem.lParam]->ToggleGridlines();
+						}
 
 						ListView_AddRemoveExtendedStyle(m_hListView[(int)tcItem.lParam],
 							LVS_EX_FULLROWSELECT,m_bUseFullRowSelect);
@@ -1060,19 +1077,19 @@ INT_PTR CALLBACK Explorerplusplus::DefaultSettingsProc(HWND hDlg,UINT uMsg,WPARA
 			{
 				UINT		ItemToCheck;
 
-				if(m_pCommonSettings->m_bShowHiddenFiles)
-					CheckDlgButton(hDlg,IDC_SHOWHIDDENFILES,BST_CHECKED);
+				if(m_bShowHiddenGlobal)
+					CheckDlgButton(hDlg,IDC_SHOWHIDDENGLOBAL,BST_CHECKED);
 
-				if(m_pCommonSettings->m_bShowInGroups)
-					CheckDlgButton(hDlg,IDC_SHOWINGROUPS,BST_CHECKED);
+				if(m_bShowInGroupsGlobal)
+					CheckDlgButton(hDlg,IDC_SHOWINGROUPSGLOBAL,BST_CHECKED);
 
-				if(m_pCommonSettings->m_bAutoArrange)
-					CheckDlgButton(hDlg,IDC_AUTOARRANGE,BST_CHECKED);
+				if(m_bAutoArrangeGlobal)
+					CheckDlgButton(hDlg,IDC_AUTOARRANGEGLOBAL,BST_CHECKED);
 
-				if(m_pCommonSettings->m_bSortAscending)
-					CheckDlgButton(hDlg,IDC_SORTASCENDING,BST_CHECKED);
+				if(m_bSortAscendingGlobal)
+					CheckDlgButton(hDlg,IDC_SORTASCENDINGGLOBAL,BST_CHECKED);
 
-				switch(m_pCommonSettings->m_ViewMode)
+				switch(m_ViewModeGlobal)
 				{
 					case VM_THUMBNAILS:
 						ItemToCheck = IDC_DEFAULT_THUMBNAILS;
@@ -1100,7 +1117,7 @@ INT_PTR CALLBACK Explorerplusplus::DefaultSettingsProc(HWND hDlg,UINT uMsg,WPARA
 
 					default:
 						ItemToCheck = IDC_DEFAULT_ICONS;
-						m_pCommonSettings->m_ViewMode = VM_ICONS;
+						m_ViewModeGlobal = VM_ICONS;
 						break;
 				}
 				CheckDlgButton(hDlg,ItemToCheck,BST_CHECKED);
@@ -1123,10 +1140,10 @@ INT_PTR CALLBACK Explorerplusplus::DefaultSettingsProc(HWND hDlg,UINT uMsg,WPARA
 					PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 				break;
 
-			case IDC_SHOWHIDDENFILES:
-			case IDC_AUTOARRANGE:
-			case IDC_SORTASCENDING:
-			case IDC_SHOWINGROUPS:
+			case IDC_SHOWHIDDENGLOBAL:
+			case IDC_AUTOARRANGEGLOBAL:
+			case IDC_SORTASCENDINGGLOBAL:
+			case IDC_SHOWINGROUPSGLOBAL:
 				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 				break;
 
@@ -1146,30 +1163,30 @@ INT_PTR CALLBACK Explorerplusplus::DefaultSettingsProc(HWND hDlg,UINT uMsg,WPARA
 				{
 				case PSN_APPLY:
 					{
-						m_pCommonSettings->m_bShowHiddenFiles = (IsDlgButtonChecked(hDlg,IDC_SHOWHIDDENFILES)
+						m_bShowHiddenGlobal = (IsDlgButtonChecked(hDlg,IDC_SHOWHIDDENGLOBAL)
 							== BST_CHECKED);
 
-						m_pCommonSettings->m_bShowInGroups = (IsDlgButtonChecked(hDlg,IDC_SHOWINGROUPS)
+						m_bShowInGroupsGlobal = (IsDlgButtonChecked(hDlg,IDC_SHOWINGROUPSGLOBAL)
 							== BST_CHECKED);
 
-						m_pCommonSettings->m_bAutoArrange = (IsDlgButtonChecked(hDlg,IDC_AUTOARRANGE)
+						m_bAutoArrangeGlobal = (IsDlgButtonChecked(hDlg,IDC_AUTOARRANGEGLOBAL)
 							== BST_CHECKED);
 
-						m_pCommonSettings->m_bSortAscending = (IsDlgButtonChecked(hDlg,IDC_SORTASCENDING)
+						m_bSortAscendingGlobal = (IsDlgButtonChecked(hDlg,IDC_SORTASCENDINGGLOBAL)
 							== BST_CHECKED);
 
 						if(IsDlgButtonChecked(hDlg,IDC_DEFAULT_THUMBNAILS) == BST_CHECKED)
-							m_pCommonSettings->m_ViewMode = VM_THUMBNAILS;
+							m_ViewModeGlobal = VM_THUMBNAILS;
 						else if(IsDlgButtonChecked(hDlg,IDC_DEFAULT_TILES) == BST_CHECKED)
-							m_pCommonSettings->m_ViewMode = VM_TILES;
+							m_ViewModeGlobal = VM_TILES;
 						else if(IsDlgButtonChecked(hDlg,IDC_DEFAULT_ICONS) == BST_CHECKED)
-							m_pCommonSettings->m_ViewMode = VM_ICONS;
+							m_ViewModeGlobal = VM_ICONS;
 						else if(IsDlgButtonChecked(hDlg,IDC_DEFAULT_SMALLICONS) == BST_CHECKED)
-							m_pCommonSettings->m_ViewMode = VM_SMALLICONS;
+							m_ViewModeGlobal = VM_SMALLICONS;
 						else if(IsDlgButtonChecked(hDlg,IDC_DEFAULT_LIST) == BST_CHECKED)
-							m_pCommonSettings->m_ViewMode = VM_LIST;
+							m_ViewModeGlobal = VM_LIST;
 						else if(IsDlgButtonChecked(hDlg,IDC_DEFAULT_DETAILS) == BST_CHECKED)
-							m_pCommonSettings->m_ViewMode = VM_DETAILS;
+							m_ViewModeGlobal = VM_DETAILS;
 
 						SaveAllSettings();
 					}
@@ -1432,7 +1449,8 @@ void Explorerplusplus::SetFolderSizeWindowState(HWND hDlg)
 
 	hFolderSizesNeworkRemovable = GetDlgItem(hDlg,IDC_SETTINGS_CHECK_FOLDERSIZESNETWORKREMOVABLE);
 
-	bEnable = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_FOLDERSIZES) == BST_CHECKED);
+	bEnable = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_FOLDERSIZES)
+		== BST_CHECKED);
 
 	EnableWindow(hFolderSizesNeworkRemovable,bEnable);
 }

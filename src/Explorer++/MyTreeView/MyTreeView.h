@@ -6,9 +6,8 @@
 #include <list>
 #include <vector>
 #include "../Helper/Buffer.h"
-#include "../Helper/GlobalSettings.h"
-#include "../Helper/DropHandler.h"
 #include "../Helper/iDirectoryMonitor.h"
+#include "../Helper/DropHandler.h"
 
 using namespace std;
 
@@ -47,6 +46,9 @@ public:
 	BOOL				QueryDragging(void);
 	DWORD WINAPI		Thread_SubFolders(LPVOID pParam);
 	DWORD WINAPI		Thread_AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
+	void				SetShowHidden(BOOL bShowHidden);
+	void				SetHideRecycleBin(BOOL bHideRecycleBin);
+	void				SetHideSysVolInfo(BOOL bHideSysVolInfo);
 	void				RefreshAllIcons(void);
 
 	/* Sorting. */
@@ -155,13 +157,15 @@ private:
 		int		iMonitorId;
 	} DriveEvent_t;
 
-	CGlobalSettings		*m_pCommonSettings;
 	HWND				m_hTreeView;
 	HWND				m_hParent;
 	int					m_iRefCount;
 	IDirectoryMonitor	*m_pDirMon;
 	TCHAR				m_szOldName[MAX_PATH];
 	BOOL				m_bRightClick;
+	BOOL				m_bShowHidden;
+	BOOL				m_bHideRecycleBin;
+	BOOL				m_bHideSysVolInfo;
 
 	/* Subfolder thread. */
 	CRITICAL_SECTION	m_csSubFolders;

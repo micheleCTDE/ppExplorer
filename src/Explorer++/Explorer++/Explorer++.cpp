@@ -1,7 +1,7 @@
 /******************************************************************
  *
  * Project: Explorer++
- * File:	Explorer++.cpp
+ * File: Explorer++.cpp
  * License: GPL - See COPYING in the top level directory
  *
  * Main file for the Explorerplusplus class.
@@ -64,10 +64,11 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	m_iRefCount = 1;
 
 	m_hContainer					= hwnd;
-	m_pCommonSettings				= CGlobalSettings::GetInstance();
 
-	/* When the 'open new tabs next to current' option is activated, the
-	first tab will open at the index m_iTabSelectedItem + 1 - therefore
+	/* When the 'open new tabs next to
+	current' option is activated, the
+	first tab will open at the index
+	m_iTabSelectedItem + 1 - therefore
 	this variable must be initialized. */
 	m_iTabSelectedItem				= 0;
 
@@ -298,6 +299,8 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bStickySelection				= TRUE;
 	m_bShowFullTitlePath			= FALSE;
 	m_bAlwaysOpenNewTab				= FALSE;
+	m_bShowFolderSizes				= FALSE;
+	m_bDisableFolderSizesNetworkRemovable	 = FALSE;
 	m_bUnlockFolders				= TRUE;
 	m_StartupMode					= STARTUP_PREVIOUSTABS;
 	m_bExtendTabControl				= FALSE;
@@ -305,18 +308,28 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bShowPrivilegeLevelInTitleBar	= FALSE;
 	m_bShowFilePreviews				= TRUE;
 	m_ReplaceExplorerMode			= NDefaultFileManager::REPLACEEXPLORER_NONE;
+	m_bOneClickActivate				= FALSE;
 	m_bAllowMultipleInstances		= TRUE;
 	m_bForceSameTabWidth			= FALSE;
 	m_bDoubleClickTabClose			= TRUE;
+	m_bHandleZipFiles				= FALSE;
+	m_bInsertSorted					= TRUE;
+	m_bOverwriteExistingFilesConfirmation	= TRUE;
 	m_bCheckBoxSelection			= FALSE;
+	m_bForceSize					= FALSE;
 	m_SizeDisplayFormat				= FORMAT_BYTES;
 	m_bSynchronizeTreeview			= TRUE;
 	m_bTVAutoExpandSelected			= FALSE;
 	m_bCloseMainWindowOnTabClose	= TRUE;
 	m_bLargeToolbarIcons			= FALSE;
 	m_bShowTaskbarThumbnails		= TRUE;
+	m_bPlayNavigationSound			= TRUE;
 	m_bDrivesTBDisplayName			= FALSE;
 	m_bDrivesTBOpenInNewTab			= FALSE;
+
+	/* Infotips (user options). */
+	m_bShowInfoTips					= TRUE;
+	m_InfoTipType					= INFOTIP_SYSTEM;
 
 	/* Window states. */
 	m_bShowStatusBar				= TRUE;
@@ -334,6 +347,20 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_TreeViewWidth					= DEFAULT_TREEVIEW_WIDTH;
 	m_bUseFullRowSelect				= FALSE;
 	m_bShowTabBarAtBottom			= FALSE;
+
+	/* Global options. */
+	m_ViewModeGlobal				= VM_ICONS;
+	m_bShowHiddenGlobal				= TRUE;
+	m_bShowExtensionsGlobal			= TRUE;
+	m_bShowInGroupsGlobal			= FALSE;
+	m_bAutoArrangeGlobal			= TRUE;
+	m_bSortAscendingGlobal			= TRUE;
+	m_bShowGridlinesGlobal			= TRUE;
+	m_bShowFriendlyDatesGlobal		= TRUE;
+	m_bHideSystemFilesGlobal		= FALSE;
+	m_bHideLinkExtensionGlobal		= FALSE;
+	m_bHideRecycleBinGlobal			= FALSE;
+	m_bHideSysVolInfoGlobal			= FALSE;
 }
 
 HMENU Explorerplusplus::CreateRebarHistoryMenu(BOOL bBack)

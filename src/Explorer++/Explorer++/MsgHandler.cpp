@@ -153,6 +153,10 @@ void Explorerplusplus::OnWindowCreate(void)
 	size initially. */
 	ResizeWindows();
 
+	/* Settings cannot be applied until
+	all child windows have been created. */
+	ApplyLoadedSettings();
+
 	/* Taskbar thumbnails can only be shown in
 	Windows 7, so we'll set the internal setting to
 	false if we're running on an earlier version
@@ -644,13 +648,13 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bO
 	if(SUCCEEDED(hr))
 	{
 		if((uAttributes & SFGAO_FOLDER) && (uAttributes & SFGAO_STREAM) &&
-			!m_pCommonSettings->m_bHandleZipFiles)
+			!m_bHandleZipFiles)
 		{
 			/* Don't open zip file as folder. */
 			OpenFileItem(pidlItem,EMPTY_STRING);
 		}
 		else if(((uAttributes & SFGAO_FOLDER) && (uAttributes & SFGAO_STREAM)
-			&& m_pCommonSettings->m_bHandleZipFiles) || ((uAttributes & SFGAO_FOLDER) && !bControlPanelParent))
+			&& m_bHandleZipFiles) || ((uAttributes & SFGAO_FOLDER) && !bControlPanelParent))
 		{
 			OpenFolderItem(pidlItem,bOpenInNewTab,bOpenInNewWindow);
 		}
@@ -2978,7 +2982,7 @@ void Explorerplusplus::SetupJumplistTasks()
 
 void Explorerplusplus::PlayNavigationSound(void)
 {
-	if(m_pCommonSettings->m_bPlayNavigationSound)
+	if(m_bPlayNavigationSound)
 	{
 		PlaySound(MAKEINTRESOURCE(IDR_WAVE_NAVIGATIONSTART),NULL,
 			SND_RESOURCE|SND_ASYNC);

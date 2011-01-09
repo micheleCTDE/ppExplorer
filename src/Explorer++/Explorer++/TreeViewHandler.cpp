@@ -741,7 +741,7 @@ void Explorerplusplus::OnTreeViewPaste(void)
 
 			pClipboardHandler->CopyClipboardData(pClipboardObject,
 				m_hTreeView,szFullFileName,NULL,
-				!m_pCommonSettings->m_bOverwriteExistingFilesConfirmation);
+				!m_bOverwriteExistingFilesConfirmation);
 
 			CoTaskMemFree(pidl);
 

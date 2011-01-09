@@ -112,10 +112,10 @@ void CMyTreeView::DirectoryAlteredAddFile(TCHAR *szFullFileName)
 
 void CMyTreeView::DirectoryAlteredRemoveFile(TCHAR *szFullFileName)
 {
-	TCHAR		szParent[MAX_PATH];
-	HTREEITEM	hItem;
-	HTREEITEM	hDeskItem;
-	HTREEITEM	hDeskParent;
+	TCHAR szParent[MAX_PATH];
+	HTREEITEM hItem;
+	HTREEITEM hDeskItem;
+	HTREEITEM hDeskParent;
 
 	StringCchCopy(szParent,SIZEOF_ARRAY(szParent),szFullFileName);
 	PathRemoveFileSpec(szParent);

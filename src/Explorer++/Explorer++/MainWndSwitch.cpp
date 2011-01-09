@@ -282,7 +282,7 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 				if(bValid)
 				{
 					FormatSizeString(pDWFolderSizeCompletion->liFolderSize,szFolderSize,
-						SIZEOF_ARRAY(szFolderSize),m_pCommonSettings->m_bForceSize,m_SizeDisplayFormat);
+						SIZEOF_ARRAY(szFolderSize),m_bForceSize,m_SizeDisplayFormat);
 
 					LoadString(g_hLanguageModule,IDS_GENERAL_TOTALSIZE,
 						szTotalSize,SIZEOF_ARRAY(szTotalSize));
@@ -1559,7 +1559,7 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 	switch(nmhdr->code)
 	{
 		case NM_CLICK:
-			if(m_pCommonSettings->m_bOneClickActivate)
+			if(m_bOneClickActivate)
 				OnListViewDoubleClick(&((NMITEMACTIVATE *)lParam)->hdr);
 			break;
 

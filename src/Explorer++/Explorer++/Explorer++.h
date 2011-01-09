@@ -4,10 +4,9 @@
 #include <windows.h>
 #include <commctrl.h>
 #include <stack>
-#include "../Helper/BaseDialog.h"
-#include "../Helper/FileContextMenuManager.h"
-#include "../Helper/GlobalSettings.h"
 #include "../ShellBrowser/iShellView.h"
+#include "../Helper/FileContextMenuManager.h"
+#include "../Helper/BaseDialog.h"
 #include "../Helper/SetDefaultFileManager.h"
 #include "Explorer++_internal.h"
 #import <msxml3.dll> raw_interfaces_only
@@ -176,6 +175,12 @@ typedef enum
 	STARTUP_PREVIOUSTABS	= 1,
 	STARTUP_DEFAULTFOLDER	= 2
 } STARTUP_MODES;
+
+typedef enum
+{
+	INFOTIP_SYSTEM	= 0,
+	INFOTIP_CUSTOM	= 1
+} INFOTIP_TYPE;
 
 static const int ToolbarButtons[] =
 {TOOLBAR_BACK,TOOLBAR_FORWARD,TOOLBAR_UP,
@@ -703,6 +708,7 @@ private:
 	void					ValidateToolbarSettings(void);
 	void					ValidateColumns(void);
 	void					ValidateSingleColumnSet(int iColumnSet,list<Column_t> *pColumnList);
+	void					ApplyLoadedSettings(void);
 	void					ApplyToolbarSettings(void);
 	void					AddStyleToToolbar(UINT *fStyle,UINT fStyleToAdd);
 	void					SetDefaultValues(void);
@@ -1076,6 +1082,8 @@ private:
 	void					AddLanguages(HWND hDlg);
 	WORD					AddLanguageToComboBox(HWND hComboBox,TCHAR *szImageDirectory,TCHAR *szFileName);
 	int						GetLanguageIDFromIndex(HWND hDlg,int iIndex);
+	void					PushGlobalSettingsToTab(int iTabId);
+	void					PushGlobalSettingsToAllTabs(void);
 	void					CreateViewsMenu(POINT *ptOrigin);
 	void					SetMenuItemBitmap(HMENU hMenu,UINT ItemID,int iBitmap);
 	void					SetMenuOwnerDraw(HMENU hMenu);
@@ -1115,7 +1123,6 @@ private:
 	/* ------ Internal state. ------ */
 
 	HWND					m_hContainer;
-	CGlobalSettings			*m_pCommonSettings;
 	HWND					m_hStatusBar;
 	HWND					m_hMainRebar;
 	HWND					m_hDisplayWindow;
@@ -1212,6 +1219,8 @@ private:
 	BOOL					m_bShowTabBar;
 	BOOL					m_bShowFullTitlePath;
 	BOOL					m_bAlwaysOpenNewTab;
+	BOOL					m_bShowFolderSizes;
+	BOOL					m_bDisableFolderSizesNetworkRemovable;
 	BOOL					m_bUnlockFolders;
 	BOOL					m_bOpenNewTabNextToCurrent;
 	BOOL					m_bConfirmCloseTabs;
@@ -1223,10 +1232,15 @@ private:
 	BOOL					m_bShowUserNameInTitleBar;
 	BOOL					m_bShowPrivilegeLevelInTitleBar;
 	BOOL					m_bShowFilePreviews;
+	BOOL					m_bOneClickActivate;
 	BOOL					m_bAllowMultipleInstances;
 	BOOL					m_bForceSameTabWidth;
 	BOOL					m_bDoubleClickTabClose;
+	BOOL					m_bHandleZipFiles;
+	BOOL					m_bInsertSorted;
+	BOOL					m_bOverwriteExistingFilesConfirmation;
 	BOOL					m_bCheckBoxSelection;
+	BOOL					m_bForceSize;
 	BOOL					m_bCloseMainWindowOnTabClose;
 	BOOL					m_bShowTabBarAtBottom;
 	BOOL					m_bShowTaskbarThumbnails;
@@ -1234,12 +1248,31 @@ private:
 	BOOL					m_bSynchronizeTreeview;
 	BOOL					m_bTVAutoExpandSelected;
 	BOOL					m_bLargeToolbarIcons;
+	BOOL					m_bPlayNavigationSound;
 	BOOL					m_bDrivesTBDisplayName;
 	BOOL					m_bDrivesTBOpenInNewTab;
 	SizeDisplayFormat_t		m_SizeDisplayFormat;
 	UINT					m_StartupMode;
 	NDefaultFileManager::ReplaceExplorerModes_t	m_ReplaceExplorerMode;
 
+	/* Infotips (user options). */
+	BOOL					m_bShowInfoTips;
+	UINT					m_InfoTipType;
+
+	/* Global options. */
+	DWORD					m_ViewModeGlobal;
+	BOOL					m_bShowHiddenGlobal;
+	BOOL					m_bShowExtensionsGlobal;
+	BOOL					m_bShowInGroupsGlobal;
+	BOOL					m_bAutoArrangeGlobal;
+	BOOL					m_bSortAscendingGlobal;
+	BOOL					m_bShowFriendlyDatesGlobal;
+	BOOL					m_bShowGridlinesGlobal;
+	BOOL					m_bHideSystemFilesGlobal;
+	BOOL					m_bHideLinkExtensionGlobal;
+	BOOL					m_bHideRecycleBinGlobal;
+	BOOL					m_bHideSysVolInfoGlobal;
+	
 	/* Windows 7 taskbar thumbnail previews. */
 	DwmInvalidateIconicBitmapsProc	DwmInvalidateIconicBitmaps;
 	HMODULE					m_hDwmapi;

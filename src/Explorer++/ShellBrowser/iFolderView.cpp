@@ -90,11 +90,12 @@ HANDLE hFolderSizeThread)
 
 	m_iRefCount = 1;
 
-	m_hListView			= hListView;
-	m_hOwner			= hOwner;
-	m_pCommonSettings	= CGlobalSettings::GetInstance();
+	m_hListView	= hListView;
+	m_hOwner	= hOwner;
 
 	hr = InitializeDragDropHelpers();
+
+	//if(!SUCCEEDED(hr));
 
 	AllocateInitialItemMemory();
 
@@ -115,9 +116,16 @@ HANDLE hFolderSizeThread)
 	m_bSortAscending		= TRUE;
 	m_bAutoArrange			= TRUE;
 	m_bShowInGroups			= FALSE;
+	m_bShowFriendlyDates	= TRUE;
 	m_bFolderVisited		= FALSE;
 	m_bApplyFilter			= FALSE;
+	m_bGridlinesActive		= TRUE;
 	m_bShowHidden			= FALSE;
+	m_bShowExtensions		= TRUE;
+	m_bHideSystemFiles		= FALSE;
+	m_bHideLinkExtension	= FALSE;
+	m_bHideRecycleBin		= FALSE;
+	m_bHideSysVolInfo		= FALSE;
 
 	/* Internal state. */
 	m_bColumnsPlaced		= FALSE;
@@ -146,7 +154,7 @@ HANDLE hFolderSizeThread)
 
 	ListView_SetAutoArrange(m_hListView,m_bAutoArrange);
 
-	ListView_SetGridlines(m_hListView,m_pCommonSettings->m_bShowGridlines);
+	ListView_SetGridlines(m_hListView,m_bGridlinesActive);
 
 	m_nAwaitingAdd = 0;
 
@@ -277,7 +285,7 @@ HRESULT CFolderView::SetCurrentViewMode(DWORD ViewMode)
 
 				QueueUserAPC(SetAllColumnDataAPC,m_hThread,(ULONG_PTR)this);
 
-				if(m_pCommonSettings->m_bShowFolderSizes)
+				if(m_bShowFolderSizes)
 					QueueUserAPC(SetAllFolderSizeColumnDataAPC,m_hFolderSizeThread,(ULONG_PTR)this);
 			}
 			break;
@@ -394,7 +402,7 @@ void CFolderView::SetCurrentViewModeInternal(DWORD ViewMode)
 	if(ViewMode != VM_DETAILS)
 		ListView_SetGridlines(m_hListView,FALSE);
 	else
-		ListView_SetGridlines(m_hListView,m_pCommonSettings->m_bShowGridlines);
+		ListView_SetGridlines(m_hListView,m_bGridlinesActive);
 
 	SendMessage(m_hListView,LVM_SETVIEW,dwStyle,0);
 }
@@ -467,6 +475,7 @@ InitialSettings_t *CFolderView::QueryUserOptions(void)
 
 	/* TODO: Fix up. */
 	is.bAutoArrange			= m_bAutoArrange;
+	is.bGridlinesActive		= m_bGridlinesActive;
 	is.bShowHidden			= m_bShowHidden;
 	is.bShowInGroups		= m_bShowInGroups;
 	is.bSortAscending		= m_bSortAscending;
@@ -479,13 +488,21 @@ InitialSettings_t *CFolderView::QueryUserOptions(void)
 void CFolderView::SetUserOptions(InitialSettings_t *is)
 {
 	m_bAutoArrange			= is->bAutoArrange;
+	m_bGridlinesActive		= is->bGridlinesActive;
 	m_bShowHidden			= is->bShowHidden;
 	m_bShowInGroups			= is->bShowInGroups;
 	m_bSortAscending		= is->bSortAscending;
 	m_SortMode				= is->SortMode;
 	m_ViewMode				= is->ViewMode;
 	m_bApplyFilter			= is->bApplyFilter;
+	m_bShowFolderSizes		= is->bShowFolderSizes;
+	m_bDisableFolderSizesNetworkRemovable = is->bDisableFolderSizesNetworkRemovable;
+	m_bHideSystemFiles		= is->bHideSystemFiles;
+	m_bHideLinkExtension	= is->bHideLinkExtension;
+	m_bForceSize			= is->bForceSize;
 	m_SizeDisplayFormat		= is->sdf;
+	m_bHideRecycleBin		= is->bHideRecycleBin;
+	m_bHideSysVolInfo		= is->bHideSysVolInfo;
 
 	StringCchCopy(m_szFilter,SIZEOF_ARRAY(m_szFilter),is->szFilter);
 
@@ -497,7 +514,7 @@ void CFolderView::SetUserOptions(InitialSettings_t *is)
 	CopyColumnsInternal(&m_RealFolderColumnList,is->pRealFolderColumnList);
 	CopyColumnsInternal(&m_RecycleBinColumnList,is->pRecycleBinColumnList);
 
-	ListView_SetGridlines(m_hListView,m_pCommonSettings->m_bShowGridlines);
+	ListView_SetGridlines(m_hListView,m_bGridlinesActive);
 }
 
 void CFolderView::CopyColumnsInternal(list<Column_t> *pInternalColumns,list<Column_t> *pColumns)
@@ -515,6 +532,13 @@ void CFolderView::CopyColumnsInternal(list<Column_t> *pInternalColumns,list<Colu
 
 		pInternalColumns->push_back(ci);
 	}
+}
+
+void CFolderView::SetGlobalSettings(GlobalSettings_t *gs)
+{
+	m_bShowExtensions		= gs->bShowExtensions;
+	m_bShowFriendlyDates	= gs->bShowFriendlyDates;
+	m_bShowFolderSizes		= gs->bShowFolderSizes;
 }
 
 int CFolderView::GetId(void)
@@ -540,9 +564,16 @@ void CFolderView::AllocateInitialItemMemory(void)
 	}
 }
 
-void CFolderView::SetGridlines(void)
+void CFolderView::ToggleGridlines(void)
 {
-	ListView_SetGridlines(m_hListView,m_pCommonSettings->m_bShowGridlines);
+	m_bGridlinesActive = !m_bGridlinesActive;
+
+	ListView_SetGridlines(m_hListView,m_bGridlinesActive);
+}
+
+BOOL CFolderView::QueryGridlinesActive(void)
+{
+	return m_bGridlinesActive;
 }
 
 void CFolderView::SetResourceModule(HINSTANCE hResourceModule)
@@ -576,6 +607,96 @@ HRESULT CFolderView::Refresh()
 	BrowseFolder(m_pidlDirectory,SBSP_SAMEBROWSER|SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
 
 	return S_OK;
+}
+
+void CFolderView::SetHideSystemFiles(BOOL bHideSystemFiles)
+{
+	m_bHideSystemFiles = bHideSystemFiles;
+}
+
+BOOL CFolderView::GetHideSystemFiles(void)
+{
+	return m_bHideSystemFiles;
+}
+
+void CFolderView::SetShowExtensions(BOOL bShowExtensions)
+{
+	m_bShowExtensions = bShowExtensions;
+}
+
+BOOL CFolderView::GetShowExtensions(void)
+{
+	return m_bShowExtensions;
+}
+
+void CFolderView::SetHideLinkExtension(BOOL bHideLinkExtension)
+{
+	m_bHideLinkExtension = bHideLinkExtension;
+}
+
+BOOL CFolderView::GetHideLinkExtension(void)
+{
+	return m_bHideLinkExtension;
+}
+
+void CFolderView::SetShowFolderSizes(BOOL bShowFolderSizes)
+{
+	m_bShowFolderSizes = bShowFolderSizes;
+}
+
+BOOL CFolderView::GetShowFolderSizes(void)
+{
+	return m_bShowFolderSizes;
+}
+
+void CFolderView::SetDisableFolderSizesNetworkRemovable(BOOL bDisableFolderSizesNetworkRemovable)
+{
+	m_bDisableFolderSizesNetworkRemovable = bDisableFolderSizesNetworkRemovable;
+}
+
+void CFolderView::SetShowFriendlyDates(BOOL bShowFriendlyDates)
+{
+	m_bShowFriendlyDates = bShowFriendlyDates;
+}
+
+BOOL CFolderView::GetShowFriendlyDates(void)
+{
+	return m_bShowFriendlyDates;
+}
+
+void CFolderView::SetInsertSorted(BOOL bInsertSorted)
+{
+	m_bInsertSorted = bInsertSorted;
+}
+
+BOOL CFolderView::GetInsertSorted(void)
+{
+	return m_bInsertSorted;
+}
+
+void CFolderView::SetHideRecycleBin(BOOL bHideRecycleBin)
+{
+	m_bHideRecycleBin = bHideRecycleBin;
+}
+
+BOOL CFolderView::GetHideRecycleBin(void)
+{
+	return m_bHideRecycleBin;
+}
+
+void CFolderView::SetHideSysVolInfo(BOOL bHideSysVolInfo)
+{
+	m_bHideSysVolInfo = bHideSysVolInfo;
+}
+
+BOOL CFolderView::GetHideSysVolInfo(void)
+{
+	return m_bHideSysVolInfo;
+}
+
+void CFolderView::SetForceSize(BOOL bForceSize)
+{
+	m_bForceSize = bForceSize;
 }
 
 void CFolderView::SetSizeDisplayFormat(SizeDisplayFormat_t sdf)
@@ -671,7 +792,7 @@ void CFolderView::SetTileViewItemInfo(int iItem,int iItemInternal)
 		lFileSize.HighPart = m_pwfdFiles[iItemInternal].nFileSizeHigh;
 
 		FormatSizeString(lFileSize,lpszFileSize,SIZEOF_ARRAY(lpszFileSize),
-			m_pCommonSettings->m_bForceSize,m_SizeDisplayFormat);
+			m_bForceSize,m_SizeDisplayFormat);
 
 		ListView_SetItemText(m_hListView,iItem,2,lpszFileSize);
 	}

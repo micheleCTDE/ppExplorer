@@ -149,7 +149,7 @@ int *pTabObjectIndex)
 	if(m_hListView[iTabId] == NULL)
 		return E_FAIL;
 
-	ListView_ActivateOneClickSelect(m_hListView[iTabId],m_pCommonSettings->m_bOneClickActivate);
+	ListView_ActivateOneClickSelect(m_hListView[iTabId],m_bOneClickActivate);
 
 	/* Set the listview to its initial size. */
 	SetListViewInitialPosition(m_hListView[iTabId]);
@@ -161,10 +161,17 @@ int *pTabObjectIndex)
 		BOOL bFound = FALSE;
 
 		/* These settings are program-wide. */
-		is.bShowHidden			= m_pCommonSettings->m_bShowHiddenFiles;
-		is.bShowInGroups		= m_pCommonSettings->m_bShowInGroups;
-		is.bSortAscending		= m_pCommonSettings->m_bSortAscending;
-		is.bAutoArrange			= m_pCommonSettings->m_bAutoArrange;
+		is.bGridlinesActive		= m_bShowGridlinesGlobal;
+		is.bShowHidden			= m_bShowHiddenGlobal;
+		is.bShowInGroups		= m_bShowInGroupsGlobal;
+		is.bSortAscending		= m_bSortAscendingGlobal;
+		is.bAutoArrange			= m_bAutoArrangeGlobal;
+		is.bShowFolderSizes		= m_bShowFolderSizes;
+		is.bDisableFolderSizesNetworkRemovable = m_bDisableFolderSizesNetworkRemovable;
+		is.bHideSystemFiles		= m_bHideSystemFilesGlobal;
+		is.bHideLinkExtension	= m_bHideLinkExtensionGlobal;
+		is.bHideRecycleBin		= m_bHideRecycleBinGlobal;
+		is.bHideSysVolInfo		= m_bHideSysVolInfoGlobal;
 
 		/* Check if there are any specific settings saved
 		for the specified directory. */
@@ -197,7 +204,7 @@ int *pTabObjectIndex)
 		else
 		{
 			is.SortMode				= DEFAULT_SORT_MODE;
-			is.ViewMode				= m_pCommonSettings->m_ViewMode;
+			is.ViewMode				= m_ViewModeGlobal;
 			is.bApplyFilter			= FALSE;
 
 			StringCchCopy(is.szFilter,SIZEOF_ARRAY(is.szFilter),EMPTY_STRING);
@@ -214,6 +221,7 @@ int *pTabObjectIndex)
 		pSettings = &is;
 	}
 
+	pSettings->bForceSize	= m_bForceSize;
 	pSettings->sdf			= m_SizeDisplayFormat;
 
 	InitializeFolderView(m_hContainer,m_hListView[iTabId],
@@ -239,6 +247,15 @@ int *pTabObjectIndex)
 
 	m_pFolderView[iTabId]->SetId(iTabId);
 	m_pFolderView[iTabId]->SetResourceModule(g_hLanguageModule);
+
+	m_pShellBrowser[iTabId]->SetHideSystemFiles(m_bHideSystemFilesGlobal);
+	m_pShellBrowser[iTabId]->SetShowExtensions(m_bShowExtensionsGlobal);
+	m_pShellBrowser[iTabId]->SetHideLinkExtension(m_bHideLinkExtensionGlobal);
+	m_pShellBrowser[iTabId]->SetShowFolderSizes(m_bShowFolderSizes);
+	m_pShellBrowser[iTabId]->SetShowFriendlyDates(m_bShowFriendlyDatesGlobal);
+	m_pShellBrowser[iTabId]->SetInsertSorted(m_bInsertSorted);
+	m_pShellBrowser[iTabId]->SetHideRecycleBin(m_bHideRecycleBinGlobal);
+	m_pShellBrowser[iTabId]->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
 
 	/* Browse folder sends a message back to the main window, which
 	attempts to contact the new tab (needs to be created before browsing
@@ -267,6 +284,11 @@ int *pTabObjectIndex)
 	/* SBSP_SAMEBROWSER is used internally. Ignored
 	by the shellbrowser. */
 	uFlags = SBSP_ABSOLUTE;
+
+	/* These settings are applied to all tabs (i.e. they
+	are not tab specific). Send them to the browser
+	regardless of whether it loads its own settings or not. */
+	PushGlobalSettingsToTab(iTabId);
 
 	hr = m_pShellBrowser[iTabId]->BrowseFolder(pidlDirectory,uFlags);
 

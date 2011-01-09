@@ -358,6 +358,13 @@ void Explorerplusplus::ValidateSingleColumnSet(int iColumnSet,list<Column_t> *pC
 	free(pColumnMap);
 }
 
+void Explorerplusplus::ApplyLoadedSettings(void)
+{
+	m_pMyTreeView->SetShowHidden(m_bShowHiddenGlobal);
+	m_pMyTreeView->SetHideRecycleBin(m_bHideRecycleBinGlobal);
+	m_pMyTreeView->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
+}
+
 void Explorerplusplus::ApplyToolbarSettings(void)
 {
 	BOOL bVisible = FALSE;
@@ -1041,7 +1048,7 @@ HRESULT Explorerplusplus::HandleStatusText(void)
 		{
 			/* No items(files or folders) selected. */
 			FormatSizeString(FolderInfo.TotalFolderSize,lpszSizeBuffer,
-				SIZEOF_ARRAY(lpszSizeBuffer),m_pCommonSettings->m_bForceSize,m_SizeDisplayFormat);
+				SIZEOF_ARRAY(lpszSizeBuffer),m_bForceSize,m_SizeDisplayFormat);
 		}
 		else
 		{
@@ -1052,9 +1059,10 @@ HRESULT Explorerplusplus::HandleStatusText(void)
 			}
 			else
 			{
-				/* Mixture of files and folders selected. Show size of currently selected files. */
+				/* Mixture of files and folders selected. Show size of currently
+				selected files. */
 				FormatSizeString(FolderInfo.TotalSelectionSize,lpszSizeBuffer,
-					SIZEOF_ARRAY(lpszSizeBuffer),m_pCommonSettings->m_bForceSize,m_SizeDisplayFormat);
+					SIZEOF_ARRAY(lpszSizeBuffer),m_bForceSize,m_SizeDisplayFormat);
 			}
 		}
 	}
@@ -1243,7 +1251,7 @@ void Explorerplusplus::HandleFileSelectionDisplayOne(void)
 			dwAttributes = GetFileAttributes(szFullItemName);
 
 			if(((dwAttributes & FILE_ATTRIBUTE_DIRECTORY) ==
-				FILE_ATTRIBUTE_DIRECTORY) && m_pCommonSettings->m_bShowFolderSizes)
+				FILE_ATTRIBUTE_DIRECTORY) && m_bShowFolderSizes)
 			{
 				FolderSize_t	*pfs = NULL;
 				FolderSizeExtraInfo_t	*pfsei = NULL;
@@ -1303,7 +1311,7 @@ void Explorerplusplus::HandleFileSelectionDisplayOne(void)
 
 			CreateFileTimeString(&pwfd->ftLastWriteTime,
 				szFileDate,SIZEOF_ARRAY(szFileDate),
-				m_pCommonSettings->m_bShowFriendlyDates);
+				m_bShowFriendlyDatesGlobal);
 
 			LoadString(g_hLanguageModule,IDS_GENERAL_DATEMODIFIED,szDateModified,
 				SIZEOF_ARRAY(szDateModified));
@@ -1549,7 +1557,7 @@ void Explorerplusplus::TranslateDisplayWindowBuffer(TCHAR *szSymbol,UINT cchMax,
 
 		CreateFileTimeString(&pwfd->ftLastWriteTime,
 			szFileDate,SIZEOF_ARRAY(szFileDate),
-			m_pCommonSettings->m_bShowFriendlyDates);
+			m_bShowFriendlyDatesGlobal);
 
 		StringCchCopy(szSymbol,cchMax,szFileDate);
 	}
@@ -1731,7 +1739,7 @@ void Explorerplusplus::HandleFileSelectionDisplayMore(void)
 		m_pActiveShellBrowser->QueryFolderInfo(&FolderInfo);
 
 		FormatSizeString(FolderInfo.TotalSelectionSize,szTotalSizeFragment,
-			SIZEOF_ARRAY(szTotalSizeFragment),m_pCommonSettings->m_bForceSize,m_SizeDisplayFormat);
+			SIZEOF_ARRAY(szTotalSizeFragment),m_bForceSize,m_SizeDisplayFormat);
 
 		LoadString(g_hLanguageModule,IDS_GENERAL_TOTALFILESIZE,
 		szTotalSizeString,SIZEOF_ARRAY(szTotalSizeString));
@@ -1770,6 +1778,37 @@ int nFolders,int nFiles,PULARGE_INTEGER lTotalFolderSize)
 	be shown. */
 	PostMessage(m_hContainer,WM_APP_FOLDERSIZECOMPLETED,
 		(WPARAM)pDWFolderSizeCompletion,0);
+}
+
+void Explorerplusplus::PushGlobalSettingsToTab(int iTabId)
+{
+	GlobalSettings_t gs;	
+
+	/* These settings are global to the whole program. */
+	gs.bShowExtensions		= m_bShowExtensionsGlobal;
+	gs.bShowFriendlyDates	= m_bShowFriendlyDatesGlobal;
+	gs.bShowFolderSizes		= m_bShowFolderSizes;
+
+	m_pShellBrowser[iTabId]->SetGlobalSettings(&gs);
+}
+
+void Explorerplusplus::PushGlobalSettingsToAllTabs(void)
+{
+	TCITEM	tcItem;
+	int		nTabs;
+	int		i = 0;
+
+	nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
+
+	for(i = 0;i < nTabs;i++)
+	{
+		tcItem.mask	= TCIF_PARAM;
+		TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
+
+		PushGlobalSettingsToTab((int)tcItem.lParam);
+	}
+
+	RefreshAllTabs();
 }
 
 void Explorerplusplus::CreateViewsMenu(POINT *ptOrigin)

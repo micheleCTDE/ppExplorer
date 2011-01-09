@@ -113,13 +113,13 @@
 #define IDC_ORGANIZE_PROPERTIES         1116
 #define IDC_ORGANIZE_MOVEUP             1117
 #define IDC_STATIC_PREVIEWDISPLAY       1118
-#define IDC_SHOWHIDDENFILES	            1123
+#define IDC_SHOWHIDDENGLOBAL            1123
 #define IDC_DEFAULT_SMALLICONS          1124
 #define IDC_DEFAULT_LIST                1125
 #define IDC_DEFAULT_DETAILS             1126
-#define IDC_SORTASCENDING		        1128
-#define IDC_AUTOARRANGE					1129
-#define IDC_SHOWINGROUPS				1130
+#define IDC_SORTASCENDINGGLOBAL         1128
+#define IDC_AUTOARRANGEGLOBAL           1129
+#define IDC_SHOWINGROUPSGLOBAL          1130
 #define IDC_BP_EDIT_NAME                1131
 #define IDC_BP_EDIT_LOCATION            1132
 #define IDC_BP_EDIT_DESCRIPTION         1133
