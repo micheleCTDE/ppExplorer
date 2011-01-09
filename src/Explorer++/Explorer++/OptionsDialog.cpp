@@ -545,6 +545,8 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 			case IDC_SETTINGS_CHECK_FRIENDLYDATES:
 			case IDC_SETTINGS_CHECK_RECYCLE_BIN:
 			case IDC_SETTINGS_CHECK_SYSVOL_INFO:
+			case IDC_SETTINGS_CHECK_FILE_RENAME:
+			case IDC_COMBO_FILESIZES:
 				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 				break;
 
