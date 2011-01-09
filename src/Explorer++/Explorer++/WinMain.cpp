@@ -171,10 +171,12 @@ ensure you have administrator privileges."),WINDOW_NAME,MB_ICONWARNING|MB_OK);
 
 			bExit = TRUE;
 		}
-		else if(lstrcmp(szPath,_T(".")) == 0)
+		else if(wcsncmp(szPath,_T("."),1) == 0 ||
+			    wcsncmp(szPath,_T(".."),2) == 0)
 		{
-			TCHAR			szCurrentDirectory[MAX_PATH];
-			std::wstring	TabDir;
+			TCHAR szCurrentDirectory[MAX_PATH];
+			TCHAR szParsingPath[MAX_PATH];
+			TCHAR szCanonizedPath[MAX_PATH];
 
 			GetCurrentDirectory(SIZEOF_ARRAY(szCurrentDirectory),szCurrentDirectory);
 
@@ -188,8 +190,14 @@ ensure you have administrator privileges."),WINDOW_NAME,MB_ICONWARNING|MB_OK);
 				szCurrentDirectory[cdlgh]='\\';
 				szCurrentDirectory[cdlgh+1]='\0';
 			}
-			TabDir=T2W(szCurrentDirectory);
-			g_TabDirs.push_back(TabDir);
+
+			StringCchCopy(szParsingPath,MAX_PATH,szCurrentDirectory);
+			StringCchCat(szParsingPath,MAX_PATH,szPath);
+
+			/* Canonicalizing the path will remove any "." and".." components. */
+			PathCanonicalize(szCanonizedPath,szParsingPath);
+
+			g_TabDirs.push_back(T2W(szCanonizedPath));
 		}
 		else
 		{
