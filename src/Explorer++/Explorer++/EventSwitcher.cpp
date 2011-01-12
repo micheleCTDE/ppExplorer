@@ -80,15 +80,28 @@ void Explorerplusplus::OnFileRename(WPARAM wParam)
 				WM_USER_KEYDOWN,VK_F2,0);
 		}
 	}
+	else if(m_bTreeViewRenaming)
+	{
+		if (LOWORD(wParam) == IDA_FILE_RENAME_SHIFT)
+		{
+			SendMessage(TreeView_GetEditControl(m_hTreeView),
+				WM_USER_KEYDOWN,VK_F2,VK_SHIFT);
+		}
+		else
+		{
+			SendMessage(TreeView_GetEditControl(m_hTreeView),
+				WM_USER_KEYDOWN,VK_F2,0);
+		}
+	}
 	else
 	{
 		if (LOWORD(wParam) == IDA_FILE_RENAME_SHIFT)
 		{
-			m_bListViewRenamingFromShift = TRUE;
+			m_bRenamingFromShift = TRUE;
 		}
 		else
 		{
-			m_bListViewRenamingFromShift = FALSE;
+			m_bRenamingFromShift = FALSE;
 		}
 
 		hFocus = GetFocus();

@@ -88,6 +88,7 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	m_bCanUndo						= FALSE;
 	m_bLanguageLoaded				= FALSE;
 	m_bListViewRenaming				= FALSE;
+	m_bTreeViewRenaming				= FALSE;
 	m_bDragging						= FALSE;
 	m_bDragCancelled				= FALSE;
 	m_bDragAllowed					= FALSE;
@@ -326,6 +327,7 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bPlayNavigationSound			= TRUE;
 	m_bDrivesTBDisplayName			= FALSE;
 	m_bDrivesTBOpenInNewTab			= FALSE;
+	m_bFileRenameSelectFull			= FALSE;
 
 	/* Infotips (user options). */
 	m_bShowInfoTips					= TRUE;
@@ -361,7 +363,6 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bHideLinkExtensionGlobal		= FALSE;
 	m_bHideRecycleBinGlobal			= FALSE;
 	m_bHideSysVolInfoGlobal			= FALSE;
-	m_bFileRenameSelectFullGlobal	= FALSE;
 }
 
 HMENU Explorerplusplus::CreateRebarHistoryMenu(BOOL bBack)

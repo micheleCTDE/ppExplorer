@@ -212,6 +212,7 @@ public:
 	LRESULT CALLBACK	TreeViewHolderProc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	TabSubclassProc(HWND hTab,UINT msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	TreeViewSubclass(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam);
+	LRESULT CALLBACK	TreeViewEditProc(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	StaticColorProc(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	TabProxyWndProc(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam,int iTabId);
 	INT_PTR CALLBACK	GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
@@ -1170,7 +1171,6 @@ private:
 	TCHAR					m_CurrentDirectory[MAX_PATH];
 	TCHAR					m_DefaultTabDirectoryStatic[MAX_PATH];
 	TCHAR					m_DefaultTabDirectory[MAX_PATH];
-	TCHAR					m_OldTreeViewFileName[MAX_PATH];
 	DWORD					m_Language;
 	DWORD					m_dwMajorVersion;
 	DWORD					m_dwMinorVersion;
@@ -1187,7 +1187,6 @@ private:
 	int						m_iMaxArrangeMenuItem;
 	int						m_iLastSelectedTab;
 	int						m_iTabSelectedItem;
-	int						m_ListViewEditingStage;
 
 	list<ViewMode_t>		m_ViewModes;
 
@@ -1251,6 +1250,7 @@ private:
 	BOOL					m_bPlayNavigationSound;
 	BOOL					m_bDrivesTBDisplayName;
 	BOOL					m_bDrivesTBOpenInNewTab;
+	BOOL					m_bFileRenameSelectFull;
 	SizeDisplayFormat_t		m_SizeDisplayFormat;
 	UINT					m_StartupMode;
 	NDefaultFileManager::ReplaceExplorerModes_t	m_ReplaceExplorerMode;
@@ -1272,7 +1272,6 @@ private:
 	BOOL					m_bHideLinkExtensionGlobal;
 	BOOL					m_bHideRecycleBinGlobal;
 	BOOL					m_bHideSysVolInfoGlobal;
-	BOOL					m_bFileRenameSelectFullGlobal;
 	
 	/* Windows 7 taskbar thumbnail previews. */
 	DwmInvalidateIconicBitmapsProc	DwmInvalidateIconicBitmaps;
@@ -1353,10 +1352,18 @@ private:
 	BOOL					m_bDragAllowed;
 
 	/* Rename support. */
-	BOOL					m_bListViewBeginRename;
+	/* -- Listview  -- */
 	BOOL					m_bListViewRenaming;
-	BOOL					m_bListViewRenamingFromShift;
 	int						m_iItemEditing;
+
+	/* -- Treeview  -- */
+	BOOL					m_bTreeViewRenaming;
+	TCHAR					m_OldTreeViewFileName[MAX_PATH];
+
+	/* -- ListView/Treeview shared variables -- */
+	BOOL					m_bRenamingBeginRename;
+	BOOL					m_bRenamingFromShift;
+	int						m_RenamingEditingStage;
 
 	/* Tab handler data. */
 	BOOL					m_bTabBeenDragged;

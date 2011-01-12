@@ -49,7 +49,6 @@ public:
 	void				SetShowHidden(BOOL bShowHidden);
 	void				SetHideRecycleBin(BOOL bHideRecycleBin);
 	void				SetHideSysVolInfo(BOOL bHideSysVolInfo);
-	void				SetFileRenameSelectFull(BOOL bFileRenameSelectFull);
 	void				RefreshAllIcons(void);
 
 	/* Sorting. */
@@ -167,7 +166,6 @@ private:
 	BOOL				m_bShowHidden;
 	BOOL				m_bHideRecycleBin;
 	BOOL				m_bHideSysVolInfo;
-	BOOL				m_bFileRenameSelectFull;
 
 	/* Subfolder thread. */
 	CRITICAL_SECTION	m_csSubFolders;

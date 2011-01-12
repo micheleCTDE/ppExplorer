@@ -658,7 +658,7 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 	(blocked by edit control using WM_GETDLGMESSAGE).
 	So, send custom message instead. */
 	case WM_USER_KEYDOWN:
-		m_bListViewBeginRename = FALSE;
+		m_bRenamingBeginRename = FALSE;
 		switch(wParam)
 		{
 		case VK_F2:
@@ -695,38 +695,38 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 					if (lParam == VK_SHIFT)
 					{
 						// Shift + F2
-						if(m_ListViewEditingStage == LISTVIEW_RENAME_FILENAME)
+						if(m_RenamingEditingStage == LISTVIEW_RENAME_FILENAME)
 						{
-							m_ListViewEditingStage = LISTVIEW_RENAME_EXTENSION;
+							m_RenamingEditingStage = LISTVIEW_RENAME_EXTENSION;
 							SendMessage(hwnd,EM_SETSEL,i + 1,lstrlen(szFileName));
 						}
-						else if(m_ListViewEditingStage == LISTVIEW_RENAME_EXTENSION)
+						else if(m_RenamingEditingStage == LISTVIEW_RENAME_EXTENSION)
 						{
-							m_ListViewEditingStage = LISTVIEW_RENAME_ENTIRE;
+							m_RenamingEditingStage = LISTVIEW_RENAME_ENTIRE;
 							SendMessage(hwnd,EM_SETSEL,0,-1);
 						}
-						else if(m_ListViewEditingStage == LISTVIEW_RENAME_ENTIRE)
+						else if(m_RenamingEditingStage == LISTVIEW_RENAME_ENTIRE)
 						{
-							m_ListViewEditingStage = LISTVIEW_RENAME_FILENAME;
+							m_RenamingEditingStage = LISTVIEW_RENAME_FILENAME;
 							SendMessage(hwnd,EM_SETSEL,0,i);
 						}
 					}
 					else
 					{
 						// F2
-						if(m_ListViewEditingStage == LISTVIEW_RENAME_FILENAME)
+						if(m_RenamingEditingStage == LISTVIEW_RENAME_FILENAME)
 						{
-							m_ListViewEditingStage = LISTVIEW_RENAME_ENTIRE;
+							m_RenamingEditingStage = LISTVIEW_RENAME_ENTIRE;
 							SendMessage(hwnd,EM_SETSEL,0,-1);
 						}
-						else if(m_ListViewEditingStage == LISTVIEW_RENAME_EXTENSION)
+						else if(m_RenamingEditingStage == LISTVIEW_RENAME_EXTENSION)
 						{
-							m_ListViewEditingStage = LISTVIEW_RENAME_FILENAME;
+							m_RenamingEditingStage = LISTVIEW_RENAME_FILENAME;
 							SendMessage(hwnd,EM_SETSEL,0,i);
 						}
-						else if(m_ListViewEditingStage == LISTVIEW_RENAME_ENTIRE)
+						else if(m_RenamingEditingStage == LISTVIEW_RENAME_ENTIRE)
 						{
-							m_ListViewEditingStage = LISTVIEW_RENAME_EXTENSION;
+							m_RenamingEditingStage = LISTVIEW_RENAME_EXTENSION;
 							SendMessage(hwnd,EM_SETSEL,i + 1,lstrlen(szFileName));
 						}
 					}
@@ -745,10 +745,22 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 
 				nItems = ListView_GetItemCount(GetParent(hwnd));
 
-				if(iSel == (nItems - 1))
-					iNewSel = 0;
+				if (lParam == 0)
+				{
+					// Tab -> move to next file
+					if(iSel == (nItems - 1))
+						iNewSel = 0;
+					else
+						iNewSel = iSel + 1;
+				}
 				else
-					iNewSel = iSel + 1;
+				{
+					// Shift+Tab -> move to previous file
+					if(iSel == 0) 
+						iNewSel = nItems - 1;
+					else
+						iNewSel = iSel - 1;
+				}
 
 				ListView_EditLabel(GetParent(hwnd),iNewSel);
 
@@ -760,7 +772,7 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 
 	case EM_SETSEL:
 		{
-			if(m_bListViewBeginRename)
+			if(m_bRenamingBeginRename)
 			{
 				TCHAR	szFileName[MAX_PATH];
 				BOOL	bExtensionFound = FALSE;
@@ -790,19 +802,19 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 				   (wParam represents the lower bound; lParam
 				    the upper bound. Modify them so that all the
 				    items text is selected, except for any extension) */
-				m_ListViewEditingStage = LISTVIEW_RENAME_FILENAME;
+				m_RenamingEditingStage = LISTVIEW_RENAME_FILENAME;
 	
 				if(bExtensionFound)
 				{
-					if ((!m_bFileRenameSelectFullGlobal && !m_bListViewRenamingFromShift) ||
-						(m_bFileRenameSelectFullGlobal  &&  m_bListViewRenamingFromShift))
+					if ((!m_bFileRenameSelectFull && !m_bRenamingFromShift) ||
+						(m_bFileRenameSelectFull  &&  m_bRenamingFromShift))
 					{
 						wParam = 0;
 						lParam = i;
 					}
 					else
 					{
-						m_ListViewEditingStage = LISTVIEW_RENAME_ENTIRE;
+						m_RenamingEditingStage = LISTVIEW_RENAME_ENTIRE;
 					}
 				}
 			}
@@ -836,7 +848,7 @@ BOOL Explorerplusplus::OnListViewBeginLabelEdit(LPARAM lParam)
 	m_iItemEditing = pnmdi->item.iItem;
 
 	m_bListViewRenaming = TRUE;
-	m_bListViewBeginRename = TRUE;
+	m_bRenamingBeginRename = TRUE;
 
 	return FALSE;
 }

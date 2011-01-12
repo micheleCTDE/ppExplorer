@@ -290,7 +290,7 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ExtendTabControl"),NXMLSettings::EncodeBoolValue(m_bExtendTabControl));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("FileRenameSelectFullGlobal"),NXMLSettings::EncodeBoolValue(m_bFileRenameSelectFullGlobal));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("FileRenameSelectFull"),NXMLSettings::EncodeBoolValue(m_bFileRenameSelectFull));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ForceSameTabWidth"),NXMLSettings::EncodeBoolValue(m_bForceSameTabWidth));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -2288,7 +2288,7 @@ WCHAR *wszName,WCHAR *wszValue)
 		break;
 
 	case HASH_FILERENAMESELECTFULL:
-		m_bFileRenameSelectFullGlobal = NXMLSettings::DecodeBoolValue(wszValue);
+		m_bFileRenameSelectFull = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_LANGUAGE:

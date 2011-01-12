@@ -18,8 +18,9 @@
 #include "../Helper/ShellHelper.h"
 #include "../Helper/FileContextMenuManager.h"
 
-
 #define TREEVIEW_FOLDER_OPEN_DELAY	500
+
+LRESULT CALLBACK TreeViewEditProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
 
 /* Used to keep track of which item was selected in
 the treeview control. */
@@ -481,17 +482,28 @@ void Explorerplusplus::OnTreeViewSelChanged(LPARAM lParam)
 
 int Explorerplusplus::OnTreeViewBeginLabelEdit(LPARAM lParam)
 {
+	HWND		  hEdit;
 	NMTVDISPINFO *pdi	= NULL;
-	LPITEMIDLIST pidl	= NULL;
+	LPITEMIDLIST  pidl	= NULL;
 
-	pdi = (NMTVDISPINFO *)lParam;
+	if(!IsRenamePossible())
+		return TRUE;
 
-	pidl = m_pMyTreeView->BuildPath(pdi->item.hItem);
+	pdi	  = (NMTVDISPINFO *)lParam;
+	pidl  = m_pMyTreeView->BuildPath(pdi->item.hItem);
+
+	hEdit = TreeView_GetEditControl(m_hTreeView);
+
+	/* Subclass the edit window */
+	SetWindowSubclass(hEdit,TreeViewEditProcStub,0,(DWORD_PTR)this);
 
 	/* Save the old filename, in the case that the file
 	needs to be renamed. */
 	GetDisplayName(pidl,m_OldTreeViewFileName,SHGDN_FORPARSING);
 
+	m_bTreeViewRenaming = TRUE;
+	m_bRenamingBeginRename = TRUE;
+	
 	return FALSE;
 }
 
@@ -501,6 +513,8 @@ int Explorerplusplus::OnTreeViewEndLabelEdit(LPARAM lParam)
 	TCHAR			NewFileName[MAX_PATH];
 
 	pdi = (NMTVDISPINFO *)lParam;
+
+	m_bTreeViewRenaming = FALSE;
 
 	/* No text was entered, so simply notify
 	the control to revert to the previous text. */
@@ -749,4 +763,153 @@ void Explorerplusplus::OnTreeViewPaste(void)
 			pClipboardObject->Release();
 		}
 	}
+}
+
+LRESULT CALLBACK TreeViewEditProcStub(HWND hwnd,UINT uMsg,
+WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
+{
+	Explorerplusplus *pContainer = (Explorerplusplus *)dwRefData;
+
+	return pContainer->TreeViewEditProc(hwnd,uMsg,wParam,lParam);
+}
+
+LRESULT CALLBACK Explorerplusplus::TreeViewEditProc(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam)
+{
+	switch(Msg)
+	{
+	/* Can't pick up tab and return keys properly
+	(blocked by edit control using WM_GETDLGMESSAGE).
+	So, send custom message instead. */
+	case WM_USER_KEYDOWN:
+		m_bRenamingBeginRename = FALSE;
+		switch(wParam)
+		{
+		case VK_F2:
+			{
+				/* Using F2 cycles between:
+				   1) file name only
+				   2) file name + extension 
+				   3) file extension only
+				
+				   Using Shift+F2 cycles between (opposite direction of F2):
+				   1) file name only
+				   2) file extension only
+				   3) file name + extension */
+
+				TCHAR szFileName[MAX_PATH];
+				BOOL bExtensionFound = FALSE;
+				int i;
+
+				SendMessage(hwnd,WM_GETTEXT,
+					(WPARAM)SIZEOF_ARRAY(szFileName),
+					(LPARAM)szFileName);
+
+				for(i = lstrlen(szFileName) - 1;i >= 0;i--)
+				{
+					if(szFileName[i] == '.')
+					{
+						bExtensionFound = TRUE;
+						break;
+					}
+				}
+
+				if(bExtensionFound)
+				{
+					if (lParam == VK_SHIFT)
+					{
+						// Shift + F2
+						if(m_RenamingEditingStage == TREEVIEW_RENAME_FILENAME)
+						{
+							m_RenamingEditingStage = TREEVIEW_RENAME_EXTENSION;
+							SendMessage(hwnd,EM_SETSEL,i + 1,lstrlen(szFileName));
+						}
+						else if(m_RenamingEditingStage == TREEVIEW_RENAME_EXTENSION)
+						{
+							m_RenamingEditingStage = TREEVIEW_RENAME_ENTIRE;
+							SendMessage(hwnd,EM_SETSEL,0,-1);
+						}
+						else if(m_RenamingEditingStage == TREEVIEW_RENAME_ENTIRE)
+						{
+							m_RenamingEditingStage = TREEVIEW_RENAME_FILENAME;
+							SendMessage(hwnd,EM_SETSEL,0,i);
+						}
+					}
+					else
+					{
+						// F2
+						if(m_RenamingEditingStage == TREEVIEW_RENAME_FILENAME)
+						{
+							m_RenamingEditingStage = TREEVIEW_RENAME_ENTIRE;
+							SendMessage(hwnd,EM_SETSEL,0,-1);
+						}
+						else if(m_RenamingEditingStage == TREEVIEW_RENAME_EXTENSION)
+						{
+							m_RenamingEditingStage = TREEVIEW_RENAME_FILENAME;
+							SendMessage(hwnd,EM_SETSEL,0,i);
+						}
+						else if(m_RenamingEditingStage == TREEVIEW_RENAME_ENTIRE)
+						{
+							m_RenamingEditingStage = TREEVIEW_RENAME_EXTENSION;
+							SendMessage(hwnd,EM_SETSEL,i + 1,lstrlen(szFileName));
+						}
+					}
+				}
+			}
+			break;
+		}
+		break;
+
+	case EM_SETSEL:
+		{
+			if(m_bRenamingBeginRename)
+			{
+				TCHAR	szFileName[MAX_PATH];
+				BOOL	bExtensionFound = FALSE;
+				int		i;
+
+				SendMessage(hwnd,WM_GETTEXT,
+					(WPARAM)SIZEOF_ARRAY(szFileName),
+					(LPARAM)szFileName);
+
+				for(i = lstrlen(szFileName) - 1;i >= 0;i--)
+				{
+					if(szFileName[i] == '.')
+					{
+						bExtensionFound = TRUE;
+						break;
+					}
+				}
+
+				/* If initial file rename selection is NOT set to fullname:
+				   1) F2 or "rename" from menu -> select filename without extension
+				   2) Shift+F2				   -> select fullname (filename + extension)
+				
+				   If initial file rename selection is set to fullname:
+				   1) F2 or "rename" from menu -> select fullname (filename + extension)
+				   2) Shift+F2				   -> select filename without extension
+
+				   (wParam represents the lower bound; lParam
+				    the upper bound. Modify them so that all the
+				    items text is selected, except for any extension) */
+				m_RenamingEditingStage = TREEVIEW_RENAME_FILENAME;
+	
+				if(bExtensionFound)
+				{
+					if ((!m_bFileRenameSelectFull && !m_bRenamingFromShift) ||
+						(m_bFileRenameSelectFull  &&  m_bRenamingFromShift))
+					{
+						wParam = 0;
+						lParam = i;
+					}
+					else
+					{
+						m_RenamingEditingStage = TREEVIEW_RENAME_ENTIRE;
+					}
+				}
+			}
+		}
+		break;
+	}
+
+	return DefSubclassProc(hwnd,Msg,wParam,lParam);
 }

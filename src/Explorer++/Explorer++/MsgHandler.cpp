@@ -1564,40 +1564,48 @@ void Explorerplusplus::OnSortByAscending(BOOL bSortAscending)
 
 void Explorerplusplus::OnPreviousWindow(void)
 {
-	HWND	hFocus;
-
-	hFocus = GetFocus();
-
-	if(hFocus == m_hActiveListView)
+	if(m_bListViewRenaming)
 	{
-		if(m_bShowFolders)
+		SendMessage(ListView_GetEditControl(m_hActiveListView),
+			WM_USER_KEYDOWN,VK_TAB,VK_SHIFT);
+	}
+	else
+	{
+		HWND	hFocus;
+
+		hFocus = GetFocus();
+
+		if(hFocus == m_hActiveListView)
+		{
+						if(m_bShowFolders)
 		{
 			SetFocus(m_hTreeView);
 		}
-		else
+									else
 		{
 			if(m_bShowAddressBar)
 			{
 				SetFocus(m_hAddressBar);
 			}
 		}
-	}
-	else if(hFocus == m_hTreeView)
-	{
-		if(m_bShowAddressBar)
+		}
+		else if(hFocus == m_hTreeView)
+		{
+						if(m_bShowAddressBar)
 		{
 			SetFocus(m_hAddressBar);
 		}
-		else
+							else
 		{
 			/* Always shown. */
 			SetFocus(m_hActiveListView);
 		}
-	}
-	else if(hFocus == (HWND)SendMessage(m_hAddressBar,CBEM_GETEDITCONTROL,0,0))
-	{
-		/* Always shown. */
-		SetFocus(m_hActiveListView);
+		}
+		else if(hFocus == (HWND)SendMessage(m_hAddressBar,CBEM_GETEDITCONTROL,0,0))
+		{
+			/* Always shown. */
+			SetFocus(m_hActiveListView);
+		}
 	}
 }
 
@@ -1607,8 +1615,6 @@ void Explorerplusplus::OnPreviousWindow(void)
  */
 void Explorerplusplus::OnNextWindow(void)
 {
-	HWND	hFocus;
-
 	if(m_bListViewRenaming)
 	{
 		SendMessage(ListView_GetEditControl(m_hActiveListView),
@@ -1616,6 +1622,8 @@ void Explorerplusplus::OnNextWindow(void)
 	}
 	else
 	{
+		HWND	hFocus;
+
 		hFocus = GetFocus();
 
 		/* Check if the next target window is visible.
