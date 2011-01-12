@@ -328,6 +328,7 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bDrivesTBDisplayName			= FALSE;
 	m_bDrivesTBOpenInNewTab			= FALSE;
 	m_bFileRenameSelectFull			= FALSE;
+	m_bTreeViewShowZipFolders		= TRUE;
 
 	/* Infotips (user options). */
 	m_bShowInfoTips					= TRUE;

@@ -89,6 +89,7 @@ HANDLE hIconsThread)
 	m_bShowHidden			= TRUE;
 	m_bHideRecycleBin		= FALSE;
 	m_bHideSysVolInfo		= FALSE;
+	m_bShowZipFolders	= TRUE;
 
 	InitializeDragDropHelpers();
 
@@ -657,6 +658,14 @@ HTREEITEM hParent)
 						if(m_bHideSysVolInfo)
 						{
 							if (lstrcmpi(ItemName,_T("System Volume Information")) == 0)
+								bSkipItem = TRUE;
+						}
+
+						// Hides zip files
+						if(!m_bShowZipFolders)
+						{
+							if(!(Attributes & SFGAO_FILESYSANCESTOR) && 
+							   !lstrcmpi(PathFindExtension(ItemName),_T(".zip")) )
 								bSkipItem = TRUE;
 						}
 
@@ -1898,6 +1907,11 @@ void CMyTreeView::SetHideRecycleBin(BOOL bHideRecycleBin)
 void CMyTreeView::SetHideSysVolInfo(BOOL bHideSysVolInfo)
 {
 	m_bHideSysVolInfo = bHideSysVolInfo;
+}
+
+void CMyTreeView::SetShowZipFolders(BOOL bShowZipFolders)
+{
+	m_bShowZipFolders = bShowZipFolders;
 }
 
 void CMyTreeView::RefreshAllIcons(void)

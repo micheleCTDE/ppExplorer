@@ -1224,6 +1224,7 @@ private:
 	BOOL					m_bOpenNewTabNextToCurrent;
 	BOOL					m_bConfirmCloseTabs;
 	BOOL					m_bTreeViewDelayEnabled;
+	BOOL					m_bTreeViewShowZipFolders;
 	BOOL					m_bSavePreferencesToXMLFile;
 	BOOL					m_bLockToolbars;
 	BOOL					m_bExtendTabControl;

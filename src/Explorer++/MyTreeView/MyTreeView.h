@@ -49,6 +49,7 @@ public:
 	void				SetShowHidden(BOOL bShowHidden);
 	void				SetHideRecycleBin(BOOL bHideRecycleBin);
 	void				SetHideSysVolInfo(BOOL bHideSysVolInfo);
+	void				SetShowZipFolders(BOOL bShowZipFolders);
 	void				RefreshAllIcons(void);
 
 	/* Sorting. */
@@ -166,6 +167,7 @@ private:
 	BOOL				m_bShowHidden;
 	BOOL				m_bHideRecycleBin;
 	BOOL				m_bHideSysVolInfo;
+	BOOL				m_bShowZipFolders;
 
 	/* Subfolder thread. */
 	CRITICAL_SECTION	m_csSubFolders;

@@ -7,8 +7,7 @@
 //
 // Generated from the TEXTINCLUDE 2 resource.
 //
-#include "afxres.h"
-
+#include "afxres.h"
 /////////////////////////////////////////////////////////////////////////////
 #undef APSTUDIO_READONLY_SYMBOLS
 
@@ -520,20 +519,22 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,93,101,10
     CONTROL         "Show privilege level in title bar",IDC_OPTION_PRIVILEGELEVELINTITLEBAR,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,106,113,10
-    GROUPBOX        "Listview",IDC_STATIC,5,126,240,54
+    GROUPBOX        "Listview",IDC_STATIC,5,123,240,54
     CONTROL         "Show &gridlines in details view",IDC_OPTION_GRIDLINES,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,138,108,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,135,108,10
     CONTROL         "Use check boxes to select items",IDC_OPTION_CHECKBOXSELECTION,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,151,117,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,148,117,10
     CONTROL         "Full row selection in details &view",IDC_OPTION_FULLROWSELECT,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,164,117,10
-    GROUPBOX        "Treeview",IDC_STATIC,5,186,240,55
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,161,117,10
+    GROUPBOX        "Treeview",IDC_STATIC,5,178,240,67
     CONTROL         "Automatically synchronize treeview with main pane",IDC_OPTION_SYNCTREEVIEW,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,199,179,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,190,179,10
     CONTROL         "Automatically expand nodes on selection",IDC_OPTION_TREEVIEWSELECTIONEXPAND,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,212,146,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,203,146,10
     CONTROL         "&Disable treeview delay",IDC_OPTION_TREEVIEWDELAY,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,225,88,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,216,88,10
+    CONTROL         "Show &zip files as folders",IDC_OPTION_TREEVIEWZIPFOLDERS,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,229,105,10
     GROUPBOX        "Display Window",IDC_STATIC,5,246,240,30
     CONTROL         "&Show file previews in display window",IDC_OPTION_FILEPREVIEWS,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,261,133,10
@@ -747,9 +748,9 @@ BEGIN
     END
     POPUP "&Bookmarks"
     BEGIN
-        MENUITEM "&Bookmark This Tab...\tCtrl+D", 	IDM_BOOKMARKS_BOOKMARKTHISTAB
-        MENUITEM "Bookmark &All Tabs...",       	IDM_BOOKMARKS_BOOKMARKALLTABS
-        MENUITEM "&Organize Bookmarks...\tCtrl+B", 	IDM_BOOKMARKS_ORGANIZEBOOKMARKS
+        MENUITEM "&Bookmark This Tab...\tCtrl+D", IDM_BOOKMARKS_BOOKMARKTHISTAB
+        MENUITEM "Bookmark &All Tabs...",       IDM_BOOKMARKS_BOOKMARKALLTABS
+        MENUITEM "&Organize Bookmarks...\tCtrl+B", IDM_BOOKMARKS_ORGANIZEBOOKMARKS
         MENUITEM SEPARATOR
     END
     POPUP "&Tools"
@@ -804,7 +805,8 @@ BEGIN
     BEGIN
         MENUITEM "&New Tab\tCtrl+T",            IDM_FILE_NEWTAB
         MENUITEM "&Duplicate Tab\tCtrl+E",      IDM_TAB_DUPLICATETAB
-        MENUITEM "D&uplicate Tab to New Window",IDM_TAB_DULICATETONEWWINDOW
+        MENUITEM "Reop&en Closed Tab",          IDM_TAB_REOPENTAB
+        MENUITEM "D&uplicate Tab to New Window", IDM_TAB_DULICATETONEWWINDOW
         MENUITEM "Move Tab to New &Window",     IDM_TAB_MOVETONEWWINDOW
         MENUITEM "Open &Parent in New Tab",     IDM_TAB_OPENPARENTINNEWTAB
         MENUITEM SEPARATOR
@@ -815,7 +817,6 @@ BEGIN
         MENUITEM "&Lock Tab",                   IDM_TAB_LOCKTAB
         MENUITEM "L&ock Tab and Address",       IDM_TAB_LOCKTABANDADDRESS
         MENUITEM SEPARATOR
-        MENUITEM "Reop&en Closed Tab",          IDM_TAB_REOPENTAB
         MENUITEM "Close Ot&her Tabs",           IDM_TAB_CLOSEOTHERTABS
         MENUITEM "&Close Tab\tCtrl+W",          IDM_TAB_CLOSETAB
     END
@@ -944,6 +945,7 @@ BEGIN
         MENUITEM "Auto Arrange",                IDM_ARRANGEICONSBY_AUTOARRANGE
     END
 END
+
 
 /////////////////////////////////////////////////////////////////////////////
 //

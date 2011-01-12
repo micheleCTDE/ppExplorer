@@ -95,6 +95,7 @@ LONG Explorerplusplus::SaveSettings(void)
 		SaveDwordToRegistry(hSettingsKey,_T("ShowInfoTips"),m_bShowInfoTips);
 		SaveDwordToRegistry(hSettingsKey,_T("InfoTipType"),m_InfoTipType);
 		SaveDwordToRegistry(hSettingsKey,_T("TreeViewDelayEnabled"),m_bTreeViewDelayEnabled);
+		SaveDwordToRegistry(hSettingsKey,_T("TreeViewShowZipFolders"),m_bTreeViewShowZipFolders);
 		SaveDwordToRegistry(hSettingsKey,_T("LockToolbars"),m_bLockToolbars);
 		SaveDwordToRegistry(hSettingsKey,_T("ExtendTabControl"),m_bExtendTabControl);
 		SaveDwordToRegistry(hSettingsKey,_T("UseFullRowSelect"),m_bUseFullRowSelect);
@@ -218,6 +219,7 @@ LONG Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
 		ReadDwordFromRegistry(hSettingsKey,_T("ShowInfoTips"),(LPDWORD)&m_bShowInfoTips);
 		ReadDwordFromRegistry(hSettingsKey,_T("InfoTipType"),(LPDWORD)&m_InfoTipType);
 		ReadDwordFromRegistry(hSettingsKey,_T("TreeViewDelayEnabled"),(LPDWORD)&m_bTreeViewDelayEnabled);
+		ReadDwordFromRegistry(hSettingsKey,_T("TreeViewShowZipFolders"),(LPDWORD)&m_bTreeViewShowZipFolders);
 		ReadDwordFromRegistry(hSettingsKey,_T("LockToolbars"),(LPDWORD)&m_bLockToolbars);
 		ReadDwordFromRegistry(hSettingsKey,_T("ExtendTabControl"),(LPDWORD)&m_bExtendTabControl);
 		ReadDwordFromRegistry(hSettingsKey,_T("UseFullRowSelect"),(LPDWORD)&m_bUseFullRowSelect);
