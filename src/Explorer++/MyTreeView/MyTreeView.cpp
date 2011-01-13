@@ -43,7 +43,9 @@ BOOL				RemoveFromIconFinderQueue(TreeViewInfo_t *pListViewInfo);
 
 DWORD	g_ThreadId;
 WNDPROC	OldTreeViewProc;
-UINT	DirWatchFlags = FILE_NOTIFY_CHANGE_DIR_NAME;
+// Added FILE_NOTIFY_CHANGE_FILE_NAME to monitor .zip files as well,
+// since they may need to be shown in the treeview
+UINT	DirWatchFlags = FILE_NOTIFY_CHANGE_DIR_NAME|FILE_NOTIFY_CHANGE_FILE_NAME;
 
 list<QueuedItem_t> g_ItemList;
 
