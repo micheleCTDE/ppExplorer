@@ -2231,8 +2231,20 @@ void Explorerplusplus::OnBrowseForward(void)
 
 void Explorerplusplus::OnRefresh(void)
 {
-	/* Refresh the current tab. */
-	RefreshTab(m_iObjectIndex);
+	HWND hFocus;
+
+	hFocus = GetFocus();
+
+	if(hFocus == m_hTreeView)
+	{
+		// Refresh the children of the item currently selected in the treeview
+		OnTreeViewRefresh();
+	}
+	else
+	{
+		/* Refresh the current tab. */
+		RefreshTab(m_iObjectIndex);
+	}
 }
 
 void Explorerplusplus::CopyColumnInfoToClipboard(void)
