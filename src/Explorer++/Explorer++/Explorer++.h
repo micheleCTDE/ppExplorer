@@ -658,6 +658,8 @@ private:
 	void					ApplicationToolbarOpenItem(int iItem,TCHAR *szParameters);
 	void					ApplicationToolbarDeleteItem(int iItem);
 	void					ApplicationToolbarShowItemProperties(int iItem);
+	void					GetCommandPath(TCHAR* szOutCommandPath, TCHAR* szCommand);
+	void					GetCommandParameters(TCHAR* szOutCommandParameters, TCHAR* szCommand);
 
 	/* Application button properties dialog. */
 	void					OnApplicationButtonPropertiesInit(HWND hDlg);
