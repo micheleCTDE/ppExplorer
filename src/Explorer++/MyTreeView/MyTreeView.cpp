@@ -623,7 +623,7 @@ HTREEITEM hParent)
 		uFetched = 1;
 		while(pEnumIDList->Next(1,&rgelt,&uFetched) == S_OK && (uFetched == 1))
 		{
-			ULONG Attributes = SFGAO_FOLDER|SFGAO_FILESYSTEM;
+			ULONG Attributes = SFGAO_FOLDER|SFGAO_FILESYSTEM|SFGAO_STREAM;
 
 			/* Only retrieve the attributes for this item. */
 			hr = pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&rgelt,&Attributes);
@@ -664,11 +664,9 @@ HTREEITEM hParent)
 						}
 
 						// Hides zip files
-						if(!m_bShowZipFolders)
+						if(!m_bShowZipFolders && (Attributes & SFGAO_STREAM))
 						{
-							if(!(Attributes & SFGAO_FILESYSANCESTOR) && 
-							   !lstrcmpi(PathFindExtension(ItemName),_T(".zip")) )
-								bSkipItem = TRUE;
+							bSkipItem = TRUE;
 						}
 
 						if (!bSkipItem)

@@ -654,8 +654,14 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bO
 			OpenFileItem(pidlItem,EMPTY_STRING);
 		}
 		else if(((uAttributes & SFGAO_FOLDER) && (uAttributes & SFGAO_STREAM)
-			&& m_bHandleZipFiles) || ((uAttributes & SFGAO_FOLDER) && !bControlPanelParent))
+			&& m_bHandleZipFiles))
 		{
+			/* Open zip file as folder. */
+			OpenFolderItem(pidlItem,bOpenInNewTab,bOpenInNewWindow);
+		}
+		else if(((uAttributes & SFGAO_FOLDER) && !bControlPanelParent))
+		{
+			/* Open folders. */
 			OpenFolderItem(pidlItem,bOpenInNewTab,bOpenInNewWindow);
 		}
 		else if(uAttributes & SFGAO_LINK && !bControlPanelParent)
@@ -673,7 +679,6 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bO
 				/* The target of the shortcut was found
 				successfully. Query it to determine whether
 				it is a folder or not. */
-				uAttributes = SFGAO_FOLDER;
 				hr = GetItemAttributes(szTargetPath,&uAttributes);
 
 				/* Note this is functionally equivalent to
@@ -684,7 +689,11 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bO
 				without some way of stopping. */
 				if(SUCCEEDED(hr))
 				{
-					if((uAttributes & SFGAO_FOLDER))
+					/* If the link points to a zip file, we need to check the 
+					   "m_bHandleZipFiles" property */
+					if(((uAttributes & SFGAO_FOLDER) && !(uAttributes & SFGAO_STREAM)) ||
+						((uAttributes & SFGAO_FOLDER) && (uAttributes & SFGAO_STREAM) &&
+					    m_bHandleZipFiles))
 					{
 						LPITEMIDLIST	pidlTarget = NULL;
 
