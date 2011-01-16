@@ -115,7 +115,7 @@ void CFolderView::UpdateFileSelectionInfo(int iCacheIndex,BOOL Selected)
 
 BOOL CFolderView::IsFilenameFiltered(TCHAR *FileName)
 {
-	if(CheckWildcardMatch(m_szFilter,FileName,TRUE))
+	if(CheckWildcardMatch(m_szFilter,FileName,m_bFilterCaseSensitive))
 		return FALSE;
 
 	return TRUE;
@@ -1400,6 +1400,16 @@ void CFolderView::SetFilterStatus(BOOL bFilter)
 BOOL CFolderView::GetFilterStatus(void)
 {
 	return m_bApplyFilter;
+}
+
+void CFolderView::SetFilterCaseSensitive(BOOL bFilterCaseSensitive)
+{
+	m_bFilterCaseSensitive = bFilterCaseSensitive;
+}
+
+BOOL CFolderView::GetFilterCaseSensitive(void)
+{
+	return m_bFilterCaseSensitive;
 }
 
 void CFolderView::UpdateFiltering(void)

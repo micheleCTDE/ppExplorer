@@ -335,6 +335,8 @@ public:
 	void				SetFilter(TCHAR *szFilter);
 	BOOL				GetFilterStatus(void);
 	void				SetFilterStatus(BOOL bFilter);
+	BOOL				GetFilterCaseSensitive(void);
+	void				SetFilterCaseSensitive(BOOL bCaseSensitive);
 	bool 				GetDirChangedKeepFilter();
 	void 				SetDirChangedKeepFilter(bool bValue);
 	void				UpdateFileSelectionInfo(int,BOOL);
@@ -764,7 +766,8 @@ private:
 	list<int>			m_FilteredItemsList;
 	TCHAR				m_szFilter[512];
 	BOOL				m_bApplyFilter;
-	bool m_bDirChangedKeepFilter;
+	BOOL				m_bFilterCaseSensitive;
+	BOOL 				m_bDirChangedKeepFilter;
 
 	BOOL volatile		m_bBrowsing;
 };

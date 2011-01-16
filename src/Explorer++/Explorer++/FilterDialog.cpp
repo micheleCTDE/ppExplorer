@@ -59,8 +59,16 @@ INT_PTR CALLBACK Explorerplusplus::FilterProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 					SendMessage(hComboBox,CB_ADDSTRING,(WPARAM)-1,(LPARAM)itr->pszFilterString);
 				}
 
+				TCHAR szFilter[100];
+				m_pActiveShellBrowser->GetFilter(szFilter,100-1);
+
+				ComboBox_SelectString(hComboBox,-1,szFilter);
+
 				SendMessage(hComboBox,CB_SETEDITSEL,0,MAKELPARAM(0,-1));
 
+				if (m_pActiveShellBrowser->GetFilterCaseSensitive())
+					CheckDlgButton(hDlg,IDC_FILTERS_CASESENSITIVE,BST_CHECKED);
+				
 				if(m_bFilterDlgStateSaved)
 				{
 					SetWindowPos(hDlg,NULL,m_ptFilter.x,m_ptFilter.y,
@@ -94,10 +102,16 @@ INT_PTR CALLBACK Explorerplusplus::FilterProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 
 						m_FilterList.push_front(Filter);
 
+						m_pActiveShellBrowser->SetFilterCaseSensitive(IsDlgButtonChecked(
+												hDlg,IDC_FILTERS_CASESENSITIVE) == BST_CHECKED);
+
 						m_pActiveShellBrowser->SetFilter(Filter.pszFilterString);
 
 						if(!m_pActiveShellBrowser->GetFilterStatus())
 							m_pActiveShellBrowser->SetFilterStatus(TRUE);
+
+						// Refresh the current tab to allow items to be sorted correctly
+						RefreshTab(m_iObjectIndex);
 
 						FilterSaveState(hDlg);
 

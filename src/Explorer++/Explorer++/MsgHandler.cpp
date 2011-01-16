@@ -2334,6 +2334,10 @@ void Explorerplusplus::CopyColumnInfoToClipboard(void)
 void Explorerplusplus::SetFilterStatus(void)
 {
 	m_pActiveShellBrowser->SetFilterStatus(!m_pActiveShellBrowser->GetFilterStatus());
+	
+	// If the filter is removed, refreshes the current tab to allow items
+	// to be sorted correctly
+	RefreshTab(m_iObjectIndex);
 }
 
 void Explorerplusplus::OnDirectoryModified(int iTabId)
