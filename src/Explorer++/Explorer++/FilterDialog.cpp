@@ -90,8 +90,6 @@ INT_PTR CALLBACK Explorerplusplus::FilterProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 						Filter_t	Filter;
 						int			iBufSize;
 
-						m_pActiveShellBrowser->SetDirChangedKeepFilter(true);
-
 						hComboBox = GetDlgItem(hDlg,IDC_FILTER_COMBOBOX);
 
 						iBufSize = GetWindowTextLength(hComboBox);
@@ -108,16 +106,13 @@ INT_PTR CALLBACK Explorerplusplus::FilterProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 						m_pActiveShellBrowser->SetFilter(Filter.pszFilterString);
 
 						if(!m_pActiveShellBrowser->GetFilterStatus())
-							m_pActiveShellBrowser->SetFilterStatus(TRUE);
-
-						// Refresh the current tab to allow items to be sorted correctly
-						RefreshTab(m_iObjectIndex);
+						{
+							SetFilterStatus(TRUE);
+						}
 
 						FilterSaveState(hDlg);
 
 						EndDialog(hDlg,0);
-
-						m_pActiveShellBrowser->SetDirChangedKeepFilter(false);
 					}
 					break;
 

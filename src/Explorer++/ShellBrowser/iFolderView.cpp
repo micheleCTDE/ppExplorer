@@ -149,7 +149,6 @@ HANDLE hFolderSizeThread)
 	m_iDropped				= -1;
 	m_iUniqueFolderIndex	= 0;
 	m_pidlDirectory			= NULL;
-	m_bDirChangedKeepFilter	= FALSE;
 
 	SetUserOptions(pSettings);
 

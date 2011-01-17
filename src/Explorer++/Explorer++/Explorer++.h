@@ -980,7 +980,8 @@ private:
 	BOOL					DeleteBookmarkSafe(HWND hwnd,void *pBookmarkHandle);
 
 	/* Filtering. */
-	void					SetFilterStatus(void);
+	void					ToggleFilterStatus(void);
+	void					SetFilterStatus(BOOL bFilterStatus);
 
 	/* Default settings dialog. */
 	void					OnDefaultSettingsNewTabDir(HWND hDlg);

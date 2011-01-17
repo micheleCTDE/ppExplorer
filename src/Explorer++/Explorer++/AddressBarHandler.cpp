@@ -30,76 +30,83 @@ Basic procedure:
 3. Any special character sequences ("..", ".") are removed
 4. If the path is a URL, pass it straight out, else
 5. If the path is relative, add it onto onto the current directory
-6. Refresh view after filter changes
 */
 void Explorerplusplus::OnAddressBarGo(void)
 {
-	m_pActiveShellBrowser->SetDirChangedKeepFilter(true);
-
 	TCHAR szPath[MAX_PATH];
-	TCHAR szPathOriginal[MAX_PATH];
 	TCHAR szFullFilePath[MAX_PATH];
 	TCHAR szCurrentDirectory[MAX_PATH];
+	TCHAR szPathWithoutFilter[MAX_PATH];
+	TCHAR szFilter[MAX_PATH];
+	BOOL  bApplyFilter;
+	BOOL  bFound;
+	int   i;
 
 	/* Retrieve the combobox text, and determine if it is a
 	valid path. */
 	SendMessage(m_hAddressBar,WM_GETTEXT,SIZEOF_ARRAY(szPath),(LPARAM)szPath);
-	memcpy(szPathOriginal, szPath, SIZEOF_ARRAY(szPath));
+	
+	bApplyFilter = FALSE;
 
-	// Apply or remove filter.
-	std::wstring wPath = szPath;
-	bool applyFilter = false;
-	std::wstring wFilter;
-	if (wPath.rfind(TEXT("*"))!=std::wstring::npos)
+	// Search for filter character
+	bFound = FALSE;
+
+	for(i=0; i < lstrlen(szPath); i++)
 	{
-		// Apply filter if found * in path.
-		applyFilter = true;
-		size_t pos = wPath.rfind(TEXT("\\"))+1;
-		wFilter = wPath.substr(pos);
-		std::wstring wPathWithoutFilter = wPath;
-
-		// Remove the filter from the path, so the path is valid.
-		wPathWithoutFilter = wPathWithoutFilter.substr(0, pos);
-		memcpy(szPath, wPathWithoutFilter.c_str(), 
-			(wPathWithoutFilter.length() + 1) * sizeof(TCHAR));
-
-		if (wFilter.compare(TEXT("*.*"))==0)
+		if(szPath[i] == '*')
 		{
-			// Don't apply any filter if it was *.*.
-			applyFilter = false;
+			bFound = TRUE;
+			break;
 		}
 	}
-	if (applyFilter)
+
+	if(bFound)
 	{
-		Filter_t filter;
-		const TCHAR* cFilter = wFilter.c_str();
-		size_t tSize = (wFilter.length() + 1) * sizeof(TCHAR);
-		filter.pszFilterString = (TCHAR *)malloc(tSize);
-		memcpy(filter.pszFilterString, cFilter, tSize);
+		// Apply filter if * is found in path.
+		bApplyFilter = TRUE;
 
-		m_pActiveShellBrowser->SetFilter(filter.pszFilterString);
+		// Search for end of path
+		bFound = FALSE;
 
-		if (!m_pActiveShellBrowser->GetFilterStatus())
+		for(i=lstrlen(szPath)-1; i >= 0; i--)
 		{
-			m_pActiveShellBrowser->SetFilterStatus(TRUE);
+			if(szPath[i] == '\\')
+			{
+				bFound = TRUE;
+				break;
+			}
 		}
+
+		if(bFound)
+		{
+			StringCchCopy(szPathWithoutFilter,i+1,szPath);
+			StringCchCopy(szFilter,SIZEOF_ARRAY(szFilter),&szPath[i+1]);
+
+			// Remove the filter from the path, so the path is valid.
+			StringCchCopy(szPath,SIZEOF_ARRAY(szPath),szPathWithoutFilter);
+
+			SendMessage(m_hAddressBar,WM_SETTEXT,0,(LPARAM)szPath);
+		}
+
+		if(lstrcmpi(szFilter,_T("*.*")) == 0 ||
+		   lstrcmpi(szFilter,_T("*")) == 0)
+		{
+			// Don't apply any filter if it was *.*.
+			bApplyFilter = FALSE;
+		}
+	}
+	if (bApplyFilter)
+	{
+		m_pActiveShellBrowser->SetFilter(szFilter);
+		SetFilterStatus(TRUE);
 	}
 	else
 	{
-		if (m_pActiveShellBrowser->GetFilterStatus())
-		{
-			m_pActiveShellBrowser->SetFilterStatus(FALSE);
-		}
+		SetFilterStatus(FALSE);
 	}
 
 	m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(szCurrentDirectory),szCurrentDirectory);
 	DecodePath(szPath,szCurrentDirectory,szFullFilePath,SIZEOF_ARRAY(szFullFilePath));
 
 	OpenItem(szFullFilePath,FALSE,FALSE);
-
-	OnRefresh();
-
-	SendMessage(m_hAddressBar,WM_SETTEXT,0,(LPARAM)szPathOriginal);
-
-	m_pActiveShellBrowser->SetDirChangedKeepFilter(false);
 }

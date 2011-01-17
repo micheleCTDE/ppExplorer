@@ -2331,13 +2331,18 @@ void Explorerplusplus::CopyColumnInfoToClipboard(void)
 	pBufferManager->Release();
 }
 
-void Explorerplusplus::SetFilterStatus(void)
+void Explorerplusplus::ToggleFilterStatus(void)
 {
 	m_pActiveShellBrowser->SetFilterStatus(!m_pActiveShellBrowser->GetFilterStatus());
 	
-	// If the filter is removed, refreshes the current tab to allow items
-	// to be sorted correctly
-	RefreshTab(m_iObjectIndex);
+	OnRefresh();	// Refresh the current tab to allow items to be sorted correctly
+}
+
+void Explorerplusplus::SetFilterStatus(BOOL bFilterStatus)
+{
+	m_pActiveShellBrowser->SetFilterStatus(bFilterStatus);
+	
+	OnRefresh();	// Refresh the current tab to allow items to be sorted correctly
 }
 
 void Explorerplusplus::OnDirectoryModified(int iTabId)

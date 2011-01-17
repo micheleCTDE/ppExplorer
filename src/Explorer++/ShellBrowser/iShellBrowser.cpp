@@ -1451,16 +1451,6 @@ void CFolderView::UnfilterAllItems(void)
 	SendMessage(m_hOwner,WM_USER_UPDATEWINDOWS,0,0);
 }
 
-void CFolderView::SetDirChangedKeepFilter(bool bValue)
-{
-	m_bDirChangedKeepFilter = bValue;
-}
-
-bool CFolderView::GetDirChangedKeepFilter()
-{
-	return m_bDirChangedKeepFilter;
-}
-
 void CFolderView::VerifySortMode(void)
 {
 	BOOL	bValid = FALSE;

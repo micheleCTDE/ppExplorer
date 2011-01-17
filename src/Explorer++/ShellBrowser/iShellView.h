@@ -346,8 +346,6 @@ __interface IShellBrowser2 : IUnknown
 	virtual void			SetFilterStatus(BOOL bFilter);
 	virtual BOOL			GetFilterCaseSensitive(void);
 	virtual void			SetFilterCaseSensitive(BOOL bCaseSensitive);
-	virtual void			SetDirChangedKeepFilter(bool bValue);
-	virtual bool			GetDirChangedKeepFilter();
 	virtual BOOL			ToggleSortAscending(void);
 	virtual BOOL			ToggleAutoArrange(void);
 	virtual BOOL			QuerySortAscending(void);

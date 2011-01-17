@@ -355,14 +355,6 @@ void Explorerplusplus::HandleComboBoxText(void)
 
 	SetComboBoxExTitleString(m_hAddressBar,pidl,szAddressBarTitle);
 
-	// If changed path without using address bar, need to remove the filter.
-	if (!m_pActiveShellBrowser->GetDirChangedKeepFilter() && 
-		m_pActiveShellBrowser->GetFilterStatus())
-	{
-		m_pActiveShellBrowser->SetFilterStatus(FALSE);
-		OnRefresh();
-	}
-
 	CoTaskMemFree(pidl);
 }
 

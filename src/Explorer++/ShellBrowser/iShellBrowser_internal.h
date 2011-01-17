@@ -337,8 +337,6 @@ public:
 	void				SetFilterStatus(BOOL bFilter);
 	BOOL				GetFilterCaseSensitive(void);
 	void				SetFilterCaseSensitive(BOOL bCaseSensitive);
-	bool 				GetDirChangedKeepFilter();
-	void 				SetDirChangedKeepFilter(bool bValue);
 	void				UpdateFileSelectionInfo(int,BOOL);
 	HRESULT				CreateHistoryPopup(IN HWND hParent,OUT LPITEMIDLIST *pidl,IN POINT *pt,IN BOOL bBackOrForward);
 	int					SelectFiles(TCHAR *FileNamePattern);
@@ -767,7 +765,6 @@ private:
 	TCHAR				m_szFilter[512];
 	BOOL				m_bApplyFilter;
 	BOOL				m_bFilterCaseSensitive;
-	BOOL 				m_bDirChangedKeepFilter;
 
 	BOOL volatile		m_bBrowsing;
 };
