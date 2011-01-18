@@ -392,6 +392,7 @@ void CMyTreeView::AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName)
 	TCHAR			szDisplayName[MAX_PATH];
 	HRESULT			hr;
 	BOOL			res;
+	BOOL			bSkipItem;
 	int				iItemId;
 	int				nChildren = 0;
 
@@ -406,75 +407,95 @@ void CMyTreeView::AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName)
 
 	if(res)
 	{
-		/* If the parent node is currently collapsed,
-		simply indicate that it has children (i.e. a
-		plus sign will be shown next to the parent node). */
-		if((tvItem.cChildren == 0) ||
-			((tvItem.state & TVIS_EXPANDED) != TVIS_EXPANDED))
-		{
-			tvItem.mask			= TVIF_CHILDREN;
-			tvItem.hItem		= hParent;
-			tvItem.cChildren	= 1;
-			TreeView_SetItem(m_hTreeView,&tvItem);
-		}
-		else
-		{
-			SHGetFileInfo(szFullFileName,NULL,&shfi,
-				sizeof(shfi),SHGFI_SYSICONINDEX);
+		SHGetFileInfo(szFullFileName,NULL,&shfi,
+			sizeof(shfi),SHGFI_SYSICONINDEX);
 
-			hr = SHBindToParent(pidlComplete,IID_IShellFolder,
-				(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
+		hr = SHBindToParent(pidlComplete,IID_IShellFolder,
+			(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
+
+		if(SUCCEEDED(hr))
+		{
+			Attributes = SFGAO_HASSUBFOLDER|SFGAO_FOLDER|SFGAO_STREAM;
+
+			/* Only retrieve the attributes for this item. */
+			hr = pShellFolder->GetAttributesOf(1,
+				(LPCITEMIDLIST *)&pidlRelative,&Attributes);
 
 			if(SUCCEEDED(hr))
 			{
-				Attributes = SFGAO_HASSUBFOLDER;
+				bSkipItem = FALSE;
 
-				/* Only retrieve the attributes for this item. */
-				hr = pShellFolder->GetAttributesOf(1,
-					(LPCITEMIDLIST *)&pidlRelative,&Attributes);
-
-				if(SUCCEEDED(hr))
+				// Check if zip files are hidden from the treeview
+				if((Attributes & SFGAO_FOLDER) && (Attributes & SFGAO_STREAM) &&
+					!m_bShowZipFolders)
 				{
-					if((Attributes & SFGAO_HASSUBFOLDER) != SFGAO_HASSUBFOLDER)
-						nChildren = 0;
-					else
-						nChildren = 1;
-
-					iItemId = GenerateUniqueItemId();
-
-					m_pItemInfo[iItemId].pidl = ILClone(pidlComplete);
-
-					/* E++ used to crash in "void CMyTreeView::EraseItems(HTREEITEM hParent)" at line
-					   CoTaskMemFree((LPVOID)pItemInfo->pridl);
-					   because the pridl was not initialized. The problem could be easily reproduce by
-					   creating and renaming folder in a way that swap folder orders in the tree 
-					   (for example creating folder B and C and then changing the name of folder C to A. 
-					   Then clicking on the "-" beside the parent folder, which collapses the tree and 
-					   invoke "CMyTreeView::EraseItems".
-					   So we need to initialize the relative pidl as well, to avoid crashing E++ */
-					m_pItemInfo[iItemId].pridl = ILClone(pidlRelative);
-
-					GetDisplayName(szFullFileName,szDisplayName,SHGDN_NORMAL);
-
-					tvItem.mask				= TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM|TVIF_CHILDREN;
-					tvItem.pszText			= szDisplayName;
-					tvItem.iImage			= shfi.iIcon;
-					tvItem.iSelectedImage	= shfi.iIcon;
-					tvItem.lParam			= (LPARAM)iItemId;
-					tvItem.cChildren		= nChildren;
-
-					if(hParent != NULL)
-					{
-						tvis.hParent			= hParent;
-						tvis.hInsertAfter		= DetermineItemSortedPosition(hParent,szFullFileName);
-						tvis.itemex				= tvItem;
-
-						hItem = TreeView_InsertItem(m_hTreeView,&tvis);
-					}
+					// Skip zip file
+					bSkipItem = TRUE;
 				}
 
-				pShellFolder->Release();
+				// If it is not a folder, ignore the item
+				if(!(Attributes & SFGAO_FOLDER))
+				{
+					// Skip non folder items
+					bSkipItem = TRUE;
+				}
+
+				if (!bSkipItem)
+				{
+					/* If the parent node is currently collapsed,
+					simply indicate that it has children (i.e. a
+					plus sign will be shown next to the parent node). */
+					if((tvItem.cChildren == 0) ||
+					   ((tvItem.state & TVIS_EXPANDED) != TVIS_EXPANDED))
+					{
+						tvItem.mask			= TVIF_CHILDREN;
+						tvItem.hItem		= hParent;
+						tvItem.cChildren	= 1;
+						TreeView_SetItem(m_hTreeView,&tvItem);
+					}
+					else
+					{
+						if((Attributes & SFGAO_HASSUBFOLDER) != SFGAO_HASSUBFOLDER)
+							nChildren = 0;
+						else
+							nChildren = 1;
+
+						iItemId = GenerateUniqueItemId();
+
+						m_pItemInfo[iItemId].pidl = ILClone(pidlComplete);
+
+						/* E++ used to crash in "void CMyTreeView::EraseItems(HTREEITEM hParent)" at line
+						   CoTaskMemFree((LPVOID)pItemInfo->pridl);
+						   because the pridl was not initialized. The problem could be easily reproduce by
+						   creating and renaming folder in a way that swap folder orders in the tree 
+						   (for example creating folder B and C and then changing the name of folder C to A. 
+						   Then clicking on the "-" beside the parent folder, which collapses the tree and 
+						   invoke "CMyTreeView::EraseItems".
+						   So we need to initialize the relative pidl as well, to avoid crashing E++ */
+						m_pItemInfo[iItemId].pridl = ILClone(pidlRelative);
+
+						GetDisplayName(szFullFileName,szDisplayName,SHGDN_NORMAL);
+
+						tvItem.mask				= TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM|TVIF_CHILDREN;
+						tvItem.pszText			= szDisplayName;
+						tvItem.iImage			= shfi.iIcon;
+						tvItem.iSelectedImage	= shfi.iIcon;
+						tvItem.lParam			= (LPARAM)iItemId;
+						tvItem.cChildren		= nChildren;
+
+						if(hParent != NULL)
+						{
+							tvis.hParent			= hParent;
+							tvis.hInsertAfter		= DetermineItemSortedPosition(hParent,szFullFileName);
+							tvis.itemex				= tvItem;
+
+							hItem = TreeView_InsertItem(m_hTreeView,&tvis);
+						}
+					}
+				}
 			}
+
+			pShellFolder->Release();
 		}
 	}
 

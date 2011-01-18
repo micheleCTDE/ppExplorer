@@ -725,34 +725,48 @@ HTREEITEM hParent)
 
 		pEnumIDList->Release();
 
-
-		for(itr = vItems.begin();itr != vItems.end();itr++)
+		if (vItems.size() > 0)
 		{
-			UINT ItemMask = TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM|TVIF_CHILDREN;
+			for(itr = vItems.begin();itr != vItems.end();itr++)
+			{
+				UINT ItemMask = TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM|TVIF_CHILDREN;
 
-			tvItem.mask				= ItemMask;
-			tvItem.pszText			= itr->ItemName;
-			tvItem.iImage			= I_IMAGECALLBACK;
-			tvItem.iSelectedImage	= I_IMAGECALLBACK;
-			tvItem.lParam			= (LPARAM)itr->iItemId;
-			tvItem.cChildren		= 1;
+				tvItem.mask				= ItemMask;
+				tvItem.pszText			= itr->ItemName;
+				tvItem.iImage			= I_IMAGECALLBACK;
+				tvItem.iSelectedImage	= I_IMAGECALLBACK;
+				tvItem.lParam			= (LPARAM)itr->iItemId;
+				tvItem.cChildren		= 1;
 
-			tvis.hInsertAfter		= TVI_LAST;
-			tvis.hParent			= hParent;
-			tvis.itemex				= tvItem;
+				tvis.hInsertAfter		= TVI_LAST;
+				tvis.hParent			= hParent;
+				tvis.itemex				= tvItem;
 
-			TreeView_InsertItem(m_hTreeView,&tvis);
+				TreeView_InsertItem(m_hTreeView,&tvis);
+			}
+
+			if(bVirtualFolder)
+			{
+				TVSORTCB tvscb;
+
+				tvscb.hParent		= hParent;
+				tvscb.lpfnCompare	= CompareItemsStub;
+				tvscb.lParam		= (LPARAM)this;
+
+				TreeView_SortChildrenCB(m_hTreeView,&tvscb,0);
+			}
 		}
-
-		if(bVirtualFolder)
+		else
 		{
-			TVSORTCB tvscb;
+			/* Reset the number of children of the current node to remove the '+'
+			   sign if present (this situation could happen if the "show zip files as 
+			   folder" option is disabled and a leaf folder contains a zip file */
+			TVITEM	tvParent;
 
-			tvscb.hParent		= hParent;
-			tvscb.lpfnCompare	= CompareItemsStub;
-			tvscb.lParam		= (LPARAM)this;
-
-			TreeView_SortChildrenCB(m_hTreeView,&tvscb,0);
+			tvParent.mask		= TVIF_HANDLE|TVIF_CHILDREN;
+			tvParent.hItem		= hParent;
+			tvParent.cChildren	= 0;
+			TreeView_SetItem(m_hTreeView,&tvParent);
 		}
 	}
 
@@ -1014,6 +1028,12 @@ DWORD WINAPI CMyTreeView::Thread_SubFolders(LPVOID pParam)
 							tvItem.cChildren	= 0;
 							TreeView_SetItem(pThreadInfo->hTreeView,&tvItem);
 						}
+
+						/* TODO: if "show zip files as folder" option is disabled, we may
+						   need to set the number of children to 0 if the item has only zip
+						   folder children (no real folders). At the moment a '+' sign is 
+						   incorrectly displayed in such situation, but a click on it will
+						   remove that */
 
 						pShellFolder->Release();
 					}
