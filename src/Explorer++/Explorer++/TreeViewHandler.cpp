@@ -917,35 +917,44 @@ LRESULT CALLBACK Explorerplusplus::TreeViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 void Explorerplusplus::OnTreeViewRefresh(void)
 {
 	HTREEITEM hSelection;
+	TVITEMEX  tvItem;
+	BOOL	  res;
 
 	hSelection = TreeView_GetSelection(m_hTreeView);
 
 	if(hSelection != NULL)
 	{
-		/* Refresh the current item childre list. To do so, first we collapse the
-		   node and then we expand it again. 
+		/* If the item is expanded, refresh the current item children list. 
+		   To do so, first we collapse the node and then we expand it again. 
 		   The desktop item has no parent and has to be handled separately */
 
-		SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
+		tvItem.mask	 = TVIF_STATE;
+		tvItem.hItem = hSelection;
+		res = TreeView_GetItem(m_hTreeView,&tvItem);
 
-		if(TreeView_GetParent(m_hTreeView,hSelection) == NULL)
+		if (tvItem.state & TVIS_EXPANDED)
 		{
-			// Desktop item
-			m_pMyTreeView->AddRoot();
+			SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
 
-			TreeView_SelectItem(m_hTreeView,TreeView_GetRoot(m_hTreeView));
+			if(TreeView_GetParent(m_hTreeView,hSelection) == NULL)
+			{
+				// Desktop item
+				m_pMyTreeView->AddRoot();
+
+				TreeView_SelectItem(m_hTreeView,TreeView_GetRoot(m_hTreeView));
+			}
+			else
+			{
+				SendMessage(m_hTreeView,TVM_EXPAND,
+							(WPARAM)TVE_COLLAPSE|TVE_COLLAPSERESET,
+							(LPARAM)hSelection);
+
+				SendMessage(m_hTreeView,TVM_EXPAND,
+							(WPARAM)TVE_EXPAND,
+							(LPARAM)hSelection);
+			}
+
+			SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)TRUE,(LPARAM)NULL);
 		}
-		else
-		{
-			SendMessage(m_hTreeView,TVM_EXPAND,
-						(WPARAM)TVE_COLLAPSE|TVE_COLLAPSERESET,
-						(LPARAM)hSelection);
-
-			SendMessage(m_hTreeView,TVM_EXPAND,
-						(WPARAM)TVE_EXPAND,
-						(LPARAM)hSelection);
-		}
-
-		SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)TRUE,(LPARAM)NULL);
 	}
 }
