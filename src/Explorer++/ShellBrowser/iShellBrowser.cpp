@@ -13,6 +13,7 @@
 
 #include "stdafx.h"
 #include <list>
+#include <regex>
 #include "IShellView.h"
 #include "iShellBrowser_internal.h"
 #include "../Helper/Controls.h"
@@ -115,8 +116,20 @@ void CFolderView::UpdateFileSelectionInfo(int iCacheIndex,BOOL Selected)
 
 BOOL CFolderView::IsFilenameFiltered(TCHAR *FileName)
 {
-	if(CheckWildcardMatch(m_szFilter,FileName,m_bFilterCaseSensitive))
-		return FALSE;
+	if(m_bFilterUseRegex)
+	{
+		if(regex_match(FileName,m_rxFilterPattern))
+		{
+			return FALSE;
+		}
+	}
+	else
+	{
+		if(CheckWildcardMatch(m_szFilterPattern,FileName,m_bFilterCaseSensitive))
+		{
+			return FALSE;
+		}
+	}
 
 	return TRUE;
 }
@@ -1374,25 +1387,38 @@ void CFolderView::DetermineFolderVirtual(LPITEMIDLIST pidlDirectory)
 	}
 }
 
-void CFolderView::SetFilter(TCHAR *szFilter)
+void CFolderView::SetFilterPattern(TCHAR *szFilterPattern)
 {
-	StringCchCopy(m_szFilter,SIZEOF_ARRAY(m_szFilter),szFilter);
+	StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),szFilterPattern);
 
-	if(m_bApplyFilter)
+	if(m_bFilterUseRegex)
 	{
-		UnfilterAllItems();
-		UpdateFiltering();
+		try
+		{
+			if(m_bFilterCaseSensitive)
+			{
+				m_rxFilterPattern.assign(szFilterPattern);
+			}
+			else
+			{
+				m_rxFilterPattern.assign(szFilterPattern,regex_constants::icase);
+			}
+		}
+		catch(std::exception)
+		{
+			return;
+		}
 	}
 }
 
-void CFolderView::GetFilter(TCHAR *szFilter,int cchMax)
+void CFolderView::GetFilterPattern(TCHAR *szFilterPattern,int cchMax)
 {
-	StringCchCopy(szFilter,cchMax,m_szFilter);
+	StringCchCopy(szFilterPattern,cchMax,m_szFilterPattern);
 }
 
-void CFolderView::SetFilterStatus(BOOL bFilter)
+void CFolderView::ApplyFilter(BOOL bFilterStatus)
 {
-	m_bApplyFilter = bFilter;
+	m_bApplyFilter = bFilterStatus;
 
 	UpdateFiltering();
 }
@@ -1412,8 +1438,20 @@ BOOL CFolderView::GetFilterCaseSensitive(void)
 	return m_bFilterCaseSensitive;
 }
 
+void CFolderView::SetFilterUseRegex(BOOL bFilterUseRegex)
+{
+	m_bFilterUseRegex = bFilterUseRegex;
+}
+
+BOOL CFolderView::GetFilterUseRegex(void)
+{
+	return m_bFilterUseRegex;
+}
+
 void CFolderView::UpdateFiltering(void)
 {
+	UnfilterAllItems();
+
 	if(m_bApplyFilter)
 	{
 		RemoveFilteredItems();
@@ -1422,8 +1460,6 @@ void CFolderView::UpdateFiltering(void)
 	}
 	else
 	{
-		UnfilterAllItems();
-
 		if(m_nTotalItems == 0)
 			SendMessage(m_hOwner,WM_USER_FOLDEREMPTY,m_ID,TRUE);
 		else

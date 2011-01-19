@@ -72,6 +72,7 @@ typedef struct
 	BOOL	bGridlinesActive;
 	BOOL	bApplyFilter;
 	BOOL	bFilterCaseSensitive;
+	BOOL	bFilterUseRegex;
 	BOOL	bShowFolderSizes;
 	BOOL	bDisableFolderSizesNetworkRemovable;
 	BOOL	bHideSystemFiles;
@@ -80,7 +81,7 @@ typedef struct
 	BOOL	bHideSysVolInfo;
 	BOOL	bForceSize;
 	SizeDisplayFormat_t	sdf;
-	TCHAR	szFilter[512];
+	TCHAR	szFilterPattern[512];
 
 	/* Initial columns. */
 	list<Column_t>	*pRealFolderColumnList;
@@ -340,12 +341,14 @@ __interface IShellBrowser2 : IUnknown
 	virtual int				QueryNumSelectedFiles(void);
 	virtual int				QueryNumSelectedFolders(void);
 	virtual void			QueryFolderInfo(FolderInfo_t *pFolderInfo);
-	virtual void			GetFilter(TCHAR *szFilter,int cchMax);
-	virtual void			SetFilter(TCHAR *szFilter);
+	virtual void			GetFilterPattern(TCHAR *szFilterPattern,int cchMax);
+	virtual void			SetFilterPattern(TCHAR *szFilterSetFilterPattern);
 	virtual BOOL			GetFilterStatus(void);
-	virtual void			SetFilterStatus(BOOL bFilter);
+	virtual void			ApplyFilter(BOOL bFilterStatus);
 	virtual BOOL			GetFilterCaseSensitive(void);
-	virtual void			SetFilterCaseSensitive(BOOL bCaseSensitive);
+	virtual void			SetFilterCaseSensitive(BOOL bFilterCaseSensitive);
+	virtual BOOL			GetFilterUseRegex(void);
+	virtual void			SetFilterUseRegex(BOOL bFilterUseRegex);
 	virtual BOOL			ToggleSortAscending(void);
 	virtual BOOL			ToggleAutoArrange(void);
 	virtual BOOL			QuerySortAscending(void);

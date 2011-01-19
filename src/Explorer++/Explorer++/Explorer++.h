@@ -981,7 +981,7 @@ private:
 
 	/* Filtering. */
 	void					ToggleFilterStatus(void);
-	void					SetFilterStatus(BOOL bFilterStatus);
+	void					ApplyFilter(BOOL bFilterStatus);
 
 	/* Default settings dialog. */
 	void					OnDefaultSettingsNewTabDir(HWND hDlg);

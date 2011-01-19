@@ -186,6 +186,7 @@ int *pTabObjectIndex)
 				is.ViewMode				= ds.dsi.ViewMode;
 				is.bApplyFilter			= FALSE;
 				is.bFilterCaseSensitive	= FALSE;
+				is.bFilterUseRegex		= FALSE;
 
 				is.pControlPanelColumnList			= &ds.dsi.ControlPanelColumnList;
 				is.pMyComputerColumnList			= &ds.dsi.MyComputerColumnList;
@@ -208,8 +209,9 @@ int *pTabObjectIndex)
 			is.ViewMode				= m_ViewModeGlobal;
 			is.bApplyFilter			= FALSE;
 			is.bFilterCaseSensitive	= FALSE;
+			is.bFilterUseRegex		= FALSE;
 
-			StringCchCopy(is.szFilter,SIZEOF_ARRAY(is.szFilter),EMPTY_STRING);
+			StringCchCopy(is.szFilterPattern,SIZEOF_ARRAY(is.szFilterPattern),EMPTY_STRING);
 
 			is.pControlPanelColumnList			= &m_ControlPanelColumnList;
 			is.pMyComputerColumnList			= &m_MyComputerColumnList;

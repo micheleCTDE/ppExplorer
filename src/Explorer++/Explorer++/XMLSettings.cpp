@@ -706,13 +706,16 @@ void Explorerplusplus::SaveTabSettingsToXMLnternal(MSXML2::IXMLDOMDocument *pXML
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilterCaseSensitive"),
 			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->GetFilterCaseSensitive()));
 
+		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilterUseRegex"),
+			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->GetFilterUseRegex()));
+
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("AutoArrange"),
 			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->GetAutoArrange()));
 
-		TCHAR szFilter[512];
+		TCHAR szFilterPattern[512];
 
-		m_pShellBrowser[(int)tcItem.lParam]->GetFilter(szFilter,SIZEOF_ARRAY(szFilter));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Filter"),szFilter);
+		m_pShellBrowser[(int)tcItem.lParam]->GetFilterPattern(szFilterPattern,SIZEOF_ARRAY(szFilterPattern));
+		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilterPattern"),szFilterPattern);
 
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ShowGridlines"),
 			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->QueryGridlinesActive()));
@@ -2604,13 +2607,17 @@ InitialSettings_t *pSettings,TabInfo_t *pTabInfo)
 	{
 		pSettings->bFilterCaseSensitive = NXMLSettings::DecodeBoolValue(wszValue);
 	}
+	else if(lstrcmp(wszName,L"FilterUseRegex") == 0)
+	{
+		pSettings->bFilterUseRegex = NXMLSettings::DecodeBoolValue(wszValue);
+	}
 	else if(lstrcmp(wszName,L"AutoArrange") == 0)
 	{
 		pSettings->bAutoArrange = NXMLSettings::DecodeBoolValue(wszValue);
 	}
-	else if(lstrcmp(wszName,L"Filter") == 0)
+	else if(lstrcmp(wszName,L"FilterPattern") == 0)
 	{
-		StringCchCopy(pSettings->szFilter,SIZEOF_ARRAY(pSettings->szFilter),
+		StringCchCopy(pSettings->szFilterPattern,SIZEOF_ARRAY(pSettings->szFilterPattern),
 			wszValue);
 	}
 	else if(lstrcmp(wszName,L"ShowGridlines") == 0)

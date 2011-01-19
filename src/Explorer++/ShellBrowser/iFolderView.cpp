@@ -120,6 +120,7 @@ HANDLE hFolderSizeThread)
 	m_bFolderVisited		= FALSE;
 	m_bApplyFilter			= FALSE;
 	m_bFilterCaseSensitive	= FALSE;
+	m_bFilterUseRegex		= FALSE;
 	m_bGridlinesActive		= TRUE;
 	m_bShowHidden			= FALSE;
 	m_bShowExtensions		= TRUE;
@@ -496,6 +497,7 @@ void CFolderView::SetUserOptions(InitialSettings_t *is)
 	m_ViewMode				= is->ViewMode;
 	m_bApplyFilter			= is->bApplyFilter;
 	m_bFilterCaseSensitive	= is->bFilterCaseSensitive;
+	m_bFilterUseRegex		= is->bFilterUseRegex;
 	m_bShowFolderSizes		= is->bShowFolderSizes;
 	m_bDisableFolderSizesNetworkRemovable = is->bDisableFolderSizesNetworkRemovable;
 	m_bHideSystemFiles		= is->bHideSystemFiles;
@@ -505,7 +507,7 @@ void CFolderView::SetUserOptions(InitialSettings_t *is)
 	m_bHideRecycleBin		= is->bHideRecycleBin;
 	m_bHideSysVolInfo		= is->bHideSysVolInfo;
 
-	StringCchCopy(m_szFilter,SIZEOF_ARRAY(m_szFilter),is->szFilter);
+	StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),is->szFilterPattern);
 
 	CopyColumnsInternal(&m_ControlPanelColumnList,is->pControlPanelColumnList);
 	CopyColumnsInternal(&m_MyComputerColumnList,is->pMyComputerColumnList);

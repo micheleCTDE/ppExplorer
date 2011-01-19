@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <commctrl.h>
 #include <gdiplus.h>
+#include <regex>
 #include "../Helper/Buffer.h"
 #include "../Helper/Helper.h"
 #include "../Helper/FileOperations.h"
@@ -331,12 +332,15 @@ public:
 	int					SetAllFolderSizeColumnData(void);
 
 	/* Filtering. */
-	void				GetFilter(TCHAR *szFilter,int cchMax);
-	void				SetFilter(TCHAR *szFilter);
+	void				GetFilterPattern(TCHAR *szFilterPattern,int cchMax);
+	void				SetFilterPattern(TCHAR *szFilterPattern);
 	BOOL				GetFilterStatus(void);
-	void				SetFilterStatus(BOOL bFilter);
+	void				ApplyFilter(BOOL bFilterStatus);
 	BOOL				GetFilterCaseSensitive(void);
 	void				SetFilterCaseSensitive(BOOL bCaseSensitive);
+	BOOL				GetFilterUseRegex(void);
+	void				SetFilterUseRegex(BOOL bFilterUseRegex);
+
 	void				UpdateFileSelectionInfo(int,BOOL);
 	HRESULT				CreateHistoryPopup(IN HWND hParent,OUT LPITEMIDLIST *pidl,IN POINT *pt,IN BOOL bBackOrForward);
 	int					SelectFiles(TCHAR *FileNamePattern);
@@ -762,10 +766,11 @@ private:
 
 	/* Filtering related data. */
 	list<int>			m_FilteredItemsList;
-	TCHAR				m_szFilter[512];
+	TCHAR				m_szFilterPattern[512];
+	std::wregex			m_rxFilterPattern;
 	BOOL				m_bApplyFilter;
 	BOOL				m_bFilterCaseSensitive;
-
+	BOOL				m_bFilterUseRegex;
 	BOOL volatile		m_bBrowsing;
 };
 

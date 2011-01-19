@@ -2333,14 +2333,14 @@ void Explorerplusplus::CopyColumnInfoToClipboard(void)
 
 void Explorerplusplus::ToggleFilterStatus(void)
 {
-	m_pActiveShellBrowser->SetFilterStatus(!m_pActiveShellBrowser->GetFilterStatus());
+	m_pActiveShellBrowser->ApplyFilter(!m_pActiveShellBrowser->GetFilterStatus());
 	
 	OnRefresh();	// Refresh the current tab to allow items to be sorted correctly
 }
 
-void Explorerplusplus::SetFilterStatus(BOOL bFilterStatus)
+void Explorerplusplus::ApplyFilter(BOOL bFilterStatus)
 {
-	m_pActiveShellBrowser->SetFilterStatus(bFilterStatus);
+	m_pActiveShellBrowser->ApplyFilter(bFilterStatus);
 	
 	OnRefresh();	// Refresh the current tab to allow items to be sorted correctly
 }

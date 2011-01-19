@@ -37,7 +37,7 @@ void Explorerplusplus::OnAddressBarGo(void)
 	TCHAR szFullFilePath[MAX_PATH];
 	TCHAR szCurrentDirectory[MAX_PATH];
 	TCHAR szPathWithoutFilter[MAX_PATH];
-	TCHAR szFilter[MAX_PATH];
+	TCHAR szFilterPattern[MAX_PATH];
 	BOOL  bApplyFilter;
 	BOOL  bFound;
 	int   i;
@@ -45,10 +45,8 @@ void Explorerplusplus::OnAddressBarGo(void)
 	/* Retrieve the combobox text, and determine if it is a
 	valid path. */
 	SendMessage(m_hAddressBar,WM_GETTEXT,SIZEOF_ARRAY(szPath),(LPARAM)szPath);
-	
-	bApplyFilter = FALSE;
 
-	// Search for filter character
+	// Search for filter characters
 	bFound = FALSE;
 
 	for(i=0; i < lstrlen(szPath); i++)
@@ -62,47 +60,58 @@ void Explorerplusplus::OnAddressBarGo(void)
 
 	if(bFound)
 	{
-		// Apply filter if * is found in path.
-		bApplyFilter = TRUE;
+		bApplyFilter = FALSE;
 
-		// Search for end of path
-		bFound = FALSE;
-
-		for(i=lstrlen(szPath)-1; i >= 0; i--)
+		if (m_pActiveShellBrowser->GetFilterUseRegex())
 		{
-			if(szPath[i] == '\\')
+			MessageBox(NULL,_T("Address bar filter can not be used in regex mode.\rPlease de-select the regex checkbox in the filter dialog."),
+					   WINDOW_NAME,MB_ICONWARNING);
+		}
+		else
+		{
+			// Apply filter if * is found in path.
+			bApplyFilter = TRUE;
+
+			// Search for end of path
+			bFound = FALSE;
+
+			for(i=lstrlen(szPath)-1; i >= 0; i--)
 			{
-				bFound = TRUE;
-				break;
+				if(szPath[i] == '\\')
+				{
+					bFound = TRUE;
+					break;
+				}
+			}
+
+			if(bFound)
+			{
+				StringCchCopy(szPathWithoutFilter,i+1,szPath);
+				StringCchCopy(szFilterPattern,SIZEOF_ARRAY(szFilterPattern),&szPath[i+1]);
+
+				// Remove the filter from the path, so the path is valid.
+				StringCchCopy(szPath,SIZEOF_ARRAY(szPath),szPathWithoutFilter);
+
+				SendMessage(m_hAddressBar,WM_SETTEXT,0,(LPARAM)szPath);
+			}
+
+			if(lstrcmpi(szFilterPattern,_T("*.*")) == 0 ||
+			   lstrcmpi(szFilterPattern,_T("*")) == 0)
+			{
+				// Don't apply any filter if it was *.*.
+				bApplyFilter = FALSE;
 			}
 		}
 
-		if(bFound)
+		if (bApplyFilter)
 		{
-			StringCchCopy(szPathWithoutFilter,i+1,szPath);
-			StringCchCopy(szFilter,SIZEOF_ARRAY(szFilter),&szPath[i+1]);
-
-			// Remove the filter from the path, so the path is valid.
-			StringCchCopy(szPath,SIZEOF_ARRAY(szPath),szPathWithoutFilter);
-
-			SendMessage(m_hAddressBar,WM_SETTEXT,0,(LPARAM)szPath);
+			m_pActiveShellBrowser->SetFilterPattern(szFilterPattern);
+			ApplyFilter(TRUE);
 		}
-
-		if(lstrcmpi(szFilter,_T("*.*")) == 0 ||
-		   lstrcmpi(szFilter,_T("*")) == 0)
+		else
 		{
-			// Don't apply any filter if it was *.*.
-			bApplyFilter = FALSE;
+			ApplyFilter(FALSE);
 		}
-	}
-	if (bApplyFilter)
-	{
-		m_pActiveShellBrowser->SetFilter(szFilter);
-		SetFilterStatus(TRUE);
-	}
-	else
-	{
-		SetFilterStatus(FALSE);
 	}
 
 	m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(szCurrentDirectory),szCurrentDirectory);
