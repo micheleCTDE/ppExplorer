@@ -118,8 +118,6 @@ private:
 	void		MonitorDrive(TCHAR *szDrive);
 	HTREEITEM	DetermineDriveSortedPosition(HTREEITEM hParent,TCHAR *szItemName);
 	HTREEITEM	DetermineItemSortedPosition(HTREEITEM hParent,TCHAR *szItem);
-	BOOL		IsDesktop(TCHAR *szPath);
-	BOOL		IsDesktopSubChild(TCHAR *szFullFileName);
 
 
 

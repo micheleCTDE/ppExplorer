@@ -229,6 +229,25 @@ void inline CFolderView::InsertAwaitingItems(BOOL bInsertIntoGroup)
 
 				if(CompareIdls(pidlComplete,m_pidlNewItem))
 					m_bNewItemCreated = FALSE;
+				else
+				{
+					/* In case a new folder is created on the desktop, the CompareIDs
+					   call fails (maybe because "m_pidlNewItem" refers to the user's desktop
+					   folder (C:\users\...), even though 'GetDisplayNameOf' returns the 
+					   same path). If the parsing name of the two items is the same and the
+					   items are subchildren of the desktop folder, consider the two items 
+					   the same 
+					   NOTE: the fix cannot be put inside CompareIdls() since this causes 
+					   other problems. The right way to fix this, would be to handle the items
+					   on the desktop separately from the items in the user's desktop folder */
+					TCHAR szPath1[MAX_PATH];
+					TCHAR szPath2[MAX_PATH];
+					GetDisplayName((LPITEMIDLIST)pidlComplete, szPath1, SHGDN_FORPARSING);
+					GetDisplayName((LPITEMIDLIST)m_pidlNewItem, szPath2, SHGDN_FORPARSING);
+
+					if(wcscmp(szPath1,szPath2)==0 && IsDesktopSubChild(szPath1))
+						m_bNewItemCreated = FALSE;
+				}
 
 				m_iIndexNewItem = iItemIndex;
 

@@ -1302,3 +1302,21 @@ OUT ContextMenuHandler_t *pContextMenuHandler)
 
 	return bSuccess;
 }
+
+BOOL IsDesktop(TCHAR *szPath)
+{
+	TCHAR szDesktop[MAX_PATH];
+
+	SHGetFolderPath(NULL,CSIDL_DESKTOP,NULL,SHGFP_TYPE_CURRENT,szDesktop);
+
+	return (lstrcmp(szPath,szDesktop) == 0);
+}
+
+BOOL IsDesktopSubChild(TCHAR *szFullFileName)
+{
+	TCHAR szDesktop[MAX_PATH];
+
+	SHGetFolderPath(NULL,CSIDL_DESKTOP,NULL,SHGFP_TYPE_CURRENT,szDesktop);
+
+	return (wcsncmp(szFullFileName,szDesktop,lstrlen(szDesktop)) == 0);
+}

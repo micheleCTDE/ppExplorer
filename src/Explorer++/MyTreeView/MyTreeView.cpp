@@ -591,8 +591,8 @@ HTREEITEM hParent)
 		bVirtualFolder = TRUE;
 	}
 
-	hr = GetDisplayName(pidlDirectory,szDirectory,SHGDN_FORPARSING);
-	hr = GetDisplayName(pidlDirectory,szDirectory2,SHGDN_FORPARSING);
+	GetDisplayName(pidlDirectory,szDirectory,SHGDN_FORPARSING);
+	GetDisplayName(pidlDirectory,szDirectory2,SHGDN_FORPARSING);
 
 	hr = SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidl);
 
@@ -2061,22 +2061,4 @@ HRESULT CMyTreeView::OnBeginDrag(int iItemId,DragTypes_t DragType)
 	}
 
 	return hr;
-}
-
-BOOL CMyTreeView::IsDesktop(TCHAR *szPath)
-{
-	TCHAR szDesktop[MAX_PATH];
-
-	SHGetFolderPath(NULL,CSIDL_DESKTOP,NULL,SHGFP_TYPE_CURRENT,szDesktop);
-
-	return (lstrcmp(szPath,szDesktop) == 0);
-}
-
-BOOL CMyTreeView::IsDesktopSubChild(TCHAR *szFullFileName)
-{
-	TCHAR szDesktop[MAX_PATH];
-
-	SHGetFolderPath(NULL,CSIDL_DESKTOP,NULL,SHGFP_TYPE_CURRENT,szDesktop);
-
-	return (wcsncmp(szFullFileName,szDesktop,lstrlen(szDesktop)) == 0);
 }
