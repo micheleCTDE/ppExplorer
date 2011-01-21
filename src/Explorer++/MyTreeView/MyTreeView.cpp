@@ -663,8 +663,11 @@ HTREEITEM hParent)
 								bSkipItem = TRUE;
 						}
 
-						// Hides zip files
-						if(!m_bShowZipFolders && (Attributes & SFGAO_STREAM))
+						/* Hides zip files. If the CTRL key is pressed when expanding
+						   the node, zip files are not skipped and so they are added 
+						   to the treeview visualization */
+						if(!m_bShowZipFolders && (Attributes & SFGAO_STREAM) &&
+						   !(GetKeyState(VK_CONTROL) & 0x80))
 						{
 							bSkipItem = TRUE;
 						}
