@@ -960,6 +960,12 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 	{
 		case WM_INITDIALOG:
 			{
+				HWND hCBDoubleClickTab;
+				HWND hCBMiddleClickTab;
+				HWND hCBDoubleClickBar;
+				HWND hCBMiddleClickBar;
+				int i = 0;
+
 				if(!(m_dwMajorVersion == WINDOWS_VISTA_SEVEN_MAJORVERSION &&
 					m_dwMinorVersion >= 1))
 				{
@@ -971,6 +977,7 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 					}
 				}
 
+				// Tabs
 				if(m_bShowTaskbarThumbnailsProvisional)
 					CheckDlgButton(hDlg,IDC_TABS_TASKBARTHUMBNAILS,BST_CHECKED);
 				if(m_bForceSameTabWidth)
@@ -981,10 +988,38 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 					CheckDlgButton(hDlg,IDC_TABS_OPENNEXTTOCURRENT,BST_CHECKED);
 				if(m_bAlwaysOpenNewTab)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_ALWAYSNEWTAB,BST_CHECKED);
-				if(m_bDoubleClickTabClose)
-					CheckDlgButton(hDlg,IDC_TABS_DOUBLECLICKCLOSE,BST_CHECKED);
 				if(m_bCloseMainWindowOnTabClose)
 					CheckDlgButton(hDlg,IDC_TABS_CLOSEMAINWINDOW,BST_CHECKED);
+
+				hCBDoubleClickTab = GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_TAB);
+				hCBMiddleClickTab = GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_TAB);
+				hCBDoubleClickBar = GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_BAR);
+				hCBMiddleClickBar = GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_BAR);
+
+				for(i = 0;i < SIZEOF_ARRAY(g_TabActions);i++)
+				{
+					SendMessage(hCBDoubleClickTab,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
+					SendMessage(hCBDoubleClickTab,CB_SETITEMDATA,i,g_TabActions[i].tat);
+					if(g_TabActions[i].tat == m_DoubleClickTab)
+						SendMessage(hCBDoubleClickTab,CB_SETCURSEL,i,0);
+
+					SendMessage(hCBMiddleClickTab,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
+					SendMessage(hCBMiddleClickTab,CB_SETITEMDATA,i,g_TabActions[i].tat);
+					if(g_TabActions[i].tat == m_MiddleClickTab)
+						SendMessage(hCBMiddleClickTab,CB_SETCURSEL,i,0);
+
+					SendMessage(hCBDoubleClickBar,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
+					SendMessage(hCBDoubleClickBar,CB_SETITEMDATA,i,g_TabActions[i].tat);
+					if(g_TabActions[i].tat == m_DoubleClickBar)
+						SendMessage(hCBDoubleClickBar,CB_SETCURSEL,i,0);
+
+					SendMessage(hCBMiddleClickBar,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
+					SendMessage(hCBMiddleClickBar,CB_SETITEMDATA,i,g_TabActions[i].tat);
+					if(g_TabActions[i].tat == m_MiddleClickBar)
+						SendMessage(hCBMiddleClickBar,CB_SETCURSEL,i,0);
+				}
+
+				// Drives toolbar
 				if(m_bDrivesTBDisplayName)
 					CheckDlgButton(hDlg,IDC_DRIVES_DISPLAY_NAME,BST_CHECKED);
 				if(m_bDrivesTBOpenInNewTab)
@@ -1000,8 +1035,11 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 			case IDC_TABS_CLOSECONFIRMATION:
 			case IDC_TABS_OPENNEXTTOCURRENT:
 			case IDC_SETTINGS_CHECK_ALWAYSNEWTAB:
-			case IDC_TABS_DOUBLECLICKCLOSE:
 			case IDC_TABS_CLOSEMAINWINDOW:
+			case IDC_TABS_COMBO_DOUBLECLICK_TAB:
+			case IDC_TABS_COMBO_MIDDLECLICK_TAB:
+			case IDC_TABS_COMBO_DOUBLECLICK_BAR:
+			case IDC_TABS_COMBO_MIDDLECLICK_BAR:
 			case IDC_DRIVES_DISPLAY_NAME:
 			case IDC_DRIVES_OPEN_IN_NEWTAB:
 				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
@@ -1018,6 +1056,12 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 				{
 				case PSN_APPLY:
 					{
+						HWND hCBDoubleClickTab;
+						HWND hCBMiddleClickTab;
+						HWND hCBDoubleClickBar;
+						HWND hCBMiddleClickBar;
+						int iSel;
+
 						m_bShowTaskbarThumbnailsProvisional = (IsDlgButtonChecked(hDlg,IDC_TABS_TASKBARTHUMBNAILS)
 							== BST_CHECKED);
 
@@ -1033,11 +1077,25 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 						m_bAlwaysOpenNewTab = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_ALWAYSNEWTAB)
 							== BST_CHECKED);
 
-						m_bDoubleClickTabClose = (IsDlgButtonChecked(hDlg,IDC_TABS_DOUBLECLICKCLOSE)
-							== BST_CHECKED);
-
 						m_bCloseMainWindowOnTabClose = (IsDlgButtonChecked(hDlg,IDC_TABS_CLOSEMAINWINDOW)
 							== BST_CHECKED);
+
+						hCBDoubleClickTab = GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_TAB);
+						hCBMiddleClickTab = GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_TAB);
+						hCBDoubleClickBar = GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_BAR);
+						hCBMiddleClickBar = GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_BAR);
+
+						iSel = (int)SendMessage(hCBDoubleClickTab,CB_GETCURSEL,0,0);
+						m_DoubleClickTab = (TabActionType_t)SendMessage(hCBDoubleClickTab,CB_GETITEMDATA,iSel,0);
+
+						iSel = (int)SendMessage(hCBMiddleClickTab,CB_GETCURSEL,0,0);
+						m_MiddleClickTab = (TabActionType_t)SendMessage(hCBMiddleClickTab,CB_GETITEMDATA,iSel,0);
+
+						iSel = (int)SendMessage(hCBDoubleClickBar,CB_GETCURSEL,0,0);
+						m_DoubleClickBar = (TabActionType_t)SendMessage(hCBDoubleClickBar,CB_GETITEMDATA,iSel,0);
+
+						iSel = (int)SendMessage(hCBMiddleClickBar,CB_GETCURSEL,0,0);
+						m_MiddleClickBar = (TabActionType_t)SendMessage(hCBMiddleClickBar,CB_GETITEMDATA,iSel,0);
 
 						m_bDrivesTBDisplayName = (IsDlgButtonChecked(hDlg,IDC_DRIVES_DISPLAY_NAME)
 							== BST_CHECKED);

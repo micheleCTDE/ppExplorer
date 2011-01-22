@@ -312,13 +312,16 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bOneClickActivate				= FALSE;
 	m_bAllowMultipleInstances		= TRUE;
 	m_bForceSameTabWidth			= FALSE;
-	m_bDoubleClickTabClose			= TRUE;
 	m_bHandleZipFiles				= FALSE;
 	m_bInsertSorted					= TRUE;
 	m_bOverwriteExistingFilesConfirmation	= TRUE;
 	m_bCheckBoxSelection			= FALSE;
 	m_bForceSize					= FALSE;
 	m_SizeDisplayFormat				= FORMAT_BYTES;
+	m_DoubleClickTab				= TABACTION_NONE;
+	m_MiddleClickTab				= TABACTION_NONE;
+	m_DoubleClickBar				= TABACTION_NONE;
+	m_MiddleClickBar				= TABACTION_NONE;
 	m_bSynchronizeTreeview			= TRUE;
 	m_bTVAutoExpandSelected			= FALSE;
 	m_bCloseMainWindowOnTabClose	= TRUE;

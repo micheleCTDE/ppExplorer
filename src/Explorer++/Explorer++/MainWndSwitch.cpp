@@ -190,10 +190,6 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 			m_hLastActiveWindow = m_hTreeView;
 			break;
 
-		case WM_USER_TABMCLICK:
-			OnTabMClick(wParam,lParam);
-			break;
-
 		case WM_USER_DISPLAYWINDOWRESIZED:
 			OnDisplayWindowResized(wParam);
 			break;
@@ -546,7 +542,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 	{
 		case TOOLBAR_NEWTAB:
 		case IDM_FILE_NEWTAB:
-			OnNewTab();
+			CreateNewTab();
 			break;
 
 		case TABTOOLBAR_CLOSE:

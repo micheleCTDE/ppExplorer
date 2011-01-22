@@ -58,12 +58,13 @@ UINT msg,WPARAM wParam,LPARAM lParam)
 
 		case WM_LBUTTONDBLCLK:
 			{
-				HRESULT hr;
+				HandleTabAction(m_iTabSelectedItem, m_DoubleClickBar);
+			}
+			break;
 
-				hr = BrowseFolder(m_DefaultTabDirectory,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
-
-				if(FAILED(hr))
-					BrowseFolder(m_DefaultTabDirectoryStatic,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
+		case WM_MBUTTONUP:
+			{
+				HandleTabAction(m_iTabSelectedItem, m_MiddleClickBar);
 			}
 			break;
 

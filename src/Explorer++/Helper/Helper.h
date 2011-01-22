@@ -129,6 +129,22 @@ typedef enum
 	FORMAT_PBYTES
 } SizeDisplayFormat_t;
 
+typedef enum
+{
+	TABACTION_NONE,					// No action
+	TABACTION_NEWTAB,				// Open new tab
+	TABACTION_DUPLICATETAB,			// Duplicate tab
+	TABACTION_REOPENCLOSEDTAB,		// Reopen closed tab
+	TABACTION_DUPLICATETONEWWINDOW,	// Duplicate tab to new window
+	TABACTION_MOVETONEWWINDOW,		// Move tab to new window
+	TABACTION_OPENPARENT,			// Open parent in new tab
+	TABACTION_RENAMETAB,			// Rename tab
+	TABACTION_LOCKTAB,				// Lock tab
+	TABACTION_LOCKTABADDRESS,		// Lock tab and address
+	TABACTION_CLOSEOTHERTABS,		// Close other tabs
+	TABACTION_CLOSETAB				// Close tab
+} TabActionType_t;
+
 /* Listview helper functions. */
 int				ListView_SelectAllItems(HWND hListView);
 int				ListView_InvertSelection(HWND hListView);

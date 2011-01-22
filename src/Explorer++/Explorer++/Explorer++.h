@@ -480,7 +480,6 @@ private:
 	void					OnShowFileProperties(void);
 	void					OnWindowCreate(void);
 	void					OnComboBoxKeyDown(WPARAM wParam);
-	void					OnNewTab(void);
 	void					OnFileRename(WPARAM wParam);
 	void					OnFileDelete(BOOL bPermanent);
 	void					OnWildcardSelect(BOOL bSelect);
@@ -629,6 +628,13 @@ private:
 	void					RefreshTab(int iTabId);
 	void					RefreshAllTabs(void);
 	void					CloseOtherTabs(int iTab);
+	void					HandleTabAction(const int iTab, const TabActionType_t tabAction);
+	void					RenameTab(const int iTab);
+	void					OpenParentInNewTab(void);
+	void					ReopenClosedTab(void);
+	void					CreateNewTab(void);
+	void					DuplicateTabToNewWindow(const int iTab);
+	void					MoveTabToNewWindow(const int iTab);
 
 	/* Clone Window. */
 	void					OnCloneWindow(void);
@@ -1239,7 +1245,6 @@ private:
 	BOOL					m_bOneClickActivate;
 	BOOL					m_bAllowMultipleInstances;
 	BOOL					m_bForceSameTabWidth;
-	BOOL					m_bDoubleClickTabClose;
 	BOOL					m_bHandleZipFiles;
 	BOOL					m_bInsertSorted;
 	BOOL					m_bOverwriteExistingFilesConfirmation;
@@ -1257,6 +1262,10 @@ private:
 	BOOL					m_bDrivesTBOpenInNewTab;
 	BOOL					m_bFileRenameSelectFull;
 	SizeDisplayFormat_t		m_SizeDisplayFormat;
+	TabActionType_t			m_DoubleClickTab;
+	TabActionType_t			m_MiddleClickTab;
+	TabActionType_t			m_DoubleClickBar;
+	TabActionType_t			m_MiddleClickBar;
 	UINT					m_StartupMode;
 	NDefaultFileManager::ReplaceExplorerModes_t	m_ReplaceExplorerMode;
 

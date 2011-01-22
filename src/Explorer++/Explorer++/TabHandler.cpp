@@ -1243,7 +1243,7 @@ LRESULT CALLBACK Explorerplusplus::TabSubclassProc(HWND hTab,UINT msg,WPARAM wPa
 			break;
 
 		case WM_MBUTTONUP:
-			SendMessage(m_hContainer,WM_USER_TABMCLICK,wParam,lParam);
+			OnTabMClick(wParam,lParam);
 			break;
 
 		case WM_RBUTTONUP:
@@ -1262,7 +1262,7 @@ LRESULT CALLBACK Explorerplusplus::TabSubclassProc(HWND hTab,UINT msg,WPARAM wPa
 		case WM_LBUTTONDBLCLK:
 			{
 				TCHITTESTINFO info;
-				int ItemNum;
+				int iTabHit;
 				DWORD dwPos;
 				POINT MousePos;
 
@@ -1276,11 +1276,11 @@ LRESULT CALLBACK Explorerplusplus::TabSubclassProc(HWND hTab,UINT msg,WPARAM wPa
 				info.pt.x	= LOWORD(lParam);
 				info.pt.y	= HIWORD(lParam);
 
-				ItemNum = TabCtrl_HitTest(m_hTabCtrl,&info);
+				iTabHit = TabCtrl_HitTest(m_hTabCtrl,&info);
 
-				if(info.flags != TCHT_NOWHERE && m_bDoubleClickTabClose)
+				if(info.flags != TCHT_NOWHERE)
 				{
-					CloseTab(ItemNum);
+					HandleTabAction(iTabHit, m_DoubleClickTab);
 				}
 			}
 			break;
@@ -1439,29 +1439,28 @@ void Explorerplusplus::ProcessTabCommand(UINT uMenuID,int iTabHit)
 {
 	switch(uMenuID)
 	{
+		case IDM_TAB_NEWTAB:
+			CreateNewTab();
+			break;
+
 		case IDM_TAB_DUPLICATETAB:
 			OnDuplicateTab(iTabHit);
 			break;
 
+		case IDM_TAB_REOPENTAB:
+			ReopenClosedTab();
+			break;
+
+		case IDM_TAB_DUPLICATETONEWWINDOW:
+			DuplicateTabToNewWindow(iTabHit);
+			break;
+
+		case IDM_TAB_MOVETONEWWINDOW:
+			MoveTabToNewWindow(iTabHit);
+			break;
+
 		case IDM_TAB_OPENPARENTINNEWTAB:
-			{
-				HRESULT			hr;
-				LPITEMIDLIST	pidlCurrent = NULL;
-				LPITEMIDLIST	pidlParent = NULL;
-
-				pidlCurrent = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-
-				hr = GetVirtualParentPath(pidlCurrent,&pidlParent);
-
-				if(SUCCEEDED(hr))
-				{
-					BrowseFolder(pidlParent,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
-
-					CoTaskMemFree(pidlParent);
-				}
-
-				CoTaskMemFree(pidlCurrent);
-			}
+			OpenParentInNewTab();
 			break;
 
 		case IDM_TAB_REFRESH:
@@ -1473,14 +1472,7 @@ void Explorerplusplus::ProcessTabCommand(UINT uMenuID,int iTabHit)
 			break;
 
 		case IDM_TAB_RENAMETAB:
-			{
-				RenameTabInfo_t rti;
-
-				rti.pContainer	= (void *)this;
-				rti.iTab		= iTabHit;
-				DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_RENAMETAB),
-					m_hContainer,RenameTabProcStub,(LPARAM)&rti);
-			}
+			RenameTab(iTabHit);
 			break;
 
 		case IDM_TAB_LOCKTAB:
@@ -1491,43 +1483,12 @@ void Explorerplusplus::ProcessTabCommand(UINT uMenuID,int iTabHit)
 			OnLockTabAndAddress(iTabHit);
 			break;
 
-		case IDM_TAB_DULICATETONEWWINDOW:
-			{
-				LPITEMIDLIST pidlDirectory = NULL;
-				pidlDirectory = m_pShellBrowser[iTabHit]->QueryCurrentDirectoryIdl();
-				BrowseFolder(pidlDirectory,SBSP_ABSOLUTE,TRUE,TRUE,TRUE);
-			}
-			break;
-
-		case IDM_TAB_MOVETONEWWINDOW:
-			{
-				LPITEMIDLIST pidlDirectory = NULL;
-				pidlDirectory = m_pShellBrowser[iTabHit]->QueryCurrentDirectoryIdl();
-				BrowseFolder(pidlDirectory,SBSP_ABSOLUTE,TRUE,TRUE,TRUE);
-				CloseTab(iTabHit);
-			}
-			break;
-
 		case IDM_TAB_CLOSEOTHERTABS:
 			CloseOtherTabs(iTabHit);
 			break;
 
 		case IDM_TAB_CLOSETAB:
 			CloseTab(iTabHit);
-			break;
-
-		case IDM_TAB_REOPENTAB:
-			{
-				if (m_closedTabs.size() > 0)
-				{
-					ClosedTabInfo_t closedTab = m_closedTabs.top();
-					BrowseFolder(closedTab.szDirectory,SBSP_ABSOLUTE,TRUE,TRUE,FALSE,
-						closedTab.tabInfo.bUseCustomName,closedTab.tabInfo.szName);
-					m_closedTabs.pop();
-				}
-				if (m_closedTabs.size() == 0)
-					lEnableMenuItem(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,FALSE);
-			}
 			break;
 
 		default:
@@ -1882,5 +1843,154 @@ void Explorerplusplus::SetTabProxyIcon(int iTabId,HICON hIcon)
 			SetClassLongPtr(itr->hProxy,GCLP_HICONSM,(LONG_PTR)hIconTemp);
 			break;
 		}
+	}
+}
+
+void Explorerplusplus::RenameTab(const int iTab)
+{
+	RenameTabInfo_t rti;
+
+	rti.pContainer	= (void *)this;
+	rti.iTab		= iTab;
+	DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_RENAMETAB),
+		m_hContainer,RenameTabProcStub,(LPARAM)&rti);
+}
+
+void Explorerplusplus::OpenParentInNewTab(void)
+{
+	HRESULT			hr;
+	LPITEMIDLIST	pidlCurrent = NULL;
+	LPITEMIDLIST	pidlParent = NULL;
+
+	pidlCurrent = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+
+	hr = GetVirtualParentPath(pidlCurrent,&pidlParent);
+
+	if(SUCCEEDED(hr))
+	{
+		BrowseFolder(pidlParent,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
+
+		CoTaskMemFree(pidlParent);
+	}
+
+	CoTaskMemFree(pidlCurrent);
+}
+
+void Explorerplusplus::ReopenClosedTab(void)
+{
+	if (m_closedTabs.size() > 0)
+	{
+		ClosedTabInfo_t closedTab = m_closedTabs.top();
+		BrowseFolder(closedTab.szDirectory,SBSP_ABSOLUTE,TRUE,TRUE,FALSE,
+					 closedTab.tabInfo.bUseCustomName,closedTab.tabInfo.szName);
+		m_closedTabs.pop();
+	}
+	if (m_closedTabs.size() == 0)
+		lEnableMenuItem(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,FALSE);
+}
+
+/*
+ * Creates a new tab. If a folder is selected,
+ * that folder is opened in a new tab, else
+ * the default directory is opened.
+ */
+void Explorerplusplus::CreateNewTab(void)
+{
+	int		iSelected;
+	HRESULT	hr;
+	BOOL	bFolderSelected = FALSE;
+
+	iSelected = ListView_GetNextItem(m_hActiveListView,
+	-1,LVNI_FOCUSED|LVNI_SELECTED);
+
+	if(iSelected != -1)
+	{
+		TCHAR FullItemPath[MAX_PATH];
+
+		/* An item is selected, so get its full pathname. */
+		m_pActiveShellBrowser->QueryFullItemName(iSelected,FullItemPath);
+
+		/* If the selected item is a folder, open that folder
+		in a new tab, else just use the default new tab directory. */
+		if(PathIsDirectory(FullItemPath))
+		{
+			bFolderSelected = TRUE;
+			BrowseFolder(FullItemPath,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
+		}
+	}
+
+	/* Either no items are selected, or the focused + selected
+	item was not a folder; open the default tab directory. */
+	if(!bFolderSelected)
+	{
+		hr = BrowseFolder(m_DefaultTabDirectory,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
+
+		if(FAILED(hr))
+			BrowseFolder(m_DefaultTabDirectoryStatic,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
+	}
+}
+
+void Explorerplusplus::DuplicateTabToNewWindow(const int iTab)
+{
+	LPITEMIDLIST pidlDirectory = NULL;
+	pidlDirectory = m_pShellBrowser[iTab]->QueryCurrentDirectoryIdl();
+	BrowseFolder(pidlDirectory,SBSP_ABSOLUTE,TRUE,TRUE,TRUE);
+}
+
+void Explorerplusplus::MoveTabToNewWindow(const int iTab)
+{
+	LPITEMIDLIST pidlDirectory = NULL;
+	pidlDirectory = m_pShellBrowser[iTab]->QueryCurrentDirectoryIdl();
+	BrowseFolder(pidlDirectory,SBSP_ABSOLUTE,TRUE,TRUE,TRUE);
+	CloseTab(iTab);
+}
+
+void Explorerplusplus::HandleTabAction(const int iTab, const TabActionType_t tabAction)
+{
+	switch (tabAction)
+	{
+		case TABACTION_NEWTAB:				// Open new tab
+			CreateNewTab();
+			break;
+
+		case TABACTION_DUPLICATETAB:		// Duplicate tab
+			OnDuplicateTab(iTab);
+			break;
+
+		case TABACTION_REOPENCLOSEDTAB:		// Reopen closed tab
+			ReopenClosedTab();
+			break;
+
+		case TABACTION_DUPLICATETONEWWINDOW: // Duplicate tab to new window
+			DuplicateTabToNewWindow(iTab);
+			break;
+
+		case TABACTION_MOVETONEWWINDOW:		// Move tab to new window
+			MoveTabToNewWindow(iTab);
+			break;
+
+		case TABACTION_OPENPARENT:			// Open parent in new tab
+			OpenParentInNewTab();
+			break;
+
+		case TABACTION_RENAMETAB:			// Rename tab
+			RenameTab(iTab);
+			break;
+
+		case TABACTION_LOCKTAB:				// Lock tab
+			OnLockTab(iTab);
+			break;
+			
+		case TABACTION_LOCKTABADDRESS:		// Lock tab and address
+			OnLockTabAndAddress(iTab);
+			break;
+	
+		case TABACTION_CLOSEOTHERTABS:		// Close other tabs
+			CloseOtherTabs(iTab);
+			break;
+
+		case TABACTION_CLOSETAB:			// Close tab
+			CloseTab(iTab);
+			break;
 	}
 }

@@ -479,24 +479,31 @@ STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSM
 CAPTION "Tabs and toolbars"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
-    GROUPBOX        " Tabs ",IDC_STATIC,5,4,240,108
+    GROUPBOX        " Tabs ",IDC_STATIC,5,0,240,96
     CONTROL         "Show taskbar thumbnails (Windows 7 and later)\n(Requires Explorer++ to be restarted)",IDC_TABS_TASKBARTHUMBNAILS,
-                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,10,12,185,20
+                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,10,9,185,20
     CONTROL         "&Force all tabs to have the same width",IDC_TABS_SAMEWIDTH,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,31,136,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,28,136,10
     CONTROL         "&Ask for confirmation before closing all tabs",IDC_TABS_CLOSECONFIRMATION,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,44,151,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,41,151,10
     CONTROL         "&Open new tabs next to the current one",IDC_TABS_OPENNEXTTOCURRENT,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,57,142,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,54,142,10
     CONTROL         "Open each folder in its own &tab",IDC_SETTINGS_CHECK_ALWAYSNEWTAB,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,70,116,10
-    CONTROL         "&Double-click to close a tab",IDC_TABS_DOUBLECLICKCLOSE,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,83,99,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,67,116,10
     CONTROL         "Close the main window when closing the last tab",IDC_TABS_CLOSEMAINWINDOW,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,96,170,10
-    GROUPBOX        " Drives toolbar ",IDC_STATIC,5,114,240,38
-    CONTROL         "Display drive &name",IDC_DRIVES_DISPLAY_NAME,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,126,177,10
-    CONTROL         "Open in ne&w tab",IDC_DRIVES_OPEN_IN_NEWTAB,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,138,154,11
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,80,170,10
+    GROUPBOX        "Tab bar actions",IDC_STATIC,5,98,240,72
+    LTEXT           "&Double click on tab name",IDC_STATIC,13,111,84,10
+    COMBOBOX        IDC_TABS_COMBO_DOUBLECLICK_TAB,110,109,127,12,CBS_DROPDOWN | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "&Middle click on tab name",IDC_STATIC,13,125,84,10
+    COMBOBOX        IDC_TABS_COMBO_MIDDLECLICK_TAB,110,123,127,12,CBS_DROPDOWN | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Do&uble click on tab bar",IDC_STATIC,13,139,84,10
+    COMBOBOX        IDC_TABS_COMBO_DOUBLECLICK_BAR,110,137,127,12,CBS_DROPDOWN | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "M&iddle click on tab bar",IDC_STATIC,13,153,84,10
+    COMBOBOX        IDC_TABS_COMBO_MIDDLECLICK_BAR,110,151,127,12,CBS_DROPDOWN | WS_VSCROLL | WS_TABSTOP
+    GROUPBOX        " Drives toolbar ",IDC_STATIC,5,172,240,38
+    CONTROL         "Display drive &name",IDC_DRIVES_DISPLAY_NAME,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,184,177,10
+    CONTROL         "Open in ne&w tab",IDC_DRIVES_OPEN_IN_NEWTAB,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,196,154,11
 END
 
 IDD_OPTIONS_WINDOW DIALOGEX 0, 0, 250, 283
@@ -807,22 +814,20 @@ IDR_TAB_RCLICK MENU
 BEGIN
     POPUP "Popup"
     BEGIN
-        MENUITEM "&New Tab\tCtrl+T",            IDM_FILE_NEWTAB
+        MENUITEM "&New Tab\tCtrl+T",            IDM_TAB_NEWTAB
         MENUITEM "&Duplicate Tab\tCtrl+E",      IDM_TAB_DUPLICATETAB
         MENUITEM "Reop&en Closed Tab",          IDM_TAB_REOPENTAB
-        MENUITEM "D&uplicate Tab to New Window", IDM_TAB_DULICATETONEWWINDOW
+        MENUITEM "D&uplicate Tab to New Window",IDM_TAB_DUPLICATETONEWWINDOW
         MENUITEM "Move Tab to New &Window",     IDM_TAB_MOVETONEWWINDOW
         MENUITEM "Open &Parent in New Tab",     IDM_TAB_OPENPARENTINNEWTAB
-        MENUITEM SEPARATOR
-        MENUITEM "&Refresh\tF5",                IDM_TAB_REFRESH
-        MENUITEM "Refresh &All",                IDM_TAB_REFRESHALL
-        MENUITEM SEPARATOR
         MENUITEM "Rename &Tab...",              IDM_TAB_RENAMETAB
         MENUITEM "&Lock Tab",                   IDM_TAB_LOCKTAB
         MENUITEM "L&ock Tab and Address",       IDM_TAB_LOCKTABANDADDRESS
-        MENUITEM SEPARATOR
         MENUITEM "Close Ot&her Tabs",           IDM_TAB_CLOSEOTHERTABS
         MENUITEM "&Close Tab\tCtrl+W",          IDM_TAB_CLOSETAB
+        MENUITEM SEPARATOR
+        MENUITEM "&Refresh\tF5",                IDM_TAB_REFRESH
+        MENUITEM "Refresh &All",                IDM_TAB_REFRESHALL
     END
 END
 

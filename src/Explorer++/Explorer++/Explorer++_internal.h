@@ -101,7 +101,6 @@ SelectAndEdit() method of INewClient. */
 dialog. */
 #define DEFAULT_INITIAL_COLOR	RGB(0,94,138)
 
-#define WM_USER_TABMCLICK		(WM_APP + 53)
 #define WM_USER_ASSOCCHANGED	(WM_APP + 54)
 #define WM_USER_KEYDOWN			(WM_APP + 55)
 
@@ -375,6 +374,12 @@ typedef struct
 	TCHAR				szDisplayName[64];
 } FileSize_t;
 
+typedef struct
+{
+	TabActionType_t tat;			
+	TCHAR			szDisplayName[64];
+} TabAction_t;
+
 /* Used to store settings for individual directories. */
 struct DirectorySettingsInternal_t
 {
@@ -607,6 +612,22 @@ const FileSize_t g_FileSizes[] =
 {FORMAT_GBYTES,_T("GB")},
 {FORMAT_TBYTES,_T("TB")},
 {FORMAT_PBYTES,_T("PB")}};
+
+const TabAction_t g_TabActions[] =
+{
+{TABACTION_NONE,				_T("No action")},
+{TABACTION_NEWTAB,				_T("Open new tab")},
+{TABACTION_DUPLICATETAB,		_T("Duplicate tab")},
+{TABACTION_REOPENCLOSEDTAB,		_T("Reopen closed tab")},
+{TABACTION_DUPLICATETONEWWINDOW,_T("Duplicate tab to new window")},
+{TABACTION_MOVETONEWWINDOW,		_T("Move tab to new window")},
+{TABACTION_OPENPARENT,			_T("Open parent in new tab")},
+{TABACTION_RENAMETAB,			_T("Rename tab")},
+{TABACTION_LOCKTAB,				_T("Lock tab")},
+{TABACTION_LOCKTABADDRESS,		_T("Lock tab and address")},
+{TABACTION_CLOSEOTHERTABS,		_T("Close other tabs")},
+{TABACTION_CLOSETAB,			_T("Close tab")}
+};
 
 extern CRITICAL_SECTION g_csDirMonCallback;
 extern BOOL g_bConfigFileFound;
