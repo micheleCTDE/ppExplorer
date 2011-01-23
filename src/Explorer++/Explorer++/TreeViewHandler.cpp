@@ -282,15 +282,14 @@ BOOL Explorerplusplus::OnTreeViewItemExpanding(LPARAM lParam)
 	}
 	else
 	{
-		HTREEITEM hSelection, hItem;
-
-		hSelection = TreeView_GetSelection(m_hTreeView);
+		HTREEITEM hSelection = TreeView_GetSelection(m_hTreeView);
 
 		if(hSelection != NULL)
 		{
 			/* We may collapse multiple levels (not just the parent folder), so we need 
-			   to search up the tree for the parent item */
-			hItem = hSelection;
+			to search up the tree for the parent item. */
+			HTREEITEM hItem = hSelection;
+
 			do 
 			{
 				hItem = TreeView_GetParent(m_hTreeView,hItem);
