@@ -60,7 +60,8 @@ INT_PTR CALLBACK Explorerplusplus::FilterProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 				}
 
 				TCHAR szFilterPattern[512];
-				m_pActiveShellBrowser->GetFilterPattern(szFilterPattern,512-1);
+				m_pActiveShellBrowser->GetFilterPattern(szFilterPattern,SIZEOF_ARRAY(szFilterPattern));
+
 				ComboBox_SelectString(hComboBox,-1,szFilterPattern);
 
 				SendMessage(hComboBox,CB_SETEDITSEL,0,MAKELPARAM(0,-1));

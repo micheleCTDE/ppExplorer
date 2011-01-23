@@ -1474,7 +1474,11 @@ void CFolderView::UnfilterAllItems(void)
 
 	for(itr = m_FilteredItemsList.begin();itr != m_FilteredItemsList.end();itr++)
 	{
-		AwaitingAdd.iItem			= 0;
+		int iSorted = DetermineItemSortedPosition(*itr);
+
+		AwaitingAdd.iItem			= iSorted;
+		AwaitingAdd.bPosition		= TRUE;
+		AwaitingAdd.iAfter			= iSorted - 1;
 		AwaitingAdd.iItemInternal	= *itr;
 
 		m_AwaitingAddList.push_back(AwaitingAdd);
