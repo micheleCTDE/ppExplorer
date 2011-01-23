@@ -191,15 +191,11 @@ void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 	{
 		RenameItem(hItem,szFullFileName);
 
-		/* After renaming we need to update the listview and the address bar, 
-		   otherwise the listview will show the contents of a folder no longer existing.
-		   This has to be done only if the item renamed is the selected item in the 
-		   treeview or one of his ancestors, to avoid changing the displayed folder is we
-		   rename an item using R-click+rename on another branch */
-		HTREEITEM hSelection, hAncestor;
+		/* Notify the parent that the selected item (or one of its ancestors)
+		has been renamed. */
+		HTREEITEM hSelection = TreeView_GetSelection(m_hTreeView);
+		HTREEITEM hAncestor = hSelection;
 
-		hSelection = TreeView_GetSelection(m_hTreeView);
-		hAncestor  = hSelection;
 		while(hAncestor != hItem && hAncestor != NULL) 
 		{
 			hAncestor = TreeView_GetParent(m_hTreeView,hAncestor);
@@ -207,25 +203,24 @@ void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 
 		if(hAncestor == hItem)
 		{
-			HWND	hHolder;
-			TVITEM	tvSelected;
-			BOOL	bRes;
+			TVITEM tvSelected;
 
-			tvSelected.mask	 = TVIF_PARAM;
-			tvSelected.hItem = hSelection;
-			bRes			 = TreeView_GetItem(m_hTreeView,&tvSelected);
+			tvSelected.mask		= TVIF_PARAM;
+			tvSelected.hItem	= hSelection;
+			BOOL bRes = TreeView_GetItem(m_hTreeView,&tvSelected);
 
-			hHolder = GetParent(m_hTreeView);
+			HWND hParent = GetParent(m_hTreeView);
 
-			if (bRes == TRUE && hHolder != NULL)
+			if(bRes && hParent != NULL)
 			{
-				NMTREEVIEW nmtree;
+				NMTREEVIEW nmtv;
 
-				nmtree.hdr.code = TVN_SELCHANGED;
-				nmtree.action	= TVC_UNKNOWN;
-				nmtree.itemNew	= tvSelected;
+				nmtv.hdr.code	= TVN_SELCHANGED;
+				nmtv.action		= TVC_UNKNOWN;
+				nmtv.itemNew	= tvSelected;
 
-				SendMessage(hHolder,WM_NOTIFY,0,(LPARAM)&nmtree);
+				/* TODO: Switch to custom notification. */
+				SendMessage(hParent,WM_NOTIFY,0,reinterpret_cast<LPARAM>(&nmtv));
 			}
 		}
 	}
