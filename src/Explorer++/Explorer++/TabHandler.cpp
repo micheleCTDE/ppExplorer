@@ -16,6 +16,7 @@
 #include <list>
 #include "Misc.h"
 #include "Explorer++.h"
+#include "RenameTabDialog.h"
 #include "../Helper/FileOperations.h"
 #include "../Helper/Helper.h"
 #include "../Helper/Controls.h"
@@ -1794,6 +1795,7 @@ BOOL Explorerplusplus::OnMouseWheel(WPARAM wParam,LPARAM lParam)
 			}
 			else
 			{
+				/* TODO: http://www.explorerplusplus.com/forum/viewtopic.php?f=5&t=567 */
 				WORD wScrollType;
 				int i = 0;
 
@@ -1848,12 +1850,9 @@ void Explorerplusplus::SetTabProxyIcon(int iTabId,HICON hIcon)
 
 void Explorerplusplus::RenameTab(const int iTab)
 {
-	RenameTabInfo_t rti;
+	CRenameTabDialog RenameTabDialog(g_hLanguageModule,IDD_RENAMETAB,m_hContainer);
 
-	rti.pContainer	= (void *)this;
-	rti.iTab		= iTab;
-	DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_RENAMETAB),
-		m_hContainer,RenameTabProcStub,(LPARAM)&rti);
+	RenameTabDialog.ShowModalDialog();
 }
 
 void Explorerplusplus::OpenParentInNewTab(void)
