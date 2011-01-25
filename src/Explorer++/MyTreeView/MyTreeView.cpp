@@ -653,7 +653,9 @@ HTREEITEM hParent)
 							if (lstrcmpi(ItemName,_T("$RECYCLE.BIN")) == 0 ||
 								lstrcmpi(ItemName,_T("RECYCLER")) == 0 ||
 								lstrcmpi(ItemName,_T("RECYCLE BIN")) == 0)
+							{
 								bSkipItem = TRUE;
+							}
 						}
 
 						// Hides "System Volume Information" folder

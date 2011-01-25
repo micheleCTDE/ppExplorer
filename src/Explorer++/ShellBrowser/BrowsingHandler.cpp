@@ -337,9 +337,10 @@ BOOL CFolderView::IsFileFiltered(int iItemInternal)
 	{
 		if (lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("$RECYCLE.BIN")) == 0 ||
 			lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("RECYCLER")) == 0 ||
-			lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("RECYCLE BIN")) == 0
-			)
+			lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("RECYCLE BIN")) == 0)
+		{
 			bHideRecycleBin = TRUE;
+		}
 	}
 
 	// Hides "System Volume Information" folder
