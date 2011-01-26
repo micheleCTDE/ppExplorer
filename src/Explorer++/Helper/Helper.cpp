@@ -2245,27 +2245,25 @@ void TabCtrl_SetItemText(HWND Tab,int iTab,TCHAR *Text)
 BOOL CheckWildcardMatch(TCHAR *szWildcard,TCHAR *szString,BOOL bCaseSensitive)
 {
 	/* Handles multiple wildcard patterns. If the wildcard pattern contains ':', 
-	   split the pattern in multiple subpatterns.
-	   For example "*.h: *.cpp" would match against "*.h" and "*.cpp" */
+	split the pattern into multiple subpatterns.
+	For example "*.h: *.cpp" would match against "*.h" and "*.cpp" */
 	BOOL bMultiplePattern = FALSE;
 
-	for (int i = 0; i < lstrlen(szWildcard); i++)
+	for(int i = 0; i < lstrlen(szWildcard); i++)
 	{
-		if (szWildcard[i] == ':')
+		if(szWildcard[i] == ':')
 		{
 			bMultiplePattern = TRUE;
 			break;
 		}
 	}
 
-	if (!bMultiplePattern)
+	if(!bMultiplePattern)
 	{
-		// Single wildcard pattern
 		return CheckWildcardMatchInternal(szWildcard,szString,bCaseSensitive);
 	}
 	else
 	{
-		// Multiple wildcard pattern
 		TCHAR szWildcardPattern[512];
 		TCHAR *szSinglePattern = NULL;
 		TCHAR *szSearchPattern = NULL;
@@ -2276,18 +2274,16 @@ BOOL CheckWildcardMatch(TCHAR *szWildcard,TCHAR *szString,BOOL bCaseSensitive)
 		szSinglePattern = cstrtok_s(szWildcardPattern,_T(":"),&szRemainingPattern);
 		PathRemoveBlanks(szSinglePattern);
 
-		while (szSinglePattern != NULL)
+		while(szSinglePattern != NULL)
 		{
-			if (CheckWildcardMatchInternal(szSinglePattern,szString,bCaseSensitive) == TRUE)
+			if(CheckWildcardMatchInternal(szSinglePattern,szString,bCaseSensitive))
 			{
 				return TRUE;
 			}
-			else
-			{
-				szSearchPattern = szRemainingPattern;
-				szSinglePattern = cstrtok_s(szSearchPattern,_T(":"),&szRemainingPattern);
-				PathRemoveBlanks(szSinglePattern);
-			}
+
+			szSearchPattern = szRemainingPattern;
+			szSinglePattern = cstrtok_s(szSearchPattern,_T(":"),&szRemainingPattern);
+			PathRemoveBlanks(szSinglePattern);
 		}
 	}
 
@@ -2362,7 +2358,7 @@ BOOL CheckWildcardMatchInternal(TCHAR *szWildcard,TCHAR *szString,BOOL bCaseSens
 		szWildcard++;
 	}
 
-	/* Skip past any traling wildcards. */
+	/* Skip past any trailing wildcards. */
 	while(*szWildcard == '*')
 		szWildcard++;
 
