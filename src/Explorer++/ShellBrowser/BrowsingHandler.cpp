@@ -170,7 +170,7 @@ void inline CFolderView::InsertAwaitingItems(BOOL bInsertIntoGroup)
 	Acts as a speed optimization. */
 	ListView_SetItemCount(m_hListView,m_nAwaitingAdd + nPrevItems);
 
-	lv.mask			= LVIF_TEXT|LVIF_IMAGE|LVIF_PARAM;
+	lv.mask	= LVIF_IMAGE|LVIF_PARAM;
 
 	if(bInsertIntoGroup)
 		lv.mask		|= LVIF_GROUPID;
@@ -186,7 +186,17 @@ void inline CFolderView::InsertAwaitingItems(BOOL bInsertIntoGroup)
 		if(!IsFileFiltered(itr->iItemInternal))
 		{
 			lv.iItem	= itr->iItem;
-			lv.pszText	= ProcessItemFileName(itr->iItemInternal);
+			
+			if(m_ViewMode != VM_DETAILS)
+			{
+				/* In detail mode, do not insert the item text since all data will be
+				filled by the call to 'SetAllColumnDataAPC'.
+				Inserting the text here was the reason for which the 'size' column was
+				displaying the folder name if such column was the first from the left. */
+				lv.mask		|= LVIF_TEXT;
+				lv.pszText	= ProcessItemFileName(itr->iItemInternal);
+			}
+
 			lv.iImage	= I_IMAGECALLBACK;
 			lv.lParam	= itr->iItemInternal;
 
@@ -335,7 +345,7 @@ BOOL CFolderView::IsFileFiltered(int iItemInternal)
 	if(m_bHideRecycleBin && 
 		((m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY))
 	{
-		if (lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("$RECYCLE.BIN")) == 0 ||
+		if(lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("$RECYCLE.BIN")) == 0 ||
 			lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("RECYCLER")) == 0 ||
 			lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("RECYCLE BIN")) == 0)
 		{
