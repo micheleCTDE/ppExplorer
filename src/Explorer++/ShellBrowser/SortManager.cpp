@@ -2042,5 +2042,11 @@ HRESULT CFolderView::SortFolder(UINT SortMode)
 
 	SendMessage(m_hListView,LVM_SORTITEMS,(WPARAM)this,(LPARAM)SortStub);
 
+	/* If in details view, the column sort
+	arrow will need to be changed to reflect
+	the new sorting mode. */
+	if(m_ViewMode == VM_DETAILS)
+		ApplyHeaderSortArrow();
+
 	return S_OK;
 }

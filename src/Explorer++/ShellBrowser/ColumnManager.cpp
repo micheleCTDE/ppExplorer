@@ -555,7 +555,7 @@ int CFolderView::SetNameColumnData(HWND hListView,int iItem,int iColumn)
 	if(bItem)
 	{
 		ListView_SetItemText(hListView,iItem,iColumn,
-				ProcessItemFileName((int)File.lParam));
+			ProcessItemFileName((int)File.lParam));
 	}
 
 	return m_nTotalItems;
@@ -2021,13 +2021,6 @@ void CFolderView::ColumnClicked(int iClickedColumn)
 	}
 
 	SortFolder(SortMode);
-
-	/* If in details view, the column sort arrow will need to be changed to reflect
-	the new sorting mode.
-	NOTE: this was previously hidden within the code of 'SortFolder()' but IMHO it 
-	should be handled here and not in the sortation process.*/
-	if(m_ViewMode == VM_DETAILS)
-		ApplyHeaderSortArrow();
 }
 
 void CFolderView::ApplyHeaderSortArrow(void)
@@ -2036,11 +2029,9 @@ void CFolderView::ApplyHeaderSortArrow(void)
 	HDITEM hdItem;
 	list<Column_t>::iterator itr;
 	BOOL bPreviousColumnExists = FALSE;
-	int UpOrDownFmt;
 	int iColumn = 0;
 	int iPreviousSortedColumn = 0;
 	int iColumnId = -1;
-	UINT PreviousSortMode = 0;
 
 	hHeader = ListView_GetHeader(m_hListView);
 
@@ -2054,7 +2045,6 @@ void CFolderView::ApplyHeaderSortArrow(void)
 			if(m_iPreviousSortedColumnId == itr->id)
 			{
 				bPreviousColumnExists = TRUE;
-				PreviousSortMode = DetermineColumnSortMode(itr->id);
 				break;
 			}
 
@@ -2064,13 +2054,16 @@ void CFolderView::ApplyHeaderSortArrow(void)
 
 	if(bPreviousColumnExists)
 	{
-		hdItem.mask	= HDI_FORMAT;
-		hdItem.fmt	= HDF_STRING;
+		hdItem.mask = HDI_FORMAT;
+		Header_GetItem(hHeader,iPreviousSortedColumn,&hdItem);
 
-		// The 'size' column must always be right aligned
-		if(PreviousSortMode == FSM_SIZE)
+		if(hdItem.fmt & HDF_SORTUP)
 		{
-			hdItem.fmt |= HDF_RIGHT;
+			hdItem.fmt &= ~HDF_SORTUP;
+		}
+		else if(hdItem.fmt & HDF_SORTDOWN)
+		{
+			hdItem.fmt &= ~HDF_SORTDOWN;
 		}
 
 		/* Remove the up/down arrow from the column by which
@@ -2093,19 +2086,13 @@ void CFolderView::ApplyHeaderSortArrow(void)
 		}
 	}
 
+	hdItem.mask = HDI_FORMAT;
+	Header_GetItem(hHeader,iColumn,&hdItem);
+
 	if(!m_bSortAscending)
-		UpOrDownFmt = HDF_SORTDOWN;
+		hdItem.fmt |= HDF_SORTDOWN;
 	else
-		UpOrDownFmt = HDF_SORTUP;
-
-	hdItem.mask	= HDI_FORMAT;
-	hdItem.fmt	= UpOrDownFmt | HDF_STRING;
-
-	// The 'size' column must always be right aligned
-	if(m_SortMode == FSM_SIZE)
-	{
-		hdItem.fmt |= HDF_RIGHT;
-	}
+		hdItem.fmt |= HDF_SORTUP;
 
 	/* Add the up/down arrow to the column by which
 	items are now sorted. */
