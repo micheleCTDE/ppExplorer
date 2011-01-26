@@ -1484,12 +1484,16 @@ void Explorerplusplus::ProcessTabCommand(UINT uMenuID,int iTabHit)
 			OnLockTabAndAddress(iTabHit);
 			break;
 
-		case IDM_TAB_CLOSEOTHERTABS:
-			CloseOtherTabs(iTabHit);
-			break;
-
 		case IDM_TAB_CLOSETAB:
 			CloseTab(iTabHit);
+			break;
+
+		case IDM_TAB_CLOSETABSTORIGHT:
+			CloseTabsToTheRight(iTabHit);
+			break;
+
+		case IDM_TAB_CLOSEOTHERTABS:
+			CloseOtherTabs(iTabHit);
 			break;
 
 		default:
@@ -1944,6 +1948,16 @@ void Explorerplusplus::MoveTabToNewWindow(const int iTab)
 	CloseTab(iTab);
 }
 
+void Explorerplusplus::CloseTabsToTheRight(const int iTab)
+{
+	int nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
+
+	for(int i = nTabs - 1;i > iTab;i--)
+	{
+		CloseTab(i);
+	}
+}
+
 void Explorerplusplus::HandleTabAction(const int iTab, const TabActionType_t tabAction)
 {
 	switch (tabAction)
@@ -1983,13 +1997,17 @@ void Explorerplusplus::HandleTabAction(const int iTab, const TabActionType_t tab
 		case TABACTION_LOCKTABADDRESS:		// Lock tab and address
 			OnLockTabAndAddress(iTab);
 			break;
-	
-		case TABACTION_CLOSEOTHERTABS:		// Close other tabs
-			CloseOtherTabs(iTab);
-			break;
 
 		case TABACTION_CLOSETAB:			// Close tab
 			CloseTab(iTab);
+			break;
+
+		case TABACTION_CLOSETABSRIGHT:		// Close tabs to the right
+			CloseTabsToTheRight(iTab);
+			break;
+	
+		case TABACTION_CLOSEOTHERTABS:		// Close other tabs
+			CloseOtherTabs(iTab);
 			break;
 	}
 }

@@ -141,8 +141,9 @@ typedef enum
 	TABACTION_RENAMETAB,			// Rename tab
 	TABACTION_LOCKTAB,				// Lock tab
 	TABACTION_LOCKTABADDRESS,		// Lock tab and address
-	TABACTION_CLOSEOTHERTABS,		// Close other tabs
-	TABACTION_CLOSETAB				// Close tab
+	TABACTION_CLOSETAB,				// Close tab
+	TABACTION_CLOSETABSRIGHT,		// Close tabs to the right		
+	TABACTION_CLOSEOTHERTABS		// Close other tabs
 } TabActionType_t;
 
 /* Listview helper functions. */
