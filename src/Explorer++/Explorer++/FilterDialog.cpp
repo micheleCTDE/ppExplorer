@@ -13,6 +13,7 @@
 
 #include "stdafx.h"
 #include <list>
+#include "Explorer++_internal.h"
 #include "FilterDialog.h"
 #include "MainResource.h"
 #include "../Helper/Helper.h"
@@ -25,9 +26,11 @@
 const TCHAR CFilterDialogPersistentSettings::SETTINGS_KEY[] = _T("Filter");
 
 CFilterDialog::CFilterDialog(HINSTANCE hInstance,
-	int iResource,HWND hParent) :
+	int iResource,HWND hParent,IExplorerplusplus *pexpp) :
 CBaseDialog(hInstance,iResource,hParent)
 {
+	m_pexpp = pexpp;
+
 	m_pfdps = &CFilterDialogPersistentSettings::GetInstance();
 }
 
@@ -48,24 +51,22 @@ BOOL CFilterDialog::OnInitDialog()
 			reinterpret_cast<LPARAM>(strFilter.c_str()));
 	}
 
-	/* TODO: */
-	/*
 	TCHAR szFilterPattern[512];
-	m_pActiveShellBrowser->GetFilterPattern(szFilterPattern,SIZEOF_ARRAY(szFilterPattern));
+	m_pexpp->GetActiveShellBrowser()->GetFilterPattern(szFilterPattern,SIZEOF_ARRAY(szFilterPattern));
 
 	ComboBox_SelectString(hComboBox,-1,szFilterPattern);
 
 	SendMessage(hComboBox,CB_SETEDITSEL,0,MAKELPARAM(0,-1));
 
-	if (m_pActiveShellBrowser->GetFilterCaseSensitive())
+	if (m_pexpp->GetActiveShellBrowser()->GetFilterCaseSensitive())
 	{
-		CheckDlgButton(hDlg,IDC_FILTERS_CASESENSITIVE,BST_CHECKED);
+		CheckDlgButton(m_hDlg,IDC_FILTERS_CASESENSITIVE,BST_CHECKED);
 	}
-	if (m_pActiveShellBrowser->GetFilterUseRegex())
+
+	if (m_pexpp->GetActiveShellBrowser()->GetFilterUseRegex())
 	{
-		CheckDlgButton(hDlg,IDC_FILTERS_USEREGEX,BST_CHECKED);
+		CheckDlgButton(m_hDlg,IDC_FILTERS_USEREGEX,BST_CHECKED);
 	}
-	*/
 
 	if(m_pfdps->m_bStateSaved)
 	{
@@ -115,22 +116,42 @@ void CFilterDialog::OnOk()
 	int iBufSize = GetWindowTextLength(hComboBox);
 
 	TCHAR *pszFilter = new TCHAR[iBufSize + 1];
+
 	SendMessage(hComboBox,WM_GETTEXT,iBufSize + 1,
 		reinterpret_cast<LPARAM>(pszFilter));
-	m_pfdps->m_FilterList.push_front(pszFilter);
+
+	bool bFound = false;
+
+	/* If the entry already exists in the list,
+	simply move the existing entry to the start.
+	Otherwise, insert it at the start. */
+	for(auto itr = m_pfdps->m_FilterList.begin();itr != m_pfdps->m_FilterList.end();itr++)
+	{
+		if(lstrcmp(pszFilter,itr->c_str()) == 0)
+		{
+			std::iter_swap(itr,m_pfdps->m_FilterList.begin());
+
+			bFound = true;
+			break;
+		}
+	}
+
+	if(!bFound)
+	{
+		m_pfdps->m_FilterList.push_front(pszFilter);
+	}
+	
+	m_pexpp->GetActiveShellBrowser()->SetFilterCaseSensitive(IsDlgButtonChecked(
+							m_hDlg,IDC_FILTERS_CASESENSITIVE) == BST_CHECKED);
+
+	m_pexpp->GetActiveShellBrowser()->SetFilterUseRegex(IsDlgButtonChecked(
+							m_hDlg,IDC_FILTERS_USEREGEX) == BST_CHECKED);
+
+	m_pexpp->GetActiveShellBrowser()->SetFilterPattern(pszFilter);
+
+	m_pexpp->GetActiveShellBrowser()->ApplyFilter(TRUE);
+
 	delete[] pszFilter;
-
-	/* TODO: */
-	/*
-	// Set filter options and call filter
-	m_pActiveShellBrowser->SetFilterCaseSensitive(IsDlgButtonChecked(
-							hDlg,IDC_FILTERS_CASESENSITIVE) == BST_CHECKED);
-	m_pActiveShellBrowser->SetFilterUseRegex(IsDlgButtonChecked(
-							hDlg,IDC_FILTERS_USEREGEX) == BST_CHECKED);
-
-	m_pActiveShellBrowser->SetFilterPattern(Filter.pszFilterString);
-	ApplyFilter(TRUE);
-	*/
 
 	EndDialog(m_hDlg,1);
 }
