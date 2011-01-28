@@ -1568,8 +1568,11 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 	switch(nmhdr->code)
 	{
 		case NM_CLICK:
-			if(m_bOneClickActivate)
+			if(m_bOneClickActivate && !m_bSelectionFromNowhere)
+			{
 				OnListViewDoubleClick(&((NMITEMACTIVATE *)lParam)->hdr);
+			}
+			m_bSelectionFromNowhere = FALSE;
 			break;
 
 		case NM_DBLCLK:
