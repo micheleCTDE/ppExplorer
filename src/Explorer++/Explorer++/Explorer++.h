@@ -1180,6 +1180,7 @@ private:
 	BOOL					m_bShowPrivilegeLevelInTitleBar;
 	BOOL					m_bShowFilePreviews;
 	BOOL					m_bOneClickActivate;
+	UINT					m_OneClickActivateHoverTime;
 	BOOL					m_bAllowMultipleInstances;
 	BOOL					m_bForceSameTabWidth;
 	BOOL					m_bHandleZipFiles;

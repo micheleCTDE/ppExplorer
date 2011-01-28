@@ -473,6 +473,8 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 		case WM_INITDIALOG:
 			{
 				HWND hCBSize;
+				HWND hEditHoverTime;
+				TCHAR szHoverTimeStr[64];
 				int i = 0;
 
 				if(m_bHideSystemFilesGlobal)
@@ -485,6 +487,13 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_INSERTSORTED,BST_CHECKED);
 				if(m_bOneClickActivate)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_SINGLECLICK,BST_CHECKED);
+				
+				hEditHoverTime = GetDlgItem(hDlg,IDC_OPTIONS_HOVER_TIME);
+				_itow_s(m_OneClickActivateHoverTime,szHoverTimeStr,SIZEOF_ARRAY(szHoverTimeStr),10);
+				Edit_SetText(hEditHoverTime,szHoverTimeStr);	
+				EnableWindow(hEditHoverTime,m_bOneClickActivate);
+				EnableWindow(GetDlgItem(hDlg,IDC_LABEL_HOVER_TIME),m_bOneClickActivate);
+
 				if(m_bOverwriteExistingFilesConfirmation)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_EXISTINGFILESCONFIRMATION,BST_CHECKED);
 				if(m_bPlayNavigationSound)
@@ -501,10 +510,12 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_FRIENDLYDATES,BST_CHECKED);
 				if(m_bShowInfoTips)
 					CheckDlgButton(hDlg,IDC_OPTIONS_CHECK_SHOWINFOTIPS,BST_CHECKED);
+
 				if(m_InfoTipType == INFOTIP_SYSTEM)
 					CheckDlgButton(hDlg,IDC_OPTIONS_RADIO_SYSTEMINFOTIPS,BST_CHECKED);
 				else
 					CheckDlgButton(hDlg,IDC_OPTIONS_RADIO_CUSTOMINFOTIPS,BST_CHECKED);
+
 				if(m_bHideRecycleBinGlobal)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_RECYCLE_BIN,BST_CHECKED);
 				if(m_bHideSysVolInfoGlobal)
@@ -537,7 +548,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 			case IDC_SETTINGS_CHECK_EXTENSIONS:
 			case IDC_SETTINGS_CHECK_LINK:
 			case IDC_SETTINGS_CHECK_INSERTSORTED:
-			case IDC_SETTINGS_CHECK_SINGLECLICK:
 			case IDC_SETTINGS_CHECK_EXISTINGFILESCONFIRMATION:
 			case IDC_OPTIONS_PLAYNAVIGATIONSOUND:
 			case IDC_SETTINGS_CHECK_FOLDERSIZESNETWORKREMOVABLE:
@@ -547,6 +557,7 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 			case IDC_SETTINGS_CHECK_SYSVOL_INFO:
 			case IDC_SETTINGS_CHECK_FILE_RENAME:
 			case IDC_COMBO_FILESIZES:
+			case IDC_OPTIONS_HOVER_TIME:
 				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 				break;
 
@@ -570,6 +581,12 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 				SetFolderSizeWindowState(hDlg);
 				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 				break;
+
+			case IDC_SETTINGS_CHECK_SINGLECLICK:
+				EnableWindow(GetDlgItem(hDlg,IDC_OPTIONS_HOVER_TIME),IsDlgButtonChecked(hDlg,LOWORD(wParam)) == BST_CHECKED);
+				EnableWindow(GetDlgItem(hDlg,IDC_LABEL_HOVER_TIME),IsDlgButtonChecked(hDlg,LOWORD(wParam)) == BST_CHECKED);
+				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
+				break;
 			}
 			break;
 
@@ -583,6 +600,8 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 				case PSN_APPLY:
 					{
 						HWND hCBSize;
+						HWND hEditHoverTime;
+						TCHAR szHoverTimeStr[64];
 						TCITEM tcItem;
 						int iSel;
 						int nTabs;
@@ -602,6 +621,10 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 
 						m_bOneClickActivate = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_SINGLECLICK)
 							== BST_CHECKED);
+
+						hEditHoverTime = GetDlgItem(hDlg,IDC_OPTIONS_HOVER_TIME);
+						Edit_GetText(hEditHoverTime,szHoverTimeStr,SIZEOF_ARRAY(szHoverTimeStr));	
+						m_OneClickActivateHoverTime = _wtoi(szHoverTimeStr);
 
 						m_bOverwriteExistingFilesConfirmation = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_EXISTINGFILESCONFIRMATION)
 							== BST_CHECKED);
@@ -670,7 +693,7 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 
 							RefreshTab((int)tcItem.lParam);
 
-							ListView_ActivateOneClickSelect(m_hListView[(int)tcItem.lParam],m_bOneClickActivate);
+							ListView_ActivateOneClickSelect(m_hListView[(int)tcItem.lParam],m_bOneClickActivate,m_OneClickActivateHoverTime);
 						}
 
 						// Now, push each of the required settings to the treeview
