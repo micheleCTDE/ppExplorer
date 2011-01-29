@@ -1179,16 +1179,19 @@ HRESULT Explorerplusplus::CloseTab(int TabIndex)
 
 void Explorerplusplus::RefreshTab(int iTabId)
 {
-	LPITEMIDLIST pidlDirectory = NULL;
 	HRESULT hr;
+	TCITEM tcItem;
 
-	pidlDirectory = m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
+	tcItem.mask = TCIF_PARAM;
+	TabCtrl_GetItem(m_hTabCtrl,iTabId,&tcItem);
 
-	hr = m_pShellBrowser[iTabId]->BrowseFolder(pidlDirectory,
+	LPITEMIDLIST pidlDirectory = m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
+
+	hr = m_pShellBrowser[(int)tcItem.lParam]->BrowseFolder(pidlDirectory,
 		SBSP_SAMEBROWSER|SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
 
 	if(SUCCEEDED(hr))
-		OnDirChanged(iTabId);
+		OnDirChanged((int)tcItem.lParam);
 
 	CoTaskMemFree(pidlDirectory);
 }
@@ -1935,16 +1938,25 @@ void Explorerplusplus::CreateNewTab(void)
 
 void Explorerplusplus::DuplicateTabToNewWindow(const int iTab)
 {
-	LPITEMIDLIST pidlDirectory = NULL;
-	pidlDirectory = m_pShellBrowser[iTab]->QueryCurrentDirectoryIdl();
+	TCITEM tcItem;
+
+	tcItem.mask = TCIF_PARAM;
+	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
+
+	LPITEMIDLIST pidlDirectory = m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
 	BrowseFolder(pidlDirectory,SBSP_ABSOLUTE,TRUE,TRUE,TRUE);
 }
 
 void Explorerplusplus::MoveTabToNewWindow(const int iTab)
 {
-	LPITEMIDLIST pidlDirectory = NULL;
-	pidlDirectory = m_pShellBrowser[iTab]->QueryCurrentDirectoryIdl();
+	TCITEM tcItem;
+				
+	tcItem.mask = TCIF_PARAM;
+	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
+
+	LPITEMIDLIST pidlDirectory = m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
 	BrowseFolder(pidlDirectory,SBSP_ABSOLUTE,TRUE,TRUE,TRUE);
+
 	CloseTab(iTab);
 }
 
