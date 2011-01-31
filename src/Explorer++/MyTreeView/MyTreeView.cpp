@@ -2068,7 +2068,46 @@ HRESULT CMyTreeView::OnBeginDrag(int iItemId,DragTypes_t DragType)
 	return hr;
 }
 
-void CMyTreeView::RefreshFullTree(void)
+void CMyTreeView::RefreshCurrentTreeNode(void)
 {
-	AddRoot();
+	HTREEITEM hSelection;
+	TVITEMEX  tvItem;
+	BOOL	  res;
+
+	hSelection = TreeView_GetSelection(m_hTreeView);
+
+	if(hSelection != NULL)
+	{
+		/* If the item is expanded, refresh the current item children list. 
+		   To do so, first we collapse the node and then we expand it again. 
+		   The desktop item has no parent and has to be handled separately */
+		tvItem.mask	 = TVIF_STATE;
+		tvItem.hItem = hSelection;
+		res = TreeView_GetItem(m_hTreeView,&tvItem);
+
+		if (tvItem.state & TVIS_EXPANDED)
+		{
+			SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
+
+			if(TreeView_GetParent(m_hTreeView,hSelection) == NULL)
+			{
+				// Desktop item
+				AddRoot();
+
+				TreeView_SelectItem(m_hTreeView,TreeView_GetRoot(m_hTreeView));
+			}
+			else
+			{
+				SendMessage(m_hTreeView,TVM_EXPAND,
+							(WPARAM)TVE_COLLAPSE|TVE_COLLAPSERESET,
+							(LPARAM)hSelection);
+
+				SendMessage(m_hTreeView,TVM_EXPAND,
+							(WPARAM)TVE_EXPAND,
+							(LPARAM)hSelection);
+			}
+
+			SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)TRUE,(LPARAM)NULL);
+		}
+	}
 }

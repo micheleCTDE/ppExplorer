@@ -560,7 +560,6 @@ private:
 	void					OnTreeViewSetFileAttributes(void);
 	void					OnTreeViewCopyUniversalPaths(void);
 	void					OnTreeViewPaste(void);
-	void					OnTreeViewRefresh(void);
 
 	/* Main toolbar private message handlers. */
 	BOOL					OnTBQueryInsert(LPARAM lParam);

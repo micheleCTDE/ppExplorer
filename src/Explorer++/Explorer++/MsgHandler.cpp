@@ -2206,7 +2206,7 @@ void Explorerplusplus::OnRefresh(void)
 	if(hFocus == m_hTreeView)
 	{
 		// Refresh the children of the item currently selected in the treeview
-		OnTreeViewRefresh();
+		m_pMyTreeView->RefreshCurrentTreeNode();
 	}
 	else
 	{

@@ -51,7 +51,7 @@ public:
 	void				SetHideSysVolInfo(BOOL bHideSysVolInfo);
 	void				SetShowZipFolders(BOOL bShowZipFolders);
 	void				RefreshAllIcons(void);
-	void				RefreshFullTree(void);
+	void				RefreshCurrentTreeNode(void);
 
 	/* Sorting. */
 	int CALLBACK		CompareItems(LPARAM lParam1,LPARAM lParam2);
