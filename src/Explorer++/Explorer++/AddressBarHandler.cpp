@@ -65,7 +65,7 @@ void Explorerplusplus::OnAddressBarGo(void)
 		if (m_pActiveShellBrowser->GetFilterUseRegex())
 		{
 			MessageBox(NULL,_T("Address bar filter can not be used in regex mode.\rPlease de-select the regex checkbox in the filter dialog."),
-					   WINDOW_NAME,MB_ICONWARNING);
+					   NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING);
 		}
 		else
 		{
