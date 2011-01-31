@@ -33,7 +33,6 @@ public:
 
 	/* User functions. */
 	LRESULT CALLBACK	TreeViewProc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam);
-	HTREEITEM			AddRoot(void);
 	HRESULT				AddDirectory(HTREEITEM hParent,TCHAR *szParsingPath);
 	HRESULT				AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory);
 	void				AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
@@ -52,6 +51,7 @@ public:
 	void				SetHideSysVolInfo(BOOL bHideSysVolInfo);
 	void				SetShowZipFolders(BOOL bShowZipFolders);
 	void				RefreshAllIcons(void);
+	void				RefreshFullTree(void);
 
 	/* Sorting. */
 	int CALLBACK		CompareItems(LPARAM lParam1,LPARAM lParam2);
@@ -76,6 +76,7 @@ private:
 
 	void		DirectoryModified(DWORD dwAction,TCHAR *szFullFileName);
 	void		DirectoryAltered(void);
+	HTREEITEM	AddRoot(void);
 	void		AddItem(TCHAR *szFullFileName);
 	void		AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName);
 	void		AddDrive(TCHAR *szDrive);

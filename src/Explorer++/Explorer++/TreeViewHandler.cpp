@@ -939,7 +939,7 @@ void Explorerplusplus::OnTreeViewRefresh(void)
 			if(TreeView_GetParent(m_hTreeView,hSelection) == NULL)
 			{
 				// Desktop item
-				m_pMyTreeView->AddRoot();
+				m_pMyTreeView->RefreshFullTree();
 
 				TreeView_SelectItem(m_hTreeView,TreeView_GetRoot(m_hTreeView));
 			}

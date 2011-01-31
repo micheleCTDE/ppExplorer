@@ -2067,3 +2067,8 @@ HRESULT CMyTreeView::OnBeginDrag(int iItemId,DragTypes_t DragType)
 
 	return hr;
 }
+
+void CMyTreeView::RefreshFullTree(void)
+{
+	AddRoot();
+}
