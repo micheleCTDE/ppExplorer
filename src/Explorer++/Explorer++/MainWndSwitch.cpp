@@ -1584,7 +1584,6 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 			{
 				OnListViewDoubleClick(&((NMITEMACTIVATE *)lParam)->hdr);
 			}
-			m_bSelectionFromNowhere = FALSE;
 			break;
 
 		case NM_DBLCLK:
