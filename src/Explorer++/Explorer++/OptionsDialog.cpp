@@ -488,10 +488,8 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 				if(m_bOneClickActivate)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_SINGLECLICK,BST_CHECKED);
 				
-				hEditHoverTime = GetDlgItem(hDlg,IDC_OPTIONS_HOVER_TIME);
-				_itow_s(m_OneClickActivateHoverTime,szHoverTimeStr,SIZEOF_ARRAY(szHoverTimeStr),10);
-				Edit_SetText(hEditHoverTime,szHoverTimeStr);	
-				EnableWindow(hEditHoverTime,m_bOneClickActivate);
+				SetDlgItemInt(hDlg,IDC_OPTIONS_HOVER_TIME,m_OneClickActivateHoverTime,FALSE);
+				EnableWindow(GetDlgItem(hDlg,IDC_OPTIONS_HOVER_TIME),m_bOneClickActivate);
 				EnableWindow(GetDlgItem(hDlg,IDC_LABEL_HOVER_TIME),m_bOneClickActivate);
 
 				if(m_bOverwriteExistingFilesConfirmation)
@@ -622,9 +620,7 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 						m_bOneClickActivate = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_SINGLECLICK)
 							== BST_CHECKED);
 
-						hEditHoverTime = GetDlgItem(hDlg,IDC_OPTIONS_HOVER_TIME);
-						Edit_GetText(hEditHoverTime,szHoverTimeStr,SIZEOF_ARRAY(szHoverTimeStr));	
-						m_OneClickActivateHoverTime = _wtoi(szHoverTimeStr);
+						m_OneClickActivateHoverTime = GetDlgItemInt(hDlg,IDC_OPTIONS_HOVER_TIME,NULL,FALSE);
 
 						m_bOverwriteExistingFilesConfirmation = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_EXISTINGFILESCONFIRMATION)
 							== BST_CHECKED);

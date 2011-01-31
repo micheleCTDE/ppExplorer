@@ -2970,7 +2970,7 @@ HRESULT GetMediaMetadata(TCHAR *szFileName,LPCWSTR szAttribute,BYTE **pszOutput)
 	return hr;
 }
 
-void ListView_ActivateOneClickSelect(HWND hListView,BOOL bActivate, UINT HoverTime)
+void ListView_ActivateOneClickSelect(HWND hListView,BOOL bActivate,UINT HoverTime)
 {
 	DWORD dwExtendedStyle;
 	UINT dwStyle;

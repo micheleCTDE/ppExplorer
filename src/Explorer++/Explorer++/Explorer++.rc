@@ -54,8 +54,8 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,46,146,10
     CONTROL         "&Single-click to open an item (point to select)",IDC_SETTINGS_CHECK_SINGLECLICK,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,59,163,10
-    LTEXT           "Hover time (ms)",IDC_LABEL_HOVER_TIME,30,72,59,10
-    EDITTEXT        IDC_OPTIONS_HOVER_TIME,89,72,46,10,ES_RIGHT | ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT           "Hover time (ms):",IDC_LABEL_HOVER_TIME,19,72,54,8
+    EDITTEXT        IDC_OPTIONS_HOVER_TIME,77,72,46,10,ES_RIGHT | ES_AUTOHSCROLL | ES_NUMBER
     CONTROL         "Ask for confirmation before overwriting existing files",IDC_SETTINGS_CHECK_EXISTINGFILESCONFIRMATION,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,85,183,10
     CONTROL         "Play navigation sound when entering a folder",IDC_OPTIONS_PLAYNAVIGATIONSOUND,
