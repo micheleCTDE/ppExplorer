@@ -37,7 +37,6 @@ int RenameFile(TCHAR *NewFileName,TCHAR *OldFileName)
 	shfo.pTo	= NewFileName;
 	shfo.fFlags	= FOF_ALLOWUNDO;
 
-	// We have to check if the operation was aborted too
 	return (!SHFileOperation(&shfo) && !shfo.fAnyOperationsAborted);
 }
 
