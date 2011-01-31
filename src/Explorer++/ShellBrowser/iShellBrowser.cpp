@@ -1303,12 +1303,9 @@ void CFolderView::RemoveFilteredItems(void)
 		lvItem.iSubItem	= 0;
 		ListView_GetItem(m_hListView,&lvItem);
 
-		if(!((m_pwfdFiles[(int)lvItem.lParam].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY))
+		if(IsFilenameFiltered(m_pExtraItemInfo[(int)lvItem.lParam].szDisplayName))
 		{
-			if(IsFilenameFiltered(m_pExtraItemInfo[(int)lvItem.lParam].szDisplayName))
-			{
-				RemoveFilteredItem(i,(int)lvItem.lParam);
-			}
+			RemoveFilteredItem(i,(int)lvItem.lParam);
 		}
 	}
 

@@ -754,7 +754,7 @@ BEGIN
         MENUITEM SEPARATOR
         POPUP "&Filter"
         BEGIN
-            MENUITEM "&Set Filter...\tCtrl+Shift+F", IDM_FILTER_FILTERRESULTS
+            MENUITEM "&Set Filter...\tCtrl+Shift+G", IDM_FILTER_FILTERRESULTS
             MENUITEM "&Apply Filter\tCtrl+G",       IDM_FILTER_APPLYFILTER
         END
     END
