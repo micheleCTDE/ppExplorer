@@ -468,6 +468,9 @@ INT_PTR CALLBACK FilesFoldersProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM l
 
 INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
+	static int iCBSizePrevSel = 0;
+	static int iCBSizeCurSel  = 0;
+
 	switch(uMsg)
 	{
 		case WM_INITDIALOG:
@@ -533,6 +536,10 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 				}
 
 				EnableWindow(hCBSize,m_bForceSize);
+				if(m_bForceSize)
+				{
+					iCBSizePrevSel = (int)SendMessage(hCBSize,CB_GETCURSEL,0,0);
+				}
 
 				SetInfoTipWindowStates(hDlg);
 				SetFolderSizeWindowState(hDlg);
@@ -540,6 +547,22 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 			break;
 
 		case WM_COMMAND:
+			switch(HIWORD(wParam))
+			{
+				case CBN_SELCHANGE:
+					if (LOWORD(wParam) == IDC_COMBO_FILESIZES)
+					{
+						iCBSizeCurSel = (int)SendMessage((HWND)lParam,CB_GETCURSEL,0,0);
+						if(iCBSizeCurSel != iCBSizePrevSel)
+						{
+							iCBSizePrevSel = iCBSizeCurSel;  // In case we click apply and then change the selection again
+							PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
+						}
+					}
+					break;
+
+			}
+
 			switch(LOWORD(wParam))
 			{
 			case IDC_SETTINGS_CHECK_SYSTEMFILES:
@@ -554,13 +577,7 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 			case IDC_SETTINGS_CHECK_RECYCLE_BIN:
 			case IDC_SETTINGS_CHECK_SYSVOL_INFO:
 			case IDC_SETTINGS_CHECK_FILE_RENAME:
-			case IDC_COMBO_FILESIZES:
 			case IDC_OPTIONS_HOVER_TIME:
-				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
-				break;
-
-			case IDC_SETTINGS_CHECK_FORCESIZE:
-				EnableWindow(GetDlgItem(hDlg,IDC_COMBO_FILESIZES),IsDlgButtonChecked(hDlg,LOWORD(wParam)) == BST_CHECKED);
 				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 				break;
 
@@ -585,6 +602,18 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 				EnableWindow(GetDlgItem(hDlg,IDC_LABEL_HOVER_TIME),IsDlgButtonChecked(hDlg,LOWORD(wParam)) == BST_CHECKED);
 				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 				break;
+
+			case IDC_SETTINGS_CHECK_FORCESIZE:
+				EnableWindow(GetDlgItem(hDlg,IDC_COMBO_FILESIZES),
+					         IsDlgButtonChecked(hDlg,LOWORD(wParam)) == BST_CHECKED);
+
+				if(IsDlgButtonChecked(hDlg,LOWORD(wParam)) == BST_CHECKED)
+				{
+					iCBSizePrevSel = (int)SendMessage(GetDlgItem(hDlg,IDC_COMBO_FILESIZES),CB_GETCURSEL,0,0);
+				}
+
+				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
+				break;
 			}
 			break;
 
@@ -601,7 +630,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 						HWND hEditHoverTime;
 						TCHAR szHoverTimeStr[64];
 						TCITEM tcItem;
-						int iSel;
 						int nTabs;
 						int i = 0;
 
@@ -662,8 +690,8 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 						
 						hCBSize = GetDlgItem(hDlg,IDC_COMBO_FILESIZES);
 
-						iSel = (int)SendMessage(hCBSize,CB_GETCURSEL,0,0);
-						m_SizeDisplayFormat = (SizeDisplayFormat_t)SendMessage(hCBSize,CB_GETITEMDATA,iSel,0);
+						iCBSizeCurSel = (int)SendMessage(hCBSize,CB_GETCURSEL,0,0);
+						m_SizeDisplayFormat = (SizeDisplayFormat_t)SendMessage(hCBSize,CB_GETITEMDATA,iCBSizeCurSel,0);
 
 						nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
 
