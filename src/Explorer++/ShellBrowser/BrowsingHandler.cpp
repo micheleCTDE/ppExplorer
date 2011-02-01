@@ -318,8 +318,7 @@ BOOL CFolderView::IsFileFiltered(int iItemInternal)
 	BOOL bHideSysVolInfo	= FALSE;
 
 	// Filters files by filename
-	if(m_bApplyFilter &&
-		((m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != FILE_ATTRIBUTE_DIRECTORY))
+	if(m_bApplyFilter)
 	{
 		bFilenameFiltered = IsFilenameFiltered(m_pExtraItemInfo[iItemInternal].szDisplayName);
 	}
