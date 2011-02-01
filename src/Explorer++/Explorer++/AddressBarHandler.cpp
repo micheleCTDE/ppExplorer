@@ -39,60 +39,38 @@ void Explorerplusplus::OnAddressBarGo(void)
 	TCHAR szPathWithoutFilter[MAX_PATH];
 	TCHAR szFilterPattern[MAX_PATH];
 	BOOL  bApplyFilter;
-	BOOL  bFound;
-	int   i;
-
+	BOOL  bGotPathWithoutFilter;
+	
 	/* Retrieve the combobox text, and determine if it is a
 	valid path. */
 	SendMessage(m_hAddressBar,WM_GETTEXT,SIZEOF_ARRAY(szPath),(LPARAM)szPath);
+	PathRemoveBackslash(szPath);
 
-	// Search for filter characters
-	bFound = FALSE;
+	bApplyFilter = FALSE;
 
-	for(i=0; i < lstrlen(szPath); i++)
+	// Search for filter character
+	if(lstrlen(szPath) > 0 && StrStr(szPath,_T("*")) != NULL)
 	{
-		if(szPath[i] == '*')
-		{
-			bFound = TRUE;
-			break;
-		}
-	}
-
-	if(bFound)
-	{
-		bApplyFilter = FALSE;
-
 		if (m_pActiveShellBrowser->GetFilterUseRegex())
 		{
 			MessageBox(NULL,_T("Address bar filter can not be used in regex mode.\rPlease de-select the regex checkbox in the filter dialog."),
-					   NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING);
+						NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING);
 		}
 		else
 		{
 			// Apply filter if * is found in path.
 			bApplyFilter = TRUE;
 
-			// Search for end of path
-			bFound = FALSE;
+			// Get filter pattern
+			StringCchCopy(szFilterPattern,SIZEOF_ARRAY(szFilterPattern),szPath);
+			PathStripPath(szFilterPattern);
 
-			for(i=lstrlen(szPath)-1; i >= 0; i--)
+			StringCchCopy(szPathWithoutFilter,SIZEOF_ARRAY(szPathWithoutFilter),szPath);
+			bGotPathWithoutFilter = PathRemoveFileSpec(szPathWithoutFilter);
+
+			if(bGotPathWithoutFilter)
 			{
-				if(szPath[i] == '\\')
-				{
-					bFound = TRUE;
-					break;
-				}
-			}
-
-			if(bFound)
-			{
-				StringCchCopy(szPathWithoutFilter,i+1,szPath);
-				StringCchCopy(szFilterPattern,SIZEOF_ARRAY(szFilterPattern),&szPath[i+1]);
-
-				// Remove the filter from the path, so the path is valid.
 				StringCchCopy(szPath,SIZEOF_ARRAY(szPath),szPathWithoutFilter);
-
-				SendMessage(m_hAddressBar,WM_SETTEXT,0,(LPARAM)szPath);
 			}
 
 			if(lstrcmpi(szFilterPattern,_T("*.*")) == 0 ||
@@ -102,20 +80,20 @@ void Explorerplusplus::OnAddressBarGo(void)
 				bApplyFilter = FALSE;
 			}
 		}
-
-		if (bApplyFilter)
-		{
-			m_pActiveShellBrowser->SetFilterPattern(szFilterPattern);
-			ApplyFilter(TRUE);
-		}
-		else
-		{
-			ApplyFilter(FALSE);
-		}
 	}
 
 	m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(szCurrentDirectory),szCurrentDirectory);
 	DecodePath(szPath,szCurrentDirectory,szFullFilePath,SIZEOF_ARRAY(szFullFilePath));
 
 	OpenItem(szFullFilePath,FALSE,FALSE);
+
+	if (bApplyFilter)
+	{
+		m_pActiveShellBrowser->SetFilterPattern(szFilterPattern);
+		ApplyFilter(TRUE);
+	}
+	else
+	{
+		ApplyFilter(FALSE);
+	}
 }
