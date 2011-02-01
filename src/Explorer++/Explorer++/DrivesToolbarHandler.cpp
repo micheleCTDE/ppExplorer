@@ -28,7 +28,9 @@ LRESULT CALLBACK Explorerplusplus::DrivesToolbarSubclass(HWND hwnd,UINT uMsg,WPA
 {
 	switch(uMsg)
 	{
+	case WM_LBUTTONUP:
 	case WM_MBUTTONUP:
+	case WM_LBUTTONDBLCLK:
 		{
 			TBBUTTON tbButton;
 			TCHAR *pszDrivePath = NULL;
@@ -52,7 +54,27 @@ LRESULT CALLBACK Explorerplusplus::DrivesToolbarSubclass(HWND hwnd,UINT uMsg,WPA
 				{
 					pszDrivePath = (TCHAR *)tbButton.dwData;
 
-					BrowseFolder(pszDrivePath,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
+					if(uMsg == WM_LBUTTONUP)
+					{
+						if (m_bDrivesTBOpenInNewTab == TRUE)
+						{
+							BrowseFolder(pszDrivePath,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
+						}
+						else
+						{
+							BrowseFolder(pszDrivePath,SBSP_ABSOLUTE);
+						}
+					}
+					else if(uMsg == WM_MBUTTONUP)
+					{
+						BrowseFolder(pszDrivePath,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
+					}
+					else if(uMsg == WM_LBUTTONDBLCLK)
+					{
+						BrowseFolder(pszDrivePath,SBSP_ABSOLUTE);
+
+						m_pMyTreeView->ToggleSelectedNode();
+					}
 				}
 			}
 		}

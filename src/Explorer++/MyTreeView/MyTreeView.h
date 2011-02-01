@@ -52,6 +52,7 @@ public:
 	void				SetShowZipFolders(BOOL bShowZipFolders);
 	void				RefreshAllIcons(void);
 	void				RefreshCurrentTreeNode(void);
+	void				ToggleSelectedNode(void);
 
 	/* Sorting. */
 	int CALLBACK		CompareItems(LPARAM lParam1,LPARAM lParam2);

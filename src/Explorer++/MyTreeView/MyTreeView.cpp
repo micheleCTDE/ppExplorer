@@ -2111,3 +2111,46 @@ void CMyTreeView::RefreshCurrentTreeNode(void)
 		}
 	}
 }
+
+void CMyTreeView::ToggleSelectedNode(void)
+{
+	HTREEITEM hSelection;
+	TVITEMEX  tvItem;
+	BOOL	  res;
+
+	hSelection = TreeView_GetSelection(m_hTreeView);
+
+	if(hSelection != NULL)
+	{
+		/* If the item is expanded, collapse it. If it is collapsed, expand it. 
+		   The desktop item has no parent and has to be handled separately in case 
+		   we are expaning it */
+		tvItem.mask	 = TVIF_STATE;
+		tvItem.hItem = hSelection;
+		res = TreeView_GetItem(m_hTreeView,&tvItem);
+
+		SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
+
+		if (tvItem.state & TVIS_EXPANDED)
+		{
+			SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_COLLAPSE|TVE_COLLAPSERESET,
+						(LPARAM)hSelection);
+		}
+		else
+		{
+			if(TreeView_GetParent(m_hTreeView,hSelection) == NULL)
+			{
+				// Desktop item
+				AddRoot();
+
+				TreeView_SelectItem(m_hTreeView,TreeView_GetRoot(m_hTreeView));
+			}
+			else
+			{
+				SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_EXPAND,(LPARAM)hSelection);
+			}
+		}
+
+		SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)TRUE,(LPARAM)NULL);
+	}
+}
