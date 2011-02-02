@@ -650,7 +650,8 @@ private:
 	LRESULT					RemoveDriveFromDrivesToolbar(TCHAR *szDrive);
 	void					UpdateDrivesToolbarIcon(TCHAR *szDrive);
 	void					DrivesToolbarRefreshAllIcons(void);
-	void					DrivesToolbarUpdateVolumeLabel(TBBUTTON tbButton, TCHAR *szDrive);
+	void					DrivesToolbarUpdateVolumeLabel(TBBUTTON tbButton,const TCHAR *szDrive);
+	BOOL					DrivesToolbarAddVolumeLabel(const TCHAR *szDrive,TCHAR *szDisplayName,const int iDisplayNameSize);
 
 	/* File infotips. */
 	void					CreateFileInfoTip(int iItem,TCHAR *szInfoTip,UINT cchMax);

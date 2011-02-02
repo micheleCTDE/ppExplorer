@@ -14,8 +14,6 @@
 #include "stdafx.h"
 #include "Explorer++.h"
 
-#include <sstream>
-
 LRESULT CALLBACK DrivesToolbarSubclassStub(HWND hwnd,UINT uMsg,
 WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
@@ -140,30 +138,7 @@ LRESULT Explorerplusplus::InsertDriveIntoDrivesToolbar(TCHAR *szDrive)
 		szDisplayName[lstrlen(szDisplayName) - 1] = '\0';
 
 	// Add volume label to button text.
-	if (m_bDrivesTBDisplayName == TRUE)
-	{
-		TCHAR		szVolume[MAX_PATH];
-		SHFILEINFO	shfi;
-
-		szVolume[0] = '\0';
-
-		// GetVolumeInformation is slow for floppy drives (and makes a loud sound)
-		// so ignore drives of type: *-Inch Floppy Disk.
-		SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_TYPENAME);
-
-		if(StrStrI(shfi.szTypeName,_T("Inch Floppy Disk")) == NULL)
-		{
-			GetVolumeInformation(szDrive, szVolume, SIZEOF_ARRAY(szVolume), NULL,NULL,NULL,NULL,NULL);
-			if(lstrcmpi(szVolume,_T(""))!=0)
-			{
-				std::wstringstream sDisplayName;
-				sDisplayName << szDisplayName << TEXT(" (") << szVolume << TEXT(")");
-				std::wstring wDisplayName = sDisplayName.str();
-				size_t tSize = (wDisplayName.length() + 1) * sizeof(TCHAR);
-				memcpy(szDisplayName, wDisplayName.c_str(), tSize);
-			}
-		}
-	}
+	DrivesToolbarAddVolumeLabel(szDrive,szDisplayName,SIZEOF_ARRAY(szDisplayName));
 
 	/* Get the drives icon. */
 	SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX|SHGFI_USEFILEATTRIBUTES);
@@ -292,7 +267,7 @@ void Explorerplusplus::DrivesToolbarRefreshAllIcons(void)
 {
 	TBBUTTON tbButton;
 	SHFILEINFO shfi;
-	TCHAR *szDrive = NULL;
+	TCHAR *pszDrive = NULL;
 	LRESULT lResult;
 	int nButtons;
 	int i = 0;
@@ -308,40 +283,51 @@ void Explorerplusplus::DrivesToolbarRefreshAllIcons(void)
 
 		if(lResult)
 		{
-			szDrive = (TCHAR *)tbButton.dwData;
+			pszDrive = (TCHAR *)tbButton.dwData;
 
 			/* Get the drives icon. */
-			SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
+			SHGetFileInfo(pszDrive,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
 
 			/* Update the drives icon. */
 			SendMessage(m_hDrivesToolbar,TB_CHANGEBITMAP,
 				(WPARAM)tbButton.idCommand,(LPARAM)shfi.iIcon);
 
 			/* Update volume label. */ 
-			DrivesToolbarUpdateVolumeLabel(tbButton, szDrive);
+			DrivesToolbarUpdateVolumeLabel(tbButton, pszDrive);
 		}
 	}
 }
 
-void Explorerplusplus::DrivesToolbarUpdateVolumeLabel(TBBUTTON tbButton, TCHAR *szDrive)
+void Explorerplusplus::DrivesToolbarUpdateVolumeLabel(TBBUTTON tbButton,const TCHAR *szDrive)
 {
 	// Update volume label.
 	TCHAR szDisplayName[MAX_PATH];
 	StringCchCopy(szDisplayName,SIZEOF_ARRAY(szDisplayName),szDrive);
 
-	/* If the last character is a backslash (\), remove it, by
-	replacing it with a NULL character. */
-	if(szDisplayName[lstrlen(szDisplayName) - 1] == '\\')
-		szDisplayName[lstrlen(szDisplayName) - 1] = '\0';
+	PathRemoveBackslash(szDisplayName);
 
 	// Add volume label to button text.
-	if (m_bDrivesTBDisplayName == TRUE)
+	DrivesToolbarAddVolumeLabel(szDrive,szDisplayName,SIZEOF_ARRAY(szDisplayName));
+	
+	// Relabel existing button
+	TBBUTTONINFO tbInfo;
+	tbInfo.cbSize = sizeof(TBBUTTONINFO);
+	tbInfo.dwMask = TBIF_TEXT;
+	tbInfo.pszText = szDisplayName;
+	SendMessage(m_hDrivesToolbar, TB_SETBUTTONINFO, 
+		(WPARAM)tbButton.idCommand, (LPARAM)&tbInfo);
+}
+
+BOOL Explorerplusplus::DrivesToolbarAddVolumeLabel(const TCHAR *szDrive,TCHAR *szDisplayName,const int iDisplayNameSize)
+{
+	// Add volume label to button text.
+	if(m_bDrivesTBDisplayName)
 	{
 		TCHAR		szVolume[MAX_PATH];
 		SHFILEINFO	shfi;
 
-		szVolume[0] = '\0';
-
+		szVolume[0]='\0'; // To avoid random names for (i.e.) empty CD-rom drives
+		
 		// GetVolumeInformation is slow for floppy drives (and makes a loud sound)
 		// so ignore drives of type: *-Inch Floppy Disk.
 		SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_TYPENAME);
@@ -351,20 +337,11 @@ void Explorerplusplus::DrivesToolbarUpdateVolumeLabel(TBBUTTON tbButton, TCHAR *
 			GetVolumeInformation(szDrive, szVolume, SIZEOF_ARRAY(szVolume), NULL,NULL,NULL,NULL,NULL);
 			if(lstrcmpi(szVolume,_T(""))!=0)
 			{
-				std::wstringstream sDisplayName;
-				sDisplayName << szDisplayName << TEXT(" (") << szVolume << TEXT(")");
-				std::wstring wDisplayName = sDisplayName.str();
-				size_t tSize = (wDisplayName.length() + 1) * sizeof(TCHAR);
-				memcpy(szDisplayName, wDisplayName.c_str(), tSize);
+				StringCchPrintf(szDisplayName,iDisplayNameSize,_T("%s (%s)"),
+								szDisplayName,szVolume);
+				return TRUE;
 			}
 		}
 	}
-
-	// Relabel existing button
-	TBBUTTONINFO tbInfo;
-	tbInfo.cbSize = sizeof(TBBUTTONINFO);
-	tbInfo.dwMask = TBIF_TEXT;
-	tbInfo.pszText = szDisplayName;
-	SendMessage(m_hDrivesToolbar, TB_SETBUTTONINFO, 
-		(WPARAM)tbButton.idCommand, (LPARAM)&tbInfo);
+	return FALSE;
 }
