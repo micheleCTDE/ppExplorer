@@ -1354,6 +1354,7 @@ BEGIN
     IDS_TOOLBAR_ORGANIZEBOOKMARKS "Organize Bookmarks"
     IDS_SEPARATOR           "Separator"
     IDS_TOOLBAR_DELETEPERMANENTLY "Delete permanently"
+    IDS_TOOLBAR_APPLYFILTER "Apply filter"
 END
 
 STRINGTABLE

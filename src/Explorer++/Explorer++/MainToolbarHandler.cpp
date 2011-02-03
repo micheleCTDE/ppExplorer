@@ -60,6 +60,9 @@ void Explorerplusplus::SetInitialToolbarButtons(void)
 	tb.iItemID		= TOOLBAR_SEARCH;
 	m_tbInitial.push_back(tb);
 
+	tb.iItemID		= TOOLBAR_APPLYFILTER;
+	m_tbInitial.push_back(tb);
+
 	tb.iItemID		= TOOLBAR_SEPARATOR;
 	m_tbInitial.push_back(tb);
 
@@ -158,6 +161,10 @@ int Explorerplusplus::LookupToolbarButtonTextID(int iButtonID)
 		return IDS_TOOLBAR_SEARCH;
 		break;
 
+	case TOOLBAR_APPLYFILTER:
+		return IDS_TOOLBAR_APPLYFILTER;
+		break;
+
 	case TOOLBAR_PROPERTIES:
 		return IDS_TOOLBAR_PROPERTIES;
 		break;
@@ -250,6 +257,10 @@ int Explorerplusplus::LookupToolbarButtonImage(int iButtonID)
 			return SHELLIMAGES_SEARCH;
 			break;
 
+		case TOOLBAR_APPLYFILTER:
+			return SHELLIMAGES_FILTER;
+			break;
+
 		case TOOLBAR_PROPERTIES:
 			return SHELLIMAGES_PROPERTIES;
 			break;
@@ -339,6 +350,10 @@ BYTE Explorerplusplus::LookupToolbarButtonExtraStyles(int iButtonID)
 			break;
 
 		case TOOLBAR_SEARCH:
+			return 0;
+			break;
+
+		case TOOLBAR_APPLYFILTER:
 			return 0;
 			break;
 
@@ -495,6 +510,12 @@ void Explorerplusplus::AddStringsToMainToolbar(void)
 	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
 
 	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_DELETEPERMANENTLY),
+		szText,SIZEOF_ARRAY(szText));
+	/* Double NULL terminated. */
+	szText[lstrlen(szText) + 1] = '\0';
+	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
+
+	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_APPLYFILTER),
 		szText,SIZEOF_ARRAY(szText));
 	/* Double NULL terminated. */
 	szText[lstrlen(szText) + 1] = '\0';

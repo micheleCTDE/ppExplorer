@@ -766,6 +766,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			}
 			break;
 
+		case TOOLBAR_APPLYFILTER:
 		case IDM_FILTER_APPLYFILTER:
 			ToggleFilterStatus();
 			break;

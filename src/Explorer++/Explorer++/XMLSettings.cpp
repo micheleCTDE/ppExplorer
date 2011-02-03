@@ -2310,6 +2310,8 @@ WCHAR *wszName,WCHAR *wszValue)
 					tb.iItemID = TOOLBAR_VIEWS;
 				else if(lstrcmpi(bstrValue,L"Search") == 0)
 					tb.iItemID = TOOLBAR_SEARCH;
+				else if(lstrcmpi(bstrValue,L"Apply Filter") == 0)
+					tb.iItemID = TOOLBAR_APPLYFILTER;
 				else if(lstrcmpi(bstrValue,L"Properties") == 0)
 					tb.iItemID = TOOLBAR_PROPERTIES;
 				else if(lstrcmpi(bstrValue,L"Refresh") == 0)

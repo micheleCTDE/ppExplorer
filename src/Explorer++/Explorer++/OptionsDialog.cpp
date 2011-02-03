@@ -476,8 +476,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 		case WM_INITDIALOG:
 			{
 				HWND hCBSize;
-				HWND hEditHoverTime;
-				TCHAR szHoverTimeStr[64];
 				int i = 0;
 
 				if(m_bHideSystemFilesGlobal)
@@ -627,8 +625,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 				case PSN_APPLY:
 					{
 						HWND hCBSize;
-						HWND hEditHoverTime;
-						TCHAR szHoverTimeStr[64];
 						TCITEM tcItem;
 						int nTabs;
 						int i = 0;
