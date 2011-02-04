@@ -93,6 +93,30 @@ WPARAM wParam,LPARAM lParam)
 		if(OnMouseWheel(wParam,lParam))
 			return 0;
 		break;
+
+	case WM_LBUTTONDBLCLK:
+		{
+			TVHITTESTINFO tvhi;
+
+			tvhi.pt.x = LOWORD(lParam);
+			tvhi.pt.y = HIWORD(lParam);
+
+			TreeView_HitTest(m_hTreeView,&tvhi);
+
+			if(tvhi.flags != LVHT_NOWHERE && tvhi.hItem != NULL)
+			{
+				/* If it is the desktop item, toggle the desktop status manually to force
+				a refresh of the tree (for some reasons, the default behaviour on the Desktop
+				item is different from the behaviour on the other items */
+				if(TreeView_GetParent(m_hTreeView,tvhi.hItem) == NULL)
+				{
+					m_pMyTreeView->ToggleSelectedNode();
+
+					return 0;
+				}
+			}
+		}
+		break;
 	}
 
 	return DefSubclassProc(hwnd,uMsg,wParam,lParam);
