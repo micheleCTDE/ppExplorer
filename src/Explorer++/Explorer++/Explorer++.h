@@ -592,7 +592,7 @@ private:
 	void					CloseOtherTabs(int iTab);
 	void					HandleTabAction(const int iTab, const TabActionType_t tabAction);
 	void					RenameTab(const int iTab);
-	void					OpenParentInNewTab(void);
+	void					OpenParentInNewTab(const int iTab);
 	void					ReopenClosedTab(void);
 	void					CreateNewTab(void);
 	void					DuplicateTabToNewWindow(const int iTab);

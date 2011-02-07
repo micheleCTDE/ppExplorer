@@ -1464,7 +1464,7 @@ void Explorerplusplus::ProcessTabCommand(UINT uMenuID,int iTabHit)
 			break;
 
 		case IDM_TAB_OPENPARENTINNEWTAB:
-			OpenParentInNewTab();
+			OpenParentInNewTab(iTabHit);
 			break;
 
 		case IDM_TAB_REFRESH:
@@ -1857,25 +1857,25 @@ void Explorerplusplus::SetTabProxyIcon(int iTabId,HICON hIcon)
 
 void Explorerplusplus::RenameTab(const int iTab)
 {
-	CRenameTabDialog RenameTabDialog(g_hLanguageModule,IDD_RENAMETAB,m_hContainer);
+	CRenameTabDialog RenameTabDialog(g_hLanguageModule,IDD_RENAMETAB,m_hContainer,this);
 
 	RenameTabDialog.ShowModalDialog();
 }
 
-void Explorerplusplus::OpenParentInNewTab(void)
+void Explorerplusplus::OpenParentInNewTab(const int iTab)
 {
-	HRESULT			hr;
-	LPITEMIDLIST	pidlCurrent = NULL;
-	LPITEMIDLIST	pidlParent = NULL;
+	TCITEM tcItem;
+	tcItem.mask = TCIF_PARAM;
+	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
 
-	pidlCurrent = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+	LPITEMIDLIST pidlCurrent = m_pShellBrowser[static_cast<int>(tcItem.lParam)]->QueryCurrentDirectoryIdl();
 
-	hr = GetVirtualParentPath(pidlCurrent,&pidlParent);
+	LPITEMIDLIST pidlParent = NULL;
+	HRESULT hr = GetVirtualParentPath(pidlCurrent,&pidlParent);
 
 	if(SUCCEEDED(hr))
 	{
 		BrowseFolder(pidlParent,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
-
 		CoTaskMemFree(pidlParent);
 	}
 
@@ -1995,7 +1995,7 @@ void Explorerplusplus::HandleTabAction(const int iTab, const TabActionType_t tab
 			break;
 
 		case TABACTION_OPENPARENT:			// Open parent in new tab
-			OpenParentInNewTab();
+			OpenParentInNewTab(iTab);
 			break;
 
 		case TABACTION_RENAMETAB:			// Rename tab
