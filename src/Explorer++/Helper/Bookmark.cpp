@@ -239,6 +239,7 @@ void CBookmark::DeleteBookmark(void *pBookmarkHandle)
 {
 	BookmarkInternal_t	*pbiBookmark = NULL;
 	BookmarkInternal_t	*pChild = NULL;
+	BookmarkInternal_t  *pSibling = NULL;
 
 	pbiBookmark = (BookmarkInternal_t *)pBookmarkHandle;
 
@@ -249,11 +250,15 @@ void CBookmark::DeleteBookmark(void *pBookmarkHandle)
 	{
 		pChild = (BookmarkInternal_t *)pbiBookmark->FirstChild;
 
-		while(pChild->NextSibling != NULL)
+		/* A bookmark folder may be empty. We need to check pChild as well,
+		otherwise E++ would crash. Also previous delete logic was incorrect */
+		while(pChild != NULL)
 		{
+			pSibling = (BookmarkInternal_t *)pChild->NextSibling;
+
 			DeleteBookmark((void *)pChild);
 
-			pChild = (BookmarkInternal_t *)pChild->NextSibling;
+			pChild = pSibling;
 		}
 	}
 
@@ -359,4 +364,21 @@ void CBookmark::SwapBookmarks(Bookmark_t *pBookmark1,Bookmark_t *pBookmark2)
 	pbi2->Type				= biTemp.Type;
 	pbi2->Parent			= biTemp.Parent;
 	pbi2->FirstChild		= biTemp.FirstChild;
+}
+
+void CBookmark::DeleteAllBookmarks(void)
+{
+	BookmarkInternal_t *pChild	 = NULL;
+	BookmarkInternal_t *pSibling = NULL;
+
+	pChild = reinterpret_cast<BookmarkInternal_t *>(m_Root.FirstChild);
+
+	while(pChild != NULL)
+	{
+		pSibling = reinterpret_cast<BookmarkInternal_t *>(pChild->NextSibling);
+
+		DeleteBookmark(reinterpret_cast<void *>(pChild));
+
+		pChild = pSibling;
+	}
 }

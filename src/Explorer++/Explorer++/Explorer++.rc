@@ -254,8 +254,9 @@ BEGIN
     CONTROL         "",IDC_ORGANIZE_BOOKMARKS,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_ALIGNLEFT | WS_BORDER | WS_TABSTOP,126,5,287,198
     PUSHBUTTON      "Move &Up",IDC_ORGANIZE_MOVEUP,417,5,50,14
     PUSHBUTTON      "Move &Down",IDC_ORGANIZE_MOVEDOWN,417,21,50,14
-    PUSHBUTTON      "&Delete",IDC_ORGANIZE_DELETE,417,37,50,14
-    PUSHBUTTON      "&Properties",IDC_ORGANIZE_PROPERTIES,417,53,50,14
+    PUSHBUTTON      "&Properties",IDC_ORGANIZE_PROPERTIES,417,37,50,14
+    PUSHBUTTON      "&Delete",IDC_ORGANIZE_DELETE,417,53,50,14
+    PUSHBUTTON      "Delete &All",IDC_ORGANIZE_DELETEALL,417,69,50,14
 END
 
 IDD_OPTIONS_DEFAULT DIALOGEX 0, 0, 250, 283
@@ -1446,6 +1447,8 @@ BEGIN
     IDS_ERR_FILEMANAGERSETTING 
                             "Error encountered while changing default file manager status. Please ensure you have administrator privileges."
     IDS_BOOKMARK_DELETE     "Are you sure you want to delete this bookmark?"
+    IDS_BOOKMARK_DELETEALL  "Are you sure you want to delete all bookmarks?"
+	IDS_BOOKMARK_DELETE_SELECTITEM  "Please select an item to delete in the listview"
     IDS_APPLICATIONBUTTON_DELETE 
                             "Are you sure you want to delete this application button?"
     IDS_VIEW_EXTRALARGEICONS "Extra Large Icons"

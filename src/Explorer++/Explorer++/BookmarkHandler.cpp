@@ -76,29 +76,9 @@ void Explorerplusplus::InsertBookmarksIntoMenu(void)
 {
 	Bookmark_t		RootBookmark;
 	Bookmark_t		FirstChild;
-	MENUITEMINFO	mii;
 	HRESULT			hr;
-	int				nBookmarksAddedToMenu;
-	int				i = 0;
 
-	nBookmarksAddedToMenu = GetMenuItemCount(m_hBookmarksMenu) - MENU_BOOKMARK_STARTPOS;
-
-	if(nBookmarksAddedToMenu > 0)
-	{
-		/* First, delete any previous bookmarks from the menu. */
-		for(i = nBookmarksAddedToMenu - 1;i >= 0;i--)
-		{
-			mii.cbSize	= sizeof(mii);
-			mii.fMask	= MIIM_DATA;
-			GetMenuItemInfo(m_hBookmarksMenu,MENU_BOOKMARK_STARTPOS + i,TRUE,&mii);
-
-			free((void *)mii.dwItemData);
-
-			DeleteMenu(m_hBookmarksMenu,MENU_BOOKMARK_STARTPOS + i,MF_BYPOSITION);
-		}
-
-		g_iStartId = MENU_BOOKMARK_STARTID;
-	}
+	RemoveAllBookmarksFromMenu();
 
 	m_Bookmark.GetRoot(&RootBookmark);
 
@@ -736,6 +716,46 @@ void Explorerplusplus::RemoveItemFromBookmarksToolbar(void *pBookmarkHandle)
 	}
 }
 
+void Explorerplusplus::RemoveAllBookmarksFromMenu(void)
+{
+	MENUITEMINFO mii;
+	int			 nBookmarksAddedToMenu;
+	int			 i = 0;
+
+	nBookmarksAddedToMenu = GetMenuItemCount(m_hBookmarksMenu) - MENU_BOOKMARK_STARTPOS;
+
+	if(nBookmarksAddedToMenu > 0)
+	{
+		for(i = nBookmarksAddedToMenu - 1;i >= 0;i--)
+		{
+			mii.cbSize	= sizeof(mii);
+			mii.fMask	= MIIM_DATA;
+			GetMenuItemInfo(m_hBookmarksMenu,MENU_BOOKMARK_STARTPOS + i,TRUE,&mii);
+
+			free(reinterpret_cast<void *>(mii.dwItemData));
+
+			DeleteMenu(m_hBookmarksMenu,MENU_BOOKMARK_STARTPOS + i,MF_BYPOSITION);
+		}
+
+		g_iStartId = MENU_BOOKMARK_STARTID;
+	}
+}
+
+void Explorerplusplus::RemoveAllItemFromBookmarksToolbar()
+{
+	int			nButtons;
+	int			i = 0;
+
+	nButtons = (int)SendMessage(m_hBookmarksToolbar,TB_BUTTONCOUNT,0,0);
+
+	for(i = nButtons-1;i >= 0;i--)
+	{
+		SendMessage(m_hBookmarksToolbar,TB_DELETEBUTTON,i,0);
+	}
+
+	UpdateToolbarBandSizing(m_hMainRebar,m_hBookmarksToolbar);
+}
+
 HRESULT Explorerplusplus::ExpandAndBrowsePath(TCHAR *szPath)
 {
 	return ExpandAndBrowsePath(szPath,FALSE,FALSE);
@@ -768,6 +788,26 @@ BOOL Explorerplusplus::DeleteBookmarkSafe(HWND hwnd,void *pBookmarkHandle)
 	if(iMessageBoxReturn == IDYES)
 	{
 		m_Bookmark.DeleteBookmark(pBookmarkHandle);
+		return TRUE;
+	}
+
+	return FALSE;
+}
+
+BOOL Explorerplusplus::DeleteAllBookmarksSafe(HWND hwnd)
+{
+	TCHAR szInfoMsg[128];
+	int	iMessageBoxReturn;
+
+	LoadString(g_hLanguageModule,IDS_BOOKMARK_DELETEALL,
+		szInfoMsg,SIZEOF_ARRAY(szInfoMsg));
+
+	iMessageBoxReturn = MessageBox(hwnd,szInfoMsg,
+		NExplorerplusplus::WINDOW_NAME,MB_YESNO|MB_ICONINFORMATION|MB_DEFBUTTON2);
+
+	if(iMessageBoxReturn == IDYES)
+	{
+		m_Bookmark.DeleteAllBookmarks();
 		return TRUE;
 	}
 

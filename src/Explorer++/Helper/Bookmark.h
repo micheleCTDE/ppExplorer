@@ -45,6 +45,7 @@ public:
 	HRESULT	GetNextFolderSibling(Bookmark_t *pParent,Bookmark_t *pFolderSibling);
 	void	CreateNewBookmark(void *pParentHandle,Bookmark_t *pFolder);
 	void	DeleteBookmark(void *pBookmarkHandle);
+	void	DeleteAllBookmarks(void);
 	void	UpdateBookmark(void *pBookmarkHandle,Bookmark_t *pUpdatedBookmark);
 	void	RetrieveBookmark(void *pBookmarkHandle,Bookmark_t *pBookmark);
 	void	SwapBookmarks(Bookmark_t *pBookmark1,Bookmark_t *pBookmark2);
