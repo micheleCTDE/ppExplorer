@@ -766,9 +766,31 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			}
 			break;
 
-		case TOOLBAR_APPLYFILTER:
 		case IDM_FILTER_APPLYFILTER:
 			ToggleFilterStatus();
+			break;
+
+		case TOOLBAR_APPLYFILTER:
+			if(m_pActiveShellBrowser->GetFilterStatus())
+			{
+				// If the folder is already filtered, remove the filter
+				ToggleFilterStatus();
+			}
+			else
+			{
+				/* If the folder is not filtered, 
+				- open the "set filter" dialog if CTRL is not pressed
+				- reapply the last filter is CTRL is pressed */
+				if(!(GetKeyState(VK_CONTROL) & 0x80))
+				{
+					CFilterDialog FilterDialog(g_hLanguageModule,IDD_FILTER,hwnd,this);
+					FilterDialog.ShowModalDialog();
+				}
+				else
+				{
+					ToggleFilterStatus();
+				}
+			}
 			break;
 
 		case IDM_SORTBY_NAME:
