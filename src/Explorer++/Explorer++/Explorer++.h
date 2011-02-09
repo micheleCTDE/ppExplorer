@@ -464,10 +464,11 @@ private:
 	void					OnTabMClick(WPARAM wParam,LPARAM lParam);
 	void					OnDisplayWindowResized(WPARAM wParam);
 	void					OnStartedBrowsing(int iTabId,TCHAR *szPath);
-	void					OnDuplicateTab(int iTab);
-	void					OnLockTab(int iTab);
-	void					OnLockTabInternal(int iTab,int iTabId);
-	void					OnLockTabAndAddress(int iTab);
+	void					OnRefreshTab(const int iTab);
+	void					OnDuplicateTab(const int iTab);
+	void					OnLockTab(const int iTab);
+	void					OnLockTabInternal(const int iTab,const int iTabId);
+	void					OnLockTabAndAddress(const int iTab);
 	void					HandleTabToolbarItemStates(void);
 	void					OnAutoSizeColumns(void);
 	BOOL					OnMeasureItem(WPARAM wParam,LPARAM lParam);

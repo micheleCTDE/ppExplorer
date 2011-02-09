@@ -1179,19 +1179,16 @@ HRESULT Explorerplusplus::CloseTab(int TabIndex)
 
 void Explorerplusplus::RefreshTab(int iTabId)
 {
+	LPITEMIDLIST pidlDirectory = NULL;
 	HRESULT hr;
-	TCITEM tcItem;
 
-	tcItem.mask = TCIF_PARAM;
-	TabCtrl_GetItem(m_hTabCtrl,iTabId,&tcItem);
+	pidlDirectory = m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
 
-	LPITEMIDLIST pidlDirectory = m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
-
-	hr = m_pShellBrowser[(int)tcItem.lParam]->BrowseFolder(pidlDirectory,
+	hr = m_pShellBrowser[iTabId]->BrowseFolder(pidlDirectory,
 		SBSP_SAMEBROWSER|SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
 
 	if(SUCCEEDED(hr))
-		OnDirChanged((int)tcItem.lParam);
+		OnDirChanged(iTabId);
 
 	CoTaskMemFree(pidlDirectory);
 }
@@ -1468,7 +1465,7 @@ void Explorerplusplus::ProcessTabCommand(UINT uMenuID,int iTabHit)
 			break;
 
 		case IDM_TAB_REFRESH:
-			RefreshTab(iTabHit);
+			OnRefreshTab(iTabHit);
 			break;
 
 		case IDM_TAB_REFRESHALL:
@@ -1613,7 +1610,7 @@ void Explorerplusplus::InsertNewTab(LPITEMIDLIST pidlDirectory,int iNewTabIndex,
 	}
 }
 
-void Explorerplusplus::OnDuplicateTab(int iTab)
+void Explorerplusplus::OnDuplicateTab(const int iTab)
 {
 	TCITEM tcItem;
 
@@ -1623,7 +1620,16 @@ void Explorerplusplus::OnDuplicateTab(int iTab)
 	DuplicateTab((int)tcItem.lParam);
 }
 
-void Explorerplusplus::OnLockTab(int iTab)
+void Explorerplusplus::OnRefreshTab(const int iTab)
+{
+	TCITEM tcItem;
+	tcItem.mask = TCIF_PARAM;
+	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
+				
+	RefreshTab(static_cast<int>(tcItem.lParam));
+}
+
+void Explorerplusplus::OnLockTab(const int iTab)
 {
 	TCITEM tcItem;
 
@@ -1633,7 +1639,7 @@ void Explorerplusplus::OnLockTab(int iTab)
 	OnLockTabInternal(iTab,(int)tcItem.lParam);
 }
 
-void Explorerplusplus::OnLockTabInternal(int iTab,int iTabId)
+void Explorerplusplus::OnLockTabInternal(const int iTab,const int iTabId)
 {
 	m_TabInfo[iTabId].bLocked = !m_TabInfo[iTabId].bLocked;
 
@@ -1653,7 +1659,7 @@ void Explorerplusplus::OnLockTabInternal(int iTab,int iTabId)
 		HandleTabToolbarItemStates();
 }
 
-void Explorerplusplus::OnLockTabAndAddress(int iTab)
+void Explorerplusplus::OnLockTabAndAddress(const int iTab)
 {
 	TCITEM tcItem;
 
