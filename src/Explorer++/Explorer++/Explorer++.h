@@ -1027,8 +1027,6 @@ private:
 	int						LookupToolbarButtonImage(int iButtonID);
 	BYTE					LookupToolbarButtonExtraStyles(int iButtonID);
 	void					InsertToolbarButtons(void);
-	void					InsertToolbarButton(ToolbarButton_t *ptb,int iPos);
-	void					DeleteToolbarButton(int iButton);
 	void					AddStringsToMainToolbar(void);
 	void					CreateStatusBar(void);
 	void					InitializeDisplayWindow(void);

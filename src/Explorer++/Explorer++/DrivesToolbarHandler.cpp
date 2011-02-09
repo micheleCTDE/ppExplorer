@@ -296,6 +296,9 @@ void Explorerplusplus::DrivesToolbarRefreshAllIcons(void)
 			DrivesToolbarUpdateVolumeLabel(tbButton, pszDrive);
 		}
 	}
+
+	/* Update toolbar size */
+	UpdateToolbarBandSizing(m_hMainRebar,m_hDrivesToolbar);
 }
 
 void Explorerplusplus::DrivesToolbarUpdateVolumeLabel(TBBUTTON tbButton,const TCHAR *szDrive)

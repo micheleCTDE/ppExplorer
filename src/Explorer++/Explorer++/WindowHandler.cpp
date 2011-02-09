@@ -673,49 +673,6 @@ void Explorerplusplus::InsertToolbarButtons(void)
 	free(ptbButton);
 }
 
-void Explorerplusplus::InsertToolbarButton(ToolbarButton_t *ptb,int iPos)
-{
-	TBBUTTON	tbButton;
-	BYTE		StandardStyle;
-	TCHAR		*szText = NULL;
-
-	StandardStyle = BTNS_BUTTON | BTNS_AUTOSIZE;
-
-	if(ptb->iItemID == TOOLBAR_SEPARATOR)
-	{
-		tbButton.iBitmap	= 0;
-		tbButton.idCommand	= 0;
-		tbButton.fsState	= TBSTATE_ENABLED;
-		tbButton.fsStyle	= BTNS_SEP;
-		tbButton.dwData		= 0;
-		tbButton.iString	= 0;
-	}
-	else
-	{
-		szText = (TCHAR *)malloc(64 * sizeof(TCHAR));
-
-		LoadString(g_hLanguageModule,LookupToolbarButtonTextID(ptb->iItemID),
-			szText,64);
-
-		tbButton.iBitmap	= LookupToolbarButtonImage(ptb->iItemID);
-		tbButton.idCommand	= ptb->iItemID;
-		tbButton.fsState	= TBSTATE_ENABLED;
-		tbButton.fsStyle	= StandardStyle | LookupToolbarButtonExtraStyles(ptb->iItemID);
-		tbButton.dwData		= 0;
-		tbButton.iString	= (INT_PTR)szText;
-	}
-
-	/* Add the button to the toolbar. */
-	SendMessage(m_hMainToolbar,TB_INSERTBUTTON,(WPARAM)iPos,(LPARAM)&tbButton);
-
-	HandleToolbarItemStates();
-}
-
-void Explorerplusplus::DeleteToolbarButton(int iButton)
-{
-	SendMessage(m_hMainToolbar,TB_DELETEBUTTON,iButton,0);
-}
-
 BOOL Explorerplusplus::OnTBQueryInsert(LPARAM lParam)
 {
 	return TRUE;
