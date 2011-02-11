@@ -383,7 +383,7 @@ void Explorerplusplus::OnListViewMButtonUp(WPARAM wParam,LPARAM lParam)
 			IShellFolder *pShellFolder		= NULL;
 			LPITEMIDLIST pidl				= NULL;
 			LPITEMIDLIST ridl				= NULL;
-			SFGAOF uAttributes				= SFGAO_FOLDER | SFGAO_STREAM;
+			SFGAOF uAttributes				= SFGAO_FOLDER | SFGAO_STREAM | SFGAO_LINK;
 			TCHAR szParsingPath[MAX_PATH];
 			STRRET str;
 			HRESULT hr;
@@ -403,19 +403,57 @@ void Explorerplusplus::OnListViewMButtonUp(WPARAM wParam,LPARAM lParam)
 				if(SUCCEEDED(hr))
 				{
 					ridl = m_pActiveShellBrowser->QueryItemRelativeIdl(ht.iItem);
-
+					
 					hr = pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&ridl,&uAttributes);
 
 					if(SUCCEEDED(hr))
 					{
-						if((uAttributes & SFGAO_FOLDER) &&
-							!(uAttributes & SFGAO_STREAM))
+						if(uAttributes & SFGAO_FOLDER)
 						{
-							/* Folder item. */
+							/* Folder item or zip file */
 							pShellFolder->GetDisplayNameOf(ridl,SHGDN_FORPARSING,&str);
 							StrRetToBuf(&str,ridl,szParsingPath,MAX_PATH);
 
 							BrowseFolder(szParsingPath,SBSP_ABSOLUTE,TRUE,FALSE,FALSE);
+						}
+						else if(uAttributes & SFGAO_LINK)
+						{
+							/* This item is a shortcut. */
+							TCHAR	szItemPath[MAX_PATH];
+							TCHAR	szTargetPath[MAX_PATH];
+
+							LPITEMIDLIST pidlComplete = NULL;
+							pidlComplete = ILCombine(pidl,ridl);
+
+							GetDisplayName(pidlComplete,szItemPath,SHGDN_FORPARSING);
+
+							hr = ResolveLink(m_hContainer,0,szItemPath,szTargetPath,SIZEOF_ARRAY(szTargetPath));
+
+							if(hr == S_OK)
+							{
+								/* The target of the shortcut was found. Now try 
+								to open the parent */
+								if(PathRemoveFileSpec(szTargetPath))
+								{
+									if(GetKeyState(VK_CONTROL) & 0x80)
+									{
+										// Open in new tab 
+										OpenItem(szTargetPath,TRUE,FALSE);
+									}
+									else if(GetKeyState(VK_SHIFT) & 0x80)
+									{
+										// Open in new window
+										OpenItem(szTargetPath,FALSE,TRUE);
+									}
+									else
+									{
+										// Open in current tab
+										OpenItem(szTargetPath,FALSE,FALSE);
+									}
+								}
+							}
+
+							CoTaskMemFree(pidlComplete);
 						}
 					}
 
