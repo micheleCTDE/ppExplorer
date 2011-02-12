@@ -921,6 +921,51 @@ BOOL Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 	if(pItem->pszText == NULL)
 		return FALSE;
 
+	/* Handle drive label rename. Do not need to check for invalid characters 
+	and can also accept empty strings */
+	if (m_bRenamingDrive)
+	{
+		m_pActiveShellBrowser->QueryName(pItem->iItem,OldName);
+
+		PathRemoveBlanks(pItem->pszText);
+		
+		ret = 0;
+		if (lstrlen(OldName) >= 4)
+		{
+			TCHAR szDrive[10];
+	
+			/* Get the drive letter in the form of D:
+			"OldName" format is "label (D:)" where D is the drive letter */
+			StringCchCopy(szDrive,3,&OldName[lstrlen(OldName)-3]);
+			PathAddBackslash(szDrive);
+		
+			/* The new label may contain the drive letter at the end 
+			(i.e. "newlabel (D:)". To avoid duplicates, remove the drive letter
+			part if needed (i.e. the last 4 characters of OldName and pItem->iItem
+			are identicals)*/
+			if (lstrlen(pItem->pszText) >= 4 &&
+			    wcsncmp(&OldName[lstrlen(OldName)-4],
+						&pItem->pszText[lstrlen(pItem->pszText)-4],4) == 0)
+			{
+				pItem->pszText[lstrlen(pItem->pszText)-4]=L'\0';
+				PathRemoveBlanks(pItem->pszText);
+			}
+
+			ret = SetVolumeLabel(szDrive,pItem->pszText);
+		}
+
+		/* If the file was not renamed, show an error message. */
+		if(!ret)
+		{
+			LoadString(g_hLanguageModule,IDS_FILERENAMEERROR,szTemp,
+			SIZEOF_ARRAY(szTemp));
+
+			MessageBox(m_hContainer,szTemp,NExplorerplusplus::WINDOW_NAME,
+				MB_ICONWARNING|MB_OK);
+		}
+		return ret;
+	}
+
 	/* Is the new filename empty? */
 	if(lstrcmp(pItem->pszText,EMPTY_STRING) == 0)
 		return FALSE;
@@ -976,8 +1021,7 @@ BOOL Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 	StringCchCopy(NewFileName,SIZEOF_ARRAY(NewFileName),CurrentDirectory);
 	StringCchCopy(OldFileName,SIZEOF_ARRAY(OldFileName),CurrentDirectory);
 
-	m_pActiveShellBrowser->QueryName(pItem->iItem,
-	OldName);
+	m_pActiveShellBrowser->QueryName(pItem->iItem,OldName);
 	PathAppend(OldFileName,OldName);
 
 	PathAppend(NewFileName,pItem->pszText);
@@ -1649,12 +1693,20 @@ void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)
 
 void Explorerplusplus::OnListViewFileRename(void)
 {
-	if(m_pActiveShellBrowser->InVirtualFolder())
+	BOOL bIsMyComputer = CompareVirtualFolders(CSIDL_DRIVES);
+	
+	if(m_pActiveShellBrowser->InVirtualFolder() && !bIsMyComputer)
 	{
 		return;
 	}
 
 	int nSelected = ListView_GetSelectedCount(m_hActiveListView);
+
+	// Can only rename one drive at a time
+	if (bIsMyComputer && nSelected > 1)
+	{
+		return;
+	}
 
 	/* If there is only item selected, start editing
 	it in-place. If multiple items are selected,
@@ -1666,6 +1718,15 @@ void Explorerplusplus::OnListViewFileRename(void)
 
 		if(iSelected != -1)
 		{
+			if (bIsMyComputer)
+			{
+				m_bRenamingDrive = TRUE;
+			}
+			else
+			{
+				m_bRenamingDrive = FALSE;
+			}
+			
 			/* Start editing the label for this item. */
 			ListView_EditLabel(m_hActiveListView,iSelected);
 		}

@@ -1296,6 +1296,7 @@ private:
 	BOOL					m_bRenamingBeginRename;
 	BOOL					m_bRenamingFromShift;
 	int						m_RenamingEditingStage;
+	BOOL					m_bRenamingDrive;
 
 	/* Tab handler data. */
 	BOOL					m_bTabBeenDragged;
