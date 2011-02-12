@@ -680,6 +680,7 @@ BEGIN
         MENUITEM "&Close Tab\tCtrl+W",          IDM_FILE_CLOSETAB
         MENUITEM "Clone &Window",               IDM_FILE_CLONEWINDOW
         MENUITEM SEPARATOR
+        MENUITEM "&Save Settings\tCtrl+S",      IDM_FILE_SAVESETTINGS
         MENUITEM "Save Directory &Listing...",  IDM_FILE_SAVEDIRECTORYLISTING
         MENUITEM "Show &Command Prompt",        IDM_FILE_SHOWCOMMANDPROMPT
         MENUITEM "Copy &Folder Path\tCtrl+Shift+P", IDM_FILE_COPYFOLDERPATH

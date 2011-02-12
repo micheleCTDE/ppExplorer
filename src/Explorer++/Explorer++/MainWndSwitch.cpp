@@ -528,6 +528,10 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnCloneWindow();
 			break;
 
+		case IDM_FILE_SAVESETTINGS:
+			SaveAllSettings();
+			break;
+
 		case IDM_FILE_SAVEDIRECTORYLISTING:
 			OnSaveDirectoryListing();
 			break;
