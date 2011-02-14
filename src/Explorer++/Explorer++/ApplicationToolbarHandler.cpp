@@ -21,34 +21,11 @@
 #include "stdafx.h"
 #include "Explorer++.h"
 #include "../Helper/ShellHelper.h"
-#include <sstream>
-#include <atlconv.h>
+
 
 DWORD ApplicationToolbarStyles	=	WS_CHILD |WS_VISIBLE |WS_CLIPSIBLINGS |WS_CLIPCHILDREN |
 								TBSTYLE_TOOLTIPS | TBSTYLE_LIST | TBSTYLE_TRANSPARENT |
 								TBSTYLE_FLAT | CCS_NODIVIDER| CCS_NORESIZE;
-
-std::wstring SearchAndReplace(std::wstring inputString, 
-	std::wstring searchString, std::wstring replaceString) 
-{
-	std::wstring outString = inputString;
-
-	std::size_t uPos = 0; 
-	std::size_t uFindLen = searchString.length(); 
-	size_t uReplaceLen = replaceString.length();
-
-	if (uFindLen == 0)
-	{
-		return outString;
-	}
-
-	for (;(uPos = outString.find( searchString, uPos )) != std::string::npos;)
-	{
-		outString.replace( uPos, uFindLen, replaceString );
-		uPos += uReplaceLen;
-	}
-	return outString;
-}
 
 void Explorerplusplus::CreateApplicationToolbar(void)
 {
@@ -153,67 +130,14 @@ void Explorerplusplus::ApplicationToolbarOpenItem(int iItem,TCHAR *szParameters)
 		{
 			pab = (ApplicationButton_t *)tbButton.dwData;
 
-			TCHAR szCommand[512];
-			GetCommandPath(szCommand, pab->szCommand);
-			TCHAR szCommandParameters[512];
-			GetCommandParameters(szCommandParameters, pab->szCommand);
-
-			MyExpandEnvironmentStrings(szCommand,
+			MyExpandEnvironmentStrings(pab->szCommand,
 				szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
 
 			hr = GetIdlFromParsingName(szExpandedPath,&pidl);
 
 			if(SUCCEEDED(hr))
 			{
-				TCHAR szCurrentPath[MAX_PATH];
-				m_pActiveShellBrowser->QueryCurrentDirectory(MAX_PATH,szCurrentPath);
-
-				std::vector<std::wstring> selectedFiles;
-				std::vector<std::wstring> selectedDirs;
-
-				int iItem = -1;
-				while ((iItem = ListView_GetNextItem(m_hActiveListView,iItem,LVIS_SELECTED)) != -1)
-				{
-					DWORD dwAttributes = m_pActiveShellBrowser->QueryFileAttributes(iItem);
-					if ((dwAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY)
-					{
-						// Directories.
-						TCHAR szFullItemName[MAX_PATH];
-						m_pActiveShellBrowser->QueryFullItemName(iItem,szFullItemName);
-						selectedDirs.push_back(szFullItemName);
-					}
-					else
-					{
-						// Files.
-						TCHAR szFullItemName[MAX_PATH];
-						m_pActiveShellBrowser->QueryFullItemName(iItem,szFullItemName);
-						selectedFiles.push_back(szFullItemName);
-					}
-				}
-
-				std::wstring wParameters = SearchAndReplace(szCommandParameters, L"%dir%", szCurrentPath);
-
-				// Most programs work by taking a single file at a time, 
-				// and opening multiple files with a program means running 
-				// multiple instances.
-				unsigned int numInstances = 1;				
-				if (wParameters.find(L"%selected_files%")!=std::wstring::npos && selectedFiles.size()>1)
-				{
-					numInstances = selectedFiles.size();
-				}
-				for (unsigned int i=0;i<numInstances;++i)
-				{
-					std::wstring currentFile = L"";
-					if (i<selectedFiles.size())
-					{
-						currentFile = L"\"" + selectedFiles[i] + L"\"";
-					}
-					std::wstring instanceParams = SearchAndReplace(wParameters, L"%selected_files%", currentFile);
-
-					TCHAR* tParameters = W2T((wchar_t*)instanceParams.c_str());
-					memcpy(szCommandParameters, tParameters, SIZEOF_ARRAY(szCommandParameters));
-					OpenFileItem(pidl,szCommandParameters);
-				}
+				OpenFileItem(pidl,szParameters);
 
 				CoTaskMemFree(pidl);
 			}
@@ -313,11 +237,8 @@ void Explorerplusplus::ApplicationToolbarAddButtonsToToolbar(void)
 		{
 			while(pAppButtons != NULL)
 			{
-				TCHAR szCommand[512];
-				GetCommandPath(szCommand, pAppButtons->szCommand);
-
 				/* TODO: Use ApplicationToolbarAddButtonToToolbar() instead. */
-				MyExpandEnvironmentStrings(szCommand,
+				MyExpandEnvironmentStrings(pAppButtons->szCommand,
 					szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
 				ret = SHGetFileInfo(szExpandedPath,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
 
@@ -361,10 +282,7 @@ void Explorerplusplus::ApplicationToolbarAddButtonToToolbar(ApplicationButton_t 
 	TCHAR		szExpandedPath[MAX_PATH];
 	DWORD_PTR	ret;
 
-	TCHAR szCommand[512];
-	GetCommandPath(szCommand, pab->szCommand);
-
-	MyExpandEnvironmentStrings(szCommand,
+	MyExpandEnvironmentStrings(pab->szCommand,
 		szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
 	ret = SHGetFileInfo(szExpandedPath,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
 
@@ -414,10 +332,7 @@ void Explorerplusplus::ApplicationToolbarRefreshButton(int iItem)
 			/* If old command and new command strings are the same,
 			do NOT update the buttons icon. */
 
-			TCHAR szCommand[512];
-			GetCommandPath(szCommand, pab->szCommand);
-
-			MyExpandEnvironmentStrings(szCommand,
+			MyExpandEnvironmentStrings(pab->szCommand,
 				szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
 			SHGetFileInfo(szExpandedPath,0,&shfi,sizeof(shfi),
 				SHGFI_SYSICONINDEX);
@@ -705,44 +620,4 @@ void Explorerplusplus::OnApplicationToolbarRClick(void)
 
 	/* Now, remove the item from the menu. */
 	DeleteMenu(m_hToolbarRightClickMenu,7,MF_BYPOSITION);
-}
-
-void Explorerplusplus::GetCommandPath(TCHAR* szOutCommandPath, TCHAR* szCommand)
-{
-	std::wstring command = szCommand;
-	if (command.find(L"\"")==0 && command.length()>1)
-	{
-		command = command.substr(1, command.length()-1);
-		size_t endQuotePos = command.find(L"\"");
-		if (endQuotePos!=std::wstring::npos)
-		{
-			command = command.substr(0, endQuotePos);
-		}
-	}
-	TCHAR* tPath = W2T((wchar_t*)command.c_str());
-	StringCchCopy(szOutCommandPath, _tcslen(tPath)*sizeof(TCHAR)+1, tPath);
-}
-
-void Explorerplusplus::GetCommandParameters(TCHAR* szOutCommandParameters, TCHAR* szCommand)
-{
-	std::wstring params = szCommand;
-	size_t endQuotePos = params.find(L"\" ");
-	if (endQuotePos!=std::wstring::npos)
-	{
-		size_t paramPos = endQuotePos+2;
-		if (paramPos<params.length())
-		{
-			params = params.substr(paramPos);
-		}
-		else
-		{
-			params = L"";
-		}
-	}
-	else
-	{
-		params = L"";
-	}
-	TCHAR* tParams = W2T((wchar_t*)params.c_str());
-	StringCchCopy(szOutCommandParameters, _tcslen(tParams)*sizeof(TCHAR)+1, tParams);
 }
