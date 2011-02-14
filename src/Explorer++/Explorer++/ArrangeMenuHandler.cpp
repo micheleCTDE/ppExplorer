@@ -13,7 +13,6 @@
 
 #include "stdafx.h"
 #include <list>
-#include "Misc.h"
 #include "Explorer++.h"
 #include "../Helper/FileOperations.h"
 #include "../Helper/Helper.h"
@@ -39,6 +38,7 @@ void Explorerplusplus::InitializeArrangeMenuItems(void)
 	mi.cbSize	= sizeof(mi);
 	mi.fMask	= MIIM_SUBMENU;
 	mi.hSubMenu	= m_hArrangeSubMenu;
+
 	/* Insert the default arrange sub menu. This
 	menu will not contain any sort menu items. */
 	SetMenuItemInfo(hArrangeMenu,IDM_VIEW_SORTBY,FALSE,&mi);
