@@ -172,6 +172,7 @@ public:
 	LRESULT CALLBACK	RebarSubclass(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	BookmarksToolbarSubclass(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	DrivesToolbarSubclass(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam);
+	LRESULT CALLBACK	ApplicationToolbarSubclass(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	TabBackingProc(HWND hTabCtrl,UINT msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	TreeViewHolderProc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	TabSubclassProc(HWND hTab,UINT msg,WPARAM wParam,LPARAM lParam);
@@ -644,13 +645,15 @@ private:
 	/* Application toolbar. */
 	void					InitializeApplicationToolbar(void);
 	void					ApplicationToolbarNewButton(void);
-	ApplicationButton_t		*ApplicationToolbarAddItem(TCHAR *szName,TCHAR *szCommand,BOOL bShowNameOnToolbar);
+	ApplicationButton_t		*ApplicationToolbarAddItem(TCHAR *szName,TCHAR *szCommand,TCHAR *szParameters,BOOL bShowNameOnToolbar);
 	void					ApplicationToolbarAddButtonsToToolbar(void);
 	void					ApplicationToolbarAddButtonToToolbar(ApplicationButton_t *pab);
 	void					ApplicationToolbarRefreshButton(int iItem);
-	void					ApplicationToolbarOpenItem(int iItem,TCHAR *szParameters);
+	void					ApplicationToolbarOpenItem(int iItem,TCHAR *szAdditionalParameters);
 	void					ApplicationToolbarDeleteItem(int iItem);
 	void					ApplicationToolbarShowItemProperties(int iItem);
+	void					ApplicationToolbarDecodeParameters(TCHAR *szDestBug,
+									const int iDestBufLgh,TCHAR *szParameters,BOOL bIgnoreSpecialParameters);
 
 	/* Customize colors. */
 	std::vector<ColorRule_t>	m_ColorRuleList;
@@ -1245,6 +1248,8 @@ private:
 	ApplicationButton_t		*m_pAppButtonSelected;
 	int						m_nAppButtons;
 	int						m_iAppIdOffset;
+	HICON					m_hAppPropMoreIcon;
+	HICON					m_hAppNewMoreIcon;
 
 	/* Display window details. */
 	list<DWRule_t>			m_DWRules;

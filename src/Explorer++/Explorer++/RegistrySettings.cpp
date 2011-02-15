@@ -1106,6 +1106,7 @@ ApplicationButton_t	*pab,int count)
 
 	NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("Name"),pab->szName);
 	NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("Command"),pab->szCommand);
+	NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("Parameters"),pab->szParameters);
 	NRegistrySettings::SaveDwordToRegistry(hKeyChild,_T("ShowNameOnToolbar"),pab->bShowNameOnToolbar);
 
 	count++;
@@ -1138,8 +1139,10 @@ void Explorerplusplus::LoadApplicationToolbarFromRegistryInternal(HKEY hKey)
 	TCHAR	szItemKey[256];
 	TCHAR	szName[512];
 	TCHAR	szCommand[512];
+	TCHAR	szParameters[512];
 	LONG	lNameStatus;
 	LONG	lCommandStatus;
+	LONG	lParametersStatus;
 	LONG	ReturnValue;
 	BOOL	bShowNameOnToolbar = TRUE;
 	int		i = 0;
@@ -1155,13 +1158,16 @@ void Explorerplusplus::LoadApplicationToolbarFromRegistryInternal(HKEY hKey)
 			szName,SIZEOF_ARRAY(szName));
 		lCommandStatus = NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Command"),
 			szCommand,SIZEOF_ARRAY(szCommand));
+		lParametersStatus = NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Parameters"),
+			szParameters,SIZEOF_ARRAY(szParameters));
 		NRegistrySettings::ReadDwordFromRegistry(hKeyChild,_T("ShowNameOnToolbar"),
 			(LPDWORD)&bShowNameOnToolbar);
 
-		if(lNameStatus == ERROR_SUCCESS && lCommandStatus == ERROR_SUCCESS)
+		if(lNameStatus == ERROR_SUCCESS && lCommandStatus == ERROR_SUCCESS &&
+		   lParametersStatus == ERROR_SUCCESS )
 		{
 			/* Create the application button. */
-			ApplicationToolbarAddItem(szName,szCommand,bShowNameOnToolbar);
+			ApplicationToolbarAddItem(szName,szCommand,szParameters,bShowNameOnToolbar);
 		}
 
 		RegCloseKey(hKeyChild);

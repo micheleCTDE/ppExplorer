@@ -82,7 +82,7 @@ BOOL CMergeFilesDialog::OnInitDialog()
 		from the first files name. */
 		rxPattern.assign(_T("[\\.]?part[0-9]+"),regex_constants::icase);
 		strOutputFilename = std::tr1::regex_replace(m_FullFilenameList.front(),
-			rxPattern,std::wstring(_T("")));
+			rxPattern,std::wstring(EMPTY_STRING));
 	}
 	else
 	{

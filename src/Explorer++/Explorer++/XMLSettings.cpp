@@ -1392,8 +1392,10 @@ void Explorerplusplus::LoadApplicationToolbarFromXMLInternal(MSXML2::IXMLDOMNode
 	MSXML2::IXMLDOMNode			*pNextSibling = NULL;
 	TCHAR						szName[512];
 	TCHAR						szCommand[512];
+	TCHAR						szParameters[512];
 	BOOL						bNameFound = FALSE;
 	BOOL						bCommandFound = FALSE;
+	BOOL						bParametersFound = FALSE;
 	BSTR						bstrName;
 	BSTR						bstrValue;
 	BOOL						bShowNameOnToolbar = TRUE;
@@ -1432,14 +1434,20 @@ void Explorerplusplus::LoadApplicationToolbarFromXMLInternal(MSXML2::IXMLDOMNode
 
 			bCommandFound = TRUE;
 		}
+		else if(lstrcmpi(bstrName,L"Parameters") == 0)
+		{
+			StringCchCopy(szParameters,SIZEOF_ARRAY(szParameters),bstrValue);
+
+			bParametersFound = TRUE;
+		}
 		else if(lstrcmpi(bstrName,L"ShowNameOnToolbar") == 0)
 		{
 			bShowNameOnToolbar = NXMLSettings::DecodeBoolValue(bstrValue);
 		}
 	}
 
-	if(bNameFound && bCommandFound)
-		ApplicationToolbarAddItem(szName,szCommand,bShowNameOnToolbar);
+	if(bNameFound && bCommandFound && bParametersFound)
+		ApplicationToolbarAddItem(szName,szCommand,szParameters,bShowNameOnToolbar);
 
 	hr = pNode->get_nextSibling(&pNextSibling);
 
@@ -1506,6 +1514,7 @@ MSXML2::IXMLDOMElement *pe,ApplicationButton_t *pab)
 
 	NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("ApplicationButton"),pab->szName);
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Command"),pab->szCommand);
+	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Parameters"),pab->szParameters);
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ShowNameOnToolbar"),NXMLSettings::EncodeBoolValue(pab->bShowNameOnToolbar));
 
 	if(pab->pNext != NULL)

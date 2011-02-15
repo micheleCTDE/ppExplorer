@@ -504,16 +504,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		}
 	}
 
-	if(LOWORD(wParam) >= TOOLBAR_APPLICATIONS_ID_START)
-	{
-		int iIndex;
-
-		iIndex = (int)SendMessage(m_hApplicationToolbar,
-			TB_COMMANDTOINDEX,LOWORD(wParam),0);
-
-		ApplicationToolbarOpenItem(iIndex,EMPTY_STRING);
-	}
-
 	switch(LOWORD(wParam))
 	{
 		case TOOLBAR_NEWTAB:

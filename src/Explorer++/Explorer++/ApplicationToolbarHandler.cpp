@@ -27,6 +27,40 @@ DWORD ApplicationToolbarStyles	=	WS_CHILD |WS_VISIBLE |WS_CLIPSIBLINGS |WS_CLIPC
 								TBSTYLE_TOOLTIPS | TBSTYLE_LIST | TBSTYLE_TRANSPARENT |
 								TBSTYLE_FLAT | CCS_NODIVIDER| CCS_NORESIZE;
 
+LRESULT CALLBACK ApplicationToolbarSubclassStub(HWND hwnd,UINT uMsg,
+			WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
+{
+	Explorerplusplus *pContainer = (Explorerplusplus *)dwRefData;
+
+	return pContainer->ApplicationToolbarSubclass(hwnd,uMsg,wParam,lParam);
+}
+
+LRESULT CALLBACK Explorerplusplus::ApplicationToolbarSubclass(HWND hwnd,
+			UINT uMsg,WPARAM wParam,LPARAM lParam)
+{
+	switch(uMsg)
+	{
+		case WM_LBUTTONUP:
+			{
+			DWORD dwPos;
+			POINT ptCursor;
+			int iIndex;
+
+			dwPos = GetMessagePos();
+			ptCursor.x = GET_X_LPARAM(dwPos);
+			ptCursor.y = GET_Y_LPARAM(dwPos);
+			MapWindowPoints(HWND_DESKTOP,m_hApplicationToolbar,&ptCursor,1);
+
+			iIndex = (int)SendMessage(m_hApplicationToolbar,TB_HITTEST,0,(LPARAM)&ptCursor);
+
+			ApplicationToolbarOpenItem(iIndex,EMPTY_STRING);
+			}
+			break;
+	}
+
+	return DefSubclassProc(hwnd,uMsg,wParam,lParam);
+}
+
 void Explorerplusplus::CreateApplicationToolbar(void)
 {
 	HIMAGELIST	himlSmall;
@@ -34,6 +68,8 @@ void Explorerplusplus::CreateApplicationToolbar(void)
 	m_hApplicationToolbar = CreateToolbar(m_hMainRebar,ApplicationToolbarStyles,
 		TBSTYLE_EX_MIXEDBUTTONS|TBSTYLE_EX_DRAWDDARROWS|
 		TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS);
+
+	SetWindowSubclass(m_hApplicationToolbar,ApplicationToolbarSubclassStub,0,(DWORD_PTR)this);
 
 	SendMessage(m_hApplicationToolbar,TB_SETBITMAPSIZE,0,MAKELONG(16,16));
 	SendMessage(m_hApplicationToolbar,TB_BUTTONSTRUCTSIZE,(WPARAM)sizeof(TBBUTTON),0);
@@ -66,7 +102,7 @@ void Explorerplusplus::ApplicationToolbarNewButton(void)
 }
 
 ApplicationButton_t *Explorerplusplus::ApplicationToolbarAddItem(TCHAR *szName,TCHAR *szCommand,
-BOOL bShowNameOnToolbar)
+			TCHAR *szParameters,BOOL bShowNameOnToolbar)
 {
 	ApplicationButton_t *pAppButton = NULL;
 	ApplicationButton_t *pAppButtons = NULL;
@@ -82,6 +118,10 @@ BOOL bShowNameOnToolbar)
 		StringCchCopy(pAppButton->szCommand,
 			SIZEOF_ARRAY(pAppButton->szCommand),
 			szCommand);
+
+		StringCchCopy(pAppButton->szParameters,
+			SIZEOF_ARRAY(pAppButton->szParameters),
+			szParameters);
 
 		pAppButton->bShowNameOnToolbar = bShowNameOnToolbar;
 
@@ -112,12 +152,13 @@ BOOL bShowNameOnToolbar)
 	return pAppButton;
 }
 
-void Explorerplusplus::ApplicationToolbarOpenItem(int iItem,TCHAR *szParameters)
+void Explorerplusplus::ApplicationToolbarOpenItem(int iItem,TCHAR *szAdditionalParameters)
 {
 	ApplicationButton_t	*pab = NULL;
 	LPITEMIDLIST		pidl = NULL;
 	TBBUTTON			tbButton;
 	TCHAR				szExpandedPath[MAX_PATH];
+	TCHAR				szTotalParameters[2048]; // To allow handling several dozen of files if needed
 	LRESULT				lResult;
 	HRESULT				hr;
 
@@ -137,7 +178,21 @@ void Explorerplusplus::ApplicationToolbarOpenItem(int iItem,TCHAR *szParameters)
 
 			if(SUCCEEDED(hr))
 			{
-				OpenFileItem(pidl,szParameters);
+				/* Ignores special E++ parameters if additional parameters have been
+				provided (i.e. when dropping items to an application toolbar button */
+				BOOL bIgnoreSpecialParameters = FALSE;
+
+				if(lstrlen(szAdditionalParameters) > 0)
+				{
+					bIgnoreSpecialParameters = TRUE;
+				}
+
+				ApplicationToolbarDecodeParameters(szTotalParameters,SIZEOF_ARRAY(szTotalParameters),
+							pab->szParameters,bIgnoreSpecialParameters);
+
+				StringCchCat(szTotalParameters,SIZEOF_ARRAY(szTotalParameters),szAdditionalParameters);
+
+				OpenFileItem(pidl,szTotalParameters);
 
 				CoTaskMemFree(pidl);
 			}
@@ -399,6 +454,10 @@ INT_PTR CALLBACK Explorerplusplus::ApplicationButtonPropertiesProc(HWND hDlg,UIN
 		case WM_CLOSE:
 			EndDialog(hDlg,0);
 			break;
+
+		case WM_DESTROY:
+			DestroyIcon(m_hAppPropMoreIcon);
+			break;
 	}
 
 	return 0;
@@ -408,13 +467,16 @@ void Explorerplusplus::OnApplicationButtonPropertiesInit(HWND hDlg)
 {
 	HWND hEditName;
 	HWND hEditCommand;
+	HWND hEditParameters;
 	UINT uCheck;
 
-	hEditName = GetDlgItem(hDlg,IDC_APP_EDIT_NAME);
-	hEditCommand = GetDlgItem(hDlg,IDC_APP_EDIT_COMMAND);
+	hEditName		= GetDlgItem(hDlg,IDC_APP_EDIT_NAME);
+	hEditCommand	= GetDlgItem(hDlg,IDC_APP_EDIT_COMMAND);
+	hEditParameters = GetDlgItem(hDlg,IDC_APP_EDIT_PARAMETERS);
 
 	SetWindowText(hEditName,m_pAppButtonSelected->szName);
 	SetWindowText(hEditCommand,m_pAppButtonSelected->szCommand);
+	SetWindowText(hEditParameters,m_pAppButtonSelected->szParameters);
 
 	if(m_pAppButtonSelected->bShowNameOnToolbar)
 		uCheck = BST_CHECKED;
@@ -422,6 +484,19 @@ void Explorerplusplus::OnApplicationButtonPropertiesInit(HWND hDlg)
 		uCheck = BST_UNCHECKED;
 
 	CheckDlgButton(hDlg,IDC_CHECK_SHOWAPPNAME,uCheck);
+
+	// Set "more" button's icon
+	HIMAGELIST himl = ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
+	HBITMAP hBitmap = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
+
+	ImageList_Add(himl,hBitmap,NULL);
+
+	m_hAppPropMoreIcon = ImageList_GetIcon(himl,SHELLIMAGES_RIGHTARROW,ILD_NORMAL);
+	SendDlgItemMessage(hDlg,IDC_APP_BUTTON_MORE,BM_SETIMAGE,IMAGE_ICON,
+		reinterpret_cast<LPARAM>(m_hAppPropMoreIcon));
+
+	DeleteObject(hBitmap);
+	ImageList_Destroy(himl);
 
 	/* Select all the text in the 'Name' edit field. */
 	SendMessage(hEditName,EM_SETSEL,0,-1);
@@ -432,13 +507,15 @@ void Explorerplusplus::OnApplicationButtonPropertiesInit(HWND hDlg)
 
 void Explorerplusplus::OnApplicationButtonPropertiesOk(HWND hDlg)
 {
-	HWND	hEditName;
-	HWND	hEditCommand;
+	HWND hEditName;
+	HWND hEditCommand;
+	HWND hEditParameters;
 
-	hEditName = GetDlgItem(hDlg,IDC_APP_EDIT_NAME);
-	hEditCommand = GetDlgItem(hDlg,IDC_APP_EDIT_COMMAND);
+	hEditName		= GetDlgItem(hDlg,IDC_APP_EDIT_NAME);
+	hEditCommand	= GetDlgItem(hDlg,IDC_APP_EDIT_COMMAND);
+	hEditParameters = GetDlgItem(hDlg,IDC_APP_EDIT_PARAMETERS);
 
-	/* The name and command strings have a fixed length.
+	/* The name, command and parameters strings have a fixed length.
 	Therefore, do not query the length of the text in
 	the edit control, just get the text directly. If it
 	is longer than the storage space, it will be clipped
@@ -448,6 +525,9 @@ void Explorerplusplus::OnApplicationButtonPropertiesOk(HWND hDlg)
 
 	GetWindowText(hEditCommand,m_pAppButtonSelected->szCommand,
 		SIZEOF_ARRAY(m_pAppButtonSelected->szCommand));
+
+	GetWindowText(hEditParameters,m_pAppButtonSelected->szParameters,
+		SIZEOF_ARRAY(m_pAppButtonSelected->szParameters));
 
 	m_pAppButtonSelected->bShowNameOnToolbar = IsDlgButtonChecked(hDlg,
 		IDC_CHECK_SHOWAPPNAME) == BST_CHECKED;
@@ -502,6 +582,10 @@ INT_PTR CALLBACK Explorerplusplus::ApplicationToolbarNewButtonProc(HWND hDlg,UIN
 		case WM_CLOSE:
 			EndDialog(hDlg,0);
 			break;
+
+		case WM_DESTROY:
+			DestroyIcon(m_hAppNewMoreIcon);
+			break;
 	}
 
 	return 0;
@@ -521,6 +605,19 @@ void Explorerplusplus::OnApplicationToolbarNewButtonInit(HWND hDlg)
 
 	SetWindowText(hDlg,szTemp);
 
+	// Set "more" button's icon
+	HIMAGELIST himl = ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
+	HBITMAP hBitmap = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
+
+	ImageList_Add(himl,hBitmap,NULL);
+
+	m_hAppNewMoreIcon = ImageList_GetIcon(himl,SHELLIMAGES_RIGHTARROW,ILD_NORMAL);
+	SendDlgItemMessage(hDlg,IDC_APP_BUTTON_MORE,BM_SETIMAGE,IMAGE_ICON,
+		reinterpret_cast<LPARAM>(m_hAppNewMoreIcon));
+
+	DeleteObject(hBitmap);
+	ImageList_Destroy(himl);
+
 	/* Set the focus to the 'Name' edit field. */
 	SetFocus(hEditName);
 }
@@ -529,25 +626,28 @@ void Explorerplusplus::OnApplicationToolbarNewButtonOk(HWND hDlg)
 {
 	HWND				hEditName;
 	HWND				hEditCommand;
+	HWND				hEditParameters;
 	ApplicationButton_t	*pab = NULL;
 	TCHAR				szName[512];
 	TCHAR				szCommand[512];
+	TCHAR				szParameters[512];
 
-	hEditName = GetDlgItem(hDlg,IDC_APP_EDIT_NAME);
-	hEditCommand = GetDlgItem(hDlg,IDC_APP_EDIT_COMMAND);
+	hEditName		= GetDlgItem(hDlg,IDC_APP_EDIT_NAME);
+	hEditCommand	= GetDlgItem(hDlg,IDC_APP_EDIT_COMMAND);
+	hEditParameters = GetDlgItem(hDlg,IDC_APP_EDIT_PARAMETERS);
 
-	/* The name and command strings have a fixed length.
+	/* The name, command and parameters strings have a fixed length.
 	Therefore, do not query the length of the text in
 	the edit control, just get the text directly. If it
 	is longer than the storage space, it will be clipped
 	anyway. */
-	GetWindowText(hEditName,szName,
-		SIZEOF_ARRAY(szName));
+	GetWindowText(hEditName,szName,SIZEOF_ARRAY(szName));
 
-	GetWindowText(hEditCommand,szCommand,
-		SIZEOF_ARRAY(szCommand));
+	GetWindowText(hEditCommand,szCommand,SIZEOF_ARRAY(szCommand));
 
-	pab = ApplicationToolbarAddItem(szName,szCommand,
+	GetWindowText(hEditParameters,szParameters,SIZEOF_ARRAY(szParameters));
+
+	pab = ApplicationToolbarAddItem(szName,szCommand,szParameters,
 		IsDlgButtonChecked(hDlg,IDC_CHECK_SHOWAPPNAME) == BST_CHECKED);
 
 	/* Add the application button to the toolbar. */
@@ -560,7 +660,7 @@ void Explorerplusplus::OnApplicationToolbarCommandButton(HWND hDlg)
 {
 	TCHAR *Filter = _T("Programs (*.exe)\0*.exe\0All Files\0*.*\0\0");
 	OPENFILENAME ofn;
-	TCHAR FullFileName[MAX_PATH] = _T("");
+	TCHAR FullFileName[MAX_PATH] = EMPTY_STRING;
 	BOOL bRet;
 	HWND				hEditCommand;
 
@@ -620,4 +720,10 @@ void Explorerplusplus::OnApplicationToolbarRClick(void)
 
 	/* Now, remove the item from the menu. */
 	DeleteMenu(m_hToolbarRightClickMenu,7,MF_BYPOSITION);
+}
+
+void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *szDestBug,
+			const int iDestBufLgh,TCHAR *szParameters,BOOL bIgnoreSpecialParameters)
+{
+	StringCchCopy(szDestBug,iDestBufLgh,szParameters);
 }
