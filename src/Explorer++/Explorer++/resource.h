@@ -41,6 +41,7 @@
 #define IDR_MASSRENAME_MENU             223
 #define IDD_SEARCH                      224
 #define IDR_GROUPBY_MENU                225
+#define IDR_APPTB_MORE_MENU             226
 #define IDD_OPTIONS_WINDOW              227
 #define IDD_CUSTOMIZECOLORS             228
 #define IDR_VIEWBY_MENU                 234
@@ -616,6 +617,10 @@
 #define IDM_MASSRENAME_COUNTER          40416
 #define IDM_TOOLS_SEARCH                40417
 #define IDM_VIEW_SAVECOLUMNLAYOUTASDEFAULT 40419
+#define IDM_APPTB_MORE_CD				40420
+#define IDM_APPTB_MORE_SI				40421
+#define IDM_APPTB_MORE_UI				40422
+#define IDM_APPTB_MORE_DI				40423
 #define IDM_VIEW_VIEWBY                 40428
 #define IDM_TAB_CLOSETABSTORIGHT        40429
 #define IDM_TAB_NEWTAB                  40430

@@ -193,7 +193,6 @@ public:
 	INT_PTR CALLBACK	SelectColumnsProc(HWND hDlg,UINT Msg,WPARAM wParam,LPARAM lParam);
 	INT_PTR CALLBACK	SetDefaultColumnsProc(HWND hDlg,UINT Msg,WPARAM wParam,LPARAM lParam);
 	INT_PTR CALLBACK	ApplicationButtonPropertiesProc(HWND hDlg,UINT Msg,WPARAM wParam,LPARAM lParam);
-	INT_PTR CALLBACK	ApplicationToolbarNewButtonProc(HWND hDlg,UINT Msg,WPARAM wParam,LPARAM lParam);
 	INT_PTR CALLBACK	DWChangeDetailsProc(HWND hDlg,UINT Msg,WPARAM wParam,LPARAM lParam);
 	INT_PTR CALLBACK	DWLinePropertiesProc(HWND hDlg,UINT Msg,WPARAM wParam,LPARAM lParam);
 
@@ -649,11 +648,11 @@ private:
 	void					ApplicationToolbarAddButtonsToToolbar(void);
 	void					ApplicationToolbarAddButtonToToolbar(ApplicationButton_t *pab);
 	void					ApplicationToolbarRefreshButton(int iItem);
-	void					ApplicationToolbarOpenItem(int iItem,TCHAR *szAdditionalParameters);
+	void					ApplicationToolbarOpenItem(int iItem,TCHAR *szDroppedParameters);
 	void					ApplicationToolbarDeleteItem(int iItem);
 	void					ApplicationToolbarShowItemProperties(int iItem);
-	void					ApplicationToolbarDecodeParameters(TCHAR *szDestBug,
-									const int iDestBufLgh,TCHAR *szParameters,BOOL bIgnoreSpecialParameters);
+	void					ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int &iDestBufLgh,
+									const TCHAR *szParameters,const TCHAR *szDroppedParameters);
 
 	/* Customize colors. */
 	std::vector<ColorRule_t>	m_ColorRuleList;
@@ -661,12 +660,6 @@ private:
 	/* Application button properties dialog. */
 	void					OnApplicationButtonPropertiesInit(HWND hDlg);
 	void					OnApplicationButtonPropertiesOk(HWND hDlg);
-
-	/* New application button dialog. */
-	void					OnApplicationToolbarNewButtonInit(HWND hDlg);
-	void					OnApplicationToolbarNewButtonOk(HWND hDlg);
-
-	/* Shared between application dialogs. */
 	void					OnApplicationToolbarCommandButton(HWND hDlg);
 
 	/* Drives toolbar. */
@@ -1249,7 +1242,7 @@ private:
 	int						m_nAppButtons;
 	int						m_iAppIdOffset;
 	HICON					m_hAppPropMoreIcon;
-	HICON					m_hAppNewMoreIcon;
+	BOOL					m_bAppTBNewButton;
 
 	/* Display window details. */
 	list<DWRule_t>			m_DWRules;

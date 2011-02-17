@@ -436,7 +436,7 @@ BEGIN
     EDITTEXT        IDC_APP_EDIT_PARAMETERS,48,40,176,14,ES_AUTOHSCROLL
     PUSHBUTTON      "",IDC_APP_BUTTON_MORE,228,40,17,14,BS_ICON
     CONTROL         "&Show name on application toolbar",IDC_CHECK_SHOWAPPNAME,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,41,61,123,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,48,61,123,10
     DEFPUSHBUTTON   "OK",IDOK,143,84,50,14
     PUSHBUTTON      "Cancel",IDCANCEL,196,84,50,14
     CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,4,78,242,20
@@ -988,6 +988,17 @@ BEGIN
     END
 END
 
+IDR_APPTB_MORE_MENU MENU
+BEGIN
+    POPUP "Popup"
+    BEGIN
+        MENUITEM "/E++CD\t&Current directory",   IDM_APPTB_MORE_CD
+        MENUITEM "/E++SI\t&Selected items",      IDM_APPTB_MORE_SI
+        MENUITEM "/E++UI\t&Unselected items",    IDM_APPTB_MORE_UI
+        MENUITEM "/E++DI\t&Drag-n-dropped items",IDM_APPTB_MORE_DI
+    END
+END
+
 IDR_VIEWBY_MENU MENU
 BEGIN
     POPUP ""
@@ -997,7 +1008,6 @@ BEGIN
         MENUITEM "Auto Arrange",                IDM_ARRANGEICONSBY_AUTOARRANGE
     END
 END
-
 
 /////////////////////////////////////////////////////////////////////////////
 //

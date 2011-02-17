@@ -155,35 +155,36 @@ DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect)
 			/* Pass the dropped files to the application... */
 			if(iButton >= 0)
 			{
-				TCHAR *pszParameters = NULL;
+				TCHAR *pszDroppedParameters = NULL;
 				TCHAR szParameter[512];
 				int iAllocated = 0;
 
 				iAllocated = GENERAL_ALLOCATION_UNIT;
-				pszParameters = (TCHAR *)malloc(iAllocated * sizeof(TCHAR));
-				memset(pszParameters,0,iAllocated * sizeof(TCHAR));
+				pszDroppedParameters = (TCHAR *)malloc(iAllocated * sizeof(TCHAR));
 
-				if(pszParameters != NULL)
+				if(pszDroppedParameters != NULL)
 				{
+					memset(pszDroppedParameters,0,iAllocated * sizeof(TCHAR));
+
 					/* Build the command line... */
 					for(i = 0;i < nDroppedFiles;i++)
 					{
 						DragQueryFile((HDROP)pdf,i,szFullFileName,
 							SIZEOF_ARRAY(szFullFileName));
 
-						if((lstrlen(szFullFileName) + lstrlen(pszParameters)) > iAllocated)
+						if((lstrlen(szFullFileName) + lstrlen(pszDroppedParameters)) > iAllocated)
 						{
 							iAllocated += GENERAL_ALLOCATION_UNIT;
-							pszParameters = (TCHAR *)realloc(pszParameters,iAllocated * sizeof(TCHAR));
+							pszDroppedParameters = (TCHAR *)realloc(pszDroppedParameters,iAllocated * sizeof(TCHAR));
 						}
 
 						StringCchPrintf(szParameter,SIZEOF_ARRAY(szParameter),_T(" \"%s\""),szFullFileName);
-						StrCat(pszParameters,szParameter);
+						StrCat(pszDroppedParameters,szParameter);
 					}
 
-					m_pContainer->ApplicationToolbarOpenItem(iButton,pszParameters);
+					m_pContainer->ApplicationToolbarOpenItem(iButton,pszDroppedParameters);
 
-					free(pszParameters);
+					free(pszDroppedParameters);
 				}
 			}
 			else
