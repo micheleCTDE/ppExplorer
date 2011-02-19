@@ -520,6 +520,8 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_SYSVOL_INFO,BST_CHECKED);
 				if(m_bFileRenameSelectFull)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_FILE_RENAME,BST_CHECKED);
+				if(m_bLogicalFileSortingGlobal)
+					CheckDlgButton(hDlg,IDC_OPTION_LOGICAL_SORT,BST_CHECKED);
 
 				hCBSize = GetDlgItem(hDlg,IDC_COMBO_FILESIZES);
 
@@ -575,6 +577,7 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 			case IDC_SETTINGS_CHECK_SYSVOL_INFO:
 			case IDC_SETTINGS_CHECK_FILE_RENAME:
 			case IDC_OPTIONS_HOVER_TIME:
+			case IDC_OPTION_LOGICAL_SORT:
 				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 				break;
 
@@ -683,6 +686,9 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 						m_bFileRenameSelectFull = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_FILE_RENAME)
 							== BST_CHECKED);
 						
+						m_bLogicalFileSortingGlobal = (IsDlgButtonChecked(hDlg,IDC_OPTION_LOGICAL_SORT)
+							== BST_CHECKED);
+						
 						hCBSize = GetDlgItem(hDlg,IDC_COMBO_FILESIZES);
 
 						iCBSizeCurSel = (int)SendMessage(hCBSize,CB_GETCURSEL,0,0);
@@ -709,6 +715,7 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 							m_pShellBrowser[(int)tcItem.lParam]->SetSizeDisplayFormat(m_SizeDisplayFormat);
 							m_pShellBrowser[(int)tcItem.lParam]->SetHideRecycleBin(m_bHideRecycleBinGlobal);
 							m_pShellBrowser[(int)tcItem.lParam]->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
+							m_pShellBrowser[(int)tcItem.lParam]->SetLogicalFileSorting(m_bLogicalFileSortingGlobal);
 
 							RefreshTab((int)tcItem.lParam);
 
@@ -718,6 +725,7 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 						// Now, push each of the required settings to the treeview
 						m_pMyTreeView->SetHideRecycleBin(m_bHideRecycleBinGlobal);
 						m_pMyTreeView->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
+						m_pMyTreeView->SetLogicalFileSorting(m_bLogicalFileSortingGlobal);
 
 						SaveAllSettings();
 					}

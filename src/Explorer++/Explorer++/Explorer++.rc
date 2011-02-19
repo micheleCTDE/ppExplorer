@@ -82,6 +82,8 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,226,150,10
     CONTROL         "F&ile rename initial selection is ""full name""",IDC_SETTINGS_CHECK_FILE_RENAME,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,239,151,10
+    CONTROL         "Use &logical comparison for file sorting ",IDC_OPTION_LOGICAL_SORT,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,252,150,10
 END
 
 IDD_OPTIONS_GENERAL DIALOGEX 0, 0, 250, 283

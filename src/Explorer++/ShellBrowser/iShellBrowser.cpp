@@ -1058,8 +1058,16 @@ int CFolderView::SortItemsRelative(LPARAM lParam1,LPARAM lParam2)
 
 	if(iSort == 0)
 	{
-		iSort = StrCmpLogicalW(m_pExtraItemInfo[lParam1].szDisplayName,
-			m_pExtraItemInfo[lParam2].szDisplayName);
+		if(m_bLogicalFileSorting)
+		{
+			iSort = StrCmpLogicalW(m_pExtraItemInfo[lParam1].szDisplayName,
+				m_pExtraItemInfo[lParam2].szDisplayName);
+		}
+		else
+		{
+			iSort = StrCmp(m_pExtraItemInfo[lParam1].szDisplayName,
+				m_pExtraItemInfo[lParam2].szDisplayName);
+		}
 	}
 
 	return iSort;

@@ -276,6 +276,7 @@ __interface IExplorerplusplus
 {
 	virtual HWND			GetActiveListView();
 	virtual IShellBrowser2	*GetActiveShellBrowser();
+	virtual BOOL			GetLogicalFileSorting();
 };
 
 /* Tab icons. */

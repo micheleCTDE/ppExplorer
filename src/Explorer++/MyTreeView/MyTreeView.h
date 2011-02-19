@@ -50,6 +50,7 @@ public:
 	void				SetHideRecycleBin(BOOL bHideRecycleBin);
 	void				SetHideSysVolInfo(BOOL bHideSysVolInfo);
 	void				SetShowZipFolders(BOOL bShowZipFolders);
+	void				SetLogicalFileSorting(BOOL bLogicalFileSorting);
 	void				RefreshAllIcons(void);
 	void				RefreshCurrentTreeNode(void);
 	void				ToggleSelectedNode(void);
@@ -168,6 +169,7 @@ private:
 	BOOL				m_bHideRecycleBin;
 	BOOL				m_bHideSysVolInfo;
 	BOOL				m_bShowZipFolders;
+	BOOL				m_bLogicalFileSorting;
 
 	/* Subfolder thread. */
 	CRITICAL_SECTION	m_csSubFolders;

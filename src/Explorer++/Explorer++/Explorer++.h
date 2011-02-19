@@ -201,6 +201,7 @@ public:
 	/* IExplorerplusplus methods. */
 	HWND				GetActiveListView();
 	IShellBrowser2		*GetActiveShellBrowser();
+	BOOL				GetLogicalFileSorting();
 
 	/* Directory modification. */
 	static void			DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,void *pData);
@@ -1203,6 +1204,7 @@ private:
 	BOOL					m_bHideLinkExtensionGlobal;
 	BOOL					m_bHideRecycleBinGlobal;
 	BOOL					m_bHideSysVolInfoGlobal;
+	BOOL					m_bLogicalFileSortingGlobal;
 	
 	/* Windows 7 taskbar thumbnail previews. */
 	DwmInvalidateIconicBitmapsProc	DwmInvalidateIconicBitmaps;

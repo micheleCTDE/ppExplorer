@@ -1223,7 +1223,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 				}
 
 				CMergeFilesDialog CMergeFilesDialog(g_hLanguageModule,IDD_MERGEFILES,
-					m_hContainer,szCurrentDirectory,FullFilenameList);
+					m_hContainer,szCurrentDirectory,FullFilenameList,this);
 
 				CMergeFilesDialog.ShowModalDialog();
 			}
@@ -1397,7 +1397,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 					szCurrentDirectory);
 
 				CSearchDialog *SearchDialog = new CSearchDialog(g_hLanguageModule,
-					IDD_SEARCH,hwnd,szCurrentDirectory);
+					IDD_SEARCH,hwnd,szCurrentDirectory,this);
 
 				g_hwndSearch = SearchDialog->ShowModelessDialog(this);
 			}

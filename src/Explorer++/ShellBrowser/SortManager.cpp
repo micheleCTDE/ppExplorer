@@ -119,7 +119,14 @@ int CALLBACK CFolderView::SortByName(LPARAM lParam1,LPARAM lParam2)
 		}
 	}
 
-	ReturnValue = StrCmpLogicalW(m_pExtraItemInfo[lParam1].szDisplayName,m_pExtraItemInfo[lParam2].szDisplayName);
+	if(m_bLogicalFileSorting)
+	{
+		ReturnValue = StrCmpLogicalW(m_pExtraItemInfo[lParam1].szDisplayName,m_pExtraItemInfo[lParam2].szDisplayName);
+	}
+	else
+	{
+		ReturnValue = StrCmp(m_pExtraItemInfo[lParam1].szDisplayName,m_pExtraItemInfo[lParam2].szDisplayName);
+	}
 
 	if(!IsSortAscending())
 			ReturnValue = -ReturnValue;

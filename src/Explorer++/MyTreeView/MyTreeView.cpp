@@ -92,6 +92,7 @@ HANDLE hIconsThread)
 	m_bHideRecycleBin		= FALSE;
 	m_bHideSysVolInfo		= FALSE;
 	m_bShowZipFolders	= TRUE;
+	m_bLogicalFileSorting	= TRUE;
 
 	InitializeDragDropHelpers();
 
@@ -562,7 +563,14 @@ int CALLBACK CMyTreeView::CompareItems(LPARAM lParam1,LPARAM lParam2)
 			GetDisplayName(m_pItemInfo[iItemId1].pidl,szDisplayName1,SHGDN_INFOLDER);
 			GetDisplayName(m_pItemInfo[iItemId2].pidl,szDisplayName2,SHGDN_INFOLDER);
 
-			return StrCmpLogicalW(szDisplayName1,szDisplayName2);
+			if(m_bLogicalFileSorting)
+			{
+				return StrCmpLogicalW(szDisplayName1,szDisplayName2);
+			}
+			else
+			{
+				return StrCmp(szDisplayName1,szDisplayName2);
+			}
 		}
 	}
 }
@@ -701,19 +709,36 @@ HTREEITEM hParent)
 								{
 									itr--;
 
-									while(StrCmpLogicalW(ItemName,itr->ItemName) < 0 && itr != vItems.begin())
+									if(m_bLogicalFileSorting)
 									{
-										itr--;
+										while(StrCmpLogicalW(ItemName,itr->ItemName) < 0 && itr != vItems.begin())
+										{
+											itr--;
+										}
+										/* itr in this case is the item AFTER
+										which the current item should be inserted.
+										The only exception to this is when we are
+										inserting an item at the start of the list,
+										in which case we need to insert BEFORE the
+										first item. */
+										if(itr != vItems.begin() || StrCmpLogicalW(ItemName,itr->ItemName) > 0)
+											itr++;
 									}
-
-									/* itr in this case is the item AFTER
-									which the current item should be inserted.
-									The only exception to this is when we are
-									inserting an item at the start of the list,
-									in which case we need to insert BEFORE the
-									first item. */
-									if(itr != vItems.begin() || StrCmpLogicalW(ItemName,itr->ItemName) > 0)
-										itr++;
+									else
+									{
+										while(StrCmp(ItemName,itr->ItemName) < 0 && itr != vItems.begin())
+										{
+											itr--;
+										}
+										/* itr in this case is the item AFTER
+										which the current item should be inserted.
+										The only exception to this is when we are
+										inserting an item at the start of the list,
+										in which case we need to insert BEFORE the
+										first item. */
+										if(itr != vItems.begin() || StrCmp(ItemName,itr->ItemName) > 0)
+											itr++;
+									}
 								}
 
 								vItems.insert(itr,ItemStore);
@@ -1937,6 +1962,11 @@ void CMyTreeView::SetHideSysVolInfo(BOOL bHideSysVolInfo)
 void CMyTreeView::SetShowZipFolders(BOOL bShowZipFolders)
 {
 	m_bShowZipFolders = bShowZipFolders;
+}
+
+void CMyTreeView::SetLogicalFileSorting(BOOL bLogicalFileSorting)
+{
+	m_bLogicalFileSorting = bLogicalFileSorting;
 }
 
 void CMyTreeView::RefreshAllIcons(void)

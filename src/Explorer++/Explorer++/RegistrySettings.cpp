@@ -177,6 +177,7 @@ LONG Explorerplusplus::SaveSettings(void)
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("HideRecycleBinGlobal"),m_bHideRecycleBinGlobal);
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("HideSysVolInfoGlobal"),m_bHideSysVolInfoGlobal);
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("FileRenameSelectFull"),m_bFileRenameSelectFull);
+		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("LogicalFileSortingGlobal"),m_bLogicalFileSortingGlobal);
 
 		/* Display window settings. */
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("DisplayWindowHeight"),m_DisplayWindowHeight);
@@ -308,6 +309,7 @@ LONG Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("HideRecycleBinGlobal"),(LPDWORD)&m_bHideRecycleBinGlobal);
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("HideSysVolInfoGlobal"),(LPDWORD)&m_bHideSysVolInfoGlobal);
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("FileRenameSelectFull"),(LPDWORD)&m_bFileRenameSelectFull);
+		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("LogicalFileSortingGlobal"),(LPDWORD)&m_bLogicalFileSortingGlobal);
 
 		/* Display window settings. */
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("DisplayWindowHeight"),(LPDWORD)&m_DisplayWindowHeight);

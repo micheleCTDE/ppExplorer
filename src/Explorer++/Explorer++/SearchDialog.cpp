@@ -40,7 +40,7 @@ namespace NSearchDialog
 const TCHAR CSearchDialogPersistentSettings::SETTINGS_KEY[] = _T("Search");
 
 CSearchDialog::CSearchDialog(HINSTANCE hInstance,int iResource,
-	HWND hParent,TCHAR *szSearchDirectory) :
+	HWND hParent,TCHAR *szSearchDirectory,IExplorerplusplus *pexpp) :
 CBaseDialog(hInstance,iResource,hParent,false)
 {
 	m_bSearching = FALSE;
@@ -61,6 +61,8 @@ CBaseDialog(hInstance,iResource,hParent,false)
 
 	StringCchCopy(m_szSearchDirectory,SIZEOF_ARRAY(m_szSearchDirectory),
 		szSearchDirectory);
+
+	m_pexpp = pexpp;
 
 	m_sdps = &CSearchDialogPersistentSettings::GetInstance();
 }
@@ -541,7 +543,14 @@ int CALLBACK CSearchDialog::SortResultsByName(LPARAM lParam1,LPARAM lParam2)
 	PathStripPath(szFilename1);
 	PathStripPath(szFilename2);
 
-	return StrCmpLogicalW(szFilename1,szFilename2);
+	if(m_pexpp->GetLogicalFileSorting())
+	{
+		return StrCmpLogicalW(szFilename1,szFilename2);
+	}
+	else
+	{
+		return StrCmp(szFilename1,szFilename2);
+	}
 }
 
 int CALLBACK CSearchDialog::SortResultsByPath(LPARAM lParam1,LPARAM lParam2)
@@ -558,7 +567,14 @@ int CALLBACK CSearchDialog::SortResultsByPath(LPARAM lParam1,LPARAM lParam2)
 	PathRemoveFileSpec(szPath1);
 	PathRemoveFileSpec(szPath2);
 
-	return StrCmpLogicalW(szPath1,szPath2);
+	if(m_pexpp->GetLogicalFileSorting())
+	{
+		return StrCmpLogicalW(szPath1,szPath2);
+	}
+	else
+	{
+		return StrCmp(szPath1,szPath2);
+	}
 }
 
 void CSearchDialog::AddMenuEntries(LPITEMIDLIST pidlParent,

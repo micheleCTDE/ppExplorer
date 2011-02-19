@@ -79,6 +79,7 @@ typedef struct
 	BOOL	bHideLinkExtension;
 	BOOL	bHideRecycleBin;
 	BOOL	bHideSysVolInfo;
+	BOOL	bLogicalFileSorting;
 	BOOL	bForceSize;
 	SizeDisplayFormat_t	sdf;
 	TCHAR	szFilterPattern[512];
@@ -391,6 +392,7 @@ __interface IShellBrowser2 : IUnknown
 	virtual BOOL			GetInsertSorted(void);
 	virtual void			SetHideRecycleBin(BOOL bHideRecycleBin);
 	virtual void			SetHideSysVolInfo(BOOL bHideSysVolInfo);
+	virtual void			SetLogicalFileSorting(BOOL bLogicalFileSorting);
 	virtual void			SetForceSize(BOOL bForceSize);
 	virtual void			SetSizeDisplayFormat(SizeDisplayFormat_t sdf);
 };

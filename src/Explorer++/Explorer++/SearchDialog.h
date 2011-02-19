@@ -96,7 +96,7 @@ class CSearchDialog : public CBaseDialog, public IFileContextMenuExternal
 {
 public:
 
-	CSearchDialog(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory);
+	CSearchDialog(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,IExplorerplusplus *pexpp);
 	~CSearchDialog();
 
 	/* IFileContextMenuExternal methods. */
@@ -148,6 +148,7 @@ private:
 	void	OnSearch();
 
 	CSearchDialogPersistentSettings	*m_sdps;
+	IExplorerplusplus				*m_pexpp;
 
 	HWND						m_hGripper;
 	TCHAR						m_szSearchDirectory[MAX_PATH];
