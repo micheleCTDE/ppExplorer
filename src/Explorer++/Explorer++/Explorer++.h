@@ -749,6 +749,7 @@ private:
 	void					UpdateWindowStates(void);
 	void					HandleMainWindowText(void);
 	void					HandleComboBoxText(void);
+	void					HandleTabCtrlRange(void);
 	void					HandleTabText(void);
 	void					HandleTabText(int iTabId);
 	void					HandleTabText(int iTab,int iTabId);

@@ -34,6 +34,7 @@ void Explorerplusplus::UpdateWindowStates(void)
 	HandleMainWindowText();
 	HandleComboBoxText();
 	HandleToolbarItemStates();
+	HandleTabCtrlRange();
 	HandleTabText();
 	HandleTreeViewSelection();
 	HandleStatusText();
@@ -358,6 +359,18 @@ void Explorerplusplus::HandleComboBoxText(void)
 	SetComboBoxExTitleString(m_hAddressBar,pidl,szAddressBarTitle);
 
 	CoTaskMemFree(pidl);
+}
+
+void Explorerplusplus::HandleTabCtrlRange(void)
+{
+	int iNumTabs = TabCtrl_GetItemCount(m_hTabCtrl);
+
+	HWND hUpDown = FindWindowEx(m_hTabCtrl,NULL,UPDOWN_CLASS,NULL);
+
+	if(hUpDown != NULL)
+	{
+		SendMessage(hUpDown,UDM_SETRANGE32,0,iNumTabs-1);
+	}
 }
 
 void Explorerplusplus::HandleTabText(void)

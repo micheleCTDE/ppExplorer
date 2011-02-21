@@ -1114,6 +1114,8 @@ HRESULT Explorerplusplus::CloseTab(int TabIndex)
 
 		if(TabIndex < m_iTabSelectedItem)
 			m_iTabSelectedItem--;
+
+		HandleTabCtrlRange();
 	}
 
 	/* Remove the tabs image from the image list. */
@@ -1742,6 +1744,14 @@ BOOL Explorerplusplus::OnMouseWheel(WPARAM wParam,LPARAM lParam)
 			if(bSuccess)
 			{
 				iScrollPos = iPos;
+
+				/* To avoid any error with scrolling, refresh the updown control range.
+				This is necessary because at startup, the high value is not set until
+				we do something (i.e. clicking, refreshing, changing directory...) since the
+				call to "FindWindowEx(m_hTabCtrl,NULL,UPDOWN_CLASS,NULL);" in 
+				"HandleTabCtrlRange" return a NULL handle. */
+				HandleTabCtrlRange();
+
 				SendMessage(hUpDown,UDM_GETRANGE32,(WPARAM)&iLow,(LPARAM)&iHigh);
 
 				if(zDelta < 0)
