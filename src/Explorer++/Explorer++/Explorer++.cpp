@@ -301,7 +301,7 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bOverwriteExistingFilesConfirmation	= TRUE;
 	m_bCheckBoxSelection			= FALSE;
 	m_bForceSize					= FALSE;
-	m_SizeDisplayFormat				= FORMAT_BYTES;
+	m_SizeDisplayFormat				= SIZE_FORMAT_BYTES;
 	m_DoubleClickTab				= TABACTION_NONE;
 	m_MiddleClickTab				= TABACTION_NONE;
 	m_DoubleClickBar				= TABACTION_NONE;
