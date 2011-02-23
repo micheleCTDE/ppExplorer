@@ -1735,37 +1735,81 @@ BOOL Explorerplusplus::OnMouseWheel(WPARAM wParam,LPARAM lParam)
 
 	if(bInRect)
 	{
-		hUpDown = FindWindowEx(m_hTabCtrl,NULL,UPDOWN_CLASS,NULL);
-
-		if(hUpDown != NULL)
+		// Mouse wheel on tab control
+		if (GetKeyState(VK_CONTROL) & 0x80)
 		{
-			iPos = (int)SendMessage(hUpDown,UDM_GETPOS32,0,(LPARAM)&bSuccess);
+			// If CTRL is pressed, switch to next/previous tab
+			TCITEM tcItem;
+			int iNumTabs;
+			int iTabIdx;
 
-			if(bSuccess)
+			iNumTabs = TabCtrl_GetItemCount(m_hTabCtrl);
+
+			for(iTabIdx = 0;iTabIdx < iNumTabs;iTabIdx++)
 			{
-				iScrollPos = iPos;
+				tcItem.mask = TCIF_PARAM;
+				TabCtrl_GetItem(m_hTabCtrl,iTabIdx,&tcItem);
 
-				/* To avoid any error with scrolling, refresh the updown control range.
-				This is necessary because at startup, the high value is not set until
-				we do something (i.e. clicking, refreshing, changing directory...) since the
-				call to "FindWindowEx(m_hTabCtrl,NULL,UPDOWN_CLASS,NULL);" in 
-				"HandleTabCtrlRange" return a NULL handle. */
-				HandleTabCtrlRange();
+				if((int)tcItem.lParam == m_iObjectIndex)
+				{
+					break;
+				}
+			}
 
-				SendMessage(hUpDown,UDM_GETRANGE32,(WPARAM)&iLow,(LPARAM)&iHigh);
-
+			if(iTabIdx < iNumTabs)
+			{
 				if(zDelta < 0)
 				{
-					if(iScrollPos < iHigh)
-						iScrollPos++;
+					if((--iTabIdx) < 0)
+					{
+						iTabIdx = iNumTabs - 1;
+					}
 				}
 				else
 				{
-					if(iScrollPos > iLow)
-						iScrollPos--;
+					if((++iTabIdx) >= iNumTabs)
+					{
+						iTabIdx = 0;
+					}
 				}
 
-				SendMessage(m_hTabCtrl,WM_HSCROLL,MAKEWPARAM(SB_THUMBPOSITION,iScrollPos),NULL);
+				OnSelectTab(iTabIdx,TRUE);
+			}
+		}
+		else
+		{
+			hUpDown = FindWindowEx(m_hTabCtrl,NULL,UPDOWN_CLASS,NULL);
+
+			if(hUpDown != NULL)
+			{
+				iPos = (int)SendMessage(hUpDown,UDM_GETPOS32,0,(LPARAM)&bSuccess);
+
+				if(bSuccess)
+				{
+					iScrollPos = iPos;
+
+					/* To avoid any error with scrolling, refresh the updown control range.
+					This is necessary because at startup, the high value is not set until
+					we do something (i.e. clicking, refreshing, changing directory...) since the
+					call to "FindWindowEx(m_hTabCtrl,NULL,UPDOWN_CLASS,NULL);" in 
+					"HandleTabCtrlRange" return a NULL handle. */
+					HandleTabCtrlRange();
+
+					SendMessage(hUpDown,UDM_GETRANGE32,(WPARAM)&iLow,(LPARAM)&iHigh);
+
+					if(zDelta < 0)
+					{
+						if(iScrollPos < iHigh)
+							iScrollPos++;
+					}
+					else
+					{
+						if(iScrollPos > iLow)
+							iScrollPos--;
+					}
+
+					SendMessage(m_hTabCtrl,WM_HSCROLL,MAKEWPARAM(SB_THUMBPOSITION,iScrollPos),NULL);
+				}
 			}
 		}
 	}
