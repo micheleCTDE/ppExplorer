@@ -54,6 +54,9 @@ public:
 	void				RefreshAllIcons(void);
 	void				RefreshCurrentTreeNode(void);
 	void				ToggleSelectedNode(void);
+	void				SelectPreviousItem(void);
+	void				SelectNextItem(void);
+	void				SelectItemRelativePos(const int iPosition);
 
 	/* Sorting. */
 	int CALLBACK		CompareItems(LPARAM lParam1,LPARAM lParam2);
@@ -121,8 +124,6 @@ private:
 	void		MonitorDrive(TCHAR *szDrive);
 	HTREEITEM	DetermineDriveSortedPosition(HTREEITEM hParent,TCHAR *szItemName);
 	HTREEITEM	DetermineItemSortedPosition(HTREEITEM hParent,TCHAR *szItem);
-
-
 
 
 	/* ------ Internal state. ------ */

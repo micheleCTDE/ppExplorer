@@ -2184,3 +2184,55 @@ void CMyTreeView::ToggleSelectedNode(void)
 		SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)TRUE,(LPARAM)NULL);
 	}
 }
+
+void CMyTreeView::SelectPreviousItem(void)
+{
+	SelectItemRelativePos(-1);
+}
+
+void CMyTreeView::SelectNextItem(void)
+{
+	SelectItemRelativePos(1);
+}
+
+void CMyTreeView::SelectItemRelativePos(const int iPosition)
+{
+	if(iPosition == 0)
+		return;
+
+	HTREEITEM hSelection = TreeView_GetSelection(m_hTreeView);
+
+	if(hSelection != NULL)
+	{
+		HTREEITEM hSibling;
+
+		if(iPosition >= 0)
+		{
+			// Move forward
+			for(int i = iPosition;i > 0; i--)
+			{
+				hSibling = TreeView_GetNextVisible(m_hTreeView,hSelection);
+
+				if(hSibling == NULL)
+					break;
+
+				hSelection = hSibling;
+			}
+		}
+		else
+		{
+			// Move backward
+			for(int i = -iPosition;i > 0; i--)
+			{
+				hSibling = TreeView_GetPrevVisible(m_hTreeView,hSelection);
+
+				if(hSibling == NULL)
+					break;
+
+				hSelection = hSibling;
+			}
+		}
+
+		TreeView_SelectItem(m_hTreeView,hSelection);
+	}
+}

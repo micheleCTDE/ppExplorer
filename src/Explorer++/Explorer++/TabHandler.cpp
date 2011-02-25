@@ -1826,17 +1826,26 @@ BOOL Explorerplusplus::OnMouseWheel(WPARAM wParam,LPARAM lParam)
 
 		if(bInRect && m_bShowFolders)
 		{
-			WORD wScrollType;
-			int  i = 0;
-
-			if(zDelta > 0)
-				wScrollType = SB_LINEUP;
-			else
-				wScrollType = SB_LINEDOWN;
-
-			for(i = 0;i < TREEVIEW_WHEEL_MULTIPLIER * abs(zDelta / WHEEL_DELTA);i++)
+			if(GetKeyState(VK_MENU) & 0x80)
 			{
-				SendMessage(m_hTreeView,WM_VSCROLL,MAKEWORD(wScrollType,0),NULL);
+				m_pMyTreeView->SelectItemRelativePos(-zDelta / WHEEL_DELTA);
+
+				bInRect = TRUE;
+			}
+			else
+			{
+				WORD wScrollType;
+				int  i = 0;
+
+				if(zDelta > 0)
+					wScrollType = SB_LINEUP;
+				else
+					wScrollType = SB_LINEDOWN;
+
+				for(i = 0;i < TREEVIEW_WHEEL_MULTIPLIER * abs(zDelta / WHEEL_DELTA);i++)
+				{
+					SendMessage(m_hTreeView,WM_VSCROLL,MAKEWORD(wScrollType,0),NULL);
+				}
 			}
 		}
 		else
@@ -1860,6 +1869,12 @@ BOOL Explorerplusplus::OnMouseWheel(WPARAM wParam,LPARAM lParam)
 					OnBrowseBack();
 				else
 					OnBrowseForward();
+			}
+			else if(GetKeyState(VK_MENU) & 0x80)
+			{
+				m_pMyTreeView->SelectItemRelativePos(-zDelta / WHEEL_DELTA);
+
+				bInRect = TRUE;
 			}
 			else
 			{
