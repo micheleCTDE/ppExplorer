@@ -1147,6 +1147,11 @@ HRESULT CDropHandler::CopyTextToFile(IN TCHAR *pszDestDirectory,
 	{
 		DWORD nBytesWritten;
 
+		// Added BOM (UTF-16 LE)
+		WriteFile(hFile,(LPCVOID)L"\xFEFF",
+			sizeof(WCHAR),
+			&nBytesWritten,NULL);
+
 		WriteFile(hFile,(LPCVOID)pszText,
 			lstrlen(pszText) * sizeof(WCHAR),
 			&nBytesWritten,NULL);
