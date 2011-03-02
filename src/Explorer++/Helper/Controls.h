@@ -3,17 +3,19 @@
 
 #include <windows.h>
 
-extern void	AddPathsToComboBoxEx(HWND,TCHAR *);
-extern HWND	CreateButton(HWND,DWORD);
-extern HWND	CreateComboBox(HWND,DWORD);
-extern HWND	CreateListView(HWND,DWORD);
-extern HWND	CreateStatusBar(HWND,DWORD);
-extern HWND	CreateTabControl(HWND,UINT Style);
-extern HWND CreateToolbar(HWND hParent,DWORD dwStyle,DWORD dwExStyle);
-extern HWND	CreateTreeView(HWND,DWORD);
-extern BOOL	InitControlClasses(DWORD);
-extern int	ResizeStatusBar(HWND,int,int);
-extern void	SetComboBoxExTitleString(HWND CbEx,TCHAR *Path);
-void ListView_AddRemoveExtendedStyle(HWND hListView,DWORD dwStyle,BOOL bAdd);
+void	AddPathsToComboBoxEx(HWND,TCHAR *);
+HWND	CreateButton(HWND,DWORD);
+HWND	CreateComboBox(HWND,DWORD);
+HWND	CreateListView(HWND,DWORD);
+HWND	CreateStatusBar(HWND,DWORD);
+HWND	CreateTabControl(HWND,UINT Style);
+HWND	CreateToolbar(HWND hParent,DWORD dwStyle,DWORD dwExStyle);
+HFONT	CreateTreeViewLabelFont(void);
+HWND	CreateTreeViewLabel(const HWND Parent,const TCHAR *Text,const HFONT hFont);
+HWND	CreateTreeView(HWND,DWORD);
+BOOL	InitControlClasses(DWORD);
+int		ResizeStatusBar(HWND,int,int);
+void	SetComboBoxExTitleString(HWND CbEx,TCHAR *Path);
+void	ListView_AddRemoveExtendedStyle(HWND hListView,DWORD dwStyle,BOOL bAdd);
 
 #endif

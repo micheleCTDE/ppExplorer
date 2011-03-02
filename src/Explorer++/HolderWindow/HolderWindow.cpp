@@ -17,9 +17,6 @@
 #include "HolderWindowInternal.h"
 
 
-#define FOLDERS_TEXT_X	5
-#define FOLDERS_TEXT_Y	2
-
 #define HOLDER_CLASS_NAME	_T("Holder")
 
 ATOM				RegisterHolderWindowClass(void);
@@ -117,47 +114,9 @@ LRESULT CALLBACK CHolderWindow::HolderWndProc(HWND hwnd,UINT msg,WPARAM wParam,L
 		case WM_MOUSEMOVE:
 			return OnHolderWindowMouseMove(lParam);
 			break;
-
-		case WM_PAINT:
-			OnHolderWindowPaint(hwnd);
-			break;
 	}
 
 	return DefWindowProc(hwnd,msg,wParam,lParam);
-}
-
-/*
- * Draws the window text onto the holder
- * window.
- */
-void CHolderWindow::OnHolderWindowPaint(HWND hwnd)
-{
-	PAINTSTRUCT ps;
-	NONCLIENTMETRICS ncm;
-	HDC hdc;
-	HFONT hFont;
-	RECT rc;
-	TCHAR szHeader[64];
-
-	GetClientRect(hwnd,&rc);
-
-	hdc = BeginPaint(hwnd,&ps);
-
-	ncm.cbSize = sizeof(ncm);
-	SystemParametersInfo(SPI_GETNONCLIENTMETRICS,sizeof(NONCLIENTMETRICS),(PVOID)&ncm,0);
-	ncm.lfSmCaptionFont.lfWeight = FW_NORMAL;
-	hFont = CreateFontIndirect(&ncm.lfSmCaptionFont);
-
-	SelectObject(hdc,hFont);
-
-	GetWindowText(hwnd,szHeader,SIZEOF_ARRAY(szHeader));
-
-	SetBkMode(hdc,TRANSPARENT);
-	TextOut(hdc,FOLDERS_TEXT_X,FOLDERS_TEXT_Y,szHeader,lstrlen(szHeader));
-
-	DeleteObject(hFont);
-
-	EndPaint(hwnd,&ps);
 }
 
 void CHolderWindow::OnHolderWindowLButtonDown(LPARAM lParam)

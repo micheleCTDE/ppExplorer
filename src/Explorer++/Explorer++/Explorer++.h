@@ -1057,6 +1057,8 @@ private:
 	HWND					m_hDisplayWindow;
 	HWND					m_hTabCtrl;
 	HWND					m_hTabWindowToolbar;
+	HFONT					m_hTreeViewLabelFont;
+	HWND					m_hTreeViewLabel;
 	HWND					m_hTreeView;
 	HWND					m_hHolder;
 	HWND					m_hAddressBar;

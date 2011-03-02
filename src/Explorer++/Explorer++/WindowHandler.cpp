@@ -59,6 +59,8 @@ void Explorerplusplus::CreateFolderControls(void)
 	m_hHolder = CreateHolderWindow(m_hContainer,_T("Folders"),uStyle);
 	SetWindowSubclass(m_hHolder,TreeViewHolderProcStub,0,(DWORD_PTR)this);
 
+	m_hTreeViewLabelFont = CreateTreeViewLabelFont();
+	m_hTreeViewLabel = CreateTreeViewLabel(m_hHolder,_T("Folders"),m_hTreeViewLabelFont);
 	m_hTreeView = CreateTreeView(m_hHolder,TreeViewStyles);
 
 	SetWindowTheme(m_hTreeView,L"Explorer",NULL);

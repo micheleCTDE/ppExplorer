@@ -125,6 +125,9 @@ main rebar. */
 
 #define FOLDER_SIZE_LINE_INDEX	1
 
+#define FOLDERS_TEXT_X_POS		5
+#define FOLDERS_TEXT_BORDER		1
+
 /* The treeview is offset by a small
 amount on the left. */
 #define TREEVIEW_X_CLEARANCE		1
@@ -142,27 +145,14 @@ and the right edge of the treeview during
 a resizing operation. */
 #define TREEVIEW_DRAG_OFFSET		8
 
-#define FOLDERS_TOOLBAR_X_OFFSET	(-20)
-#define FOLDERS_TOOLBAR_Y_OFFSET	3
-
-/* Width and height of the toolbar on
-the folders pane. */
-#define FOLDERS_TOOLBAR_WIDTH		16
-#define FOLDERS_TOOLBAR_HEIGHT		16
+#define FOLDERS_TOOLBAR_WIDTH		20
+#define TAB_TOOLBAR_WIDTH			20
 
 /* Small/large toolbar image sizes. */
 #define TOOLBAR_IMAGE_SIZE_SMALL_X	16
 #define TOOLBAR_IMAGE_SIZE_SMALL_Y	16
 #define TOOLBAR_IMAGE_SIZE_LARGE_X	24
 #define TOOLBAR_IMAGE_SIZE_LARGE_Y	24
-
-#define TAB_TOOLBAR_X_OFFSET		(-20)
-#define TAB_TOOLBAR_Y_OFFSET		5
-
-/* Width and height of the toolbar that
-appears on the tab control. */
-#define TAB_TOOLBAR_WIDTH			20
-#define TAB_TOOLBAR_HEIGHT			20
 
 #define DEFAULT_COLUMN_WIDTH	150
 

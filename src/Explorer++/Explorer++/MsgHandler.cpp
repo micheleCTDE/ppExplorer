@@ -910,8 +910,11 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 		TAB_WINDOW_HEIGHT,SWP_SHOWWINDOW|SWP_NOZORDER);
 
 	/* Tab close button. */
-	SetWindowPos(m_hTabWindowToolbar,NULL,iTabBackingWidth + TAB_TOOLBAR_X_OFFSET,
-	TAB_TOOLBAR_Y_OFFSET,TAB_TOOLBAR_WIDTH,TAB_TOOLBAR_HEIGHT,SWP_SHOWWINDOW|SWP_NOZORDER);
+	SetWindowPos(m_hTabWindowToolbar,NULL,iTabBackingWidth - TAB_TOOLBAR_WIDTH,0,
+				 TAB_TOOLBAR_WIDTH,TAB_WINDOW_HEIGHT,SWP_SHOWWINDOW|SWP_NOZORDER);
+
+	SendMessage(m_hTabWindowToolbar,TB_SETBUTTONSIZE,0,
+				MAKELPARAM(TAB_TOOLBAR_WIDTH,TAB_WINDOW_HEIGHT));
 
 	if(m_bExtendTabControl &&
 		!m_bShowTabBarAtBottom)
@@ -922,6 +925,7 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 	{
 		iHolderTop = iIndentRebar;
 	}
+
 
 	/* <---- Holder window + child windows ----> */
 
@@ -938,18 +942,38 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 
 	iHolderWidth = m_TreeViewWidth;
 
+	// Holder
 	SetWindowPos(m_hHolder,NULL,0,iHolderTop,
 		iHolderWidth,iHolderHeight,SWP_NOZORDER);
 
-	/* The treeview is only slightly smaller than the holder
-	window, in both the x and y-directions. */
-	SetWindowPos(m_hTreeView,NULL,TREEVIEW_X_CLEARANCE,TREEVIEW_Y_CLEARANCE,
-		iHolderWidth - TREEVIEW_HOLDER_CLEARANCE - TREEVIEW_X_CLEARANCE,
-		iHolderHeight - TREEVIEW_Y_CLEARANCE,SWP_NOZORDER);
+	// Treeview label
+	HDC hdcTreeViewLabel = GetDC(m_hTreeViewLabel);
 
+    SelectObject(hdcTreeViewLabel,m_hTreeViewLabelFont);
+
+	TEXTMETRIC tmTreeViewLabel;
+	GetTextMetrics(hdcTreeViewLabel,&tmTreeViewLabel);
+
+	int iTreeViewLabelHeight = tmTreeViewLabel.tmHeight;
+	int iTreeViewLabelTotHeight = tmTreeViewLabel.tmHeight + (FOLDERS_TEXT_BORDER * 2);
+
+	SetWindowPos(m_hTreeViewLabel,NULL,FOLDERS_TEXT_X_POS,FOLDERS_TEXT_BORDER,
+		iHolderWidth - FOLDERS_TEXT_X_POS - FOLDERS_TOOLBAR_WIDTH,
+		iTreeViewLabelHeight,SWP_NOZORDER);
+
+	// Treeview close button
 	SetWindowPos(m_hFoldersToolbar,NULL,
-		iHolderWidth + FOLDERS_TOOLBAR_X_OFFSET,FOLDERS_TOOLBAR_Y_OFFSET,
-		FOLDERS_TOOLBAR_WIDTH,FOLDERS_TOOLBAR_HEIGHT,SWP_SHOWWINDOW|SWP_NOZORDER);
+		iHolderWidth - FOLDERS_TOOLBAR_WIDTH,FOLDERS_TEXT_BORDER,
+		FOLDERS_TOOLBAR_WIDTH,iTreeViewLabelHeight,SWP_SHOWWINDOW|SWP_NOZORDER);
+
+	SendMessage(m_hFoldersToolbar,TB_SETBUTTONSIZE,0,
+				MAKELPARAM(FOLDERS_TOOLBAR_WIDTH,iTreeViewLabelHeight));
+
+
+	// Treeview
+	SetWindowPos(m_hTreeView,NULL,TREEVIEW_X_CLEARANCE,iTreeViewLabelTotHeight,
+		iHolderWidth - TREEVIEW_HOLDER_CLEARANCE - TREEVIEW_X_CLEARANCE,
+		iHolderHeight - iTreeViewLabelTotHeight,SWP_NOZORDER);
 
 
 	/* <---- Display window ----> */
@@ -1043,6 +1067,8 @@ int Explorerplusplus::OnDestroy(void)
 
 	ImageList_Destroy(m_himlToolbarSmall);
 	ImageList_Destroy(m_himlToolbarLarge);
+
+	DeleteObject(m_hTreeViewLabelFont);
 
 	ChangeClipboardChain(m_hContainer,m_hNextClipboardViewer);
 	PostQuitMessage(0);
