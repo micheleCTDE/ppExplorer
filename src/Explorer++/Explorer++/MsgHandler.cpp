@@ -954,6 +954,8 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 	TEXTMETRIC tmTreeViewLabel;
 	GetTextMetrics(hdcTreeViewLabel,&tmTreeViewLabel);
 
+	ReleaseDC(m_hTreeViewLabel,hdcTreeViewLabel);
+	
 	int iTreeViewLabelHeight = tmTreeViewLabel.tmHeight;
 	int iTreeViewLabelTotHeight = tmTreeViewLabel.tmHeight + (FOLDERS_TEXT_BORDER * 2);
 
