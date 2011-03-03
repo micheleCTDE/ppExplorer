@@ -73,7 +73,7 @@ WPARAM wParam,LPARAM lParam)
 
 			TreeView_HitTest(m_hTreeView,&tvhi);
 
-			if(tvhi.flags != LVHT_NOWHERE && tvhi.hItem != NULL)
+			if((tvhi.flags & TVHT_ONITEM) && tvhi.hItem != NULL)
 			{
 				/* Only open an item if it was the one
 				on which the middle mouse button was
@@ -85,6 +85,11 @@ WPARAM wParam,LPARAM lParam)
 
 					CoTaskMemFree(pidl);
 				}
+			}
+			else
+			{
+				if(GetKeyState(VK_MENU) & 0x8000)
+					m_pMyTreeView->ToggleSelectedNode();
 			}
 		}
 		break;

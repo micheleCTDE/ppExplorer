@@ -372,7 +372,7 @@ void Explorerplusplus::OnListViewMButtonUp(WPARAM wParam,LPARAM lParam)
 
 	ListView_HitTest(m_hActiveListView,&ht);
 
-	if(ht.flags != LVHT_NOWHERE)
+	if(ht.flags != LVHT_NOWHERE && ht.iItem != -1)
 	{
 		/* Only open an item if it was the one
 		on which the middle mouse button was
@@ -464,6 +464,11 @@ void Explorerplusplus::OnListViewMButtonUp(WPARAM wParam,LPARAM lParam)
 				pDesktopFolder->Release();
 			}
 		}
+	}
+	else
+	{
+		if(GetKeyState(VK_MENU) & 0x8000)
+			m_pMyTreeView->ToggleSelectedNode();
 	}
 }
 
