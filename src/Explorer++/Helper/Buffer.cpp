@@ -153,9 +153,11 @@ HRESULT CBufferManager::WriteToFile(TCHAR *FileName)
 	HANDLE hFile;
 	DWORD NumBytesWritten;
 
-	/* Attempt to open the file; if it doesn't exist, create it. */
+	/* Always create new file. Otherwise when overwriting an existing file
+	we could get into a situation where we overwrite a portion of a file 
+	and at the end we have garbage left from before */
 	hFile = CreateFile(FileName,FILE_WRITE_DATA,0,NULL,
-	OPEN_ALWAYS,FILE_ATTRIBUTE_NORMAL,NULL);
+	CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,NULL);
 
 	if(hFile == INVALID_HANDLE_VALUE)
 		return E_FAIL;
