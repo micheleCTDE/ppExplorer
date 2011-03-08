@@ -428,7 +428,7 @@ void Explorerplusplus::OnListViewMButtonUp(WPARAM wParam,LPARAM lParam)
 
 							GetDisplayName(pidlComplete,szItemPath,SHGDN_FORPARSING);
 
-							hr = ResolveLink(m_hContainer,0,szItemPath,szTargetPath,SIZEOF_ARRAY(szTargetPath));
+							hr = NFileOperations::ResolveLink(m_hContainer,0,szItemPath,szTargetPath,SIZEOF_ARRAY(szTargetPath));
 
 							if(hr == S_OK)
 							{
