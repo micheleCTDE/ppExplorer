@@ -951,6 +951,10 @@ private:
 	void					MapAttributeToValue(MSXML2::IXMLDOMNode *pNode,WCHAR *wszName,WCHAR *wszValue);
 	void					MapTabAttributeValue(WCHAR *wszName,WCHAR *wszValue,InitialSettings_t *pSettings,TabInfo_t *pTabInfo);
 
+	/* Tabs. */
+	std::wstring			GetTabName(int iTab);
+	void					SetTabName(int iTab,std::wstring strName,BOOL bUseCustomName);
+
 	/* Miscellaneous. */
 	BOOL					CompareVirtualFolders(UINT uFolderCSIDL);
 	void					OnShowOptions(void);
@@ -1075,7 +1079,7 @@ private:
 	UINT					m_uTabMap[MAX_TABS];
 	std::stack<ClosedTabInfo_t>	m_closedTabs; // Data for "Reopen Closed Tab"
 
-	/* Directory-speecific settings. */
+	/* Directory-specific settings. */
 	std::list<DirectorySettings_t>	m_DirectorySettingsList;
 
 	/* User options variables. */
