@@ -163,8 +163,16 @@ HRESULT CreateNewFolder(TCHAR *Directory,TCHAR *szNewFolderName,int cchMax)
 			_T("%s\\New Folder"),Directory);
 	}
 
-	StringCchPrintf(szLongPath,SIZEOF_ARRAY(szLongPath),
-		L"\\\\?\\%s",FolderName);
+	if(PathIsUNC(FolderName))
+	{
+		StringCchPrintf(szLongPath,SIZEOF_ARRAY(szLongPath),
+			_T("\\\\?\\UNC\\%s"),&FolderName[2]);
+	}
+	else
+	{
+		StringCchPrintf(szLongPath,SIZEOF_ARRAY(szLongPath),
+			_T("\\\\?\\%s"),FolderName);
+	}
 
 	while((hFirstFile = FindFirstFile(szLongPath,&wfd))
 	!= INVALID_HANDLE_VALUE)
@@ -186,8 +194,16 @@ HRESULT CreateNewFolder(TCHAR *Directory,TCHAR *szNewFolderName,int cchMax)
 				_T("%s\\New Folder (%d)"),Directory,i);
 		}
 
-		StringCchPrintf(szLongPath,SIZEOF_ARRAY(szLongPath),
-			L"\\\\?\\%s",FolderName);
+		if(PathIsUNC(FolderName))
+		{
+			StringCchPrintf(szLongPath,SIZEOF_ARRAY(szLongPath),
+				_T("\\\\?\\UNC\\%s"),&FolderName[2]);
+		}
+		else
+		{
+			StringCchPrintf(szLongPath,SIZEOF_ARRAY(szLongPath),
+				_T("\\\\?\\%s"),FolderName);
+		}
 
 		i++;
 	}
