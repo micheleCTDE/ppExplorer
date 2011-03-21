@@ -591,6 +591,7 @@ private:
 	void					DuplicateTabToNewWindow(const int iTab);
 	void					MoveTabToNewWindow(const int iTab);
 	void					CloseTabsToTheRight(const int iTab);
+	int						GetCurrentTabId();
 
 	/* Drag and drop. */
 	void					OnDropFile(const std::list<std::wstring> &PastedFileList,POINT *ppt);

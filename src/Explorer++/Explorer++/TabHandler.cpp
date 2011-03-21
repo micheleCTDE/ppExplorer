@@ -2125,3 +2125,8 @@ void Explorerplusplus::HandleTabAction(const int iTab, const TabActionType_t tab
 			break;
 	}
 }
+
+int Explorerplusplus::GetCurrentTabId()
+{
+	return m_iObjectIndex;
+}
