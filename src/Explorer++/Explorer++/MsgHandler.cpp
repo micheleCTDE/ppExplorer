@@ -2231,8 +2231,6 @@ void Explorerplusplus::ApplyFilter(BOOL bFilterStatus)
 {
 	m_pActiveShellBrowser->ApplyFilter(bFilterStatus);
 	
-	SendMessage(m_hMainToolbar,TB_CHECKBUTTON,(WPARAM)TOOLBAR_APPLYFILTER,bFilterStatus);
-	
 	OnRefresh();	// Refresh the current tab to allow items to be sorted correctly
 }
 

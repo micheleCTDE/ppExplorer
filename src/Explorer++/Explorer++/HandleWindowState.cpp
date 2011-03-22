@@ -44,9 +44,6 @@ void Explorerplusplus::UpdateWindowStates(void)
 
 	if(m_bShowFolders)
 		SendMessage(m_hMainToolbar,TB_CHECKBUTTON,(WPARAM)TOOLBAR_FOLDERS,(LPARAM)TRUE);
-
-	SendMessage(m_hMainToolbar,TB_CHECKBUTTON,(WPARAM)TOOLBAR_APPLYFILTER,
-			    (LPARAM)m_pActiveShellBrowser->GetFilterStatus());
 }
 
 /*
