@@ -1378,6 +1378,8 @@ BEGIN
     IDS_SEPARATOR           "Separator"
     IDS_TOOLBAR_DELETEPERMANENTLY "Delete permanently"
     IDS_TOOLBAR_APPLYFILTER "Apply filter"
+	IDS_TOOLBAR_WC_SELECT	"Wildcard select..."
+	IDS_TOOLBAR_WC_DESELECT	"Wildcard deselect..."
 END
 
 STRINGTABLE

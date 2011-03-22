@@ -63,6 +63,12 @@ void Explorerplusplus::SetInitialToolbarButtons(void)
 	tb.iItemID		= TOOLBAR_APPLYFILTER;
 	m_tbInitial.push_back(tb);
 
+	tb.iItemID		= TOOLBAR_WC_SELECT;
+	m_tbInitial.push_back(tb);
+
+	tb.iItemID		= TOOLBAR_WC_DESELECT;
+	m_tbInitial.push_back(tb);
+
 	tb.iItemID		= TOOLBAR_SEPARATOR;
 	m_tbInitial.push_back(tb);
 
@@ -165,6 +171,14 @@ int Explorerplusplus::LookupToolbarButtonTextID(int iButtonID)
 		return IDS_TOOLBAR_APPLYFILTER;
 		break;
 
+	case TOOLBAR_WC_SELECT:
+		return IDS_TOOLBAR_WC_SELECT;
+		break;
+
+	case TOOLBAR_WC_DESELECT:
+		return IDS_TOOLBAR_WC_DESELECT;
+		break;
+
 	case TOOLBAR_PROPERTIES:
 		return IDS_TOOLBAR_PROPERTIES;
 		break;
@@ -261,6 +275,14 @@ int Explorerplusplus::LookupToolbarButtonImage(int iButtonID)
 			return SHELLIMAGES_FILTER;
 			break;
 
+		case TOOLBAR_WC_SELECT:
+			return SHELLIMAGES_WC_SELECT;
+			break;
+
+		case TOOLBAR_WC_DESELECT:
+			return SHELLIMAGES_WC_DESELECT;
+			break;
+
 		case TOOLBAR_PROPERTIES:
 			return SHELLIMAGES_PROPERTIES;
 			break;
@@ -354,6 +376,14 @@ BYTE Explorerplusplus::LookupToolbarButtonExtraStyles(int iButtonID)
 			break;
 
 		case TOOLBAR_APPLYFILTER:
+			return 0;
+			break;
+
+		case TOOLBAR_WC_SELECT:
+			return 0;
+			break;
+
+		case TOOLBAR_WC_DESELECT:
 			return 0;
 			break;
 
@@ -520,6 +550,18 @@ void Explorerplusplus::AddStringsToMainToolbar(void)
 	/* Double NULL terminated. */
 	szText[lstrlen(szText) + 1] = '\0';
 	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
+
+	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_WC_SELECT),
+		szText,SIZEOF_ARRAY(szText));
+	/* Double NULL terminated. */
+	szText[lstrlen(szText) + 1] = '\0';
+	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
+
+	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_WC_DESELECT),
+		szText,SIZEOF_ARRAY(szText));
+	/* Double NULL terminated. */
+	szText[lstrlen(szText) + 1] = '\0';
+	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
 }
 
 /*
@@ -545,6 +587,8 @@ void Explorerplusplus::HandleToolbarItemStates(void)
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_PROPERTIES,CanShowFileProperties());
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_DELETE,IsDeletionPossible());
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_DELETEPERMANENTLY,IsDeletionPossible());
+	//Only possible when at list one item is selected
+	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_WC_DESELECT,m_nSelected);
 
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_SHOWCOMMANDPROMPT,!bVirtualFolder);
 
