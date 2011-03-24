@@ -285,10 +285,14 @@ HRESULT CFolderView::SetCurrentViewMode(DWORD ViewMode)
 				for(i = 0;i < m_nTotalItems;i++)
 					AddToColumnQueue(i);
 
+				this->AddRef();
 				QueueUserAPC(SetAllColumnDataAPC,m_hThread,(ULONG_PTR)this);
 
 				if(m_bShowFolderSizes)
+				{
+					this->AddRef();
 					QueueUserAPC(SetAllFolderSizeColumnDataAPC,m_hFolderSizeThread,(ULONG_PTR)this);
+				}
 			}
 			break;
 

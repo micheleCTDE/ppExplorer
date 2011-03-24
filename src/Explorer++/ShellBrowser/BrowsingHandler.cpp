@@ -286,6 +286,7 @@ void inline CFolderView::InsertAwaitingItems(BOOL bInsertIntoGroup)
 		TCHAR szDrive[MAX_PATH];
 		BOOL bNetworkRemovable = FALSE;
 
+		this->AddRef();
 		QueueUserAPC(SetAllColumnDataAPC,m_hThread,(ULONG_PTR)this);
 
 		StringCchCopy(szDrive,SIZEOF_ARRAY(szDrive),m_CurDir);
@@ -301,7 +302,10 @@ void inline CFolderView::InsertAwaitingItems(BOOL bInsertIntoGroup)
 		on removable drives or networks, and we are currently
 		on such a drive, do not calculate folder sizes. */
 		if(m_bShowFolderSizes && !(m_bDisableFolderSizesNetworkRemovable && bNetworkRemovable))
+		{
+			this->AddRef();
 			QueueUserAPC(SetAllFolderSizeColumnDataAPC,m_hFolderSizeThread,(ULONG_PTR)this);
+		}
 	}
 
 	PositionDroppedItems();

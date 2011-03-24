@@ -299,6 +299,7 @@ void CALLBACK SetAllColumnDataAPC(ULONG_PTR dwParam)
 	pFolderView = (CFolderView *)dwParam;
 
 	pFolderView->SetAllColumnData();
+	pFolderView->Release();
 }
 
 /* Queueing model:
@@ -458,6 +459,7 @@ void CALLBACK SetAllFolderSizeColumnDataAPC(ULONG_PTR dwParam)
 	pFolderView = (CFolderView *)dwParam;
 
 	pFolderView->SetAllFolderSizeColumnData();
+	pFolderView->Release();
 }
 
 int CFolderView::SetAllFolderSizeColumnData(void)
