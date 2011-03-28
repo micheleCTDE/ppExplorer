@@ -304,6 +304,7 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_DoubleClickBar				= TABACTION_NONE;
 	m_MiddleClickBar				= TABACTION_NONE;
 	m_bSynchronizeTreeview			= TRUE;
+	m_bSynchronizeTreeviewUNCPath	= FALSE;
 	m_bTVAutoExpandSelected			= FALSE;
 	m_bCloseMainWindowOnTabClose	= TRUE;
 	m_bLargeToolbarIcons			= FALSE;

@@ -116,6 +116,7 @@ will need to be changed correspondingly. */
 #define HASH_SHOWTABBARATBOTTOM		4099029340
 #define HASH_SHOWTASKBARTHUMBNAILS	2202555045
 #define HASH_SYNCHRONIZETREEVIEW	1687787660
+#define HASH_SYNCHRONIZETREEVIEWUNCPATH	3000075327
 #define HASH_TVAUTOEXPAND			1228854897
 #define HASH_OVERWRITEEXISTINGFILESCONFIRMATION	1625342835
 #define HASH_LARGETOOLBARICONS		10895007
@@ -411,6 +412,8 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("StartupMode"),szValue);
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("SynchronizeTreeview"),NXMLSettings::EncodeBoolValue(m_bSynchronizeTreeview));
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("SynchronizeTreeviewUNCPath"),NXMLSettings::EncodeBoolValue(m_bSynchronizeTreeviewUNCPath));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("TVAutoExpandSelected"),NXMLSettings::EncodeBoolValue(m_bTVAutoExpandSelected));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -2265,6 +2268,10 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	case HASH_SYNCHRONIZETREEVIEW:
 		m_bSynchronizeTreeview = NXMLSettings::DecodeBoolValue(wszValue);
+		break;
+
+	case HASH_SYNCHRONIZETREEVIEWUNCPATH:
+		m_bSynchronizeTreeviewUNCPath = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_TVAUTOEXPAND:

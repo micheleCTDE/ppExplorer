@@ -58,8 +58,9 @@ void Explorerplusplus::HandleTreeViewSelection(void)
 	}
 
 	/* To improve performance, do not automatically sync the
-	treeview with network or UNC paths. */
-	if(!bNetworkPath)
+	treeview with network or UNC paths, unless the user has specifically
+	chosen to do so */
+	if(!bNetworkPath || m_bSynchronizeTreeviewUNCPath)
 	{
 		hItem = m_pMyTreeView->LocateItem(pidlDirectory);
 

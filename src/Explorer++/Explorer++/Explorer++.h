@@ -921,6 +921,9 @@ private:
 	void					SetInfoTipWindowStates(HWND hDlg);
 	void					SetFolderSizeWindowState(HWND hDlg);
 
+	/* Option->Window dialog. */
+	void					SetTreeViewSyncWindowState(HWND hDlg);
+
 	/* XML Settings. */
 	void					LoadGenericSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
 	void					SaveGenericSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
@@ -1126,6 +1129,7 @@ private:
 	BOOL					m_bShowTaskbarThumbnails;
 	BOOL					m_bShowTaskbarThumbnailsProvisional;
 	BOOL					m_bSynchronizeTreeview;
+	BOOL					m_bSynchronizeTreeviewUNCPath;
 	BOOL					m_bTVAutoExpandSelected;
 	BOOL					m_bLargeToolbarIcons;
 	BOOL					m_bPlayNavigationSound;

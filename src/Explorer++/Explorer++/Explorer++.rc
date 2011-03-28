@@ -559,10 +559,12 @@ BEGIN
     GROUPBOX        "Treeview",IDC_STATIC,5,178,240,67
     CONTROL         "Automatically synchronize treeview with main pane",IDC_OPTION_SYNCTREEVIEW,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,190,179,10
+    CONTROL         "Synchronize treeview with network/UNC paths",IDC_OPTION_SYNCTREEVIEW_UNC_PATH,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,23,203,179,10
     CONTROL         "Automatically expand nodes on selection",IDC_OPTION_TREEVIEWSELECTIONEXPAND,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,203,146,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,216,146,10
     CONTROL         "&Disable treeview delay",IDC_OPTION_TREEVIEWDELAY,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,216,88,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,229,88,10
     CONTROL         "Show &zip files as folders",IDC_OPTION_TREEVIEWZIPFOLDERS,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,229,105,10
     GROUPBOX        "Display Window",IDC_STATIC,5,246,240,30

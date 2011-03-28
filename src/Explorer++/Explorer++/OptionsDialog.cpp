@@ -801,6 +801,8 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 				CheckDlgButton(hDlg,IDC_OPTION_PRIVILEGELEVELINTITLEBAR,BST_CHECKED);
 			if(m_bSynchronizeTreeview)
 				CheckDlgButton(hDlg,IDC_OPTION_SYNCTREEVIEW,BST_CHECKED);
+			if(m_bSynchronizeTreeviewUNCPath)
+				CheckDlgButton(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH,BST_CHECKED);
 			if(m_bTVAutoExpandSelected)
 				CheckDlgButton(hDlg,IDC_OPTION_TREEVIEWSELECTIONEXPAND,BST_CHECKED);
 			if(!m_bTreeViewDelayEnabled)
@@ -815,6 +817,8 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 				CheckDlgButton(hDlg,IDC_OPTION_FULLROWSELECT,BST_CHECKED);
 			if(m_bTreeViewShowZipFolders)
 				CheckDlgButton(hDlg,IDC_OPTION_TREEVIEWZIPFOLDERS,BST_CHECKED);
+
+			SetTreeViewSyncWindowState(hDlg);
 		}
 		break;
 
@@ -829,7 +833,6 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 		case IDC_SETTINGS_CHECK_TITLEPATH:
 		case IDC_OPTION_USERNAMEINTITLEBAR:
 		case IDC_OPTION_PRIVILEGELEVELINTITLEBAR:
-		case IDC_OPTION_SYNCTREEVIEW:
 		case IDC_OPTION_TREEVIEWSELECTIONEXPAND:
 		case IDC_OPTION_TREEVIEWDELAY:
 		case IDC_OPTION_EXTENDTABCONTROL:
@@ -837,6 +840,12 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 		case IDC_OPTION_CHECKBOXSELECTION:
 		case IDC_OPTION_FULLROWSELECT:
 		case IDC_OPTION_TREEVIEWZIPFOLDERS:
+		case IDC_OPTION_SYNCTREEVIEW_UNC_PATH:
+			PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
+			break;
+
+		case IDC_OPTION_SYNCTREEVIEW:
+			SetTreeViewSyncWindowState(hDlg);
 			PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 			break;
 		}
@@ -875,6 +884,9 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 						== BST_CHECKED);
 
 					m_bSynchronizeTreeview = (IsDlgButtonChecked(hDlg,IDC_OPTION_SYNCTREEVIEW)
+						== BST_CHECKED);
+
+					m_bSynchronizeTreeviewUNCPath = (IsDlgButtonChecked(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH)
 						== BST_CHECKED);
 
 					m_bTVAutoExpandSelected = (IsDlgButtonChecked(hDlg,IDC_OPTION_TREEVIEWSELECTIONEXPAND)
@@ -1594,4 +1606,14 @@ void Explorerplusplus::SetFolderSizeWindowState(HWND hDlg)
 		== BST_CHECKED);
 
 	EnableWindow(hFolderSizesNeworkRemovable,bEnable);
+}
+
+void Explorerplusplus::SetTreeViewSyncWindowState(HWND hDlg)
+{
+	HWND  hTreeViewUNCSync = GetDlgItem(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH);
+
+	BOOL bEnable = (IsDlgButtonChecked(hDlg,IDC_OPTION_SYNCTREEVIEW)
+		== BST_CHECKED);
+
+	EnableWindow(hTreeViewUNCSync,bEnable);
 }
