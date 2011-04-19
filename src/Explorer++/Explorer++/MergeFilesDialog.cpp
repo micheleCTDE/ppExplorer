@@ -32,7 +32,8 @@ const TCHAR CMergeFilesDialogPersistentSettings::SETTINGS_KEY[] = _T("MergeFiles
 
 CMergeFilesDialog::CMergeFilesDialog(HINSTANCE hInstance,
 	int iResource,HWND hParent,std::wstring strOutputDirectory,
-	std::list<std::wstring> FullFilenameList,BOOL bShowFriendlyDates) :
+	std::list<std::wstring> FullFilenameList,BOOL bShowFriendlyDates,
+	IExplorerplusplus *pexpp) :
 CBaseDialog(hInstance,iResource,hParent,true)
 {
 	m_strOutputDirectory	= strOutputDirectory;

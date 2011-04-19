@@ -53,8 +53,7 @@ class CMergeFilesDialog : public CBaseDialog
 {
 public:
 
-	CMergeFilesDialog(HINSTANCE hInstance,int iResource,HWND hParent,std::wstring strOutputDirectory,std::list<std::wstring> FullFilenameList,BOOL bShowFriendlyDates);
-					  std::list<std::wstring> FullFilenameList,IExplorerplusplus *pexpp);
+	CMergeFilesDialog(HINSTANCE hInstance,int iResource,HWND hParent,std::wstring strOutputDirectory,std::list<std::wstring> FullFilenameList,BOOL bShowFriendlyDates,IExplorerplusplus *pexpp);
 	~CMergeFilesDialog();
 
 protected:
