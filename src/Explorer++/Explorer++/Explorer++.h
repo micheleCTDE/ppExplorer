@@ -1046,7 +1046,6 @@ private:
 	HWND					m_hLastActiveWindow;
 	HWND					m_hNextClipboardViewer;
 	LPITEMIDLIST			m_pidlDirectory;
-	HMENU					m_hViewBySubMenu;
 	HMENU					m_hArrangeSubMenu;
 	HMENU					m_hGroupBySubMenu;
 	HMENU					m_hBookmarksMenu;

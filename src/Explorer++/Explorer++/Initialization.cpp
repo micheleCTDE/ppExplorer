@@ -81,13 +81,11 @@ void Explorerplusplus::InitializeMenus(void)
 		mii.dwTypeData	= szText;
 		InsertMenuItem(hMenu,IDM_VIEW_PLACEHOLDER,FALSE,&mii);				// Main menu view
 		InsertMenuItem(m_hViewsMenu,IDM_VIEW_PLACEHOLDER,FALSE,&mii);		// Toolbar view
-		InsertMenuItem(m_hViewBySubMenu,IDM_VIEW_PLACEHOLDER,FALSE,&mii);	// RClick context menu
 	}
 
 	/* Delete the placeholder menu. */
 	DeleteMenu(hMenu,IDM_VIEW_PLACEHOLDER,MF_BYCOMMAND);
 	DeleteMenu(m_hViewsMenu,IDM_VIEW_PLACEHOLDER,MF_BYCOMMAND);
-	DeleteMenu(m_hViewBySubMenu,IDM_VIEW_PLACEHOLDER,MF_BYCOMMAND);
 
 	nTopLevelMenus = GetMenuItemCount(hMenu);
 

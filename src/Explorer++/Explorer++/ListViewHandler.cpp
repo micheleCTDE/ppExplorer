@@ -1308,11 +1308,6 @@ HMENU Explorerplusplus::InitializeRightClickMenu(void)
 
 	mii.cbSize		= sizeof(mii);
 	mii.fMask		= MIIM_SUBMENU;
-	mii.hSubMenu	= m_hArrangeSubMenu;
-	SetMenuItemInfo(hMenu,IDM_POPUP_SORTBY,FALSE,&mii);
-
-	mii.cbSize		= sizeof(mii);
-	mii.fMask		= MIIM_SUBMENU;
 	mii.hSubMenu	= m_hGroupBySubMenu;
 	SetMenuItemInfo(hMenu,IDM_POPUP_GROUPBY,FALSE,&mii);
 
