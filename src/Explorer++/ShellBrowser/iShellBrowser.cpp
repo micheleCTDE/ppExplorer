@@ -1404,7 +1404,7 @@ void CFolderView::SetFilterPattern(TCHAR *szFilterPattern)
 			}
 			else
 			{
-				m_rxFilterPattern.assign(szFilterPattern,regex_constants::icase);
+				m_rxFilterPattern.assign(szFilterPattern,std::regex_constants::icase);
 			}
 		}
 		catch(std::exception)
