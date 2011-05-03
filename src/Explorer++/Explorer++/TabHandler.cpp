@@ -1790,6 +1790,11 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 				}
 			}
 		}
+		else if(GetKeyState(VK_MENU) & 0x80)
+		{
+			m_pMyTreeView->SelectItemRelativePos(-zDelta / WHEEL_DELTA);
+			bMessageHandled = TRUE;
+		}
 		else
 		{
 			if(MousewheelSource != MOUSEWHEEL_SOURCE_LISTVIEW)
@@ -1801,7 +1806,12 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 	}
 	else if(hwnd == m_hTreeView)
 	{
-		if(MousewheelSource != MOUSEWHEEL_SOURCE_TREEVIEW)
+		if(GetKeyState(VK_MENU) & 0x80)
+		{
+			m_pMyTreeView->SelectItemRelativePos(-zDelta / WHEEL_DELTA);
+			bMessageHandled = TRUE;
+		}
+		else if(MousewheelSource != MOUSEWHEEL_SOURCE_TREEVIEW)
 		{
 			bMessageHandled = TRUE;
 			SendMessage(m_hTreeView,WM_MOUSEWHEEL,wParam,lParam);
@@ -1811,37 +1821,88 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 	{
 		bMessageHandled = TRUE;
 
-		HWND hUpDown = FindWindowEx(m_hTabCtrl,NULL,UPDOWN_CLASS,NULL);
-
-		if(hUpDown != NULL)
+		// Mouse wheel on tab control
+		if (GetKeyState(VK_CONTROL) & 0x80)
 		{
-			BOOL bSuccess;
-			int iPos = static_cast<int>(SendMessage(hUpDown,UDM_GETPOS32,0,reinterpret_cast<LPARAM>(&bSuccess)));
+			// If CTRL is pressed, switch to next/previous tab
+			TCITEM tcItem;
+			int iNumTabs;
+			int iTabIdx;
 
-			if(bSuccess)
+			iNumTabs = TabCtrl_GetItemCount(m_hTabCtrl);
+
+			for(iTabIdx = 0;iTabIdx < iNumTabs;iTabIdx++)
 			{
-				int iScrollPos = iPos;
+				tcItem.mask = TCIF_PARAM;
+				TabCtrl_GetItem(m_hTabCtrl,iTabIdx,&tcItem);
 
-				int iLow;
-				int iHigh;
-				SendMessage(hUpDown,UDM_GETRANGE32,reinterpret_cast<WPARAM>(&iLow),reinterpret_cast<LPARAM>(&iHigh));
-
-				if(m_zDeltaTotal < 0)
+				if((int)tcItem.lParam == m_iObjectIndex)
 				{
-					if(iScrollPos < iHigh)
+					break;
+				}
+			}
+
+			if(iTabIdx < iNumTabs)
+			{
+				if(zDelta < 0)
+				{
+					if((--iTabIdx) < 0)
 					{
-						iScrollPos++;
+						iTabIdx = iNumTabs - 1;
 					}
 				}
 				else
 				{
-					if(iScrollPos > iLow)
+					if((++iTabIdx) >= iNumTabs)
 					{
-						iScrollPos--;
+						iTabIdx = 0;
 					}
 				}
 
-				SendMessage(m_hTabCtrl,WM_HSCROLL,MAKEWPARAM(SB_THUMBPOSITION,iScrollPos),NULL);
+				OnSelectTab(iTabIdx,TRUE);
+			}
+		}
+		else
+		{
+			HWND hUpDown = FindWindowEx(m_hTabCtrl,NULL,UPDOWN_CLASS,NULL);
+
+			if(hUpDown != NULL)
+			{
+				BOOL bSuccess;
+				int iPos = static_cast<int>(SendMessage(hUpDown,UDM_GETPOS32,0,reinterpret_cast<LPARAM>(&bSuccess)));
+
+				if(bSuccess)
+				{
+					int iScrollPos = iPos;
+					int iLow;
+					int iHigh;
+
+					/* To avoid any error with scrolling, refresh the updown control range.
+					This is necessary because at startup, the high value is not set until
+					we do something (i.e. clicking, refreshing, changing directory...) since the
+					call to "FindWindowEx(m_hTabCtrl,NULL,UPDOWN_CLASS,NULL);" in 
+					"HandleTabCtrlRange" return a NULL handle. */
+					HandleTabCtrlRange();
+
+					SendMessage(hUpDown,UDM_GETRANGE32,reinterpret_cast<WPARAM>(&iLow),reinterpret_cast<LPARAM>(&iHigh));
+
+					if(m_zDeltaTotal < 0)
+					{
+						if(iScrollPos < iHigh)
+						{
+							iScrollPos++;
+						}
+					}
+					else
+					{
+						if(iScrollPos > iLow)
+						{
+							iScrollPos--;
+						}
+					}
+
+					SendMessage(m_hTabCtrl,WM_HSCROLL,MAKEWPARAM(SB_THUMBPOSITION,iScrollPos),NULL);
+				}
 			}
 		}
 	}
