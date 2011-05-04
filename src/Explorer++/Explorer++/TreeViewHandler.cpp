@@ -559,7 +559,12 @@ int Explorerplusplus::OnTreeViewEndLabelEdit(LPARAM lParam)
 	filename. */
 	StringCchCopy(NewFileName,SIZEOF_ARRAY(NewFileName),m_OldTreeViewFileName);
 	PathRemoveFileSpec(NewFileName);
-	BOOL bRes = PathAppend(NewFileName,pdi->item.pszText);
+
+	// Remove leading and trailing spaces in new filename
+	std::wstring wText = pdi->item.pszText;
+	TrimString(wText,_T(" "));
+
+	BOOL bRes = PathAppend(NewFileName,wText.c_str());
 
 	if(!bRes)
 	{
@@ -569,8 +574,6 @@ int Explorerplusplus::OnTreeViewEndLabelEdit(LPARAM lParam)
 	CFileActionHandler::RenamedItem_t RenamedItem;
 	RenamedItem.strOldFilename = m_OldTreeViewFileName;
 	RenamedItem.strNewFilename = NewFileName;
-
-	TrimStringRight(RenamedItem.strNewFilename,_T(" "));
 
 	std::list<CFileActionHandler::RenamedItem_t> RenamedItemList;
 	RenamedItemList.push_back(RenamedItem);

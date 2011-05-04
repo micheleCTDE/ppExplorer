@@ -1030,7 +1030,11 @@ BOOL Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 	m_pActiveShellBrowser->QueryName(pItem->iItem,OldName);
 	PathAppend(OldFileName,OldName);
 
-	BOOL bRes = PathAppend(NewFileName,pItem->pszText);
+	// Remove leading and trailing spaces in new filename
+	std::wstring wText = pItem->pszText;
+	TrimString(wText,_T(" "));
+
+	BOOL bRes = PathAppend(NewFileName,wText.c_str());
 
 	if(!bRes)
 	{
@@ -1064,8 +1068,6 @@ BOOL Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 	CFileActionHandler::RenamedItem_t RenamedItem;
 	RenamedItem.strOldFilename = OldFileName;
 	RenamedItem.strNewFilename = NewFileName;
-
-	TrimStringRight(RenamedItem.strNewFilename,_T(" "));
 
 	std::list<CFileActionHandler::RenamedItem_t> RenamedItemList;
 	RenamedItemList.push_back(RenamedItem);
