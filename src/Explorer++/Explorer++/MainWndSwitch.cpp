@@ -1348,40 +1348,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			}
 			break;
 
-		case IDM_BOOKMARKS_BOOKMARKALLTABS:
-			{
-				AddBookmarkInfo_t abi;
-
-				abi.pContainer		= (void *)this;
-				abi.pParentBookmark	= NULL;
-
-				int NumTabs = TabCtrl_GetItemCount(m_hTabCtrl);
-				for (int i = 0;i < NumTabs;i++)
-				{
-					TCITEM tcItem;
-
-					tcItem.mask = TCIF_PARAM;
-					TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
-
-					abi.pidlDirectory	= m_pShellBrowser[tcItem.lParam]->QueryCurrentDirectoryIdl();
-					abi.bExpandInitial	= FALSE;
-
-					DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_ADD_BOOKMARK),
-						hwnd,BookmarkTabDlgProcStub,(LPARAM)&abi);
-
-					CoTaskMemFree(abi.pidlDirectory);
-				}
-
-				/* It's possible the dialog may have been cancelled
-				or closed, but that the bookmarks menu still needs
-				to be updated. This is the case when (for example),
-				a new bookmark folder is created, and the dialog
-				is cancelled. */
-				InsertBookmarksIntoMenu();
-			}
-
-			break;
-
 		case TOOLBAR_ORGANIZEBOOKMARKS:
 		case IDM_BOOKMARKS_ORGANIZEBOOKMARKS:
 			DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_ORGANIZE_BOOKMARKS),

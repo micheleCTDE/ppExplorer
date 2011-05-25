@@ -9,13 +9,14 @@
 #include "../Helper/BaseDialog.h"
 #include "../Helper/SetDefaultFileManager.h"
 #include "../Helper/FileActionHandler.h"
+#include "../Helper/Bookmark.h"
 #include "Explorer++_internal.h"
 #import <msxml3.dll> raw_interfaces_only
 
 void InsertFolderItemsIntoComboBoxInternal(HWND hCreateIn,Bookmark_t *pBookmark);
 
 #define MAX_TABS					100
-#define MENU_BOOKMARK_STARTPOS		4
+#define MENU_BOOKMARK_STARTPOS		3
 #define MENU_BOOKMARK_STARTID		10000
 #define MENU_BOOKMARK_ENDID			11000
 #define MENU_HEADER_STARTID			12000
@@ -858,7 +859,6 @@ private:
 	void					MoveColumnItem(HWND hDlg,BOOL bUp);
 	void					OrganizeBookmarksMove(HWND hDlg,BOOL bUp);
 	void					OnOrganizeBookmarksDelete(HWND hDlg);
-	void					OnOrganizeBookmarksDeleteAll(HWND hDlg);
 	void					OnOrganizeBookmarksOk(HWND hDlg);
 	void					OnOrganizeBookmarksProperties(HWND hDlg);
 	void					OnOrganizeBookmarksDoubleClick(HWND hDlg,LPARAM lParam);
@@ -916,7 +916,6 @@ private:
 	void					InsertBookmarksIntoMenuInternal(HMENU hMenu,Bookmark_t *pBookmark,int iStartPos);
 	void					RemoveAllBookmarksFromMenu(void);
 	BOOL					DeleteBookmarkSafe(HWND hwnd,void *pBookmarkHandle);
-	BOOL					DeleteAllBookmarksSafe(HWND hwnd);
 
 	/* Filtering. */
 	void					ToggleFilterStatus(void);

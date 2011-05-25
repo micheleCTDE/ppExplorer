@@ -87,10 +87,6 @@ INT_PTR CALLBACK Explorerplusplus::OrganizeBookmarks(HWND hDlg,UINT uMsg,WPARAM 
 					OnOrganizeBookmarksDelete(hDlg);
 					break;
 
-				case IDC_ORGANIZE_DELETEALL:
-					OnOrganizeBookmarksDeleteAll(hDlg);
-					break;
-
 				case IDM_BOOKMARK_PROPERTIES:
 				case IDC_ORGANIZE_PROPERTIES:
 					OnOrganizeBookmarksProperties(hDlg);
@@ -598,18 +594,6 @@ void Explorerplusplus::OnOrganizeBookmarksDelete(HWND hDlg)
 			NExplorerplusplus::WINDOW_NAME,MB_OK|MB_ICONINFORMATION|MB_DEFBUTTON2);
 	}
 
-}
-
-void Explorerplusplus::OnOrganizeBookmarksDeleteAll(HWND hDlg)
-{
-	if(DeleteAllBookmarksSafe(hDlg))
-	{
-		ListView_DeleteAllItems(GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS));
-		RemoveAllItemFromBookmarksToolbar();
-		RemoveAllBookmarksFromMenu();
-
-		g_bBookmarksAltered = TRUE;
-	}
 }
 
 void Explorerplusplus::OnOrganizeBookmarksInitMenu(HWND hDlg,WPARAM wParam)

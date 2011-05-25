@@ -793,23 +793,3 @@ BOOL Explorerplusplus::DeleteBookmarkSafe(HWND hwnd,void *pBookmarkHandle)
 
 	return FALSE;
 }
-
-BOOL Explorerplusplus::DeleteAllBookmarksSafe(HWND hwnd)
-{
-	TCHAR szInfoMsg[128];
-	int	iMessageBoxReturn;
-
-	LoadString(g_hLanguageModule,IDS_BOOKMARK_DELETEALL,
-		szInfoMsg,SIZEOF_ARRAY(szInfoMsg));
-
-	iMessageBoxReturn = MessageBox(hwnd,szInfoMsg,
-		NExplorerplusplus::WINDOW_NAME,MB_YESNO|MB_ICONINFORMATION|MB_DEFBUTTON2);
-
-	if(iMessageBoxReturn == IDYES)
-	{
-		m_Bookmark.DeleteAllBookmarks();
-		return TRUE;
-	}
-
-	return FALSE;
-}
