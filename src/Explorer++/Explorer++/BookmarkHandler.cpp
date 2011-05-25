@@ -76,9 +76,30 @@ void Explorerplusplus::InsertBookmarksIntoMenu(void)
 {
 	Bookmark_t		RootBookmark;
 	Bookmark_t		FirstChild;
+	MENUITEMINFO	mii;
 	HRESULT			hr;
+	int				nBookmarksAddedToMenu;
+	int				i = 0;
 
-	RemoveAllBookmarksFromMenu();
+	nBookmarksAddedToMenu = GetMenuItemCount(m_hBookmarksMenu) - 3;
+
+	if(nBookmarksAddedToMenu > 0)
+	{
+		/* First, delete any previous bookmarks from the
+		menu. */
+		for(i = nBookmarksAddedToMenu - 1;i >= 0;i--)
+		{
+			mii.cbSize	= sizeof(mii);
+			mii.fMask	= MIIM_DATA;
+			GetMenuItemInfo(m_hBookmarksMenu,MENU_BOOKMARK_STARTPOS + i,TRUE,&mii);
+
+			free((void *)mii.dwItemData);
+
+			DeleteMenu(m_hBookmarksMenu,MENU_BOOKMARK_STARTPOS + i,MF_BYPOSITION);
+		}
+
+		g_iStartId = MENU_BOOKMARK_STARTID;
+	}
 
 	m_Bookmark.GetRoot(&RootBookmark);
 
@@ -293,163 +314,6 @@ void Explorerplusplus::UpdateToolbarButton(Bookmark_t *pBookmark)
 				break;
 			}
 		}
-	}
-}
-
-void Explorerplusplus::InsertBookmarksIntoTreeView(HWND hTreeView,
-HTREEITEM hParent,Bookmark_t *pBookmark)
-{
-	TVINSERTSTRUCT	tvis;
-	TVITEMEX		tvItemEx;
-	HTREEITEM		hTreeItem;
-	Bookmark_t		Child;
-	HRESULT			hr;
-
-	hr = m_Bookmark.GetChild(pBookmark,&Child);
-
-	tvItemEx.mask			= TVIF_TEXT|TVIF_CHILDREN|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM;
-	tvItemEx.pszText		= pBookmark->szItemName;
-	tvItemEx.cChildren		= (hr == S_OK);
-	tvItemEx.iImage			= SHELLIMAGES_NEWTAB;
-	tvItemEx.iSelectedImage	= SHELLIMAGES_NEWTAB;
-	tvItemEx.lParam			= (LPARAM)pBookmark->pHandle;
-
-	tvis.hParent		= hParent;
-	tvis.hInsertAfter	= TVI_ROOT;
-	tvis.itemex			= tvItemEx;
-	hTreeItem = TreeView_InsertItem(hTreeView,&tvis);
-
-	InsertBookmarksIntoTreeViewInternal(hTreeView,hTreeItem,pBookmark);
-}
-
-void Explorerplusplus::InsertBookmarksIntoTreeViewInternal(HWND hTreeView,
-HTREEITEM hParent,Bookmark_t *pBookmark)
-{
-	TVINSERTSTRUCT	tvis;
-	TVITEMEX		tvItemEx;
-	HTREEITEM		hTreeItem;
-	Bookmark_t		FirstChild;
-	int iImage;
-	int cChildren;
-	HRESULT			hr;
-
-	hr = m_Bookmark.GetChild(pBookmark,&FirstChild);
-
-	while(SUCCEEDED(hr))
-	{
-		if(FirstChild.Type == BOOKMARK_TYPE_BOOKMARK)
-		{
-			cChildren = 0;
-			iImage = SHELLIMAGES_FAV;
-		}
-		else
-		{
-			cChildren = (hr == S_OK);
-			iImage = SHELLIMAGES_NEWTAB;
-		}
-
-		tvItemEx.mask			= TVIF_TEXT|TVIF_CHILDREN|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM;
-		tvItemEx.pszText		= FirstChild.szItemName;
-		tvItemEx.cChildren		= cChildren;
-		tvItemEx.iImage			= iImage;
-		tvItemEx.iSelectedImage	= iImage;
-		tvItemEx.lParam			= (LPARAM)FirstChild.pHandle;
-
-		tvis.hParent		= hParent;
-		tvis.hInsertAfter	= TVI_LAST;
-		tvis.itemex			= tvItemEx;
-		hTreeItem = TreeView_InsertItem(hTreeView,&tvis);
-
-		if(FirstChild.Type == BOOKMARK_TYPE_FOLDER)
-		{
-			/*hr = m_Bookmark.GetChild(&FirstChild,&SecondChild);
-
-			if(SUCCEEDED(hr))*/
-			{
-				InsertBookmarksIntoTreeViewInternal(hTreeView,hTreeItem,&FirstChild);
-			}
-		}
-
-		hr = m_Bookmark.GetNextBookmarkSibling(&FirstChild,&FirstChild);
-	}
-
-	hr = m_Bookmark.GetChild(pBookmark,&FirstChild);
-}
-
-void Explorerplusplus::InsertBookmarkFolderItemsIntoTreeView(HWND hFolders,
-HTREEITEM hParent,Bookmark_t *pBookmark)
-{
-	TVINSERTSTRUCT	tvis;
-	TVITEMEX		tvItemEx;
-	HTREEITEM		hTreeItem;
-	Bookmark_t		Child;
-	Bookmark_t		Sibling;
-	HRESULT			hr;
-
-	hr = m_Bookmark.GetChildFolder(pBookmark,&Child);
-
-	tvItemEx.mask			= TVIF_TEXT | TVIF_CHILDREN | TVIF_IMAGE | TVIF_SELECTEDIMAGE | TVIF_PARAM;
-	tvItemEx.pszText		= pBookmark->szItemName;
-	tvItemEx.cChildren		= (hr == S_OK);
-	tvItemEx.iImage			= SHELLIMAGES_NEWTAB;
-	tvItemEx.iSelectedImage	= SHELLIMAGES_NEWTAB;
-	tvItemEx.lParam			= (LPARAM)pBookmark->pHandle;
-
-	tvis.hParent		= hParent;
-	tvis.hInsertAfter	= TVI_SORT;
-	tvis.itemex			= tvItemEx;
-	hTreeItem = TreeView_InsertItem(hFolders,&tvis);
-
-	if(SUCCEEDED(hr))
-	{
-		InsertBookmarkFolderItemsIntoTreeView(hFolders,hTreeItem,&Child);
-	}
-
-	hr = m_Bookmark.GetNextFolderSibling(pBookmark,&Sibling);
-	
-	if(SUCCEEDED(hr))
-	{
-		InsertBookmarkFolderItemsIntoTreeView(hFolders,hParent,&Sibling);
-	}
-}
-
-void Explorerplusplus::InsertBookmarksIntoListView(HWND hBookmarks,Bookmark_t *pBookmark)
-{
-	LVITEM			lvItem;
-	Bookmark_t		*pCurrentBookmark;
-	Bookmark_t		Sibling;
-	HRESULT			hr = S_OK;
-	int				iItem = 0;
-	int				iImage;
-
-	pCurrentBookmark = pBookmark;
-
-	while(SUCCEEDED(hr))
-	{
-		if(pCurrentBookmark->Type == BOOKMARK_TYPE_BOOKMARK)
-			iImage = SHELLIMAGES_FAV;
-		else
-			iImage = SHELLIMAGES_NEWTAB;
-
-		lvItem.mask		= LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM;
-		lvItem.iItem	= iItem;
-		lvItem.iSubItem	= 0;
-		lvItem.pszText	= pCurrentBookmark->szItemName;
-		lvItem.iImage	= iImage;
-		lvItem.lParam	= (LPARAM)pCurrentBookmark->pHandle;
-		ListView_InsertItem(hBookmarks,&lvItem);
-
-		if(pCurrentBookmark->Type == BOOKMARK_TYPE_BOOKMARK)
-		{
-			ListView_SetItemText(hBookmarks,iItem,1,pCurrentBookmark->szLocation);
-			ListView_SetItemText(hBookmarks,iItem,2,pCurrentBookmark->szItemDescription);
-		}
-
-		hr = m_Bookmark.GetNextBookmarkSibling(pCurrentBookmark,&Sibling);
-
-		pCurrentBookmark = &Sibling;
-
-		iItem++;
 	}
 }
 
@@ -714,46 +578,6 @@ void Explorerplusplus::RemoveItemFromBookmarksToolbar(void *pBookmarkHandle)
 			}
 		}
 	}
-}
-
-void Explorerplusplus::RemoveAllBookmarksFromMenu(void)
-{
-	MENUITEMINFO mii;
-	int			 nBookmarksAddedToMenu;
-	int			 i = 0;
-
-	nBookmarksAddedToMenu = GetMenuItemCount(m_hBookmarksMenu) - MENU_BOOKMARK_STARTPOS;
-
-	if(nBookmarksAddedToMenu > 0)
-	{
-		for(i = nBookmarksAddedToMenu - 1;i >= 0;i--)
-		{
-			mii.cbSize	= sizeof(mii);
-			mii.fMask	= MIIM_DATA;
-			GetMenuItemInfo(m_hBookmarksMenu,MENU_BOOKMARK_STARTPOS + i,TRUE,&mii);
-
-			free(reinterpret_cast<void *>(mii.dwItemData));
-
-			DeleteMenu(m_hBookmarksMenu,MENU_BOOKMARK_STARTPOS + i,MF_BYPOSITION);
-		}
-
-		g_iStartId = MENU_BOOKMARK_STARTID;
-	}
-}
-
-void Explorerplusplus::RemoveAllItemFromBookmarksToolbar()
-{
-	int			nButtons;
-	int			i = 0;
-
-	nButtons = (int)SendMessage(m_hBookmarksToolbar,TB_BUTTONCOUNT,0,0);
-
-	for(i = nButtons-1;i >= 0;i--)
-	{
-		SendMessage(m_hBookmarksToolbar,TB_DELETEBUTTON,i,0);
-	}
-
-	UpdateToolbarBandSizing(m_hMainRebar,m_hBookmarksToolbar);
 }
 
 HRESULT Explorerplusplus::ExpandAndBrowsePath(TCHAR *szPath)
