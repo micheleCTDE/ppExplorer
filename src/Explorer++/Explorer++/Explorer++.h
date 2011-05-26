@@ -978,6 +978,7 @@ private:
 	IDirectoryMonitor *		m_pDirMon;
 	CMyTreeView *			m_pMyTreeView;
 	CBookmark				m_Bookmark;
+	BookmarkFolder *		m_bfAllBookmarks;
 	CCustomMenu *			m_pCustomMenu;
 	CStatusBar *			m_pStatusBar;
 	HANDLE					m_hIconThread;
