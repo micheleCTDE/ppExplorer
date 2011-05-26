@@ -141,7 +141,7 @@ a resizing operation. */
 #define TREEVIEW_DRAG_OFFSET		8
 
 #define FOLDERS_TOOLBAR_WIDTH		20
-#define TAB_TOOLBAR_WIDTH			20
+
 
 /* Small/large toolbar image sizes. */
 #define TOOLBAR_IMAGE_SIZE_SMALL_X	16

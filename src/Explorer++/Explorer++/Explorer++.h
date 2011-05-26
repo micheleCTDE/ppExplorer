@@ -433,7 +433,6 @@ private:
 	void					OnLockTab(const int iTab);
 	void					OnLockTabInternal(const int iTab,const int iTabId);
 	void					OnLockTabAndAddress(const int iTab);
-	void					HandleTabToolbarItemStates(void);
 	void					OnAutoSizeColumns(void);
 	BOOL					OnMeasureItem(WPARAM wParam,LPARAM lParam);
 	BOOL					OnDrawItem(WPARAM wParam,LPARAM lParam);
@@ -909,7 +908,6 @@ private:
 	HWND					m_hMainRebar;
 	HWND					m_hDisplayWindow;
 	HWND					m_hTabCtrl;
-	HWND					m_hTabWindowToolbar;
 	HFONT					m_hTreeViewLabelFont;
 	HWND					m_hTreeViewLabel;
 	HWND					m_hTreeView;

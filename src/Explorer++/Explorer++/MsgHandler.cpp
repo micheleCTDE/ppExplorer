@@ -1000,15 +1000,8 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 		iTabTop,iTabBackingWidth,
 		TAB_WINDOW_HEIGHT,uFlags);
 
-	SetWindowPos(m_hTabCtrl,NULL,0,0,iTabBackingWidth - 25,
+	SetWindowPos(m_hTabCtrl,NULL,0,0,iTabBackingWidth,
 		TAB_WINDOW_HEIGHT,SWP_SHOWWINDOW|SWP_NOZORDER);
-
-	/* Tab close button. */
-	SetWindowPos(m_hTabWindowToolbar,NULL,iTabBackingWidth - TAB_TOOLBAR_WIDTH,0,
-				 TAB_TOOLBAR_WIDTH,TAB_WINDOW_HEIGHT,SWP_SHOWWINDOW|SWP_NOZORDER);
-
-	SendMessage(m_hTabWindowToolbar,TB_SETBUTTONSIZE,0,
-				MAKELPARAM(TAB_TOOLBAR_WIDTH,TAB_WINDOW_HEIGHT));
 
 	if(m_bExtendTabControl &&
 		!m_bShowTabBarAtBottom)

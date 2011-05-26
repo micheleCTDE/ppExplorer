@@ -1193,8 +1193,6 @@ HRESULT Explorerplusplus::CloseTab(int TabIndex)
 	m_pFolderView[ListViewIndex]->Release();
 	m_pFolderView[ListViewIndex] = NULL;
 
-	HandleTabToolbarItemStates();
-
 	if(!m_bAlwaysShowTabBar)
 	{
 		if(TabCtrl_GetItemCount(m_hTabCtrl) == 1)
@@ -1579,7 +1577,6 @@ void Explorerplusplus::InitializeTabs(void)
 	Only contains the close buton used to close tabs. */
 	LoadString(g_hLanguageModule,IDS_TAB_CLOSE_TIP,
 		szTabCloseTip,SIZEOF_ARRAY(szTabCloseTip));
-	m_hTabWindowToolbar	= CreateTabToolbar(m_hTabBacking,TABTOOLBAR_CLOSE,szTabCloseTip);
 }
 
 void Explorerplusplus::AddDefaultTabIcons(HIMAGELIST himlTab)
@@ -1687,12 +1684,6 @@ void Explorerplusplus::OnLockTabInternal(const int iTab,const int iTabId)
 	}
 
 	SetTabIcon(iTab,iTabId);
-
-	/* If the tab that was locked/unlocked is the
-	currently selected tab, then the tab close
-	button on the toolbar will need to be updated. */
-	if(iTabId == m_iObjectIndex)
-		HandleTabToolbarItemStates();
 }
 
 void Explorerplusplus::OnLockTabAndAddress(const int iTab)
@@ -1710,32 +1701,6 @@ void Explorerplusplus::OnLockTabAndAddress(const int iTab)
 	}
 
 	SetTabIcon(iTab,(int)tcItem.lParam);
-
-	/* If the tab that was locked/unlocked is the
-	currently selected tab, then the tab close
-	button on the toolbar will need to be updated. */
-	if((int)tcItem.lParam == m_iObjectIndex)
-		HandleTabToolbarItemStates();
-}
-
-void Explorerplusplus::HandleTabToolbarItemStates(void)
-{
-	int nTabs;
-
-	nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
-
-	if(nTabs > 1 && !(m_TabInfo[m_iObjectIndex].bLocked || m_TabInfo[m_iObjectIndex].bAddressLocked))
-	{
-		/* Enable the tab close button. */
-		SendMessage(m_hTabWindowToolbar,TB_SETSTATE,
-		TABTOOLBAR_CLOSE,TBSTATE_ENABLED);
-	}
-	else
-	{
-		/* Disable the tab close toolbar button. */
-		SendMessage(m_hTabWindowToolbar,TB_SETSTATE,
-		TABTOOLBAR_CLOSE,TBSTATE_INDETERMINATE);
-	}
 }
 
 BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM wParam,LPARAM lParam)

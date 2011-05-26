@@ -37,7 +37,6 @@ void Explorerplusplus::UpdateWindowStates(void)
 	HandleTabText();
 	HandleTreeViewSelection();
 	HandleStatusText();
-	HandleTabToolbarItemStates();
 
 	HandleFileSelectionDisplay();
 
