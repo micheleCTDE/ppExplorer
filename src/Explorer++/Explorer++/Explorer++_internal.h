@@ -257,7 +257,6 @@ __interface IExplorerplusplus
 {
 	virtual HWND			GetActiveListView();
 	virtual IShellBrowser2	*GetActiveShellBrowser();
-	virtual BOOL			GetLogicalFileSorting();
 
 	virtual std::wstring	GetTabName(int iTab);
 	virtual void			SetTabName(int iTab,std::wstring strName,BOOL bUseCustomName);

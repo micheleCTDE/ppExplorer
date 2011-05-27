@@ -594,7 +594,6 @@ private:
 	BOOL				GetInsertSorted(void);
 	void				SetHideRecycleBin(BOOL bHideRecycleBin);
 	void				SetHideSysVolInfo(BOOL bHideSysVolInfo);
-	void				SetLogicalFileSorting(BOOL bLogicalFileSorting);
 	void				SetForceSize(BOOL bForceSize);
 	void				SetSizeDisplayFormat(SizeDisplayFormat_t sdf);
 
@@ -682,7 +681,6 @@ private:
 	BOOL				m_bInsertSorted;
 	BOOL				m_bHideRecycleBin;
 	BOOL				m_bHideSysVolInfo;
-	BOOL				m_bLogicalFileSorting;
 
 	/* ID. */
 	int					m_ID;

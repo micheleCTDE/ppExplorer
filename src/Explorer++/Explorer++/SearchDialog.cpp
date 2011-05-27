@@ -538,14 +538,7 @@ int CALLBACK CSearchDialog::SortResultsByName(LPARAM lParam1,LPARAM lParam2)
 	PathStripPath(szFilename1);
 	PathStripPath(szFilename2);
 
-	if(m_pexpp->GetLogicalFileSorting())
-	{
-		return StrCmpLogicalW(szFilename1,szFilename2);
-	}
-	else
-	{
-		return StrCmp(szFilename1,szFilename2);
-	}
+	return StrCmpLogicalW(szFilename1,szFilename2);
 }
 
 int CALLBACK CSearchDialog::SortResultsByPath(LPARAM lParam1,LPARAM lParam2)
@@ -562,14 +555,7 @@ int CALLBACK CSearchDialog::SortResultsByPath(LPARAM lParam1,LPARAM lParam2)
 	PathRemoveFileSpec(szPath1);
 	PathRemoveFileSpec(szPath2);
 
-	if(m_pexpp->GetLogicalFileSorting())
-	{
-		return StrCmpLogicalW(szPath1,szPath2);
-	}
-	else
-	{
-		return StrCmp(szPath1,szPath2);
-	}
+	return StrCmpLogicalW(szPath1,szPath2);
 }
 
 void CSearchDialog::AddMenuEntries(LPITEMIDLIST pidlParent,

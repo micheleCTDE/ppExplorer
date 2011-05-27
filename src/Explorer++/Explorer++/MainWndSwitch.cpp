@@ -1153,7 +1153,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 				}
 
 				CMergeFilesDialog CMergeFilesDialog(g_hLanguageModule,IDD_MERGEFILES,
-					m_hContainer,szCurrentDirectory,FullFilenameList,m_bShowFriendlyDatesGlobal,this);
+					m_hContainer,szCurrentDirectory,FullFilenameList,m_bShowFriendlyDatesGlobal);
 
 				CMergeFilesDialog.ShowModalDialog();
 			}

@@ -198,7 +198,6 @@ int *pTabObjectIndex)
 		is.bHideLinkExtension	= m_bHideLinkExtensionGlobal;
 		is.bHideRecycleBin		= m_bHideRecycleBinGlobal;
 		is.bHideSysVolInfo		= m_bHideSysVolInfoGlobal;
-		is.bLogicalFileSorting	= m_bLogicalFileSortingGlobal;
 
 		/* Check if there are any specific settings saved
 		for the specified directory. */
@@ -287,7 +286,6 @@ int *pTabObjectIndex)
 	m_pShellBrowser[iTabId]->SetInsertSorted(m_bInsertSorted);
 	m_pShellBrowser[iTabId]->SetHideRecycleBin(m_bHideRecycleBinGlobal);
 	m_pShellBrowser[iTabId]->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
-	m_pShellBrowser[iTabId]->SetLogicalFileSorting(m_bLogicalFileSortingGlobal);
 
 	/* Browse folder sends a message back to the main window, which
 	attempts to contact the new tab (needs to be created before browsing

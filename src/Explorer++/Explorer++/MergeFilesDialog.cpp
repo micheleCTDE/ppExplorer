@@ -32,8 +32,7 @@ const TCHAR CMergeFilesDialogPersistentSettings::SETTINGS_KEY[] = _T("MergeFiles
 
 CMergeFilesDialog::CMergeFilesDialog(HINSTANCE hInstance,
 	int iResource,HWND hParent,std::wstring strOutputDirectory,
-	std::list<std::wstring> FullFilenameList,BOOL bShowFriendlyDates,
-	IExplorerplusplus *pexpp) :
+	std::list<std::wstring> FullFilenameList,BOOL bShowFriendlyDates) :
 CBaseDialog(hInstance,iResource,hParent,true)
 {
 	m_strOutputDirectory	= strOutputDirectory;
@@ -42,8 +41,6 @@ CBaseDialog(hInstance,iResource,hParent,true)
 	m_bMergingFiles			= false;
 	m_bStopMerging			= false;
 	m_pMergeFiles			= NULL;
-
-	m_pexpp = pexpp;
 
 	m_pmfdps = &CMergeFilesDialogPersistentSettings::GetInstance();
 }
@@ -57,14 +54,9 @@ CMergeFilesDialog::~CMergeFilesDialog()
 	}
 }
 
-static bool CompareFilenamesLogical(std::wstring strFirst,std::wstring strSecond)
-{
-	return (StrCmpLogicalW(strFirst.c_str(),strSecond.c_str()) <= 0);
-}
-
 static bool CompareFilenames(std::wstring strFirst,std::wstring strSecond)
 {
-	return (StrCmp(strFirst.c_str(),strSecond.c_str()) <= 0);
+	return (StrCmpLogicalW(strFirst.c_str(),strSecond.c_str()) <= 0);
 }
 
 BOOL CMergeFilesDialog::OnInitDialog()
@@ -89,14 +81,7 @@ BOOL CMergeFilesDialog::OnInitDialog()
 
 	if(bAllMatchPattern)
 	{
-		if(m_pexpp->GetLogicalFileSorting())
-		{
-			m_FullFilenameList.sort(CompareFilenamesLogical);
-		}
-		else
-		{
-			m_FullFilenameList.sort(CompareFilenames);
-		}
+		m_FullFilenameList.sort(CompareFilenames);
 
 		/* Since the filenames all match the
 		pattern, construct the output filename

@@ -339,7 +339,6 @@ void Explorerplusplus::ApplyLoadedSettings(void)
 	m_pMyTreeView->SetHideRecycleBin(m_bHideRecycleBinGlobal);
 	m_pMyTreeView->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
 	m_pMyTreeView->SetShowZipFolders(m_bTreeViewShowZipFolders);
-	m_pMyTreeView->SetLogicalFileSorting(m_bLogicalFileSortingGlobal);
 }
 
 void Explorerplusplus::ApplyToolbarSettings(void)

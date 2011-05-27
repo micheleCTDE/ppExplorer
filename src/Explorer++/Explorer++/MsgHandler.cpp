@@ -2994,8 +2994,3 @@ IShellBrowser2 *Explorerplusplus::GetActiveShellBrowser()
 {
 	return m_pActiveShellBrowser;
 }
-
-BOOL Explorerplusplus::GetLogicalFileSorting()
-{
-	return m_bLogicalFileSortingGlobal;
-}

@@ -128,7 +128,6 @@ HANDLE hFolderSizeThread)
 	m_bHideLinkExtension	= FALSE;
 	m_bHideRecycleBin		= FALSE;
 	m_bHideSysVolInfo		= FALSE;
-	m_bLogicalFileSorting	= TRUE;
 
 	/* Internal state. */
 	m_bColumnsPlaced		= FALSE;
@@ -511,7 +510,6 @@ void CFolderView::SetUserOptions(InitialSettings_t *is)
 	m_SizeDisplayFormat		= is->sdf;
 	m_bHideRecycleBin		= is->bHideRecycleBin;
 	m_bHideSysVolInfo		= is->bHideSysVolInfo;
-	m_bLogicalFileSorting	= is->bLogicalFileSorting;
 
 	StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),is->szFilterPattern);
 
@@ -691,11 +689,6 @@ void CFolderView::SetHideRecycleBin(BOOL bHideRecycleBin)
 void CFolderView::SetHideSysVolInfo(BOOL bHideSysVolInfo)
 {
 	m_bHideSysVolInfo = bHideSysVolInfo;
-}
-
-void CFolderView::SetLogicalFileSorting(BOOL bLogicalFileSorting)
-{
-	m_bLogicalFileSorting = bLogicalFileSorting;
 }
 
 void CFolderView::SetForceSize(BOOL bForceSize)

@@ -100,7 +100,6 @@ will need to be changed correspondingly. */
 #define HASH_HIDERECYCLEBINGLOBAL	3329734032
 #define HASH_HIDESYSVOLINFOGLOBAL	3592382252
 #define HASH_FILERENAMESELECTFULL   4088813488
-#define HASH_LOGICALFILESORTINGGLOBAL	3950871607
 #define HASH_ALLOWMULTIPLEINSTANCES	3463984536
 #define HASH_ONECLICKACTIVATE		1118178238
 #define HASH_ONECLICKACTIVATEHOVERTIME	3023373873
@@ -343,8 +342,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("LastSelectedTab"),szValue);
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("LockToolbars"),NXMLSettings::EncodeBoolValue(m_bLockToolbars));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("LogicalFileSortingGlobal"),NXMLSettings::EncodeBoolValue(m_bLogicalFileSortingGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("MiddleClickBar"),NXMLSettings::EncodeIntValue(m_MiddleClickBar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -1921,10 +1918,6 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	case HASH_LOCKTOOLBARS:
 		m_bLockToolbars = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_LOGICALFILESORTINGGLOBAL:
-		m_bLogicalFileSortingGlobal = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_NEXTTOCURRENT:
