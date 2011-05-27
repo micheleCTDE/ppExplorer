@@ -720,12 +720,7 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 				/* Using F2 cycles between:
 				   1) file name only
 				   2) file name + extension 
-				   3) file extension only
-				
-				   Using Shift+F2 cycles between (opposite direction of F2):
-				   1) file name only
-				   2) file extension only
-				   3) file name + extension */
+				   3) file extension only */
 
 				TCHAR szFileName[MAX_PATH];
 				BOOL bExtensionFound = FALSE;
@@ -746,43 +741,20 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 
 				if(bExtensionFound)
 				{
-					if (lParam == VK_SHIFT)
+					if(m_RenamingEditingStage == LISTVIEW_RENAME_FILENAME)
 					{
-						// Shift + F2
-						if(m_RenamingEditingStage == LISTVIEW_RENAME_FILENAME)
-						{
-							m_RenamingEditingStage = LISTVIEW_RENAME_EXTENSION;
-							SendMessage(hwnd,EM_SETSEL,i + 1,lstrlen(szFileName));
-						}
-						else if(m_RenamingEditingStage == LISTVIEW_RENAME_EXTENSION)
-						{
-							m_RenamingEditingStage = LISTVIEW_RENAME_ENTIRE;
-							SendMessage(hwnd,EM_SETSEL,0,-1);
-						}
-						else if(m_RenamingEditingStage == LISTVIEW_RENAME_ENTIRE)
-						{
-							m_RenamingEditingStage = LISTVIEW_RENAME_FILENAME;
-							SendMessage(hwnd,EM_SETSEL,0,i);
-						}
+						m_RenamingEditingStage = LISTVIEW_RENAME_ENTIRE;
+						SendMessage(hwnd,EM_SETSEL,0,-1);
 					}
-					else
+					else if(m_RenamingEditingStage == LISTVIEW_RENAME_EXTENSION)
 					{
-						// F2
-						if(m_RenamingEditingStage == LISTVIEW_RENAME_FILENAME)
-						{
-							m_RenamingEditingStage = LISTVIEW_RENAME_ENTIRE;
-							SendMessage(hwnd,EM_SETSEL,0,-1);
-						}
-						else if(m_RenamingEditingStage == LISTVIEW_RENAME_EXTENSION)
-						{
-							m_RenamingEditingStage = LISTVIEW_RENAME_FILENAME;
-							SendMessage(hwnd,EM_SETSEL,0,i);
-						}
-						else if(m_RenamingEditingStage == LISTVIEW_RENAME_ENTIRE)
-						{
-							m_RenamingEditingStage = LISTVIEW_RENAME_EXTENSION;
-							SendMessage(hwnd,EM_SETSEL,i + 1,lstrlen(szFileName));
-						}
+						m_RenamingEditingStage = LISTVIEW_RENAME_FILENAME;
+						SendMessage(hwnd,EM_SETSEL,0,i);
+					}
+					else if(m_RenamingEditingStage == LISTVIEW_RENAME_ENTIRE)
+					{
+						m_RenamingEditingStage = LISTVIEW_RENAME_EXTENSION;
+						SendMessage(hwnd,EM_SETSEL,i + 1,lstrlen(szFileName));
 					}
 				}
 			}
