@@ -438,6 +438,7 @@ private:
 	void					ShowToolbarViewsDropdown(void);
 	void					OnMainToolbarRClick(void);
 	void					OnApplicationToolbarRClick(void);
+	void					OnDrivesToolbarRClick(void);
 	void					OnBookmarksToolbarRClick(int iItem);
 	void					OnAddressBarGo(void);
 	void					OnSortByAscending(BOOL bSortAscending);
@@ -611,6 +612,7 @@ private:
 	void					DrivesToolbarRefreshAllIcons(void);
 	void					DrivesToolbarUpdateVolumeLabel(TBBUTTON tbButton,const TCHAR *szDrive);
 	BOOL					DrivesToolbarAddVolumeLabel(const TCHAR *szDrive,TCHAR *szDisplayName,const int iDisplayNameSize);
+	void					RefreshDrivesToolbar();
 
 	/* File infotips. */
 	void					CreateFileInfoTip(int iItem,TCHAR *szInfoTip,UINT cchMax);

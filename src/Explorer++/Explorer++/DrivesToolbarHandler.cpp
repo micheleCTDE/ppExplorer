@@ -348,3 +348,52 @@ BOOL Explorerplusplus::DrivesToolbarAddVolumeLabel(const TCHAR *szDrive,TCHAR *s
 	}
 	return FALSE;
 }
+
+void Explorerplusplus::OnDrivesToolbarRClick(void)
+{
+	MENUITEMINFO mii;
+
+	mii.cbSize		= sizeof(mii);
+	mii.fMask		= MIIM_ID|MIIM_STRING;
+	mii.dwTypeData	= _T("Refresh drives toolbar");
+	mii.wID			= IDM_DRIVETB_REFRESH;
+
+	/* Add the item to the menu. */
+	InsertMenuItem(m_hToolbarRightClickMenu,7,TRUE,&mii);
+
+	/* Set it to be owner drawn. */
+	SetMenuItemOwnerDrawn(m_hToolbarRightClickMenu,7);
+
+	OnMainToolbarRClick();
+
+	mii.cbSize	= sizeof(mii);
+	mii.fMask	= MIIM_DATA;
+	GetMenuItemInfo(m_hToolbarRightClickMenu,7,TRUE,&mii);
+
+	/* Free the owner drawn data. */
+	free((void *)mii.dwItemData);
+
+	/* Now, remove the item from the menu. */
+	DeleteMenu(m_hToolbarRightClickMenu,7,MF_BYPOSITION);
+}
+
+void Explorerplusplus::RefreshDrivesToolbar()
+{
+	// Removes all drive toolbar buttons...
+	int	nButtons = 0;
+	int	i = 0;
+
+	nButtons = (int)SendMessage(m_hDrivesToolbar,TB_BUTTONCOUNT,0,0);
+
+	for(i = nButtons-1; i >= 0; i--)
+	{
+		SendMessage(m_hDrivesToolbar,TB_DELETEBUTTON,i,0);
+	}
+
+	// reinsert all available drives...
+	InsertDrivesIntoDrivesToolbar();
+
+	// and update toolbar size
+	UpdateToolbarBandSizing(m_hMainRebar,m_hDrivesToolbar);
+}
+

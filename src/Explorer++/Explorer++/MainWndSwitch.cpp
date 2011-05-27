@@ -1455,6 +1455,10 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			lShowWindow(m_hDisplayWindow,m_bShowDisplayWindow);
 			ResizeWindows();
 			break;
+
+		case IDM_DRIVETB_REFRESH:
+			RefreshDrivesToolbar();
+			break;
 	}
 
 	switch(HIWORD(wParam))
