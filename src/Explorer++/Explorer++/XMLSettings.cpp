@@ -2140,10 +2140,6 @@ WCHAR *wszName,WCHAR *wszValue)
 					tb.iItemID = TOOLBAR_SEARCH;
 				else if(lstrcmpi(bstrValue,L"Apply Filter") == 0)
 					tb.iItemID = TOOLBAR_APPLYFILTER;
-				else if(lstrcmpi(bstrValue,L"Wildcard select...") == 0)
-					tb.iItemID = TOOLBAR_WC_SELECT;
-				else if(lstrcmpi(bstrValue,L"Wildcard deselect...") == 0)
-					tb.iItemID = TOOLBAR_WC_DESELECT;
 				else if(lstrcmpi(bstrValue,L"Properties") == 0)
 					tb.iItemID = TOOLBAR_PROPERTIES;
 				else if(lstrcmpi(bstrValue,L"Refresh") == 0)

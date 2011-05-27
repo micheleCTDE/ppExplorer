@@ -573,12 +573,10 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			break;
 
 		case IDM_EDIT_WILDCARDSELECTION:
-		case TOOLBAR_WC_SELECT:
 			OnWildcardSelect(TRUE);
 			break;
 
 		case IDM_EDIT_WILDCARDDESELECT:
-		case TOOLBAR_WC_DESELECT:
 			OnWildcardSelect(FALSE);
 			break;
 
