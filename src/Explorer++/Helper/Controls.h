@@ -14,6 +14,5 @@ HWND	CreateTreeViewLabel(const HWND Parent,const TCHAR *Text,const HFONT hFont);
 HWND	CreateTreeView(HWND,DWORD);
 int		ResizeStatusBar(HWND,int,int);
 void	SetComboBoxExTitleString(HWND CbEx,TCHAR *Path);
-void	ListView_AddRemoveExtendedStyle(HWND hListView,DWORD dwStyle,BOOL bAdd);
 
 #endif
