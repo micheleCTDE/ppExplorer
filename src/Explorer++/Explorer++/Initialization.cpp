@@ -29,15 +29,15 @@ void Explorerplusplus::InitializeBookmarks(void)
 	TCHAR szTemp[64];
 
 	LoadString(g_hLanguageModule,IDS_BOOKMARKS_ALLBOOKMARKS,szTemp,SIZEOF_ARRAY(szTemp));
-	m_bfAllBookmarks = new CBookmarkFolder(szTemp);
+	m_bfAllBookmarks = CBookmarkFolder::CreateNew(szTemp);
 
 	/* Set up the 'Bookmarks Toolbar' and 'Bookmarks Menu' folders. */
 	LoadString(g_hLanguageModule,IDS_BOOKMARKS_BOOKMARKSTOOLBAR,szTemp,SIZEOF_ARRAY(szTemp));
-	CBookmarkFolder bfBookmarksToolbar(szTemp);
+	CBookmarkFolder bfBookmarksToolbar = CBookmarkFolder::Create(szTemp);
 	m_bfAllBookmarks->InsertBookmarkFolder(bfBookmarksToolbar);
 
 	LoadString(g_hLanguageModule,IDS_BOOKMARKS_BOOKMARKSMENU,szTemp,SIZEOF_ARRAY(szTemp));
-	CBookmarkFolder bfBookmarksMenu(szTemp);
+	CBookmarkFolder bfBookmarksMenu = CBookmarkFolder::Create(szTemp);
 	m_bfAllBookmarks->InsertBookmarkFolder(bfBookmarksMenu);
 }
 
@@ -108,12 +108,14 @@ void Explorerplusplus::InitializeMenus(void)
 	/* <---- Associate menu items with a particular image ----> */
 
 	/* <---- Main menu ----> */
+
 	SetMenuItemBitmap(hMenu,IDM_FILE_NEWTAB,SHELLIMAGES_NEWTAB);
 	SetMenuItemBitmap(hMenu,IDM_FILE_SHOWCOMMANDPROMPT,SHELLIMAGES_CMD);
 	SetMenuItemBitmap(hMenu,IDM_FILE_DELETE,SHELLIMAGES_DELETE);
 	SetMenuItemBitmap(hMenu,IDM_FILE_DELETEPERMANENTLY,SHELLIMAGES_DELETEPERMANENTLY);
 	SetMenuItemBitmap(hMenu,IDM_FILE_RENAME,SHELLIMAGES_RENAME);
 	SetMenuItemBitmap(hMenu,IDM_FILE_PROPERTIES,SHELLIMAGES_PROPERTIES);
+
 	SetMenuItemBitmap(hMenu,IDM_EDIT_UNDO,SHELLIMAGES_UNDO);
 	SetMenuItemBitmap(hMenu,IDM_EDIT_COPY,SHELLIMAGES_COPY);
 	SetMenuItemBitmap(hMenu,IDM_EDIT_CUT,SHELLIMAGES_CUT);
@@ -121,17 +123,24 @@ void Explorerplusplus::InitializeMenus(void)
 	SetMenuItemBitmap(hMenu,IDM_EDIT_PASTESHORTCUT,SHELLIMAGES_PASTESHORTCUT);
 	SetMenuItemBitmap(hMenu,IDM_EDIT_COPYTOFOLDER,SHELLIMAGES_COPYTO);
 	SetMenuItemBitmap(hMenu,IDM_EDIT_MOVETOFOLDER,SHELLIMAGES_MOVETO);
+
 	SetMenuItemBitmap(hMenu,IDM_ACTIONS_NEWFOLDER,SHELLIMAGES_NEWFOLDER);
+
 	SetMenuItemBitmap(hMenu,IDM_VIEW_REFRESH,SHELLIMAGES_REFRESH);
+
 	SetMenuItemBitmap(hMenu,IDM_FILTER_FILTERRESULTS,SHELLIMAGES_FILTER);
+
 	SetMenuItemBitmap(hMenu,IDM_GO_BACK,SHELLIMAGES_BACK);
 	SetMenuItemBitmap(hMenu,IDM_GO_FORWARD,SHELLIMAGES_FORWARD);
 	SetMenuItemBitmap(hMenu,IDM_GO_UPONELEVEL,SHELLIMAGES_UP);
+
 	SetMenuItemBitmap(hMenu,IDM_BOOKMARKS_BOOKMARKTHISTAB,SHELLIMAGES_ADDFAV);
 	SetMenuItemBitmap(hMenu,IDM_BOOKMARKS_MANAGEBOOKMARKS,SHELLIMAGES_FAV);
+
 	SetMenuItemBitmap(hMenu,IDM_TOOLS_SEARCH,SHELLIMAGES_SEARCH);
 	SetMenuItemBitmap(hMenu,IDM_TOOLS_CUSTOMIZECOLORS,SHELLIMAGES_CUSTOMIZECOLORS);
 	SetMenuItemBitmap(hMenu,IDM_TOOLS_OPTIONS,SHELLIMAGES_OPTIONS);
+
 	SetMenuItemBitmap(hMenu,IDM_HELP_HELP,SHELLIMAGES_HELP);
 
 	SetMenuOwnerDraw(m_hTabRightClickMenu);
@@ -142,7 +151,6 @@ void Explorerplusplus::InitializeMenus(void)
 
 	/* <---- Toolbar right click menu ----> */
 	SetMenuOwnerDraw(m_hToolbarRightClickMenu);
-
 
 	/* <---- Application toolbar right click menu ----> */
 	SetMenuOwnerDraw(m_hApplicationRightClickMenu);
