@@ -178,7 +178,7 @@ DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect)
 							pszDroppedParameters = (TCHAR *)realloc(pszDroppedParameters,iAllocated * sizeof(TCHAR));
 						}
 
-						StringCchPrintf(szParameter,SIZEOF_ARRAY(szParameter),_T(" \"%s\""),szFullFileName);
+						StringCchPrintf(szParameter,SIZEOF_ARRAY(szParameter),_T("%s "),szFullFileName);
 						StrCat(pszDroppedParameters,szParameter);
 					}
 
