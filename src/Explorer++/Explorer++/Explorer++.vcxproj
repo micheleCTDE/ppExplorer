@@ -98,7 +98,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <PreBuildEvent>
-      <Command>subwcrev.exe "$(SolutionDir).." "$(SolutionDir)Explorer++\Version.h.tmpl" "$(SolutionDir)Explorer++\Version.h"</Command>
+      <Command>subwcrev.exe "$(SolutionDir)\." "$(SolutionDir)Explorer++\Version.h.tmpl" "$(SolutionDir)Explorer++\Version.h"</Command>
     </PreBuildEvent>
     <ClCompile>
       <Optimization>Disabled</Optimization>
@@ -141,7 +141,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <PreBuildEvent>
-      <Command>subwcrev.exe "$(SolutionDir).." "$(SolutionDir)Explorer++\Version.h.tmpl" "$(SolutionDir)Explorer++\Version.h"</Command>
+      <Command>subwcrev.exe "$(SolutionDir)\." "$(SolutionDir)Explorer++\Version.h.tmpl" "$(SolutionDir)Explorer++\Version.h"</Command>
     </PreBuildEvent>
     <Midl>
       <TargetEnvironment>X64</TargetEnvironment>
