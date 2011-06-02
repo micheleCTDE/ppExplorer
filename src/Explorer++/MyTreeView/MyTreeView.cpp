@@ -2066,28 +2066,37 @@ HRESULT CMyTreeView::OnBeginDrag(int iItemId,DragTypes_t DragType)
 	return hr;
 }
 
-void CMyTreeView::RefreshSelectedTreeNode(void)
+void CMyTreeView::RefreshSelectedNode(void)
 {
-	HTREEITEM hSelection;
+	HTREEITEM hSelection = TreeView_GetSelection(m_hTreeView);
+	RefreshNode(hSelection);
+}
+
+void CMyTreeView::RefreshNode(const TCHAR *pszParsingPath)
+{
+	HTREEITEM hItem = LocateItem(pszParsingPath);
+	RefreshNode(hItem);
+}
+
+void CMyTreeView::RefreshNode(HTREEITEM hItem)
+{
 	TVITEMEX  tvItem;
 	BOOL	  res;
 
-	hSelection = TreeView_GetSelection(m_hTreeView);
-
-	if(hSelection != NULL)
+	if(hItem != NULL)
 	{
 		/* If the item is expanded, refresh the current item children list. 
 		   To do so, first we collapse the node and then we expand it again. 
 		   The desktop item has no parent and has to be handled separately */
 		tvItem.mask	 = TVIF_STATE;
-		tvItem.hItem = hSelection;
+		tvItem.hItem = hItem;
 		res = TreeView_GetItem(m_hTreeView,&tvItem);
 
 		if (tvItem.state & TVIS_EXPANDED)
 		{
 			SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
 
-			if(TreeView_GetParent(m_hTreeView,hSelection) == NULL)
+			if(TreeView_GetParent(m_hTreeView,hItem) == NULL)
 			{
 				// Desktop item
 				AddRoot();
@@ -2098,16 +2107,21 @@ void CMyTreeView::RefreshSelectedTreeNode(void)
 			{
 				SendMessage(m_hTreeView,TVM_EXPAND,
 							(WPARAM)TVE_COLLAPSE|TVE_COLLAPSERESET,
-							(LPARAM)hSelection);
+							(LPARAM)hItem);
 
 				SendMessage(m_hTreeView,TVM_EXPAND,
 							(WPARAM)TVE_EXPAND,
-							(LPARAM)hSelection);
+							(LPARAM)hItem);
 			}
 
 			SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)TRUE,(LPARAM)NULL);
 		}
 	}
+}
+
+void CMyTreeView::RefreshTree(void)
+{
+	AddRoot();
 }
 
 void CMyTreeView::ToggleSelectedNode(void)

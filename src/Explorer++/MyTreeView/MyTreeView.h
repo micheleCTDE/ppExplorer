@@ -47,9 +47,12 @@ public:
 	void				SetHideSysVolInfo(BOOL bHideSysVolInfo);
 	void				SetShowZipFolders(BOOL bShowZipFolders);
 	void				RefreshAllIcons(void);
-	void				RefreshSelectedTreeNode(void);
-	void				ToggleNode(const TCHAR *pszParsingPath);
+	void				RefreshNode(HTREEITEM hItem);
+	void				RefreshNode(const TCHAR *pszParsingPath);
+	void				RefreshSelectedNode(void);
+	void				RefreshTree(void);
 	void				ToggleNode(HTREEITEM hItem);
+	void				ToggleNode(const TCHAR *pszParsingPath);
 	void				ToggleSelectedNode(void);
 	void				SelectPreviousItem(void);
 	void				SelectNextItem(void);
