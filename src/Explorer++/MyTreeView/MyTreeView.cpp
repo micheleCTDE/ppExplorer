@@ -1182,7 +1182,7 @@ LPITEMIDLIST CMyTreeView::BuildPath(HTREEITEM hTreeItem)
 	return ILClone(pItemInfo->pidl);
 }
 
-HTREEITEM CMyTreeView::LocateItem(TCHAR *szParsingPath)
+HTREEITEM CMyTreeView::LocateItem(const TCHAR *szParsingPath)
 {
 	LPITEMIDLIST	pidl = NULL;
 	HTREEITEM		hItem = NULL;
@@ -2066,7 +2066,7 @@ HRESULT CMyTreeView::OnBeginDrag(int iItemId,DragTypes_t DragType)
 	return hr;
 }
 
-void CMyTreeView::RefreshCurrentTreeNode(void)
+void CMyTreeView::RefreshSelectedTreeNode(void)
 {
 	HTREEITEM hSelection;
 	TVITEMEX  tvItem;
@@ -2112,19 +2112,28 @@ void CMyTreeView::RefreshCurrentTreeNode(void)
 
 void CMyTreeView::ToggleSelectedNode(void)
 {
-	HTREEITEM hSelection;
+	HTREEITEM hSelection = TreeView_GetSelection(m_hTreeView);
+	ToggleNode(hSelection);
+}
+
+void CMyTreeView::ToggleNode(const TCHAR *pszParsingPath)
+{
+	HTREEITEM hItem = LocateItem(pszParsingPath);
+	ToggleNode(hItem);
+}
+
+void CMyTreeView::ToggleNode(HTREEITEM hItem)
+{
 	TVITEMEX  tvItem;
 	BOOL	  res;
 
-	hSelection = TreeView_GetSelection(m_hTreeView);
-
-	if(hSelection != NULL)
+	if(hItem != NULL)
 	{
 		/* If the item is expanded, collapse it. If it is collapsed, expand it. 
 		   The desktop item has no parent and has to be handled separately in case 
 		   we are expaning it */
 		tvItem.mask	 = TVIF_STATE;
-		tvItem.hItem = hSelection;
+		tvItem.hItem = hItem;
 		res = TreeView_GetItem(m_hTreeView,&tvItem);
 
 		SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
@@ -2132,11 +2141,11 @@ void CMyTreeView::ToggleSelectedNode(void)
 		if (tvItem.state & TVIS_EXPANDED)
 		{
 			SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_COLLAPSE|TVE_COLLAPSERESET,
-						(LPARAM)hSelection);
+						(LPARAM)hItem);
 		}
 		else
 		{
-			if(TreeView_GetParent(m_hTreeView,hSelection) == NULL)
+			if(TreeView_GetParent(m_hTreeView,hItem) == NULL)
 			{
 				// Desktop item
 				AddRoot();
@@ -2145,7 +2154,7 @@ void CMyTreeView::ToggleSelectedNode(void)
 			}
 			else
 			{
-				SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_EXPAND,(LPARAM)hSelection);
+				SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_EXPAND,(LPARAM)hItem);
 			}
 		}
 

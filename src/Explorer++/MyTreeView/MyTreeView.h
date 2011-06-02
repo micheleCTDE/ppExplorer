@@ -33,7 +33,7 @@ public:
 	HRESULT				AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory);
 	void				AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
 	LPITEMIDLIST		BuildPath(HTREEITEM hTreeItem);
-	HTREEITEM			LocateItem(TCHAR *szParsingPath);
+	HTREEITEM			LocateItem(const TCHAR *szParsingPath);
 	HTREEITEM			LocateItem(LPITEMIDLIST pidlDirectory);
 	HTREEITEM			LocateDeletedItem(IN TCHAR *szFullFileName);
 	HTREEITEM			LocateItemByPath(TCHAR *szItemPath,BOOL bExpand);
@@ -47,7 +47,9 @@ public:
 	void				SetHideSysVolInfo(BOOL bHideSysVolInfo);
 	void				SetShowZipFolders(BOOL bShowZipFolders);
 	void				RefreshAllIcons(void);
-	void				RefreshCurrentTreeNode(void);
+	void				RefreshSelectedTreeNode(void);
+	void				ToggleNode(const TCHAR *pszParsingPath);
+	void				ToggleNode(HTREEITEM hItem);
 	void				ToggleSelectedNode(void);
 	void				SelectPreviousItem(void);
 	void				SelectNextItem(void);
