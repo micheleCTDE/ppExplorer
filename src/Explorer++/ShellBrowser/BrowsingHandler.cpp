@@ -605,13 +605,20 @@ int CFolderView::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 					else
 						hr = pShellFolder->GetDisplayNameOf(rgelt,SHGDN_INFOLDER|SHGDN_FORPARSING,&str);
 
-					if(SUCCEEDED(hr))
+					/* If we are browsing the desktop folder, do not add the item
+					"::{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}" which is the control panel,
+					since it is already added as "Control panel" */
+					if(!(IsNamespaceRoot(pidlDirectory) &&
+						 !lstrcmp(str.pOleStr,_T("::{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}"))) )
 					{
-						StrRetToBuf(&str,rgelt,szFileName,MAX_PATH);
+						if(SUCCEEDED(hr))
+						{
+							StrRetToBuf(&str,rgelt,szFileName,MAX_PATH);
 
-						AddItemInternal(pidlDirectory,rgelt,szFileName,-1,FALSE);
+							AddItemInternal(pidlDirectory,rgelt,szFileName,-1,FALSE);
 
-						nItems++;
+							nItems++;
+						}
 					}
 
 					CoTaskMemFree((LPVOID)rgelt);
