@@ -361,8 +361,8 @@ void CSearchDialog::OnSearch()
 
 		ListView_DeleteAllItems(GetDlgItem(m_hDlg,IDC_LISTVIEW_SEARCHRESULTS));
 
-		TCHAR szBaseDirectory[MAX_PATH];
-		TCHAR szSearchPattern[MAX_PATH];
+		TCHAR szBaseDirectory[MAX_PATH*2];
+		TCHAR szSearchPattern[MAX_PATH*2];
 
 		/* Get the directory and name, and remove leading and
 		trailing whitespace. */

@@ -25,75 +25,23 @@ bar is pressed.
 The path entered may be relative to the current
 directory, or absolute.
 Basic procedure:
-1. Filter is extracted from path and applied if one exists (removed otherwise)
-2. Path is expanded (if possible)
-3. Any special character sequences ("..", ".") are removed
-4. If the path is a URL, pass it straight out, else
-5. If the path is relative, add it onto onto the current directory
+1. Path is expanded (if possible)
+2. Any special character sequences ("..", ".") are removed
+3. If the path is a URL, pass it straight out, else
+4. If the path is relative, add it onto onto the current directory
 */
 void Explorerplusplus::OnAddressBarGo(void)
 {
 	TCHAR szPath[MAX_PATH];
 	TCHAR szFullFilePath[MAX_PATH];
 	TCHAR szCurrentDirectory[MAX_PATH];
-	TCHAR szPathWithoutFilter[MAX_PATH];
-	TCHAR szFilterPattern[MAX_PATH];
-	BOOL  bApplyFilter;
-	BOOL  bGotPathWithoutFilter;
-	
+
 	/* Retrieve the combobox text, and determine if it is a
 	valid path. */
 	SendMessage(m_hAddressBar,WM_GETTEXT,SIZEOF_ARRAY(szPath),(LPARAM)szPath);
-	PathRemoveBackslash(szPath);
-
-	bApplyFilter = FALSE;
-
-	// Search for filter character
-	if(lstrlen(szPath) > 0 && StrStr(szPath,_T("*")) != NULL)
-	{
-		if (m_pActiveShellBrowser->GetFilterUseRegex())
-		{
-			MessageBox(NULL,_T("Address bar filter can not be used in regex mode.\rPlease de-select the regex checkbox in the filter dialog."),
-						NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING);
-		}
-		else
-		{
-			// Apply filter if * is found in path.
-			bApplyFilter = TRUE;
-
-			// Get filter pattern
-			StringCchCopy(szFilterPattern,SIZEOF_ARRAY(szFilterPattern),szPath);
-			PathStripPath(szFilterPattern);
-
-			StringCchCopy(szPathWithoutFilter,SIZEOF_ARRAY(szPathWithoutFilter),szPath);
-			bGotPathWithoutFilter = PathRemoveFileSpec(szPathWithoutFilter);
-
-			if(bGotPathWithoutFilter)
-			{
-				StringCchCopy(szPath,SIZEOF_ARRAY(szPath),szPathWithoutFilter);
-			}
-
-			if(lstrcmpi(szFilterPattern,_T("*.*")) == 0 ||
-			   lstrcmpi(szFilterPattern,_T("*")) == 0)
-			{
-				// Don't apply any filter if it was *.*.
-				bApplyFilter = FALSE;
-			}
-		}
-	}
 
 	m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(szCurrentDirectory),szCurrentDirectory);
 	DecodePath(szPath,szCurrentDirectory,szFullFilePath,SIZEOF_ARRAY(szFullFilePath));
 
 	OpenItem(szFullFilePath,FALSE,FALSE);
-
-	if (bApplyFilter)
-	{
-		m_pActiveShellBrowser->SetFilterPattern(szFilterPattern);
-		ApplyFilter(TRUE);
-	}
-	else
-	{
-		ApplyFilter(FALSE);
-	}
 }

@@ -181,6 +181,8 @@ void CFilterDialog::OnOk()
 
 	m_pexpp->GetActiveShellBrowser()->ApplyFilter(TRUE);
 
+	m_pexpp->RefreshTab(m_pexpp->GetCurrentTabId());
+
 	delete[] pszFilter;
 
 	EndDialog(m_hDlg,1);
