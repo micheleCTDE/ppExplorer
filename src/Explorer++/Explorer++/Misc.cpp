@@ -540,8 +540,7 @@ LRESULT Explorerplusplus::StatusBarMenuSelect(WPARAM wParam,LPARAM lParam)
 void Explorerplusplus::ShowHiddenFiles(void)
 {
 	m_pActiveShellBrowser->ToggleShowHidden();
-
-	RefreshTab(m_iObjectIndex);
+	RefreshCurrentTab();
 }
 
 void Explorerplusplus::CopyToFolder(BOOL bMove)

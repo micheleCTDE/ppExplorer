@@ -1647,9 +1647,9 @@ void TabCtrl_SetItemText(HWND Tab,int iTab,TCHAR *Text)
 
 BOOL CheckWildcardMatch(const TCHAR *szWildcard,const TCHAR *szString,BOOL bCaseSensitive)
 {
-	/* Handles multiple wildcard patterns. If the wildcard pattern contains ':', 
+	/* Handles multiple wildcard patterns. If the wildcard pattern contains ':' or '|', 
 	split the pattern into multiple subpatterns.
-	For example "*.h: *.cpp" would match against "*.h" and "*.cpp" */
+	For example "*.h:*.cpp" or "*.h|*.cpp" would match against "*.h" and "*.cpp" */
 	BOOL bMultiplePattern = FALSE;
 
 	for(int i = 0; i < lstrlen(szWildcard); i++)
@@ -1667,7 +1667,7 @@ BOOL CheckWildcardMatch(const TCHAR *szWildcard,const TCHAR *szString,BOOL bCase
 	}
 	else
 	{
-		TCHAR szWildcardPattern[512];
+		TCHAR szWildcardPattern[MAX_PATH*2];
 		TCHAR *szSinglePattern = NULL;
 		TCHAR *szSearchPattern = NULL;
 		TCHAR *szRemainingPattern = NULL;

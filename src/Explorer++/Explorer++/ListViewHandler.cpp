@@ -306,7 +306,7 @@ UINT msg,WPARAM wParam,LPARAM lParam)
 
 					m_pActiveShellBrowser->ImportColumns(&ActiveColumnList,TRUE);
 
-					RefreshTab(m_iObjectIndex);
+					RefreshCurrentTab();
 
 					return TRUE;
 				}

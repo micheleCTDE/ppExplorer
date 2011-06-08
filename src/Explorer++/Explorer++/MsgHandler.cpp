@@ -2227,8 +2227,7 @@ void Explorerplusplus::OnRefresh(void)
 	}
 	else
 	{
-		/* Refresh the current tab. */
-		RefreshTab(m_iObjectIndex);
+		RefreshCurrentTab();
 	}
 }
 
@@ -2285,13 +2284,13 @@ void Explorerplusplus::CopyColumnInfoToClipboard(void)
 void Explorerplusplus::ToggleFilterStatus(void)
 {
 	ApplyFilter(!m_pActiveShellBrowser->GetFilterStatus());
+	RefreshCurrentTab();
 }
 
 void Explorerplusplus::ApplyFilter(BOOL bFilterStatus)
 {
 	m_pActiveShellBrowser->ApplyFilter(bFilterStatus);
-	
-	OnRefresh();	// Refresh the current tab to allow items to be sorted correctly
+	RefreshCurrentTab();
 }
 
 void Explorerplusplus::OnDirectoryModified(int iTabId)

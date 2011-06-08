@@ -548,6 +548,7 @@ private:
 	HRESULT					OnCloseTab(void);
 	HRESULT					RestoreTabs(ILoadSave *pLoadSave);
 	void					RefreshTab(int iTabId);
+	void					RefreshCurrentTab();
 	void					RefreshAllTabs(void);
 	void					CloseOtherTabs(int iTab);
 	void					HandleTabAction(const int iTab, const TabActionType_t tabAction);

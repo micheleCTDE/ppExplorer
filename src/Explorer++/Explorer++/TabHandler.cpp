@@ -1226,6 +1226,11 @@ void Explorerplusplus::RefreshTab(int iTabId)
 	CoTaskMemFree(pidlDirectory);
 }
 
+void Explorerplusplus::RefreshCurrentTab()
+{
+	RefreshTab(m_iObjectIndex);
+}
+
 void Explorerplusplus::OnTabSelectionChange(void)
 {
 	m_iTabSelectedItem = TabCtrl_GetCurSel(m_hTabCtrl);

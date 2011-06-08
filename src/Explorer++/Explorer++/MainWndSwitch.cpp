@@ -410,8 +410,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		if(iOffset == 0)
 		{
 			m_pActiveShellBrowser->ImportColumns(&m_pActiveColumnList,TRUE);
-
-			RefreshTab(m_iObjectIndex);
+			RefreshCurrentTab();
 		}
 		else
 		{
