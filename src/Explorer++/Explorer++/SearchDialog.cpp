@@ -59,6 +59,9 @@ CBaseDialog(hInstance,iResource,hParent,true)
 	ci.SearchMode = SORT_NAME;
 	m_Columns.push_back(ci);
 
+	ci.SearchMode = SORT_TYPE;
+	m_Columns.push_back(ci);
+
 	ci.SearchMode = SORT_PATH;
 	m_Columns.push_back(ci);
 
@@ -119,17 +122,24 @@ BOOL CSearchDialog::OnInitDialog()
 	lvColumn.pszText	= szTemp;
 	ListView_InsertColumn(hListView,0,&lvColumn);
 
-	LoadString(GetInstance(),IDS_SEARCH_COLUMN_PATH,
+	LoadString(GetInstance(),IDS_SEARCH_COLUMN_TYPE,
 		szTemp,SIZEOF_ARRAY(szTemp));
 	lvColumn.mask		= LVCF_TEXT;
 	lvColumn.pszText	= szTemp;
 	ListView_InsertColumn(hListView,1,&lvColumn);
 
+	LoadString(GetInstance(),IDS_SEARCH_COLUMN_PATH,
+		szTemp,SIZEOF_ARRAY(szTemp));
+	lvColumn.mask		= LVCF_TEXT;
+	lvColumn.pszText	= szTemp;
+	ListView_InsertColumn(hListView,2,&lvColumn);
+
 	RECT rc;
 	GetClientRect(hListView,&rc);
 
 	ListView_SetColumnWidth(hListView,0,(1.0/3.0) * GetRectWidth(&rc));
-	ListView_SetColumnWidth(hListView,1,(1.80/3.0) * GetRectWidth(&rc));
+	ListView_SetColumnWidth(hListView,1,(0.3/3.0) * GetRectWidth(&rc));
+	ListView_SetColumnWidth(hListView,2,(1.80/3.0) * GetRectWidth(&rc));
 
 	lCheckDlgButton(m_hDlg,IDC_CHECK_ARCHIVE,m_sdps->m_bArchive);
 	lCheckDlgButton(m_hDlg,IDC_CHECK_HIDDEN,m_sdps->m_bHidden);
@@ -183,10 +193,11 @@ BOOL CSearchDialog::OnInitDialog()
 	{
 		/* These dummy values will be in use if these values
 		have not previously been saved. */
-		if(m_sdps->m_iColumnWidth1 != -1 && m_sdps->m_iColumnWidth2 != -1)
+		if(m_sdps->m_iColumnWidth1 != -1 && m_sdps->m_iColumnWidth2 != -1 && m_sdps->m_iColumnWidth3 != -1)
 		{
 			ListView_SetColumnWidth(hListView,0,m_sdps->m_iColumnWidth1);
 			ListView_SetColumnWidth(hListView,1,m_sdps->m_iColumnWidth2);
+			ListView_SetColumnWidth(hListView,2,m_sdps->m_iColumnWidth3);
 		}
 	}
 
@@ -515,6 +526,10 @@ int CALLBACK CSearchDialog::SortResults(LPARAM lParam1,LPARAM lParam2)
 		iRes = SortResultsByName(lParam1,lParam2);
 		break;
 
+	case SORT_TYPE:
+		iRes = SortResultsByType(lParam1,lParam2);
+		break;
+
 	case SORT_PATH:
 		iRes = SortResultsByPath(lParam1,lParam2);
 		break;
@@ -543,6 +558,31 @@ int CALLBACK CSearchDialog::SortResultsByName(LPARAM lParam1,LPARAM lParam2)
 	PathStripPath(szFilename2);
 
 	return StrCmpLogicalW(szFilename1,szFilename2);
+}
+
+int CALLBACK CSearchDialog::SortResultsByType(LPARAM lParam1,LPARAM lParam2)
+{
+	auto itr1 = m_SearchItemsMapInternal.find(static_cast<int>(lParam1));
+	auto itr2 = m_SearchItemsMapInternal.find(static_cast<int>(lParam2));
+
+	TCHAR szType1[MAX_PATH];
+	TCHAR szType2[MAX_PATH];
+
+	StringCchCopy(szType1,SIZEOF_ARRAY(szType1),itr1->second.c_str());
+	StringCchCopy(szType2,SIZEOF_ARRAY(szType2),itr2->second.c_str());
+
+	PathStripPath(szType1);
+	PathStripPath(szType2);
+	
+	TCHAR *pszType1=PathFindExtension(szType1);
+	TCHAR *pszType2=PathFindExtension(szType2);
+
+	if (pszType1[0] && pszType2[0])
+		return StrCmpLogicalW(&pszType1[1],&pszType2[1]);
+	else if (pszType1[0])
+		return 1;
+	else
+		return -1;
 }
 
 int CALLBACK CSearchDialog::SortResultsByPath(LPARAM lParam1,LPARAM lParam2)
@@ -906,6 +946,7 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 		m_SearchItemsMapInternal.insert(std::unordered_map<int,std::wstring>::value_type(m_iInternalIndex,
 			szFullFileName));
 
+		// Filename
 		lvItem.mask		= LVIF_IMAGE|LVIF_TEXT|LVIF_PARAM;
 		lvItem.pszText	= szFileName;
 		lvItem.iItem	= nListViewItems + i;
@@ -914,7 +955,20 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 		lvItem.lParam	= m_iInternalIndex++;
 		iIndex = ListView_InsertItem(hListView,&lvItem);
 
-		ListView_SetItemText(hListView,iIndex,1,szDirectory);
+		// Type
+		TCHAR *pszType=PathFindExtension(szFileName);
+	
+		if(pszType[0])
+		{
+			ListView_SetItemText(hListView,iIndex,1,&pszType[1]);
+		}
+		else
+		{
+			ListView_SetItemText(hListView,iIndex,1,EMPTY_STRING);
+		}
+
+		// Path
+		ListView_SetItemText(hListView,iIndex,2,szDirectory);
 
 		CoTaskMemFree(pidl);
 
@@ -1228,6 +1282,7 @@ void CSearchDialog::SaveState()
 
 	m_sdps->m_iColumnWidth1 = ListView_GetColumnWidth(hListView,0);
 	m_sdps->m_iColumnWidth2 = ListView_GetColumnWidth(hListView,1);
+	m_sdps->m_iColumnWidth3 = ListView_GetColumnWidth(hListView,2);
 
 	GetDlgItemText(m_hDlg,IDC_COMBO_NAME,m_sdps->m_szSearchPattern,
 		SIZEOF_ARRAY(m_sdps->m_szSearchPattern));
@@ -1247,7 +1302,8 @@ CDialogSettings(SETTINGS_KEY)
 	m_bReadOnly = FALSE;
 	m_bSystem = FALSE;
 	m_iColumnWidth1 = -1;
-	m_iColumnWidth1 = -1;
+	m_iColumnWidth2 = -1;
+	m_iColumnWidth3 = -1;
 
 	StringCchCopy(m_szSearchPattern,SIZEOF_ARRAY(m_szSearchPattern),
 		EMPTY_STRING);
@@ -1268,6 +1324,7 @@ void CSearchDialogPersistentSettings::SaveExtraRegistrySettings(HKEY hKey)
 {
 	NRegistrySettings::SaveDwordToRegistry(hKey,_T("ColumnWidth1"),m_iColumnWidth1);
 	NRegistrySettings::SaveDwordToRegistry(hKey,_T("ColumnWidth2"),m_iColumnWidth2);
+	NRegistrySettings::SaveDwordToRegistry(hKey,_T("ColumnWidth3"),m_iColumnWidth3);
 	NRegistrySettings::SaveStringToRegistry(hKey,_T("SearchDirectoryText"),m_szSearchPattern);
 	NRegistrySettings::SaveDwordToRegistry(hKey,_T("SearchSubFolders"),m_bSearchSubFolders);
 	NRegistrySettings::SaveDwordToRegistry(hKey,_T("UseRegularExpressions"),m_bUseRegularExpressions);
@@ -1285,6 +1342,7 @@ void CSearchDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
 {
 	NRegistrySettings::ReadDwordFromRegistry(hKey,_T("ColumnWidth1"),reinterpret_cast<LPDWORD>(&m_iColumnWidth1));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,_T("ColumnWidth2"),reinterpret_cast<LPDWORD>(&m_iColumnWidth2));
+	NRegistrySettings::ReadDwordFromRegistry(hKey,_T("ColumnWidth3"),reinterpret_cast<LPDWORD>(&m_iColumnWidth3));
 	NRegistrySettings::ReadStringFromRegistry(hKey,_T("SearchDirectoryText"),m_szSearchPattern,SIZEOF_ARRAY(m_szSearchPattern));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,_T("SearchSubFolders"),reinterpret_cast<LPDWORD>(&m_bSearchSubFolders));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,_T("UseRegularExpressions"),reinterpret_cast<LPDWORD>(&m_bUseRegularExpressions));
@@ -1303,6 +1361,7 @@ void CSearchDialogPersistentSettings::SaveExtraXMLSettings(
 {
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ColumnWidth1"),NXMLSettings::EncodeIntValue(m_iColumnWidth1));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ColumnWidth2"),NXMLSettings::EncodeIntValue(m_iColumnWidth2));
+	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ColumnWidth3"),NXMLSettings::EncodeIntValue(m_iColumnWidth3));
 	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,_T("Directory"),m_SearchDirectories);
 	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,_T("Pattern"),m_SearchPatterns);
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("SearchDirectoryText"),m_szSearchPattern);
@@ -1325,6 +1384,10 @@ void CSearchDialogPersistentSettings::LoadExtraXMLSettings(BSTR bstrName,BSTR bs
 	else if(lstrcmpi(bstrName,_T("ColumnWidth2")) == 0)
 	{
 		m_iColumnWidth2 = NXMLSettings::DecodeIntValue(bstrValue);
+	}
+	else if(lstrcmpi(bstrName,_T("ColumnWidth3")) == 0)
+	{
+		m_iColumnWidth3 = NXMLSettings::DecodeIntValue(bstrValue);
 	}
 	else if(CheckWildcardMatch(_T("Directory*"),bstrName,TRUE))
 	{

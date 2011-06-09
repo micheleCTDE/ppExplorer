@@ -58,6 +58,7 @@ private:
 	/* Control size properties. */
 	int				m_iColumnWidth1;
 	int				m_iColumnWidth2;
+	int				m_iColumnWidth3;
 };
 
 class CSearch : public CReferenceCount
@@ -110,6 +111,7 @@ public:
 	/* Sorting methods. */
 	int CALLBACK	SortResults(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK	SortResultsByName(LPARAM lParam1,LPARAM lParam2);
+	int CALLBACK	SortResultsByType(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK	SortResultsByPath(LPARAM lParam1,LPARAM lParam2);
 
 protected:
@@ -142,6 +144,7 @@ private:
 	enum SortMode_t
 	{
 		SORT_NAME,
+		SORT_TYPE,
 		SORT_PATH
 	};
 
