@@ -89,7 +89,7 @@ LONG NRegistrySettings::SaveStringListToRegistry(HKEY hKey,const TCHAR *szBaseKe
 
 	for each(auto str in strList)
 	{
-		StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%s_%03d"),
+		StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%s%03d"),
 			szBaseKeyName,i++);
 		lRes = SaveStringToRegistry(hKey,szItemKey,str.c_str());
 
@@ -115,7 +115,7 @@ LONG NRegistrySettings::ReadStringListFromRegistry(HKEY hKey,const TCHAR *szBase
 	while(lRes != ERROR_FILE_NOT_FOUND)
 	{
 		StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),
-			_T("%s_%03d"),szBaseKeyName,i++);
+			_T("%s%03d"),szBaseKeyName,i++);
 
 		lRes = ReadStringFromRegistry(hKey,szItemKey,
 			szTemp,SIZEOF_ARRAY(szTemp));

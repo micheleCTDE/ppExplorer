@@ -158,6 +158,7 @@ private:
 	TCHAR						m_szSearchDirectory[MAX_PATH];
 	HICON						m_hDialogIcon;
 	HICON						m_hDirectoryIcon;
+	HICON						m_hDelHistoryIcon;
 	BOOL						m_bSearching;
 	BOOL						m_bStopSearching;
 	TCHAR						m_szSearchButton[32];

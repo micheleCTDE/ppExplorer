@@ -74,6 +74,7 @@ CSearchDialog::~CSearchDialog()
 {
 	DestroyIcon(m_hDialogIcon);
 	DestroyIcon(m_hDirectoryIcon);
+	DestroyIcon(m_hDelHistoryIcon);
 
 	if(m_pSearch != NULL)
 	{
@@ -91,11 +92,16 @@ BOOL CSearchDialog::OnInitDialog()
 	HBITMAP hBitmap = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(himl,hBitmap,NULL);
 
-	m_hDirectoryIcon = ImageList_GetIcon(himl,SHELLIMAGES_NEWTAB,ILD_NORMAL);
-	m_hDialogIcon = ImageList_GetIcon(himl,SHELLIMAGES_SEARCH,ILD_NORMAL);
+	m_hDirectoryIcon  = ImageList_GetIcon(himl,SHELLIMAGES_NEWTAB,ILD_NORMAL);
+	m_hDialogIcon     = ImageList_GetIcon(himl,SHELLIMAGES_SEARCH,ILD_NORMAL);
+	m_hDelHistoryIcon = ImageList_GetIcon(himl,SHELLIMAGES_DELETE,ILD_NORMAL);
 
 	SendMessage(GetDlgItem(m_hDlg,IDC_BUTTON_DIRECTORY),BM_SETIMAGE,
 		IMAGE_ICON,reinterpret_cast<LPARAM>(m_hDirectoryIcon));
+	SendMessage(GetDlgItem(m_hDlg,IDC_BUTTON_FILE_CLEAR_HISTORY),BM_SETIMAGE,
+		IMAGE_ICON,reinterpret_cast<LPARAM>(m_hDelHistoryIcon));
+	SendMessage(GetDlgItem(m_hDlg,IDC_BUTTON_DIR_CLEAR_HISTORY),BM_SETIMAGE,
+		IMAGE_ICON,reinterpret_cast<LPARAM>(m_hDelHistoryIcon));
 
 	SetClassLongPtr(m_hDlg,GCLP_HICONSM,reinterpret_cast<LONG_PTR>(m_hDialogIcon));
 
@@ -230,6 +236,16 @@ void CSearchDialog::GetResizableControlInformation(CBaseDialog::DialogSizeConstr
 	Control.Constraint = CResizableDialog::CONSTRAINT_X;
 	ControlList.push_back(Control);
 
+	Control.iID = IDC_BUTTON_FILE_CLEAR_HISTORY;
+	Control.Type = CResizableDialog::TYPE_MOVE;
+	Control.Constraint = CResizableDialog::CONSTRAINT_X;
+	ControlList.push_back(Control);
+
+	Control.iID = IDC_BUTTON_DIR_CLEAR_HISTORY;
+	Control.Type = CResizableDialog::TYPE_MOVE;
+	Control.Constraint = CResizableDialog::CONSTRAINT_X;
+	ControlList.push_back(Control);
+
 	Control.iID = IDC_LISTVIEW_SEARCHRESULTS;
 	Control.Type = CResizableDialog::TYPE_RESIZE;
 	Control.Constraint = CResizableDialog::CONSTRAINT_NONE;
@@ -351,6 +367,34 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 				}
 
 				CoTaskMemFree(pidl);
+			}
+		}
+		break;
+
+	case IDC_BUTTON_FILE_CLEAR_HISTORY:
+		{
+			m_sdps->m_SearchPatterns.clear();
+
+			HWND hComboBoxEx = GetDlgItem(m_hDlg,IDC_COMBO_NAME);
+			int nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
+
+			while (nRes != CB_ERR && nRes>0)
+			{
+				nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
+			}
+		}
+		break;
+
+	case IDC_BUTTON_DIR_CLEAR_HISTORY:
+		{
+			m_sdps->m_SearchDirectories.clear();
+
+			HWND hComboBoxEx = GetDlgItem(m_hDlg,IDC_COMBO_DIRECTORY);
+			int nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
+
+			while (nRes != CB_ERR && nRes>0)
+			{
+				nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
 			}
 		}
 		break;
@@ -1364,8 +1408,8 @@ void CSearchDialogPersistentSettings::SaveExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::SaveDwordToRegistry(hKey,_T("Hidden"),m_bHidden);
 	NRegistrySettings::SaveDwordToRegistry(hKey,_T("ReadOnly"),m_bReadOnly);
 	NRegistrySettings::SaveDwordToRegistry(hKey,_T("System"),m_bSystem);
-	NRegistrySettings::SaveStringListToRegistry(hKey,_T("Directory"),m_SearchDirectories);
-	NRegistrySettings::SaveStringListToRegistry(hKey,_T("Pattern"),m_SearchPatterns);
+	NRegistrySettings::SaveStringListToRegistry(hKey,_T("Directory_"),m_SearchDirectories);
+	NRegistrySettings::SaveStringListToRegistry(hKey,_T("Pattern_"),m_SearchPatterns);
 }
 
 void CSearchDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
@@ -1382,8 +1426,8 @@ void CSearchDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::ReadDwordFromRegistry(hKey,_T("Hidden"),reinterpret_cast<LPDWORD>(&m_bHidden));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,_T("ReadOnly"),reinterpret_cast<LPDWORD>(&m_bReadOnly));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,_T("System"),reinterpret_cast<LPDWORD>(&m_bSystem));
-	NRegistrySettings::ReadStringListFromRegistry(hKey,_T("Directory"),m_SearchDirectories);
-	NRegistrySettings::ReadStringListFromRegistry(hKey,_T("Pattern"),m_SearchPatterns);
+	NRegistrySettings::ReadStringListFromRegistry(hKey,_T("Directory_"),m_SearchDirectories);
+	NRegistrySettings::ReadStringListFromRegistry(hKey,_T("Pattern_"),m_SearchPatterns);
 }
 
 void CSearchDialogPersistentSettings::SaveExtraXMLSettings(
@@ -1392,8 +1436,8 @@ void CSearchDialogPersistentSettings::SaveExtraXMLSettings(
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ColumnWidth1"),NXMLSettings::EncodeIntValue(m_iColumnWidth1));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ColumnWidth2"),NXMLSettings::EncodeIntValue(m_iColumnWidth2));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ColumnWidth3"),NXMLSettings::EncodeIntValue(m_iColumnWidth3));
-	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,_T("Directory"),m_SearchDirectories);
-	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,_T("Pattern"),m_SearchPatterns);
+	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,_T("Directory_"),m_SearchDirectories);
+	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,_T("Pattern_"),m_SearchPatterns);
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("SearchDirectoryText"),m_szSearchPattern);
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("SearchSubFolders"),NXMLSettings::EncodeBoolValue(m_bSearchSubFolders));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("UseRegularExpressions"),NXMLSettings::EncodeBoolValue(m_bUseRegularExpressions));
@@ -1419,11 +1463,11 @@ void CSearchDialogPersistentSettings::LoadExtraXMLSettings(BSTR bstrName,BSTR bs
 	{
 		m_iColumnWidth3 = NXMLSettings::DecodeIntValue(bstrValue);
 	}
-	else if(CheckWildcardMatch(_T("Directory*"),bstrName,TRUE))
+	else if(CheckWildcardMatch(_T("Directory_*"),bstrName,TRUE))
 	{
 		m_SearchDirectories.push_back(bstrValue);
 	}
-	else if(CheckWildcardMatch(_T("Pattern*"),bstrName,TRUE))
+	else if(CheckWildcardMatch(_T("Pattern_*"),bstrName,TRUE))
 	{
 		m_SearchPatterns.push_back(bstrValue);
 	}

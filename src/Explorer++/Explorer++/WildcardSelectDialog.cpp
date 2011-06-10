@@ -204,13 +204,13 @@ CWildcardSelectDialogPersistentSettings& CWildcardSelectDialogPersistentSettings
 
 void CWildcardSelectDialogPersistentSettings::SaveExtraRegistrySettings(HKEY hKey)
 {
-	NRegistrySettings::SaveStringListToRegistry(hKey,_T("Pattern"),m_PatternList);
+	NRegistrySettings::SaveStringListToRegistry(hKey,_T("Pattern_"),m_PatternList);
 	NRegistrySettings::SaveStringToRegistry(hKey,_T("CurrentText"),m_szPattern);
 }
 
 void CWildcardSelectDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
 {
-	NRegistrySettings::ReadStringListFromRegistry(hKey,_T("Pattern"),m_PatternList);
+	NRegistrySettings::ReadStringListFromRegistry(hKey,_T("Pattern_"),m_PatternList);
 	NRegistrySettings::ReadStringFromRegistry(hKey,_T("CurrentText"),m_szPattern,
 		SIZEOF_ARRAY(m_szPattern));
 }
@@ -218,7 +218,7 @@ void CWildcardSelectDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKe
 void CWildcardSelectDialogPersistentSettings::SaveExtraXMLSettings(
 	MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
 {
-	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,_T("Pattern"),m_PatternList);
+	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,_T("Pattern_"),m_PatternList);
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("CurrentText"),m_szPattern);
 }
 
@@ -228,7 +228,7 @@ void CWildcardSelectDialogPersistentSettings::LoadExtraXMLSettings(BSTR bstrName
 	{
 		StringCchCopy(m_szPattern,SIZEOF_ARRAY(m_szPattern),bstrValue);
 	}
-	else if(CheckWildcardMatch(_T("Pattern*"),bstrName,TRUE))
+	else if(CheckWildcardMatch(_T("Pattern_*"),bstrName,TRUE))
 	{
 		m_PatternList.push_back(bstrValue);
 	}

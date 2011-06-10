@@ -177,7 +177,7 @@ MSXML2::IXMLDOMElement *pParentNode,const TCHAR *szBaseKeyName,
 
 	for each(auto str in strList)
 	{
-		StringCchPrintf(szNode,SIZEOF_ARRAY(szNode),_T("%s%d"),
+		StringCchPrintf(szNode,SIZEOF_ARRAY(szNode),_T("%s%03d"),
 			szBaseKeyName,i++);
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,
 			szNode,str.c_str());

@@ -219,23 +219,23 @@ CFilterDialogPersistentSettings& CFilterDialogPersistentSettings::GetInstance()
 
 void CFilterDialogPersistentSettings::SaveExtraRegistrySettings(HKEY hKey)
 {
-	NRegistrySettings::SaveStringListToRegistry(hKey,_T("Filter"),m_FilterList);
+	NRegistrySettings::SaveStringListToRegistry(hKey,_T("Filter_"),m_FilterList);
 }
 
 void CFilterDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
 {
-	NRegistrySettings::ReadStringListFromRegistry(hKey,_T("Filter"),m_FilterList);
+	NRegistrySettings::ReadStringListFromRegistry(hKey,_T("Filter_"),m_FilterList);
 }
 
 void CFilterDialogPersistentSettings::SaveExtraXMLSettings(
 	MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
 {
-	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,_T("Filter"),m_FilterList);
+	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,_T("Filter_"),m_FilterList);
 }
 
 void CFilterDialogPersistentSettings::LoadExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
-	if(CheckWildcardMatch(_T("Filter*"),bstrName,TRUE))
+	if(CheckWildcardMatch(_T("Filter_*"),bstrName,TRUE))
 	{
 		m_FilterList.push_back(bstrValue);
 	}
