@@ -79,7 +79,7 @@ private:
 
 	HWND				m_hDlg;
 
-	TCHAR				m_szBaseDirectory[MAX_PATH];
+	TCHAR				m_szBaseDirectory[MAX_PATH*2];
 	TCHAR				m_szSearchPattern[MAX_PATH + 2];
 	DWORD				m_dwAttributes;
 	BOOL				m_bUseRegularExpressions;

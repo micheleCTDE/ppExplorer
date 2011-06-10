@@ -157,7 +157,7 @@ BOOL CSearchDialog::OnInitDialog()
 
 	for each(auto strDirectory in m_sdps->m_SearchDirectories)
 	{
-		TCHAR szDirectory[MAX_PATH];
+		TCHAR szDirectory[MAX_PATH*2];
 
 		StringCchCopy(szDirectory,SIZEOF_ARRAY(szDirectory),strDirectory.c_str());
 
@@ -297,14 +297,33 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 	case IDC_BUTTON_DIRECTORY:
 		{
 			BROWSEINFO bi;
-			TCHAR szDirectory[MAX_PATH];
+			TCHAR szDirectory[MAX_PATH*2];
 			TCHAR szDisplayName[MAX_PATH];
-			TCHAR szParsingPath[MAX_PATH];
-			TCHAR szTitle[256];
+			TCHAR szParsingPath[MAX_PATH*2];
+			TCHAR szTitle[MAX_PATH];
+			TCHAR szTemp[MAX_PATH*2];
+			BOOL  bControlPressed = GetKeyState(VK_CONTROL) & 0x80;
 
 			LoadString(GetInstance(),IDS_SEARCHDIALOG_TITLE,szTitle,SIZEOF_ARRAY(szTitle));
 
 			GetDlgItemText(m_hDlg,IDC_COMBO_DIRECTORY,szDirectory,SIZEOF_ARRAY(szDirectory));
+
+			bool bMultiplePattern = FALSE;
+			int i;
+
+			for (i=0; i<lstrlen(szDirectory); ++i)
+			{
+				if (szDirectory[i] == '|')
+				{
+					bMultiplePattern = TRUE;
+					break;
+				}
+			}
+
+			if (bMultiplePattern)
+				StringCchCopy(szTemp,i+1,szDirectory);
+			else
+				StringCchCopy(szTemp,SIZEOF_ARRAY(szTemp),szDirectory);
 
 			bi.hwndOwner		= m_hDlg;
 			bi.pidlRoot			= NULL;
@@ -312,13 +331,24 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 			bi.lpszTitle		= szTitle;
 			bi.ulFlags			= BIF_RETURNONLYFSDIRS|BIF_NEWDIALOGSTYLE;
 			bi.lpfn				= NSearchDialog::BrowseCallbackProc;
-			bi.lParam			= reinterpret_cast<LPARAM>(szDirectory);
+			bi.lParam			= reinterpret_cast<LPARAM>(szTemp);
 			PIDLIST_ABSOLUTE pidl = SHBrowseForFolder(&bi);
 
 			if(pidl != NULL)
 			{
 				GetDisplayName(pidl,szParsingPath,SHGDN_FORPARSING);
-				SetDlgItemText(m_hDlg,IDC_COMBO_DIRECTORY,szParsingPath);
+
+				if (!bControlPressed || !lstrlen(szDirectory))
+				{
+					SetDlgItemText(m_hDlg,IDC_COMBO_DIRECTORY,szParsingPath);
+				}
+				else
+				{
+					// CTRL was pressed, add selected folder to current path
+					StringCchPrintf(szTemp,SIZEOF_ARRAY(szTemp),
+						_T("%s|%s"),szDirectory,szParsingPath);
+					SetDlgItemText(m_hDlg,IDC_COMBO_DIRECTORY,szTemp);
+				}
 
 				CoTaskMemFree(pidl);
 			}
@@ -374,7 +404,7 @@ void CSearchDialog::OnSearch()
 		ListView_DeleteAllItems(GetDlgItem(m_hDlg,IDC_LISTVIEW_SEARCHRESULTS));
 
 		TCHAR szBaseDirectory[MAX_PATH*2];
-		TCHAR szSearchPattern[MAX_PATH*2];
+		TCHAR szSearchPattern[MAX_PATH];
 
 		/* Get the directory and name, and remove leading and
 		trailing whitespace. */

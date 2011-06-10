@@ -41,7 +41,7 @@ LONG NRegistrySettings::ReadStringFromRegistry(HKEY hKey,const TCHAR *szKey,TCHA
 	DWORD	dwType;
 	DWORD	dwBufSize;
 
-	dwBufSize = BufferSize;
+	dwBufSize = BufferSize-2;
 
 	lRes = RegQueryValueEx(hKey,szKey,0,&dwType,reinterpret_cast<LPBYTE>(szOutput),&dwBufSize);
 
@@ -54,17 +54,10 @@ LONG NRegistrySettings::ReadStringFromRegistry(HKEY hKey,const TCHAR *szKey,TCHA
 	and a NULL byte must be placed at String[dwBufSize],
 	providing that buffer size is smaller than the size
 	of the incoming buffer. */
-	if(dwBufSize == 0 || dwType != REG_SZ)
+	if(dwBufSize == 0 || dwType != REG_SZ || dwBufSize>(BufferSize-2))
 	{
 		szOutput[0] = '\0';
-	}
-	else
-	{
-		if(szOutput[dwBufSize - 1] != '\0')
-		{
-			dwBufSize = min(dwBufSize,BufferSize);
-			szOutput[dwBufSize] = '\0';
-		}
+		szOutput[1] = '\0';  // Double null-terminated in case we are reading unicode strings
 	}
 
 	return lRes;
@@ -72,7 +65,7 @@ LONG NRegistrySettings::ReadStringFromRegistry(HKEY hKey,const TCHAR *szKey,TCHA
 
 LONG NRegistrySettings::ReadStringFromRegistry(HKEY hKey,std::wstring strKey,std::wstring &strOutput)
 {
-	TCHAR szTemp[512];
+	TCHAR szTemp[MAX_PATH*2*2];
 	LONG lRes = NRegistrySettings::ReadStringFromRegistry(hKey,strKey.c_str(),szTemp,SIZEOF_ARRAY(szTemp));
 
 	if(lRes == ERROR_SUCCESS)
@@ -96,7 +89,7 @@ LONG NRegistrySettings::SaveStringListToRegistry(HKEY hKey,const TCHAR *szBaseKe
 
 	for each(auto str in strList)
 	{
-		StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%s%d"),
+		StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%s_%03d"),
 			szBaseKeyName,i++);
 		lRes = SaveStringToRegistry(hKey,szItemKey,str.c_str());
 
@@ -113,26 +106,25 @@ LONG NRegistrySettings::ReadStringListFromRegistry(HKEY hKey,const TCHAR *szBase
 	std::list<std::wstring> &strList)
 {
 	TCHAR szItemKey[128];
-	TCHAR szTemp[512];
+	TCHAR szTemp[MAX_PATH*2*2];
 	LONG lRes;
 	int i = 0;
 
 	lRes = ERROR_SUCCESS;
 
-	while(lRes == ERROR_SUCCESS)
+	while(lRes != ERROR_FILE_NOT_FOUND)
 	{
 		StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),
-			_T("%s%d"),szBaseKeyName,i++);
+			_T("%s_%03d"),szBaseKeyName,i++);
 
 		lRes = ReadStringFromRegistry(hKey,szItemKey,
 			szTemp,SIZEOF_ARRAY(szTemp));
 
-		if(lRes != ERROR_SUCCESS)
+		if(lRes == ERROR_SUCCESS)
 		{
-			return lRes;
+			strList.push_back(szTemp);
 		}
 
-		strList.push_back(szTemp);
 	}
 
 	return ERROR_SUCCESS;
