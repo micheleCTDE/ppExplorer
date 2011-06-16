@@ -23,6 +23,11 @@
 #include "../Helper/FileContextMenuManager.h"
 #include "../Helper/XMLSettings.h"
 
+#define REG_SEARCH_DIRECTORY_KEY	_T("Directories")
+#define REG_SEARCH_DIRECTORY_ENTRY	_T("Directory_")
+#define REG_SEARCH_FILENAME_KEY		_T("Filenames")
+#define REG_SEARCH_FILENAME_ENTRY	_T("Filename_")
+
 
 namespace NSearchDialog
 {
@@ -1399,7 +1404,7 @@ void CSearchDialogPersistentSettings::SaveExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::SaveDwordToRegistry(hKey,_T("ColumnWidth1"),m_iColumnWidth1);
 	NRegistrySettings::SaveDwordToRegistry(hKey,_T("ColumnWidth2"),m_iColumnWidth2);
 	NRegistrySettings::SaveDwordToRegistry(hKey,_T("ColumnWidth3"),m_iColumnWidth3);
-	NRegistrySettings::SaveStringToRegistry(hKey,_T("SearchDirectoryText"),m_szSearchPattern);
+	NRegistrySettings::SaveStringToRegistry(hKey,_T("FilenamePatternText"),m_szSearchPattern);
 	NRegistrySettings::SaveDwordToRegistry(hKey,_T("SearchSubFolders"),m_bSearchSubFolders);
 	NRegistrySettings::SaveDwordToRegistry(hKey,_T("UseRegularExpressions"),m_bUseRegularExpressions);
 	NRegistrySettings::SaveDwordToRegistry(hKey,_T("CaseInsensitive"),m_bCaseInsensitive);
@@ -1408,8 +1413,27 @@ void CSearchDialogPersistentSettings::SaveExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::SaveDwordToRegistry(hKey,_T("Hidden"),m_bHidden);
 	NRegistrySettings::SaveDwordToRegistry(hKey,_T("ReadOnly"),m_bReadOnly);
 	NRegistrySettings::SaveDwordToRegistry(hKey,_T("System"),m_bSystem);
-	NRegistrySettings::SaveStringListToRegistry(hKey,_T("Directory_"),m_SearchDirectories);
-	NRegistrySettings::SaveStringListToRegistry(hKey,_T("Pattern_"),m_SearchPatterns);
+
+	// Directory pattern history
+	HKEY hTempKey;
+	LONG lRes = RegCreateKeyEx(hKey,REG_SEARCH_DIRECTORY_KEY,
+		0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hTempKey, NULL);
+
+	if(lRes == ERROR_SUCCESS)
+	{
+		NRegistrySettings::SaveStringListToRegistry(hTempKey,REG_SEARCH_DIRECTORY_ENTRY,m_SearchDirectories);
+		RegCloseKey(hTempKey);
+	}
+
+	// Filename pattern history
+	lRes = RegCreateKeyEx(hKey,REG_SEARCH_FILENAME_KEY,
+		0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hTempKey, NULL);
+
+	if(lRes == ERROR_SUCCESS)
+	{
+		NRegistrySettings::SaveStringListToRegistry(hTempKey,REG_SEARCH_FILENAME_ENTRY,m_SearchPatterns);
+		RegCloseKey(hTempKey);
+	}
 }
 
 void CSearchDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
@@ -1417,7 +1441,7 @@ void CSearchDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::ReadDwordFromRegistry(hKey,_T("ColumnWidth1"),reinterpret_cast<LPDWORD>(&m_iColumnWidth1));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,_T("ColumnWidth2"),reinterpret_cast<LPDWORD>(&m_iColumnWidth2));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,_T("ColumnWidth3"),reinterpret_cast<LPDWORD>(&m_iColumnWidth3));
-	NRegistrySettings::ReadStringFromRegistry(hKey,_T("SearchDirectoryText"),m_szSearchPattern,SIZEOF_ARRAY(m_szSearchPattern));
+	NRegistrySettings::ReadStringFromRegistry(hKey,_T("FilenamePatternText"),m_szSearchPattern,SIZEOF_ARRAY(m_szSearchPattern));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,_T("SearchSubFolders"),reinterpret_cast<LPDWORD>(&m_bSearchSubFolders));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,_T("UseRegularExpressions"),reinterpret_cast<LPDWORD>(&m_bUseRegularExpressions));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,_T("CaseInsensitive"),reinterpret_cast<LPDWORD>(&m_bCaseInsensitive));
@@ -1426,8 +1450,27 @@ void CSearchDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::ReadDwordFromRegistry(hKey,_T("Hidden"),reinterpret_cast<LPDWORD>(&m_bHidden));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,_T("ReadOnly"),reinterpret_cast<LPDWORD>(&m_bReadOnly));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,_T("System"),reinterpret_cast<LPDWORD>(&m_bSystem));
-	NRegistrySettings::ReadStringListFromRegistry(hKey,_T("Directory_"),m_SearchDirectories);
-	NRegistrySettings::ReadStringListFromRegistry(hKey,_T("Pattern_"),m_SearchPatterns);
+
+	// Directory pattern history
+	HKEY hTempKey;
+	LONG lRes = RegCreateKeyEx(hKey,REG_SEARCH_DIRECTORY_KEY,
+		0,NULL,REG_OPTION_NON_VOLATILE,KEY_READ,NULL,&hTempKey, NULL);
+
+	if(lRes == ERROR_SUCCESS)
+	{
+		NRegistrySettings::ReadStringListFromRegistry(hTempKey,REG_SEARCH_DIRECTORY_ENTRY,m_SearchDirectories);
+		RegCloseKey(hTempKey);
+	}
+
+	// Filename pattern history
+	lRes = RegCreateKeyEx(hKey,REG_SEARCH_FILENAME_KEY,
+		0,NULL,REG_OPTION_NON_VOLATILE,KEY_READ,NULL,&hTempKey, NULL);
+
+	if(lRes == ERROR_SUCCESS)
+	{
+		NRegistrySettings::ReadStringListFromRegistry(hTempKey,REG_SEARCH_FILENAME_ENTRY,m_SearchPatterns);
+		RegCloseKey(hTempKey);
+	}
 }
 
 void CSearchDialogPersistentSettings::SaveExtraXMLSettings(
@@ -1436,9 +1479,7 @@ void CSearchDialogPersistentSettings::SaveExtraXMLSettings(
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ColumnWidth1"),NXMLSettings::EncodeIntValue(m_iColumnWidth1));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ColumnWidth2"),NXMLSettings::EncodeIntValue(m_iColumnWidth2));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ColumnWidth3"),NXMLSettings::EncodeIntValue(m_iColumnWidth3));
-	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,_T("Directory_"),m_SearchDirectories);
-	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,_T("Pattern_"),m_SearchPatterns);
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("SearchDirectoryText"),m_szSearchPattern);
+	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilenamePatternText"),m_szSearchPattern);
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("SearchSubFolders"),NXMLSettings::EncodeBoolValue(m_bSearchSubFolders));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("UseRegularExpressions"),NXMLSettings::EncodeBoolValue(m_bUseRegularExpressions));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("CaseInsensitive"),NXMLSettings::EncodeBoolValue(m_bCaseInsensitive));
@@ -1447,9 +1488,30 @@ void CSearchDialogPersistentSettings::SaveExtraXMLSettings(
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Hidden"),NXMLSettings::EncodeBoolValue(m_bHidden));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ReadOnly"),NXMLSettings::EncodeBoolValue(m_bReadOnly));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("System"),NXMLSettings::EncodeBoolValue(m_bSystem));
+
+	// Directory pattern history
+	MSXML2::IXMLDOMElement *pTempNode = NULL;
+	
+	pXMLDom->createElement(REG_SEARCH_DIRECTORY_KEY,&pTempNode);
+	NXMLSettings::AddStringListToNode(pXMLDom,pTempNode,REG_SEARCH_DIRECTORY_ENTRY,m_SearchDirectories);
+
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t\t"),pParentNode);
+	NXMLSettings::AppendChildToParent(pTempNode, pParentNode);
+	pTempNode->Release();
+
+	// Filename pattern history
+	pTempNode = NULL;
+	pXMLDom->createElement(REG_SEARCH_FILENAME_KEY,&pTempNode);
+	NXMLSettings::AddStringListToNode(pXMLDom,pTempNode,REG_SEARCH_FILENAME_ENTRY,m_SearchPatterns);
+
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t\t"),pParentNode);
+	NXMLSettings::AppendChildToParent(pTempNode, pParentNode);
+	pTempNode->Release();
+
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pParentNode);
 }
 
-void CSearchDialogPersistentSettings::LoadExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
+void CSearchDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
 	if(lstrcmpi(bstrName,_T("ColumnWidth1")) == 0)
 	{
@@ -1463,15 +1525,7 @@ void CSearchDialogPersistentSettings::LoadExtraXMLSettings(BSTR bstrName,BSTR bs
 	{
 		m_iColumnWidth3 = NXMLSettings::DecodeIntValue(bstrValue);
 	}
-	else if(CheckWildcardMatch(_T("Directory_*"),bstrName,TRUE))
-	{
-		m_SearchDirectories.push_back(bstrValue);
-	}
-	else if(CheckWildcardMatch(_T("Pattern_*"),bstrName,TRUE))
-	{
-		m_SearchPatterns.push_back(bstrValue);
-	}
-	else if(lstrcmpi(bstrName,_T("SearchDirectoryText")) == 0)
+	else if(lstrcmpi(bstrName,_T("FilenamePatternText")) == 0)
 	{
 		StringCchCopy(m_szSearchPattern,SIZEOF_ARRAY(m_szSearchPattern),bstrValue);
 	}
@@ -1506,5 +1560,14 @@ void CSearchDialogPersistentSettings::LoadExtraXMLSettings(BSTR bstrName,BSTR bs
 	else if(lstrcmpi(bstrName,_T("System")) == 0)
 	{
 		m_bSystem = NXMLSettings::DecodeBoolValue(bstrValue);
+	}
+
+	else if(CheckWildcardMatch(_T("Directory_*"),bstrName,TRUE))
+	{
+		m_SearchDirectories.push_back(bstrValue);
+	}
+	else if(CheckWildcardMatch(_T("Pattern_*"),bstrName,TRUE))
+	{
+		m_SearchPatterns.push_back(bstrValue);
 	}
 }

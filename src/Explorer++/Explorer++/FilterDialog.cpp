@@ -233,7 +233,7 @@ void CFilterDialogPersistentSettings::SaveExtraXMLSettings(
 	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,_T("Filter_"),m_FilterList);
 }
 
-void CFilterDialogPersistentSettings::LoadExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
+void CFilterDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
 	if(CheckWildcardMatch(_T("Filter_*"),bstrName,TRUE))
 	{

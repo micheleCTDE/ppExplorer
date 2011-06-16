@@ -292,7 +292,7 @@ void CColorRuleDialogPersistentSettings::SaveExtraXMLSettings(
 	}
 }
 
-void CColorRuleDialogPersistentSettings::LoadExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
+void CColorRuleDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
 	if(CheckWildcardMatch(_T("r*"),bstrName,TRUE) ||
 		CheckWildcardMatch(_T("g*"),bstrName,TRUE) ||

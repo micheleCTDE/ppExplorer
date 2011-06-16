@@ -330,7 +330,7 @@ void CDestroyFilesDialogPersistentSettings::SaveExtraXMLSettings(MSXML2::IXMLDOM
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("OverwriteMethod"),NXMLSettings::EncodeIntValue(m_uOverwriteMethod));
 }
 
-void CDestroyFilesDialogPersistentSettings::LoadExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
+void CDestroyFilesDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
 	if(lstrcmpi(bstrName,_T("OverwriteMethod")) == 0)
 	{

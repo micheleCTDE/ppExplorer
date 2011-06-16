@@ -15,9 +15,11 @@
 #define IDR_WAVE_NAVIGATIONSTART        235
 #define IDB_NOPREVIEWAVAILABLE          236
 #define IDB_SHELLIMAGES_LARGE           237
+#define IDM_FILE_SAVESETTINGS           8001
 #define IDM_FILE_NEWTAB                 40056
 #define IDM_FILE_CLOSETAB               40057
 #define IDM_FILE_COPYFOLDERPATH         40060
+#define IDM_FILE_COPYITEMPATH           40061
 #define IDM_FILE_PROPERTIES             40065
 #define IDM_EDIT_PASTESHORTCUT          40071
 #define IDM_EDIT_COPYTOFOLDER           40072

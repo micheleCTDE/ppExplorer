@@ -664,7 +664,7 @@ void CSplitFileDialogPersistentSettings::SaveExtraXMLSettings(MSXML2::IXMLDOMDoc
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("SizeGroup"),m_strSplitGroup.c_str());
 }
 
-void CSplitFileDialogPersistentSettings::LoadExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
+void CSplitFileDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
 	if(lstrcmpi(bstrName,_T("Size")) == 0)
 	{

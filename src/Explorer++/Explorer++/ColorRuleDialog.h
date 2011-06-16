@@ -21,7 +21,7 @@ protected:
 	void			LoadExtraRegistrySettings(HKEY hKey);
 
 	void			SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode);
-	void			LoadExtraXMLSettings(BSTR bstrName,BSTR bstrValue);
+	void			DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue);
 
 private:
 

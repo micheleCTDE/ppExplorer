@@ -112,7 +112,7 @@ LONG NRegistrySettings::ReadStringListFromRegistry(HKEY hKey,const TCHAR *szBase
 
 	lRes = ERROR_SUCCESS;
 
-	while(lRes != ERROR_FILE_NOT_FOUND)
+	while(lRes == ERROR_SUCCESS)
 	{
 		StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),
 			_T("%s%03d"),szBaseKeyName,i++);
@@ -120,12 +120,11 @@ LONG NRegistrySettings::ReadStringListFromRegistry(HKEY hKey,const TCHAR *szBase
 		lRes = ReadStringFromRegistry(hKey,szItemKey,
 			szTemp,SIZEOF_ARRAY(szTemp));
 
-		if(lRes == ERROR_SUCCESS)
-		{
-			strList.push_back(szTemp);
-		}
+		if(lRes != ERROR_SUCCESS)
+			break;
 
+		strList.push_back(szTemp);
 	}
 
-	return ERROR_SUCCESS;
+	return lRes;
 }

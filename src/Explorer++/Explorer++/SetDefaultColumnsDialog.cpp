@@ -440,7 +440,7 @@ void CSetDefaultColumnsDialogPersistentSettings::SaveExtraXMLSettings(MSXML2::IX
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Folder"),NXMLSettings::EncodeIntValue(m_FolderType));
 }
 
-void CSetDefaultColumnsDialogPersistentSettings::LoadExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
+void CSetDefaultColumnsDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
 	if(lstrcmpi(bstrName,_T("Folder")) == 0)
 	{

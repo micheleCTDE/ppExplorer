@@ -1652,81 +1652,71 @@ void Explorerplusplus::LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 	MSXML2::IXMLDOMNode			*pNode = NULL;
 	MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
 	MSXML2::IXMLDOMNode			*pChildNode = NULL;
-	BSTR						bstrName;
 	BSTR						bstrValue;
-	BSTR						bstr = NULL;
 	HRESULT						hr;
 	long						length;
 	long						lChildNodes;
 
 	if(pXMLDom == NULL)
-		goto clean;
+		return;
 
-	bstr = SysAllocString(L"//State/*");
-	pXMLDom->selectNodes(bstr,&pNodes);
+	pXMLDom->selectNodes(_T("//State/*"),&pNodes);
 
-	if(!pNodes)
+	if (!pNodes)
+		return;
+
+	pNodes->get_length(&length);
+
+	for(long i = 0;i < length;i++)
 	{
-		goto clean;
-	}
-	else
-	{
-		pNodes->get_length(&length);
+		/* This should never fail, as the number
+		of nodes has already been counted (so
+		they must exist). */
+		hr = pNodes->get_item(i,&pNode);
 
-		for(long i = 0;i < length;i++)
+		if(SUCCEEDED(hr))
 		{
-			/* This should never fail, as the number
-			of nodes has already been counted (so
-			they must exist). */
-			hr = pNodes->get_item(i,&pNode);
+			hr = pNode->get_attributes(&am);
 
 			if(SUCCEEDED(hr))
 			{
-				hr = pNode->get_attributes(&am);
+				/* Retrieve the total number of attributes
+				attached to this node. */
+				am->get_length(&lChildNodes);
 
-				if(SUCCEEDED(hr))
+				if(lChildNodes >= 1)
 				{
-					/* Retrieve the total number of attributes
-					attached to this node. */
-					am->get_length(&lChildNodes);
+					am->get_item(0,&pChildNode);
+					pChildNode->get_text(&bstrValue);    // Element value
+					pChildNode->Release();
+					pChildNode = NULL;
 
-					if(lChildNodes >= 1)
-					{
-						am->get_item(0,&pChildNode);
-
-						/* Element name. */
-						pChildNode->get_nodeName(&bstrName);
-
-						/* Element value. */
-						pChildNode->get_text(&bstrValue);
-
-						if(lstrcmpi(bstrValue,_T("ColorRules")) == 0)
-							CColorRuleDialogPersistentSettings::GetInstance().LoadXMLSettings(am,lChildNodes);
-						else if(lstrcmpi(bstrValue,_T("CustomizeColors")) == 0)
-							CCustomizeColorsDialogPersistentSettings::GetInstance().LoadXMLSettings(am,lChildNodes);
-						else if(lstrcmpi(bstrValue,_T("Search")) == 0)
-							CSearchDialogPersistentSettings::GetInstance().LoadXMLSettings(am,lChildNodes);
-						else if(lstrcmpi(bstrValue,_T("WildcardSelect")) == 0)
-							CWildcardSelectDialogPersistentSettings::GetInstance().LoadXMLSettings(am,lChildNodes);
-						else if(lstrcmpi(bstrValue,_T("RenameTab")) == 0)
-							CRenameTabDialogPersistentSettings::GetInstance().LoadXMLSettings(am,lChildNodes);
-						else if(lstrcmpi(bstrValue,_T("MassRename")) == 0)
-							CMassRenameDialogPersistentSettings::GetInstance().LoadXMLSettings(am,lChildNodes);
-						else if(lstrcmpi(bstrValue,_T("Filter")) == 0)
-							CFilterDialogPersistentSettings::GetInstance().LoadXMLSettings(am,lChildNodes);
-						else if(lstrcmpi(bstrValue,_T("SplitFile")) == 0)
-							CSplitFileDialogPersistentSettings::GetInstance().LoadXMLSettings(am,lChildNodes);
-						else if(lstrcmpi(bstrValue,_T("DestroyFiles")) == 0)
-							CDestroyFilesDialogPersistentSettings::GetInstance().LoadXMLSettings(am,lChildNodes);
-						else if(lstrcmpi(bstrValue,_T("MergeFiles")) == 0)
-							CMergeFilesDialogPersistentSettings::GetInstance().LoadXMLSettings(am,lChildNodes);
-						else if(lstrcmpi(bstrValue,_T("SetFileAttributes")) == 0)
-							CSetFileAttributesDialogPersistentSettings::GetInstance().LoadXMLSettings(am,lChildNodes);
-						else if(lstrcmpi(bstrValue,_T("SelectColumns")) == 0)
-							CSelectColumnsDialogPersistentSettings::GetInstance().LoadXMLSettings(am,lChildNodes);
-						else if(lstrcmpi(bstrValue,_T("SetDefaultColumns")) == 0)
-							CSetDefaultColumnsDialogPersistentSettings::GetInstance().LoadXMLSettings(am,lChildNodes);
-					}
+					if(lstrcmpi(bstrValue,_T("ColorRules")) == 0)
+						CColorRuleDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode,am,lChildNodes);
+					else if(lstrcmpi(bstrValue,_T("CustomizeColors")) == 0)
+						CCustomizeColorsDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode,am,lChildNodes);
+					else if(lstrcmpi(bstrValue,_T("Search")) == 0)
+						CSearchDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode,am,lChildNodes);
+					else if(lstrcmpi(bstrValue,_T("WildcardSelect")) == 0)
+						CWildcardSelectDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode,am,lChildNodes);
+					else if(lstrcmpi(bstrValue,_T("RenameTab")) == 0)
+						CRenameTabDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode,am,lChildNodes);
+					else if(lstrcmpi(bstrValue,_T("MassRename")) == 0)
+						CMassRenameDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode,am,lChildNodes);
+					else if(lstrcmpi(bstrValue,_T("Filter")) == 0)
+						CFilterDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode,am,lChildNodes);
+					else if(lstrcmpi(bstrValue,_T("SplitFile")) == 0)
+						CSplitFileDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode,am,lChildNodes);
+					else if(lstrcmpi(bstrValue,_T("DestroyFiles")) == 0)
+						CDestroyFilesDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode,am,lChildNodes);
+					else if(lstrcmpi(bstrValue,_T("MergeFiles")) == 0)
+						CMergeFilesDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode,am,lChildNodes);
+					else if(lstrcmpi(bstrValue,_T("SetFileAttributes")) == 0)
+						CSetFileAttributesDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode,am,lChildNodes);
+					else if(lstrcmpi(bstrValue,_T("SelectColumns")) == 0)
+						CSelectColumnsDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode,am,lChildNodes);
+					else if(lstrcmpi(bstrValue,_T("SetDefaultColumns")) == 0)
+						CSetDefaultColumnsDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode,am,lChildNodes);
 				}
 			}
 
@@ -1734,11 +1724,6 @@ void Explorerplusplus::LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 			pNode = NULL;
 		}
 	}
-
-clean:
-	if (bstr) SysFreeString(bstr);
-	if (pNodes) pNodes->Release();
-	if (pNode) pNode->Release();
 }
 
 void Explorerplusplus::SaveStateToXML(MSXML2::IXMLDOMDocument *pXMLDom,

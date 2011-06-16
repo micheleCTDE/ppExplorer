@@ -126,12 +126,13 @@ void CDialogSettings::SaveXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,
 	SaveExtraXMLSettings(pXMLDom,pParentNode);
 }
 
-void CDialogSettings::LoadXMLSettings(MSXML2::IXMLDOMNamedNodeMap *pam,long lChildNodes)
+void CDialogSettings::LoadXMLSettings(MSXML2::IXMLDOMNode *pDialogNode,MSXML2::IXMLDOMNamedNodeMap *pam,long lChildNodes)
 {
 	MSXML2::IXMLDOMNode *pNode = NULL;
 	BSTR bstrName;
 	BSTR bstrValue;
 
+	// Load all attribute values
 	for(int i = 1;i < lChildNodes;i++)
 	{
 		pam->get_item(i,&pNode);
@@ -169,9 +170,15 @@ void CDialogSettings::LoadXMLSettings(MSXML2::IXMLDOMNamedNodeMap *pam,long lChi
 		{
 			/* Pass the node name and value to any
 			descendant class to handle. */
-			LoadExtraXMLSettings(bstrName,bstrValue);
+			DecodeExtraXMLSettings(bstrName,bstrValue);
 		}
+
+		pNode->Release();
+		pNode = NULL;
 	}
+
+	// Load children subnodes
+	LoadChildrenXMLSettings(pDialogNode);
 
 	m_bStateSaved = TRUE;
 }
@@ -181,22 +188,22 @@ Derived class should override these to save any
 dialog specific values they need. */
 void CDialogSettings::SaveExtraRegistrySettings(HKEY hKey)
 {
-
 }
 
 void CDialogSettings::LoadExtraRegistrySettings(HKEY hKey)
 {
-
 }
 
 void CDialogSettings::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
 {
-
 }
 
-void CDialogSettings::LoadExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
+void CDialogSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
+}
 
+void CDialogSettings::LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pDialogNode)
+{
 }
 
 void CDialogSettings::SaveDialogPosition(HWND hDlg)
