@@ -23,6 +23,7 @@
 #include "../Helper/FileContextMenuManager.h"
 #include "../Helper/XMLSettings.h"
 #include "../Helper/Macros.h"
+
 #define REG_SEARCH_DIRECTORY_KEY	_T("Directories")
 #define REG_SEARCH_DIRECTORY_ENTRY	_T("Directory_")
 #define REG_SEARCH_DIRECTORY_PATTERN _T("Directory_*")
@@ -1408,29 +1409,10 @@ void CSearchDialogPersistentSettings::SaveExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_HIDDEN,m_bHidden);
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_READONLY,m_bReadOnly);
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_SYSTEM,m_bSystem);
-
-	// Directory pattern history
-	RegDeleteKey(hKey,REG_SEARCH_DIRECTORY_KEY);  // Delete old entries
-	HKEY hTempKey;
-	LONG lRes = RegCreateKeyEx(hKey,REG_SEARCH_DIRECTORY_KEY,
-		0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hTempKey, NULL);
-
-	if(lRes == ERROR_SUCCESS)
-	{
-		NRegistrySettings::SaveStringListToRegistry(hTempKey,REG_SEARCH_DIRECTORY_ENTRY,m_SearchDirectories);
-		RegCloseKey(hTempKey);
-	}
-
-	// Filename pattern history
-	RegDeleteKey(hKey,REG_SEARCH_FILENAME_KEY);  // Delete old entries
-	lRes = RegCreateKeyEx(hKey,REG_SEARCH_FILENAME_KEY,
-		0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hTempKey, NULL);
-
-	if(lRes == ERROR_SUCCESS)
-	{
-		NRegistrySettings::SaveStringListToRegistry(hTempKey,REG_SEARCH_FILENAME_ENTRY,m_SearchPatterns);
-		RegCloseKey(hTempKey);
-	}
+	NRegistrySettings::SaveStringListToRegistry(hKey, REG_SEARCH_DIRECTORY_KEY,
+						REG_SEARCH_DIRECTORY_ENTRY, m_SearchDirectories);
+	NRegistrySettings::SaveStringListToRegistry(hKey, REG_SEARCH_FILENAME_KEY,
+						REG_SEARCH_FILENAME_ENTRY, m_SearchPatterns);
 }
 
 void CSearchDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
@@ -1446,27 +1428,8 @@ void CSearchDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_HIDDEN,reinterpret_cast<LPDWORD>(&m_bHidden));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_READONLY,reinterpret_cast<LPDWORD>(&m_bReadOnly));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_SYSTEM,reinterpret_cast<LPDWORD>(&m_bSystem));
-
-	// Directory pattern history
-	HKEY hTempKey;
-	LONG lRes = RegCreateKeyEx(hKey,REG_SEARCH_DIRECTORY_KEY,
-		0,NULL,REG_OPTION_NON_VOLATILE,KEY_READ,NULL,&hTempKey, NULL);
-
-	if(lRes == ERROR_SUCCESS)
-	{
-		NRegistrySettings::ReadStringListFromRegistry(hTempKey,REG_SEARCH_DIRECTORY_ENTRY,m_SearchDirectories);
-		RegCloseKey(hTempKey);
-	}
-
-	// Filename pattern history
-	lRes = RegCreateKeyEx(hKey,REG_SEARCH_FILENAME_KEY,
-		0,NULL,REG_OPTION_NON_VOLATILE,KEY_READ,NULL,&hTempKey, NULL);
-
-	if(lRes == ERROR_SUCCESS)
-	{
-		NRegistrySettings::ReadStringListFromRegistry(hTempKey,REG_SEARCH_FILENAME_ENTRY,m_SearchPatterns);
-		RegCloseKey(hTempKey);
-	}
+	NRegistrySettings::ReadStringListFromRegistry(hKey,REG_SEARCH_DIRECTORY_KEY,REG_SEARCH_DIRECTORY_ENTRY,m_SearchDirectories);
+	NRegistrySettings::ReadStringListFromRegistry(hKey,REG_SEARCH_FILENAME_KEY,REG_SEARCH_FILENAME_ENTRY,m_SearchPatterns);
 }
 
 void CSearchDialogPersistentSettings::SaveExtraXMLSettings(
@@ -1483,27 +1446,10 @@ void CSearchDialogPersistentSettings::SaveExtraXMLSettings(
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_HIDDEN,NXMLSettings::EncodeBoolValue(m_bHidden));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_READONLY,NXMLSettings::EncodeBoolValue(m_bReadOnly));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_SYSTEM,NXMLSettings::EncodeBoolValue(m_bSystem));
-
-	// Directory pattern history
-	MSXML2::IXMLDOMElement *pTempNode = NULL;
-	
-	pXMLDom->createElement(REG_SEARCH_DIRECTORY_KEY,&pTempNode);
-	NXMLSettings::AddStringListToNode(pXMLDom,pTempNode,REG_SEARCH_DIRECTORY_ENTRY,m_SearchDirectories);
-
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t\t"),pParentNode);
-	NXMLSettings::AppendChildToParent(pTempNode, pParentNode);
-	pTempNode->Release();
-
-	// Filename pattern history
-	pTempNode = NULL;
-	pXMLDom->createElement(REG_SEARCH_FILENAME_KEY,&pTempNode);
-	NXMLSettings::AddStringListToNode(pXMLDom,pTempNode,REG_SEARCH_FILENAME_ENTRY,m_SearchPatterns);
-
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t\t"),pParentNode);
-	NXMLSettings::AppendChildToParent(pTempNode, pParentNode);
-	pTempNode->Release();
-
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pParentNode);
+	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,REG_SEARCH_DIRECTORY_KEY,
+						REG_SEARCH_DIRECTORY_ENTRY,m_SearchDirectories,false);
+	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,REG_SEARCH_FILENAME_KEY,
+						REG_SEARCH_FILENAME_ENTRY,m_SearchPatterns);
 }
 
 void CSearchDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)

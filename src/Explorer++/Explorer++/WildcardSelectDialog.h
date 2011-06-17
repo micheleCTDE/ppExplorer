@@ -26,6 +26,7 @@ protected:
 
 	void			SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode);
 	void			DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue);
+	void			LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode);
 
 private:
 
@@ -38,7 +39,6 @@ private:
 	CWildcardSelectDialogPersistentSettings(const CWildcardSelectDialogPersistentSettings &);
 	CWildcardSelectDialogPersistentSettings & operator=(const CWildcardSelectDialogPersistentSettings &);
 
-	TCHAR			m_szPattern[256];
 	std::list<std::wstring>	m_PatternList;
 };
 

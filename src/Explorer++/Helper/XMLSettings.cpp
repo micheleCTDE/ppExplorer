@@ -170,19 +170,31 @@ const WCHAR *wszAttributeValue)
 }
 
 void NXMLSettings::AddStringListToNode(MSXML2::IXMLDOMDocument *pXMLDom,
-MSXML2::IXMLDOMElement *pParentNode,const TCHAR *szBaseKeyName,
-	const std::list<std::wstring> &strList)
+         MSXML2::IXMLDOMElement *pParentNode, 
+		 BSTR szKeyName, BSTR szEntryName,
+	     const std::list<std::wstring> &strList, bool bAddTabbing)
 {
-	TCHAR szNode[64];
+	MSXML2::IXMLDOMElement *pTempNode = NULL;
+	pXMLDom->createElement(szKeyName,&pTempNode);
+
+	TCHAR szNodeName[64];
 	int i = 0;
 
 	for each(auto str in strList)
 	{
-		StringCchPrintf(szNode,SIZEOF_ARRAY(szNode),_T("%s%03d"),
-			szBaseKeyName,i++);
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,
-			szNode,str.c_str());
+		StringCchPrintf(szNodeName,SIZEOF_ARRAY(szNodeName),_T("%s%03d"),szEntryName,i++);
+		NXMLSettings::AddAttributeToNode(pXMLDom,pTempNode,szNodeName,str.c_str());
 	}
+
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t\t"),pParentNode);
+	NXMLSettings::AppendChildToParent(pTempNode, pParentNode);
+
+	if (bAddTabbing)
+	{
+		NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pParentNode);
+	}
+
+	pTempNode->Release();
 }
 
 void NXMLSettings::CreateElementNode(MSXML2::IXMLDOMDocument *pXMLDom,

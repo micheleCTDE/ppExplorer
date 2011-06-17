@@ -1674,15 +1674,12 @@ void Explorerplusplus::LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 
 			if (am)
 			{
-				long lChildNodes;
-				am->get_length(&lChildNodes);
+				MSXML2::IXMLDOMNode	*pChildNode = NULL;
+				am->get_item(0,&pChildNode);
 
-				if(lChildNodes >= 1)
+				if (pChildNode)
 				{
 					BSTR bNodeValue;
-					MSXML2::IXMLDOMNode	*pChildNode = NULL;
-				
-					am->get_item(0,&pChildNode);
 					pChildNode->get_text(&bNodeValue);    
 					NXMLSettings::ReleaseNode(&pChildNode);
 

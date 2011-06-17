@@ -24,6 +24,7 @@ protected:
 
 	void			SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode);
 	void			DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue);
+	void			LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode);
 
 private:
 

@@ -10,8 +10,10 @@ namespace NRegistrySettings
 	LONG	SaveStringToRegistry(HKEY hKey,const TCHAR *szKey,const TCHAR *szValue);
 	LONG	ReadStringFromRegistry(HKEY hKey,const TCHAR *szKey,TCHAR *szOutput,DWORD BufferSize);
 	LONG	ReadStringFromRegistry(HKEY hKey,std::wstring strKey,std::wstring &strOutput);
-	LONG	SaveStringListToRegistry(HKEY hKey,const TCHAR *szBaseKeyName,const std::list<std::wstring> &strList);
-	LONG	ReadStringListFromRegistry(HKEY hKey,const TCHAR *szBaseKeyName,std::list<std::wstring> &strList);
+	LONG	SaveStringListToRegistry(HKEY hKey,const TCHAR *szKeyName,
+						const TCHAR *szEntryName,const std::list<std::wstring> &strList);
+	LONG	ReadStringListFromRegistry(HKEY hKey,const TCHAR *szKeyName,
+						const TCHAR *szEntryName,std::list<std::wstring> &strList);
 }
 
 #endif

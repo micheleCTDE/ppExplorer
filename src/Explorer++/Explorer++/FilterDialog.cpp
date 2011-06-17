@@ -21,6 +21,10 @@
 #include "../Helper/XMLSettings.h"
 #include "../Helper/Macros.h"
 
+#define REG_FILTER_PATTERN_KEY		_T("Patterns")
+#define REG_FILTER_PATTERN_ENTRY	_T("Pattern_")
+#define REG_FILTER_PATTERN			_T("Pattern_*")
+
 
 const TCHAR CFilterDialogPersistentSettings::SETTINGS_KEY[] = _T("Filter");
 
@@ -220,24 +224,37 @@ CFilterDialogPersistentSettings& CFilterDialogPersistentSettings::GetInstance()
 
 void CFilterDialogPersistentSettings::SaveExtraRegistrySettings(HKEY hKey)
 {
-	NRegistrySettings::SaveStringListToRegistry(hKey,_T("Filter_"),m_FilterList);
+	NRegistrySettings::SaveStringListToRegistry(hKey, REG_FILTER_PATTERN_KEY,
+						REG_FILTER_PATTERN_ENTRY, m_FilterList);
 }
 
 void CFilterDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
 {
-	NRegistrySettings::ReadStringListFromRegistry(hKey,_T("Filter_"),m_FilterList);
+	NRegistrySettings::ReadStringListFromRegistry(hKey,REG_FILTER_PATTERN_KEY,REG_FILTER_PATTERN_ENTRY,m_FilterList);
 }
 
 void CFilterDialogPersistentSettings::SaveExtraXMLSettings(
 	MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
 {
-	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,_T("Filter_"),m_FilterList);
+	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,REG_FILTER_PATTERN_KEY,
+		          REG_FILTER_PATTERN_ENTRY,m_FilterList);
 }
 
 void CFilterDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
-	if(CheckWildcardMatch(_T("Filter_*"),bstrName,TRUE))
+	if(CheckWildcardMatch(REG_FILTER_PATTERN,bstrName,TRUE))
 	{
 		m_FilterList.push_back(bstrValue);
+	}
+}
+
+void CFilterDialogPersistentSettings::LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode)
+{
+	BSTR bNodeName;
+	pNode->get_nodeName(&bNodeName);
+
+	if (lstrcmpi(bNodeName,REG_FILTER_PATTERN_KEY) == 0)
+	{
+		DecodeNodeAttributes(pNode);
 	}
 }

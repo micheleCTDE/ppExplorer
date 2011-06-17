@@ -81,50 +81,62 @@ LONG NRegistrySettings::ReadStringFromRegistry(HKEY hKey,std::wstring strKey,std
 than ERROR_SUCCESS on failure. If this function does fail, any values
 that have been written will not be deleted (i.e. this function is
 not transactional). */
-LONG NRegistrySettings::SaveStringListToRegistry(HKEY hKey,const TCHAR *szBaseKeyName,
-	const std::list<std::wstring> &strList)
+LONG NRegistrySettings::SaveStringListToRegistry(HKEY hKey,const TCHAR *szKeyName,
+			const TCHAR *szEntryName, const std::list<std::wstring> &strList)
 {
-	TCHAR szItemKey[128];
-	LONG lRes;
-	int i = 0;
+	RegDeleteKey(hKey,szKeyName);  // Delete old entries
 
-	for each(auto str in strList)
+	HKEY hTempKey;
+	LONG lRes = RegCreateKeyEx(hKey,szKeyName,
+		0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hTempKey,NULL);
+
+	if(lRes == ERROR_SUCCESS)
 	{
-		StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%s%03d"),
-			szBaseKeyName,i++);
-		lRes = SaveStringToRegistry(hKey,szItemKey,str.c_str());
+		TCHAR szItemKey[128];
+		int i = 0;
 
-		if(lRes != ERROR_SUCCESS)
+		for each(auto str in strList)
 		{
-			return lRes;
+			StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%s%03d"),szEntryName,i++);
+			lRes = SaveStringToRegistry(hTempKey,szItemKey,str.c_str());
+
+			if(lRes != ERROR_SUCCESS)
+				break;
 		}
+
+		RegCloseKey(hTempKey);
 	}
 
-	return ERROR_SUCCESS;
+	return lRes;
 }
 
-LONG NRegistrySettings::ReadStringListFromRegistry(HKEY hKey,const TCHAR *szBaseKeyName,
-	std::list<std::wstring> &strList)
+LONG NRegistrySettings::ReadStringListFromRegistry(HKEY hKey,const TCHAR *szKeyName,
+			const TCHAR *szEntryName, std::list<std::wstring> &strList)
 {
-	TCHAR szItemKey[128];
-	TCHAR szTemp[MAX_PATH*2*2];
-	LONG lRes;
-	int i = 0;
+	HKEY hTempKey;
+	LONG lRes = RegCreateKeyEx(hKey,szKeyName,
+		0,NULL,REG_OPTION_NON_VOLATILE,KEY_READ,NULL,&hTempKey,NULL);
 
-	lRes = ERROR_SUCCESS;
-
-	while(lRes == ERROR_SUCCESS)
+	if(lRes == ERROR_SUCCESS)
 	{
-		StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),
-			_T("%s%03d"),szBaseKeyName,i++);
+		TCHAR szItemKey[128];
+		TCHAR szTemp[MAX_PATH*2*2];
+		int i = 0;
 
-		lRes = ReadStringFromRegistry(hKey,szItemKey,
-			szTemp,SIZEOF_ARRAY(szTemp));
+		lRes = ERROR_SUCCESS;
 
-		if(lRes != ERROR_SUCCESS)
-			break;
+		while(lRes == ERROR_SUCCESS)
+		{
+			StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%s%03d"),szEntryName,i++);
+			lRes = ReadStringFromRegistry(hTempKey,szItemKey,szTemp,SIZEOF_ARRAY(szTemp));
 
-		strList.push_back(szTemp);
+			if(lRes != ERROR_SUCCESS)
+				break;
+
+			strList.push_back(szTemp);
+		}
+
+		RegCloseKey(hTempKey);
 	}
 
 	return lRes;
