@@ -21,6 +21,7 @@
 #include "stdafx.h"
 #include "Explorer++.h"
 #include "../Helper/ShellHelper.h"
+#include "../Helper/Macros.h"
 
 #define GENERAL_ALLOCATION_UNIT	1024
 

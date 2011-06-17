@@ -22,7 +22,7 @@
 #include "../Helper/BaseDialog.h"
 #include "../Helper/FileContextMenuManager.h"
 #include "../Helper/XMLSettings.h"
-
+#include "../Helper/Macros.h"
 #define REG_SEARCH_DIRECTORY_KEY	_T("Directories")
 #define REG_SEARCH_DIRECTORY_ENTRY	_T("Directory_")
 #define REG_SEARCH_FILENAME_KEY		_T("Filenames")
