@@ -399,3 +399,31 @@ HFONT NXMLSettings::ReadXMLFontData(MSXML2::IXMLDOMNode *pNode)
 
 	return CreateFontIndirect(&FontInfo);
 }
+
+void NXMLSettings::ReleaseNode(MSXML2::IXMLDOMNode **ppNode)
+{
+	if (ppNode && *ppNode)
+	{
+		(*ppNode)->Release();
+		*ppNode = NULL;
+	}
+}
+
+void NXMLSettings::ReleaseNodeList(MSXML2::IXMLDOMNodeList **ppNodeList)
+{
+	if (ppNodeList && *ppNodeList)
+	{
+		(*ppNodeList)->Release();
+		*ppNodeList = NULL;
+	}
+}
+
+void NXMLSettings::ReleaseNamedNodeMap(MSXML2::IXMLDOMNamedNodeMap **ppNamedNodeMap)
+{
+	if (ppNamedNodeMap && *ppNamedNodeMap)
+	{
+		(*ppNamedNodeMap)->Release();
+		*ppNamedNodeMap = NULL;
+	}
+}
+

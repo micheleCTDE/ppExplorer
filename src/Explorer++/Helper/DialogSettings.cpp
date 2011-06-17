@@ -127,60 +127,37 @@ void CDialogSettings::SaveXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,
 	SaveExtraXMLSettings(pXMLDom,pParentNode);
 }
 
-void CDialogSettings::LoadXMLSettings(MSXML2::IXMLDOMNode *pDialogNode,MSXML2::IXMLDOMNamedNodeMap *pam,long lChildNodes)
+void CDialogSettings::LoadXMLSettings(MSXML2::IXMLDOMNode *pDialogNode)
 {
-	MSXML2::IXMLDOMNode *pNode = NULL;
-	BSTR bstrName;
-	BSTR bstrValue;
-
 	// Load all attribute values
-	for(int i = 1;i < lChildNodes;i++)
-	{
-		pam->get_item(i,&pNode);
-
-		pNode->get_nodeName(&bstrName);
-		pNode->get_text(&bstrValue);
-
-		bool bHandled = false;
-
-		if(m_bSavePosition)
-		{
-			if(lstrcmpi(bstrName,_T("PosX")) == 0)
-			{
-				m_ptDialog.x = NXMLSettings::DecodeIntValue(bstrValue);
-				bHandled = true;
-			}
-			else if(lstrcmpi(bstrName,_T("PosY")) == 0)
-			{
-				m_ptDialog.y = NXMLSettings::DecodeIntValue(bstrValue);
-				bHandled = true;
-			}
-			else if(lstrcmpi(bstrName,_T("Width")) == 0)
-			{
-				m_iWidth = NXMLSettings::DecodeIntValue(bstrValue);
-				bHandled = true;
-			}
-			else if(lstrcmpi(bstrName,_T("Height")) == 0)
-			{
-				m_iHeight = NXMLSettings::DecodeIntValue(bstrValue);
-				bHandled = true;
-			}
-		}
-
-		if(!bHandled)
-		{
-			/* Pass the node name and value to any
-			descendant class to handle. */
-			DecodeExtraXMLSettings(bstrName,bstrValue);
-		}
-
-		pNode->Release();
-		pNode = NULL;
-	}
+	DecodeNodeAttributes(pDialogNode);
 
 	// Load children subnodes
-	LoadChildrenXMLSettings(pDialogNode);
+	MSXML2::IXMLDOMNodeList *pChildrenNodes = NULL;
+	pDialogNode->get_childNodes(&pChildrenNodes);
 
+	if (pChildrenNodes)
+	{
+		long lChildrenNum;
+		pChildrenNodes->get_length(&lChildrenNum);
+
+		for (int i=0; i<lChildrenNum; i++)
+		{
+			MSXML2::IXMLDOMNode *pNode = NULL;
+			pChildrenNodes->get_item(i, &pNode);
+
+			if (pNode)
+			{
+				LoadChildrenXMLSettings(pNode);
+
+				NXMLSettings::ReleaseNode(&pNode);
+			}
+		}
+
+		NXMLSettings::ReleaseNodeList(&pChildrenNodes);
+	}
+
+	//Load completed
 	m_bStateSaved = TRUE;
 }
 
@@ -199,12 +176,76 @@ void CDialogSettings::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXM
 {
 }
 
+void CDialogSettings::DecodeXMLSettings(BSTR bstrName,BSTR bstrValue)
+{
+	bool bHandled = false;
+
+	if(m_bSavePosition)
+	{
+		if(lstrcmpi(bstrName,_T("PosX")) == 0)
+		{
+			m_ptDialog.x = NXMLSettings::DecodeIntValue(bstrValue);
+			bHandled = true;
+		}
+		else if(lstrcmpi(bstrName,_T("PosY")) == 0)
+		{
+			m_ptDialog.y = NXMLSettings::DecodeIntValue(bstrValue);
+			bHandled = true;
+		}
+		else if(lstrcmpi(bstrName,_T("Width")) == 0)
+		{
+			m_iWidth = NXMLSettings::DecodeIntValue(bstrValue);
+			bHandled = true;
+		}
+		else if(lstrcmpi(bstrName,_T("Height")) == 0)
+		{
+			m_iHeight = NXMLSettings::DecodeIntValue(bstrValue);
+			bHandled = true;
+		}
+	}
+
+	if(!bHandled)
+	{
+		/* Pass the node name and value to any descendant class to handle. */
+		DecodeExtraXMLSettings(bstrName,bstrValue);
+	}
+}
+
 void CDialogSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
 }
 
-void CDialogSettings::LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pDialogNode)
+void CDialogSettings::LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode)
 {
+}
+
+void CDialogSettings::DecodeNodeAttributes(MSXML2::IXMLDOMNode *pNode)
+{
+	MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
+	pNode->get_attributes(&am);
+
+	if(am)
+	{
+		long lAttribNum;
+		am->get_length(&lAttribNum);
+
+		for (int i=0; i<lAttribNum; i++)
+		{
+			BSTR bAttribName, bAttribVal;
+			MSXML2::IXMLDOMNode *pAttribNode = NULL;
+
+			am->get_item(i,&pAttribNode);
+
+			pAttribNode->get_nodeName(&bAttribName);
+			pAttribNode->get_text(&bAttribVal);
+
+			DecodeXMLSettings(bAttribName,bAttribVal);
+
+			NXMLSettings::ReleaseNode(&pAttribNode);
+		}
+
+		NXMLSettings::ReleaseNamedNodeMap(&am);
+	}
 }
 
 void CDialogSettings::SaveDialogPosition(HWND hDlg)

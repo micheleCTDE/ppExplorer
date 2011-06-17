@@ -17,7 +17,7 @@ public:
 	void			LoadRegistrySettings(HKEY hParentKey);
 
 	void			SaveXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pe);
-	void			LoadXMLSettings(MSXML2::IXMLDOMNode *pDialogNode,MSXML2::IXMLDOMNamedNodeMap *pam,long lChildNodes);
+	void			LoadXMLSettings(MSXML2::IXMLDOMNode *pDialogNode);
 
 protected:
 
@@ -25,8 +25,10 @@ protected:
 	virtual void	LoadExtraRegistrySettings(HKEY hKey);
 
 	virtual void	SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode);
+	virtual void	DecodeXMLSettings(BSTR bstrName,BSTR bstrValue);
 	virtual void	DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue);
-	virtual void	LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pDialogNode);
+	virtual void	LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode);
+	virtual void	DecodeNodeAttributes(MSXML2::IXMLDOMNode *pNode);
 
 	void			SaveDialogPosition(HWND hDlg);
 	void			RestoreDialogPosition(HWND hDlg,bool bRestoreSize);
