@@ -15,6 +15,7 @@
 #include "stdafx.h"
 #include "HolderWindow.h"
 #include "HolderWindowInternal.h"
+#include "../Helper/Macros.h"
 
 
 #define HOLDER_CLASS_NAME	_T("Holder")
