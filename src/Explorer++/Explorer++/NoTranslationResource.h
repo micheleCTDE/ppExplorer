@@ -6,7 +6,6 @@
 #define IDB_TABTOOLBAR_CLOSE            102
 #define IDB_FILTERINGAPPLIED            104
 #define IDI_MAIN                        105
-#define IDI_DISPLAYWINDOW               106
 #define IDB_FOLDEREMPTY                 149
 #define IDR_MAINACCELERATORS            152
 #define IDB_SHELLIMAGES                 205

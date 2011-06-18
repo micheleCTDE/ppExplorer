@@ -98,7 +98,6 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	m_zDeltaTotal					= 0;
 
 	/* Dialog states. */
-	m_bDisplayColorsDlgStateSaved	= FALSE;
 
 	m_pTaskbarList3					= NULL;
 
@@ -284,7 +283,6 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bExtendTabControl				= FALSE;
 	m_bShowUserNameInTitleBar		= FALSE;
 	m_bShowPrivilegeLevelInTitleBar	= FALSE;
-	m_bShowFilePreviews				= TRUE;
 	m_ReplaceExplorerMode			= NDefaultFileManager::REPLACEEXPLORER_NONE;
 	m_bOneClickActivate				= FALSE;
 	m_OneClickActivateHoverTime		= DEFAULT_LISTVIEW_HOVER_TIME;
@@ -322,13 +320,11 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bShowAddressBar				= TRUE;
 	m_bShowMainToolbar				= TRUE;
 	m_bShowBookmarksToolbar			= FALSE;
-	m_bShowDisplayWindow			= TRUE;
 	m_bShowDrivesToolbar			= TRUE;
 	m_bShowApplicationToolbar		= FALSE;
 	m_bAlwaysShowTabBar				= TRUE;
 	m_bShowTabBar					= TRUE;
 	m_bLockToolbars					= TRUE;
-	m_DisplayWindowHeight			= DEFAULT_DISPLAYWINDOW_HEIGHT;
 	m_TreeViewWidth					= DEFAULT_TREEVIEW_WIDTH;
 	m_bUseFullRowSelect				= FALSE;
 	m_bShowTabBarAtBottom			= FALSE;

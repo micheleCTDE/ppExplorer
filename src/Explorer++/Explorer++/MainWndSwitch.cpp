@@ -200,10 +200,6 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 			m_hLastActiveWindow = m_hTreeView;
 			break;
 
-		case WM_USER_DISPLAYWINDOWRESIZED:
-			OnDisplayWindowResized(wParam);
-			break;
-
 		case WM_USER_STARTEDBROWSING:
 			OnStartedBrowsing((int)wParam,(TCHAR *)lParam);
 			break;
@@ -257,9 +253,6 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 		case WM_APP_FOLDERSIZECOMPLETED:
 			{
 				DWFolderSizeCompletion_t *pDWFolderSizeCompletion = NULL;
-				TCHAR szFolderSize[32];
-				TCHAR szSizeString[64];
-				TCHAR szTotalSize[64];
 				BOOL bValid = FALSE;
 
 				pDWFolderSizeCompletion = (DWFolderSizeCompletion_t *)wParam;
@@ -285,21 +278,6 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 					}
 				}
 
-				if(bValid)
-				{
-					FormatSizeString(pDWFolderSizeCompletion->liFolderSize,szFolderSize,
-						SIZEOF_ARRAY(szFolderSize),m_bForceSize,m_SizeDisplayFormat);
-
-					LoadString(g_hLanguageModule,IDS_GENERAL_TOTALSIZE,
-						szTotalSize,SIZEOF_ARRAY(szTotalSize));
-
-					StringCchPrintf(szSizeString,SIZEOF_ARRAY(szSizeString),
-						_T("%s: %s"),szTotalSize,szFolderSize);
-
-					/* TODO: The line index should be stored in some other (variable) way. */
-					DisplayWindow_SetLine(m_hDisplayWindow,FOLDER_SIZE_LINE_INDEX,szSizeString);
-				}
-
 				free(pDWFolderSizeCompletion);
 			}
 			break;
@@ -323,14 +301,6 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 						BrowseFolder(m_DefaultTabDirectoryStatic,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
 				}
 			}
-			break;
-
-		case WM_NDW_RCLICK:
-			OnNdwRClick(wParam,lParam);
-			break;
-
-		case WM_NDW_ICONRCLICK:
-			OnNdwIconRClick(wParam,lParam);
 			break;
 
 		case WM_CHANGECBCHAIN:
@@ -600,12 +570,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			ToggleFolders();
 			break;
 
-		case IDM_VIEW_DISPLAYWINDOW:
-			m_bShowDisplayWindow = !m_bShowDisplayWindow;
-			lShowWindow(m_hDisplayWindow,m_bShowDisplayWindow);
-			ResizeWindows();
-			break;
-
 		case IDM_TOOLBARS_ADDRESSBAR:
 			m_bShowAddressBar = !m_bShowAddressBar;
 			ShowMainRebarBand(m_hAddressBar,m_bShowAddressBar);
@@ -680,11 +644,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDM_VIEW_TILES:
 			m_pFolderView[m_iObjectIndex]->SetCurrentViewMode(VM_TILES);
-			break;
-
-		case IDM_VIEW_CHANGEDISPLAYCOLOURS:
-			DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_DISPLAYCOLOURS),
-				hwnd,ChangeDisplayColoursStub,(LPARAM)this);
 			break;
 
 		case IDM_FILTER_FILTERRESULTS:
@@ -1453,13 +1412,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		/* Listview column header context menu. */
 		case IDM_HEADER_MORE:
 			OnSelectColumns();
-			break;
-
-		/* Display window menus. */
-		case IDM_DW_HIDEDISPLAYWINDOW:
-			m_bShowDisplayWindow = FALSE;
-			lShowWindow(m_hDisplayWindow,m_bShowDisplayWindow);
-			ResizeWindows();
 			break;
 
 		case IDM_DRIVETB_REFRESH:

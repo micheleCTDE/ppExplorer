@@ -262,12 +262,9 @@
     <ClCompile Include="ArrangeMenuHandler.cpp" />
     <ClCompile Include="BookmarkHandler.cpp" />
     <ClCompile Include="BookmarkHelper.cpp" />
-    <ClCompile Include="ChangeDisplayWindowDetailsDialog.cpp" />
     <ClCompile Include="ColorRuleDialog.cpp" />
     <ClCompile Include="CustomizeColorsDialog.cpp" />
     <ClCompile Include="DestroyFilesDialog.cpp" />
-    <ClCompile Include="DisplayColoursDialog.cpp" />
-    <ClCompile Include="DisplayWindowLinePropertiesDialog.cpp" />
     <ClCompile Include="DrivesToolbarHandler.cpp" />
     <ClCompile Include="EventSwitcher.cpp" />
     <ClCompile Include="Explorer++.cpp" />
@@ -343,7 +340,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="res\About Image.bmp" />
-    <None Include="res\Display Window.ico" />
     <None Include="res\Explorer++ Small.ico" />
     <None Include="res\Explorer++.ico" />
     <None Include="res\Filtering Applied.bmp" />
@@ -381,10 +377,6 @@
     <Manifest Include="Explorer++.exe.manifest" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\DisplayWindow\DisplayWindow.vcxproj">
-      <Project>{2e9b7b3e-476e-4745-b05e-abc34819daf2}</Project>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-    </ProjectReference>
     <ProjectReference Include="..\Helper\Helper.vcxproj">
       <Project>{faadbe00-9376-45f8-aeac-1ba3a8e58a1d}</Project>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>

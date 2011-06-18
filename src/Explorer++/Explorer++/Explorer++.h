@@ -45,7 +45,6 @@ lParam not currently used. */
 #define REG_SETTINGS_KEY			_T("Software\\Explorer++\\Settings")
 
 /* Dialog keys (relative to REG_DIALOGS_KEY). */
-#define REG_DISPLAYCOLORS_KEY		_T("DisplayColors")
 #define REG_MERGEFILES_KEY			_T("MergeFiles")
 #define REG_SELECTCOLUMNS_KEY		_T("SelectColumns")
 #define REG_SELECTDEFAULTCOLUMNS_KEY	_T("SelectDefaultColumns")
@@ -92,31 +91,6 @@ typedef struct
 {
 	UINT uViewMode;
 } ViewMode_t;
-
-typedef struct
-{
-	TCHAR szType[32];
-} DWFileType_t;
-
-typedef struct
-{
-	TCHAR szCommand[256];
-	TCHAR szDescription[256];
-} DWCommand_t;
-
-typedef struct
-{
-	TCHAR szDescription[256];
-	TCHAR szText[256];
-} DWLine_t;
-
-typedef struct
-{
-	TCHAR szDescription[256];
-	
-	std::list<DWFileType_t>	FileTypes;
-	std::list<DWLine_t>		Lines;
-} DWRule_t;
 
 typedef struct
 {
@@ -183,11 +157,7 @@ public:
 	INT_PTR CALLBACK	WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 	INT_PTR CALLBACK	DefaultSettingsProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 	INT_PTR CALLBACK	TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
-	INT_PTR CALLBACK	ChangeDisplayColours(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 	INT_PTR CALLBACK	ApplicationButtonPropertiesProc(HWND hDlg,UINT Msg,WPARAM wParam,LPARAM lParam);
-	INT_PTR CALLBACK	DWChangeDetailsProc(HWND hDlg,UINT Msg,WPARAM wParam,LPARAM lParam);
-	INT_PTR CALLBACK	DWLinePropertiesProc(HWND hDlg,UINT Msg,WPARAM wParam,LPARAM lParam);
-
 	void				FolderSizeCallback(FolderSizeExtraInfo_t *pfsei,int nFolders,int nFiles,PULARGE_INTEGER lTotalFolderSize);
 
 	/* IExplorerplusplus methods. */
@@ -424,7 +394,6 @@ private:
 	void					HandleDirectoryMonitoring(int iTabId);
 	void					OnTbnDropDown(LPARAM lParam);
 	void					OnTabMClick(WPARAM wParam,LPARAM lParam);
-	void					OnDisplayWindowResized(WPARAM wParam);
 	void					OnStartedBrowsing(int iTabId,TCHAR *szPath);
 	void					OnRefreshTab(const int iTab);
 	void					OnDuplicateTab(const int iTab);
@@ -462,8 +431,6 @@ private:
 	void					OnDirectoryModified(int iTabId);
 	void					OnIdaRClick(void);
 	void					OnAssocChanged(void);
-	void					OnNdwRClick(WPARAM wParam,LPARAM lParam);
-	void					OnNdwIconRClick(WPARAM wParam,LPARAM lParam);
 	LRESULT					OnCustomDraw(LPARAM lParam);
 	void					OnSortBy(UINT uSortMode);
 	void					OnGroupBy(UINT uSortMode);
@@ -673,8 +640,6 @@ private:
 	void					LoadToolbarInformationFromRegistry(void);
 	void					SaveStateToRegistry(void);
 	void					LoadStateFromRegistry(void);
-	void					SaveDisplayColorsStateToRegistry(HKEY hParentKey);
-	void					LoadDisplayColorsStateFromRegistry(HKEY hParentKey);
 
 	/* Window state update. */
 	void					UpdateWindowStates(void);
@@ -773,23 +738,6 @@ private:
 	void					GetSourceFileName(IDataObject *pDataObject);
 	BOOL					CheckItemLocations(int iTabId);
 
-	/* Display window file information. */
-	void					HandleFileSelectionDisplay(void);
-	void					HandleFileSelectionDisplayZero(void);
-	void					HandleFileSelectionDisplayOne(void);
-	void					HandleFileSelectionDisplayMore(void);
-	void					OutputInformationOnDisplayWindow(TCHAR *szFullFileName,DWInfoType_t InfoType);
-	void					FormatDisplayString(TCHAR *szDisplayRaw,int iSelected,TCHAR *szFullFileName,TCHAR *szDisplayFinal,UINT cchMax);
-	void					TranslateDisplayWindowBuffer(TCHAR *szSymbol,UINT cchMax,int iSelected,TCHAR *szFullFileName);
-
-	/* Display window colours dialog. */
-	void					OnInitializeDisplayColorsDlg(HWND hDlg);
-	void					OnDisplayColorsDlgOk(HWND hDlg);
-	void					OnDisplayColorsChooseFont(HWND hDlg);
-	void					DisplayColorsSaveState(HWND hDlg);
-	void					OnDisplayColorsHScroll(HWND hDlg);
-	void					OnDisplayColorsEnChange(HWND hDlg,LPARAM lParam);
-
 	/* Bookmarks. */
 	void					InsertBookmarkToolbarButtons(void);
 
@@ -879,7 +827,6 @@ private:
 	void					InsertToolbarButtons(void);
 	void					AddStringsToMainToolbar(void);
 	void					CreateStatusBar(void);
-	void					InitializeDisplayWindow(void);
 	void					InitializeTabs(void);
 	void					AddDefaultTabIcons(HIMAGELIST himlTab);
 	void					InitializeMenus(void);
@@ -906,7 +853,6 @@ private:
 	HWND					m_hContainer;
 	HWND					m_hStatusBar;
 	HWND					m_hMainRebar;
-	HWND					m_hDisplayWindow;
 	HWND					m_hTabCtrl;
 	HFONT					m_hTreeViewLabelFont;
 	HWND					m_hTreeViewLabel;
@@ -923,7 +869,6 @@ private:
 
 	MyIFolderView2 *		m_pFolderView[MAX_TABS];
 	IShellBrowser2 *		m_pShellBrowser[MAX_TABS];
-	IDisplayWindowMain *	m_pDisplayMain;
 	IShellBrowser2 *		m_pActiveShellBrowser;
 	IDirectoryMonitor *		m_pDirMon;
 	CMyTreeView *			m_pMyTreeView;
@@ -947,7 +892,6 @@ private:
 	HMENU					m_hTabRightClickMenu;
 	HMENU					m_hToolbarRightClickMenu;
 	HMENU					m_hApplicationRightClickMenu;
-	HMENU					m_hDisplayWindowRightClickMenu;
 	HMENU					m_hViewsMenu;
 	TCHAR					m_CurrentDirectory[MAX_PATH];
 	TCHAR					m_DefaultTabDirectoryStatic[MAX_PATH];
@@ -955,7 +899,6 @@ private:
 	DWORD					m_Language;
 	DWORD					m_dwMajorVersion;
 	DWORD					m_dwMinorVersion;
-	LONG					m_DisplayWindowHeight;
 	BOOL					m_bTreeViewRightClick;
 	BOOL					m_bSelectingTreeViewDirectory;
 	BOOL					m_bInVirtualFolder;
@@ -973,10 +916,6 @@ private:
 
 	/* Initialization. */
 	BOOL					m_bLoadSettingsFromXML;
-	Gdiplus::Color			m_DisplayWindowCentreColor;
-	Gdiplus::Color			m_DisplayWindowSurroundColor;
-	COLORREF				m_DisplayWindowTextColor;
-	HFONT					m_DisplayWindowFont;
 
 	/* Internal tab state. */
 	TabInfo_t				m_TabInfo[MAX_TABS];
@@ -990,7 +929,6 @@ private:
 	BOOL					m_bShowStatusBar;
 	BOOL					m_bShowFolders;
 	BOOL					m_bShowAddressBar;
-	BOOL					m_bShowDisplayWindow;
 	BOOL					m_bShowMainToolbar;
 	BOOL					m_bShowBookmarksToolbar;
 	BOOL					m_bShowDrivesToolbar;
@@ -1012,7 +950,6 @@ private:
 	BOOL					m_bUseFullRowSelect;
 	BOOL					m_bShowUserNameInTitleBar;
 	BOOL					m_bShowPrivilegeLevelInTitleBar;
-	BOOL					m_bShowFilePreviews;
 	BOOL					m_bOneClickActivate;
 	UINT					m_OneClickActivateHoverTime;
 	BOOL					m_bAllowMultipleInstances;
@@ -1096,11 +1033,6 @@ private:
 	HICON					m_hAppPropMoreIcon;
 	BOOL					m_bAppTBNewButton;
 
-	/* Display window details. */
-	std::list<DWRule_t>		m_DWRules;
-	std::list<DWLine_t>		m_DWLines;
-	std::list<DWCommand_t>	m_DWCommands;
-
 	/* Display window folder sizes. */
 	std::list<DWFolderSize_t>	m_DWFolderSizes;
 	int						m_iDWFolderSizeUniqueId;
@@ -1168,10 +1100,6 @@ private:
 	BOOL					m_bDataAccept;
 	int						m_iTabDragTab;
 
-	/* Display colors dialog. */
-	BOOL					m_bDisplayColorsDlgStateSaved;
-	POINT					m_ptDisplayColors;
-	
 	/* Cut items data. */
 	std::list<std::wstring>	m_CutFileNameList;
 	int						m_iCutTabInternal;

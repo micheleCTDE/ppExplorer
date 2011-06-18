@@ -680,7 +680,6 @@ void Explorerplusplus::OnListViewItemChanged(LPARAM lParam)
 	if(m_bCountingUp || m_bCountingDown || m_bInverted)
 		return;
 
-	HandleFileSelectionDisplay();
 	HandleStatusText();
 	HandleToolbarItemStates();
 }

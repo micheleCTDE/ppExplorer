@@ -46,22 +46,6 @@ void Explorerplusplus::InitializeBookmarks(void)
 	CBookmarkItemNotifier::GetInstance().AddObserver(m_pipbin);
 }
 
-void Explorerplusplus::InitializeDisplayWindow(void)
-{
-	DWInitialSettings_t	InitialSettings;
-
-	InitialSettings.CentreColor		= m_DisplayWindowCentreColor;
-	InitialSettings.SurroundColor	= m_DisplayWindowSurroundColor;
-	InitialSettings.TextColor		= m_DisplayWindowTextColor;
-	InitialSettings.hFont			= m_DisplayWindowFont;
-	InitialSettings.hIcon			= (HICON)LoadImage(GetModuleHandle(0),
-		MAKEINTRESOURCE(IDI_DISPLAYWINDOW),IMAGE_ICON,
-		0,0,LR_CREATEDIBSECTION);
-
-	m_hDisplayWindow = CreateDisplayWindow(m_hContainer,
-		&m_pDisplayMain,&InitialSettings);
-}
-
 void Explorerplusplus::InitializeMenus(void)
 {
 	HMENU	hMenu;
@@ -162,9 +146,6 @@ void Explorerplusplus::InitializeMenus(void)
 	SetMenuOwnerDraw(m_hApplicationRightClickMenu);
 	SetMenuItemBitmap(m_hApplicationRightClickMenu,IDM_APP_DELETE,SHELLIMAGES_DELETE);
 	SetMenuItemBitmap(m_hApplicationRightClickMenu,IDM_APP_PROPERTIES,SHELLIMAGES_PROPERTIES);
-
-	/* <---- Display window right click menu ----> */
-	SetMenuOwnerDraw(m_hDisplayWindowRightClickMenu);
 
 	/* <---- Toolbar views menu ----> */
 	SetMenuOwnerDraw(m_hViewsMenu);

@@ -56,18 +56,12 @@ will need to be changed correspondingly. */
 #define HASH_ALWAYSSHOWSIZESINBYTES	1986148483
 #define HASH_AUTOARRANGEGLOBAL		151507311
 #define HASH_CONFIRMCLOSETABS		2636757395
-#define HASH_DISPLAYCENTRECOLOR		3404143227
-#define HASH_DISPLAYFONT			362757714
-#define HASH_DISPLAYSURROUNDCOLOR	1807564604
-#define HASH_DISPLAYTEXTCOLOR		4212809823
-#define HASH_DISPLAYWINDOWHEIGHT	2017415020
 #define HASH_LANGUAGE				3526403497
 #define HASH_LASTSELECTEDTAB		1712438393
 #define HASH_NEXTTOCURRENT			743165450
 #define HASH_SHOWADDRESSBAR			3302864385
 #define HASH_SHOWBOOKMARKSTOOLBAR	1216493954
 #define HASH_SHOWDRIVESTOOLBAR		899091590
-#define HASH_SHOWDISPLAYWINDOW		351410676
 #define HASH_SHOWEXTENSIONS			3743594966
 #define HASH_SHOWFOLDERS			948345109
 #define HASH_SHOWFOLDERSIZES		3684676528
@@ -93,7 +87,6 @@ will need to be changed correspondingly. */
 #define HASH_USEFULLROWSELECT		3780943197
 #define HASH_SHOWINGROUPSGLOBAL		4239388334
 #define HASH_EXTENDTABCONTROL		4097866437
-#define HASH_SHOWFILEPREVIEWS		1834921243
 #define HASH_REPLACEEXPLORERMODE	2422294263
 #define HASH_SHOWUSERNAMETITLEBAR	2618183549
 #define HASH_HIDESYSTEMFILESGLOBAL	1667356744
@@ -251,58 +244,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ConfirmCloseTabs"),NXMLSettings::EncodeBoolValue(m_bConfirmCloseTabs));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DisableFolderSizesNetworkRemovable"),NXMLSettings::EncodeBoolValue(m_bDisableFolderSizesNetworkRemovable));
-
-	COLORREF CentreColor;
-
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("Setting"),_T("DisplayCentreColor"));
-	CentreColor = (COLORREF)SendMessage(m_hDisplayWindow,DWM_GETCENTRECOLOR,0,0);
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("r"),NXMLSettings::EncodeIntValue(GetRValue(CentreColor)));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("g"),NXMLSettings::EncodeIntValue(GetGValue(CentreColor)));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("b"),NXMLSettings::EncodeIntValue(GetBValue(CentreColor)));
-	pParentNode->Release();
-	pParentNode = NULL;
-
-	HFONT hFont;
-	LOGFONT FontInfo;
-
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("Setting"),_T("DisplayFont"));
-	SendMessage(m_hDisplayWindow,DWM_GETFONT,(WPARAM)&hFont,0);
-	GetObject(hFont,sizeof(LOGFONT),&FontInfo);
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Height"),NXMLSettings::EncodeIntValue(FontInfo.lfHeight));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Width"),NXMLSettings::EncodeIntValue(FontInfo.lfWidth));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Weight"),NXMLSettings::EncodeIntValue(FontInfo.lfWeight));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Italic"),NXMLSettings::EncodeBoolValue(FontInfo.lfItalic));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Underline"),NXMLSettings::EncodeBoolValue(FontInfo.lfUnderline));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Strikeout"),NXMLSettings::EncodeBoolValue(FontInfo.lfStrikeOut));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Font"),FontInfo.lfFaceName);
-
-	COLORREF SurroundColor;
-
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("Setting"),_T("DisplaySurroundColor"));
-	SurroundColor = (COLORREF)SendMessage(m_hDisplayWindow,DWM_GETSURROUNDCOLOR,0,0);
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("r"),NXMLSettings::EncodeIntValue(GetRValue(SurroundColor)));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("g"),NXMLSettings::EncodeIntValue(GetGValue(SurroundColor)));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("b"),NXMLSettings::EncodeIntValue(GetBValue(SurroundColor)));
-	pParentNode->Release();
-	pParentNode = NULL;
-
-	COLORREF TextColor;
-
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("Setting"),_T("DisplayTextColor"));
-	TextColor = (COLORREF)SendMessage(m_hDisplayWindow,DWM_GETTEXTCOLOR,0,0);
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("r"),NXMLSettings::EncodeIntValue(GetRValue(TextColor)));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("g"),NXMLSettings::EncodeIntValue(GetGValue(TextColor)));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("b"),NXMLSettings::EncodeIntValue(GetBValue(TextColor)));
-	pParentNode->Release();
-	pParentNode = NULL;
-
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	_itow_s(m_DisplayWindowHeight,szValue,SIZEOF_ARRAY(szValue),10);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DisplayWindowHeight"),szValue);
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DoubleClickBar"),NXMLSettings::EncodeIntValue(m_DoubleClickBar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -371,11 +312,7 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowDrivesToolbar"),NXMLSettings::EncodeBoolValue(m_bShowDrivesToolbar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowDisplayWindow"),NXMLSettings::EncodeBoolValue(m_bShowDisplayWindow));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowExtensions"),NXMLSettings::EncodeBoolValue(m_bShowExtensionsGlobal));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFilePreviews"),NXMLSettings::EncodeBoolValue(m_bShowFilePreviews));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFolders"),NXMLSettings::EncodeBoolValue(m_bShowFolders));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -1808,27 +1745,6 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_bDisableFolderSizesNetworkRemovable = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_DISPLAYCENTRECOLOR:
-		m_DisplayWindowCentreColor = NXMLSettings::ReadXMLColorData2(pNode);
-		m_DisplayWindowCentreColor = NXMLSettings::ReadXMLColorData2(pNode);
-		break;
-
-	case HASH_DISPLAYFONT:
-		m_DisplayWindowFont = NXMLSettings::ReadXMLFontData(pNode);
-		break;
-
-	case HASH_DISPLAYSURROUNDCOLOR:
-		m_DisplayWindowSurroundColor = NXMLSettings::ReadXMLColorData2(pNode);
-		break;
-
-	case HASH_DISPLAYTEXTCOLOR:
-		m_DisplayWindowTextColor = NXMLSettings::ReadXMLColorData(pNode);
-		break;
-
-	case HASH_DISPLAYWINDOWHEIGHT:
-		m_DisplayWindowHeight = NXMLSettings::DecodeIntValue(wszValue);
-		break;
-
 	case HASH_DRIVESTBDISPLAYNAME:
 		m_bDrivesTBDisplayName = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
@@ -1934,16 +1850,8 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_bShowDrivesToolbar = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_SHOWDISPLAYWINDOW:
-		m_bShowDisplayWindow = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
 	case HASH_SHOWEXTENSIONS:
 		m_bShowExtensionsGlobal = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_SHOWFILEPREVIEWS:
-		m_bShowFilePreviews = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_SHOWFOLDERS:

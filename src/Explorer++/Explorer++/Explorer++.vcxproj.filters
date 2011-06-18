@@ -22,9 +22,6 @@
     <ClCompile Include="BookmarkHandler.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="ChangeDisplayWindowDetailsDialog.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="ColorRuleDialog.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -32,12 +29,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="DestroyFilesDialog.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="DisplayColoursDialog.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="DisplayWindowLinePropertiesDialog.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="DrivesToolbarHandler.cpp">
@@ -242,9 +233,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="res\About Image.bmp">
-      <Filter>Resource Files</Filter>
-    </None>
-    <None Include="res\Display Window.ico">
       <Filter>Resource Files</Filter>
     </None>
     <None Include="res\Explorer++ Small.ico">

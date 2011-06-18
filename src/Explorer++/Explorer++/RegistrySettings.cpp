@@ -123,7 +123,6 @@ LONG Explorerplusplus::SaveSettings(void)
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("AlwaysOpenNewTab"),m_bAlwaysOpenNewTab);
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("TreeViewWidth"),m_TreeViewWidth);
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("ShowFriendlyDates"),m_bShowFriendlyDatesGlobal);
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("ShowDisplayWindow"),m_bShowDisplayWindow);
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("ShowFolderSizes"),m_bShowFolderSizes);
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("DisableFolderSizesNetworkRemovable"),m_bDisableFolderSizesNetworkRemovable);
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("StartupMode"),m_StartupMode);
@@ -136,7 +135,6 @@ LONG Explorerplusplus::SaveSettings(void)
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("LockToolbars"),m_bLockToolbars);
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("ExtendTabControl"),m_bExtendTabControl);
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("UseFullRowSelect"),m_bUseFullRowSelect);
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("ShowFilePreviews"),m_bShowFilePreviews);
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("ReplaceExplorerMode"),m_ReplaceExplorerMode);
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("ShowUserNameTitleBar"),m_bShowUserNameInTitleBar);
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("AllowMultipleInstances"),m_bAllowMultipleInstances);
@@ -183,34 +181,6 @@ LONG Explorerplusplus::SaveSettings(void)
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("HideSysVolInfoGlobal"),m_bHideSysVolInfoGlobal);
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("FileRenameSelectFull"),m_bFileRenameSelectFull);
 
-		/* Display window settings. */
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("DisplayWindowHeight"),m_DisplayWindowHeight);
-
-		COLORREF CentreColor;
-		COLORREF SurroundColor;
-		COLORREF TextColor;
-		LOGFONT LogFont;
-		HFONT hFont;
-
-		CentreColor = (COLORREF)SendMessage(m_hDisplayWindow,DWM_GETCENTRECOLOR,0,0);
-		SurroundColor = (COLORREF)SendMessage(m_hDisplayWindow,DWM_GETSURROUNDCOLOR,0,0);
-		TextColor = (COLORREF)SendMessage(m_hDisplayWindow,DWM_GETTEXTCOLOR,0,0);
-		SendMessage(m_hDisplayWindow,DWM_GETFONT,(WPARAM)&hFont,0);
-
-		RegSetValueEx(hSettingsKey,_T("DisplayCentreColor"),0,REG_BINARY,
-			(LPBYTE)&CentreColor,sizeof(CentreColor));
-
-		RegSetValueEx(hSettingsKey,_T("DisplaySurroundColor"),0,REG_BINARY,
-			(LPBYTE)&SurroundColor,sizeof(SurroundColor));
-
-		RegSetValueEx(hSettingsKey,_T("DisplayTextColor"),0,REG_BINARY,
-			(LPBYTE)&TextColor,sizeof(TextColor));
-
-		GetObject(hFont,sizeof(LOGFONT),(LPVOID)&LogFont);
-
-		RegSetValueEx(hSettingsKey,_T("DisplayFont"),0,REG_BINARY,
-			(LPBYTE)&LogFont,sizeof(LOGFONT));
-
 		tbSave.hkr			= HKEY_CURRENT_USER;
 		tbSave.pszSubKey	= REG_SETTINGS_KEY;
 		tbSave.pszValueName	= _T("ToolbarState");
@@ -227,10 +197,6 @@ LONG Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
 {
 	HKEY			hSettingsKey;
 	LONG			ReturnValue;
-	LONG			CentreColorStatus = TRUE;
-	LONG			SurroundColorStatus = TRUE;
-	LONG			TextColorStatus = TRUE;
-	LONG			FontStatus = TRUE;
 	LONG			lStatus;
 
 	/* Open/Create the main key that is used to store data. */
@@ -252,7 +218,6 @@ LONG Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("AlwaysOpenNewTab"),(LPDWORD)&m_bAlwaysOpenNewTab);
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("TreeViewWidth"),(LPDWORD)&m_TreeViewWidth);
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("ShowFriendlyDates"),(LPDWORD)&m_bShowFriendlyDatesGlobal);
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("ShowDisplayWindow"),(LPDWORD)&m_bShowDisplayWindow);
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("ShowFolderSizes"),(LPDWORD)&m_bShowFolderSizes);
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("DisableFolderSizesNetworkRemovable"),(LPDWORD)&m_bDisableFolderSizesNetworkRemovable);
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("StartupMode"),(LPDWORD)&m_StartupMode);
@@ -265,7 +230,6 @@ LONG Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("LockToolbars"),(LPDWORD)&m_bLockToolbars);
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("ExtendTabControl"),(LPDWORD)&m_bExtendTabControl);
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("UseFullRowSelect"),(LPDWORD)&m_bUseFullRowSelect);
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("ShowFilePreviews"),(LPDWORD)&m_bShowFilePreviews);
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("ReplaceExplorerMode"),(LPDWORD)&m_ReplaceExplorerMode);
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("ShowUserNameTitleBar"),(LPDWORD)&m_bShowUserNameInTitleBar);
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("AllowMultipleInstances"),(LPDWORD)&m_bAllowMultipleInstances);
@@ -315,68 +279,12 @@ LONG Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("HideSysVolInfoGlobal"),(LPDWORD)&m_bHideSysVolInfoGlobal);
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("FileRenameSelectFull"),(LPDWORD)&m_bFileRenameSelectFull);
 
-		/* Display window settings. */
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("DisplayWindowHeight"),(LPDWORD)&m_DisplayWindowHeight);
-
-		COLORREF CentreColor;
-		COLORREF SurroundColor;
-		COLORREF TextColor;
-		HFONT hFont;
-		LOGFONT LogFont;
-		DWORD dwType;
-		DWORD dwSize;
-
-		dwType = REG_BINARY;
-		dwSize = sizeof(SurroundColor);
-
-		SurroundColorStatus = RegQueryValueEx(hSettingsKey,_T("DisplaySurroundColor"),0,&dwType,(LPBYTE)&SurroundColor,
-			&dwSize);
-
-		dwType = REG_BINARY;
-		dwSize = sizeof(CentreColor);
-
-		CentreColorStatus = RegQueryValueEx(hSettingsKey,_T("DisplayCentreColor"),0,&dwType,(LPBYTE)&CentreColor,
-			&dwSize);
-
-		dwType = REG_BINARY;
-		dwSize = sizeof(TextColor);
-
-		TextColorStatus = RegQueryValueEx(hSettingsKey,_T("DisplayTextColor"),0,&dwType,(LPBYTE)&TextColor,
-			&dwSize);
-
-		dwType = REG_BINARY;
-		dwSize = sizeof(LOGFONT);
-
-		FontStatus = RegQueryValueEx(hSettingsKey,_T("DisplayFont"),0,&dwType,(LPBYTE)&LogFont,
-			&dwSize);
-		hFont = CreateFontIndirect(&LogFont);
-
-		m_DisplayWindowCentreColor.SetFromCOLORREF(CentreColor);
-		m_DisplayWindowSurroundColor.SetFromCOLORREF(SurroundColor);
-		m_DisplayWindowTextColor = TextColor;
-		m_DisplayWindowFont = hFont;
-
 		m_bAttemptToolbarRestore = TRUE;
 
 		RegCloseKey(hSettingsKey);
 	}
 
 	SetInitialToolbarButtons();
-
-	if(SurroundColorStatus != ERROR_SUCCESS)
-		m_DisplayWindowSurroundColor	= DEFAULT_DISPLAYWINDOW_SURROUND_COLOR;
-
-	if(CentreColorStatus != ERROR_SUCCESS)
-		m_DisplayWindowCentreColor	= DEFAULT_DISPLAYWINDOW_CENTRE_COLOR;
-
-	if(TextColorStatus != ERROR_SUCCESS)
-		m_DisplayWindowTextColor		= RGB(0,0,0);
-
-	if(FontStatus != ERROR_SUCCESS)
-		m_DisplayWindowFont	= CreateFont(-13,0,0,0,FW_MEDIUM,FALSE,
-			FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,
-			CLIP_DEFAULT_PRECIS,PROOF_QUALITY,FIXED_PITCH|FF_MODERN,
-			_T("Segoe UI"));
 
 	return ReturnValue;
 }
@@ -1262,7 +1170,6 @@ void Explorerplusplus::SaveStateToRegistry(void)
 
 	if(ReturnValue == ERROR_SUCCESS)
 	{
-		SaveDisplayColorsStateToRegistry(hKey);
 
 		CSearchDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CWildcardSelectDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
@@ -1283,29 +1190,6 @@ void Explorerplusplus::SaveStateToRegistry(void)
 	}
 }
 
-void Explorerplusplus::SaveDisplayColorsStateToRegistry(HKEY hParentKey)
-{
-	HKEY	hKey;
-	DWORD	Disposition;
-	LONG	ReturnValue;
-
-	ReturnValue = RegCreateKeyEx(hParentKey,REG_DISPLAYCOLORS_KEY,
-		0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,
-		&Disposition);
-
-	if(ReturnValue == ERROR_SUCCESS)
-	{
-		if(m_bDisplayColorsDlgStateSaved)
-		{
-			RegSetValueEx(hKey,_T("Position"),0,
-				REG_BINARY,(LPBYTE)&m_ptDisplayColors,
-				sizeof(m_ptDisplayColors));
-		}
-
-		RegCloseKey(hKey);
-	}
-}
-
 void Explorerplusplus::LoadStateFromRegistry(void)
 {
 	HKEY				hKey;
@@ -1315,7 +1199,6 @@ void Explorerplusplus::LoadStateFromRegistry(void)
 
 	if(ReturnValue == ERROR_SUCCESS)
 	{
-		LoadDisplayColorsStateFromRegistry(hKey);
 
 		CSearchDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CWildcardSelectDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
@@ -1331,30 +1214,6 @@ void Explorerplusplus::LoadStateFromRegistry(void)
 		CSelectColumnsDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CSetDefaultColumnsDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CAddBookmarkDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
-
-		RegCloseKey(hKey);
-	}
-}
-
-void Explorerplusplus::LoadDisplayColorsStateFromRegistry(HKEY hParentKey)
-{
-	HKEY				hKey;
-	DWORD				dwSize;
-	LONG				ReturnValue;
-
-	ReturnValue = RegOpenKeyEx(hParentKey,REG_DISPLAYCOLORS_KEY,0,
-		KEY_READ,&hKey);
-
-	if(ReturnValue == ERROR_SUCCESS)
-	{
-		dwSize = sizeof(POINT);
-		ReturnValue = RegQueryValueEx(hKey,_T("Position"),
-			NULL,NULL,(LPBYTE)&m_ptDisplayColors,&dwSize);
-
-		if(ReturnValue == ERROR_SUCCESS)
-		{
-			m_bDisplayColorsDlgStateSaved = TRUE;
-		}
 
 		RegCloseKey(hKey);
 	}

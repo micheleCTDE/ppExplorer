@@ -122,7 +122,6 @@ void Explorerplusplus::OnWindowCreate(void)
 	m_hTabRightClickMenu			= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_TAB_RCLICK)),0);
 	m_hToolbarRightClickMenu		= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_TOOLBAR_MENU)),0);
 	m_hApplicationRightClickMenu	= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_APPLICATIONTOOLBAR_MENU)),0);
-	m_hDisplayWindowRightClickMenu	= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_DISPLAYWINDOW_RCLICK)),0);
 	m_hViewsMenu					= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_VIEWS_MENU)),0);
 	HBITMAP hb;
 
@@ -141,7 +140,6 @@ void Explorerplusplus::OnWindowCreate(void)
 
 	CreateStatusBar();
 	CreateMainControls();
-	InitializeDisplayWindow();
 	InitializeTabs();
 	CreateFolderControls();
 
@@ -932,11 +930,6 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 		IndentBottom += GetRectHeight(&rc);
 	}
 
-	if(m_bShowDisplayWindow)
-	{
-		IndentBottom += m_DisplayWindowHeight;
-	}
-
 	if(m_bShowFolders)
 	{
 		GetClientRect(m_hHolder,&rc);
@@ -981,7 +974,7 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 
 	/* If we're showing the tab bar at the bottom of the listview,
 	the only thing that will change is the top coordinate. */
-	SetWindowPos(m_hTabBacking,m_hDisplayWindow,iTabBackingLeft,
+	SetWindowPos(m_hTabBacking,NULL,iTabBackingLeft,
 		iTabTop,iTabBackingWidth,
 		TAB_WINDOW_HEIGHT,uFlags);
 
@@ -1048,12 +1041,6 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 	SetWindowPos(m_hTreeView,NULL,TREEVIEW_X_CLEARANCE,iTreeViewLabelTotHeight,
 		iHolderWidth - TREEVIEW_HOLDER_CLEARANCE - TREEVIEW_X_CLEARANCE,
 		iHolderHeight - iTreeViewLabelTotHeight,SWP_NOZORDER);
-
-
-	/* <---- Display window ----> */
-
-	SetWindowPos(m_hDisplayWindow,NULL,0,MainWindowHeight - IndentBottom,
-		MainWindowWidth,m_DisplayWindowHeight,SWP_SHOWWINDOW|SWP_NOZORDER);
 
 
 	/* <---- ALL listview windows ----> */
@@ -1465,18 +1452,6 @@ void Explorerplusplus::OnTabMClick(WPARAM wParam,LPARAM lParam)
 			HandleTabAction(iTabHit, m_MiddleClickTab);
 		}
 	}
-}
-
-void Explorerplusplus::OnDisplayWindowResized(WPARAM wParam)
-{
-	RECT	rc;
-
-	if((int)wParam >= MINIMUM_DISPLAYWINDOW_HEIGHT)
-		m_DisplayWindowHeight = (int)wParam;
-
-	GetClientRect(m_hContainer,&rc);
-
-	SendMessage(m_hContainer,WM_SIZE,SIZE_RESTORED,(LPARAM)MAKELPARAM(rc.right,rc.bottom));
 }
 
 void Explorerplusplus::OnStartedBrowsing(int iTabId,TCHAR *szFolderPath)
@@ -2322,7 +2297,6 @@ void Explorerplusplus::OnDirectoryModified(int iTabId)
 	if(iTabId == m_iObjectIndex)
 	{
 		HandleStatusText();
-		HandleFileSelectionDisplay();
 	}
 }
 
@@ -2570,34 +2544,6 @@ void Explorerplusplus::ShowMainRebarBand(HWND hwnd,BOOL bShow)
 			}
 		}
 	}
-}
-
-void Explorerplusplus::OnNdwIconRClick(WPARAM wParam,LPARAM lParam)
-{
-	LPITEMIDLIST pidlDirectory	= NULL;
-	POINT pt;
-
-	pidlDirectory = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-
-	pt.x = GET_X_LPARAM(lParam);
-	pt.y = GET_Y_LPARAM(lParam);
-	ClientToScreen(m_hDisplayWindow,&pt);
-
-	OnListViewRClick(m_hDisplayWindow,&pt);
-}
-
-void Explorerplusplus::OnNdwRClick(WPARAM wParam,LPARAM lParam)
-{
-	POINT pt;
-
-	pt.x = GET_X_LPARAM(lParam);
-	pt.y = GET_Y_LPARAM(lParam);
-
-	ClientToScreen(m_hDisplayWindow,&pt);
-
-	TrackPopupMenu(m_hDisplayWindowRightClickMenu,
-		TPM_LEFTALIGN|TPM_RIGHTBUTTON|TPM_VERTICAL,
-		pt.x,pt.y,0,m_hContainer,NULL);
 }
 
 LRESULT Explorerplusplus::OnCustomDraw(LPARAM lParam)

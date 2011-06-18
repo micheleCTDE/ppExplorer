@@ -522,11 +522,6 @@ void Explorerplusplus::SetListViewInitialPosition(HWND hListView)
 		IndentBottom += GetRectHeight(&rc);
 	}
 
-	if(m_bShowDisplayWindow)
-	{
-		IndentBottom += m_DisplayWindowHeight;
-	}
-
 	if(m_bShowFolders)
 	{
 		GetClientRect(m_hHolder,&rc);
