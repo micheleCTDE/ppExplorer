@@ -636,20 +636,6 @@ void Explorerplusplus::OnListViewItemChanged(LPARAM lParam)
 			ListView_SetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem,FALSE);
 	}
 
-	/* The selection for this tab has changed, so invalidate any
-	folder size calculations that are occurring for this tab
-	(applies only to folder sizes that will be shown in the display
-	window). */
-	std::list<DWFolderSize_t>::iterator itr;
-
-	for(itr = m_DWFolderSizes.begin();itr != m_DWFolderSizes.end();itr++)
-	{
-		if(itr->iTabId == iObjectIndex)
-		{
-			itr->bValid = FALSE;
-		}
-	}
-
 	/* Only update internal selection info
 	if the listview that sent the change
 	notification is active. */

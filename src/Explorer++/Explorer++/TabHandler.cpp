@@ -194,8 +194,6 @@ int *pTabObjectIndex)
 		is.bShowInGroups		= m_bShowInGroupsGlobal;
 		is.bSortAscending		= m_bSortAscendingGlobal;
 		is.bAutoArrange			= m_bAutoArrangeGlobal;
-		is.bShowFolderSizes		= m_bShowFolderSizes;
-		is.bDisableFolderSizesNetworkRemovable = m_bDisableFolderSizesNetworkRemovable;
 		is.bHideSystemFiles		= m_bHideSystemFilesGlobal;
 		is.bHideLinkExtension	= m_bHideLinkExtensionGlobal;
 		is.bHideRecycleBin		= m_bHideRecycleBinGlobal;
@@ -257,7 +255,7 @@ int *pTabObjectIndex)
 	pSettings->sdf			= m_SizeDisplayFormat;
 
 	InitializeFolderView(m_hContainer,m_hListView[iTabId],
-	&m_pFolderView[iTabId],pSettings,m_hIconThread,m_hFolderSizeThread);
+	&m_pFolderView[iTabId],pSettings,m_hIconThread);
 
 	if(pSettings->bApplyFilter)
 		NListView::ListView_SetBackgroundImage(m_hListView[iTabId],IDB_FILTERINGAPPLIED);
@@ -283,7 +281,6 @@ int *pTabObjectIndex)
 	m_pShellBrowser[iTabId]->SetHideSystemFiles(m_bHideSystemFilesGlobal);
 	m_pShellBrowser[iTabId]->SetShowExtensions(m_bShowExtensionsGlobal);
 	m_pShellBrowser[iTabId]->SetHideLinkExtension(m_bHideLinkExtensionGlobal);
-	m_pShellBrowser[iTabId]->SetShowFolderSizes(m_bShowFolderSizes);
 	m_pShellBrowser[iTabId]->SetShowFriendlyDates(m_bShowFriendlyDatesGlobal);
 	m_pShellBrowser[iTabId]->SetInsertSorted(m_bInsertSorted);
 	m_pShellBrowser[iTabId]->SetHideRecycleBin(m_bHideRecycleBinGlobal);

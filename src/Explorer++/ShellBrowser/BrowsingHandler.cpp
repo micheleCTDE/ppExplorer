@@ -18,7 +18,6 @@
 #include "../Helper/Controls.h"
 #include "../Helper/Helper.h"
 #include "../Helper/FileOperations.h"
-#include "../Helper/FolderSize.h"
 #include "../Helper/ShellHelper.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
@@ -298,15 +297,6 @@ void inline CFolderView::InsertAwaitingItems(BOOL bInsertIntoGroup)
 			GetDriveType(szDrive) == DRIVE_REMOTE)
 		{
 			bNetworkRemovable = TRUE;
-		}
-
-		/* If the user has selected to disable folder sizes
-		on removable drives or networks, and we are currently
-		on such a drive, do not calculate folder sizes. */
-		if(m_bShowFolderSizes && !(m_bDisableFolderSizesNetworkRemovable && bNetworkRemovable))
-		{
-			this->AddRef();
-			QueueUserAPC(SetAllFolderSizeColumnDataAPC,m_hFolderSizeThread,(ULONG_PTR)this);
 		}
 	}
 
@@ -710,7 +700,6 @@ LPITEMIDLIST pidlRelative,TCHAR *szFileName)
 	m_pExtraItemInfo[uItemId].pridl					= ILClone(pidlRelative);
 	m_pExtraItemInfo[uItemId].bIconRetrieved		= FALSE;
 	m_pExtraItemInfo[uItemId].bThumbnailRetreived	= FALSE;
-	m_pExtraItemInfo[uItemId].bFolderSizeRetrieved	= FALSE;
 	StringCchCopy(m_pExtraItemInfo[uItemId].szDisplayName,MAX_PATH,szFileName);
 
 	pidlItem = ILCombine(pidlDirectory,pidlRelative);

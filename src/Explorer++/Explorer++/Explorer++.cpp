@@ -119,8 +119,6 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 
 	InitializeCriticalSection(&g_csDirMonCallback);
 
-	m_iDWFolderSizeUniqueId = 0;
-
 	m_pClipboardDataObject	= NULL;
 	m_iCutTabInternal		= 0;
 	m_hCutTreeViewItem		= NULL;
@@ -276,8 +274,6 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bStickySelection				= TRUE;
 	m_bShowFullTitlePath			= FALSE;
 	m_bAlwaysOpenNewTab				= FALSE;
-	m_bShowFolderSizes				= FALSE;
-	m_bDisableFolderSizesNetworkRemovable	 = FALSE;
 	m_bUnlockFolders				= TRUE;
 	m_StartupMode					= STARTUP_PREVIOUSTABS;
 	m_bExtendTabControl				= FALSE;

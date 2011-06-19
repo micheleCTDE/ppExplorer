@@ -181,7 +181,6 @@
     <ClCompile Include="FileActionHandler.cpp" />
     <ClCompile Include="FileContextMenuManager.cpp" />
     <ClCompile Include="FileOperations.cpp" />
-    <ClCompile Include="FolderSize.cpp" />
     <ClCompile Include="Helper.cpp" />
     <ClCompile Include="iDataObject.cpp" />
     <ClCompile Include="iDirectoryMonitor.cpp" />
@@ -212,7 +211,6 @@
     <ClInclude Include="FileActionHandler.h" />
     <ClInclude Include="FileContextMenuManager.h" />
     <ClInclude Include="FileOperations.h" />
-    <ClInclude Include="FolderSize.h" />
     <ClInclude Include="Helper.h" />
     <ClInclude Include="iDataObject.h" />
     <ClInclude Include="iDirectoryMonitor.h" />

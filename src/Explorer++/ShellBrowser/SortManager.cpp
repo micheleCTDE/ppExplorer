@@ -20,7 +20,6 @@
 #include "../Helper/Controls.h"
 #include "../Helper/Helper.h"
 #include "../Helper/FileOperations.h"
-#include "../Helper/FolderSize.h"
 #include "../Helper/Macros.h"
 
 
@@ -141,59 +140,10 @@ int CALLBACK CFolderView::SortBySize(LPARAM lParam1,LPARAM lParam2)
 {
 	WIN32_FIND_DATA	*File1 = NULL;
 	WIN32_FIND_DATA	*File2 = NULL;
-	BOOL			IsFolder1;
-	BOOL			IsFolder2;
 	int				ReturnValue;
 
 	File1 = &m_pwfdFiles[(int)lParam1];
 	File2 = &m_pwfdFiles[(int)lParam2];
-
-	IsFolder1 = (File1->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
-	IsFolder2 = (File2->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
-	
-	if(IsFolder1 && IsFolder2)
-	{
-		if(m_pExtraItemInfo[(int)lParam1].bFolderSizeRetrieved
-			&& !m_pExtraItemInfo[(int)lParam2].bFolderSizeRetrieved)
-			ReturnValue = -1;
-		else if(!m_pExtraItemInfo[(int)lParam1].bFolderSizeRetrieved
-			&& m_pExtraItemInfo[(int)lParam2].bFolderSizeRetrieved)
-			ReturnValue = 1;
-		else
-		{
-			double FileSize1 = File1->nFileSizeLow + (File1->nFileSizeHigh * pow(2.0,32.0));
-			double FileSize2 = File2->nFileSizeLow + (File2->nFileSizeHigh * pow(2.0,32.0));
-
-			double fRes;
-			fRes = FileSize1 - FileSize2;
-
-			if(fRes > 0)
-				ReturnValue = 1;
-			else if(fRes < 0)
-				ReturnValue = -1;
-			else
-				ReturnValue = 0;
-
-			if(!IsSortAscending())
-				ReturnValue = -ReturnValue;
-		}
-
-		return ReturnValue;
-	}
-
-	if(IsFolder1)
-	{
-		ReturnValue = -1;
-
-		return ReturnValue;
-	}
-
-	if(IsFolder2)
-	{
-		ReturnValue = 1;
-
-		return ReturnValue;
-	}
 
 	double FileSize1 = File1->nFileSizeLow + (File1->nFileSizeHigh * pow(2.0,32.0));
 	double FileSize2 = File2->nFileSizeLow + (File2->nFileSizeHigh * pow(2.0,32.0));

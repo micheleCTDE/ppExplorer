@@ -30,9 +30,6 @@
 lParam not currently used. */
 #define CBN_KEYDOWN					WM_APP + 2
 
-/* Sent when a folder size calculation has finished. */
-#define WM_APP_FOLDERSIZECOMPLETED	WM_APP + 3
-
 /* Private definitions. */
 #define FROM_LISTVIEW				0
 #define FROM_TREEVIEW				1
@@ -158,7 +155,6 @@ public:
 	INT_PTR CALLBACK	DefaultSettingsProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 	INT_PTR CALLBACK	TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 	INT_PTR CALLBACK	ApplicationButtonPropertiesProc(HWND hDlg,UINT Msg,WPARAM wParam,LPARAM lParam);
-	void				FolderSizeCallback(FolderSizeExtraInfo_t *pfsei,int nFolders,int nFiles,PULARGE_INTEGER lTotalFolderSize);
 
 	/* IExplorerplusplus methods. */
 	HWND				GetActiveListView();
@@ -767,7 +763,6 @@ private:
 
 	/* Files and folders dialog. */
 	void					SetInfoTipWindowStates(HWND hDlg);
-	void					SetFolderSizeWindowState(HWND hDlg);
 
 	/* Option->Window dialog. */
 	void					SetTreeViewSyncWindowState(HWND hDlg);
@@ -877,7 +872,6 @@ private:
 	CStatusBar *			m_pStatusBar;
 	HANDLE					m_hIconThread;
 	HANDLE					m_hTreeViewIconThread;
-	HANDLE					m_hFolderSizeThread;
 
 	/** Internal state. **/
 	HWND					m_hActiveListView;
@@ -937,8 +931,6 @@ private:
 	BOOL					m_bShowTabBar;
 	BOOL					m_bShowFullTitlePath;
 	BOOL					m_bAlwaysOpenNewTab;
-	BOOL					m_bShowFolderSizes;
-	BOOL					m_bDisableFolderSizesNetworkRemovable;
 	BOOL					m_bUnlockFolders;
 	BOOL					m_bOpenNewTabNextToCurrent;
 	BOOL					m_bConfirmCloseTabs;
@@ -1032,10 +1024,6 @@ private:
 	int						m_iSelectedRClick;
 	HICON					m_hAppPropMoreIcon;
 	BOOL					m_bAppTBNewButton;
-
-	/* Display window folder sizes. */
-	std::list<DWFolderSize_t>	m_DWFolderSizes;
-	int						m_iDWFolderSizeUniqueId;
 
 	/* Default columns. */
 	std::list<Column_t>		m_RealFolderColumnList;

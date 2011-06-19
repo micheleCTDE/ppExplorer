@@ -106,10 +106,6 @@ void Explorerplusplus::OnWindowCreate(void)
 	SetThreadPriority(m_hTreeViewIconThread,THREAD_PRIORITY_BELOW_NORMAL);
 	QueueUserAPC(IconThreadInitialization,m_hTreeViewIconThread,NULL);
 
-	m_hFolderSizeThread = CreateThread(NULL,0,Thread_IconFinder,NULL,0,NULL);
-	SetThreadPriority(m_hFolderSizeThread,THREAD_PRIORITY_BELOW_NORMAL);
-	QueueUserAPC(IconThreadInitialization,m_hFolderSizeThread,NULL);
-
 	/* These need to occur after the language module
 	has been initialized, but before the tabs are
 	restored. */

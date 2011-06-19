@@ -514,10 +514,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_EXISTINGFILESCONFIRMATION,BST_CHECKED);
 				if(m_bPlayNavigationSound)
 					CheckDlgButton(hDlg,IDC_OPTIONS_PLAYNAVIGATIONSOUND,BST_CHECKED);
-				if(m_bShowFolderSizes)
-					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_FOLDERSIZES,BST_CHECKED);
-				if(m_bDisableFolderSizesNetworkRemovable)
-					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_FOLDERSIZESNETWORKREMOVABLE,BST_CHECKED);
 				if(m_bForceSize)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_FORCESIZE,BST_CHECKED);
 				if(m_bHandleZipFiles)
@@ -559,7 +555,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 				}
 
 				SetInfoTipWindowStates(hDlg);
-				SetFolderSizeWindowState(hDlg);
 			}
 			break;
 
@@ -588,7 +583,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 			case IDC_SETTINGS_CHECK_INSERTSORTED:
 			case IDC_SETTINGS_CHECK_EXISTINGFILESCONFIRMATION:
 			case IDC_OPTIONS_PLAYNAVIGATIONSOUND:
-			case IDC_SETTINGS_CHECK_FOLDERSIZESNETWORKREMOVABLE:
 			case IDC_SETTINGS_CHECK_ZIPFILES:
 			case IDC_SETTINGS_CHECK_FRIENDLYDATES:
 			case IDC_SETTINGS_CHECK_RECYCLE_BIN:
@@ -607,11 +601,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 
 			case IDC_OPTIONS_CHECK_SHOWINFOTIPS:
 				SetInfoTipWindowStates(hDlg);
-				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
-				break;
-
-			case IDC_SETTINGS_CHECK_FOLDERSIZES:
-				SetFolderSizeWindowState(hDlg);
 				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 				break;
 
@@ -672,12 +661,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 						m_bPlayNavigationSound = (IsDlgButtonChecked(hDlg,IDC_OPTIONS_PLAYNAVIGATIONSOUND)
 							== BST_CHECKED);
 
-						m_bShowFolderSizes = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_FOLDERSIZES)
-							== BST_CHECKED);
-
-						m_bDisableFolderSizesNetworkRemovable = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_FOLDERSIZESNETWORKREMOVABLE)
-							== BST_CHECKED);
-
 						m_bForceSize = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_FORCESIZE)
 							== BST_CHECKED);
 
@@ -725,8 +708,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 							m_pShellBrowser[(int)tcItem.lParam]->SetHideSystemFiles(m_bHideSystemFilesGlobal);
 							m_pShellBrowser[(int)tcItem.lParam]->SetShowExtensions(m_bShowExtensionsGlobal);
 							m_pShellBrowser[(int)tcItem.lParam]->SetHideLinkExtension(m_bHideLinkExtensionGlobal);
-							m_pShellBrowser[(int)tcItem.lParam]->SetShowFolderSizes(m_bShowFolderSizes);
-							m_pShellBrowser[(int)tcItem.lParam]->SetDisableFolderSizesNetworkRemovable(m_bDisableFolderSizesNetworkRemovable);
 							m_pShellBrowser[(int)tcItem.lParam]->SetShowFriendlyDates(m_bShowFriendlyDatesGlobal);
 							m_pShellBrowser[(int)tcItem.lParam]->SetInsertSorted(m_bInsertSorted);
 							m_pShellBrowser[(int)tcItem.lParam]->SetForceSize(m_bForceSize);
@@ -1583,19 +1564,6 @@ void Explorerplusplus::SetInfoTipWindowStates(HWND hDlg)
 
 	EnableWindow(hCheckSystemInfoTips,bEnable);
 	EnableWindow(hCheckCustomInfoTips,bEnable);
-}
-
-void Explorerplusplus::SetFolderSizeWindowState(HWND hDlg)
-{
-	HWND hFolderSizesNeworkRemovable;
-	BOOL bEnable;
-
-	hFolderSizesNeworkRemovable = GetDlgItem(hDlg,IDC_SETTINGS_CHECK_FOLDERSIZESNETWORKREMOVABLE);
-
-	bEnable = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_FOLDERSIZES)
-		== BST_CHECKED);
-
-	EnableWindow(hFolderSizesNeworkRemovable,bEnable);
 }
 
 void Explorerplusplus::SetTreeViewSyncWindowState(HWND hDlg)

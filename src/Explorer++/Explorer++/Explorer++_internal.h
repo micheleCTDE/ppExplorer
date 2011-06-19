@@ -6,7 +6,6 @@
 #include "../Helper/Controls.h"
 #include "../Helper/RegistrySettings.h"
 #include "../Helper/Helper.h"
-#include "../Helper/FolderSize.h"
 #include "../Helper/StatusBar.h"
 #include "../MyTreeView/MyTreeView.h"
 #include "../Helper/iDataObject.h"
@@ -308,26 +307,6 @@ struct ApplicationButton_t
 	int		iImage;
 };
 
-struct FolderSizeExtraInfo_t
-{
-	void	*pContainer;
-	int		uId;
-};
-
-struct DWFolderSize_t
-{
-	int	uId;
-	int	iTabId;
-	BOOL bValid;
-};
-
-struct DWFolderSizeCompletion_t
-{
-	ULARGE_INTEGER	liFolderSize;
-	int				uId;
-	int				iTabId;
-};
-
 struct TabAction_t
 {
 	TabActionType_t tat;			
@@ -551,8 +530,6 @@ INT_PTR CALLBACK ApplicationButtonPropertiesProcStub(HWND hDlg,UINT uMsg,WPARAM 
 
 /* Window message handler stubs. */
 LRESULT CALLBACK	TabSubclassProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
-
-void				FolderSizeCallbackStub(int nFolders,int nFiles,PULARGE_INTEGER lTotalFolderSize,LPVOID pData);
 
 /* Treeview window procedure stub. */
 LRESULT CALLBACK	TreeViewSubclassStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);

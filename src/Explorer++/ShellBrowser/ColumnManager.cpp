@@ -23,7 +23,6 @@
 #include "IShellView.h"
 #include "iShellBrowser_internal.h"
 #include "../Helper/Helper.h"
-#include "../Helper/FolderSize.h"
 #include "../Helper/Macros.h"
 
 
@@ -449,97 +448,6 @@ BOOL CFolderView::RemoveFromFolderQueue(int *iItem)
 	LeaveCriticalSection(&m_folder_cs);
 
 	return bQueueNotEmpty;
-}
-
-void CALLBACK SetAllFolderSizeColumnDataAPC(ULONG_PTR dwParam)
-{
-	CFolderView *pFolderView;
-
-	pFolderView = (CFolderView *)dwParam;
-
-	pFolderView->SetAllFolderSizeColumnData();
-	pFolderView->Release();
-}
-
-int CFolderView::SetAllFolderSizeColumnData(void)
-{
-	std::list<Column_t>::iterator itr;
-	LVITEM lvItem;
-	BOOL bQueueNotEmpty;
-	int iItem;
-	int iColumnIndex = 0;
-
-	bQueueNotEmpty = RemoveFromFolderQueue(&iItem);
-
-	while(bQueueNotEmpty)
-	{
-		lvItem.mask		= LVIF_PARAM;
-		lvItem.iItem	= iItem;
-		lvItem.iSubItem	= 0;
-		ListView_GetItem(m_hListView,&lvItem);
-
-		if((m_pwfdFiles[(int)lvItem.lParam].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ==
-			FILE_ATTRIBUTE_DIRECTORY)
-		{
-			for(itr = m_pActiveColumnList->begin();itr != m_pActiveColumnList->end();itr++)
-			{
-				if(itr->bChecked && itr->id == CM_SIZE)
-				{
-					TCHAR			FullItemPath[MAX_PATH];
-					TCHAR			lpszFileSize[32];
-					ULARGE_INTEGER	lTotalFolderSize;
-					int				nFolders;
-					int				nFiles;
-
-					LVITEM lvItem;
-					int iItemInternal;
-					BOOL bRes;
-
-					lvItem.mask		= LVIF_PARAM;
-					lvItem.iItem	= iItem;
-					lvItem.iSubItem	= 0;
-					bRes = ListView_GetItem(m_hListView,&lvItem);
-
-					if(bRes)
-					{
-						iItemInternal = (int)lvItem.lParam;
-
-						QueryFullItemName(iItem,FullItemPath);
-
-						CalculateFolderSize(FullItemPath,&nFolders,&nFiles,&lTotalFolderSize);
-
-						/* Does the item still exist? */
-						/* TODO: Need to lock this against the main thread. */
-						/* TODO: Discard the result if the folder was deleted. */
-						if(m_pItemMap[(int)lvItem.lParam] == 1)
-						{
-							m_pwfdFiles[(int)lvItem.lParam].nFileSizeLow = lTotalFolderSize.LowPart;
-							m_pwfdFiles[(int)lvItem.lParam].nFileSizeHigh = lTotalFolderSize.HighPart;
-							m_pExtraItemInfo[(int)lvItem.lParam].bFolderSizeRetrieved = TRUE;
-
-							FormatSizeString(lTotalFolderSize,lpszFileSize,SIZEOF_ARRAY(lpszFileSize),
-								m_bForceSize,m_SizeDisplayFormat);
-
-							ListView_SetItemText(m_hListView,iItem,iColumnIndex,lpszFileSize);
-						}
-					}
-				}
-
-				if(itr->bChecked)
-				{
-					iColumnIndex++;
-				}
-			}
-		}
-
-		iColumnIndex = 0;
-
-		bQueueNotEmpty = RemoveFromFolderQueue(&iItem);
-	}
-
-	ApplyHeaderSortArrow();
-
-	return 0;
 }
 
 int CFolderView::SetNameColumnData(HWND hListView,int iItem,int iColumn)

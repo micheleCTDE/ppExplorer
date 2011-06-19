@@ -64,7 +64,6 @@ will need to be changed correspondingly. */
 #define HASH_SHOWDRIVESTOOLBAR		899091590
 #define HASH_SHOWEXTENSIONS			3743594966
 #define HASH_SHOWFOLDERS			948345109
-#define HASH_SHOWFOLDERSIZES		3684676528
 #define HASH_SHOWFRIENDLYDATES		467626964
 #define HASH_SHOWFULLTITLEPATH		1871292168
 #define HASH_SHOWGRIDLINESGLOBAL	1707929656
@@ -103,7 +102,6 @@ will need to be changed correspondingly. */
 #define HASH_HANDLEZIPFILES			1074212343
 #define HASH_INSERTSORTED			1109371947
 #define HASH_SHOWPRIVILEGETITLEBAR	4071561587
-#define HASH_DISABLEFOLDERSIZENETWORKREMOVABLE	2610679594
 #define HASH_ALWAYSSHOWTABBAR		148004675
 #define HASH_CHECKBOXSELECTION		456677010
 #define HASH_FORCESIZE				1918861263
@@ -243,8 +241,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ConfirmCloseTabs"),NXMLSettings::EncodeBoolValue(m_bConfirmCloseTabs));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DisableFolderSizesNetworkRemovable"),NXMLSettings::EncodeBoolValue(m_bDisableFolderSizesNetworkRemovable));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DoubleClickBar"),NXMLSettings::EncodeIntValue(m_DoubleClickBar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DoubleClickTab"),NXMLSettings::EncodeIntValue(m_DoubleClickTab));
@@ -315,8 +311,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowExtensions"),NXMLSettings::EncodeBoolValue(m_bShowExtensionsGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFolders"),NXMLSettings::EncodeBoolValue(m_bShowFolders));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFolderSizes"),NXMLSettings::EncodeBoolValue(m_bShowFolderSizes));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFriendlyDates"),NXMLSettings::EncodeBoolValue(m_bShowFriendlyDatesGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -506,9 +500,6 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 						else
 							MapTabAttributeValue(bstrName,bstrValue,&pSettings[i],&pTabInfo[i]);
 					}
-
-					pSettings[i].bShowFolderSizes = m_bShowFolderSizes;
-					pSettings[i].bDisableFolderSizesNetworkRemovable = m_bDisableFolderSizesNetworkRemovable;
 
 					hr = pNode->get_firstChild(&pColumnsNode);
 
@@ -1741,10 +1732,6 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_bConfirmCloseTabs = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_DISABLEFOLDERSIZENETWORKREMOVABLE:
-		m_bDisableFolderSizesNetworkRemovable = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
 	case HASH_DRIVESTBDISPLAYNAME:
 		m_bDrivesTBDisplayName = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
@@ -1856,10 +1843,6 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	case HASH_SHOWFOLDERS:
 		m_bShowFolders = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_SHOWFOLDERSIZES:
-		m_bShowFolderSizes = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_SHOWFRIENDLYDATES:

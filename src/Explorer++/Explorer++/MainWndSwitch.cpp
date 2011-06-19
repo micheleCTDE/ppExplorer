@@ -250,38 +250,6 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 			}
 			break;
 
-		case WM_APP_FOLDERSIZECOMPLETED:
-			{
-				DWFolderSizeCompletion_t *pDWFolderSizeCompletion = NULL;
-				BOOL bValid = FALSE;
-
-				pDWFolderSizeCompletion = (DWFolderSizeCompletion_t *)wParam;
-
-				std::list<DWFolderSize_t>::iterator itr;
-
-				/* First, make sure we should still display the
-				results (we won't if the listview selection has
-				changed, or this folder size was calculated for
-				a tab other than the current one). */
-				for(itr = m_DWFolderSizes.begin();itr != m_DWFolderSizes.end();itr++)
-				{
-					if(itr->uId == pDWFolderSizeCompletion->uId)
-					{
-						if(itr->iTabId == m_iObjectIndex)
-						{
-							bValid = itr->bValid;
-						}
-
-						m_DWFolderSizes.erase(itr);
-
-						break;
-					}
-				}
-
-				free(pDWFolderSizeCompletion);
-			}
-			break;
-
 		case WM_COPYDATA:
 			{
 				COPYDATASTRUCT *pcds = NULL;

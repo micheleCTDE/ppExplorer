@@ -1007,26 +1007,16 @@ HRESULT Explorerplusplus::HandleStatusText(void)
 	{
 		m_pActiveShellBrowser->QueryFolderInfo(&FolderInfo);
 
-		if((nFilesSelected + nFoldersSelected) == 0)
+		if(nFilesSelected != 0)
 		{
-			/* No items(files or folders) selected. */
-			FormatSizeString(FolderInfo.TotalFolderSize,lpszSizeBuffer,
+			/* Show size of currently selected files. */
+			FormatSizeString(FolderInfo.TotalSelectionSize,lpszSizeBuffer,
 				SIZEOF_ARRAY(lpszSizeBuffer),m_bForceSize,m_SizeDisplayFormat);
 		}
 		else
 		{
-			if(nFilesSelected == 0)
-			{
-				/* Only folders selected. Don't show any size in the status bar. */
-				StringCchCopy(lpszSizeBuffer,SIZEOF_ARRAY(lpszSizeBuffer),EMPTY_STRING);
-			}
-			else
-			{
-				/* Mixture of files and folders selected. Show size of currently
-				selected files. */
-				FormatSizeString(FolderInfo.TotalSelectionSize,lpszSizeBuffer,
-					SIZEOF_ARRAY(lpszSizeBuffer),m_bForceSize,m_SizeDisplayFormat);
-			}
+			/* No files or only folders selected. Don't show any size in the status bar. */
+			StringCchCopy(lpszSizeBuffer,SIZEOF_ARRAY(lpszSizeBuffer),EMPTY_STRING);
 		}
 	}
 
@@ -1090,35 +1080,6 @@ void *pData)
 	LeaveCriticalSection(&g_csDirMonCallback);
 }
 
-void FolderSizeCallbackStub(int nFolders,int nFiles,PULARGE_INTEGER lTotalFolderSize,LPVOID pData)
-{
-	FolderSizeExtraInfo_t *pfsei = NULL;
-
-	pfsei = (FolderSizeExtraInfo_t *)pData;
-
-	((Explorerplusplus *)pfsei->pContainer)->FolderSizeCallback(pfsei,nFolders,nFiles,lTotalFolderSize);
-
-	free(pfsei);
-}
-
-void Explorerplusplus::FolderSizeCallback(FolderSizeExtraInfo_t *pfsei,
-int nFolders,int nFiles,PULARGE_INTEGER lTotalFolderSize)
-{
-	DWFolderSizeCompletion_t *pDWFolderSizeCompletion = NULL;
-
-	pDWFolderSizeCompletion = (DWFolderSizeCompletion_t *)malloc(sizeof(DWFolderSizeCompletion_t));
-
-	pDWFolderSizeCompletion->liFolderSize = *lTotalFolderSize;
-	pDWFolderSizeCompletion->uId = pfsei->uId;
-
-	/* Queue the result back to the main thread, so that
-	the folder size can be displayed. It is up to the main
-	thread to determine whether the folder size should actually
-	be shown. */
-	PostMessage(m_hContainer,WM_APP_FOLDERSIZECOMPLETED,
-		(WPARAM)pDWFolderSizeCompletion,0);
-}
-
 void Explorerplusplus::PushGlobalSettingsToTab(int iTabId)
 {
 	GlobalSettings_t gs;	
@@ -1126,7 +1087,6 @@ void Explorerplusplus::PushGlobalSettingsToTab(int iTabId)
 	/* These settings are global to the whole program. */
 	gs.bShowExtensions		= m_bShowExtensionsGlobal;
 	gs.bShowFriendlyDates	= m_bShowFriendlyDatesGlobal;
-	gs.bShowFolderSizes		= m_bShowFolderSizes;
 
 	m_pShellBrowser[iTabId]->SetGlobalSettings(&gs);
 }

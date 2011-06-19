@@ -72,8 +72,6 @@ typedef struct
 	BOOL	bApplyFilter;
 	BOOL	bFilterCaseSensitive;
 	BOOL	bFilterUseRegex;
-	BOOL	bShowFolderSizes;
-	BOOL	bDisableFolderSizesNetworkRemovable;
 	BOOL	bHideSystemFiles;
 	BOOL	bHideLinkExtension;
 	BOOL	bHideRecycleBin;
@@ -97,12 +95,10 @@ typedef struct
 	BOOL bShowExtensions;
 	BOOL bShowSizesInBytes;
 	BOOL bShowFriendlyDates;
-	BOOL bShowFolderSizes;
 } GlobalSettings_t;
 
 typedef struct
 {
-	ULARGE_INTEGER TotalFolderSize;
 	ULARGE_INTEGER TotalSelectionSize;
 } FolderInfo_t;
 
@@ -381,9 +377,6 @@ __interface IShellBrowser2 : IUnknown
 	virtual BOOL			GetShowExtensions(void);
 	virtual void			SetHideLinkExtension(BOOL bHideLinkExtension);
 	virtual BOOL			GetHideLinkExtension(void);
-	virtual void			SetShowFolderSizes(BOOL bShowFolderSizes);
-	virtual BOOL			GetShowFolderSizes(void);
-	virtual void			SetDisableFolderSizesNetworkRemovable(BOOL bDisableFolderSizesNetworkRemovable);
 	virtual void			SetShowFriendlyDates(BOOL bShowFriendlyDates);
 	virtual BOOL			GetShowFriendlyDates(void);
 	virtual void			SetInsertSorted(BOOL bInsertSorted);
@@ -402,6 +395,6 @@ __interface IShellFolder3 : IUnknown
 
 void InitializeFolderView(HWND hOwner,HWND hListView,
 MyIFolderView2 **pFolderView,InitialSettings_t *pSettings,
-HANDLE hIconThread,HANDLE hFolderSizeThread);
+HANDLE hIconThread);
 
 #endif

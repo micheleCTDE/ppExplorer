@@ -19,7 +19,6 @@
 #include "../Helper/Controls.h"
 #include "../Helper/Helper.h"
 #include "../Helper/FileOperations.h"
-#include "../Helper/FolderSize.h"
 #include "../Helper/ShellHelper.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
@@ -1362,7 +1361,6 @@ int CFolderView::QueryNumSelected(void)
 
 void CFolderView::QueryFolderInfo(FolderInfo_t *pFolderInfo)
 {
-	pFolderInfo->TotalFolderSize.QuadPart		= m_ulTotalDirSize.QuadPart;
 	pFolderInfo->TotalSelectionSize.QuadPart	= m_ulFileSelectionSize.QuadPart;
 }
 

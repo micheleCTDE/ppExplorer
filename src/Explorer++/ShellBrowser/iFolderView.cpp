@@ -76,17 +76,15 @@ ULONG __stdcall CFolderView::Release(void)
 }
 
 void InitializeFolderView(HWND hOwner,HWND hListView,
-MyIFolderView2 **pFolderView,InitialSettings_t *pSettings,
-HANDLE hIconThread,HANDLE hFolderSizeThread)
+			MyIFolderView2 **pFolderView,InitialSettings_t *pSettings,
+HANDLE hIconThread)
 {
-	*pFolderView = new CFolderView(hOwner,hListView,pSettings,
-		hIconThread,hFolderSizeThread);
+	*pFolderView = new CFolderView(hOwner,hListView,pSettings,hIconThread);
 }
 
 /* CFolderView constructor. */
 CFolderView::CFolderView(HWND hOwner,HWND hListView,
-InitialSettings_t *pSettings,HANDLE hIconThread,
-HANDLE hFolderSizeThread)
+			InitialSettings_t *pSettings,HANDLE hIconThread)
 {
 	HRESULT hr;
 
@@ -177,7 +175,6 @@ HANDLE hFolderSizeThread)
 
 	m_bIconThreadSleeping = TRUE;
 	m_hThread = hIconThread;
-	m_hFolderSizeThread = hFolderSizeThread;
 
 	m_iFolderIcon = GetDefaultFolderIconIndex();
 	m_iFileIcon = GetDefaultFileIconIndex();
@@ -288,12 +285,6 @@ HRESULT CFolderView::SetCurrentViewMode(DWORD ViewMode)
 
 				this->AddRef();
 				QueueUserAPC(SetAllColumnDataAPC,m_hThread,(ULONG_PTR)this);
-
-				if(m_bShowFolderSizes)
-				{
-					this->AddRef();
-					QueueUserAPC(SetAllFolderSizeColumnDataAPC,m_hFolderSizeThread,(ULONG_PTR)this);
-				}
 			}
 			break;
 
@@ -504,8 +495,6 @@ void CFolderView::SetUserOptions(InitialSettings_t *is)
 	m_bApplyFilter			= is->bApplyFilter;
 	m_bFilterCaseSensitive	= is->bFilterCaseSensitive;
 	m_bFilterUseRegex		= is->bFilterUseRegex;
-	m_bShowFolderSizes		= is->bShowFolderSizes;
-	m_bDisableFolderSizesNetworkRemovable = is->bDisableFolderSizesNetworkRemovable;
 	m_bHideSystemFiles		= is->bHideSystemFiles;
 	m_bHideLinkExtension	= is->bHideLinkExtension;
 	m_bForceSize			= is->bForceSize;
@@ -547,7 +536,6 @@ void CFolderView::SetGlobalSettings(GlobalSettings_t *gs)
 {
 	m_bShowExtensions		= gs->bShowExtensions;
 	m_bShowFriendlyDates	= gs->bShowFriendlyDates;
-	m_bShowFolderSizes		= gs->bShowFolderSizes;
 }
 
 int CFolderView::GetId(void)
@@ -646,21 +634,6 @@ void CFolderView::SetHideLinkExtension(BOOL bHideLinkExtension)
 BOOL CFolderView::GetHideLinkExtension(void)
 {
 	return m_bHideLinkExtension;
-}
-
-void CFolderView::SetShowFolderSizes(BOOL bShowFolderSizes)
-{
-	m_bShowFolderSizes = bShowFolderSizes;
-}
-
-BOOL CFolderView::GetShowFolderSizes(void)
-{
-	return m_bShowFolderSizes;
-}
-
-void CFolderView::SetDisableFolderSizesNetworkRemovable(BOOL bDisableFolderSizesNetworkRemovable)
-{
-	m_bDisableFolderSizesNetworkRemovable = bDisableFolderSizesNetworkRemovable;
 }
 
 void CFolderView::SetShowFriendlyDates(BOOL bShowFriendlyDates)

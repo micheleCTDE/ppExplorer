@@ -111,10 +111,6 @@ public:
 	BOOL			bThumbnailRetreived;
 	int				iIcon;
 
-	/* Only used for folders. Records whether
-	the folders size has been retrieved yet. */
-	BOOL			bFolderSizeRetrieved;
-
 	/* These are only used for drives. They are
 	needed for when a drive is removed from the
 	system, in which case the drive name is needed
@@ -181,10 +177,8 @@ extern CRITICAL_SECTION g_csThumbnails;
 extern BOOL g_bcsThumbnailInitialized;
 
 /* Thumbnails. */
-void CALLBACK	FindThumbnailAPC(ULONG_PTR dwParam);
-
+void CALLBACK FindThumbnailAPC(ULONG_PTR dwParam);
 void CALLBACK SetAllColumnDataAPC(ULONG_PTR dwParam);
-void CALLBACK SetAllFolderSizeColumnDataAPC(ULONG_PTR dwParam);
 
 int CALLBACK SortByDateModifiedStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByTypeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
@@ -232,7 +226,7 @@ public IShellFolder3, public IDropTarget, public IDropFilesCallback
 public:
 
 	CFolderView(HWND hOwner,HWND hListView,InitialSettings_t *pSettings,
-	HANDLE hIconThread,HANDLE hFolderSizeThread);
+	HANDLE hIconThread);
 	~CFolderView();
 
 	/* IUnknown methods. */
@@ -324,9 +318,6 @@ public:
 
 	/* Thumbnails view. */
 	int					GetExtractedThumbnail(HBITMAP hThumbnailBitmap);
-
-	/* Folder size support. */
-	int					SetAllFolderSizeColumnData(void);
 
 	/* Filtering. */
 	void				GetFilterPattern(TCHAR *szFilterPattern,int cchMax);
@@ -585,9 +576,6 @@ private:
 	BOOL				GetShowExtensions(void);
 	void				SetHideLinkExtension(BOOL bHideLinkExtension);
 	BOOL				GetHideLinkExtension(void);
-	void				SetShowFolderSizes(BOOL bShowFolderSizes);
-	BOOL				GetShowFolderSizes(void);
-	void				SetDisableFolderSizesNetworkRemovable(BOOL bDisableFolderSizesNetworkRemovable);
 	void				SetShowFriendlyDates(BOOL bShowFriendlyDates);
 	BOOL				GetShowFriendlyDates(void);
 	void				SetInsertSorted(BOOL bInsertSorted);
@@ -623,7 +611,6 @@ private:
 	IPathManager *		m_pPathManager;
 
 	HANDLE				m_hThread;
-	HANDLE				m_hFolderSizeThread;
 	int					m_nAPCsRan;
 	int					m_nAPCsQueued;
 
@@ -643,8 +630,6 @@ private:
 	BOOL				m_bCurrentFolderRenamed;
 	BOOL				m_bShowGridlines;
 	BOOL				m_bFolderChanging;
-	BOOL				m_bShowFolderSizes;
-	BOOL				m_bDisableFolderSizesNetworkRemovable;
 	BOOL				m_bViewSet;
 	BOOL				m_bForceSize;
 	SizeDisplayFormat_t	m_SizeDisplayFormat;
