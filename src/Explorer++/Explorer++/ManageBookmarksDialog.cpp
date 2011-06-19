@@ -850,9 +850,8 @@ void CManageBookmarksDialog::GetBookmarkColumnInfo(const CBookmark &Bookmark,
 
 	case CManageBookmarksDialogPersistentSettings::COLUMN_TYPE_VISIT_DATE:
 		{
-			/* TODO: Friendly dates. */
 			FILETIME ftLastVisited = Bookmark.GetDateLastVisited();
-			CreateFileTimeString(&ftLastVisited,szColumn,static_cast<int>(cchBuf),FALSE);
+			CreateFileTimeString(&ftLastVisited,szColumn,static_cast<int>(cchBuf));
 		}
 		break;
 
@@ -862,17 +861,15 @@ void CManageBookmarksDialog::GetBookmarkColumnInfo(const CBookmark &Bookmark,
 
 	case CManageBookmarksDialogPersistentSettings::COLUMN_TYPE_ADDED:
 		{
-			/* TODO: Friendly dates. */
 			FILETIME ftCreated = Bookmark.GetDateCreated();
-			CreateFileTimeString(&ftCreated,szColumn,static_cast<int>(cchBuf),FALSE);
+			CreateFileTimeString(&ftCreated,szColumn,static_cast<int>(cchBuf));
 		}
 		break;
 
 	case CManageBookmarksDialogPersistentSettings::COLUMN_TYPE_LAST_MODIFIED:
 		{
-			/* TODO: Friendly dates. */
 			FILETIME ftModified = Bookmark.GetDateModified();
-			CreateFileTimeString(&ftModified,szColumn,static_cast<int>(cchBuf),FALSE);
+			CreateFileTimeString(&ftModified,szColumn,static_cast<int>(cchBuf));
 		}
 		break;
 
@@ -905,17 +902,15 @@ void CManageBookmarksDialog::GetBookmarkFolderColumnInfo(const CBookmarkFolder &
 
 	case CManageBookmarksDialogPersistentSettings::COLUMN_TYPE_ADDED:
 		{
-			/* TODO: Friendly dates. */
 			FILETIME ftCreated = BookmarkFolder.GetDateCreated();
-			CreateFileTimeString(&ftCreated,szColumn,static_cast<int>(cchBuf),FALSE);
+			CreateFileTimeString(&ftCreated,szColumn,static_cast<int>(cchBuf));
 		}
 		break;
 
 	case CManageBookmarksDialogPersistentSettings::COLUMN_TYPE_LAST_MODIFIED:
 		{
-			/* TODO: Friendly dates. */
 			FILETIME ftModified = BookmarkFolder.GetDateModified();
-			CreateFileTimeString(&ftModified,szColumn,static_cast<int>(cchBuf),FALSE);
+			CreateFileTimeString(&ftModified,szColumn,static_cast<int>(cchBuf));
 		}
 		break;
 
