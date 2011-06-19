@@ -494,19 +494,8 @@ void Explorerplusplus::OnTreeViewSelChanged(LPARAM lParam)
 
 			g_NewSelectionItem = tvItem->hItem;
 
-			if(m_bTreeViewDelayEnabled)
-			{
-				/* Schedule a folder change. This adds enough
-				of a delay for the treeview selection to be changed
-				without the current folder been changed immediately. */
-				SetTimer(m_hHolder,0,TREEVIEW_FOLDER_OPEN_DELAY,NULL);
-			}
-			else
-			{
-				/* The treeview delay is disabled. For simplicity, just
-				set a timer of length 0. */
-				SetTimer(m_hHolder,0,0,NULL);
-			}
+			// The treeview delay is disabled. For simplicity, just set a timer of length 0
+			SetTimer(m_hHolder,0,0,NULL);
 	}
 	else
 	{

@@ -771,8 +771,6 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 				CheckDlgButton(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH,BST_CHECKED);
 			if(m_bTVAutoExpandSelected)
 				CheckDlgButton(hDlg,IDC_OPTION_TREEVIEWSELECTIONEXPAND,BST_CHECKED);
-			if(!m_bTreeViewDelayEnabled)
-				CheckDlgButton(hDlg,IDC_OPTION_TREEVIEWDELAY,BST_CHECKED);
 			if(m_bExtendTabControl)
 				CheckDlgButton(hDlg,IDC_OPTION_EXTENDTABCONTROL,BST_CHECKED);
 			if(m_bShowGridlinesGlobal)
@@ -797,7 +795,6 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 		case IDC_OPTION_USERNAMEINTITLEBAR:
 		case IDC_OPTION_PRIVILEGELEVELINTITLEBAR:
 		case IDC_OPTION_TREEVIEWSELECTIONEXPAND:
-		case IDC_OPTION_TREEVIEWDELAY:
 		case IDC_OPTION_EXTENDTABCONTROL:
 		case IDC_OPTION_GRIDLINES:
 		case IDC_OPTION_CHECKBOXSELECTION:
@@ -849,9 +846,6 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 						== BST_CHECKED);
 
 					m_bTVAutoExpandSelected = (IsDlgButtonChecked(hDlg,IDC_OPTION_TREEVIEWSELECTIONEXPAND)
-						== BST_CHECKED);
-
-					m_bTreeViewDelayEnabled = !(IsDlgButtonChecked(hDlg,IDC_OPTION_TREEVIEWDELAY)
 						== BST_CHECKED);
 
 					m_bExtendTabControl = (IsDlgButtonChecked(hDlg,IDC_OPTION_EXTENDTABCONTROL)
@@ -1056,8 +1050,6 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 				// Drives toolbar
 				if(m_bDrivesTBDisplayName)
 					CheckDlgButton(hDlg,IDC_DRIVES_DISPLAY_NAME,BST_CHECKED);
-				if(m_bDrivesTBOpenInNewTab)
-					CheckDlgButton(hDlg,IDC_DRIVES_OPEN_IN_NEWTAB,BST_CHECKED);
 			}
 			break;
 
@@ -1075,7 +1067,6 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 			case IDC_TABS_COMBO_DOUBLECLICK_BAR:
 			case IDC_TABS_COMBO_MIDDLECLICK_BAR:
 			case IDC_DRIVES_DISPLAY_NAME:
-			case IDC_DRIVES_OPEN_IN_NEWTAB:
 				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 				break;
 			}
@@ -1134,9 +1125,6 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 						m_bDrivesTBDisplayName = (IsDlgButtonChecked(hDlg,IDC_DRIVES_DISPLAY_NAME)
 							== BST_CHECKED);
 						
-						m_bDrivesTBOpenInNewTab = (IsDlgButtonChecked(hDlg,IDC_DRIVES_OPEN_IN_NEWTAB)
-							== BST_CHECKED);
-
 						AddWindowStyle(m_hTabCtrl,TCS_FIXEDWIDTH,m_bForceSameTabWidth);
 						// Refresh drives toolbar icon since the option for "displaying names"
 						// could have changed

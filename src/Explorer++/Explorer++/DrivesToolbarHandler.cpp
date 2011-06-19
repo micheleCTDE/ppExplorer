@@ -60,14 +60,7 @@ LRESULT CALLBACK Explorerplusplus::DrivesToolbarSubclass(HWND hwnd,UINT uMsg,WPA
 						}
 						else
 						{
-							if (m_bDrivesTBOpenInNewTab == TRUE)
-							{
-								BrowseFolder(pszDrivePath,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
-							}
-							else
-							{
-								BrowseFolder(pszDrivePath,SBSP_ABSOLUTE);
-							}
+							BrowseFolder(pszDrivePath,SBSP_ABSOLUTE);
 						}
 					}
 					else if(uMsg == WM_MBUTTONUP)

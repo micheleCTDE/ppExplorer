@@ -73,7 +73,6 @@ will need to be changed correspondingly. */
 #define HASH_SORTASCENDINGGLOBAL	2605638058
 #define HASH_STARTUPMODE			1344265373
 #define HASH_TOOLBARSTATE			3436473849
-#define HASH_TREEVIEWDELAYENABLED	2186637066
 #define HASH_TREEVIEWSHOWZIPFOLDERS	2580130803
 #define HASH_TREEVIEWWIDTH			4257779536
 #define HASH_VIEWMODEGLOBAL			3743629718
@@ -97,7 +96,6 @@ will need to be changed correspondingly. */
 #define HASH_ONECLICKACTIVATEHOVERTIME	3023373873
 #define HASH_FORCESAMETABWIDTH		2315576081
 #define HASH_DRIVESTBDISPLAYNAME    3967574143
-#define HASH_DRIVESTBOPENINNEWTAB   1401722866
 #define HASH_HANDLEZIPFILES			1074212343
 #define HASH_INSERTSORTED			1109371947
 #define HASH_SHOWPRIVILEGETITLEBAR	4071561587
@@ -245,8 +243,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DrivesTBDisplayName"),NXMLSettings::EncodeBoolValue(m_bDrivesTBDisplayName));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DrivesTBOpenInNewTab"),NXMLSettings::EncodeBoolValue(m_bDrivesTBOpenInNewTab));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ExtendTabControl"),NXMLSettings::EncodeBoolValue(m_bExtendTabControl));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("FileRenameSelectFull"),NXMLSettings::EncodeBoolValue(m_bFileRenameSelectFull));
@@ -378,8 +374,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	pParentNode->Release();
 	pParentNode = NULL;
 
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("TreeViewDelayEnabled"),NXMLSettings::EncodeBoolValue(m_bTreeViewDelayEnabled));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	_itow_s(m_TreeViewWidth,szValue,SIZEOF_ARRAY(szValue),10);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("TreeViewWidth"),szValue);
@@ -1730,10 +1724,6 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_bDrivesTBDisplayName = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_DRIVESTBOPENINNEWTAB:
-		m_bDrivesTBOpenInNewTab = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
 	case HASH_EXTENDTABCONTROL:
 		m_bExtendTabControl = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
@@ -2000,10 +1990,6 @@ WCHAR *wszName,WCHAR *wszValue)
 				m_tbInitial.push_back(tb);
 			}
 		}
-		break;
-
-	case HASH_TREEVIEWDELAYENABLED:
-		m_bTreeViewDelayEnabled = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_TREEVIEWWIDTH:

@@ -80,7 +80,6 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	m_bSelectingTreeViewDirectory	= FALSE;
 	m_bTreeViewRightClick			= FALSE;
 	m_bTabBeenDragged				= FALSE;
-	m_bTreeViewDelayEnabled			= FALSE;
 	m_bSavePreferencesToXMLFile		= FALSE;
 	m_bAttemptToolbarRestore		= FALSE;
 	m_bLanguageLoaded				= FALSE;
@@ -301,7 +300,6 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bLargeToolbarIcons			= FALSE;
 	m_bShowTaskbarThumbnails		= TRUE;
 	m_bDrivesTBDisplayName			= FALSE;
-	m_bDrivesTBOpenInNewTab			= FALSE;
 	m_bFileRenameSelectFull			= FALSE;
 	m_bTreeViewShowZipFolders		= TRUE;
 

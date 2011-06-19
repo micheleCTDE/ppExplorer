@@ -933,7 +933,6 @@ private:
 	BOOL					m_bUnlockFolders;
 	BOOL					m_bOpenNewTabNextToCurrent;
 	BOOL					m_bConfirmCloseTabs;
-	BOOL					m_bTreeViewDelayEnabled;
 	BOOL					m_bTreeViewShowZipFolders;
 	BOOL					m_bSavePreferencesToXMLFile;
 	BOOL					m_bLockToolbars;
@@ -959,7 +958,6 @@ private:
 	BOOL					m_bTVAutoExpandSelected;
 	BOOL					m_bLargeToolbarIcons;
 	BOOL					m_bDrivesTBDisplayName;
-	BOOL					m_bDrivesTBOpenInNewTab;
 	BOOL					m_bFileRenameSelectFull;
 	SizeDisplayFormat_t		m_SizeDisplayFormat;
 	TabActionType_t			m_DoubleClickTab;
