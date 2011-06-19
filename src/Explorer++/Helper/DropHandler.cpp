@@ -696,7 +696,7 @@ HRESULT CDropHandler::CopyDIBV5Data(IDataObject *pDataObject,
 			GetLocalTime(&st);
 			SystemTimeToFileTime(&st,&ft);
 			LocalFileTimeToFileTime(&ft,&lft);
-			CreateFileTimeString(&lft,szTime,SIZEOF_ARRAY(szTime),FALSE);
+			CreateFileTimeString(&lft,szTime,SIZEOF_ARRAY(szTime));
 
 			for(int i = 0;i < lstrlen(szTime);i++)
 			{
@@ -1144,7 +1144,7 @@ HRESULT CDropHandler::CopyTextToFile(IN TCHAR *pszDestDirectory,
 	GetLocalTime(&st);
 	SystemTimeToFileTime(&st,&ft);
 	LocalFileTimeToFileTime(&ft,&lft);
-	CreateFileTimeString(&lft,szTime,SIZEOF_ARRAY(szTime),FALSE);
+	CreateFileTimeString(&lft,szTime,SIZEOF_ARRAY(szTime));
 
 	for(int i = 0;i < lstrlen(szTime);i++)
 	{

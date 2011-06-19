@@ -94,7 +94,6 @@ typedef struct
 {
 	BOOL bShowExtensions;
 	BOOL bShowSizesInBytes;
-	BOOL bShowFriendlyDates;
 } GlobalSettings_t;
 
 typedef struct
@@ -377,8 +376,6 @@ __interface IShellBrowser2 : IUnknown
 	virtual BOOL			GetShowExtensions(void);
 	virtual void			SetHideLinkExtension(BOOL bHideLinkExtension);
 	virtual BOOL			GetHideLinkExtension(void);
-	virtual void			SetShowFriendlyDates(BOOL bShowFriendlyDates);
-	virtual BOOL			GetShowFriendlyDates(void);
 	virtual void			SetInsertSorted(BOOL bInsertSorted);
 	virtual BOOL			GetInsertSorted(void);
 	virtual void			SetHideRecycleBin(BOOL bHideRecycleBin);

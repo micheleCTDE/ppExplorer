@@ -11,7 +11,6 @@
 #define IDB_SHELLIMAGES                 205
 #define IDI_MAIN_SMALL                  206
 #define IDB_ABOUT                       231
-#define IDR_WAVE_NAVIGATIONSTART        235
 #define IDB_NOPREVIEWAVAILABLE          236
 #define IDB_SHELLIMAGES_LARGE           237
 #define IDM_FILE_SAVESETTINGS           8001

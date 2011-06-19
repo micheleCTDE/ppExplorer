@@ -133,8 +133,7 @@ size_t cchBuf,BOOL bForceSize,SizeDisplayFormat_t sdf)
 	StringCchCopy(pszFileSize,cchBuf,str.c_str());
 }
 
-int CreateFileTimeString(FILETIME *FileTime,
-TCHAR *Buffer,int MaxCharacters,BOOL bFriendlyDate)
+int CreateFileTimeString(FILETIME *FileTime,TCHAR *Buffer,int MaxCharacters)
 {
 	SYSTEMTIME SystemTime;
 	FILETIME LocalFileTime;
@@ -156,40 +155,8 @@ TCHAR *Buffer,int MaxCharacters,BOOL bFriendlyDate)
 	
 	GetLocalTime(&CurrentTime);
 
-	if(bFriendlyDate)
-	{
-		if((CurrentTime.wYear == SystemTime.wYear) &&
-		(CurrentTime.wMonth == SystemTime.wMonth))
-		{
-			if(CurrentTime.wDay == SystemTime.wDay)
-			{
-				StringCchCopy(DateBuffer,SIZEOF_ARRAY(DateBuffer),_T("Today"));
-
-				iReturn1 = 1;
-			}
-			else if(CurrentTime.wDay == (SystemTime.wDay + 1))
-			{
-				StringCchCopy(DateBuffer,SIZEOF_ARRAY(DateBuffer),_T("Yesterday"));
-
-				iReturn1 = 1;
-			}
-			else
-			{
-				iReturn1 = GetDateFormat(LOCALE_USER_DEFAULT,LOCALE_USE_CP_ACP,&SystemTime,
-				NULL,DateBuffer,MAX_STRING_LENGTH);
-			}
-		}
-		else
-		{
-			iReturn1 = GetDateFormat(LOCALE_USER_DEFAULT,LOCALE_USE_CP_ACP,&SystemTime,
-			NULL,DateBuffer,MAX_STRING_LENGTH);
-		}
-	}
-	else
-	{
-		iReturn1 = GetDateFormat(LOCALE_USER_DEFAULT,LOCALE_USE_CP_ACP,&SystemTime,
-		NULL,DateBuffer,MAX_STRING_LENGTH);
-	}
+	iReturn1 = GetDateFormat(LOCALE_USER_DEFAULT,LOCALE_USE_CP_ACP,&SystemTime,
+	NULL,DateBuffer,MAX_STRING_LENGTH);
 
 	iReturn2 = GetTimeFormat(LOCALE_USER_DEFAULT,LOCALE_USE_CP_ACP,&SystemTime,
 	NULL,TimeBuffer,MAX_STRING_LENGTH);

@@ -300,7 +300,6 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bCloseMainWindowOnTabClose	= TRUE;
 	m_bLargeToolbarIcons			= FALSE;
 	m_bShowTaskbarThumbnails		= TRUE;
-	m_bPlayNavigationSound			= TRUE;
 	m_bDrivesTBDisplayName			= FALSE;
 	m_bDrivesTBOpenInNewTab			= FALSE;
 	m_bFileRenameSelectFull			= FALSE;
@@ -333,7 +332,6 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bAutoArrangeGlobal			= TRUE;
 	m_bSortAscendingGlobal			= TRUE;
 	m_bShowGridlinesGlobal			= TRUE;
-	m_bShowFriendlyDatesGlobal		= TRUE;
 	m_bHideSystemFilesGlobal		= FALSE;
 	m_bHideLinkExtensionGlobal		= FALSE;
 	m_bHideRecycleBinGlobal			= FALSE;

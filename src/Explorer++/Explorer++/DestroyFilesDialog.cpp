@@ -23,13 +23,10 @@
 const TCHAR CDestroyFilesDialogPersistentSettings::SETTINGS_KEY[] = _T("DestroyFiles");
 
 CDestroyFilesDialog::CDestroyFilesDialog(HINSTANCE hInstance,
-	int iResource,HWND hParent,std::list<std::wstring> FullFilenameList,
-	BOOL bShowFriendlyDates) :
+	int iResource,HWND hParent,std::list<std::wstring> FullFilenameList) :
 CBaseDialog(hInstance,iResource,hParent,true)
 {
 	m_FullFilenameList = FullFilenameList;
-	m_bShowFriendlyDates = bShowFriendlyDates;
-
 	m_pdfdps = &CDestroyFilesDialogPersistentSettings::GetInstance();
 }
 
@@ -112,8 +109,7 @@ BOOL CDestroyFilesDialog::OnInitDialog()
 		ListView_SetItemText(hListView,iItem,2,szFileSize);
 
 		TCHAR szDateModified[32];
-		CreateFileTimeString(&wfad.ftLastWriteTime,szDateModified,
-			SIZEOF_ARRAY(szDateModified),m_bShowFriendlyDates);
+		CreateFileTimeString(&wfad.ftLastWriteTime,szDateModified,SIZEOF_ARRAY(szDateModified));
 		ListView_SetItemText(hListView,iItem,3,szDateModified);
 
 		iItem++;

@@ -34,12 +34,11 @@ const TCHAR CMergeFilesDialogPersistentSettings::SETTINGS_KEY[] = _T("MergeFiles
 
 CMergeFilesDialog::CMergeFilesDialog(HINSTANCE hInstance,
 	int iResource,HWND hParent,std::wstring strOutputDirectory,
-	std::list<std::wstring> FullFilenameList,BOOL bShowFriendlyDates) :
+	std::list<std::wstring> FullFilenameList) :
 CBaseDialog(hInstance,iResource,hParent,true)
 {
 	m_strOutputDirectory	= strOutputDirectory;
 	m_FullFilenameList		= FullFilenameList;
-	m_bShowFriendlyDates	= bShowFriendlyDates;
 	m_bMergingFiles			= false;
 	m_bStopMerging			= false;
 	m_pMergeFiles			= NULL;
@@ -174,8 +173,7 @@ BOOL CMergeFilesDialog::OnInitDialog()
 		ListView_SetItemText(hListView,iItem,2,szFileSize);
 
 		TCHAR szDateModified[32];
-		CreateFileTimeString(&wfad.ftLastWriteTime,szDateModified,
-			SIZEOF_ARRAY(szDateModified),m_bShowFriendlyDates);
+		CreateFileTimeString(&wfad.ftLastWriteTime,szDateModified,SIZEOF_ARRAY(szDateModified));
 		ListView_SetItemText(hListView,iItem,3,szDateModified);
 
 		iItem++;

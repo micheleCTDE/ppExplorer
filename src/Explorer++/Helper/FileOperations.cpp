@@ -233,7 +233,7 @@ BOOL NFileOperations::SaveDirectoryListing(const std::wstring &strDirectory,cons
 	LocalFileTimeToFileTime(&ft,&lft);
 
 	TCHAR szTime[128];
-	CreateFileTimeString(&lft,szTime,SIZEOF_ARRAY(szTime),FALSE);
+	CreateFileTimeString(&lft,szTime,SIZEOF_ARRAY(szTime));
 	strContents += _T("Date\r\n----\r\n") + std::wstring(szTime) + _T("\r\n\r\n");
 
 	std::wstring strSearch = strDirectory + _T("\\*");

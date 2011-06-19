@@ -116,7 +116,6 @@ CFolderView::CFolderView(HWND hOwner,HWND hListView,
 	m_bSortAscending		= TRUE;
 	m_bAutoArrange			= TRUE;
 	m_bShowInGroups			= FALSE;
-	m_bShowFriendlyDates	= TRUE;
 	m_bFolderVisited		= FALSE;
 	m_bApplyFilter			= FALSE;
 	m_bFilterCaseSensitive	= FALSE;
@@ -534,8 +533,7 @@ void CFolderView::CopyColumnsInternal(std::list<Column_t> *pInternalColumns,std:
 
 void CFolderView::SetGlobalSettings(GlobalSettings_t *gs)
 {
-	m_bShowExtensions		= gs->bShowExtensions;
-	m_bShowFriendlyDates	= gs->bShowFriendlyDates;
+	m_bShowExtensions = gs->bShowExtensions;
 }
 
 int CFolderView::GetId(void)
@@ -634,16 +632,6 @@ void CFolderView::SetHideLinkExtension(BOOL bHideLinkExtension)
 BOOL CFolderView::GetHideLinkExtension(void)
 {
 	return m_bHideLinkExtension;
-}
-
-void CFolderView::SetShowFriendlyDates(BOOL bShowFriendlyDates)
-{
-	m_bShowFriendlyDates = bShowFriendlyDates;
-}
-
-BOOL CFolderView::GetShowFriendlyDates(void)
-{
-	return m_bShowFriendlyDates;
 }
 
 void CFolderView::SetInsertSorted(BOOL bInsertSorted)

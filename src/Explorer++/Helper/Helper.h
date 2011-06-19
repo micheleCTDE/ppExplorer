@@ -158,7 +158,7 @@ TCHAR			GetDriveNameFromMask(ULONG unitmask);
 DWORD			DetermineCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,BOOL bDataAccept,BOOL bOnSameDrive);
 
 /* File helpers. */
-int				CreateFileTimeString(FILETIME *FileTime,TCHAR *Buffer,int MaxCharacters,BOOL bFriendlyDate);
+int				CreateFileTimeString(FILETIME *FileTime,TCHAR *Buffer,int MaxCharacters);
 BOOL			GetRealFileSize(const std::wstring &strFilename,PLARGE_INTEGER lpRealFileSize);
 BOOL			CompareFileTypes(TCHAR *pszFile1,TCHAR *pszFile2);
 BOOL			SetFileSparse(TCHAR *szFileName);

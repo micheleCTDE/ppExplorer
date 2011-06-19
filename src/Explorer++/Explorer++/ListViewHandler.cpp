@@ -1158,8 +1158,7 @@ void Explorerplusplus::CreateFileInfoTip(int iItem,TCHAR *szInfoTip,UINT cchMax)
 
 		pwfd = m_pActiveShellBrowser->QueryFileFindData(iItem);
 
-		CreateFileTimeString(&pwfd->ftLastWriteTime,
-			szDateModified,SIZEOF_ARRAY(szDateModified),m_bShowFriendlyDatesGlobal);
+		CreateFileTimeString(&pwfd->ftLastWriteTime,szDateModified,SIZEOF_ARRAY(szDateModified));
 
 		LoadString(g_hLanguageModule,IDS_GENERAL_DATEMODIFIED,szDate,
 				SIZEOF_ARRAY(szDate));

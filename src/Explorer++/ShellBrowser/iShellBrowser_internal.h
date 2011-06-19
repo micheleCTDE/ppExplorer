@@ -576,8 +576,6 @@ private:
 	BOOL				GetShowExtensions(void);
 	void				SetHideLinkExtension(BOOL bHideLinkExtension);
 	BOOL				GetHideLinkExtension(void);
-	void				SetShowFriendlyDates(BOOL bShowFriendlyDates);
-	BOOL				GetShowFriendlyDates(void);
 	void				SetInsertSorted(BOOL bInsertSorted);
 	BOOL				GetInsertSorted(void);
 	void				SetHideRecycleBin(BOOL bHideRecycleBin);
@@ -657,7 +655,6 @@ private:
 	BOOL				m_bAutoArrange;
 	BOOL				m_bShowInGroups;
 	BOOL				m_bSortAscending;
-	BOOL				m_bShowFriendlyDates;
 	BOOL				m_bGridlinesActive;
 	BOOL				m_bShowHidden;
 	BOOL				m_bShowExtensions;

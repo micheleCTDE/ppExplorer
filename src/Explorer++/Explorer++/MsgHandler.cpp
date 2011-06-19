@@ -1820,7 +1820,6 @@ HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 
 		if(SUCCEEDED(hr))
 		{
-			PlayNavigationSound();
 			OnDirChanged(m_iObjectIndex);
 		}
 	}
@@ -1872,12 +1871,6 @@ BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow,BOOL bUseCustomNam
 		if(!bOpenInNewTab && !m_TabInfo[m_iObjectIndex].bAddressLocked)
 		{
 			hr = m_pActiveShellBrowser->BrowseFolder(pidlDirectory,wFlags);
-
-			if(SUCCEEDED(hr))
-			{
-				PlayNavigationSound();
-			}
-
 			iTabObjectIndex = m_iObjectIndex;
 		}
 		else
@@ -2888,15 +2881,6 @@ void Explorerplusplus::SetupJumplistTasks()
 	TaskList.push_back(jlti);
 
 	AddJumpListTasks(TaskList);
-}
-
-void Explorerplusplus::PlayNavigationSound(void)
-{
-	if(m_bPlayNavigationSound)
-	{
-		PlaySound(MAKEINTRESOURCE(IDR_WAVE_NAVIGATIONSTART),NULL,
-			SND_RESOURCE|SND_ASYNC);
-	}
 }
 
 void Explorerplusplus::OnModelessDialogDestroy(int iResource)

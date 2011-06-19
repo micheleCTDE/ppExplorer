@@ -837,7 +837,6 @@ private:
 	int						GetViewModeMenuStringId(UINT uViewMode);
 	BOOL					VerifyLanguageVersion(TCHAR *szLanguageModule);
 	HMENU					CreateRebarHistoryMenu(BOOL bBack);
-	void					PlayNavigationSound(void);
 	CStatusBar				*GetStatusBar();
 
 
@@ -959,7 +958,6 @@ private:
 	BOOL					m_bSynchronizeTreeviewUNCPath;
 	BOOL					m_bTVAutoExpandSelected;
 	BOOL					m_bLargeToolbarIcons;
-	BOOL					m_bPlayNavigationSound;
 	BOOL					m_bDrivesTBDisplayName;
 	BOOL					m_bDrivesTBOpenInNewTab;
 	BOOL					m_bFileRenameSelectFull;
@@ -982,7 +980,6 @@ private:
 	BOOL					m_bShowInGroupsGlobal;
 	BOOL					m_bAutoArrangeGlobal;
 	BOOL					m_bSortAscendingGlobal;
-	BOOL					m_bShowFriendlyDatesGlobal;
 	BOOL					m_bShowGridlinesGlobal;
 	BOOL					m_bHideSystemFilesGlobal;
 	BOOL					m_bHideLinkExtensionGlobal;

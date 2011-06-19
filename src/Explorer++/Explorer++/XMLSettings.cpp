@@ -64,7 +64,6 @@ will need to be changed correspondingly. */
 #define HASH_SHOWDRIVESTOOLBAR		899091590
 #define HASH_SHOWEXTENSIONS			3743594966
 #define HASH_SHOWFOLDERS			948345109
-#define HASH_SHOWFRIENDLYDATES		467626964
 #define HASH_SHOWFULLTITLEPATH		1871292168
 #define HASH_SHOWGRIDLINESGLOBAL	1707929656
 #define HASH_SHOWHIDDENGLOBAL		558199811
@@ -114,7 +113,6 @@ will need to be changed correspondingly. */
 #define HASH_TVAUTOEXPAND			1228854897
 #define HASH_OVERWRITEEXISTINGFILESCONFIRMATION	1625342835
 #define HASH_LARGETOOLBARICONS		10895007
-#define HASH_PLAYNAVIGATIONSOUND	1987363412
 #define HASH_DOUBLECLICKTAB			2498028029
 #define HASH_MIDDLECLICKTAB			2558322353
 #define HASH_DOUBLECLICKBAR			2498008443
@@ -295,8 +293,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("OverwriteExistingFilesConfirmation"),NXMLSettings::EncodeBoolValue(m_bOverwriteExistingFilesConfirmation));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("PlayNavigationSound"),NXMLSettings::EncodeBoolValue(m_bPlayNavigationSound));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	_itow_s(m_ReplaceExplorerMode,szValue,SIZEOF_ARRAY(szValue),10);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ReplaceExplorerMode"),szValue);
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -311,8 +307,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowExtensions"),NXMLSettings::EncodeBoolValue(m_bShowExtensionsGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFolders"),NXMLSettings::EncodeBoolValue(m_bShowFolders));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFriendlyDates"),NXMLSettings::EncodeBoolValue(m_bShowFriendlyDatesGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFullTitlePath"),NXMLSettings::EncodeBoolValue(m_bShowFullTitlePath));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -1813,10 +1807,6 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_bOverwriteExistingFilesConfirmation = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_PLAYNAVIGATIONSOUND:
-		m_bPlayNavigationSound = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
 	case HASH_REPLACEEXPLORERMODE:
 		m_ReplaceExplorerMode = static_cast<NDefaultFileManager::ReplaceExplorerModes_t>(NXMLSettings::DecodeIntValue(wszValue));
 		break;
@@ -1843,10 +1833,6 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	case HASH_SHOWFOLDERS:
 		m_bShowFolders = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_SHOWFRIENDLYDATES:
-		m_bShowFriendlyDatesGlobal = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_SHOWFULLTITLEPATH:

@@ -1086,7 +1086,6 @@ void Explorerplusplus::PushGlobalSettingsToTab(int iTabId)
 
 	/* These settings are global to the whole program. */
 	gs.bShowExtensions		= m_bShowExtensionsGlobal;
-	gs.bShowFriendlyDates	= m_bShowFriendlyDatesGlobal;
 
 	m_pShellBrowser[iTabId]->SetGlobalSettings(&gs);
 }

@@ -1081,7 +1081,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 				}
 
 				CMergeFilesDialog CMergeFilesDialog(g_hLanguageModule,IDD_MERGEFILES,
-					m_hContainer,szCurrentDirectory,FullFilenameList,m_bShowFriendlyDatesGlobal);
+					m_hContainer,szCurrentDirectory,FullFilenameList);
 
 				CMergeFilesDialog.ShowModalDialog();
 			}
@@ -1116,7 +1116,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 				}
 
 				CDestroyFilesDialog CDestroyFilesDialog(g_hLanguageModule,IDD_DESTROYFILES,
-					m_hContainer,FullFilenameList,m_bShowFriendlyDatesGlobal);
+					m_hContainer,FullFilenameList);
 
 				CDestroyFilesDialog.ShowModalDialog();
 			}

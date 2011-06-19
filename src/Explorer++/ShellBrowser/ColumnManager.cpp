@@ -732,17 +732,17 @@ int CFolderView::SetTimeColumnData(HWND hListView,int iItem,int iColumn,int Time
 		{
 		case COLUMN_TIME_MODIFIED:
 			iReturn = CreateFileTimeString(&m_pwfdFiles[(int)File.lParam].ftLastWriteTime,
-				lpszFileTime,SIZEOF_ARRAY(lpszFileTime),m_bShowFriendlyDates);
+				lpszFileTime,SIZEOF_ARRAY(lpszFileTime));
 			break;
 
 		case COLUMN_TIME_CREATED:
 			iReturn = CreateFileTimeString(&m_pwfdFiles[(int)File.lParam].ftCreationTime,
-				lpszFileTime,SIZEOF_ARRAY(lpszFileTime),m_bShowFriendlyDates);
+				lpszFileTime,SIZEOF_ARRAY(lpszFileTime));
 			break;
 
 		case COLUMN_TIME_ACCESSED:
 			iReturn = CreateFileTimeString(&m_pwfdFiles[(int)File.lParam].ftLastAccessTime,
-				lpszFileTime,SIZEOF_ARRAY(lpszFileTime),m_bShowFriendlyDates);
+				lpszFileTime,SIZEOF_ARRAY(lpszFileTime));
 			break;
 		}
 
