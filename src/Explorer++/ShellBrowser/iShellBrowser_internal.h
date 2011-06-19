@@ -265,9 +265,6 @@ public:
 	BOOL				ToggleAutoArrange(void);
 	BOOL				QuerySortAscending(void);
 	BOOL				QueryAutoArrange(void);
-	BOOL				QueryShowHidden(void);
-	BOOL				SetShowHidden(BOOL bShowHidden);
-	BOOL				ToggleShowHidden(void);
 	BOOL				IsBackHistory(void);
 	BOOL				IsForwardHistory(void);
 	void				GetBackHistory(std::list<LPITEMIDLIST> *lHistory);
@@ -656,7 +653,6 @@ private:
 	BOOL				m_bShowInGroups;
 	BOOL				m_bSortAscending;
 	BOOL				m_bGridlinesActive;
-	BOOL				m_bShowHidden;
 	BOOL				m_bShowExtensions;
 	BOOL				m_bHideSystemFiles;
 	BOOL				m_bHideLinkExtension;

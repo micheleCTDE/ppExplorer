@@ -85,8 +85,6 @@ HANDLE hIconsThread)
 	m_bDragging			= FALSE;
 	m_bDragCancelled	= FALSE;
 	m_bDragAllowed		= FALSE;
-
-	m_bShowHidden		= TRUE;
 	m_bHideRecycleBin	= FALSE;
 	m_bHideSysVolInfo	= FALSE;
 	m_bShowZipFolders	= TRUE;
@@ -605,11 +603,7 @@ HTREEITEM hParent)
 
 	SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
 
-	EnumFlags = SHCONTF_FOLDERS;
-
-	if(m_bShowHidden)
-		EnumFlags |= SHCONTF_INCLUDEHIDDEN;
-
+	EnumFlags = SHCONTF_FOLDERS|SHCONTF_INCLUDEHIDDEN;
 	hr = pShellFolder->EnumObjects(NULL,EnumFlags,&pEnumIDList);
 
 	std::vector<ItemStore_t> vItems;
@@ -879,11 +873,7 @@ LPITEMIDLIST pidlDirectory,HTREEITEM hParent)
 
 	GetDisplayName(pidlDirectory,szDirectory,SHGDN_FORPARSING);
 
-	EnumFlags = SHCONTF_FOLDERS;
-
-	if(m_bShowHidden)
-		EnumFlags |= SHCONTF_INCLUDEHIDDEN;
-
+	EnumFlags = SHCONTF_FOLDERS|SHCONTF_INCLUDEHIDDEN;
 	hr = pShellFolder->EnumObjects(NULL,EnumFlags,&pEnumIDList);
 
 	if(SUCCEEDED(hr))
@@ -1915,11 +1905,6 @@ ULONG __stdcall CMyTreeView::Release(void)
 BOOL CMyTreeView::QueryDragging(void)
 {
 	return m_bDragging;
-}
-
-void CMyTreeView::SetShowHidden(BOOL bShowHidden)
-{
-	m_bShowHidden = bShowHidden;
 }
 
 void CMyTreeView::SetHideRecycleBin(BOOL bHideRecycleBin)

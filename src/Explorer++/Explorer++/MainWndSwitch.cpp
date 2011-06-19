@@ -977,10 +977,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			m_pActiveShellBrowser->ToggleGrouping();
 			break;
 
-		case IDM_VIEW_SHOWHIDDENFILES:
-			ShowHiddenFiles();
-			break;
-
 		case TOOLBAR_REFRESH:
 		case IDM_VIEW_REFRESH:
 			OnRefresh();

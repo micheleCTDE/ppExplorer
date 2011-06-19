@@ -384,7 +384,6 @@ private:
 	void					ItemChangedHandler(TCHAR *ItemName,BOOL Selected);
 	int						SelectAllFolders(HWND ListView);
 	int						HighlightSimilarFiles(HWND ListView);
-	void					ShowHiddenFiles(void);
 	HRESULT					OnDeviceChange(WPARAM wParam,LPARAM lParam);
 	LRESULT					StatusBarMenuSelect(WPARAM wParam,LPARAM lParam);
 	void					HandleDirectoryMonitoring(int iTabId);
@@ -972,8 +971,6 @@ private:
 	UINT					m_InfoTipType;
 
 	/* Global options. */
-	DWORD					m_ViewModeGlobal;
-	BOOL					m_bShowHiddenGlobal;
 	BOOL					m_bShowExtensionsGlobal;
 	BOOL					m_bShowInGroupsGlobal;
 	BOOL					m_bAutoArrangeGlobal;

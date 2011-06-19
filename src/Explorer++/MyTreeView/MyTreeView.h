@@ -42,7 +42,6 @@ public:
 	BOOL				QueryDragging(void);
 	DWORD WINAPI		Thread_SubFolders(LPVOID pParam);
 	DWORD WINAPI		Thread_AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
-	void				SetShowHidden(BOOL bShowHidden);
 	void				SetHideRecycleBin(BOOL bHideRecycleBin);
 	void				SetHideSysVolInfo(BOOL bHideSysVolInfo);
 	void				SetShowZipFolders(BOOL bShowZipFolders);
@@ -166,7 +165,6 @@ private:
 	IDirectoryMonitor	*m_pDirMon;
 	TCHAR				m_szOldName[MAX_PATH];
 	BOOL				m_bRightClick;
-	BOOL				m_bShowHidden;
 	BOOL				m_bHideRecycleBin;
 	BOOL				m_bHideSysVolInfo;
 	BOOL				m_bShowZipFolders;

@@ -190,7 +190,6 @@ int *pTabObjectIndex)
 
 		/* These settings are program-wide. */
 		is.bGridlinesActive		= m_bShowGridlinesGlobal;
-		is.bShowHidden			= m_bShowHiddenGlobal;
 		is.bShowInGroups		= m_bShowInGroupsGlobal;
 		is.bSortAscending		= m_bSortAscendingGlobal;
 		is.bAutoArrange			= m_bAutoArrangeGlobal;
@@ -232,7 +231,7 @@ int *pTabObjectIndex)
 		else
 		{
 			is.SortMode				= DEFAULT_SORT_MODE;
-			is.ViewMode				= m_ViewModeGlobal;
+			is.ViewMode				= VM_DETAILS;
 			is.bApplyFilter			= FALSE;
 			is.bFilterCaseSensitive	= FALSE;
 			is.bFilterUseRegex		= FALSE;

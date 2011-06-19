@@ -121,7 +121,6 @@ CFolderView::CFolderView(HWND hOwner,HWND hListView,
 	m_bFilterCaseSensitive	= FALSE;
 	m_bFilterUseRegex		= FALSE;
 	m_bGridlinesActive		= TRUE;
-	m_bShowHidden			= FALSE;
 	m_bShowExtensions		= TRUE;
 	m_bHideSystemFiles		= FALSE;
 	m_bHideLinkExtension	= FALSE;
@@ -473,7 +472,6 @@ InitialSettings_t *CFolderView::QueryUserOptions(void)
 	/* TODO: Fix up. */
 	is.bAutoArrange			= m_bAutoArrange;
 	is.bGridlinesActive		= m_bGridlinesActive;
-	is.bShowHidden			= m_bShowHidden;
 	is.bShowInGroups		= m_bShowInGroups;
 	is.bSortAscending		= m_bSortAscending;
 	is.SortMode				= m_SortMode;
@@ -486,7 +484,6 @@ void CFolderView::SetUserOptions(InitialSettings_t *is)
 {
 	m_bAutoArrange			= is->bAutoArrange;
 	m_bGridlinesActive		= is->bGridlinesActive;
-	m_bShowHidden			= is->bShowHidden;
 	m_bShowInGroups			= is->bShowInGroups;
 	m_bSortAscending		= is->bSortAscending;
 	m_SortMode				= is->SortMode;

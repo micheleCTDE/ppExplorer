@@ -323,8 +323,6 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bShowTabBarAtBottom			= FALSE;
 
 	/* Global options. */
-	m_ViewModeGlobal				= VM_ICONS;
-	m_bShowHiddenGlobal				= TRUE;
 	m_bShowExtensionsGlobal			= TRUE;
 	m_bShowInGroupsGlobal			= FALSE;
 	m_bAutoArrangeGlobal			= TRUE;

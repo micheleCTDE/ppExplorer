@@ -1170,11 +1170,6 @@ INT_PTR CALLBACK Explorerplusplus::DefaultSettingsProc(HWND hDlg,UINT uMsg,WPARA
 	{
 		case WM_INITDIALOG:
 			{
-				UINT		ItemToCheck;
-
-				if(m_bShowHiddenGlobal)
-					CheckDlgButton(hDlg,IDC_SHOWHIDDENGLOBAL,BST_CHECKED);
-
 				if(m_bShowInGroupsGlobal)
 					CheckDlgButton(hDlg,IDC_SHOWINGROUPSGLOBAL,BST_CHECKED);
 
@@ -1183,59 +1178,12 @@ INT_PTR CALLBACK Explorerplusplus::DefaultSettingsProc(HWND hDlg,UINT uMsg,WPARA
 
 				if(m_bSortAscendingGlobal)
 					CheckDlgButton(hDlg,IDC_SORTASCENDINGGLOBAL,BST_CHECKED);
-
-				switch(m_ViewModeGlobal)
-				{
-					case VM_THUMBNAILS:
-						ItemToCheck = IDC_DEFAULT_THUMBNAILS;
-						break;
-
-					case VM_TILES:
-						ItemToCheck = IDC_DEFAULT_TILES;
-						break;
-
-					case VM_ICONS:
-						ItemToCheck = IDC_DEFAULT_ICONS;
-						break;
-
-					case VM_SMALLICONS:
-						ItemToCheck = IDC_DEFAULT_SMALLICONS;
-						break;
-
-					case VM_LIST:
-						ItemToCheck = IDC_DEFAULT_LIST;
-						break;
-
-					case VM_DETAILS:
-						ItemToCheck = IDC_DEFAULT_DETAILS;
-						break;
-
-					default:
-						ItemToCheck = IDC_DEFAULT_ICONS;
-						m_ViewModeGlobal = VM_ICONS;
-						break;
-				}
-				CheckDlgButton(hDlg,ItemToCheck,BST_CHECKED);
 			}
 			break;
 
 		case WM_COMMAND:
 			switch(LOWORD(wParam))
 			{
-			/* With buttons, check if the item
-			was selected first (as changes in focus
-			may cause this message to be sent). */
-			case IDC_DEFAULT_THUMBNAILS:
-			case IDC_DEFAULT_TILES:
-			case IDC_DEFAULT_ICONS:
-			case IDC_DEFAULT_SMALLICONS:
-			case IDC_DEFAULT_LIST:
-			case IDC_DEFAULT_DETAILS:
-				if(IsDlgButtonChecked(hDlg,LOWORD(wParam)) == BST_CHECKED)
-					PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
-				break;
-
-			case IDC_SHOWHIDDENGLOBAL:
 			case IDC_AUTOARRANGEGLOBAL:
 			case IDC_SORTASCENDINGGLOBAL:
 			case IDC_SHOWINGROUPSGLOBAL:
@@ -1262,9 +1210,6 @@ INT_PTR CALLBACK Explorerplusplus::DefaultSettingsProc(HWND hDlg,UINT uMsg,WPARA
 				{
 				case PSN_APPLY:
 					{
-						m_bShowHiddenGlobal = (IsDlgButtonChecked(hDlg,IDC_SHOWHIDDENGLOBAL)
-							== BST_CHECKED);
-
 						m_bShowInGroupsGlobal = (IsDlgButtonChecked(hDlg,IDC_SHOWINGROUPSGLOBAL)
 							== BST_CHECKED);
 
@@ -1273,19 +1218,6 @@ INT_PTR CALLBACK Explorerplusplus::DefaultSettingsProc(HWND hDlg,UINT uMsg,WPARA
 
 						m_bSortAscendingGlobal = (IsDlgButtonChecked(hDlg,IDC_SORTASCENDINGGLOBAL)
 							== BST_CHECKED);
-
-						if(IsDlgButtonChecked(hDlg,IDC_DEFAULT_THUMBNAILS) == BST_CHECKED)
-							m_ViewModeGlobal = VM_THUMBNAILS;
-						else if(IsDlgButtonChecked(hDlg,IDC_DEFAULT_TILES) == BST_CHECKED)
-							m_ViewModeGlobal = VM_TILES;
-						else if(IsDlgButtonChecked(hDlg,IDC_DEFAULT_ICONS) == BST_CHECKED)
-							m_ViewModeGlobal = VM_ICONS;
-						else if(IsDlgButtonChecked(hDlg,IDC_DEFAULT_SMALLICONS) == BST_CHECKED)
-							m_ViewModeGlobal = VM_SMALLICONS;
-						else if(IsDlgButtonChecked(hDlg,IDC_DEFAULT_LIST) == BST_CHECKED)
-							m_ViewModeGlobal = VM_LIST;
-						else if(IsDlgButtonChecked(hDlg,IDC_DEFAULT_DETAILS) == BST_CHECKED)
-							m_ViewModeGlobal = VM_DETAILS;
 
 						SaveAllSettings();
 					}

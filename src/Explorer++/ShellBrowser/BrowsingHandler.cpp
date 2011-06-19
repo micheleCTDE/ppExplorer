@@ -568,11 +568,7 @@ int CFolderView::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 
 		if(SUCCEEDED(hr))
 		{
-			EnumFlags = SHCONTF_FOLDERS|SHCONTF_NONFOLDERS;
-
-			if(m_bShowHidden)
-				EnumFlags |= SHCONTF_INCLUDEHIDDEN;
-
+			EnumFlags = SHCONTF_FOLDERS|SHCONTF_NONFOLDERS|SHCONTF_INCLUDEHIDDEN;
 			hr = pShellFolder->EnumObjects(m_hOwner,EnumFlags,&pEnumIDList);
 
 			if(SUCCEEDED(hr) && pEnumIDList != NULL)

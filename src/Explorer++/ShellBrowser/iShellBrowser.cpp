@@ -1627,25 +1627,6 @@ BOOL CFolderView::QueryAutoArrange(void)
 	return m_bAutoArrange;
 }
 
-BOOL CFolderView::QueryShowHidden(void)
-{
-	return m_bShowHidden;
-}
-
-BOOL CFolderView::SetShowHidden(BOOL bShowHidden)
-{
-	m_bShowHidden = bShowHidden;
-
-	return m_bShowHidden;
-}
-
-BOOL CFolderView::ToggleShowHidden(void)
-{
-	m_bShowHidden = !m_bShowHidden;
-
-	return m_bShowHidden;
-}
-
 void CFolderView::CheckFolderLockState(TCHAR *szParsingPath)
 {
 	HANDLE hFile;

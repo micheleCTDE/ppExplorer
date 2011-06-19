@@ -66,7 +66,6 @@ typedef struct
 	UINT	ViewMode;
 	BOOL	bSortAscending;
 	BOOL	bShowInGroups;
-	BOOL	bShowHidden;
 	BOOL	bAutoArrange;
 	BOOL	bGridlinesActive;
 	BOOL	bApplyFilter;
@@ -347,11 +346,8 @@ __interface IShellBrowser2 : IUnknown
 	virtual BOOL			ToggleAutoArrange(void);
 	virtual BOOL			QuerySortAscending(void);
 	virtual BOOL			QueryAutoArrange(void);
-	virtual BOOL			QueryShowHidden(void);
-	virtual BOOL			ToggleShowHidden(void);
 	virtual BOOL			GetSortAscending(void);
 	virtual BOOL			SetSortAscending(BOOL bAscending);
-	virtual BOOL			SetShowHidden(BOOL bShowHidden);
 	virtual void			SetUserOptions(InitialSettings_t *is);
 	virtual InitialSettings_t	*QueryUserOptions(void);
 	virtual BOOL			QueryDragging(void);

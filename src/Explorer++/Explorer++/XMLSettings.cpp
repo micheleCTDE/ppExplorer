@@ -66,7 +66,6 @@ will need to be changed correspondingly. */
 #define HASH_SHOWFOLDERS			948345109
 #define HASH_SHOWFULLTITLEPATH		1871292168
 #define HASH_SHOWGRIDLINESGLOBAL	1707929656
-#define HASH_SHOWHIDDENGLOBAL		558199811
 #define HASH_SHOWSTATUSBAR			3554629247
 #define HASH_SHOWINFOTIPS			3018038962
 #define HASH_SHOWTOOLBAR			1852868921
@@ -75,7 +74,6 @@ will need to be changed correspondingly. */
 #define HASH_TOOLBARSTATE			3436473849
 #define HASH_TREEVIEWSHOWZIPFOLDERS	2580130803
 #define HASH_TREEVIEWWIDTH			4257779536
-#define HASH_VIEWMODEGLOBAL			3743629718
 #define HASH_POSITION				3300187802
 #define HASH_LOCKTOOLBARS			3842965076
 #define HASH_NEWTABDIRECTORY		3570078203
@@ -308,8 +306,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowGridlinesGlobal"),NXMLSettings::EncodeBoolValue(m_bShowGridlinesGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowHiddenGlobal"),NXMLSettings::EncodeBoolValue(m_bShowHiddenGlobal));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowInfoTips"),NXMLSettings::EncodeBoolValue(m_bShowInfoTips));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowInGroupsGlobal"),NXMLSettings::EncodeBoolValue(m_bShowInGroupsGlobal));
@@ -380,10 +376,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("TreeViewShowZipFolders"),NXMLSettings::EncodeBoolValue(m_bTreeViewShowZipFolders));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	_itow_s(m_ViewModeGlobal,szValue,SIZEOF_ARRAY(szValue),10);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ViewModeGlobal"),szValue);
-
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsnt,pe);
 
 	NXMLSettings::AppendChildToParent(pe,pRoot);
 	pe->Release();
@@ -659,9 +651,6 @@ void Explorerplusplus::SaveTabSettingsToXMLnternal(MSXML2::IXMLDOMDocument *pXML
 
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ShowGridlines"),
 			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->QueryGridlinesActive()));
-
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ShowHidden"),
-			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->QueryShowHidden()));
 
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ShowInGroups"),
 			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->IsGroupViewEnabled()));
@@ -1833,10 +1822,6 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_bShowGridlinesGlobal = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_SHOWHIDDENGLOBAL:
-		m_bShowHiddenGlobal = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
 	case HASH_SHOWINFOTIPS:
 		m_bShowInfoTips = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
@@ -2000,10 +1985,6 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_bTreeViewShowZipFolders = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_VIEWMODEGLOBAL:
-		m_ViewModeGlobal = NXMLSettings::DecodeIntValue(wszValue);
-		break;
-
 	case HASH_POSITION:
 		{
 			MSXML2::IXMLDOMNode	*pChildNode = NULL;
@@ -2091,10 +2072,6 @@ InitialSettings_t *pSettings,TabInfo_t *pTabInfo)
 	else if(lstrcmp(wszName,L"ShowGridlines") == 0)
 	{
 		pSettings->bGridlinesActive = NXMLSettings::DecodeBoolValue(wszValue);
-	}
-	else if(lstrcmp(wszName,L"ShowHidden") == 0)
-	{
-		pSettings->bShowHidden = NXMLSettings::DecodeBoolValue(wszValue);
 	}
 	else if(lstrcmp(wszName,L"ShowInGroups") == 0)
 	{
