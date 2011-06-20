@@ -190,9 +190,9 @@ int *pTabObjectIndex)
 
 		/* These settings are program-wide. */
 		is.bGridlinesActive		= m_bShowGridlinesGlobal;
-		is.bShowInGroups		= m_bShowInGroupsGlobal;
-		is.bSortAscending		= m_bSortAscendingGlobal;
-		is.bAutoArrange			= m_bAutoArrangeGlobal;
+		is.bShowInGroups		= FALSE;
+		is.bSortAscending		= TRUE;
+		is.bAutoArrange			= TRUE;
 		is.bHideSystemFiles		= m_bHideSystemFilesGlobal;
 		is.bHideLinkExtension	= m_bHideLinkExtensionGlobal;
 		is.bHideRecycleBin		= m_bHideRecycleBinGlobal;

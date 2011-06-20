@@ -972,9 +972,6 @@ private:
 
 	/* Global options. */
 	BOOL					m_bShowExtensionsGlobal;
-	BOOL					m_bShowInGroupsGlobal;
-	BOOL					m_bAutoArrangeGlobal;
-	BOOL					m_bSortAscendingGlobal;
 	BOOL					m_bShowGridlinesGlobal;
 	BOOL					m_bHideSystemFilesGlobal;
 	BOOL					m_bHideLinkExtensionGlobal;

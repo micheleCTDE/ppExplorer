@@ -54,7 +54,6 @@ the attribute names change in any way, these values
 will need to be changed correspondingly. */
 #define HASH_ALWAYSOPENINNEWTAB		1123321600
 #define HASH_ALWAYSSHOWSIZESINBYTES	1986148483
-#define HASH_AUTOARRANGEGLOBAL		151507311
 #define HASH_CONFIRMCLOSETABS		2636757395
 #define HASH_LANGUAGE				3526403497
 #define HASH_LASTSELECTEDTAB		1712438393
@@ -69,7 +68,6 @@ will need to be changed correspondingly. */
 #define HASH_SHOWSTATUSBAR			3554629247
 #define HASH_SHOWINFOTIPS			3018038962
 #define HASH_SHOWTOOLBAR			1852868921
-#define HASH_SORTASCENDINGGLOBAL	2605638058
 #define HASH_STARTUPMODE			1344265373
 #define HASH_TOOLBARSTATE			3436473849
 #define HASH_TREEVIEWSHOWZIPFOLDERS	2580130803
@@ -80,7 +78,6 @@ will need to be changed correspondingly. */
 #define HASH_INFOTIPTYPE			3366492864
 #define HASH_SHOWAPPLICATIONTOOLBAR	101571053
 #define HASH_USEFULLROWSELECT		3780943197
-#define HASH_SHOWINGROUPSGLOBAL		4239388334
 #define HASH_EXTENDTABCONTROL		4097866437
 #define HASH_REPLACEEXPLORERMODE	2422294263
 #define HASH_SHOWUSERNAMETITLEBAR	2618183549
@@ -227,8 +224,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("AlwaysShowTabBar"),NXMLSettings::EncodeBoolValue(m_bAlwaysShowTabBar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("AutoArrangeGlobal"),NXMLSettings::EncodeBoolValue(m_bAutoArrangeGlobal));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("CheckBoxSelection"),NXMLSettings::EncodeBoolValue(m_bCheckBoxSelection));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("CloseMainWindowOnTabClose"),NXMLSettings::EncodeBoolValue(m_bCloseMainWindowOnTabClose));
@@ -308,8 +303,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowInfoTips"),NXMLSettings::EncodeBoolValue(m_bShowInfoTips));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowInGroupsGlobal"),NXMLSettings::EncodeBoolValue(m_bShowInGroupsGlobal));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowPrivilegeLevelInTitleBar"),NXMLSettings::EncodeBoolValue(m_bShowPrivilegeLevelInTitleBar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowStatusBar"),NXMLSettings::EncodeBoolValue(m_bShowStatusBar));
@@ -323,8 +316,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowUserNameTitleBar"),NXMLSettings::EncodeBoolValue(m_bShowUserNameInTitleBar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("SizeDisplayFormat"),NXMLSettings::EncodeIntValue(m_SizeDisplayFormat));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("SortAscendingGlobal"),NXMLSettings::EncodeBoolValue(m_bSortAscendingGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	_itow_s(m_StartupMode,szValue,SIZEOF_ARRAY(szValue),10);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("StartupMode"),szValue);
@@ -1693,10 +1684,6 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_bAlwaysShowTabBar = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_AUTOARRANGEGLOBAL:
-		m_bAutoArrangeGlobal = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
 	case HASH_CHECKBOXSELECTION:
 		m_bCheckBoxSelection = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
@@ -1826,10 +1813,6 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_bShowInfoTips = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_SHOWINGROUPSGLOBAL:
-		m_bShowInGroupsGlobal = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
 	case HASH_SHOWPRIVILEGETITLEBAR:
 		m_bShowPrivilegeLevelInTitleBar = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
@@ -1872,10 +1855,6 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	case HASH_MIDDLECLICKBAR:
 		m_MiddleClickBar = (TabActionType_t)NXMLSettings::DecodeIntValue(wszValue);
-		break;
-
-	case HASH_SORTASCENDINGGLOBAL:
-		m_bSortAscendingGlobal = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_STARTUPMODE:

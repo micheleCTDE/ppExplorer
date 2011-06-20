@@ -324,9 +324,6 @@ void Explorerplusplus::SetDefaultValues(void)
 
 	/* Global options. */
 	m_bShowExtensionsGlobal			= TRUE;
-	m_bShowInGroupsGlobal			= FALSE;
-	m_bAutoArrangeGlobal			= TRUE;
-	m_bSortAscendingGlobal			= TRUE;
 	m_bShowGridlinesGlobal			= TRUE;
 	m_bHideSystemFilesGlobal		= FALSE;
 	m_bHideLinkExtensionGlobal		= FALSE;

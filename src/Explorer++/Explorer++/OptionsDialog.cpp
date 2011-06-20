@@ -1170,26 +1170,12 @@ INT_PTR CALLBACK Explorerplusplus::DefaultSettingsProc(HWND hDlg,UINT uMsg,WPARA
 	{
 		case WM_INITDIALOG:
 			{
-				if(m_bShowInGroupsGlobal)
-					CheckDlgButton(hDlg,IDC_SHOWINGROUPSGLOBAL,BST_CHECKED);
-
-				if(m_bAutoArrangeGlobal)
-					CheckDlgButton(hDlg,IDC_AUTOARRANGEGLOBAL,BST_CHECKED);
-
-				if(m_bSortAscendingGlobal)
-					CheckDlgButton(hDlg,IDC_SORTASCENDINGGLOBAL,BST_CHECKED);
 			}
 			break;
 
 		case WM_COMMAND:
 			switch(LOWORD(wParam))
 			{
-			case IDC_AUTOARRANGEGLOBAL:
-			case IDC_SORTASCENDINGGLOBAL:
-			case IDC_SHOWINGROUPSGLOBAL:
-				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
-				break;
-
 			case IDC_BUTTON_DEFAULTCOLUMNS:
 				{
 					CSetDefaultColumnsDialog SetDefaultColumnsDialog(g_hLanguageModule,IDD_SETDEFAULTCOLUMNS,hDlg,this,&m_RealFolderColumnList,
@@ -1210,16 +1196,6 @@ INT_PTR CALLBACK Explorerplusplus::DefaultSettingsProc(HWND hDlg,UINT uMsg,WPARA
 				{
 				case PSN_APPLY:
 					{
-						m_bShowInGroupsGlobal = (IsDlgButtonChecked(hDlg,IDC_SHOWINGROUPSGLOBAL)
-							== BST_CHECKED);
-
-						m_bAutoArrangeGlobal = (IsDlgButtonChecked(hDlg,IDC_AUTOARRANGEGLOBAL)
-							== BST_CHECKED);
-
-						m_bSortAscendingGlobal = (IsDlgButtonChecked(hDlg,IDC_SORTASCENDINGGLOBAL)
-							== BST_CHECKED);
-
-						SaveAllSettings();
 					}
 					break;
 				}
