@@ -17,6 +17,7 @@
 #include <shobjidl.h>
 #include "Explorer++.h"
 #include "SelectColumnsDialog.h"
+#include "SetDefaultColumnsDialog.h"
 #include "../Helper/FileOperations.h"
 #include "../Helper/Helper.h"
 #include "../Helper/Controls.h"
@@ -1633,6 +1634,15 @@ void Explorerplusplus::OnSelectColumns()
 	SelectColumnsDialog.ShowModalDialog();
 
 	UpdateArrangeMenuItems();
+}
+
+void Explorerplusplus::OnSelectDefaultColumns()
+{
+	CSetDefaultColumnsDialog SetDefaultColumnsDialog(g_hLanguageModule,IDD_SETDEFAULTCOLUMNS,
+		m_hContainer,this,&m_RealFolderColumnList,&m_MyComputerColumnList,
+		&m_ControlPanelColumnList,&m_RecycleBinColumnList,&m_PrintersColumnList,
+		&m_NetworkConnectionsColumnList,&m_MyNetworkPlacesColumnList);
+	SetDefaultColumnsDialog.ShowModalDialog();
 }
 
 CStatusBar *Explorerplusplus::GetStatusBar()

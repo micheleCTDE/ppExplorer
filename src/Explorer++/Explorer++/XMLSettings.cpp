@@ -207,7 +207,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	MSXML2::IXMLDOMElement					*pe = NULL;
 	MSXML2::IXMLDOMElement					*pParentNode = NULL;
 	BSTR									bstr = NULL;
-	BSTR									bstr_wsnt= SysAllocString(L"\n\t");
 	BSTR									bstr_wsntt = SysAllocString(L"\n\t\t");
 	WCHAR									szValue[32];
 

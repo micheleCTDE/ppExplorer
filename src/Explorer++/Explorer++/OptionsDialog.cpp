@@ -26,12 +26,11 @@
 #include "../Helper/Macros.h"
 
 
-#define NUM_DIALOG_OPTIONS_PAGES	5
+#define NUM_DIALOG_OPTIONS_PAGES	4
 
 INT_PTR CALLBACK	FilesFoldersProcStub(HWND,UINT,WPARAM,LPARAM);
 INT_PTR CALLBACK	WindowProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 INT_PTR CALLBACK	GeneralSettingsProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
-INT_PTR CALLBACK	DefaultSettingsProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 INT_PTR CALLBACK	TabSettingsProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 
 int CALLBACK PropSheetProcStub(HWND hDlg,UINT msg,LPARAM lParam);
@@ -118,17 +117,6 @@ void Explorerplusplus::OnShowOptions(void)
 	psp[nSheet].pszTemplate	= MAKEINTRESOURCE(IDD_OPTIONS_TABS);
 	psp[nSheet].lParam		= (LPARAM)this;
 	psp[nSheet].pfnDlgProc	= TabSettingsProcStub;
-
-	hpsp[nSheet] = CreatePropertySheetPage(&psp[nSheet]);
-	nSheet++;
-
-	/* Default settings options page. */
-	psp[nSheet].dwSize		= sizeof(PROPSHEETPAGE);
-	psp[nSheet].dwFlags		= PSP_DEFAULT;
-	psp[nSheet].hInstance	= g_hLanguageModule;
-	psp[nSheet].pszTemplate	= MAKEINTRESOURCE(IDD_OPTIONS_DEFAULT);
-	psp[nSheet].lParam		= (LPARAM)this;
-	psp[nSheet].pfnDlgProc	= DefaultSettingsProcStub;
 
 	hpsp[nSheet] = CreatePropertySheetPage(&psp[nSheet]);
 	nSheet++;
@@ -1131,71 +1119,6 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 						DrivesToolbarRefreshAllIcons(); 
 
 						SaveAllSettings();
-					}
-					break;
-				}
-			}
-			break;
-
-		case WM_CLOSE:
-			EndDialog(hDlg,0);
-			break;
-	}
-
-	return 0;
-}
-
-INT_PTR CALLBACK DefaultSettingsProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
-{
-	static Explorerplusplus *pContainer;
-
-	switch(uMsg)
-	{
-		case WM_INITDIALOG:
-			{
-				PROPSHEETPAGE *ppsp;
-
-				ppsp = (PROPSHEETPAGE *)lParam;
-				pContainer = (Explorerplusplus *)ppsp->lParam;
-			}
-			break;
-	}
-
-	return pContainer->DefaultSettingsProc(hDlg,uMsg,wParam,lParam);
-}
-
-INT_PTR CALLBACK Explorerplusplus::DefaultSettingsProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
-{
-	switch(uMsg)
-	{
-		case WM_INITDIALOG:
-			{
-			}
-			break;
-
-		case WM_COMMAND:
-			switch(LOWORD(wParam))
-			{
-			case IDC_BUTTON_DEFAULTCOLUMNS:
-				{
-					CSetDefaultColumnsDialog SetDefaultColumnsDialog(g_hLanguageModule,IDD_SETDEFAULTCOLUMNS,hDlg,this,&m_RealFolderColumnList,
-						&m_MyComputerColumnList,&m_ControlPanelColumnList,&m_RecycleBinColumnList,&m_PrintersColumnList,&m_NetworkConnectionsColumnList,
-						&m_MyNetworkPlacesColumnList);
-					SetDefaultColumnsDialog.ShowModalDialog();
-				}
-				break;
-			}
-			break;
-
-		case WM_NOTIFY:
-			{
-				NMHDR	*nmhdr = NULL;
-				nmhdr = (NMHDR *)lParam;
-
-				switch(nmhdr->code)
-				{
-				case PSN_APPLY:
-					{
 					}
 					break;
 				}

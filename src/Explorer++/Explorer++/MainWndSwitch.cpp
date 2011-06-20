@@ -987,6 +987,10 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnSelectColumns();
 			break;
 
+		case IDM_VIEW_SELECT_DEFAULT_COLUMNS:
+			OnSelectDefaultColumns();
+			break;
+
 		case IDM_VIEW_AUTOSIZECOLUMNS:
 			OnAutoSizeColumns();
 			break;
