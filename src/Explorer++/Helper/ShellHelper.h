@@ -15,15 +15,6 @@ context menu. */
 and dropping (right-click). */
 #define CMH_DRAGDROP_HANDLERS _T("Directory\\shellex\\DragDropHandlers")
 
-struct JumpListTaskInformation
-{
-	const TCHAR	*pszName;
-	const TCHAR	*pszPath;
-	const TCHAR	*pszArguments;
-	const TCHAR	*pszIconPath;
-	int			iIcon;
-};
-
 struct ContextMenuHandler_t
 {
 	HMODULE		hDLL;
@@ -51,7 +42,6 @@ HRESULT			BindToShellFolder(LPCITEMIDLIST pidlDirectory,IShellFolder **pShellFol
 BOOL			IsPathGUID(TCHAR *szPath);
 BOOL			CompareIdls(LPCITEMIDLIST pidl1,LPCITEMIDLIST pidl2);
 void			SetFORMATETC(FORMATETC *pftc,CLIPFORMAT cfFormat,DVTARGETDEVICE *ptd,DWORD dwAspect,LONG lindex,DWORD tymed);
-HRESULT			AddJumpListTasks(std::list<JumpListTaskInformation> TaskList);
 BOOL			LoadContextMenuHandlers(IN TCHAR *szRegKey,OUT std::list<ContextMenuHandler_t> *pContextMenuHandlers);
 BOOL			LoadIUnknownFromCLSID(IN TCHAR *szCLSID,OUT ContextMenuHandler_t *pContextMenuHandler);
 BOOL			CopyTextToClipboard(const std::wstring &str);

@@ -256,9 +256,6 @@
     <None Include="res\Tab Close.bmp">
       <Filter>Resource Files</Filter>
     </None>
-    <None Include="res\No Preview Available.bmp">
-      <Filter>Resource Files</Filter>
-    </None>
     <None Include="res\Shell Images Large.bmp">
       <Filter>Resource Files</Filter>
     </None>

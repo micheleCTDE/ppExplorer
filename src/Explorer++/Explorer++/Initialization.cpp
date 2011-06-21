@@ -131,8 +131,6 @@ void Explorerplusplus::InitializeMenus(void)
 	SetMenuItemBitmap(hMenu,IDM_TOOLS_CUSTOMIZECOLORS,SHELLIMAGES_CUSTOMIZECOLORS);
 	SetMenuItemBitmap(hMenu,IDM_TOOLS_OPTIONS,SHELLIMAGES_OPTIONS);
 
-	SetMenuItemBitmap(hMenu,IDM_HELP_HELP,SHELLIMAGES_HELP);
-
 	SetMenuOwnerDraw(m_hTabRightClickMenu);
 
 	/* <---- Tab right click menu ----> */

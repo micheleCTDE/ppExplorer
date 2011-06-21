@@ -98,8 +98,6 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 
 	/* Dialog states. */
 
-	m_pTaskbarList3					= NULL;
-
 	m_bBlockNext = FALSE;
 
 	InitializeColorRules();
@@ -180,17 +178,6 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 			m_ViewModes.push_back(ViewMode);
 		}
 	}
-
-	m_hDwmapi = LoadLibrary(_T("dwmapi.dll"));
-
-	if(m_hDwmapi != NULL)
-	{
-		DwmInvalidateIconicBitmaps = (DwmInvalidateIconicBitmapsProc)GetProcAddress(m_hDwmapi,"DwmInvalidateIconicBitmaps");
-	}
-	else
-	{
-		DwmInvalidateIconicBitmaps = NULL;
-	}
 }
 
 Explorerplusplus::~Explorerplusplus()
@@ -199,11 +186,6 @@ Explorerplusplus::~Explorerplusplus()
 	delete m_pipbin;
 
 	m_pDirMon->Release();
-
-	if(m_hDwmapi != NULL)
-	{
-		FreeLibrary(m_hDwmapi);
-	}
 }
 
 void Explorerplusplus::InitializeMainToolbars(void)
@@ -298,7 +280,6 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bTVAutoExpandSelected			= FALSE;
 	m_bCloseMainWindowOnTabClose	= TRUE;
 	m_bLargeToolbarIcons			= FALSE;
-	m_bShowTaskbarThumbnails		= TRUE;
 	m_bDrivesTBDisplayName			= FALSE;
 	m_bFileRenameSelectFull			= FALSE;
 	m_bTreeViewShowZipFolders		= TRUE;

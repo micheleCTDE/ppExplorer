@@ -387,27 +387,6 @@ void Explorerplusplus::HandleTabText(void)
 	HandleTabText(m_iTabSelectedItem,m_iObjectIndex);
 }
 
-void Explorerplusplus::HandleTabText(int iTabId)
-{
-	TCITEM tcItem;
-	int nTabs;
-	int i = 0;
-
-	nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
-
-	for(i = 0;i < nTabs;i++)
-	{
-		tcItem.mask = TCIF_PARAM;
-		TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
-
-		if((int)tcItem.lParam == iTabId)
-		{
-			HandleTabText(i,iTabId);
-			break;
-		}
-	}
-}
-
 void Explorerplusplus::HandleTabText(int iTab,int iTabId)
 {
 	/* Can optimize - store folder name, only change when
@@ -428,21 +407,6 @@ void Explorerplusplus::HandleTabText(int iTab,int iTabId)
 			SIZEOF_ARRAY(szExpandedTabText),'&',_T("&&"));
 
 		TabCtrl_SetItemText(m_hTabCtrl,iTab,szExpandedTabText);
-
-		std::list<TabProxyInfo_t>::iterator itr;
-
-		if(m_bTaskbarInitialised)
-		{
-			for(itr = m_TabProxyList.begin();itr != m_TabProxyList.end();itr++)
-			{
-				if(itr->iTabId == iTabId)
-				{
-					SetWindowText(itr->hProxy,szExpandedTabText);
-					m_pTaskbarList3->SetThumbnailTooltip(itr->hProxy,szExpandedTabText);
-					break;
-				}
-			}
-		}
 
 		CoTaskMemFree(pidlDirectory);
 	}
@@ -516,10 +480,6 @@ void Explorerplusplus::SetTabIcon(int iIndex,int iTabId,LPITEMIDLIST pidlDirecto
 	{
 		SHGetFileInfo((LPCTSTR)pidlDirectory,0,&shfi,sizeof(shfi),
 			SHGFI_PIDL|SHGFI_ICON|SHGFI_SMALLICON);
-
-		/* TODO: The proxy icon may also be the lock icon, if
-		the tab is locked. */
-		SetTabProxyIcon(iTabId,shfi.hIcon);
 
 		GetIconInfo(shfi.hIcon,&IconInfo);
 		iImage = ImageList_Add(TabCtrl_GetImageList(m_hTabCtrl),

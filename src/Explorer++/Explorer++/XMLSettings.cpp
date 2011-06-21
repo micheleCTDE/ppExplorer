@@ -100,7 +100,6 @@ will need to be changed correspondingly. */
 #define HASH_SIZEDISPLAYFOMRAT		3548127263
 #define HASH_CLOSEMAINWINDOWONTABCLOSE	1151827266
 #define HASH_SHOWTABBARATBOTTOM		4099029340
-#define HASH_SHOWTASKBARTHUMBNAILS	2202555045
 #define HASH_SYNCHRONIZETREEVIEW	1687787660
 #define HASH_SYNCHRONIZETREEVIEWUNCPATH	3000075327
 #define HASH_TVAUTOEXPAND			1228854897
@@ -307,8 +306,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowStatusBar"),NXMLSettings::EncodeBoolValue(m_bShowStatusBar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowTabBarAtBottom"),NXMLSettings::EncodeBoolValue(m_bShowTabBarAtBottom));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowTaskbarThumbnails"),NXMLSettings::EncodeBoolValue(m_bShowTaskbarThumbnails));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowToolbar"),NXMLSettings::EncodeBoolValue(m_bShowMainToolbar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -1766,10 +1763,6 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	case HASH_SHOWTABBARATBOTTOM:
 		m_bShowTabBarAtBottom = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_SHOWTASKBARTHUMBNAILS:
-		m_bShowTaskbarThumbnails = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_SHOWTOOLBAR:

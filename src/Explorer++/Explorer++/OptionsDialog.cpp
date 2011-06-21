@@ -982,20 +982,7 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 				HWND hCBMiddleClickBar;
 				int i = 0;
 
-				if(!(m_dwMajorVersion == WINDOWS_VISTA_SEVEN_MAJORVERSION &&
-					m_dwMinorVersion >= 1))
-				{
-					EnableWindow(GetDlgItem(hDlg,IDC_TABS_TASKBARTHUMBNAILS),FALSE);
-
-					if(m_bShowTaskbarThumbnailsProvisional)
-					{
-						m_bShowTaskbarThumbnailsProvisional = FALSE;
-					}
-				}
-
 				// Tabs
-				if(m_bShowTaskbarThumbnailsProvisional)
-					CheckDlgButton(hDlg,IDC_TABS_TASKBARTHUMBNAILS,BST_CHECKED);
 				if(m_bForceSameTabWidth)
 					CheckDlgButton(hDlg,IDC_TABS_SAMEWIDTH,BST_CHECKED);
 				if(m_bConfirmCloseTabs)
@@ -1044,7 +1031,6 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 		case WM_COMMAND:
 			switch(LOWORD(wParam))
 			{
-			case IDC_TABS_TASKBARTHUMBNAILS:
 			case IDC_TABS_SAMEWIDTH:
 			case IDC_TABS_CLOSECONFIRMATION:
 			case IDC_TABS_OPENNEXTTOCURRENT:
@@ -1074,9 +1060,6 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 						HWND hCBDoubleClickBar;
 						HWND hCBMiddleClickBar;
 						int iSel;
-
-						m_bShowTaskbarThumbnailsProvisional = (IsDlgButtonChecked(hDlg,IDC_TABS_TASKBARTHUMBNAILS)
-							== BST_CHECKED);
 
 						m_bForceSameTabWidth = (IsDlgButtonChecked(hDlg,IDC_TABS_SAMEWIDTH)
 							== BST_CHECKED);

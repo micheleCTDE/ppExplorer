@@ -90,9 +90,6 @@ void Explorerplusplus::OnWindowCreate(void)
 {
 	ILoadSave *pLoadSave = NULL;
 
-	m_bTaskbarInitialised = FALSE;
-	m_uTaskbarButtonCreatedMessage = RegisterWindowMessage(_T("TaskbarButtonCreated"));
-
 	LoadAllSettings(&pLoadSave);
 	ApplyToolbarSettings();
 
@@ -152,24 +149,6 @@ void Explorerplusplus::OnWindowCreate(void)
 	/* Settings cannot be applied until
 	all child windows have been created. */
 	ApplyLoadedSettings();
-
-	/* Taskbar thumbnails can only be shown in
-	Windows 7, so we'll set the internal setting to
-	false if we're running on an earlier version
-	of Windows. */
-	if(!(m_dwMajorVersion == WINDOWS_VISTA_SEVEN_MAJORVERSION &&
-		m_dwMinorVersion >= 1))
-	{
-		m_bShowTaskbarThumbnails = FALSE;
-	}
-
-	/* The internal variable that controls whether or not
-	taskbar thumbnails are shown in Windows 7 should only
-	be set once during execution (i.e. when Explorer++
-	starts up).
-	Therefore, we'll only ever show the user a provisional
-	setting, to stop them from changing the actual value. */
-	m_bShowTaskbarThumbnailsProvisional	= m_bShowTaskbarThumbnails;
 
 	RestoreTabs(pLoadSave);
 	pLoadSave->Release();
@@ -1138,8 +1117,6 @@ close all the current tabs?"),
 
 	m_iLastSelectedTab = m_iTabSelectedItem;
 
-	m_bShowTaskbarThumbnails = m_bShowTaskbarThumbnailsProvisional;
-
 	SaveAllSettings();
 
 	RevokeDragDrop(m_hTabCtrl);
@@ -1165,19 +1142,6 @@ void Explorerplusplus::OnDirChanged(int iTabId)
 	ListView_SetItemState(m_hActiveListView,0,LVIS_FOCUSED,LVIS_FOCUSED);
 
 	UpdateWindowStates();
-
-	if(DwmInvalidateIconicBitmaps != NULL)
-	{
-		std::list<TabProxyInfo_t>::iterator itr;
-
-		for(itr = m_TabProxyList.begin();itr != m_TabProxyList.end();itr++)
-		{
-			if(itr->iTabId == iTabId)
-			{
-				DwmInvalidateIconicBitmaps(itr->hProxy);
-			}
-		}
-	}
 
 	SetTabIcon();
 }
@@ -2853,34 +2817,6 @@ void Explorerplusplus::SetDirectorySpecificSettings(int iTab,LPITEMIDLIST pidlDi
 			}
 		}
 	}
-}
-
-void Explorerplusplus::SetupJumplistTasks()
-{
-	std::list<JumpListTaskInformation> TaskList;
-
-	JumpListTaskInformation jlti;
-
-	TCHAR szCurrentProcess[MAX_PATH];
-
-	GetCurrentProcessImageName(szCurrentProcess,
-		SIZEOF_ARRAY(szCurrentProcess));
-
-	TCHAR szName[256];
-
-	LoadString(g_hLanguageModule,
-		IDS_TASKS_NEWTAB,szName,SIZEOF_ARRAY(szName));
-
-	/* New tab task. */
-	jlti.pszName		= szName;
-	jlti.pszPath		= szCurrentProcess;
-	jlti.pszArguments	= NExplorerplusplus::JUMPLIST_TASK_NEWTAB_ARGUMENT;
-	jlti.pszIconPath	= szCurrentProcess;
-	jlti.iIcon			= 1;
-
-	TaskList.push_back(jlti);
-
-	AddJumpListTasks(TaskList);
 }
 
 void Explorerplusplus::OnModelessDialogDestroy(int iResource)

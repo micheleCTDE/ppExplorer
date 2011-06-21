@@ -72,77 +72,8 @@ LRESULT CALLBACK WndProcStub(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam)
  */
 LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam)
 {
-	if(Msg == m_uTaskbarButtonCreatedMessage)
+	switch(Msg)
 	{
-		HMODULE hUser32;
-		ChangeWindowMessageFilterProc ChangeWindowMessageFilter;
-
-		if((m_dwMajorVersion == WINDOWS_VISTA_SEVEN_MAJORVERSION &&
-			m_dwMinorVersion == 0) ||
-			m_dwMajorVersion < WINDOWS_VISTA_SEVEN_MAJORVERSION)
-		{
-			return 0;
-		}
-
-		if(!m_bShowTaskbarThumbnails)
-		{
-			return 0;
-		}
-
-		hUser32 = LoadLibrary(_T("user32.dll"));
-
-		if(hUser32 != NULL)
-		{
-			/* If directly targeting Windows 7, this can be switched
-			to static, rather than dynamic linking. */
-			ChangeWindowMessageFilter = (ChangeWindowMessageFilterProc)GetProcAddress(hUser32,"ChangeWindowsMessageFilter");
-
-			if(ChangeWindowMessageFilter != NULL)
-			{
-				ChangeWindowMessageFilter(WM_DWMSENDICONICTHUMBNAIL,MSGFLT_ADD);
-				ChangeWindowMessageFilter(WM_DWMSENDICONICLIVEPREVIEWBITMAP,MSGFLT_ADD);
-			}
-
-			FreeLibrary(hUser32);
-		}
-
-		if(m_pTaskbarList3 != NULL)
-		{
-			m_pTaskbarList3->Release();
-		}
-
-		CoCreateInstance(CLSID_TaskbarList,NULL,CLSCTX_INPROC_SERVER,
-			IID_ITaskbarList4,(LPVOID *)&m_pTaskbarList3);
-
-		m_pTaskbarList3->HrInit();
-
-		m_bTaskbarInitialised = TRUE;
-
-		/* Add each of the jump list tasks. */
-		SetupJumplistTasks();
-
-		std::list<TabProxyInfo_t>::iterator itr;
-		LPITEMIDLIST pidlDirectory = NULL;
-		BOOL bActive;
-
-		/* Register each of the tabs. */
-		for(itr = m_TabProxyList.begin();itr != m_TabProxyList.end();itr++)
-		{
-			bActive = (itr->iTabId == m_iObjectIndex);
-
-			RegisterTab(itr->hProxy,EMPTY_STRING,bActive);
-			HandleTabText(itr->iTabId);
-			SetTabIcon(itr->iTabId);
-
-			CoTaskMemFree(pidlDirectory);
-		}
-
-		return 0;
-	}
-	else
-	{
-		switch(Msg)
-		{
 		case WM_CREATE:
 			OnWindowCreate();
 			break;
@@ -302,7 +233,6 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 		case WM_DESTROY:
 			return OnDestroy();
 			break;
-		}
 	}
 
 	return DefWindowProc(hwnd,Msg,wParam,lParam);
@@ -1258,10 +1188,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 				AboutDialog.ShowModalDialog();
 			}
 			break;
-
-		case IDM_HELP_HELP:
-			break;
-
 
 		case IDA_NEXTTAB:
 			SelectAdjacentTab(TRUE);

@@ -92,20 +92,6 @@ typedef struct
 	UINT uViewMode;
 } ViewMode_t;
 
-typedef struct
-{
-	ATOM	atomClass;
-	HWND	hProxy;
-	int		iTabId;
-} TabProxyInfo_t;
-
-typedef struct
-{
-	int		iTabId;
-	HBITMAP	hbm;
-	POINT	ptOrigin;
-} TabPreviewInfo_t;
-
 typedef enum
 {
 	STARTUP_PREVIOUSTABS	= 1,
@@ -151,7 +137,6 @@ public:
 	LRESULT CALLBACK	TabSubclassProc(HWND hTab,UINT msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	TreeViewSubclass(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	TreeViewEditProc(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
-	LRESULT CALLBACK	TabProxyWndProc(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam,int iTabId);
 	INT_PTR CALLBACK	GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 	INT_PTR CALLBACK	FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 	INT_PTR CALLBACK	WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
@@ -505,6 +490,8 @@ private:
 	void					OnTreeViewHolderWindowTimer(void);
 
 	/* Tabs. */
+	std::wstring			GetTabName(int iTab);
+	void					SetTabName(int iTab,std::wstring strName,BOOL bUseCustomName);
 	void					SelectAdjacentTab(BOOL bNextTab);
 	HRESULT					CreateNewTab(TCHAR *TabDirectory,InitialSettings_t *pSettings,TabInfo_t *pTabInfo,BOOL bSwitchToNewTab,int *pTabObjectIndex);
 	HRESULT					CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSettings_t *pSettings,TabInfo_t *pTabInfo,BOOL bSwitchToNewTab,int *pTabObjectIndex);
@@ -521,6 +508,7 @@ private:
 	void					OpenParentInNewTab(const int iTab);
 	void					ReopenClosedTab(void);
 	void					CreateNewTab(void);
+	void					DuplicateTab(int iTabInternal);
 	void					DuplicateTabToNewWindow(const int iTab);
 	void					MoveTabToNewWindow(const int iTab);
 	void					CloseTabsToTheRight(const int iTab);
@@ -643,7 +631,6 @@ private:
 	void					HandleComboBoxText(void);
 	void					HandleTabCtrlRange(void);
 	void					HandleTabText(void);
-	void					HandleTabText(int iTabId);
 	void					HandleTabText(int iTab,int iTabId);
 	void					SetTabIcon(void);
 	void					SetTabIcon(int iTabId);
@@ -658,16 +645,6 @@ private:
 	void					HandleToolbarItemStates(void);
 	HRESULT					HandleStatusText(void);
 	void					ToggleFolders(void);
-
-	/* Windows 7 taskbar thumbnail previews. */
-	ATOM					RegisterTabProxyClass(TCHAR *szClassName,LPITEMIDLIST pidlDirectory);
-	void					CreateTabProxy(LPITEMIDLIST pidlDirectory,int iTabId,BOOL bSwitchToNewTab);
-	void					RegisterTab(HWND hTabProxy,TCHAR *szDisplayName,BOOL bTabActive);
-	HBITMAP					CaptureTabScreenshot(int iTabId);
-	void					GetTabLivePreviewBitmap(int iTabId,TabPreviewInfo_t *ptpi);
-
-	/* Windows 7 jumplist tasks. */
-	void					SetupJumplistTasks();
 
 	/* Tab ID's. */
 	void					InitializeTabMap(void);
@@ -723,12 +700,6 @@ private:
 	BOOL					CanCutOrCopySelection(void);
 	BOOL					AreAllSelectedFilesReal(void);
 	BOOL					CanPaste(void);
-
-	/* Tabs. */
-	void					DuplicateTab(int iTabInternal);
-
-	/* Tab proxy's. */
-	void					SetTabProxyIcon(int iTabId,HICON hIcon);
 
 	/* Tab drag and drop. */
 	void					GetSourceFileName(IDataObject *pDataObject);
@@ -796,10 +767,6 @@ private:
 	void					SaveStateToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
 	void					MapAttributeToValue(MSXML2::IXMLDOMNode *pNode,WCHAR *wszName,WCHAR *wszValue);
 	void					MapTabAttributeValue(WCHAR *wszName,WCHAR *wszValue,InitialSettings_t *pSettings,TabInfo_t *pTabInfo);
-
-	/* Tabs. */
-	std::wstring			GetTabName(int iTab);
-	void					SetTabName(int iTab,std::wstring strName,BOOL bUseCustomName);
 
 	/* Miscellaneous. */
 	BOOL					CompareVirtualFolders(UINT uFolderCSIDL);
@@ -950,8 +917,6 @@ private:
 	BOOL					m_bForceSize;
 	BOOL					m_bCloseMainWindowOnTabClose;
 	BOOL					m_bShowTabBarAtBottom;
-	BOOL					m_bShowTaskbarThumbnails;
-	BOOL					m_bShowTaskbarThumbnailsProvisional;
 	BOOL					m_bSynchronizeTreeview;
 	BOOL					m_bSynchronizeTreeviewUNCPath;
 	BOOL					m_bTVAutoExpandSelected;
@@ -978,14 +943,6 @@ private:
 	BOOL					m_bHideRecycleBinGlobal;
 	BOOL					m_bHideSysVolInfoGlobal;
 	
-	/* Windows 7 taskbar thumbnail previews. */
-	DwmInvalidateIconicBitmapsProc	DwmInvalidateIconicBitmaps;
-	HMODULE					m_hDwmapi;
-	ITaskbarList4			*m_pTaskbarList3;
-	std::list<TabProxyInfo_t>	m_TabProxyList;
-	UINT					m_uTaskbarButtonCreatedMessage;
-	BOOL					m_bTaskbarInitialised;
-
 	/* TODO: Win+E keyboard hook DLL. */
 	HHOOK					m_hKeyboardHook;
 
