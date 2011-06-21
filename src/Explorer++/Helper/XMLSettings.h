@@ -22,6 +22,7 @@ namespace NXMLSettings
 	COLORREF	ReadXMLColorData(MSXML2::IXMLDOMNode *pNode);
 	Gdiplus::Color	ReadXMLColorData2(MSXML2::IXMLDOMNode *pNode);
 	HFONT		ReadXMLFontData(MSXML2::IXMLDOMNode *pNode);
+	void		ReleaseDOMElement(MSXML2::IXMLDOMElement **ppDOMElement);
 	void		ReleaseNode(MSXML2::IXMLDOMNode **ppNode);
 	void		ReleaseNodeList(MSXML2::IXMLDOMNodeList **ppNodeList);
 	void		ReleaseNamedNodeMap(MSXML2::IXMLDOMNamedNodeMap **ppNamedNodeMap);

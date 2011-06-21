@@ -412,6 +412,15 @@ HFONT NXMLSettings::ReadXMLFontData(MSXML2::IXMLDOMNode *pNode)
 	return CreateFontIndirect(&FontInfo);
 }
 
+void NXMLSettings::ReleaseDOMElement(MSXML2::IXMLDOMElement **ppDOMElement)
+{
+	if (ppDOMElement && *ppDOMElement)
+	{
+		(*ppDOMElement)->Release();
+		*ppDOMElement = NULL;
+	}
+}
+
 void NXMLSettings::ReleaseNode(MSXML2::IXMLDOMNode **ppNode)
 {
 	if (ppNode && *ppNode)

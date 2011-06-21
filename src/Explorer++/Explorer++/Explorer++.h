@@ -49,6 +49,9 @@ lParam not currently used. */
 #define TAB_WINDOW_HEIGHT			24
 #define DEFAULT_TREEVIEW_WIDTH		208
 
+#define APP_TB_SEPARATOR_NAME		_T("Separator")
+
+
 typedef struct
 {
 	UINT SortById;
@@ -550,6 +553,7 @@ private:
 	ApplicationButton_t		*ApplicationToolbarAddItem(TCHAR *szName,TCHAR *szCommand,TCHAR *szParameters,BOOL bShowNameOnToolbar);
 	void					ApplicationToolbarAddButtonsToToolbar(void);
 	void					ApplicationToolbarAddButtonToToolbar(ApplicationButton_t *pab);
+	void					ApplicationToolbarAddSeparator(void);
 	void					ApplicationToolbarRefreshButton(int iItem);
 	void					ApplicationToolbarOpenItem(int iItem,TCHAR *szDroppedParameters);
 	void					ApplicationToolbarDeleteItem(int iItem);
@@ -623,13 +627,11 @@ private:
 	void					SaveBookmarksToRegistry(void);
 	void					LoadBookmarksFromRegistry(void);
 	void					LoadApplicationToolbarFromRegistry(void);
-	void					LoadApplicationToolbarFromRegistryInternal(HKEY hKey);
 	void					SaveApplicationToolbarToRegistry(void);
 	void					LoadColorRulesFromRegistry(void);
 	void					LoadColorRulesFromRegistryInternal(HKEY hKey);
 	void					SaveColorRulesToRegistry(void);
 	void					SaveColorRulesToRegistryInternal(HKEY hKey,ColorRule_t *pColorRule,int iCount);
-	void					SaveApplicationToolbarToRegistryInternal(HKEY hKey,ApplicationButton_t	*pab,int count);
 	void					SaveToolbarInformationToRegistry(void);
 	void					LoadToolbarInformationFromRegistry(void);
 	void					SaveStateToRegistry(void);
@@ -782,9 +784,7 @@ private:
 	void					SaveWindowPositionToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
 	void					SaveWindowPositionToXMLInternal(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pWndPosNode);
 	void					LoadApplicationToolbarFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
-	void					LoadApplicationToolbarFromXMLInternal(MSXML2::IXMLDOMNode *pNode);
 	void					SaveApplicationToolbarToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
-	void					SaveApplicationToolbarToXMLInternal(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pe,ApplicationButton_t *pab);
 	void					LoadColorRulesFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
 	void					LoadColorRulesFromXMLInternal(MSXML2::IXMLDOMNode *pNode);
 	void					SaveColorRulesToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);

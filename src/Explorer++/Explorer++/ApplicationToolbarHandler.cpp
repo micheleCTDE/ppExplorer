@@ -127,7 +127,7 @@ ApplicationButton_t *Explorerplusplus::ApplicationToolbarAddItem(TCHAR *szName,T
 
 	pAppButton = (ApplicationButton_t *)malloc(sizeof(ApplicationButton_t));
 
-	if(pAppButton != NULL)
+	if(pAppButton)
 	{
 		StringCchCopy(pAppButton->szName,
 			SIZEOF_ARRAY(pAppButton->szName),
@@ -145,16 +145,16 @@ ApplicationButton_t *Explorerplusplus::ApplicationToolbarAddItem(TCHAR *szName,T
 
 		pAppButton->pNext = NULL;
 
-		pAppButtons = m_pAppButtons;
-
 		/* Have any buttons been added yet? */
-		if(pAppButtons == NULL)
+		if(!m_pAppButtons)
 		{
 			pAppButton->pPrevious = NULL;
 			m_pAppButtons = pAppButton;
 		}
 		else
 		{
+			pAppButtons = m_pAppButtons;
+			
 			while(pAppButtons->pNext != NULL)
 			{
 				pAppButtons = pAppButtons->pNext;
@@ -275,14 +275,15 @@ void Explorerplusplus::ApplicationToolbarDeleteItem(int iItem)
 					m_pAppButtons = pab->pNext;
 
 				/* Patch the pointers. */
-				if(pab->pNext != NULL)
+				if(pab->pNext)
 					pab->pNext->pPrevious = pab->pPrevious;
 
-				if(pab->pPrevious != NULL)
+				if(pab->pPrevious)
 					pab->pPrevious->pNext = pab->pNext;
 
-				/* Now delete the item. */
-				free(pab);
+				free(pab);  
+
+				m_nAppButtons--;
 
 				/* And remove it from the toolbar. */
 				SendMessage(m_hApplicationToolbar,TB_DELETEBUTTON,iItem,0);
@@ -295,95 +296,71 @@ void Explorerplusplus::ApplicationToolbarDeleteItem(int iItem)
 
 void Explorerplusplus::ApplicationToolbarAddButtonsToToolbar(void)
 {
-	ApplicationButton_t	*pAppButtons = NULL;
-	TBBUTTON	*ptbButtons = NULL;
-	SHFILEINFO	shfi;
-	TCHAR		szExpandedPath[MAX_PATH];
-	DWORD_PTR	ret;
-	int			i = 0;
+	ApplicationButton_t	*pAppButtons = m_pAppButtons;
 
-	pAppButtons = m_pAppButtons;
-
-	if(m_pAppButtons != NULL)
+	while (pAppButtons)
 	{
-		ptbButtons = (TBBUTTON *)malloc(m_nAppButtons * sizeof(TBBUTTON));
-
-		if(ptbButtons != NULL)
-		{
-			while(pAppButtons != NULL)
-			{
-				/* TODO: Use ApplicationToolbarAddButtonToToolbar() instead. */
-				MyExpandEnvironmentStrings(pAppButtons->szCommand,
-					szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
-				ret = SHGetFileInfo(szExpandedPath,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
-
-				/* Assign a generic icon if the file was not found. */
-				if(ret == 0)
-					shfi.iIcon = 0;
-
-				ptbButtons[i].iBitmap	= shfi.iIcon;
-				ptbButtons[i].idCommand	= TOOLBAR_APPLICATIONS_ID_START + m_iAppIdOffset;
-				ptbButtons[i].fsState	= TBSTATE_ENABLED;
-				ptbButtons[i].fsStyle	= BTNS_AUTOSIZE;
-				ptbButtons[i].dwData	= (DWORD_PTR)pAppButtons;
-				ptbButtons[i].iString	= NULL;
-
-				if(pAppButtons->bShowNameOnToolbar)
-				{
-					ptbButtons[i].fsStyle	|= BTNS_SHOWTEXT;
-					ptbButtons[i].iString	= (INT_PTR)pAppButtons->szName;
-				}
-
-				m_iAppIdOffset++;
-
-				pAppButtons = pAppButtons->pNext;
-				i++;
-			}
-
-			SendMessage(m_hApplicationToolbar,TB_ADDBUTTONS,
-				(WPARAM)m_nAppButtons,(LPARAM)ptbButtons);
-
-			UpdateToolbarBandSizing(m_hMainRebar,m_hApplicationToolbar);
-
-			free(ptbButtons);
-		}
+		ApplicationToolbarAddButtonToToolbar(pAppButtons);
+		pAppButtons = pAppButtons->pNext;
 	}
 }
 
 void Explorerplusplus::ApplicationToolbarAddButtonToToolbar(ApplicationButton_t *pab)
 {
 	TBBUTTON	tbButton;
-	SHFILEINFO	shfi;
-	TCHAR		szExpandedPath[MAX_PATH];
-	DWORD_PTR	ret;
-
-	MyExpandEnvironmentStrings(pab->szCommand,
-		szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
-	ret = SHGetFileInfo(szExpandedPath,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
-
-	/* Assign a generic icon if the file was not found. */
-	if(ret == 0)
-		shfi.iIcon = 0;
-
-	tbButton.iBitmap	= shfi.iIcon;
-	tbButton.idCommand	= TOOLBAR_APPLICATIONS_ID_START + m_iAppIdOffset;
-	tbButton.fsState	= TBSTATE_ENABLED;
-	tbButton.fsStyle	= BTNS_AUTOSIZE;
-	tbButton.dwData		= (DWORD_PTR)pab;
-	tbButton.iString	= NULL;
-
-	if(pab->bShowNameOnToolbar)
+	
+	// Check for separator item
+	if (lstrcmp(pab->szName,APP_TB_SEPARATOR_NAME)!=0)
 	{
-		tbButton.fsStyle	|= BTNS_SHOWTEXT;
-		tbButton.iString	= (INT_PTR)pab->szName;
+		// Normal button
+		TCHAR		szExpandedPath[MAX_PATH];
+		DWORD_PTR	ret;
+		SHFILEINFO	shfi;
+
+		MyExpandEnvironmentStrings(pab->szCommand,
+			szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
+		ret = SHGetFileInfo(szExpandedPath,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
+
+		/* Assign a generic icon if the file was not found. */
+		if(ret == 0)
+			shfi.iIcon = 0;
+
+		tbButton.iBitmap	= shfi.iIcon;
+		tbButton.idCommand	= TOOLBAR_APPLICATIONS_ID_START + m_iAppIdOffset;
+		tbButton.fsStyle	= BTNS_AUTOSIZE;
+		tbButton.dwData		= (DWORD_PTR)pab;
+		tbButton.iString	= NULL;
+
+		if(pab->bShowNameOnToolbar)
+		{
+			tbButton.fsStyle	|= BTNS_SHOWTEXT;
+			tbButton.iString	= (INT_PTR)pab->szName;
+		}
+
+		m_iAppIdOffset++;
+	}
+	else
+	{
+		// Separator
+		tbButton.iBitmap	= 4;
+		tbButton.idCommand	= -1;
+		tbButton.fsStyle	= BTNS_SEP;
+		tbButton.dwData		= NULL;
+		tbButton.iString	= NULL;
 	}
 
-	m_iAppIdOffset++;
+	tbButton.fsState = TBSTATE_ENABLED;
 
 	SendMessage(m_hApplicationToolbar,TB_ADDBUTTONS,
 		(WPARAM)1,(LPARAM)&tbButton);
 
 	UpdateToolbarBandSizing(m_hMainRebar,m_hApplicationToolbar);
+}
+
+void Explorerplusplus::ApplicationToolbarAddSeparator(void)
+{
+	ApplicationButton_t *pab=ApplicationToolbarAddItem(APP_TB_SEPARATOR_NAME,EMPTY_STRING,EMPTY_STRING,false);
+	ApplicationToolbarAddButtonToToolbar(pab);
 }
 
 void Explorerplusplus::ApplicationToolbarRefreshButton(int iItem)
@@ -668,17 +645,22 @@ void Explorerplusplus::OnApplicationToolbarCommandButton(HWND hDlg)
 void Explorerplusplus::OnApplicationToolbarRClick(void)
 {
 	MENUITEMINFO mii;
-
+	
+	// New application toolbar button
 	mii.cbSize		= sizeof(mii);
 	mii.fMask		= MIIM_ID|MIIM_STRING;
-	mii.dwTypeData	= _T("New Application Button...");
+	mii.dwTypeData	= _T("New Application Button");
 	mii.wID			= IDM_APP_NEW;
-
-	/* Add the item to the menu. */
 	InsertMenuItem(m_hToolbarRightClickMenu,7,TRUE,&mii);
-
-	/* Set it to be owner drawn. */
 	SetMenuItemOwnerDrawn(m_hToolbarRightClickMenu,7);
+
+	// Add separator
+	mii.cbSize		= sizeof(mii);
+	mii.fMask		= MIIM_ID|MIIM_STRING;
+	mii.dwTypeData	= _T("Add separator");
+	mii.wID			= IDM_APP_ADD_SEP;
+	InsertMenuItem(m_hToolbarRightClickMenu,8,TRUE,&mii);
+	SetMenuItemOwnerDrawn(m_hToolbarRightClickMenu,8);
 
 	OnMainToolbarRClick();
 
@@ -689,7 +671,9 @@ void Explorerplusplus::OnApplicationToolbarRClick(void)
 	/* Free the owner drawn data. */
 	free((void *)mii.dwItemData);
 
-	/* Now, remove the item from the menu. */
+	// Remove separator entry from the menu
+	DeleteMenu(m_hToolbarRightClickMenu,8,MF_BYPOSITION);
+	// Remove "new button" entry from the menu
 	DeleteMenu(m_hToolbarRightClickMenu,7,MF_BYPOSITION);
 }
 

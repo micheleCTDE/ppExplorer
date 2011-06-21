@@ -818,113 +818,97 @@ void Explorerplusplus::SaveApplicationToolbarToRegistry(void)
 {
 	HKEY	hKey;
 	DWORD	Disposition;
-	LONG	ReturnValue;
+	LONG	res;
 
 	/* First, delete the 'ApplicationToolbar' key, along
 	with all of its subkeys. */
 	SHDeleteKey(HKEY_CURRENT_USER,REG_APPLICATIONS_KEY);
 
 	/* Open/Create the main key that is used to store data. */
-	ReturnValue = RegCreateKeyEx(HKEY_CURRENT_USER,REG_APPLICATIONS_KEY,
+	res = RegCreateKeyEx(HKEY_CURRENT_USER,REG_APPLICATIONS_KEY,
 		0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,
 		&Disposition);
 
-	if(ReturnValue == ERROR_SUCCESS)
+	if(res == ERROR_SUCCESS)
 	{
-		if(m_pAppButtons != NULL)
-			SaveApplicationToolbarToRegistryInternal(hKey,m_pAppButtons,0);
+		ApplicationButton_t *pab = m_pAppButtons;
+		int i=0;
+
+		while (pab)
+		{
+			TCHAR szKeyName[32];
+			HKEY  hKeyChild;
+
+			StringCchPrintf(szKeyName,SIZEOF_ARRAY(szKeyName),_T("%03d"),i);
+			res = RegCreateKeyEx(hKey,szKeyName,0,NULL,
+					REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKeyChild,NULL);
+
+			if(res == ERROR_SUCCESS)
+			{
+				NRegistrySettings::SaveStringToRegistry(hKeyChild, _T("Name"), pab->szName);
+				NRegistrySettings::SaveStringToRegistry(hKeyChild, _T("Command"),pab->szCommand);
+				NRegistrySettings::SaveStringToRegistry(hKeyChild, _T("Parameters"), pab->szParameters);
+				NRegistrySettings::SaveDwordToRegistry(hKeyChild, _T("ShowNameOnToolbar"), pab->bShowNameOnToolbar);
+
+				RegCloseKey(hKeyChild);
+			}
+
+			pab = pab->pNext;
+			i++;
+		}
 
 		RegCloseKey(hKey);
 	}
-}
-
-void Explorerplusplus::SaveApplicationToolbarToRegistryInternal(HKEY hKey,
-ApplicationButton_t	*pab,int count)
-{
-	HKEY				hKeyChild;
-	TCHAR				szKeyName[32];
-	DWORD				Disposition;
-	LONG				ReturnValue;
-
-	_itow_s(count,szKeyName,SIZEOF_ARRAY(szKeyName),10);
-	ReturnValue = RegCreateKeyEx(hKey,szKeyName,0,NULL,
-		REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKeyChild,
-		&Disposition);
-
-	NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("Name"),pab->szName);
-	NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("Command"),pab->szCommand);
-	NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("Parameters"),pab->szParameters);
-	NRegistrySettings::SaveDwordToRegistry(hKeyChild,_T("ShowNameOnToolbar"),pab->bShowNameOnToolbar);
-
-	count++;
-
-	RegCloseKey(hKeyChild);
-
-	if(pab->pNext != NULL)
-		SaveApplicationToolbarToRegistryInternal(hKey,pab->pNext,count);
 }
 
 void Explorerplusplus::LoadApplicationToolbarFromRegistry(void)
 {
-	HKEY		hKey;
-	LONG		ReturnValue;
+	HKEY hKey;
+	LONG res;
 
-	ReturnValue = RegOpenKeyEx(HKEY_CURRENT_USER,REG_APPLICATIONS_KEY,
-		0,KEY_READ,&hKey);
+	res = RegOpenKeyEx(HKEY_CURRENT_USER,REG_APPLICATIONS_KEY,0,KEY_READ,&hKey);
 
-	if(ReturnValue == ERROR_SUCCESS)
+	if(res == ERROR_SUCCESS)
 	{
-		LoadApplicationToolbarFromRegistryInternal(hKey);
+		int i=0;
 
-		RegCloseKey(hKey);
-	}
-}
-
-void Explorerplusplus::LoadApplicationToolbarFromRegistryInternal(HKEY hKey)
-{
-	HKEY	hKeyChild;
-	TCHAR	szItemKey[256];
-	TCHAR	szName[512];
-	TCHAR	szCommand[512];
-	TCHAR	szParameters[512];
-	LONG	lNameStatus;
-	LONG	lCommandStatus;
-	LONG	lParametersStatus;
-	LONG	ReturnValue;
-	BOOL	bShowNameOnToolbar = TRUE;
-	int		i = 0;
-
-	StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),
-		_T("%d"),i);
-
-	ReturnValue = RegOpenKeyEx(hKey,szItemKey,0,KEY_READ,&hKeyChild);
-
-	while(ReturnValue == ERROR_SUCCESS)
-	{
-		lNameStatus = NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Name"),
-			szName,SIZEOF_ARRAY(szName));
-		lCommandStatus = NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Command"),
-			szCommand,SIZEOF_ARRAY(szCommand));
-		lParametersStatus = NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Parameters"),
-			szParameters,SIZEOF_ARRAY(szParameters));
-		NRegistrySettings::ReadDwordFromRegistry(hKeyChild,_T("ShowNameOnToolbar"),
-			(LPDWORD)&bShowNameOnToolbar);
-
-		if(lNameStatus == ERROR_SUCCESS && lCommandStatus == ERROR_SUCCESS &&
-		   lParametersStatus == ERROR_SUCCESS )
+		do
 		{
-			/* Create the application button. */
-			ApplicationToolbarAddItem(szName,szCommand,szParameters,bShowNameOnToolbar);
-		}
+			HKEY	hKeyChild;
+			TCHAR	szKeyName[256];
 
-		RegCloseKey(hKeyChild);
+			StringCchPrintf(szKeyName,SIZEOF_ARRAY(szKeyName),_T("%03d"),i);
+			res = RegOpenKeyEx(hKey,szKeyName,0,KEY_READ,&hKeyChild);
 
-		i++;
+			if(res == ERROR_SUCCESS)
+			{
+				TCHAR	szName[512], szCommand[512], szParameters[512];
+				BOOL	bShowNameOnToolbar;
+				LONG	lName, lCommand, lParameters, lShowOnTB;
+	
+				lName = NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Name"),
+							szName,SIZEOF_ARRAY(szName));
+				lCommand = NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Command"),
+							szCommand,SIZEOF_ARRAY(szCommand));
+				lParameters = NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Parameters"),
+							szParameters,SIZEOF_ARRAY(szParameters));
+				lShowOnTB = NRegistrySettings::ReadDwordFromRegistry(hKeyChild,_T("ShowNameOnToolbar"),
+							(LPDWORD)&bShowNameOnToolbar);
 
-		StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),
-			_T("%d"),i);
+				if (lName == ERROR_SUCCESS && lCommand == ERROR_SUCCESS &&
+				    lParameters == ERROR_SUCCESS && lShowOnTB == ERROR_SUCCESS)
+				{
+					/* Create the application button. */
+					ApplicationToolbarAddItem(szName,szCommand,szParameters,bShowNameOnToolbar);
+				}
 
-		ReturnValue = RegOpenKeyEx(hKey,szItemKey,0,KEY_READ,&hKeyChild);
+				RegCloseKey(hKeyChild);
+
+				i++;
+			}
+		} while(res == ERROR_SUCCESS);
+		
+		RegCloseKey(hKey);
 	}
 }
 

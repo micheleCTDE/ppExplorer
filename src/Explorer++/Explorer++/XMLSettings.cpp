@@ -996,22 +996,16 @@ void Explorerplusplus::SaveWindowPositionToXML(MSXML2::IXMLDOMDocument *pXMLDom,
 MSXML2::IXMLDOMElement *pRoot)
 {
 	MSXML2::IXMLDOMElement	*pWndPosNode = NULL;
-	BSTR					bstr_wsnt = SysAllocString(L"\n\t");
-	BSTR					bstr;
 
-	bstr = SysAllocString(L"WindowPosition");
-	pXMLDom->createElement(bstr,&pWndPosNode);
-	SysFreeString(bstr);
-	bstr = NULL;
+	pXMLDom->createElement(_T("WindowPosition"),&pWndPosNode);
 
 	SaveWindowPositionToXMLInternal(pXMLDom,pWndPosNode);
 
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsnt,pWndPosNode);
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsnt,pRoot);
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pWndPosNode);
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pRoot);
 
 	NXMLSettings::AppendChildToParent(pWndPosNode,pRoot);
-	pWndPosNode->Release();
-	pWndPosNode = NULL;
+	NXMLSettings::ReleaseDOMElement(&pWndPosNode);
 }
 
 void Explorerplusplus::SaveWindowPositionToXMLInternal(MSXML2::IXMLDOMDocument *pXMLDom,
@@ -1044,173 +1038,124 @@ MSXML2::IXMLDOMElement *pWndPosNode)
 
 void Explorerplusplus::LoadApplicationToolbarFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 {
-	MSXML2::IXMLDOMNodeList		*pNodes = NULL;
-	MSXML2::IXMLDOMNode			*pNode = NULL;
-	BSTR						bstr = NULL;
-	HRESULT						hr;
-
 	if(!pXMLDom)
-		goto clean;
-
-	bstr = SysAllocString(L"//ApplicationButton");
-	hr = pXMLDom->selectSingleNode(bstr,&pNode);
-
-	if(hr == S_OK)
-	{
-		LoadApplicationToolbarFromXMLInternal(pNode);
-	}
-
-clean:
-	if (bstr) SysFreeString(bstr);
-	if (pNodes) pNodes->Release();
-	if (pNode) pNode->Release();
-
-	return;
-}
-
-/* Start at the first node. Read all of its attributes
-and then step down into any children, before traversing
-any sibling nodes (and stepping into their child items,
-etc). */
-void Explorerplusplus::LoadApplicationToolbarFromXMLInternal(MSXML2::IXMLDOMNode *pNode)
-{
-	MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
-	MSXML2::IXMLDOMNode			*pAttributeNode = NULL;
-	MSXML2::IXMLDOMNode			*pNextSibling = NULL;
-	TCHAR						szName[512];
-	TCHAR						szCommand[512];
-	TCHAR						szParameters[512];
-	BOOL						bNameFound = FALSE;
-	BOOL						bCommandFound = FALSE;
-	BOOL						bParametersFound = FALSE;
-	BSTR						bstrName;
-	BSTR						bstrValue;
-	BOOL						bShowNameOnToolbar = TRUE;
-	HRESULT						hr;
-	long						nAttributeNodes;
-	long						i = 0;
-
-	hr = pNode->get_attributes(&am);
-
-	if(FAILED(hr))
 		return;
 
-	/* Retrieve the total number of attributes
-	attached to this node. */
-	am->get_length(&nAttributeNodes);
+	MSXML2::IXMLDOMNodeList	*pNodes = NULL;
+	pXMLDom->selectNodes(_T("//ApplicationToolbar/*"),&pNodes);
 
-	for(i = 0;i < nAttributeNodes;i++)
+	if(!pNodes)
+		return;
+
+	long lNodeNum;
+	pNodes->get_length(&lNodeNum);
+
+	for (int j=0; j<lNodeNum; j++)
 	{
-		am->get_item(i, &pAttributeNode);
+		MSXML2::IXMLDOMNode *pNode = NULL;
+		pNodes->get_item(j, &pNode);
 
-		/* Element name. */
-		pAttributeNode->get_nodeName(&bstrName);
-
-		/* Element value. */
-		pAttributeNode->get_text(&bstrValue);
-
-		if(lstrcmpi(bstrName,L"Name") == 0)
+		if (pNode)
 		{
-			StringCchCopy(szName,SIZEOF_ARRAY(szName),bstrValue);
+			MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
+			pNode->get_attributes(&am);
 
-			bNameFound = TRUE;
-		}
-		else if(lstrcmpi(bstrName,L"Command") == 0)
-		{
-			StringCchCopy(szCommand,SIZEOF_ARRAY(szCommand),bstrValue);
+			if(am)
+			{
+				long nAttributeNodes;
+				am->get_length(&nAttributeNodes);
 
-			bCommandFound = TRUE;
-		}
-		else if(lstrcmpi(bstrName,L"Parameters") == 0)
-		{
-			StringCchCopy(szParameters,SIZEOF_ARRAY(szParameters),bstrValue);
+				TCHAR szName[512], szCommand[512], szParameters[512];
+				BOOL bShowNameOnToolbar = FALSE;
+				bool bName=false, bCommand=false; 
+				bool bParameters=false, bShowOnTB=false;
 
-			bParametersFound = TRUE;
-		}
-		else if(lstrcmpi(bstrName,L"ShowNameOnToolbar") == 0)
-		{
-			bShowNameOnToolbar = NXMLSettings::DecodeBoolValue(bstrValue);
+				for(int i = 0;i < nAttributeNodes;i++)
+				{
+					MSXML2::IXMLDOMNode *pAttribNode = NULL;
+					am->get_item(i, &pAttribNode);
+
+					if (pAttribNode)
+					{
+						BSTR bAttribName;
+						BSTR bAttribValue;
+
+						pAttribNode->get_nodeName(&bAttribName);
+						pAttribNode->get_text(&bAttribValue);
+
+						if(lstrcmpi(bAttribName,L"Name") == 0)
+						{
+							StringCchCopy(szName,SIZEOF_ARRAY(szName),bAttribValue);
+							bName = true;
+						}
+						else if(lstrcmpi(bAttribName,L"Command") == 0)
+						{
+							StringCchCopy(szCommand,SIZEOF_ARRAY(szCommand),bAttribValue);
+							bCommand = true;
+						}
+						else if(lstrcmpi(bAttribName,L"Parameters") == 0)
+						{
+							StringCchCopy(szParameters,SIZEOF_ARRAY(szParameters),bAttribValue);
+							bParameters = true;
+						}
+						else if(lstrcmpi(bAttribName,L"ShowNameOnToolbar") == 0)
+						{
+							bShowNameOnToolbar = NXMLSettings::DecodeBoolValue(bAttribValue);
+							bShowOnTB = true;
+						}
+	
+						NXMLSettings::ReleaseNode(&pAttribNode);
+					}
+				}
+
+				if (bName && bCommand && bParameters && bShowOnTB)
+				{
+					ApplicationToolbarAddItem(szName,szCommand,szParameters,bShowNameOnToolbar);
+				}
+
+				NXMLSettings::ReleaseNamedNodeMap(&am);
+			}
+
+			NXMLSettings::ReleaseNode(&pNode);
 		}
 	}
-
-	if(bNameFound && bCommandFound && bParametersFound)
-		ApplicationToolbarAddItem(szName,szCommand,szParameters,bShowNameOnToolbar);
-
-	hr = pNode->get_nextSibling(&pNextSibling);
-
-	if(hr == S_OK)
-	{
-		hr = pNextSibling->get_nextSibling(&pNextSibling);
-
-		if(hr == S_OK)
-		{
-			LoadApplicationToolbarFromXMLInternal(pNextSibling);
-		}
-	}
+	
+	NXMLSettings::ReleaseNodeList(&pNodes);
 }
 
 void Explorerplusplus::SaveApplicationToolbarToXML(MSXML2::IXMLDOMDocument *pXMLDom,
 MSXML2::IXMLDOMElement *pRoot)
 {
 	MSXML2::IXMLDOMElement		*pe = NULL;
-	BSTR						bstr_wsnt = SysAllocString(L"\n\t");
-	BSTR						bstr;
 
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsnt,pRoot);
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pRoot);
+	pXMLDom->createElement(_T("ApplicationToolbar"),&pe);
 
-	bstr = SysAllocString(L"ApplicationToolbar");
-	pXMLDom->createElement(bstr,&pe);
-	SysFreeString(bstr);
-	bstr = NULL;
-
-	if(m_pAppButtons != NULL)
+	if (pe)
 	{
-		SaveApplicationToolbarToXMLInternal(pXMLDom,pe,m_pAppButtons);
+		ApplicationButton_t *pab = m_pAppButtons;
+
+		while (pab)
+		{
+			MSXML2::IXMLDOMElement *pNode = NULL;
+
+			NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pe);
+			NXMLSettings::CreateElementNode(pXMLDom,&pNode,pe,_T("ApplicationButton"),pab->szName);
+
+			NXMLSettings::AddAttributeToNode(pXMLDom,pNode,_T("Command"),pab->szCommand);
+			NXMLSettings::AddAttributeToNode(pXMLDom,pNode,_T("Parameters"),pab->szParameters);
+			NXMLSettings::AddAttributeToNode(pXMLDom,pNode,_T("ShowNameOnToolbar"),NXMLSettings::EncodeBoolValue(pab->bShowNameOnToolbar));
+
+			NXMLSettings::ReleaseDOMElement(&pNode);
+
+			pab = pab->pNext;
+		}
+
+		NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pe);
+		NXMLSettings::AppendChildToParent(pe, pRoot);
+
+		NXMLSettings::ReleaseDOMElement(&pe);
 	}
-
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsnt,pe);
-
-	NXMLSettings::AppendChildToParent(pe, pRoot);
-	pe->Release();
-	pe = NULL;
-
-	SysFreeString(bstr_wsnt);
-}
-
-void Explorerplusplus::SaveApplicationToolbarToXMLInternal(MSXML2::IXMLDOMDocument *pXMLDom,
-MSXML2::IXMLDOMElement *pe,ApplicationButton_t *pab)
-{
-	MSXML2::IXMLDOMElement		*pParentNode = NULL;
-	BSTR						bstr_wsntt = SysAllocString(L"\n\t\t");
-	BSTR						bstr_indent;
-	WCHAR						wszIndent[128];
-	static int					iIndent = 2;
-	int							i = 0;
-
-	StringCchPrintf(wszIndent,SIZEOF_ARRAY(wszIndent),L"\n");
-
-	for(i = 0;i < iIndent;i++)
-		StringCchCat(wszIndent,SIZEOF_ARRAY(wszIndent),L"\t");
-
-	bstr_indent = SysAllocString(wszIndent);
-
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_indent,pe);
-
-	SysFreeString(bstr_indent);
-	bstr_indent = NULL;
-
-	NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("ApplicationButton"),pab->szName);
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Command"),pab->szCommand);
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Parameters"),pab->szParameters);
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ShowNameOnToolbar"),NXMLSettings::EncodeBoolValue(pab->bShowNameOnToolbar));
-
-	if(pab->pNext != NULL)
-		SaveApplicationToolbarToXMLInternal(pXMLDom,pe,pab->pNext);
-
-	pParentNode->Release();
-	pParentNode = NULL;
-
-	SysFreeString(bstr_wsntt);
 }
 
 void Explorerplusplus::LoadColorRulesFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
@@ -1655,7 +1600,6 @@ unsigned long hash_setting(unsigned char *str)
 
 	return hash;
 }
-
 
 /* Maps attribute name to their corresponding internal variable. */
 void Explorerplusplus::MapAttributeToValue(MSXML2::IXMLDOMNode *pNode,

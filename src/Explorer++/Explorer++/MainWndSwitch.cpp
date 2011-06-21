@@ -1369,6 +1369,10 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			ApplicationToolbarNewButton();
 			break;
 
+		case IDM_APP_ADD_SEP:
+			ApplicationToolbarAddSeparator();
+			break;
+
 		case IDM_APP_DELETE:
 			ApplicationToolbarDeleteItem(m_iSelectedRClick);
 			break;
