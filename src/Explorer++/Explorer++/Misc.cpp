@@ -116,8 +116,7 @@ HRESULT Explorerplusplus::RestoreTabs(ILoadSave *pLoadSave)
 	}
 	else
 	{
-		if(m_StartupMode == STARTUP_PREVIOUSTABS)
-			nTabsCreated = pLoadSave->LoadPreviousTabs();
+		nTabsCreated = pLoadSave->LoadPreviousTabs();
 	}
 
 	if(nTabsCreated == 0)

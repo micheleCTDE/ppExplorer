@@ -69,41 +69,16 @@ void Explorerplusplus::OnFileRename(WPARAM wParam)
 
 	if(m_bListViewRenaming)
 	{
-		if (LOWORD(wParam) == IDA_FILE_RENAME_SHIFT)
-		{
-			SendMessage(ListView_GetEditControl(m_hActiveListView),
-				WM_USER_KEYDOWN,VK_F2,VK_SHIFT);
-		}
-		else
-		{
-			SendMessage(ListView_GetEditControl(m_hActiveListView),
-				WM_USER_KEYDOWN,VK_F2,0);
-		}
+		SendMessage(ListView_GetEditControl(m_hActiveListView),
+			WM_USER_KEYDOWN,VK_F2,0);
 	}
 	else if(m_bTreeViewRenaming)
 	{
-		if (LOWORD(wParam) == IDA_FILE_RENAME_SHIFT)
-		{
-			SendMessage(TreeView_GetEditControl(m_hTreeView),
-				WM_USER_KEYDOWN,VK_F2,VK_SHIFT);
-		}
-		else
-		{
-			SendMessage(TreeView_GetEditControl(m_hTreeView),
-				WM_USER_KEYDOWN,VK_F2,0);
-		}
+		SendMessage(TreeView_GetEditControl(m_hTreeView),
+			WM_USER_KEYDOWN,VK_F2,0);
 	}
 	else
 	{
-		if (LOWORD(wParam) == IDA_FILE_RENAME_SHIFT)
-		{
-			m_bRenamingFromShift = TRUE;
-		}
-		else
-		{
-			m_bRenamingFromShift = FALSE;
-		}
-
 		hFocus = GetFocus();
 
 		if(hFocus == m_hActiveListView)

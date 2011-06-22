@@ -936,9 +936,6 @@ void Explorerplusplus::InitializeTabs(void)
 	/* The tab backing will hold the tab window. */
 	CreateTabBacking();
 
-	if(m_bForceSameTabWidth)
-		TabCtrlStyles |= TCS_FIXEDWIDTH;
-
 	m_hTabCtrl = CreateTabControl(m_hTabBacking,TabCtrlStyles);
 
 	himlSmall = ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,100);

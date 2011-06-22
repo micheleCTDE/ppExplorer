@@ -366,7 +366,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDM_FILE_RENAME:
 		case IDA_FILE_RENAME:
-		case IDA_FILE_RENAME_SHIFT:
 			OnFileRename(wParam);
 			break;
 

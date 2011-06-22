@@ -52,7 +52,6 @@ names. They are used to avoid string comparisons
 on each attribute. If the hash function or any of
 the attribute names change in any way, these values
 will need to be changed correspondingly. */
-#define HASH_ALWAYSOPENINNEWTAB		1123321600
 #define HASH_ALWAYSSHOWSIZESINBYTES	1986148483
 #define HASH_CONFIRMCLOSETABS		2636757395
 #define HASH_LANGUAGE				3526403497
@@ -68,7 +67,6 @@ will need to be changed correspondingly. */
 #define HASH_SHOWSTATUSBAR			3554629247
 #define HASH_SHOWINFOTIPS			3018038962
 #define HASH_SHOWTOOLBAR			1852868921
-#define HASH_STARTUPMODE			1344265373
 #define HASH_TOOLBARSTATE			3436473849
 #define HASH_TREEVIEWSHOWZIPFOLDERS	2580130803
 #define HASH_TREEVIEWWIDTH			4257779536
@@ -85,11 +83,9 @@ will need to be changed correspondingly. */
 #define HASH_HIDELINKEXTENSIONGLOBAL	1073100667
 #define HASH_HIDERECYCLEBINGLOBAL	3329734032
 #define HASH_HIDESYSVOLINFOGLOBAL	3592382252
-#define HASH_FILERENAMESELECTFULL   4088813488
 #define HASH_ALLOWMULTIPLEINSTANCES	3463984536
 #define HASH_ONECLICKACTIVATE		1118178238
 #define HASH_ONECLICKACTIVATEHOVERTIME	3023373873
-#define HASH_FORCESAMETABWIDTH		2315576081
 #define HASH_DRIVESTBDISPLAYNAME    3967574143
 #define HASH_HANDLEZIPFILES			1074212343
 #define HASH_INSERTSORTED			1109371947
@@ -102,7 +98,6 @@ will need to be changed correspondingly. */
 #define HASH_SHOWTABBARATBOTTOM		4099029340
 #define HASH_SYNCHRONIZETREEVIEW	1687787660
 #define HASH_SYNCHRONIZETREEVIEWUNCPATH	3000075327
-#define HASH_TVAUTOEXPAND			1228854897
 #define HASH_OVERWRITEEXISTINGFILESCONFIRMATION	1625342835
 #define HASH_LARGETOOLBARICONS		10895007
 #define HASH_DOUBLECLICKTAB			2498028029
@@ -218,8 +213,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("AllowMultipleInstances"),NXMLSettings::EncodeBoolValue(m_bAllowMultipleInstances));
 
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("AlwaysOpenInNewTab"),NXMLSettings::EncodeBoolValue(m_bAlwaysOpenNewTab));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("AlwaysShowTabBar"),NXMLSettings::EncodeBoolValue(m_bAlwaysShowTabBar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("CheckBoxSelection"),NXMLSettings::EncodeBoolValue(m_bCheckBoxSelection));
@@ -235,10 +228,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DrivesTBDisplayName"),NXMLSettings::EncodeBoolValue(m_bDrivesTBDisplayName));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ExtendTabControl"),NXMLSettings::EncodeBoolValue(m_bExtendTabControl));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("FileRenameSelectFull"),NXMLSettings::EncodeBoolValue(m_bFileRenameSelectFull));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ForceSameTabWidth"),NXMLSettings::EncodeBoolValue(m_bForceSameTabWidth));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ForceSize"),NXMLSettings::EncodeBoolValue(m_bForceSize));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -313,14 +302,9 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("SizeDisplayFormat"),NXMLSettings::EncodeIntValue(m_SizeDisplayFormat));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	_itow_s(m_StartupMode,szValue,SIZEOF_ARRAY(szValue),10);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("StartupMode"),szValue);
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("SynchronizeTreeview"),NXMLSettings::EncodeBoolValue(m_bSynchronizeTreeview));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("SynchronizeTreeviewUNCPath"),NXMLSettings::EncodeBoolValue(m_bSynchronizeTreeviewUNCPath));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("TVAutoExpandSelected"),NXMLSettings::EncodeBoolValue(m_bTVAutoExpandSelected));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("UseFullRowSelect"),NXMLSettings::EncodeBoolValue(m_bUseFullRowSelect));
 
@@ -1616,10 +1600,6 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_bAllowMultipleInstances = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_ALWAYSOPENINNEWTAB:
-		m_bAlwaysOpenNewTab = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
 	case HASH_ALWAYSSHOWTABBAR:
 		m_bAlwaysShowTabBar = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
@@ -1642,10 +1622,6 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	case HASH_EXTENDTABCONTROL:
 		m_bExtendTabControl = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_FORCESAMETABWIDTH:
-		m_bForceSameTabWidth = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_FORCESIZE:
@@ -1674,10 +1650,6 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	case HASH_HIDESYSVOLINFOGLOBAL:
 		m_bHideSysVolInfoGlobal = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_FILERENAMESELECTFULL:
-		m_bFileRenameSelectFull = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_LANGUAGE:
@@ -1793,20 +1765,12 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_MiddleClickBar = (TabActionType_t)NXMLSettings::DecodeIntValue(wszValue);
 		break;
 
-	case HASH_STARTUPMODE:
-		m_StartupMode = NXMLSettings::DecodeIntValue(wszValue);
-		break;
-
 	case HASH_SYNCHRONIZETREEVIEW:
 		m_bSynchronizeTreeview = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_SYNCHRONIZETREEVIEWUNCPATH:
 		m_bSynchronizeTreeviewUNCPath = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_TVAUTOEXPAND:
-		m_bTVAutoExpandSelected = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_USEFULLROWSELECT:

@@ -254,9 +254,7 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bConfirmCloseTabs				= FALSE;
 	m_bStickySelection				= TRUE;
 	m_bShowFullTitlePath			= FALSE;
-	m_bAlwaysOpenNewTab				= FALSE;
 	m_bUnlockFolders				= TRUE;
-	m_StartupMode					= STARTUP_PREVIOUSTABS;
 	m_bExtendTabControl				= FALSE;
 	m_bShowUserNameInTitleBar		= FALSE;
 	m_bShowPrivilegeLevelInTitleBar	= FALSE;
@@ -264,7 +262,6 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bOneClickActivate				= FALSE;
 	m_OneClickActivateHoverTime		= DEFAULT_LISTVIEW_HOVER_TIME;
 	m_bAllowMultipleInstances		= TRUE;
-	m_bForceSameTabWidth			= FALSE;
 	m_bHandleZipFiles				= FALSE;
 	m_bInsertSorted					= TRUE;
 	m_bOverwriteExistingFilesConfirmation	= TRUE;
@@ -277,11 +274,9 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_MiddleClickBar				= TABACTION_NONE;
 	m_bSynchronizeTreeview			= TRUE;
 	m_bSynchronizeTreeviewUNCPath	= FALSE;
-	m_bTVAutoExpandSelected			= FALSE;
 	m_bCloseMainWindowOnTabClose	= TRUE;
 	m_bLargeToolbarIcons			= FALSE;
 	m_bDrivesTBDisplayName			= FALSE;
-	m_bFileRenameSelectFull			= FALSE;
 	m_bTreeViewShowZipFolders		= TRUE;
 
 	/* Infotips (user options). */

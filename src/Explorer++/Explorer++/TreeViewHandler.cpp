@@ -465,11 +465,6 @@ void Explorerplusplus::OnTreeViewHolderWindowTimer(void)
 		!CompareIdls(pidlDirectory,pidlCurrentDirectory))
 	{
 		BrowseFolder(pidlDirectory,SBSP_SAMEBROWSER);
-
-		if(m_bTVAutoExpandSelected)
-		{
-			TreeView_Expand(m_hTreeView,g_NewSelectionItem,TVE_EXPAND);
-		}
 	}
 
 	CoTaskMemFree(pidlDirectory);
@@ -822,12 +817,7 @@ LRESULT CALLBACK Explorerplusplus::TreeViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 				/* Using F2 cycles between:
 				   1) file name only
 				   2) file name + extension 
-				   3) file extension only
-				
-				   Using Shift+F2 cycles between (opposite direction of F2):
-				   1) file name only
-				   2) file extension only
-				   3) file name + extension */
+				   3) file extension only */
 
 				TCHAR szFileName[MAX_PATH];
 				BOOL bExtensionFound = FALSE;
@@ -848,43 +838,20 @@ LRESULT CALLBACK Explorerplusplus::TreeViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 
 				if(bExtensionFound)
 				{
-					if (lParam == VK_SHIFT)
+					if(m_RenamingEditingStage == TREEVIEW_RENAME_FILENAME)
 					{
-						// Shift + F2
-						if(m_RenamingEditingStage == TREEVIEW_RENAME_FILENAME)
-						{
-							m_RenamingEditingStage = TREEVIEW_RENAME_EXTENSION;
-							SendMessage(hwnd,EM_SETSEL,i + 1,lstrlen(szFileName));
-						}
-						else if(m_RenamingEditingStage == TREEVIEW_RENAME_EXTENSION)
-						{
-							m_RenamingEditingStage = TREEVIEW_RENAME_ENTIRE;
-							SendMessage(hwnd,EM_SETSEL,0,-1);
-						}
-						else if(m_RenamingEditingStage == TREEVIEW_RENAME_ENTIRE)
-						{
-							m_RenamingEditingStage = TREEVIEW_RENAME_FILENAME;
-							SendMessage(hwnd,EM_SETSEL,0,i);
-						}
+						m_RenamingEditingStage = TREEVIEW_RENAME_ENTIRE;
+						SendMessage(hwnd,EM_SETSEL,0,-1);
 					}
-					else
+					else if(m_RenamingEditingStage == TREEVIEW_RENAME_EXTENSION)
 					{
-						// F2
-						if(m_RenamingEditingStage == TREEVIEW_RENAME_FILENAME)
-						{
-							m_RenamingEditingStage = TREEVIEW_RENAME_ENTIRE;
-							SendMessage(hwnd,EM_SETSEL,0,-1);
-						}
-						else if(m_RenamingEditingStage == TREEVIEW_RENAME_EXTENSION)
-						{
-							m_RenamingEditingStage = TREEVIEW_RENAME_FILENAME;
-							SendMessage(hwnd,EM_SETSEL,0,i);
-						}
-						else if(m_RenamingEditingStage == TREEVIEW_RENAME_ENTIRE)
-						{
-							m_RenamingEditingStage = TREEVIEW_RENAME_EXTENSION;
-							SendMessage(hwnd,EM_SETSEL,i + 1,lstrlen(szFileName));
-						}
+						m_RenamingEditingStage = TREEVIEW_RENAME_FILENAME;
+						SendMessage(hwnd,EM_SETSEL,0,i);
+					}
+					else if(m_RenamingEditingStage == TREEVIEW_RENAME_ENTIRE)
+					{
+						m_RenamingEditingStage = TREEVIEW_RENAME_EXTENSION;
+						SendMessage(hwnd,EM_SETSEL,i + 1,lstrlen(szFileName));
 					}
 				}
 			}
@@ -913,31 +880,15 @@ LRESULT CALLBACK Explorerplusplus::TreeViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 					}
 				}
 
-				/* If initial file rename selection is NOT set to fullname:
-				   1) F2 or "rename" from menu -> select filename without extension
-				   2) Shift+F2				   -> select fullname (filename + extension)
-				
-				   If initial file rename selection is set to fullname:
-				   1) F2 or "rename" from menu -> select fullname (filename + extension)
-				   2) Shift+F2				   -> select filename without extension
-
-				   (wParam represents the lower bound; lParam
+				/* (wParam represents the lower bound; lParam
 				    the upper bound. Modify them so that all the
 				    items text is selected, except for any extension) */
 				m_RenamingEditingStage = TREEVIEW_RENAME_FILENAME;
 	
 				if(bExtensionFound)
 				{
-					if ((!m_bFileRenameSelectFull && !m_bRenamingFromShift) ||
-						(m_bFileRenameSelectFull  &&  m_bRenamingFromShift))
-					{
-						wParam = 0;
-						lParam = i;
-					}
-					else
-					{
-						m_RenamingEditingStage = TREEVIEW_RENAME_ENTIRE;
-					}
+					wParam = 0;
+					lParam = i;
 				}
 			}
 		}

@@ -94,12 +94,6 @@ typedef struct
 
 typedef enum
 {
-	STARTUP_PREVIOUSTABS	= 1,
-	STARTUP_DEFAULTFOLDER	= 2
-} STARTUP_MODES;
-
-typedef enum
-{
 	INFOTIP_SYSTEM	= 0,
 	INFOTIP_CUSTOM	= 1
 } INFOTIP_TYPE;
@@ -895,7 +889,6 @@ private:
 	BOOL					m_bAlwaysShowTabBar;
 	BOOL					m_bShowTabBar;
 	BOOL					m_bShowFullTitlePath;
-	BOOL					m_bAlwaysOpenNewTab;
 	BOOL					m_bUnlockFolders;
 	BOOL					m_bOpenNewTabNextToCurrent;
 	BOOL					m_bConfirmCloseTabs;
@@ -909,7 +902,6 @@ private:
 	BOOL					m_bOneClickActivate;
 	UINT					m_OneClickActivateHoverTime;
 	BOOL					m_bAllowMultipleInstances;
-	BOOL					m_bForceSameTabWidth;
 	BOOL					m_bHandleZipFiles;
 	BOOL					m_bInsertSorted;
 	BOOL					m_bOverwriteExistingFilesConfirmation;
@@ -919,16 +911,13 @@ private:
 	BOOL					m_bShowTabBarAtBottom;
 	BOOL					m_bSynchronizeTreeview;
 	BOOL					m_bSynchronizeTreeviewUNCPath;
-	BOOL					m_bTVAutoExpandSelected;
 	BOOL					m_bLargeToolbarIcons;
 	BOOL					m_bDrivesTBDisplayName;
-	BOOL					m_bFileRenameSelectFull;
 	SizeDisplayFormat_t		m_SizeDisplayFormat;
 	TabActionType_t			m_DoubleClickTab;
 	TabActionType_t			m_MiddleClickTab;
 	TabActionType_t			m_DoubleClickBar;
 	TabActionType_t			m_MiddleClickBar;
-	UINT					m_StartupMode;
 	NDefaultFileManager::ReplaceExplorerModes_t	m_ReplaceExplorerMode;
 
 	/* Infotips (user options). */
@@ -1012,7 +1001,6 @@ private:
 
 	/* -- ListView/Treeview shared variables -- */
 	BOOL					m_bRenamingBeginRename;
-	BOOL					m_bRenamingFromShift;
 	int						m_RenamingEditingStage;
 	BOOL					m_bRenamingDrive;
 

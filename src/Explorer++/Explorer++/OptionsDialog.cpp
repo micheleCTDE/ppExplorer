@@ -187,23 +187,6 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 				HWND hEdit;
 				int nIDButton;
 
-				switch(m_StartupMode)
-				{
-				case STARTUP_PREVIOUSTABS:
-					nIDButton = IDC_STARTUP_PREVIOUSTABS;
-					break;
-
-				case STARTUP_DEFAULTFOLDER:
-					nIDButton = IDC_STARTUP_DEFAULTFOLDER;
-					break;
-
-				default:
-					nIDButton = IDC_STARTUP_PREVIOUSTABS;
-					m_StartupMode = STARTUP_PREVIOUSTABS;
-					break;
-				}
-				CheckDlgButton(hDlg,nIDButton,BST_CHECKED);
-
 				/* If we're running on Windows XP, stop the user
 				from selecting the 'Replace Explorer for all
 				folders' option. */
@@ -263,12 +246,6 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 
 			switch(LOWORD(wParam))
 			{
-			case IDC_STARTUP_PREVIOUSTABS:
-			case IDC_STARTUP_DEFAULTFOLDER:
-				if(IsDlgButtonChecked(hDlg,LOWORD(wParam)) == BST_CHECKED)
-					PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
-				break;
-
 			case IDC_OPTION_REPLACEEXPLORER_NONE:
 			case IDC_OPTION_REPLACEEXPLORER_FILESYSTEM:
 			case IDC_OPTION_REPLACEEXPLORER_ALL:
@@ -300,11 +277,6 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 						BOOL bSuccess;
 						HRESULT hr;
 						int iSel;
-
-						if(IsDlgButtonChecked(hDlg,IDC_STARTUP_PREVIOUSTABS) == BST_CHECKED)
-							m_StartupMode = STARTUP_PREVIOUSTABS;
-						else if(IsDlgButtonChecked(hDlg,IDC_STARTUP_DEFAULTFOLDER) == BST_CHECKED)
-							m_StartupMode = STARTUP_DEFAULTFOLDER;
 
 						if(IsDlgButtonChecked(hDlg,IDC_OPTION_REPLACEEXPLORER_NONE) == BST_CHECKED)
 							ReplaceExplorerMode = NDefaultFileManager::REPLACEEXPLORER_NONE;
@@ -516,8 +488,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_RECYCLE_BIN,BST_CHECKED);
 				if(m_bHideSysVolInfoGlobal)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_SYSVOL_INFO,BST_CHECKED);
-				if(m_bFileRenameSelectFull)
-					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_FILE_RENAME,BST_CHECKED);
 				if(m_bTreeViewShowZipFolders)
 					CheckDlgButton(hDlg,IDC_OPTION_TREEVIEWZIPFOLDERS,BST_CHECKED);
 
@@ -569,7 +539,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 			case IDC_SETTINGS_CHECK_ZIPFILES:
 			case IDC_SETTINGS_CHECK_RECYCLE_BIN:
 			case IDC_SETTINGS_CHECK_SYSVOL_INFO:
-			case IDC_SETTINGS_CHECK_FILE_RENAME:
 			case IDC_OPTIONS_HOVER_TIME:
 			case IDC_OPTION_TREEVIEWZIPFOLDERS:
 				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
@@ -660,9 +629,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 						m_bHideSysVolInfoGlobal = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_SYSVOL_INFO)
 							== BST_CHECKED);
 
-						m_bFileRenameSelectFull = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_FILE_RENAME)
-							== BST_CHECKED);
-						
 						m_bTreeViewShowZipFolders = (IsDlgButtonChecked(hDlg,IDC_OPTION_TREEVIEWZIPFOLDERS)
 							== BST_CHECKED);
 
@@ -757,8 +723,6 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 				CheckDlgButton(hDlg,IDC_OPTION_SYNCTREEVIEW,BST_CHECKED);
 			if(m_bSynchronizeTreeviewUNCPath)
 				CheckDlgButton(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH,BST_CHECKED);
-			if(m_bTVAutoExpandSelected)
-				CheckDlgButton(hDlg,IDC_OPTION_TREEVIEWSELECTIONEXPAND,BST_CHECKED);
 			if(m_bExtendTabControl)
 				CheckDlgButton(hDlg,IDC_OPTION_EXTENDTABCONTROL,BST_CHECKED);
 			if(m_bShowGridlinesGlobal)
@@ -782,7 +746,6 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 		case IDC_SETTINGS_CHECK_TITLEPATH:
 		case IDC_OPTION_USERNAMEINTITLEBAR:
 		case IDC_OPTION_PRIVILEGELEVELINTITLEBAR:
-		case IDC_OPTION_TREEVIEWSELECTIONEXPAND:
 		case IDC_OPTION_EXTENDTABCONTROL:
 		case IDC_OPTION_GRIDLINES:
 		case IDC_OPTION_CHECKBOXSELECTION:
@@ -831,9 +794,6 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 						== BST_CHECKED);
 
 					m_bSynchronizeTreeviewUNCPath = (IsDlgButtonChecked(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH)
-						== BST_CHECKED);
-
-					m_bTVAutoExpandSelected = (IsDlgButtonChecked(hDlg,IDC_OPTION_TREEVIEWSELECTIONEXPAND)
 						== BST_CHECKED);
 
 					m_bExtendTabControl = (IsDlgButtonChecked(hDlg,IDC_OPTION_EXTENDTABCONTROL)
@@ -983,14 +943,10 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 				int i = 0;
 
 				// Tabs
-				if(m_bForceSameTabWidth)
-					CheckDlgButton(hDlg,IDC_TABS_SAMEWIDTH,BST_CHECKED);
 				if(m_bConfirmCloseTabs)
 					CheckDlgButton(hDlg,IDC_TABS_CLOSECONFIRMATION,BST_CHECKED);
 				if(m_bOpenNewTabNextToCurrent)
 					CheckDlgButton(hDlg,IDC_TABS_OPENNEXTTOCURRENT,BST_CHECKED);
-				if(m_bAlwaysOpenNewTab)
-					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_ALWAYSNEWTAB,BST_CHECKED);
 				if(m_bCloseMainWindowOnTabClose)
 					CheckDlgButton(hDlg,IDC_TABS_CLOSEMAINWINDOW,BST_CHECKED);
 
@@ -1031,10 +987,8 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 		case WM_COMMAND:
 			switch(LOWORD(wParam))
 			{
-			case IDC_TABS_SAMEWIDTH:
 			case IDC_TABS_CLOSECONFIRMATION:
 			case IDC_TABS_OPENNEXTTOCURRENT:
-			case IDC_SETTINGS_CHECK_ALWAYSNEWTAB:
 			case IDC_TABS_CLOSEMAINWINDOW:
 			case IDC_TABS_COMBO_DOUBLECLICK_TAB:
 			case IDC_TABS_COMBO_MIDDLECLICK_TAB:
@@ -1061,16 +1015,10 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 						HWND hCBMiddleClickBar;
 						int iSel;
 
-						m_bForceSameTabWidth = (IsDlgButtonChecked(hDlg,IDC_TABS_SAMEWIDTH)
-							== BST_CHECKED);
-
 						m_bConfirmCloseTabs = (IsDlgButtonChecked(hDlg,IDC_TABS_CLOSECONFIRMATION)
 							== BST_CHECKED);
 
 						m_bOpenNewTabNextToCurrent = (IsDlgButtonChecked(hDlg,IDC_TABS_OPENNEXTTOCURRENT)
-							== BST_CHECKED);
-
-						m_bAlwaysOpenNewTab = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_ALWAYSNEWTAB)
 							== BST_CHECKED);
 
 						m_bCloseMainWindowOnTabClose = (IsDlgButtonChecked(hDlg,IDC_TABS_CLOSEMAINWINDOW)
@@ -1096,7 +1044,6 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 						m_bDrivesTBDisplayName = (IsDlgButtonChecked(hDlg,IDC_DRIVES_DISPLAY_NAME)
 							== BST_CHECKED);
 						
-						AddWindowStyle(m_hTabCtrl,TCS_FIXEDWIDTH,m_bForceSameTabWidth);
 						// Refresh drives toolbar icon since the option for "displaying names"
 						// could have changed
 						DrivesToolbarRefreshAllIcons(); 

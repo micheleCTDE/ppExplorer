@@ -1950,8 +1950,7 @@ void AddGripperStyle(UINT *fStyle,BOOL bAddGripper)
 	}
 }
 
-/* Adds or removes the specified window
-style from a window. */
+/* Adds or removes the specified window style from a window. */
 void AddWindowStyle(HWND hwnd,UINT fStyle,BOOL bAdd)
 {
 	LONG_PTR fCurrentStyle;

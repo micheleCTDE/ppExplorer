@@ -804,31 +804,15 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 					}
 				}
 
-				/* If initial file rename selection is NOT set to fullname:
-				   1) F2 or "rename" from menu -> select filename without extension
-				   2) Shift+F2				   -> select fullname (filename + extension)
-				
-				   If initial file rename selection is set to fullname:
-				   1) F2 or "rename" from menu -> select fullname (filename + extension)
-				   2) Shift+F2				   -> select filename without extension
-
-				   (wParam represents the lower bound; lParam
+				/* (wParam represents the lower bound; lParam
 				    the upper bound. Modify them so that all the
 				    items text is selected, except for any extension) */
 				m_RenamingEditingStage = LISTVIEW_RENAME_FILENAME;
 	
 				if(bExtensionFound)
 				{
-					if ((!m_bFileRenameSelectFull && !m_bRenamingFromShift) ||
-						(m_bFileRenameSelectFull  &&  m_bRenamingFromShift))
-					{
-						wParam = 0;
-						lParam = i;
-					}
-					else
-					{
-						m_RenamingEditingStage = LISTVIEW_RENAME_ENTIRE;
-					}
+					wParam = 0;
+					lParam = i;
 				}
 			}
 		}

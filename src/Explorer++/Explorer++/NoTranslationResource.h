@@ -44,7 +44,6 @@
 #define IDA_PREVIOUSWINDOW              40350
 #define IDA_RCLICK                      40352
 #define IDA_FILE_RENAME                 40377
-#define IDA_FILE_RENAME_SHIFT           40378
 #define IDM_TOOLS_SEARCH                40417
 #define IDA_HOME                        40420
 #define IDA_TAB1                        40423

@@ -783,7 +783,7 @@ void Explorerplusplus::OpenFolderItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,B
 {
 	if(bOpenInNewWindow)
 		BrowseFolder(pidlItem,SBSP_SAMEBROWSER,FALSE,FALSE,TRUE);
-	else if(m_bAlwaysOpenNewTab || bOpenInNewTab)
+	else if(bOpenInNewTab)
 		BrowseFolder(pidlItem,SBSP_SAMEBROWSER,TRUE,TRUE,FALSE);
 	else
 		BrowseFolder(pidlItem,SBSP_SAMEBROWSER);
