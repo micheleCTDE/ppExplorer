@@ -11,7 +11,7 @@
 #include "../Helper/iDataObject.h"
 #include "../Helper/FileOperations.h"
 #include "../Helper/CustomMenu.h"
-#include "../HolderWindow/HolderWindow.h"
+#include "HolderWindow.h"
 #include "MainResource.h"
 
 /* Used to share global data across the

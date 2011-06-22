@@ -251,10 +251,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="AboutDialog.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
-    </ClCompile>
+    <ClCompile Include="AboutDialog.cpp" />
     <ClCompile Include="AddBookmarkDialog.cpp" />
     <ClCompile Include="AddressBarHandler.cpp" />
     <ClCompile Include="ApplicationToolbarDropHandler.cpp" />
@@ -270,6 +267,7 @@
     <ClCompile Include="Explorer++.cpp" />
     <ClCompile Include="FilterDialog.cpp" />
     <ClCompile Include="HandleWindowState.cpp" />
+    <ClCompile Include="HolderWindow.cpp" />
     <ClCompile Include="iDropSource.cpp" />
     <ClCompile Include="Initialization.cpp" />
     <ClCompile Include="ListViewHandler.cpp" />
@@ -321,6 +319,7 @@
     <ClInclude Include="Explorer++VersionInfo.h" />
     <ClInclude Include="Explorer++_internal.h" />
     <ClInclude Include="FilterDialog.h" />
+    <ClInclude Include="HolderWindow.h" />
     <ClInclude Include="iDropSource.h" />
     <ClInclude Include="MainResource.h" />
     <ClInclude Include="ManageBookmarksDialog.h" />
@@ -377,10 +376,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Helper\Helper.vcxproj">
       <Project>{faadbe00-9376-45f8-aeac-1ba3a8e58a1d}</Project>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-    </ProjectReference>
-    <ProjectReference Include="..\HolderWindow\HolderWindow.vcxproj">
-      <Project>{3392c377-0c08-4b57-8c79-56f2aa3b0921}</Project>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
     <ProjectReference Include="..\MyTreeView\MyTreeView.vcxproj">
