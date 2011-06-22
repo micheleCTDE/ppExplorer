@@ -395,28 +395,36 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 
 	case IDC_BUTTON_FILE_CLEAR_HISTORY:
 		{
-			m_sdps->m_SearchPatterns.clear();
-
-			HWND hComboBoxEx = GetDlgItem(m_hDlg,IDC_COMBO_NAME);
-			int nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
-
-			while (nRes != CB_ERR && nRes>0)
+			if (MessageBox(m_hDlg, _T("Are you sure?"),
+				_T("Delete history entries"), MB_YESNO)==IDYES)
 			{
-				nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
+				m_sdps->m_SearchPatterns.clear();
+
+				HWND hComboBoxEx = GetDlgItem(m_hDlg,IDC_COMBO_NAME);
+				int nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
+
+				while (nRes != CB_ERR && nRes>0)
+				{
+					nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
+				}
 			}
 		}
 		break;
 
 	case IDC_BUTTON_DIR_CLEAR_HISTORY:
 		{
-			m_sdps->m_SearchDirectories.clear();
-
-			HWND hComboBoxEx = GetDlgItem(m_hDlg,IDC_COMBO_DIRECTORY);
-			int nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
-
-			while (nRes != CB_ERR && nRes>0)
+			if (MessageBox(m_hDlg, _T("Are you sure?"),
+				_T("Delete history entries"),MB_YESNO)==IDYES)
 			{
-				nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
+				m_sdps->m_SearchDirectories.clear();
+
+				HWND hComboBoxEx = GetDlgItem(m_hDlg,IDC_COMBO_DIRECTORY);
+				int nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
+
+				while (nRes != CB_ERR && nRes>0)
+				{
+					nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
+				}
 			}
 		}
 		break;

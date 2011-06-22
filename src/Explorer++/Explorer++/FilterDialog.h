@@ -64,6 +64,7 @@ private:
 
 	IExplorerplusplus	*m_pexpp;
 	HICON				m_hDialogIcon;
+	HICON				m_hDelHistoryIcon;
 
 	CFilterDialogPersistentSettings	*m_pfdps;
 };

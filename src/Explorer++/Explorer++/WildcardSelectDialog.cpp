@@ -42,12 +42,24 @@ CBaseDialog(hInstance,iResource,hParent,true)
 
 CWildcardSelectDialog::~CWildcardSelectDialog()
 {
-
+	DestroyIcon(m_hDelHistoryIcon);
 }
 
 BOOL CWildcardSelectDialog::OnInitDialog()
 {
 	HWND hComboBox = GetDlgItem(m_hDlg,IDC_SELECTGROUP_COMBOBOX);
+
+	HIMAGELIST himl = ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
+	HBITMAP hBitmap = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
+	ImageList_Add(himl,hBitmap,NULL);
+
+	m_hDelHistoryIcon = ImageList_GetIcon(himl,SHELLIMAGES_DELETE,ILD_NORMAL);
+
+	SendMessage(GetDlgItem(m_hDlg,IDC_WILDCARD_CLEAR_HISTORY),BM_SETIMAGE,
+		IMAGE_ICON,reinterpret_cast<LPARAM>(m_hDelHistoryIcon));
+
+	DeleteObject(hBitmap);
+	ImageList_Destroy(himl);
 
 	for each(auto strPattern in m_pwsdps->m_PatternList)
 	{
@@ -86,6 +98,11 @@ void CWildcardSelectDialog::GetResizableControlInformation(CBaseDialog::DialogSi
 	Control.Constraint = CResizableDialog::CONSTRAINT_X;
 	ControlList.push_back(Control);
 
+	Control.iID = IDC_WILDCARD_CLEAR_HISTORY;
+	Control.Type = CResizableDialog::TYPE_MOVE;
+	Control.Constraint = CResizableDialog::CONSTRAINT_X;
+	ControlList.push_back(Control);
+
 	Control.iID = IDOK;
 	Control.Type = CResizableDialog::TYPE_MOVE;
 	Control.Constraint = CResizableDialog::CONSTRAINT_NONE;
@@ -106,6 +123,24 @@ BOOL CWildcardSelectDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 {
 	switch(LOWORD(wParam))
 	{
+	case IDC_WILDCARD_CLEAR_HISTORY:
+		{
+			if (MessageBox(m_hDlg, _T("Are you sure?"),
+				_T("Delete history entries"), MB_YESNO)==IDYES)
+			{
+				m_pwsdps->m_PatternList.clear();
+
+				HWND hComboBoxEx = GetDlgItem(m_hDlg,IDC_SELECTGROUP_COMBOBOX);
+				int nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
+
+				while (nRes != CB_ERR && nRes>0)
+				{
+					nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
+				}
+			}
+		}
+		break;
+
 	case IDOK:
 		OnOk();
 		break;

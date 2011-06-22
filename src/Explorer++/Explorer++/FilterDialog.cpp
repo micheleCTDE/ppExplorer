@@ -51,6 +51,10 @@ BOOL CFilterDialog::OnInitDialog()
 	m_hDialogIcon = ImageList_GetIcon(himl,SHELLIMAGES_FILTER,ILD_NORMAL);
 	SetClassLongPtr(m_hDlg,GCLP_HICONSM,reinterpret_cast<LONG_PTR>(m_hDialogIcon));
 
+	m_hDelHistoryIcon = ImageList_GetIcon(himl,SHELLIMAGES_DELETE,ILD_NORMAL);
+	SendMessage(GetDlgItem(m_hDlg,IDC_FILTER_CLEAR_HISTORY),BM_SETIMAGE,
+		IMAGE_ICON,reinterpret_cast<LPARAM>(m_hDelHistoryIcon));
+
 	DeleteObject(hBitmap);
 	ImageList_Destroy(himl);
 
@@ -99,6 +103,11 @@ void CFilterDialog::GetResizableControlInformation(CBaseDialog::DialogSizeConstr
 	Control.Constraint = CResizableDialog::CONSTRAINT_X;
 	ControlList.push_back(Control);
 
+	Control.iID = IDC_FILTER_CLEAR_HISTORY;
+	Control.Type = CResizableDialog::TYPE_MOVE;
+	Control.Constraint = CResizableDialog::CONSTRAINT_X;
+	ControlList.push_back(Control);
+
 	Control.iID = IDOK;
 	Control.Type = CResizableDialog::TYPE_MOVE;
 	Control.Constraint = CResizableDialog::CONSTRAINT_NONE;
@@ -119,6 +128,24 @@ BOOL CFilterDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 {
 	switch(LOWORD(wParam))
 	{
+	case IDC_FILTER_CLEAR_HISTORY:
+		{
+			if (MessageBox(m_hDlg, _T("Are you sure?"),
+				_T("Delete history entries"), MB_YESNO)==IDYES)
+			{
+				m_pfdps->m_FilterList.clear();
+
+				HWND hComboBoxEx = GetDlgItem(m_hDlg,IDC_FILTER_COMBOBOX);
+				int nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
+
+				while (nRes != CB_ERR && nRes>0)
+				{
+					nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
+				}
+			}
+		}
+		break;
+
 	case IDOK:
 		OnOk();
 		break;

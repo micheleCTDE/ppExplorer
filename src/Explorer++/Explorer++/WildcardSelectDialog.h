@@ -67,6 +67,7 @@ private:
 
 	IExplorerplusplus	*m_pexpp;
 	BOOL				m_bSelect;
+	HICON				m_hDelHistoryIcon;
 
 	CWildcardSelectDialogPersistentSettings	*m_pwsdps;
 };
