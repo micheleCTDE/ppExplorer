@@ -71,8 +71,6 @@ typedef struct
 	BOOL	bApplyFilter;
 	BOOL	bFilterCaseSensitive;
 	BOOL	bFilterUseRegex;
-	BOOL	bHideSystemFiles;
-	BOOL	bHideLinkExtension;
 	BOOL	bHideRecycleBin;
 	BOOL	bHideSysVolInfo;
 	BOOL	bForceSize;
@@ -88,13 +86,6 @@ typedef struct
 	std::list<Column_t>	*pNetworkConnectionsColumnList;
 	std::list<Column_t>	*pMyNetworkPlacesColumnList;
 } InitialSettings_t;
-
-typedef struct
-{
-	BOOL bShowExtensions;
-	BOOL bShowSizesInBytes;
-} GlobalSettings_t;
-
 typedef struct
 {
 	ULARGE_INTEGER TotalSelectionSize;
@@ -353,7 +344,6 @@ __interface IShellBrowser2 : IUnknown
 	virtual BOOL			QueryDragging(void);
 	virtual void			ColumnClicked(int iColumn);
 	virtual void			QueryCurrentSortModes(std::list<int> *pSortModes);
-	virtual void			SetGlobalSettings(GlobalSettings_t *gs);
 	virtual int				QueryNumSelected(void);
 	virtual size_t			QueryNumActiveColumns(void);
 	virtual void			ToggleGridlines(void);
@@ -366,12 +356,6 @@ __interface IShellBrowser2 : IUnknown
 	virtual void			QueueRename(LPITEMIDLIST pidlItem);
 	virtual void			RefreshAllIcons(void);
 	virtual void			OnDeviceChange(WPARAM wParam,LPARAM lParam);
-	virtual void			SetHideSystemFiles(BOOL bHideSystemFiles);
-	virtual BOOL			GetHideSystemFiles(void);
-	virtual void			SetShowExtensions(BOOL bShowExtensions);
-	virtual BOOL			GetShowExtensions(void);
-	virtual void			SetHideLinkExtension(BOOL bHideLinkExtension);
-	virtual BOOL			GetHideLinkExtension(void);
 	virtual void			SetInsertSorted(BOOL bInsertSorted);
 	virtual BOOL			GetInsertSorted(void);
 	virtual void			SetHideRecycleBin(BOOL bHideRecycleBin);

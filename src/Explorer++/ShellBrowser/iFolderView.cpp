@@ -121,9 +121,6 @@ CFolderView::CFolderView(HWND hOwner,HWND hListView,
 	m_bFilterCaseSensitive	= FALSE;
 	m_bFilterUseRegex		= FALSE;
 	m_bGridlinesActive		= TRUE;
-	m_bShowExtensions		= TRUE;
-	m_bHideSystemFiles		= FALSE;
-	m_bHideLinkExtension	= FALSE;
 	m_bHideRecycleBin		= FALSE;
 	m_bHideSysVolInfo		= FALSE;
 
@@ -491,8 +488,6 @@ void CFolderView::SetUserOptions(InitialSettings_t *is)
 	m_bApplyFilter			= is->bApplyFilter;
 	m_bFilterCaseSensitive	= is->bFilterCaseSensitive;
 	m_bFilterUseRegex		= is->bFilterUseRegex;
-	m_bHideSystemFiles		= is->bHideSystemFiles;
-	m_bHideLinkExtension	= is->bHideLinkExtension;
 	m_bForceSize			= is->bForceSize;
 	m_SizeDisplayFormat		= is->sdf;
 	m_bHideRecycleBin		= is->bHideRecycleBin;
@@ -526,11 +521,6 @@ void CFolderView::CopyColumnsInternal(std::list<Column_t> *pInternalColumns,std:
 
 		pInternalColumns->push_back(ci);
 	}
-}
-
-void CFolderView::SetGlobalSettings(GlobalSettings_t *gs)
-{
-	m_bShowExtensions = gs->bShowExtensions;
 }
 
 int CFolderView::GetId(void)
@@ -599,36 +589,6 @@ HRESULT CFolderView::Refresh()
 	BrowseFolder(m_pidlDirectory,SBSP_SAMEBROWSER|SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
 
 	return S_OK;
-}
-
-void CFolderView::SetHideSystemFiles(BOOL bHideSystemFiles)
-{
-	m_bHideSystemFiles = bHideSystemFiles;
-}
-
-BOOL CFolderView::GetHideSystemFiles(void)
-{
-	return m_bHideSystemFiles;
-}
-
-void CFolderView::SetShowExtensions(BOOL bShowExtensions)
-{
-	m_bShowExtensions = bShowExtensions;
-}
-
-BOOL CFolderView::GetShowExtensions(void)
-{
-	return m_bShowExtensions;
-}
-
-void CFolderView::SetHideLinkExtension(BOOL bHideLinkExtension)
-{
-	m_bHideLinkExtension = bHideLinkExtension;
-}
-
-BOOL CFolderView::GetHideLinkExtension(void)
-{
-	return m_bHideLinkExtension;
 }
 
 void CFolderView::SetInsertSorted(BOOL bInsertSorted)

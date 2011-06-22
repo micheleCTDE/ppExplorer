@@ -986,28 +986,6 @@ BOOL Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 
 	dwAttributes = m_pActiveShellBrowser->QueryFileAttributes(pItem->iItem);
 
-	if((dwAttributes & FILE_ATTRIBUTE_DIRECTORY) != FILE_ATTRIBUTE_DIRECTORY)
-	{
-		BOOL bExtensionHidden = FALSE;
-
-		bExtensionHidden = (!m_bShowExtensionsGlobal) ||
-			(m_bHideLinkExtensionGlobal && lstrcmpi(PathFindExtension(OldName),_T(".lnk")) == 0);
-
-		/* If file extensions are turned off, the new filename
-		will be incorrect (i.e. it will be missing the extension).
-		Therefore, append the extension manually if it is turned
-		off. */
-		if(bExtensionHidden)
-		{
-			TCHAR	*szExt = NULL;
-
-			szExt = PathFindExtension(OldName);
-
-			if(*szExt == '.')
-				StringCchCat(NewFileName,SIZEOF_ARRAY(NewFileName),szExt);
-		}
-	}
-
 	CFileActionHandler::RenamedItem_t RenamedItem;
 	RenamedItem.strOldFilename = OldFileName;
 	RenamedItem.strNewFilename = NewFileName;

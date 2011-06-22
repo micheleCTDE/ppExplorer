@@ -193,8 +193,6 @@ int *pTabObjectIndex)
 		is.bShowInGroups		= FALSE;
 		is.bSortAscending		= TRUE;
 		is.bAutoArrange			= TRUE;
-		is.bHideSystemFiles		= m_bHideSystemFilesGlobal;
-		is.bHideLinkExtension	= m_bHideLinkExtensionGlobal;
 		is.bHideRecycleBin		= m_bHideRecycleBinGlobal;
 		is.bHideSysVolInfo		= m_bHideSysVolInfoGlobal;
 
@@ -277,9 +275,6 @@ int *pTabObjectIndex)
 	m_pFolderView[iTabId]->SetId(iTabId);
 	m_pFolderView[iTabId]->SetResourceModule(g_hLanguageModule);
 
-	m_pShellBrowser[iTabId]->SetHideSystemFiles(m_bHideSystemFilesGlobal);
-	m_pShellBrowser[iTabId]->SetShowExtensions(m_bShowExtensionsGlobal);
-	m_pShellBrowser[iTabId]->SetHideLinkExtension(m_bHideLinkExtensionGlobal);
 	m_pShellBrowser[iTabId]->SetInsertSorted(m_bInsertSorted);
 	m_pShellBrowser[iTabId]->SetHideRecycleBin(m_bHideRecycleBinGlobal);
 	m_pShellBrowser[iTabId]->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
@@ -311,11 +306,6 @@ int *pTabObjectIndex)
 	/* SBSP_SAMEBROWSER is used internally. Ignored
 	by the shellbrowser. */
 	uFlags = SBSP_ABSOLUTE;
-
-	/* These settings are applied to all tabs (i.e. they
-	are not tab specific). Send them to the browser
-	regardless of whether it loads its own settings or not. */
-	PushGlobalSettingsToTab(iTabId);
 
 	hr = m_pShellBrowser[iTabId]->BrowseFolder(pidlDirectory,uFlags);
 

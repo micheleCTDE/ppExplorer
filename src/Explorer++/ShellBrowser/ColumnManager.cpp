@@ -463,7 +463,7 @@ int CFolderView::SetNameColumnData(HWND hListView,int iItem,int iColumn)
 	if(bItem)
 	{
 		ListView_SetItemText(hListView,iItem,iColumn,
-			ProcessItemFileName((int)File.lParam));
+			m_pExtraItemInfo[File.lParam].szDisplayName);
 	}
 
 	return m_nTotalItems;

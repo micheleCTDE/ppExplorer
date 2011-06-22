@@ -187,7 +187,7 @@ void inline CFolderView::InsertAwaitingItems(BOOL bInsertIntoGroup)
 		if(!IsFileFiltered(itr->iItemInternal))
 		{
 			lv.iItem	= itr->iItem;
-			lv.pszText	= ProcessItemFileName(itr->iItemInternal);
+			lv.pszText	= m_pExtraItemInfo[itr->iItemInternal].szDisplayName;
 			lv.iImage	= I_IMAGECALLBACK;
 			lv.lParam	= itr->iItemInternal;
 
@@ -308,7 +308,6 @@ void inline CFolderView::InsertAwaitingItems(BOOL bInsertIntoGroup)
 
 BOOL CFolderView::IsFileFiltered(int iItemInternal)
 {
-	BOOL bHideSystemFile	= FALSE;
 	BOOL bFilenameFiltered	= FALSE;
 	BOOL bHideRecycleBin	= FALSE;
 	BOOL bHideSysVolInfo	= FALSE;
@@ -317,13 +316,6 @@ BOOL CFolderView::IsFileFiltered(int iItemInternal)
 	if(m_bApplyFilter)
 	{
 		bFilenameFiltered = IsFilenameFiltered(m_pExtraItemInfo[iItemInternal].szDisplayName);
-	}
-
-	// Hides system files
-	if(m_bHideSystemFiles)
-	{
-		bHideSystemFile = (m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_SYSTEM)
-			== FILE_ATTRIBUTE_SYSTEM;
 	}
 
 	// Hides $RECYCLE.BIN folder
@@ -346,54 +338,7 @@ BOOL CFolderView::IsFileFiltered(int iItemInternal)
 			bHideSysVolInfo = TRUE;
 	}
 
-	return bFilenameFiltered || bHideSystemFile || bHideRecycleBin || bHideSysVolInfo;
-}
-
-/* Processes an items filename. Essentially checks
-if the extension (if any) needs to be removed, and
-removes it if it does. */
-TCHAR *CFolderView::ProcessItemFileName(int iItemInternal)
-{
-	BOOL bHideExtension = FALSE;
-	TCHAR *pExt = NULL;
-	TCHAR *pszDisplay = NULL;
-
-	if(m_bHideLinkExtension &&
-		((m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != FILE_ATTRIBUTE_DIRECTORY))
-	{
-		pExt = PathFindExtension(m_pExtraItemInfo[iItemInternal].szDisplayName);
-
-		if(*pExt != '\0')
-		{
-			if(lstrcmpi(pExt,_T(".lnk")) == 0)
-				bHideExtension = TRUE;
-		}
-	}
-
-	/* We'll hide the extension, provided it is meant
-	to be hidden, and the filename does not begin with
-	a period, and the item is not a directory. */
-	if((!m_bShowExtensions || bHideExtension) &&
-		m_pExtraItemInfo[iItemInternal].szDisplayName[0] != '.' &&
-		(m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != FILE_ATTRIBUTE_DIRECTORY)
-	{
-		static TCHAR szDisplayName[MAX_PATH];
-
-		StringCchCopy(szDisplayName,SIZEOF_ARRAY(szDisplayName),
-			m_pExtraItemInfo[iItemInternal].szDisplayName);
-
-		/* Strip the extension. */
-		PathRemoveExtension(szDisplayName);
-
-		/* The item will now be shown without its extension. */
-		pszDisplay = szDisplayName;
-	}
-	else
-	{
-		pszDisplay = m_pExtraItemInfo[iItemInternal].szDisplayName;
-	}
-
-	return pszDisplay;
+	return bFilenameFiltered || bHideRecycleBin || bHideSysVolInfo;
 }
 
 void CFolderView::RemoveItem(int iItemInternal)

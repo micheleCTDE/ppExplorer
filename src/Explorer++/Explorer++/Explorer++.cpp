@@ -299,10 +299,7 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bShowTabBarAtBottom			= FALSE;
 
 	/* Global options. */
-	m_bShowExtensionsGlobal			= TRUE;
 	m_bShowGridlinesGlobal			= TRUE;
-	m_bHideSystemFilesGlobal		= FALSE;
-	m_bHideLinkExtensionGlobal		= FALSE;
 	m_bHideRecycleBinGlobal			= FALSE;
 	m_bHideSysVolInfoGlobal			= FALSE;
 }

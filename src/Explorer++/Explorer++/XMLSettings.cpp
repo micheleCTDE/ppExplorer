@@ -60,7 +60,6 @@ will need to be changed correspondingly. */
 #define HASH_SHOWADDRESSBAR			3302864385
 #define HASH_SHOWBOOKMARKSTOOLBAR	1216493954
 #define HASH_SHOWDRIVESTOOLBAR		899091590
-#define HASH_SHOWEXTENSIONS			3743594966
 #define HASH_SHOWFOLDERS			948345109
 #define HASH_SHOWFULLTITLEPATH		1871292168
 #define HASH_SHOWGRIDLINESGLOBAL	1707929656
@@ -79,8 +78,6 @@ will need to be changed correspondingly. */
 #define HASH_EXTENDTABCONTROL		4097866437
 #define HASH_REPLACEEXPLORERMODE	2422294263
 #define HASH_SHOWUSERNAMETITLEBAR	2618183549
-#define HASH_HIDESYSTEMFILESGLOBAL	1667356744
-#define HASH_HIDELINKEXTENSIONGLOBAL	1073100667
 #define HASH_HIDERECYCLEBINGLOBAL	3329734032
 #define HASH_HIDESYSVOLINFOGLOBAL	3592382252
 #define HASH_ALLOWMULTIPLEINSTANCES	3463984536
@@ -233,11 +230,7 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HandleZipFiles"),NXMLSettings::EncodeBoolValue(m_bHandleZipFiles));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideLinkExtensionGlobal"),NXMLSettings::EncodeBoolValue(m_bHideLinkExtensionGlobal));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideRecycleBinGlobal"),NXMLSettings::EncodeBoolValue(m_bHideRecycleBinGlobal));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideSystemFilesGlobal"),NXMLSettings::EncodeBoolValue(m_bHideSystemFilesGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideSysVolInfoGlobal"),NXMLSettings::EncodeBoolValue(m_bHideSysVolInfoGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -279,8 +272,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowBookmarksToolbar"),NXMLSettings::EncodeBoolValue(m_bShowBookmarksToolbar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowDrivesToolbar"),NXMLSettings::EncodeBoolValue(m_bShowDrivesToolbar));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowExtensions"),NXMLSettings::EncodeBoolValue(m_bShowExtensionsGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFolders"),NXMLSettings::EncodeBoolValue(m_bShowFolders));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -1632,14 +1623,6 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_bHandleZipFiles = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_HIDELINKEXTENSIONGLOBAL:
-		m_bHideLinkExtensionGlobal = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_HIDESYSTEMFILESGLOBAL:
-		m_bHideSystemFilesGlobal = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
 	case HASH_INSERTSORTED:
 		m_bInsertSorted = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
@@ -1703,10 +1686,6 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	case HASH_SHOWDRIVESTOOLBAR:
 		m_bShowDrivesToolbar = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_SHOWEXTENSIONS:
-		m_bShowExtensionsGlobal = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_SHOWFOLDERS:

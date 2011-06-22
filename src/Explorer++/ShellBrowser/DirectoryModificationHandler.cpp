@@ -581,7 +581,7 @@ void CFolderView::RenameItem(int iItemInternal,TCHAR *szNewFileName)
 						lvItem.iItem		= iItem;
 						lvItem.iSubItem		= 0;
 						lvItem.iImage		= shfi.iIcon;
-						lvItem.pszText		= ProcessItemFileName(iItemInternal);
+						lvItem.pszText		= m_pExtraItemInfo[iItemInternal].szDisplayName;
 						lvItem.stateMask	= LVIS_OVERLAYMASK;
 
 						/* As well as resetting the items icon, we'll also set

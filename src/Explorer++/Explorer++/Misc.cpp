@@ -1073,35 +1073,6 @@ void *pData)
 	LeaveCriticalSection(&g_csDirMonCallback);
 }
 
-void Explorerplusplus::PushGlobalSettingsToTab(int iTabId)
-{
-	GlobalSettings_t gs;	
-
-	/* These settings are global to the whole program. */
-	gs.bShowExtensions		= m_bShowExtensionsGlobal;
-
-	m_pShellBrowser[iTabId]->SetGlobalSettings(&gs);
-}
-
-void Explorerplusplus::PushGlobalSettingsToAllTabs(void)
-{
-	TCITEM	tcItem;
-	int		nTabs;
-	int		i = 0;
-
-	nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
-
-	for(i = 0;i < nTabs;i++)
-	{
-		tcItem.mask	= TCIF_PARAM;
-		TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
-
-		PushGlobalSettingsToTab((int)tcItem.lParam);
-	}
-
-	RefreshAllTabs();
-}
-
 void Explorerplusplus::CreateViewsMenu(POINT *ptOrigin)
 {
 	UINT	uViewMode;

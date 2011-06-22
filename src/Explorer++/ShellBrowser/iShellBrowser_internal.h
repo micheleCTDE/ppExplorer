@@ -279,7 +279,6 @@ public:
 
 	/* Settings. */
 	void				SetUserOptions(InitialSettings_t *is);
-	void				SetGlobalSettings(GlobalSettings_t *gs);
 	InitialSettings_t	*QueryUserOptions(void);
 
 	/* ID. */
@@ -440,7 +439,6 @@ private:
 	HRESULT				ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,BOOL *bWriteHistory);
 	void inline			InsertAwaitingItems(BOOL bInsertIntoGroup);
 	BOOL				IsFileFiltered(int iItemInternal);
-	TCHAR				*ProcessItemFileName(int iItemInternal);
 	HRESULT inline		AddItemInternal(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName,int iItemIndex,BOOL bPosition);
 	HRESULT inline		AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition);
 	int inline			SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName);
@@ -567,12 +565,6 @@ private:
 	void				ApplyHeaderSortArrow(void);
 	void				QueryFullItemNameInternal(int iItemInternal,TCHAR *szFullFileName);
 	void				CopyColumnsInternal(std::list<Column_t> *pInternalColumns,std::list<Column_t> *pColumns);
-	void				SetHideSystemFiles(BOOL bHideSystemFiles);
-	BOOL				GetHideSystemFiles(void);
-	void				SetShowExtensions(BOOL bShowExtensions);
-	BOOL				GetShowExtensions(void);
-	void				SetHideLinkExtension(BOOL bHideLinkExtension);
-	BOOL				GetHideLinkExtension(void);
 	void				SetInsertSorted(BOOL bInsertSorted);
 	BOOL				GetInsertSorted(void);
 	void				SetHideRecycleBin(BOOL bHideRecycleBin);
@@ -653,9 +645,6 @@ private:
 	BOOL				m_bShowInGroups;
 	BOOL				m_bSortAscending;
 	BOOL				m_bGridlinesActive;
-	BOOL				m_bShowExtensions;
-	BOOL				m_bHideSystemFiles;
-	BOOL				m_bHideLinkExtension;
 	BOOL				m_bInsertSorted;
 	BOOL				m_bHideRecycleBin;
 	BOOL				m_bHideSysVolInfo;

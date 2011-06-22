@@ -768,8 +768,6 @@ private:
 	void					AddLanguages(HWND hDlg);
 	WORD					AddLanguageToComboBox(HWND hComboBox,TCHAR *szImageDirectory,TCHAR *szFileName);
 	int						GetLanguageIDFromIndex(HWND hDlg,int iIndex);
-	void					PushGlobalSettingsToTab(int iTabId);
-	void					PushGlobalSettingsToAllTabs(void);
 	void					CreateViewsMenu(POINT *ptOrigin);
 	void					SetMenuItemBitmap(HMENU hMenu,UINT ItemID,int iBitmap);
 	void					SetMenuOwnerDraw(HMENU hMenu);
@@ -925,10 +923,7 @@ private:
 	UINT					m_InfoTipType;
 
 	/* Global options. */
-	BOOL					m_bShowExtensionsGlobal;
 	BOOL					m_bShowGridlinesGlobal;
-	BOOL					m_bHideSystemFilesGlobal;
-	BOOL					m_bHideLinkExtensionGlobal;
 	BOOL					m_bHideRecycleBinGlobal;
 	BOOL					m_bHideSysVolInfoGlobal;
 	
