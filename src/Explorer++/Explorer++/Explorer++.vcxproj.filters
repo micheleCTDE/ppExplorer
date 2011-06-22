@@ -70,9 +70,6 @@
     <ClCompile Include="BookmarkHandler.cpp">
       <Filter>Source Files\Bookmarks</Filter>
     </ClCompile>
-    <ClCompile Include="BookmarkToolbarDropHandler.cpp">
-      <Filter>Source Files\Bookmarks</Filter>
-    </ClCompile>
     <ClCompile Include="ApplicationToolbarDropHandler.cpp">
       <Filter>Source Files\Toolbars</Filter>
     </ClCompile>
@@ -92,9 +89,6 @@
       <Filter>Source Files\Dialogs</Filter>
     </ClCompile>
     <ClCompile Include="NewBookmarkFolderDialog.cpp">
-      <Filter>Source Files\Bookmarks</Filter>
-    </ClCompile>
-    <ClCompile Include="OrganizeBookmarksDialog.cpp">
       <Filter>Source Files\Bookmarks</Filter>
     </ClCompile>
     <ClCompile Include="WildcardSelectDialog.cpp">
@@ -136,11 +130,12 @@
     <ClCompile Include="MsgHandler.cpp">
       <Filter>Source Files\Handlers</Filter>
     </ClCompile>
-    <ClCompile Include="ManageBookmarksDialog.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
+    <ClCompile Include="stdafx.cpp" />
     <ClCompile Include="BookmarkHelper.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Bookmarks</Filter>
+    </ClCompile>
+    <ClCompile Include="ManageBookmarksDialog.cpp">
+      <Filter>Source Files\Bookmarks</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
