@@ -20,7 +20,6 @@
 #include "../Helper/Helper.h"
 #include "../Helper/RegistrySettings.h"
 #include "../Helper/XMLSettings.h"
-#include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 
 #define REG_WILDCARD_PATTERN_KEY	_T("Patterns")
@@ -157,54 +156,52 @@ void CWildcardSelectDialog::OnOk()
 {
 	TCHAR szPattern[512];
 
-	GetDlgItemText(m_hDlg,IDC_SELECTGROUP_COMBOBOX,
-		szPattern,SIZEOF_ARRAY(szPattern));
+	GetDlgItemText(m_hDlg,IDC_SELECTGROUP_COMBOBOX,szPattern,SIZEOF_ARRAY(szPattern));
 
 	if(lstrcmp(szPattern,EMPTY_STRING) != 0)
 	{
-		SelectItems(szPattern);
-
-		bool bStorePattern = true;
-
-		/* If the current text isn't the same as the
-		most recent text (if any), add it to the history
-		list. */
-		auto itr = m_pwsdps->m_PatternList.begin();
-
-		if(itr != m_pwsdps->m_PatternList.end())
+		/* Save the pattern. If it is already in the list, move the pattern
+		   to the first position */
+		if (m_pwsdps->m_PatternList.empty() ||
+			lstrcmp(szPattern,m_pwsdps->m_PatternList.begin()->c_str()) != 0)
 		{
-			if(lstrcmp(itr->c_str(),szPattern) == 0)
+			// Search against old entries
+			if (!m_pwsdps->m_PatternList.empty())
 			{
-				bStorePattern = false;
+				std::list<std::wstring>::iterator itr;
+				
+				for (itr = m_pwsdps->m_PatternList.begin();
+				     itr != m_pwsdps->m_PatternList.end(); itr++)
+				{
+					if (lstrcmp(szPattern,itr->c_str()) == 0)
+					{
+						// Remove old entry, since it will be pushed back at the beginning
+						m_pwsdps->m_PatternList.erase(itr);
+						break;
+					}
+				}
 			}
+			
+			// Save
+			m_pwsdps->m_PatternList.push_front(szPattern);
 		}
 
-		if(bStorePattern)
+		HWND hListView = m_pexpp->GetActiveListView();
+		int nItems = ListView_GetItemCount(hListView);
+
+		for (int i=0; i<nItems; i++)
 		{
-			m_pwsdps->m_PatternList.push_front(szPattern);
+			TCHAR szFilename[MAX_PATH];
+			m_pexpp->GetActiveShellBrowser()->QueryName(i,szFilename);
+
+			if(CheckWildcardMatch(szPattern,szFilename,FALSE) == 1)
+			{
+				ListView_SelectItem(hListView,i,m_bSelect);
+			}
 		}
 	}
 
 	EndDialog(m_hDlg,1);
-}
-
-void CWildcardSelectDialog::SelectItems(TCHAR *szPattern)
-{
-	HWND hListView = m_pexpp->GetActiveListView();
-
-	int nItems = ListView_GetItemCount(hListView);
-
-	for(int i = 0;i < nItems;i++)
-	{
-		TCHAR szFilename[MAX_PATH];
-
-		m_pexpp->GetActiveShellBrowser()->QueryName(i,szFilename);
-
-		if(CheckWildcardMatch(szPattern,szFilename,FALSE) == 1)
-		{
-			NListView::ListView_SelectItem(hListView,i,m_bSelect);
-		}
-	}
 }
 
 void CWildcardSelectDialog::OnCancel()

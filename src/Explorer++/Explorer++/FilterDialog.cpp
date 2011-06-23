@@ -173,49 +173,47 @@ BOOL CFilterDialog::OnDestroy()
 
 void CFilterDialog::OnOk()
 {
-	HWND hComboBox = GetDlgItem(m_hDlg,IDC_FILTER_COMBOBOX);
+	TCHAR szPattern[512];
 
-	int iBufSize = GetWindowTextLength(hComboBox);
+	GetDlgItemText(m_hDlg,IDC_FILTER_COMBOBOX,szPattern,SIZEOF_ARRAY(szPattern));
 
-	TCHAR *pszFilter = new TCHAR[iBufSize + 1];
-
-	SendMessage(hComboBox,WM_GETTEXT,iBufSize + 1,
-		reinterpret_cast<LPARAM>(pszFilter));
-
-	bool bFound = false;
-
-	/* If the entry already exists in the list,
-	simply move the existing entry to the start.
-	Otherwise, insert it at the start. */
-	for(auto itr = m_pfdps->m_FilterList.begin();itr != m_pfdps->m_FilterList.end();itr++)
+	if(lstrcmp(szPattern,EMPTY_STRING) != 0)
 	{
-		if(lstrcmp(pszFilter,itr->c_str()) == 0)
+		/* Save the pattern. If it is already in the list, move the pattern
+		   to the first position */
+		if (m_pfdps->m_FilterList.empty() ||
+			lstrcmp(szPattern,m_pfdps->m_FilterList.begin()->c_str()) != 0)
 		{
-			std::iter_swap(itr,m_pfdps->m_FilterList.begin());
-
-			bFound = true;
-			break;
+			// Search against old entries
+			if (!m_pfdps->m_FilterList.empty())
+			{
+				std::list<std::wstring>::iterator itr;
+				
+				for (itr = m_pfdps->m_FilterList.begin();
+				     itr != m_pfdps->m_FilterList.end(); itr++)
+				{
+					if (lstrcmp(szPattern,itr->c_str()) == 0)
+					{
+						// Remove old entry, since it will be pushed back at the beginning
+						m_pfdps->m_FilterList.erase(itr);
+						break;
+					}
+				}
+			}
+			
+			// Save
+			m_pfdps->m_FilterList.push_front(szPattern);
 		}
+
+		m_pexpp->GetActiveShellBrowser()->SetFilterCaseSensitive(IsDlgButtonChecked(
+								m_hDlg,IDC_FILTERS_CASESENSITIVE) == BST_CHECKED);
+		m_pexpp->GetActiveShellBrowser()->SetFilterUseRegex(IsDlgButtonChecked(
+								m_hDlg,IDC_FILTERS_USEREGEX) == BST_CHECKED);
+		m_pexpp->GetActiveShellBrowser()->SetFilterPattern(szPattern);
+		m_pexpp->GetActiveShellBrowser()->ApplyFilter(TRUE);
+
+		m_pexpp->RefreshTab(m_pexpp->GetCurrentTabId());
 	}
-
-	if(!bFound)
-	{
-		m_pfdps->m_FilterList.push_front(pszFilter);
-	}
-
-	m_pexpp->GetActiveShellBrowser()->SetFilterCaseSensitive(IsDlgButtonChecked(
-							m_hDlg,IDC_FILTERS_CASESENSITIVE) == BST_CHECKED);
-
-	m_pexpp->GetActiveShellBrowser()->SetFilterUseRegex(IsDlgButtonChecked(
-							m_hDlg,IDC_FILTERS_USEREGEX) == BST_CHECKED);
-
-	m_pexpp->GetActiveShellBrowser()->SetFilterPattern(pszFilter);
-
-	m_pexpp->GetActiveShellBrowser()->ApplyFilter(TRUE);
-
-	m_pexpp->RefreshTab(m_pexpp->GetCurrentTabId());
-
-	delete[] pszFilter;
 
 	EndDialog(m_hDlg,1);
 }

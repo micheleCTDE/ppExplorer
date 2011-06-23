@@ -515,15 +515,35 @@ void CSearchDialog::OnSearch()
 		if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_SYSTEM) == BST_CHECKED)
 			dwAttributes |= FILE_ATTRIBUTE_SYSTEM;
 
-		/* Save the search directory and search pattern (only if they are not
-		the same as the most recent entry). */
-		if(m_sdps->m_SearchDirectories.empty() ||
+		/* Save the directory pattern. If it is already in the list,
+		   move the pattern to the first position */
+		if (m_sdps->m_SearchDirectories.empty() ||
 			lstrcmp(szBaseDirectory,m_sdps->m_SearchDirectories.begin()->c_str()) != 0)
 		{
-			m_sdps->m_SearchDirectories.push_front(szBaseDirectory);
-
 			HWND hComboBoxEx = GetDlgItem(m_hDlg,IDC_COMBO_DIRECTORY);
 			HWND hComboBox = reinterpret_cast<HWND>(SendMessage(hComboBoxEx,CBEM_GETCOMBOCONTROL,0,0));
+
+			// Search against old entries
+			if (!m_sdps->m_SearchDirectories.empty())
+			{
+				std::list<std::wstring>::iterator itr;
+				
+				int j;
+				for (itr = m_sdps->m_SearchDirectories.begin(), j=0;
+				     itr != m_sdps->m_SearchDirectories.end(); itr++, j++)
+				{
+					if (lstrcmp(szBaseDirectory,itr->c_str()) == 0)
+					{
+						// Remove old entry, since it will be pushed back at the beginning
+						m_sdps->m_SearchDirectories.erase(itr);
+						SendMessage(hComboBoxEx,CBEM_DELETEITEM,j,0);
+						break;
+					}
+				}
+			}
+			
+			// Save
+			m_sdps->m_SearchDirectories.push_front(szBaseDirectory);
 
 			COMBOBOXEXITEM cbi;
 			cbi.mask	= CBEIF_TEXT;
@@ -534,13 +554,35 @@ void CSearchDialog::OnSearch()
 			ComboBox_SetCurSel(hComboBox,0);
 		}
 
-		if(m_sdps->m_SearchPatterns.empty() ||
+		/* Save the filename pattern. If it is already in the list,
+		   move the pattern to the first position */
+		if (m_sdps->m_SearchPatterns.empty() ||
 			lstrcmp(szSearchPattern,m_sdps->m_SearchPatterns.begin()->c_str()) != 0)
 		{
-			m_sdps->m_SearchPatterns.push_front(szSearchPattern);
-
 			HWND hComboBoxEx = GetDlgItem(m_hDlg,IDC_COMBO_NAME);
 			HWND hComboBox = (HWND)SendMessage(hComboBoxEx,CBEM_GETCOMBOCONTROL,0,0);
+
+			// Search against old entries
+			if (!m_sdps->m_SearchPatterns.empty())
+			{
+				std::list<std::wstring>::iterator itr;
+				
+				int j;
+				for (itr = m_sdps->m_SearchPatterns.begin(), j=0;
+				     itr != m_sdps->m_SearchPatterns.end(); itr++, j++)
+				{
+					if (lstrcmp(szSearchPattern,itr->c_str()) == 0)
+					{
+						// Remove old entry, since it will be pushed back at the beginning
+						m_sdps->m_SearchPatterns.erase(itr);
+						SendMessage(hComboBoxEx,CBEM_DELETEITEM,j,0);
+						break;
+					}
+				}
+			}
+			
+			// Save
+			m_sdps->m_SearchPatterns.push_front(szSearchPattern);
 
 			COMBOBOXEXITEM cbi;
 			cbi.mask	= CBEIF_TEXT;

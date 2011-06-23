@@ -63,7 +63,6 @@ private:
 
 	void				OnOk();
 	void				OnCancel();
-	void				SelectItems(TCHAR *szPattern);
 
 	IExplorerplusplus	*m_pexpp;
 	BOOL				m_bSelect;

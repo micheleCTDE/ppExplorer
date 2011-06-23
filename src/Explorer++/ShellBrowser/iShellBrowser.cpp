@@ -1361,7 +1361,7 @@ int CFolderView::QueryNumSelected(void)
 
 void CFolderView::QueryFolderInfo(FolderInfo_t *pFolderInfo)
 {
-	pFolderInfo->TotalSelectionSize.QuadPart	= m_ulFileSelectionSize.QuadPart;
+	pFolderInfo->TotalSelectionSize.QuadPart = m_ulFileSelectionSize.QuadPart;
 }
 
 void CFolderView::DetermineFolderVirtual(LPITEMIDLIST pidlDirectory)
