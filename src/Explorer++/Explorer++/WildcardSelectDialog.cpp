@@ -21,6 +21,7 @@
 #include "../Helper/RegistrySettings.h"
 #include "../Helper/XMLSettings.h"
 #include "../Helper/Macros.h"
+#include "../Helper/ListViewHelper.h"
 
 #define REG_WILDCARD_PATTERN_KEY	_T("Patterns")
 #define REG_WILDCARD_PATTERN_ENTRY	_T("Pattern_")
@@ -196,7 +197,7 @@ void CWildcardSelectDialog::OnOk()
 
 			if(CheckWildcardMatch(szPattern,szFilename,FALSE) == 1)
 			{
-				ListView_SelectItem(hListView,i,m_bSelect);
+				NListView::ListView_SelectItem(hListView,i,m_bSelect);
 			}
 		}
 	}
