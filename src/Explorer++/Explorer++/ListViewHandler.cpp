@@ -1274,8 +1274,7 @@ void Explorerplusplus::OnListViewItemRClick(POINT *pCursorPos)
 
 		LPITEMIDLIST pidlDirectory = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 
-		CFileContextMenuManager fcmm(m_hActiveListView,pidlDirectory,
-			pidlList);
+		CFileContextMenuManager fcmm(m_hActiveListView,pidlDirectory,pidlList);
 
 		FileContextMenuInfo_t fcmi;
 		fcmi.uFrom = FROM_LISTVIEW;

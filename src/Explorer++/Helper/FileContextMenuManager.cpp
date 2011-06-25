@@ -25,6 +25,10 @@ LRESULT CALLBACK ShellMenuHookProcStub(HWND hwnd,UINT Msg,WPARAM wParam,
 CFileContextMenuManager::CFileContextMenuManager(HWND hwnd,
 	LPITEMIDLIST pidlParent,std::list<LPITEMIDLIST> pidlItemList)
 {
+	m_pShellContext3 = NULL;
+	m_pShellContext2 = NULL;
+	m_pShellContext = NULL;
+
 	IContextMenu *pContextMenu = NULL;
 	HRESULT hr;
 
@@ -88,10 +92,6 @@ CFileContextMenuManager::CFileContextMenuManager(HWND hwnd,
 
 	if(SUCCEEDED(hr))
 	{
-		m_pShellContext3 = NULL;
-		m_pShellContext2 = NULL;
-		m_pShellContext = NULL;
-
 		/* First, try to get IContextMenu3, then IContextMenu2, and if neither of these
 		are available, IContextMenu. */
 		hr = pContextMenu->QueryInterface(IID_IContextMenu3,

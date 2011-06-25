@@ -59,6 +59,7 @@ private:
 	int				m_iColumnWidth0;
 	int				m_iColumnWidth1;
 	int				m_iColumnWidth2;
+	int				m_iColumnWidth3;
 };
 
 class CSearch : public CReferenceCount
@@ -113,6 +114,7 @@ public:
 	int CALLBACK	SortResultsByName(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK	SortResultsByType(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK	SortResultsByPath(LPARAM lParam1,LPARAM lParam2);
+	int CALLBACK	SortResultsByDateModified(LPARAM lParam1,LPARAM lParam2);
 
 protected:
 
@@ -124,10 +126,9 @@ protected:
 	BOOL	OnNcDestroy();
 
 	void	SaveState();
-
 	void	OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam);
-
 	void	GetResizableControlInformation(CBaseDialog::DialogSizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);
+	void	OnListRClick();
 
 private:
 
@@ -145,12 +146,20 @@ private:
 	{
 		SORT_NAME,
 		SORT_TYPE,
-		SORT_PATH
+		SORT_PATH,
+		SORT_DATE_MODIFIED
 	};
 
 	struct ColumnInfo_t
 	{
 		SortMode_t	SearchMode;
+	};
+
+	struct SearchedFileInfo_t
+	{
+		std::wstring FullFilename;  // including extension
+		std::wstring Extension;
+		WIN32_FILE_ATTRIBUTE_DATA FileAttributeData;
 	};
 
 	void	OnSearch();
@@ -170,7 +179,7 @@ private:
 	/* Listview item information. */
 	/* TODO: These are AWAITING search items. */
 	std::list<LPITEMIDLIST>		m_SearchItems;
-	std::unordered_map<int,std::wstring>	m_SearchItemsMapInternal;
+	std::unordered_map<int,SearchedFileInfo_t> m_SearchFilesMap;
 	int							m_iInternalIndex;
 	std::vector<ColumnInfo_t>	m_Columns;
 	SortMode_t					m_SortMode;
