@@ -356,12 +356,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case TOOLBAR_DELETE:
 		case IDM_FILE_DELETE:
-			OnFileDelete(FALSE);
-			break;
-
-		case TOOLBAR_DELETEPERMANENTLY:
-		case IDM_FILE_DELETEPERMANENTLY:
-			OnFileDelete(TRUE);
+			OnFileDelete();
 			break;
 
 		case IDM_FILE_RENAME:

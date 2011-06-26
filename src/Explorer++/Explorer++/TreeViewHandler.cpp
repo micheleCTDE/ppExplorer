@@ -140,11 +140,10 @@ void Explorerplusplus::OnTreeViewFileRename(void)
 	TreeView_EditLabel(m_hTreeView,hItem);
 }
 
-void Explorerplusplus::OnTreeViewFileDelete(BOOL bPermanent)
+void Explorerplusplus::OnTreeViewFileDelete(void)
 {
 	HTREEITEM		hItem, hParentItem;
 	LPITEMIDLIST	pidl = NULL;
-	DWORD			fMask = 0;
 	HRESULT			hr;
 
 	hItem		= TreeView_GetSelection(m_hTreeView);
@@ -156,36 +155,10 @@ void Explorerplusplus::OnTreeViewFileDelete(BOOL bPermanent)
 	if(hItem != NULL)
 	{
 		pidl = m_pMyTreeView->BuildPath(hItem);
-
-		if(bPermanent)
-		{
-			fMask = CMIC_MASK_SHIFT_DOWN;
-		}
-
-		hr = ExecuteActionFromContextMenu(pidl,NULL,0,_T("delete"),fMask);
+		hr = ExecuteActionFromContextMenu(pidl,NULL,0,_T("delete"),CMIC_MASK_SHIFT_DOWN);
 
 		CoTaskMemFree(pidl);
 	}
-}
-
-void Explorerplusplus::OnTreeViewFileDeletePermanent(void)
-{
-	HTREEITEM hItem;
-	LPITEMIDLIST pidl	= NULL;
-	TCHAR szPath[MAX_PATH + 1];
-
-	hItem = TreeView_GetSelection(m_hTreeView);
-
-	pidl = m_pMyTreeView->BuildPath(hItem);
-
-	GetDisplayName(pidl,szPath,SHGDN_FORPARSING);
-
-	szPath[lstrlen(szPath) + 1] = '\0';
-
-	/* TODO: */
-	//DeleteFilesPermanently(m_hTreeView,szPath);
-
-	CoTaskMemFree(pidl);
 }
 
 void Explorerplusplus::OnTreeViewRightClick(WPARAM wParam,LPARAM lParam)
@@ -576,10 +549,7 @@ LRESULT Explorerplusplus::OnTreeViewKeyDown(LPARAM lParam)
 	switch(nmtvkd->wVKey)
 	{
 	case VK_DELETE:
-		if(GetKeyState(VK_SHIFT) & 0x80)
-			OnTreeViewFileDelete(TRUE);
-		else
-			OnTreeViewFileDelete(FALSE);
+		OnTreeViewFileDelete();
 		break;
 
 	case 'C':

@@ -502,10 +502,7 @@ LRESULT Explorerplusplus::OnListViewKeyDown(LPARAM lParam)
 			break;
 
 		case VK_DELETE:
-			if(GetKeyState(VK_SHIFT) & 0x80)
-				OnListViewFileDelete(TRUE);
-			else
-				OnListViewFileDelete(FALSE);
+			OnListViewFileDelete();
 			break;
 
 		case VK_BACK:
@@ -1512,7 +1509,7 @@ HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType
 	return hr;
 }
 
-void Explorerplusplus::OnListViewFileDelete(BOOL bPermanent)
+void Explorerplusplus::OnListViewFileDelete(void)
 {
 	int nSelected = ListView_GetSelectedCount(m_hActiveListView);
 
@@ -1531,7 +1528,7 @@ void Explorerplusplus::OnListViewFileDelete(BOOL bPermanent)
 		FullFilenameList.push_back(szFullFilename);
 	}
 
-	m_FileActionHandler.DeleteFiles(m_hContainer,FullFilenameList,bPermanent);
+	m_FileActionHandler.DeleteFiles(m_hContainer,FullFilenameList);
 }
 
 void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)

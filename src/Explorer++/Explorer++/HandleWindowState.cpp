@@ -68,7 +68,6 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 
 	lEnableMenuItem(hProgramMenu,IDM_FILE_RENAME,IsRenamePossible());
 	lEnableMenuItem(hProgramMenu,IDM_FILE_DELETE,IsDeletionPossible());
-	lEnableMenuItem(hProgramMenu,IDM_FILE_DELETEPERMANENTLY,IsDeletionPossible());
 	lEnableMenuItem(hProgramMenu,IDM_FILE_PROPERTIES,CanShowFileProperties());
 
 	lEnableMenuItem(hProgramMenu,IDM_EDIT_UNDO,m_FileActionHandler.CanUndo());

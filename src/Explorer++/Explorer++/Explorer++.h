@@ -102,7 +102,7 @@ static const int ToolbarButtons[] =
 {TOOLBAR_BACK,TOOLBAR_FORWARD,TOOLBAR_UP,
 TOOLBAR_FOLDERS,TOOLBAR_COPYTO,TOOLBAR_MOVETO,
 TOOLBAR_NEWFOLDER,TOOLBAR_CUT,TOOLBAR_COPY,
-TOOLBAR_PASTE,TOOLBAR_DELETE,TOOLBAR_DELETEPERMANENTLY,TOOLBAR_VIEWS,
+TOOLBAR_PASTE,TOOLBAR_DELETE,TOOLBAR_VIEWS,
 TOOLBAR_SEARCH,TOOLBAR_PROPERTIES,TOOLBAR_REFRESH,TOOLBAR_APPLYFILTER};
 
 class Explorerplusplus : public IDropTarget, public IServiceProvider,
@@ -353,7 +353,7 @@ private:
 	void					OnWindowCreate(void);
 	void					OnComboBoxKeyDown(WPARAM wParam);
 	void					OnFileRename(WPARAM wParam);
-	void					OnFileDelete(BOOL bPermanent);
+	void					OnFileDelete(void);
 	void					OnWildcardSelect(BOOL bSelect);
 	void					OnSaveFileSlack(void);
 	void					OnDirChanged(int iTabId);
@@ -429,7 +429,7 @@ private:
 	BOOL					OnListViewBeginLabelEdit(LPARAM lParam);
 	BOOL					OnListViewEndLabelEdit(LPARAM lParam);
 	void					OnListViewGetDisplayInfo(LPARAM lParam);
-	void					OnListViewFileDelete(BOOL bPermanent);
+	void					OnListViewFileDelete(void);
 	void					OnListViewRClick(HWND hParent,POINT *pCursorPos);
 	void					OnListViewBackgroundRClick(POINT *pCursorPos);
 	void					OnListViewItemRClick(POINT *pCursorPos);
@@ -443,8 +443,7 @@ private:
 
 	/* TreeView private message handlers. */
 	void					OnTreeViewFileRename(void);
-	void					OnTreeViewFileDelete(BOOL bPermanent);
-	void					OnTreeViewFileDeletePermanent(void);
+	void					OnTreeViewFileDelete(void);
 	void					OnTreeViewRightClick(WPARAM wParam,LPARAM lParam);
 	void					OnTreeViewShowFileProperties(void);
 	BOOL					OnTreeViewItemExpanding(LPARAM lParam);

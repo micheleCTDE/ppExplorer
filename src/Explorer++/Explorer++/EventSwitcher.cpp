@@ -92,7 +92,7 @@ void Explorerplusplus::OnFileRename(WPARAM wParam)
 	}
 }
 
-void Explorerplusplus::OnFileDelete(BOOL bPermanent)
+void Explorerplusplus::OnFileDelete(void)
 {
 	HWND hFocus;
 
@@ -100,11 +100,11 @@ void Explorerplusplus::OnFileDelete(BOOL bPermanent)
 
 	if(hFocus == m_hActiveListView)
 	{
-		OnListViewFileDelete(bPermanent);
+		OnListViewFileDelete();
 	}
 	else if(hFocus == m_hTreeView)
 	{
-		OnTreeViewFileDelete(bPermanent);
+		OnTreeViewFileDelete();
 	}
 }
 

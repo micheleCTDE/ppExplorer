@@ -52,9 +52,6 @@ void Explorerplusplus::SetInitialToolbarButtons(void)
 	tb.iItemID		= TOOLBAR_DELETE;
 	m_tbInitial.push_back(tb);
 
-	tb.iItemID		= TOOLBAR_DELETEPERMANENTLY;
-	m_tbInitial.push_back(tb);
-
 	tb.iItemID		= TOOLBAR_PROPERTIES;
 	m_tbInitial.push_back(tb);
 
@@ -150,10 +147,6 @@ int Explorerplusplus::LookupToolbarButtonTextID(int iButtonID)
 		return IDS_TOOLBAR_DELETE;
 		break;
 
-	case TOOLBAR_DELETEPERMANENTLY:
-		return IDS_TOOLBAR_DELETEPERMANENTLY;
-		break;
-
 	case TOOLBAR_VIEWS:
 		return IDS_TOOLBAR_VIEWS;
 		break;
@@ -246,10 +239,6 @@ int Explorerplusplus::LookupToolbarButtonImage(int iButtonID)
 			return SHELLIMAGES_DELETE;
 			break;
 
-		case TOOLBAR_DELETEPERMANENTLY:
-			return SHELLIMAGES_DELETEPERMANENTLY;
-			break;
-
 		case TOOLBAR_VIEWS:
 			return SHELLIMAGES_VIEWS;
 			break;
@@ -339,10 +328,6 @@ BYTE Explorerplusplus::LookupToolbarButtonExtraStyles(int iButtonID)
 			break;
 
 		case TOOLBAR_DELETE:
-			return 0;
-			break;
-
-		case TOOLBAR_DELETEPERMANENTLY:
 			return 0;
 			break;
 
@@ -504,12 +489,6 @@ void Explorerplusplus::AddStringsToMainToolbar(void)
 	szText[lstrlen(szText) + 1] = '\0';
 	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
 
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_DELETEPERMANENTLY),
-		szText,SIZEOF_ARRAY(szText));
-	/* Double NULL terminated. */
-	szText[lstrlen(szText) + 1] = '\0';
-	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
-
 	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_APPLYFILTER),
 		szText,SIZEOF_ARRAY(szText));
 	/* Double NULL terminated. */
@@ -536,7 +515,6 @@ void Explorerplusplus::HandleToolbarItemStates(void)
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_PASTE,CanPaste());
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_PROPERTIES,CanShowFileProperties());
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_DELETE,IsDeletionPossible());
-	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_DELETEPERMANENTLY,IsDeletionPossible());
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_SHOWCOMMANDPROMPT,!bVirtualFolder);
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,TOOLBAR_NEWFOLDER,!bVirtualFolder);
 
