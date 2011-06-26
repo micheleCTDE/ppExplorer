@@ -38,11 +38,6 @@ void Explorerplusplus::HandleTreeViewSelection(void)
 	UINT			uDriveType;
 	BOOL			bNetworkPath = FALSE;
 
-	if(!m_bSynchronizeTreeview)
-	{
-		return;
-	}
-
 	pidlDirectory = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 
 	GetDisplayName(pidlDirectory,szDirectory,SHGDN_FORPARSING);

@@ -408,8 +408,8 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 
 	case IDC_BUTTON_FILE_CLEAR_HISTORY:
 		{
-			if (MessageBox(m_hDlg, _T("Are you sure?"),
-				_T("Delete history entries"), MB_YESNO)==IDYES)
+			if (MessageBox(m_hDlg, _T("Are you sure you want\nto delete all history entries?"),
+				NExplorerplusplus::WINDOW_NAME, MB_ICONQUESTION|MB_YESNO)==IDYES)
 			{
 				m_sdps->m_SearchPatterns.clear();
 
@@ -426,8 +426,8 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 
 	case IDC_BUTTON_DIR_CLEAR_HISTORY:
 		{
-			if (MessageBox(m_hDlg, _T("Are you sure?"),
-				_T("Delete history entries"),MB_YESNO)==IDYES)
+			if (MessageBox(m_hDlg, _T("Are you sure you want\nto delete all history entries?"),
+				NExplorerplusplus::WINDOW_NAME, MB_ICONQUESTION|MB_YESNO)==IDYES)
 			{
 				m_sdps->m_SearchDirectories.clear();
 

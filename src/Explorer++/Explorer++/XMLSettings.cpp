@@ -53,10 +53,8 @@ on each attribute. If the hash function or any of
 the attribute names change in any way, these values
 will need to be changed correspondingly. */
 #define HASH_ALWAYSSHOWSIZESINBYTES	1986148483
-#define HASH_CONFIRMCLOSETABS		2636757395
 #define HASH_LANGUAGE				3526403497
 #define HASH_LASTSELECTEDTAB		1712438393
-#define HASH_NEXTTOCURRENT			743165450
 #define HASH_SHOWADDRESSBAR			3302864385
 #define HASH_SHOWBOOKMARKSTOOLBAR	1216493954
 #define HASH_SHOWDRIVESTOOLBAR		899091590
@@ -91,9 +89,7 @@ will need to be changed correspondingly. */
 #define HASH_CHECKBOXSELECTION		456677010
 #define HASH_FORCESIZE				1918861263
 #define HASH_SIZEDISPLAYFOMRAT		3548127263
-#define HASH_CLOSEMAINWINDOWONTABCLOSE	1151827266
 #define HASH_SHOWTABBARATBOTTOM		4099029340
-#define HASH_SYNCHRONIZETREEVIEW	1687787660
 #define HASH_SYNCHRONIZETREEVIEWUNCPATH	3000075327
 #define HASH_OVERWRITEEXISTINGFILESCONFIRMATION	1625342835
 #define HASH_LARGETOOLBARICONS		10895007
@@ -214,10 +210,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("CheckBoxSelection"),NXMLSettings::EncodeBoolValue(m_bCheckBoxSelection));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("CloseMainWindowOnTabClose"),NXMLSettings::EncodeBoolValue(m_bCloseMainWindowOnTabClose));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ConfirmCloseTabs"),NXMLSettings::EncodeBoolValue(m_bConfirmCloseTabs));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DoubleClickBar"),NXMLSettings::EncodeIntValue(m_DoubleClickBar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DoubleClickTab"),NXMLSettings::EncodeIntValue(m_DoubleClickTab));
@@ -251,8 +243,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("MiddleClickBar"),NXMLSettings::EncodeIntValue(m_MiddleClickBar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("MiddleClickTab"),NXMLSettings::EncodeIntValue(m_MiddleClickTab));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("NextToCurrent"),NXMLSettings::EncodeBoolValue(m_bOpenNewTabNextToCurrent));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("NewTabDirectory"),m_DefaultTabDirectory);
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -292,8 +282,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowUserNameTitleBar"),NXMLSettings::EncodeBoolValue(m_bShowUserNameInTitleBar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("SizeDisplayFormat"),NXMLSettings::EncodeIntValue(m_SizeDisplayFormat));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("SynchronizeTreeview"),NXMLSettings::EncodeBoolValue(m_bSynchronizeTreeview));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("SynchronizeTreeviewUNCPath"),NXMLSettings::EncodeBoolValue(m_bSynchronizeTreeviewUNCPath));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -1599,14 +1587,6 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_bCheckBoxSelection = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_CLOSEMAINWINDOWONTABCLOSE:
-		m_bCloseMainWindowOnTabClose = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_CONFIRMCLOSETABS:
-		m_bConfirmCloseTabs = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
 	case HASH_DRIVESTBDISPLAYNAME:
 		m_bDrivesTBDisplayName = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
@@ -1650,10 +1630,6 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	case HASH_LOCKTOOLBARS:
 		m_bLockToolbars = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_NEXTTOCURRENT:
-		m_bOpenNewTabNextToCurrent = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_ONECLICKACTIVATE:
@@ -1742,10 +1718,6 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	case HASH_MIDDLECLICKBAR:
 		m_MiddleClickBar = (TabActionType_t)NXMLSettings::DecodeIntValue(wszValue);
-		break;
-
-	case HASH_SYNCHRONIZETREEVIEW:
-		m_bSynchronizeTreeview = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_SYNCHRONIZETREEVIEWUNCPATH:

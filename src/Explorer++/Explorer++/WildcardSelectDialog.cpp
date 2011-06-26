@@ -125,8 +125,8 @@ BOOL CWildcardSelectDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 	{
 	case IDC_WILDCARD_CLEAR_HISTORY:
 		{
-			if (MessageBox(m_hDlg, _T("Are you sure?"),
-				_T("Delete history entries"), MB_YESNO)==IDYES)
+			if (MessageBox(m_hDlg, _T("Are you sure you want\nto delete all history entries?"),
+				NExplorerplusplus::WINDOW_NAME, MB_ICONQUESTION|MB_YESNO)==IDYES)
 			{
 				m_pwsdps->m_PatternList.clear();
 

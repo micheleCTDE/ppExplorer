@@ -1099,22 +1099,6 @@ int Explorerplusplus::OnDestroy(void)
 
 int Explorerplusplus::OnClose(void)
 {
-	if(m_bConfirmCloseTabs && (TabCtrl_GetItemCount(m_hTabCtrl) > 1))
-	{
-		int response;
-
-		response = MessageBox(m_hContainer,
-		_T("Are you sure you want to \
-close all the current tabs?"),
-		NExplorerplusplus::WINDOW_NAME,
-		MB_ICONINFORMATION|MB_YESNO);
-
-		/* If the user clicked no, return without
-		closing. */
-		if(response == IDNO)
-			return 1;
-	}
-
 	m_iLastSelectedTab = m_iTabSelectedItem;
 
 	SaveAllSettings();

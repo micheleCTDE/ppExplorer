@@ -698,8 +698,6 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 				CheckDlgButton(hDlg,IDC_OPTION_USERNAMEINTITLEBAR,BST_CHECKED);
 			if(m_bShowPrivilegeLevelInTitleBar)
 				CheckDlgButton(hDlg,IDC_OPTION_PRIVILEGELEVELINTITLEBAR,BST_CHECKED);
-			if(m_bSynchronizeTreeview)
-				CheckDlgButton(hDlg,IDC_OPTION_SYNCTREEVIEW,BST_CHECKED);
 			if(m_bSynchronizeTreeviewUNCPath)
 				CheckDlgButton(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH,BST_CHECKED);
 			if(m_bExtendTabControl)
@@ -710,8 +708,6 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 				CheckDlgButton(hDlg,IDC_OPTION_CHECKBOXSELECTION,BST_CHECKED);
 			if(m_bUseFullRowSelect)
 				CheckDlgButton(hDlg,IDC_OPTION_FULLROWSELECT,BST_CHECKED);
-
-			SetTreeViewSyncWindowState(hDlg);
 		}
 		break;
 
@@ -730,11 +726,6 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 		case IDC_OPTION_CHECKBOXSELECTION:
 		case IDC_OPTION_FULLROWSELECT:
 		case IDC_OPTION_SYNCTREEVIEW_UNC_PATH:
-			PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
-			break;
-
-		case IDC_OPTION_SYNCTREEVIEW:
-			SetTreeViewSyncWindowState(hDlg);
 			PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 			break;
 		}
@@ -767,9 +758,6 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 						== BST_CHECKED);
 
 					m_bShowPrivilegeLevelInTitleBar = (IsDlgButtonChecked(hDlg,IDC_OPTION_PRIVILEGELEVELINTITLEBAR)
-						== BST_CHECKED);
-
-					m_bSynchronizeTreeview = (IsDlgButtonChecked(hDlg,IDC_OPTION_SYNCTREEVIEW)
 						== BST_CHECKED);
 
 					m_bSynchronizeTreeviewUNCPath = (IsDlgButtonChecked(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH)
@@ -921,14 +909,6 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 				HWND hCBMiddleClickBar;
 				int i = 0;
 
-				// Tabs
-				if(m_bConfirmCloseTabs)
-					CheckDlgButton(hDlg,IDC_TABS_CLOSECONFIRMATION,BST_CHECKED);
-				if(m_bOpenNewTabNextToCurrent)
-					CheckDlgButton(hDlg,IDC_TABS_OPENNEXTTOCURRENT,BST_CHECKED);
-				if(m_bCloseMainWindowOnTabClose)
-					CheckDlgButton(hDlg,IDC_TABS_CLOSEMAINWINDOW,BST_CHECKED);
-
 				hCBDoubleClickTab = GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_TAB);
 				hCBMiddleClickTab = GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_TAB);
 				hCBDoubleClickBar = GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_BAR);
@@ -966,9 +946,6 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 		case WM_COMMAND:
 			switch(LOWORD(wParam))
 			{
-			case IDC_TABS_CLOSECONFIRMATION:
-			case IDC_TABS_OPENNEXTTOCURRENT:
-			case IDC_TABS_CLOSEMAINWINDOW:
 			case IDC_TABS_COMBO_DOUBLECLICK_TAB:
 			case IDC_TABS_COMBO_MIDDLECLICK_TAB:
 			case IDC_TABS_COMBO_DOUBLECLICK_BAR:
@@ -993,15 +970,6 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 						HWND hCBDoubleClickBar;
 						HWND hCBMiddleClickBar;
 						int iSel;
-
-						m_bConfirmCloseTabs = (IsDlgButtonChecked(hDlg,IDC_TABS_CLOSECONFIRMATION)
-							== BST_CHECKED);
-
-						m_bOpenNewTabNextToCurrent = (IsDlgButtonChecked(hDlg,IDC_TABS_OPENNEXTTOCURRENT)
-							== BST_CHECKED);
-
-						m_bCloseMainWindowOnTabClose = (IsDlgButtonChecked(hDlg,IDC_TABS_CLOSEMAINWINDOW)
-							== BST_CHECKED);
 
 						hCBDoubleClickTab = GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_TAB);
 						hCBMiddleClickTab = GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_TAB);
@@ -1279,14 +1247,4 @@ void Explorerplusplus::SetInfoTipWindowStates(HWND hDlg)
 
 	EnableWindow(hCheckSystemInfoTips,bEnable);
 	EnableWindow(hCheckCustomInfoTips,bEnable);
-}
-
-void Explorerplusplus::SetTreeViewSyncWindowState(HWND hDlg)
-{
-	HWND  hTreeViewUNCSync = GetDlgItem(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH);
-
-	BOOL bEnable = (IsDlgButtonChecked(hDlg,IDC_OPTION_SYNCTREEVIEW)
-		== BST_CHECKED);
-
-	EnableWindow(hTreeViewUNCSync,bEnable);
 }

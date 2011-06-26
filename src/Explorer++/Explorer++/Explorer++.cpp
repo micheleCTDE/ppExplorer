@@ -250,8 +250,6 @@ void Explorerplusplus::InitializeMainToolbars(void)
 void Explorerplusplus::SetDefaultValues(void)
 {
 	/* User options. */
-	m_bOpenNewTabNextToCurrent		= FALSE;
-	m_bConfirmCloseTabs				= FALSE;
 	m_bStickySelection				= TRUE;
 	m_bShowFullTitlePath			= FALSE;
 	m_bUnlockFolders				= TRUE;
@@ -272,9 +270,7 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_MiddleClickTab				= TABACTION_NONE;
 	m_DoubleClickBar				= TABACTION_NONE;
 	m_MiddleClickBar				= TABACTION_NONE;
-	m_bSynchronizeTreeview			= TRUE;
 	m_bSynchronizeTreeviewUNCPath	= FALSE;
-	m_bCloseMainWindowOnTabClose	= TRUE;
 	m_bLargeToolbarIcons			= FALSE;
 	m_bDrivesTBDisplayName			= FALSE;
 	m_bTreeViewShowZipFolders		= TRUE;

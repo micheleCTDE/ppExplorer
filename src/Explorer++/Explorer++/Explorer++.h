@@ -730,9 +730,6 @@ private:
 	/* Files and folders dialog. */
 	void					SetInfoTipWindowStates(HWND hDlg);
 
-	/* Option->Window dialog. */
-	void					SetTreeViewSyncWindowState(HWND hDlg);
-
 	/* XML Settings. */
 	void					LoadGenericSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
 	void					SaveGenericSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
@@ -888,8 +885,6 @@ private:
 	BOOL					m_bShowTabBar;
 	BOOL					m_bShowFullTitlePath;
 	BOOL					m_bUnlockFolders;
-	BOOL					m_bOpenNewTabNextToCurrent;
-	BOOL					m_bConfirmCloseTabs;
 	BOOL					m_bTreeViewShowZipFolders;
 	BOOL					m_bSavePreferencesToXMLFile;
 	BOOL					m_bLockToolbars;
@@ -905,9 +900,7 @@ private:
 	BOOL					m_bOverwriteExistingFilesConfirmation;
 	BOOL					m_bCheckBoxSelection;
 	BOOL					m_bForceSize;
-	BOOL					m_bCloseMainWindowOnTabClose;
 	BOOL					m_bShowTabBarAtBottom;
-	BOOL					m_bSynchronizeTreeview;
 	BOOL					m_bSynchronizeTreeviewUNCPath;
 	BOOL					m_bLargeToolbarIcons;
 	BOOL					m_bDrivesTBDisplayName;

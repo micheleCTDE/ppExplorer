@@ -151,10 +151,7 @@ int *pTabObjectIndex)
 	if(!CheckIdl(pidlDirectory) || !IsIdlDirectory(pidlDirectory))
 		return E_FAIL;
 
-	if(m_bOpenNewTabNextToCurrent)
-		iNewTabIndex = m_iTabSelectedItem + 1;
-	else
-		iNewTabIndex = TabCtrl_GetItemCount(m_hTabCtrl);
+	iNewTabIndex = TabCtrl_GetItemCount(m_hTabCtrl);
 
 	iTabId = GenerateUniqueTabId();
 
@@ -480,13 +477,9 @@ HRESULT Explorerplusplus::CloseTab(int TabIndex)
 
 	NumTabs = TabCtrl_GetItemCount(m_hTabCtrl);
 
-	if((NumTabs == 1))
+	if ((NumTabs == 1))
 	{
-		if(m_bCloseMainWindowOnTabClose)
-		{
-			SendMessage(m_hContainer,WM_CLOSE,0,0);
-		}
-
+		// Do nothing if there is only one tab open
 		return S_OK;
 	}
 

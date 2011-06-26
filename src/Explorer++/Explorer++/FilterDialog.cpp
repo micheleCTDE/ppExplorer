@@ -130,8 +130,8 @@ BOOL CFilterDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 	{
 	case IDC_FILTER_CLEAR_HISTORY:
 		{
-			if (MessageBox(m_hDlg, _T("Are you sure?"),
-				_T("Delete history entries"), MB_YESNO)==IDYES)
+			if (MessageBox(m_hDlg, _T("Are you sure you want\nto delete all history entries?"),
+				NExplorerplusplus::WINDOW_NAME, MB_ICONQUESTION|MB_YESNO)==IDYES)
 			{
 				m_pfdps->m_FilterList.clear();
 
