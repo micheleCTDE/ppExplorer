@@ -889,8 +889,6 @@ private:
 	BOOL					m_bLockToolbars;
 	BOOL					m_bExtendTabControl;
 	BOOL					m_bUseFullRowSelect;
-	BOOL					m_bShowUserNameInTitleBar;
-	BOOL					m_bShowPrivilegeLevelInTitleBar;
 	BOOL					m_bOneClickActivate;
 	UINT					m_OneClickActivateHoverTime;
 	BOOL					m_bAllowMultipleInstances;

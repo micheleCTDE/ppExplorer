@@ -289,51 +289,6 @@ void Explorerplusplus::HandleMainWindowText(void)
 	StringCchPrintf(szTitle,SIZEOF_ARRAY(szTitle),
 	_T("%s - Explorer++"),szFolderDisplayName);
 
-	if(m_bShowUserNameInTitleBar || m_bShowPrivilegeLevelInTitleBar)
-		StringCchCat(szTitle,SIZEOF_ARRAY(szTitle),_T(" ["));
-
-	if(m_bShowUserNameInTitleBar)
-	{
-		GetProcessOwner(szOwner,SIZEOF_ARRAY(szOwner));
-
-		StringCchCat(szTitle,SIZEOF_ARRAY(szTitle),szOwner);
-	}
-
-	if(m_bShowPrivilegeLevelInTitleBar)
-	{
-		TCHAR szPrivilegeAddition[32];
-		TCHAR szPrivilege[32];
-
-		if(CheckGroupMembership(GROUP_ADMINISTRATORS))
-		{
-			StringCchPrintf(szPrivilege,SIZEOF_ARRAY(szPrivilege),_T("Administrators"));
-		}
-		else if(CheckGroupMembership(GROUP_POWERUSERS))
-		{
-			StringCchPrintf(szPrivilege,SIZEOF_ARRAY(szPrivilege),_T("Power Users"));
-		}
-		else if(CheckGroupMembership(GROUP_USERS))
-		{
-			StringCchPrintf(szPrivilege,SIZEOF_ARRAY(szPrivilege),_T("Users"));
-		}
-		else if(CheckGroupMembership(GROUP_USERSRESTRICTED))
-		{
-			StringCchPrintf(szPrivilege,SIZEOF_ARRAY(szPrivilege),_T("Users/Restricted"));
-		}
-
-		if(m_bShowUserNameInTitleBar)
-			StringCchPrintf(szPrivilegeAddition,SIZEOF_ARRAY(szPrivilegeAddition),
-			_T(" - %s"),szPrivilege);
-		else
-			StringCchPrintf(szPrivilegeAddition,SIZEOF_ARRAY(szPrivilegeAddition),
-			_T("%s"),szPrivilege);
-
-		StringCchCat(szTitle,SIZEOF_ARRAY(szTitle),szPrivilegeAddition);
-	}
-
-	if(m_bShowUserNameInTitleBar || m_bShowPrivilegeLevelInTitleBar)
-		StringCchCat(szTitle,SIZEOF_ARRAY(szTitle),_T("]"));
-
 	SetWindowText(m_hContainer,szTitle);
 }
 

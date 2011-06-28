@@ -694,10 +694,6 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 				CheckDlgButton(hDlg,IDC_OPTION_SHOWTABBARATBOTTOM,BST_CHECKED);
 			if(m_bShowFullTitlePath)
 				CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_TITLEPATH,BST_CHECKED);
-			if(m_bShowUserNameInTitleBar)
-				CheckDlgButton(hDlg,IDC_OPTION_USERNAMEINTITLEBAR,BST_CHECKED);
-			if(m_bShowPrivilegeLevelInTitleBar)
-				CheckDlgButton(hDlg,IDC_OPTION_PRIVILEGELEVELINTITLEBAR,BST_CHECKED);
 			if(m_bSynchronizeTreeviewUNCPath)
 				CheckDlgButton(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH,BST_CHECKED);
 			if(m_bExtendTabControl)
@@ -719,8 +715,6 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 		case IDC_OPTION_ALWAYSSHOWTABBAR:
 		case IDC_OPTION_SHOWTABBARATBOTTOM:
 		case IDC_SETTINGS_CHECK_TITLEPATH:
-		case IDC_OPTION_USERNAMEINTITLEBAR:
-		case IDC_OPTION_PRIVILEGELEVELINTITLEBAR:
 		case IDC_OPTION_EXTENDTABCONTROL:
 		case IDC_OPTION_GRIDLINES:
 		case IDC_OPTION_CHECKBOXSELECTION:
@@ -752,12 +746,6 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 						== BST_CHECKED);
 
 					m_bShowFullTitlePath = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_TITLEPATH)
-						== BST_CHECKED);
-
-					m_bShowUserNameInTitleBar = (IsDlgButtonChecked(hDlg,IDC_OPTION_USERNAMEINTITLEBAR)
-						== BST_CHECKED);
-
-					m_bShowPrivilegeLevelInTitleBar = (IsDlgButtonChecked(hDlg,IDC_OPTION_PRIVILEGELEVELINTITLEBAR)
 						== BST_CHECKED);
 
 					m_bSynchronizeTreeviewUNCPath = (IsDlgButtonChecked(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH)

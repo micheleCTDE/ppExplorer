@@ -49,14 +49,6 @@ typedef struct
 	WORD wCodePage;
 } LANGANDCODEPAGE;
 
-typedef enum
-{
-	GROUP_ADMINISTRATORS,
-	GROUP_POWERUSERS,
-	GROUP_USERS,
-	GROUP_USERSRESTRICTED
-} GroupType_t;
-
 enum SizeDisplayFormat_t
 {
 	SIZE_FORMAT_NONE,
@@ -126,10 +118,6 @@ BOOL			ReadImageProperty(TCHAR *lpszImage,UINT PropertyId,void *pPropBuffer,DWOR
 BOOL			IsImage(TCHAR *FileName);
 WORD			GetFileLanguage(TCHAR *szFullFileName);
 BOOL			GetFileProductVersion(TCHAR *szFullFileName,DWORD *pdwProductVersionLS,DWORD *pdwProductVersionMS);
-
-/* Ownership and access. */
-BOOL			GetProcessOwner(TCHAR *szOwner,DWORD BufSize);
-BOOL			CheckGroupMembership(GroupType_t GroupType);
 
 /* Menu helpers. */
 BOOL			lCheckMenuItem(HMENU hMenu,UINT ItemID,BOOL bCheck);

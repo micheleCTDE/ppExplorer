@@ -39,6 +39,7 @@ size_t cchBuf,BOOL bForceSize,SizeDisplayFormat_t sdf)
 
 	double fFileSize = static_cast<double>(lFileSize.QuadPart);
 	int iSizeIndex = 0;
+	ULONGLONG ulSizeBase=1;
 
 	if(bForceSize)
 	{
@@ -76,14 +77,16 @@ size_t cchBuf,BOOL bForceSize,SizeDisplayFormat_t sdf)
 	}
 	else
 	{
-		while((fFileSize / 1024) > 1)
+		// fFileSize>=1000 is used to avoid displaying sizes just below 1024 as 4 digits
+		// (es: 1006 KB has to be displayed as 0.98 MB)
+		while(fFileSize/1024>1 || fFileSize>=1000)
 		{
-			fFileSize /= 1024;
-
+			fFileSize/=1024;
+			ulSizeBase*=1024;
 			iSizeIndex++;
 		}
 
-		if(iSizeIndex > SIZEOF_ARRAY(pszSizeTypes))
+		if(iSizeIndex >= SIZEOF_ARRAY(pszSizeTypes))
 		{
 			StringCchCopy(pszFileSize,cchBuf,EMPTY_STRING);
 			return;
@@ -93,7 +96,7 @@ size_t cchBuf,BOOL bForceSize,SizeDisplayFormat_t sdf)
 	int iPrecision;
 
 	if(iSizeIndex == 0 ||
-		lFileSize.QuadPart % (1024 * iSizeIndex) == 0)
+		lFileSize.QuadPart % ulSizeBase == 0)
 	{
 		iPrecision = 0;
 	}
@@ -694,114 +697,6 @@ size_t GetFileOwner(TCHAR *szFile,TCHAR *szOwner,DWORD BufSize)
 	SetProcessTokenPrivilege(GetCurrentProcessId(),SE_SECURITY_NAME,FALSE);
 
 	return ReturnLength;
-}
-
-BOOL GetProcessOwner(TCHAR *szOwner,DWORD BufSize)
-{
-	HANDLE hProcess;
-	HANDLE hToken;
-	TOKEN_USER *pTokenUser = NULL;
-	SID_NAME_USE eUse;
-	LPTSTR StringSid;
-	TCHAR szAccountName[512];
-	DWORD dwAccountName = SIZEOF_ARRAY(szAccountName);
-	TCHAR szDomainName[512];
-	DWORD dwDomainName = SIZEOF_ARRAY(szDomainName);
-	DWORD ReturnLength;
-	DWORD dwSize = 0;
-	BOOL bRes;
-	BOOL bReturn = FALSE;
-
-	hProcess = OpenProcess(PROCESS_ALL_ACCESS,FALSE,GetCurrentProcessId());
-
-	if(hProcess != NULL)
-	{
-		bRes = OpenProcessToken(hProcess,TOKEN_ALL_ACCESS,&hToken);
-
-		if(bRes)
-		{
-			GetTokenInformation(hToken,TokenUser,NULL,0,&dwSize);
-
-			pTokenUser = (PTOKEN_USER)GlobalAlloc(GMEM_FIXED,dwSize);
-
-			if(pTokenUser != NULL)
-			{
-				GetTokenInformation(hToken,TokenUser,(LPVOID)pTokenUser,dwSize,&ReturnLength);
-
-				bRes = LookupAccountSid(NULL,pTokenUser->User.Sid,szAccountName,&dwAccountName,
-					szDomainName,&dwDomainName,&eUse);
-
-				/* LookupAccountSid failed. */
-				if(bRes == 0)
-				{
-					bRes = ConvertSidToStringSid(pTokenUser->User.Sid,&StringSid);
-
-					if(bRes != 0)
-					{
-						StringCchCopy(szOwner,BufSize,StringSid);
-
-						LocalFree(StringSid);
-
-						bReturn = TRUE;
-					}
-				}
-				else
-				{
-					StringCchPrintf(szOwner,BufSize,_T("%s\\%s"),szDomainName,szAccountName);
-
-					bReturn = TRUE;
-				}
-
-				GlobalFree(pTokenUser);
-			}
-		}
-		CloseHandle(hProcess);
-	}
-
-	if(!bReturn)
-		StringCchCopy(szOwner,BufSize,EMPTY_STRING);
-
-	return bReturn;
-}
-
-BOOL CheckGroupMembership(GroupType_t GroupType)
-{
-	SID_IDENTIFIER_AUTHORITY sia = SECURITY_NT_AUTHORITY;
-	PSID psid;
-	DWORD dwGroup = 0;
-	BOOL bMember = FALSE;
-	BOOL bRet;
-
-	switch(GroupType)
-	{
-	case GROUP_ADMINISTRATORS:
-		dwGroup = DOMAIN_ALIAS_RID_ADMINS;
-		break;
-
-	case GROUP_POWERUSERS:
-		dwGroup = DOMAIN_ALIAS_RID_POWER_USERS;
-		break;
-
-	case GROUP_USERS:
-		dwGroup = DOMAIN_ALIAS_RID_USERS;
-		break;
-
-	case GROUP_USERSRESTRICTED:
-		dwGroup = DOMAIN_ALIAS_RID_GUESTS;
-		break;
-	}
-
-	bRet = AllocateAndInitializeSid(&sia,2,SECURITY_BUILTIN_DOMAIN_RID,
-		dwGroup,0,0,0,0,0,0,&psid);
-
-	if(bRet)
-	{
-		CheckTokenMembership(NULL,psid,&bMember);
-
-		FreeSid(psid);
-	}
-
-	return bMember;
 }
 
 struct LANGCODEPAGE

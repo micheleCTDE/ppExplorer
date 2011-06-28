@@ -75,7 +75,6 @@ will need to be changed correspondingly. */
 #define HASH_USEFULLROWSELECT		3780943197
 #define HASH_EXTENDTABCONTROL		4097866437
 #define HASH_REPLACEEXPLORERMODE	2422294263
-#define HASH_SHOWUSERNAMETITLEBAR	2618183549
 #define HASH_HIDERECYCLEBINGLOBAL	3329734032
 #define HASH_HIDESYSVOLINFOGLOBAL	3592382252
 #define HASH_ALLOWMULTIPLEINSTANCES	3463984536
@@ -84,7 +83,6 @@ will need to be changed correspondingly. */
 #define HASH_DRIVESTBDISPLAYNAME    3967574143
 #define HASH_HANDLEZIPFILES			1074212343
 #define HASH_INSERTSORTED			1109371947
-#define HASH_SHOWPRIVILEGETITLEBAR	4071561587
 #define HASH_ALWAYSSHOWTABBAR		148004675
 #define HASH_CHECKBOXSELECTION		456677010
 #define HASH_FORCESIZE				1918861263
@@ -271,15 +269,11 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowInfoTips"),NXMLSettings::EncodeBoolValue(m_bShowInfoTips));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowPrivilegeLevelInTitleBar"),NXMLSettings::EncodeBoolValue(m_bShowPrivilegeLevelInTitleBar));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowStatusBar"),NXMLSettings::EncodeBoolValue(m_bShowStatusBar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowTabBarAtBottom"),NXMLSettings::EncodeBoolValue(m_bShowTabBarAtBottom));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowToolbar"),NXMLSettings::EncodeBoolValue(m_bShowMainToolbar));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowUserNameTitleBar"),NXMLSettings::EncodeBoolValue(m_bShowUserNameInTitleBar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("SizeDisplayFormat"),NXMLSettings::EncodeIntValue(m_SizeDisplayFormat));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -1680,10 +1674,6 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_bShowInfoTips = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_SHOWPRIVILEGETITLEBAR:
-		m_bShowPrivilegeLevelInTitleBar = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
 	case HASH_SHOWSTATUSBAR:
 		m_bShowStatusBar = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
@@ -1694,10 +1684,6 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	case HASH_SHOWTOOLBAR:
 		m_bShowMainToolbar = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_SHOWUSERNAMETITLEBAR:
-		m_bShowUserNameInTitleBar = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_SIZEDISPLAYFOMRAT:

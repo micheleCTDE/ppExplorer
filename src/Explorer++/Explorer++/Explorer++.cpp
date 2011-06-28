@@ -254,8 +254,6 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bShowFullTitlePath			= FALSE;
 	m_bUnlockFolders				= TRUE;
 	m_bExtendTabControl				= FALSE;
-	m_bShowUserNameInTitleBar		= FALSE;
-	m_bShowPrivilegeLevelInTitleBar	= FALSE;
 	m_ReplaceExplorerMode			= NDefaultFileManager::REPLACEEXPLORER_NONE;
 	m_bOneClickActivate				= FALSE;
 	m_OneClickActivateHoverTime		= DEFAULT_LISTVIEW_HOVER_TIME;
