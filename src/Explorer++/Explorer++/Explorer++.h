@@ -444,6 +444,7 @@ private:
 	/* TreeView private message handlers. */
 	void					OnTreeViewFileRename(void);
 	void					OnTreeViewFileDelete(void);
+	void					OnTreeViewClick();
 	void					OnTreeViewRightClick(WPARAM wParam,LPARAM lParam);
 	void					OnTreeViewShowFileProperties(void);
 	BOOL					OnTreeViewItemExpanding(LPARAM lParam);
@@ -1021,9 +1022,6 @@ private:
 
 	/* Mousewheel. */
 	int						m_zDeltaTotal;
-
-	/* TreeView middle click. */
-	HTREEITEM				m_hTVMButtonItem;
 
 	BOOL					m_bBlockNext;
 };

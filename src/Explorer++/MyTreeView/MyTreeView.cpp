@@ -33,6 +33,7 @@ typedef struct
 	LPITEMIDLIST	pidlDestination;
 } QueuedItem_t;
 
+
 LRESULT CALLBACK	TreeViewProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
 int CALLBACK		CompareItemsStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 void CALLBACK		Timer_DirectoryModified(HWND hwnd,UINT uMsg,UINT_PTR idEvent,DWORD dwTime);
@@ -40,6 +41,10 @@ DWORD WINAPI		Thread_SubFoldersStub(LPVOID pVoid);
 DWORD WINAPI		Thread_MonitorAllDrives(LPVOID pParam);
 void CALLBACK		TVFindIconAPC(ULONG_PTR dwParam);
 BOOL				RemoveFromIconFinderQueue(TreeViewInfo_t *pListViewInfo);
+
+
+// Map of all treeviews
+std::unordered_map<HWND,CMyTreeView*> g_Trees;
 
 DWORD	g_ThreadId;
 WNDPROC	OldTreeViewProc;
@@ -67,15 +72,10 @@ HANDLE hIconsThread)
 	InitializeCriticalSection(&g_tv_icon_cs);
 
 	m_hThread = hIconsThread;
-
 	m_pDirMon = pDirMon;
-
-
 	m_uItemMap = (int *)malloc(DEFAULT_ITEM_ALLOCATION * sizeof(int));
 	m_pItemInfo = (ItemInfo_t *)malloc(DEFAULT_ITEM_ALLOCATION * sizeof(ItemInfo_t));
-
 	m_iCurrentItemAllocation = DEFAULT_ITEM_ALLOCATION;
-
 	memset(m_uItemMap, 0, (DEFAULT_ITEM_ALLOCATION * sizeof(int)));
 
 	m_iFolderIcon = GetDefaultFolderIconIndex();
@@ -96,11 +96,13 @@ HANDLE hIconsThread)
 	CloseHandle(hThread);
 
 	m_iProcessing = 0;
+
+	g_Trees.insert(std::unordered_map<HWND,CMyTreeView*>::value_type(m_hTreeView,this));
 }
 
 CMyTreeView::~CMyTreeView()
 {
-
+	g_Trees.erase(m_hTreeView);
 }
 
 LRESULT CALLBACK TreeViewProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,
@@ -136,21 +138,12 @@ UINT msg,WPARAM wParam,LPARAM lParam)
 			break;
 
 		case WM_RBUTTONDOWN:
-			if((wParam & MK_RBUTTON) && !(wParam & MK_LBUTTON)
-				&& !(wParam & MK_MBUTTON))
+			if ((wParam & MK_RBUTTON) && !(wParam & MK_LBUTTON) && !(wParam & MK_MBUTTON))
 			{
-				TVHITTESTINFO tvhti;
-
-				tvhti.pt.x	= LOWORD(lParam);
-				tvhti.pt.y	= HIWORD(lParam);
-
-				/* Test to see if the mouse click was
-				on an item or not. */
-				TreeView_HitTest(m_hTreeView,&tvhti);
-
-				if(!(tvhti.flags & LVHT_NOWHERE))
+				TVHITTESTINFO tvht=GetHitItem();
+				if (tvht.hItem)
 				{
-					m_bDragAllowed = TRUE;
+					m_bDragAllowed=TRUE;
 				}
 			}
 			break;
@@ -162,43 +155,22 @@ UINT msg,WPARAM wParam,LPARAM lParam)
 
 		case WM_MOUSEMOVE:
 			{
-				if(!m_bDragging && !m_bDragCancelled && m_bDragAllowed)
+				if (!m_bDragging && !m_bDragCancelled && m_bDragAllowed)
 				{
-					if((wParam & MK_RBUTTON) && !(wParam & MK_LBUTTON)
-						&& !(wParam & MK_MBUTTON))
+					if ((wParam & MK_RBUTTON) && !(wParam & MK_LBUTTON) && !(wParam & MK_MBUTTON))
 					{
-						TVHITTESTINFO tvhti;
+						TVHITTESTINFO tvht=GetHitItem();
+
 						TVITEM tvItem;
-						POINT pt;
-						DWORD dwPos;
-						HRESULT hr;
-						BOOL bRet;
+						tvItem.mask=TVIF_PARAM|TVIF_HANDLE;
+						tvItem.hItem=tvht.hItem;
 
-						dwPos = GetMessagePos();
-						pt.x = GET_X_LPARAM(dwPos);
-						pt.y = GET_Y_LPARAM(dwPos);
-						MapWindowPoints(HWND_DESKTOP,m_hTreeView,&pt,1);
-
-						tvhti.pt = pt;
-
-						/* Test to see if the mouse click was
-						on an item or not. */
-						TreeView_HitTest(m_hTreeView,&tvhti);
-
-						if(!(tvhti.flags & LVHT_NOWHERE))
+						if (tvht.hItem && TreeView_GetItem(m_hTreeView,&tvItem))
 						{
-							tvItem.mask		= TVIF_PARAM|TVIF_HANDLE;
-							tvItem.hItem	= tvhti.hItem;
-							bRet = TreeView_GetItem(m_hTreeView,&tvItem);
-
-							if(bRet)
+							HRESULT hr=OnBeginDrag((int)tvItem.lParam,DRAG_TYPE_RIGHTCLICK);
+							if (hr==DRAGDROP_S_CANCEL)
 							{
-								hr = OnBeginDrag((int)tvItem.lParam,DRAG_TYPE_RIGHTCLICK);
-
-								if(hr == DRAGDROP_S_CANCEL)
-								{
-									m_bDragCancelled = TRUE;
-								}
+								m_bDragCancelled = TRUE;
 							}
 						}
 					}
@@ -2123,42 +2095,39 @@ void CMyTreeView::ToggleNode(const TCHAR *pszParsingPath)
 
 void CMyTreeView::ToggleNode(HTREEITEM hItem)
 {
-	TVITEMEX  tvItem;
-	BOOL	  res;
+	if (!hItem)
+		return;
 
-	if(hItem != NULL)
+	/* If the item is expanded, collapse it. If it is collapsed, expand it. 
+		The desktop item has no parent and has to be handled separately in case 
+		we are expaning it */
+	TVITEMEX tvItem;
+	tvItem.mask	 = TVIF_STATE;
+	tvItem.hItem = hItem;
+	TreeView_GetItem(m_hTreeView,&tvItem);
+
+	SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
+
+	if (tvItem.state & TVIS_EXPANDED)
 	{
-		/* If the item is expanded, collapse it. If it is collapsed, expand it. 
-		   The desktop item has no parent and has to be handled separately in case 
-		   we are expaning it */
-		tvItem.mask	 = TVIF_STATE;
-		tvItem.hItem = hItem;
-		res = TreeView_GetItem(m_hTreeView,&tvItem);
-
-		SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
-
-		if (tvItem.state & TVIS_EXPANDED)
+		SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_COLLAPSE|TVE_COLLAPSERESET,
+					(LPARAM)hItem);
+	}
+	else
+	{
+		if(TreeView_GetParent(m_hTreeView,hItem) == NULL)
 		{
-			SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_COLLAPSE|TVE_COLLAPSERESET,
-						(LPARAM)hItem);
+			// Desktop item
+			AddRoot();
+			TreeView_SelectItem(m_hTreeView,TreeView_GetRoot(m_hTreeView));
 		}
 		else
 		{
-			if(TreeView_GetParent(m_hTreeView,hItem) == NULL)
-			{
-				// Desktop item
-				AddRoot();
-
-				TreeView_SelectItem(m_hTreeView,TreeView_GetRoot(m_hTreeView));
-			}
-			else
-			{
-				SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_EXPAND,(LPARAM)hItem);
-			}
+			SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_EXPAND,(LPARAM)hItem);
 		}
-
-		SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)TRUE,(LPARAM)NULL);
 	}
+
+	SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)TRUE,(LPARAM)NULL);
 }
 
 void CMyTreeView::SelectPreviousItem(void)
@@ -2211,4 +2180,26 @@ void CMyTreeView::SelectItemRelativePos(const int iPosition)
 
 		TreeView_SelectItem(m_hTreeView,hSelection);
 	}
+}
+
+// Returns the item hit on the treeview. If no item was it, tvht.hItem will be NULL
+TVHITTESTINFO CMyTreeView::GetHitItem()
+{
+	TVHITTESTINFO tvht;
+	tvht.hItem=NULL;
+
+	DWORD dwPos=GetMessagePos();
+	tvht.pt.x=GET_X_LPARAM(dwPos);
+	tvht.pt.y=GET_Y_LPARAM(dwPos);
+
+	MapWindowPoints(HWND_DESKTOP,m_hTreeView,&tvht.pt,1);
+	TreeView_HitTest(m_hTreeView,&tvht);
+
+	if (tvht.flags & TVHT_NOWHERE)
+	{
+		// No item was it
+		tvht.hItem=NULL;
+	}
+
+	return tvht;
 }

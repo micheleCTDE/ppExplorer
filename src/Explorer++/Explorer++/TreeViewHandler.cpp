@@ -45,48 +45,14 @@ WPARAM wParam,LPARAM lParam)
 		HandleToolbarItemStates();
 		break;
 
-	case WM_MBUTTONDOWN:
-		{
-			TVHITTESTINFO tvhi;
-
-			tvhi.pt.x = LOWORD(lParam);
-			tvhi.pt.y = HIWORD(lParam);
-
-			TreeView_HitTest(m_hTreeView,&tvhi);
-
-			if(tvhi.flags != LVHT_NOWHERE && tvhi.hItem != NULL)
-			{
-				m_hTVMButtonItem = tvhi.hItem;
-			}
-			else
-			{
-				m_hTVMButtonItem = NULL;
-			}
-		}
-		break;
-
 	case WM_MBUTTONUP:
 		{
-			TVHITTESTINFO tvhi;
-			LPITEMIDLIST pidl = NULL;
-
-			tvhi.pt.x = LOWORD(lParam);
-			tvhi.pt.y = HIWORD(lParam);
-
-			TreeView_HitTest(m_hTreeView,&tvhi);
-
-			if((tvhi.flags & TVHT_ONITEM) && tvhi.hItem != NULL)
+			TVHITTESTINFO tvht=m_pMyTreeView->GetHitItem();
+			if ((tvht.flags & TVHT_ONITEM) && tvht.hItem)
 			{
-				/* Only open an item if it was the one
-				on which the middle mouse button was
-				initially clicked on. */
-				if(tvhi.hItem == m_hTVMButtonItem)
-				{
-					pidl = m_pMyTreeView->BuildPath(tvhi.hItem);
-					BrowseFolder(pidl,SBSP_ABSOLUTE,TRUE,FALSE,FALSE);
-
-					CoTaskMemFree(pidl);
-				}
+				LPITEMIDLIST pidl = m_pMyTreeView->BuildPath(tvht.hItem);
+				BrowseFolder(pidl,SBSP_ABSOLUTE,TRUE,FALSE,FALSE);
+				CoTaskMemFree(pidl);
 			}
 			else
 			{
@@ -105,22 +71,15 @@ WPARAM wParam,LPARAM lParam)
 
 	case WM_LBUTTONDBLCLK:
 		{
-			TVHITTESTINFO tvhi;
-
-			tvhi.pt.x = LOWORD(lParam);
-			tvhi.pt.y = HIWORD(lParam);
-
-			TreeView_HitTest(m_hTreeView,&tvhi);
-
-			if(tvhi.flags != LVHT_NOWHERE && tvhi.hItem != NULL)
+			TVHITTESTINFO tvht=m_pMyTreeView->GetHitItem();
+			if (tvht.hItem)
 			{
 				/* If it is the desktop item, toggle the desktop status manually to force
 				a refresh of the tree (for some reasons, the default behaviour on the Desktop
 				item is different from the behaviour on the other items */
-				if(TreeView_GetParent(m_hTreeView,tvhi.hItem) == NULL)
+				if (!TreeView_GetParent(m_hTreeView,tvht.hItem))
 				{
 					m_pMyTreeView->ToggleSelectedNode();
-
 					return 0;
 				}
 			}
@@ -133,10 +92,8 @@ WPARAM wParam,LPARAM lParam)
 
 void Explorerplusplus::OnTreeViewFileRename(void)
 {
-	HTREEITEM hItem;
-
 	SetFocus(m_hTreeView);
-	hItem = TreeView_GetSelection(m_hTreeView);
+	HTREEITEM  hItem = TreeView_GetSelection(m_hTreeView);
 	TreeView_EditLabel(m_hTreeView,hItem);
 }
 
@@ -161,8 +118,20 @@ void Explorerplusplus::OnTreeViewFileDelete(void)
 	}
 }
 
-void Explorerplusplus::OnTreeViewRightClick(WPARAM wParam,LPARAM lParam)
+void Explorerplusplus::OnTreeViewClick()
 {
+	TVHITTESTINFO tvht=m_pMyTreeView->GetHitItem();
+	if (tvht.hItem && (GetKeyState(VK_MENU) & 0x8000) )
+	{
+		// Alt key pressed
+		LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(tvht.hItem);
+		ShowMultipleFileProperties(pidl,NULL,0);
+		CoTaskMemFree(pidl);
+	}
+}
+
+void Explorerplusplus::OnTreeViewRightClick(WPARAM wParam,LPARAM lParam)
+{ 
 	LPITEMIDLIST pidl = NULL;
 	POINT *ppt = NULL;
 	HTREEITEM hItem;
@@ -193,12 +162,10 @@ void Explorerplusplus::OnTreeViewRightClick(WPARAM wParam,LPARAM lParam)
 		/* If we right-click on the "Desktop" item in the treeview, there is no parent.
 		   In such case, use "Desktop" as parent item as well, to allow the context menu
 		   to be shown. */
-		if(hParent == NULL)
-		{
-			hParent = hItem;
-		}
+		if (!hParent)
+			hParent=hItem;
 
-		if(hParent != NULL)
+		if (hParent)
 		{
 			pidlParent = m_pMyTreeView->BuildPath(hParent);
 
@@ -240,22 +207,12 @@ void Explorerplusplus::OnTreeViewRightClick(WPARAM wParam,LPARAM lParam)
 	CoTaskMemFree(pidl);
 }
 
-/*
- * Shows the properties dialog for the currently
- * selected treeview item.
- */
+// Shows the properties dialog for the currently selected treeview item
 void Explorerplusplus::OnTreeViewShowFileProperties(void)
 {
-	LPITEMIDLIST	pidlDirectory = NULL;
-	HTREEITEM		hItem;
-
-	hItem = TreeView_GetSelection(m_hTreeView);
-
-	/* Get the path of the currently selected item. */
-	pidlDirectory = m_pMyTreeView->BuildPath(hItem);
-
+	HTREEITEM hItem = TreeView_GetSelection(m_hTreeView);
+	LPITEMIDLIST pidlDirectory = m_pMyTreeView->BuildPath(hItem);
 	ShowMultipleFileProperties(pidlDirectory,NULL,0);
-
 	CoTaskMemFree(pidlDirectory);
 }
 
@@ -645,32 +602,15 @@ LRESULT CALLBACK Explorerplusplus::TreeViewHolderWindowNotifyHandler(LPARAM lPar
 		SendMessage(m_hTreeView,WM_NOTIFY,0,lParam);
 		break;
 
+	case NM_CLICK:
+		OnTreeViewClick();
+		break;
+
 	case NM_RCLICK:
+		TVHITTESTINFO tvht=m_pMyTreeView->GetHitItem();
+		if (tvht.hItem)
 		{
-			NMHDR *nmhdr = NULL;
-			POINT ptCursor;
-			DWORD dwPos;
-			TVHITTESTINFO	tvht;
-
-			nmhdr = (NMHDR *)lParam;
-
-			if(nmhdr->hwndFrom == m_hTreeView)
-			{
-				dwPos = GetMessagePos();
-				ptCursor.x = GET_X_LPARAM(dwPos);
-				ptCursor.y = GET_Y_LPARAM(dwPos);
-
-				tvht.pt = ptCursor;
-
-				ScreenToClient(m_hTreeView,&tvht.pt);
-
-				TreeView_HitTest(m_hTreeView,&tvht);
-
-				if((tvht.flags & TVHT_NOWHERE) == 0)
-				{
-					OnTreeViewRightClick((WPARAM)tvht.hItem,(LPARAM)&ptCursor);
-				}
-			}
+			OnTreeViewRightClick((WPARAM)tvht.hItem,(LPARAM)&tvht.pt);
 		}
 		break;
 	}

@@ -2237,16 +2237,9 @@ void Explorerplusplus::OnDirectoryModified(int iTabId)
 
 void Explorerplusplus::OnIdaRClick(void)
 {
-	/* Show the context menu (if any)
-	for the window that currently has
-	the focus.
-	Note: The edit box within the address
-	bar already handles the r-click menu
-	key. */
-
-	HWND hFocus;
-
-	hFocus = GetFocus();
+	/* Show the context menu (if any) for the window that currently has	the focus.
+	Note: The edit box within the address bar already handles the r-click menu key. */
+	HWND hFocus = GetFocus();
 
 	if(hFocus == m_hActiveListView)
 	{

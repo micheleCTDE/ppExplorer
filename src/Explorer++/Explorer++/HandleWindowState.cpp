@@ -273,7 +273,6 @@ void Explorerplusplus::HandleMainWindowText(void)
 {
 	TCHAR	szTitle[512];
 	TCHAR	szFolderDisplayName[MAX_PATH];
-	TCHAR	szOwner[512];
 
 	/* Don't show full paths for virtual folders (as only the folders
 	GUID will be shown). */

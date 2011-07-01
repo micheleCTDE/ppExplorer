@@ -23,19 +23,14 @@
 #define MIN_X_POS	10
 #define MIN_Y_POS	10
 
-void CALLBACK DragExpandTimerProc(HWND hwnd,UINT uMsg,
-UINT_PTR idEvent,DWORD dwTime);
-void CALLBACK DragScrollTimerProc(HWND hwnd,UINT uMsg,
-UINT_PTR idEvent,DWORD dwTime);
 
-HTREEITEM	g_hExpand = NULL;
-BOOL		g_bAllowScroll = FALSE;
+void CALLBACK DragExpandTimerProc(HWND hwnd, UINT uMsg, UINT_PTR idEvent, DWORD dwTime);
+
 
 HRESULT _stdcall CMyTreeView::DragEnter(IDataObject *pDataObject,
 DWORD grfKeyState,POINTL pt,DWORD *pdwEffect)
 {
 	m_pDataObject = pDataObject;
-
 	m_bDragging = TRUE;
 
 	std::list<FORMATETC> ftcList;
@@ -67,10 +62,7 @@ DWORD grfKeyState,POINTL pt,DWORD *pdwEffect)
 		*pdwEffect		= DROPEFFECT_NONE;
 	}
 
-	g_hExpand = NULL;
-
-	SetTimer(m_hTreeView,DRAGSCROLL_TIMER_ID,DRAGSCROLL_TIMER_ELAPSE,
-		DragScrollTimerProc);
+	m_hDragOverItem=NULL;
 
 	if(grfKeyState & MK_LBUTTON)
 		m_DragType = DRAG_TYPE_LEFTCLICK;
@@ -84,36 +76,21 @@ DWORD grfKeyState,POINTL pt,DWORD *pdwEffect)
 	return S_OK;
 }
 
-void CALLBACK DragScrollTimerProc(HWND hwnd,UINT uMsg,UINT_PTR idEvent,DWORD dwTime)
-{
-	g_bAllowScroll = TRUE;
-
-	KillTimer(hwnd,DRAGSCROLL_TIMER_ID);
-}
-
 DWORD CMyTreeView::GetCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,POINTL *ptl)
 {
-	TVHITTESTINFO	tvhi;
-	HTREEITEM		hItem;
-	DWORD			dwEffect;
-	BOOL			bOnSameDrive;
+	DWORD dwEffect;
+	BOOL bOnSameDrive;
 
-	tvhi.pt.x = ptl->x;
-	tvhi.pt.y = ptl->y;
-	ScreenToClient(m_hTreeView,&tvhi.pt);
-
-	hItem = (HTREEITEM)SendMessage(m_hTreeView,TVM_HITTEST,0,(LPARAM)&tvhi);
-
-	if(hItem != NULL)
+	TVHITTESTINFO tvht=GetHitItem();
+	if (tvht.hItem)
 	{
-		bOnSameDrive = CheckItemLocations(m_pDataObject,hItem,0);
-
-		dwEffect = DetermineCurrentDragEffect(grfKeyState,
-			dwCurrentEffect,m_bDataAccept,bOnSameDrive);
+		bOnSameDrive=CheckItemLocations(m_pDataObject, tvht.hItem, 0);
+		dwEffect = DetermineCurrentDragEffect(grfKeyState, dwCurrentEffect,
+											  m_bDataAccept, bOnSameDrive);
 	}
 	else
 	{
-		dwEffect = DROPEFFECT_NONE;
+		dwEffect=DROPEFFECT_NONE;
 	}
 
 	return dwEffect;
@@ -121,52 +98,47 @@ DWORD CMyTreeView::GetCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,
 
 void CALLBACK DragExpandTimerProc(HWND hwnd,UINT uMsg,UINT_PTR idEvent,DWORD dwTime)
 {
-	TreeView_Expand(hwnd,g_hExpand,TVE_EXPAND);
-
 	KillTimer(hwnd,DRAGEXPAND_TIMER_ID);
+
+	auto itr=g_Trees.find(hwnd);
+	CMyTreeView *pTreeView=itr->second;
+	if (pTreeView)
+	{
+		pTreeView->ToggleNode(pTreeView->m_hDragOverItem);
+	}
 }
 
 HRESULT _stdcall CMyTreeView::DragOver(DWORD grfKeyState,POINTL pt,DWORD *pdwEffect)
 {
-	TVHITTESTINFO tvht;
-	RECT rc;
-
 	*pdwEffect = GetCurrentDragEffect(grfKeyState,*pdwEffect,&pt);
 
 	/* Notify the drop helper of the current operation. */
 	m_pDropTargetHelper->DragOver((LPPOINT)&pt,*pdwEffect);
-
 	ScreenToClient(m_hTreeView,(LPPOINT)&pt);
 
-	if(g_bAllowScroll)
-	{
-		GetClientRect(m_hTreeView,&rc);
+	// Scroll if necessary
+	RECT rc;
+	GetClientRect(m_hTreeView,&rc);
 
-		if(pt.x < MIN_X_POS)
-			SendMessage(m_hTreeView,WM_HSCROLL,SB_LINELEFT,NULL);
-		else if(pt.x > (rc.right - MIN_X_POS))
-			SendMessage(m_hTreeView,WM_HSCROLL,SB_LINERIGHT,NULL);
+	if(pt.x < MIN_X_POS)
+		SendMessage(m_hTreeView,WM_HSCROLL,SB_LINELEFT,NULL);
+	else if(pt.x > (rc.right - MIN_X_POS))
+		SendMessage(m_hTreeView,WM_HSCROLL,SB_LINERIGHT,NULL);
 
-		if(pt.y < MIN_Y_POS)
-			SendMessage(m_hTreeView,WM_VSCROLL,SB_LINEUP,NULL);
-		else if(pt.y > (rc.bottom - MIN_Y_POS))
-			SendMessage(m_hTreeView,WM_VSCROLL,SB_LINEDOWN,NULL);
-	}
+	if(pt.y < MIN_Y_POS)
+		SendMessage(m_hTreeView,WM_VSCROLL,SB_LINEUP,NULL);
+	else if(pt.y > (rc.bottom - MIN_Y_POS))
+		SendMessage(m_hTreeView,WM_VSCROLL,SB_LINEDOWN,NULL);
 
-	tvht.pt.x	= pt.x;
-	tvht.pt.y	= pt.y;
-
-	TreeView_HitTest(m_hTreeView,&tvht);
-
-	/* Is the mouse actually over an item? */
-	if(!(tvht.flags & LVHT_NOWHERE) && (tvht.hItem != NULL))
+	TVHITTESTINFO tvht=GetHitItem();
+	if (tvht.hItem)
 	{
 		/* The mouse is over an item, so select that item. */
-		TreeView_Select(m_hTreeView,tvht.hItem,TVGN_DROPHILITE);
+		TreeView_Select(m_hTreeView, tvht.hItem, TVGN_DROPHILITE);
 
-		if(g_hExpand != tvht.hItem)
+		if (m_hDragOverItem != tvht.hItem)
 		{
-			g_hExpand = tvht.hItem;
+			m_hDragOverItem = tvht.hItem;
 			SetTimer(m_hTreeView,DRAGEXPAND_TIMER_ID,DRAGEXPAND_TIMER_ELAPSE,
 				DragExpandTimerProc);
 		}
@@ -242,47 +214,33 @@ int iDroppedItem)
 HRESULT _stdcall CMyTreeView::DragLeave(void)
 {
 	RestoreState();
-
 	KillTimer(m_hTreeView,DRAGEXPAND_TIMER_ID);
-
 	m_pDropTargetHelper->DragLeave();
-
 	return S_OK;
 }
 
 HRESULT _stdcall CMyTreeView::Drop(IDataObject *pDataObject,DWORD grfKeyState,
 POINTL pt,DWORD *pdwEffect)
 {
-	TVHITTESTINFO	tvht;
-	LPITEMIDLIST	pidlDirectory = NULL;
-	TCHAR			szDestDirectory[MAX_PATH + 1];
-
 	KillTimer(m_hTreeView,DRAGEXPAND_TIMER_ID);
 
-	tvht.pt.x	= pt.x;
-	tvht.pt.y	= pt.y;
-
-	ScreenToClient(m_hTreeView,(LPPOINT)&tvht.pt);
-	TreeView_HitTest(m_hTreeView,&tvht);
-
-	/* Is the mouse actually over an item? */
-	if(!(tvht.flags & LVHT_NOWHERE) && (tvht.hItem != NULL) && m_bDataAccept)
+	TVHITTESTINFO tvht=GetHitItem();
+	if (tvht.hItem && m_bDataAccept)
 	{
-		pidlDirectory = BuildPath(tvht.hItem);
+		LPITEMIDLIST pidlDirectory=BuildPath(tvht.hItem);
 
+		TCHAR szDestDirectory[MAX_PATH + 1];
 		GetDisplayName(pidlDirectory,szDestDirectory,SHGDN_FORPARSING);
 
 		CDropHandler *pDropHandler = CDropHandler::CreateNew();
-		pDropHandler->Drop(pDataObject,
-			grfKeyState,pt,pdwEffect,m_hTreeView,
-			m_DragType,szDestDirectory,NULL,FALSE);
+		pDropHandler->Drop(pDataObject, grfKeyState, pt, pdwEffect, m_hTreeView,
+						   m_DragType, szDestDirectory, NULL, FALSE);
 		pDropHandler->Release();
 
 		CoTaskMemFree(pidlDirectory);
 	}
 
 	RestoreState();
-
 	m_pDropTargetHelper->Drop(pDataObject,(POINT *)&pt,*pdwEffect);
 
 	return S_OK;
@@ -291,7 +249,5 @@ POINTL pt,DWORD *pdwEffect)
 void CMyTreeView::RestoreState(void)
 {
 	TreeView_Select(m_hTreeView,NULL,TVGN_DROPHILITE);
-
-	g_bAllowScroll = FALSE;
 	m_bDragging = FALSE;
 }

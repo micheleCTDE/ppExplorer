@@ -5,11 +5,12 @@
 #include <shlwapi.h>
 #include <list>
 #include <vector>
+#include <unordered_map>
 #include "../Helper/iDirectoryMonitor.h"
 #include "../Helper/DropHandler.h"
 
-#define WM_USER_TREEVIEW				WM_APP + 70
-#define WM_USER_TREEVIEW_GAINEDFOCUS	(WM_USER_TREEVIEW + 2)
+#define WM_USER_TREEVIEW_GAINEDFOCUS	WM_APP + 72
+
 
 class CMyTreeView : public IDropTarget, public IDropSource
 {
@@ -33,34 +34,35 @@ public:
 	HRESULT				AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory);
 	void				AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
 	LPITEMIDLIST		BuildPath(HTREEITEM hTreeItem);
+	void				EraseItems(HTREEITEM hParent);
+	TVHITTESTINFO		GetHitItem();
+	HTREEITEM			LocateDeletedItem(IN TCHAR *szFullFileName);
 	HTREEITEM			LocateItem(const TCHAR *szParsingPath);
 	HTREEITEM			LocateItem(LPITEMIDLIST pidlDirectory);
-	HTREEITEM			LocateDeletedItem(IN TCHAR *szFullFileName);
 	HTREEITEM			LocateItemByPath(TCHAR *szItemPath,BOOL bExpand);
-	void				EraseItems(HTREEITEM hParent);
 	HTREEITEM			LocateItemOnDesktopTree(TCHAR *szFullFileName);
 	BOOL				QueryDragging(void);
-	DWORD WINAPI		Thread_SubFolders(LPVOID pParam);
-	DWORD WINAPI		Thread_AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
-	void				SetHideRecycleBin(BOOL bHideRecycleBin);
-	void				SetHideSysVolInfo(BOOL bHideSysVolInfo);
-	void				SetShowZipFolders(BOOL bShowZipFolders);
 	void				RefreshAllIcons(void);
 	void				RefreshNode(HTREEITEM hItem);
 	void				RefreshNode(const TCHAR *pszParsingPath);
 	void				RefreshSelectedNode(void);
 	void				RefreshTree(void);
-	void				ToggleNode(HTREEITEM hItem);
-	void				ToggleNode(const TCHAR *pszParsingPath);
-	void				ToggleSelectedNode(void);
 	void				SelectPreviousItem(void);
 	void				SelectNextItem(void);
 	void				SelectItemRelativePos(const int iPosition);
+	void				SetHideRecycleBin(BOOL bHideRecycleBin);
+	void				SetHideSysVolInfo(BOOL bHideSysVolInfo);
+	void				SetShowZipFolders(BOOL bShowZipFolders);
+	DWORD WINAPI		Thread_AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
+	DWORD WINAPI		Thread_SubFolders(LPVOID pParam);
+	void				ToggleNode(HTREEITEM hItem);
+	void				ToggleNode(const TCHAR *pszParsingPath);
+	void				ToggleSelectedNode(void);
 
 	/* Sorting. */
 	int CALLBACK		CompareItems(LPARAM lParam1,LPARAM lParam2);
 
-	static void DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,void *pData);
+	static void			DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,void *pData);
 
 	/* Drag and Drop. */
 	HRESULT _stdcall	DragEnter(IDataObject *pDataObject,DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
@@ -71,6 +73,7 @@ public:
 	void				MonitorDrivePublic(TCHAR *szDrive);
 
 	int					m_iProcessing;
+	HTREEITEM			m_hDragOverItem; //For frag-n-drop
 
 private:
 
@@ -78,26 +81,26 @@ private:
 	LRESULT CALLBACK	OnNotify(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
 	LRESULT		OnSetCursor(void);
 
-	void		DirectoryModified(DWORD dwAction,TCHAR *szFullFileName);
-	void		DirectoryAltered(void);
+	void		AddDrive(TCHAR *szDrive);
 	HTREEITEM	AddRoot(void);
 	void		AddItem(TCHAR *szFullFileName);
 	void		AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName);
-	void		AddDrive(TCHAR *szDrive);
-	void		RenameItem(HTREEITEM hItem,TCHAR *szFullFileName);
+LRESULT CALLBACK	OnDeviceChange(WPARAM wParam,LPARAM lParam);
+	void		OnGetDisplayInfo(LPARAM lParam);
 	void		RemoveItem(TCHAR *szFullFileName);
 	void		RemoveItem(HTREEITEM hItem);
+	void		RenameItem(HTREEITEM hItem,TCHAR *szFullFileName);
+	void		UpdateChildren(HTREEITEM hParent,LPITEMIDLIST pidlParent);
+LPITEMIDLIST	UpdateItemInfo(LPITEMIDLIST pidlParent,int iItemId);
 	void		UpdateParent(TCHAR *szParent);
 	void		UpdateParent(HTREEITEM hParent);
-	LRESULT CALLBACK	OnDeviceChange(WPARAM wParam,LPARAM lParam);
-	void		OnGetDisplayInfo(LPARAM lParam);
-	void		UpdateChildren(HTREEITEM hParent,LPITEMIDLIST pidlParent);
-	LPITEMIDLIST	UpdateItemInfo(LPITEMIDLIST pidlParent,int iItemId);
 
 	/* Directory modification. */
+	void		DirectoryAltered(void);
 	void		DirectoryAlteredAddFile(TCHAR *szFullFileName);
 	void		DirectoryAlteredRemoveFile(TCHAR *szFullFileName);
 	void		DirectoryAlteredRenameFile(TCHAR *szFullFileName);
+	void		DirectoryModified(DWORD dwAction,TCHAR *szFullFileName);
 
 	/* Icons. */
 	void		AddToIconFinderQueue(TVITEM *plvItem);
@@ -203,14 +206,18 @@ private:
 	TCHAR				m_szQueryRemove[MAX_PATH];
 };
 
+
 typedef struct
 {
 	HWND			hTreeView;
 	HTREEITEM		hParent;
 	LPITEMIDLIST	pidl;
 	CMyTreeView		*pMyTreeView;
-
 	IShellFolder	*pShellFolder;
 } ThreadInfo_t;
+
+
+// Map of all treeviews
+extern std::unordered_map<HWND,CMyTreeView*> g_Trees;
 
 #endif
