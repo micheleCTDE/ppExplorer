@@ -883,12 +883,10 @@ private:
 	BOOL					m_bShowApplicationToolbar;
 	BOOL					m_bAlwaysShowTabBar;
 	BOOL					m_bShowTabBar;
-	BOOL					m_bShowFullTitlePath;
 	BOOL					m_bUnlockFolders;
 	BOOL					m_bTreeViewShowZipFolders;
 	BOOL					m_bSavePreferencesToXMLFile;
 	BOOL					m_bLockToolbars;
-	BOOL					m_bExtendTabControl;
 	BOOL					m_bUseFullRowSelect;
 	BOOL					m_bOneClickActivate;
 	UINT					m_OneClickActivateHoverTime;

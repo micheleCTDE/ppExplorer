@@ -282,15 +282,11 @@ HWND Explorerplusplus::CreateTabToolbar(HWND hParent,int idCommand,TCHAR *szTip)
 	ImageSize = 7;
 	
 	SendMessage(TabToolbar,TB_SETBITMAPSIZE,0,MAKELONG(ImageSize,ImageSize));
-	
 	SendMessage(TabToolbar,TB_BUTTONSTRUCTSIZE,(WPARAM)sizeof(TBBUTTON),0);
 
 	himl = ImageList_Create(ImageSize,ImageSize,ILC_COLOR32|ILC_MASK,0,2);
-
 	hb = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_TABTOOLBAR_CLOSE));
-
 	iIndex = ImageList_Add(himl,hb,NULL);
-
 	DeleteObject(hb);
 
 	SendMessage(TabToolbar,TB_SETIMAGELIST,0,(LPARAM)himl);
@@ -305,7 +301,6 @@ HWND Explorerplusplus::CreateTabToolbar(HWND hParent,int idCommand,TCHAR *szTip)
 	SendMessage(TabToolbar,TB_ADDBUTTONS,(WPARAM)1,(LPARAM)&tbButton);
 
 	SendMessage(TabToolbar,TB_SETBUTTONSIZE,0,MAKELPARAM(16,16));
-
 	SendMessage(TabToolbar,TB_AUTOSIZE,0,0);
 
 	return TabToolbar;

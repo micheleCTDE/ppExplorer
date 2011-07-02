@@ -32,7 +32,6 @@ typedef BOOL (WINAPI *MINIDUMPWRITEDUMP)(
 BOOL ProcessCommandLine(TCHAR *pCommandLine);
 void ShowUsage(void);
 void ClearRegistrySettings(void);
-ATOM RegisterMainWindowClass(void);
 LONG WINAPI MyUnhandledExceptionFilter(struct _EXCEPTION_POINTERS *pExceptionInfo);
 
 extern LRESULT CALLBACK WndProcStub(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
@@ -250,30 +249,6 @@ void ClearRegistrySettings(void)
 		MessageBox(NULL,_T("Settings could not be cleared."),NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING);
 }
 
-/*
- * Registers the main window class.
- */
-ATOM RegisterMainWindowClass(HINSTANCE hInstance)
-{
-	WNDCLASSEX wcex;
-
-	/* Prepare the structure needed to create the main window. */
-	wcex.cbSize			= sizeof(wcex);
-	wcex.style			= 0;
-	wcex.lpfnWndProc	= WndProcStub;
-	wcex.cbClsExtra		= 0;
-	wcex.cbWndExtra		= sizeof(Explorerplusplus *);
-	wcex.hInstance		= hInstance;
-	wcex.hIcon			= (HICON)LoadImage(hInstance,MAKEINTRESOURCE(IDI_MAIN),IMAGE_ICON,48,48,LR_VGACOLOR);
-	wcex.hIconSm		= (HICON)LoadImage(hInstance,MAKEINTRESOURCE(IDI_MAIN_SMALL),IMAGE_ICON,16,16,LR_VGACOLOR);
-	wcex.hCursor		= LoadCursor(NULL,IDC_ARROW);
-	wcex.hbrBackground	= (HBRUSH)NULL;
-	wcex.lpszMenuName	= NULL;
-	wcex.lpszClassName	= NExplorerplusplus::CLASS_NAME;
-
-	return RegisterClassEx(&wcex);
-}
-
 LONG WINAPI MyUnhandledExceptionFilter(struct _EXCEPTION_POINTERS *pExceptionInfo)
 {
 	HMODULE hDbgHelp;
@@ -341,7 +316,6 @@ LPSTR lpCmdLine,int nCmdShow)
 	HANDLE			hMutex = NULL;
 	TCHAR			*pCommandLine	= NULL;
 	MSG				msg;
-	LONG			res;
 	BOOL			bExit = FALSE;
 
 	VersionInfo.dwOSVersionInfoSize	= sizeof(OSVERSIONINFO);
@@ -541,16 +515,30 @@ LPSTR lpCmdLine,int nCmdShow)
 	/* This dll is needed to create a richedit control. */
 	hRichEditLib = LoadLibrary(_T("Riched20.dll"));
 
-	res = RegisterMainWindowClass(hInstance);
+	// Registers the main window class.
+	WNDCLASSEX wcex;
 
-	if(res == 0)
+	/* Prepare the structure needed to create the main window. */
+	wcex.cbSize			= sizeof(wcex);
+	wcex.style			= 0;
+	wcex.lpfnWndProc	= WndProcStub;
+	wcex.cbClsExtra		= 0;
+	wcex.cbWndExtra		= sizeof(Explorerplusplus *);
+	wcex.hInstance		= hInstance;
+	wcex.hIcon			= (HICON)LoadImage(hInstance,MAKEINTRESOURCE(IDI_MAIN),IMAGE_ICON,48,48,LR_VGACOLOR);
+	wcex.hIconSm		= (HICON)LoadImage(hInstance,MAKEINTRESOURCE(IDI_MAIN_SMALL),IMAGE_ICON,16,16,LR_VGACOLOR);
+	wcex.hCursor		= LoadCursor(NULL,IDC_ARROW);
+	wcex.hbrBackground	= (HBRUSH)NULL;
+	wcex.lpszMenuName	= NULL;
+	wcex.lpszClassName	= NExplorerplusplus::CLASS_NAME;
+
+	if (!RegisterClassEx(&wcex))
 	{
 		MessageBox(NULL,_T("Could not register class"),NExplorerplusplus::WINDOW_NAME,
 			MB_OK|MB_ICONERROR);
 
 		FreeLibrary(hRichEditLib);
 		OleUninitialize();
-
 		return 0;
 	}
 
@@ -558,27 +546,17 @@ LPSTR lpCmdLine,int nCmdShow)
 
 	/* Create the main window. This window will act as a
 	container for all child windows created. */
-	hwnd = CreateWindow(
-	NExplorerplusplus::CLASS_NAME,
-	NExplorerplusplus::WINDOW_NAME,
-	WS_OVERLAPPEDWINDOW,
-	CW_USEDEFAULT,
-	CW_USEDEFAULT,
-	CW_USEDEFAULT,
-	CW_USEDEFAULT,
-	NULL,
-	NULL,
-	hInstance,
-	NULL);
+	hwnd = CreateWindow(NExplorerplusplus::CLASS_NAME, NExplorerplusplus::WINDOW_NAME,
+						WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
+						CW_USEDEFAULT, NULL, NULL, hInstance, NULL);
 
-	if(hwnd == NULL)
+	if (!hwnd)
 	{
 		MessageBox(NULL,_T("Could not create main window."),NExplorerplusplus::WINDOW_NAME,
 			MB_OK|MB_ICONERROR);
 
 		FreeLibrary(hRichEditLib);
 		OleUninitialize();
-
 		return 0;
 	}
 
@@ -622,9 +600,7 @@ LPSTR lpCmdLine,int nCmdShow)
 	/* If the incoming state (nCmdShow) is minimized
 	or maximized, use that state, instead of the
 	saved state. */
-	if(nCmdShow == SW_MINIMIZE ||
-		nCmdShow == SW_SHOWMINIMIZED ||
-		nCmdShow == SW_MAXIMIZE)
+	if(nCmdShow == SW_MINIMIZE || nCmdShow == SW_SHOWMINIMIZED || nCmdShow == SW_MAXIMIZE)
 	{
 		wndpl.showCmd = nCmdShow;
 	}

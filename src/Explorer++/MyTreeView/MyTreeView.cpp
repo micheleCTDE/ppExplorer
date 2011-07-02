@@ -1595,8 +1595,8 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 			{
 				/* The system is looking for permission to remove
 				a drive. Stop monitoring the drive. */
-				DEV_BROADCAST_HDR				*dbh = NULL;
-				DEV_BROADCAST_HANDLE			*pdbHandle = NULL;
+				DEV_BROADCAST_HDR *dbh = NULL;
+				DEV_BROADCAST_HANDLE *pdbHandle = NULL;
 				std::list<DriveEvent_t>::iterator	itr;
 
 				dbh = (DEV_BROADCAST_HDR *)lParam;

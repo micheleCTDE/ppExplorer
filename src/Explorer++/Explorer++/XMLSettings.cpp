@@ -59,7 +59,6 @@ will need to be changed correspondingly. */
 #define HASH_SHOWBOOKMARKSTOOLBAR	1216493954
 #define HASH_SHOWDRIVESTOOLBAR		899091590
 #define HASH_SHOWFOLDERS			948345109
-#define HASH_SHOWFULLTITLEPATH		1871292168
 #define HASH_SHOWGRIDLINESGLOBAL	1707929656
 #define HASH_SHOWSTATUSBAR			3554629247
 #define HASH_SHOWINFOTIPS			3018038962
@@ -73,7 +72,6 @@ will need to be changed correspondingly. */
 #define HASH_INFOTIPTYPE			3366492864
 #define HASH_SHOWAPPLICATIONTOOLBAR	101571053
 #define HASH_USEFULLROWSELECT		3780943197
-#define HASH_EXTENDTABCONTROL		4097866437
 #define HASH_REPLACEEXPLORERMODE	2422294263
 #define HASH_HIDERECYCLEBINGLOBAL	3329734032
 #define HASH_HIDESYSVOLINFOGLOBAL	3592382252
@@ -214,8 +212,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DrivesTBDisplayName"),NXMLSettings::EncodeBoolValue(m_bDrivesTBDisplayName));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ExtendTabControl"),NXMLSettings::EncodeBoolValue(m_bExtendTabControl));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ForceSize"),NXMLSettings::EncodeBoolValue(m_bForceSize));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HandleZipFiles"),NXMLSettings::EncodeBoolValue(m_bHandleZipFiles));
@@ -262,8 +258,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowDrivesToolbar"),NXMLSettings::EncodeBoolValue(m_bShowDrivesToolbar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFolders"),NXMLSettings::EncodeBoolValue(m_bShowFolders));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFullTitlePath"),NXMLSettings::EncodeBoolValue(m_bShowFullTitlePath));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowGridlinesGlobal"),NXMLSettings::EncodeBoolValue(m_bShowGridlinesGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -1585,10 +1579,6 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_bDrivesTBDisplayName = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_EXTENDTABCONTROL:
-		m_bExtendTabControl = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
 	case HASH_FORCESIZE:
 		m_bForceSize = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
@@ -1660,10 +1650,6 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	case HASH_SHOWFOLDERS:
 		m_bShowFolders = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_SHOWFULLTITLEPATH:
-		m_bShowFullTitlePath = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_SHOWGRIDLINESGLOBAL:

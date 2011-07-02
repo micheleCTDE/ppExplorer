@@ -920,17 +920,8 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 	}
 
 	/* <---- Tab control + backing ----> */
-
-	if(m_bExtendTabControl)
-	{
-		iTabBackingLeft = 0;
-		iTabBackingWidth = MainWindowWidth;
-	}
-	else
-	{
-		iTabBackingLeft = IndentLeft;
-		iTabBackingWidth = MainWindowWidth - IndentLeft;
-	}
+	iTabBackingLeft = IndentLeft;
+	iTabBackingWidth = MainWindowWidth - IndentLeft;
 
 	uFlags = m_bShowTabBar?SWP_SHOWWINDOW:SWP_HIDEWINDOW;
 
@@ -954,35 +945,14 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 	SetWindowPos(m_hTabCtrl,NULL,0,0,iTabBackingWidth,
 		TAB_WINDOW_HEIGHT,SWP_SHOWWINDOW|SWP_NOZORDER);
 
-	if(m_bExtendTabControl &&
-		!m_bShowTabBarAtBottom)
-	{
-		iHolderTop = IndentTop;
-	}
-	else
-	{
-		iHolderTop = iIndentRebar;
-	}
-
+	iHolderTop = iIndentRebar;
 
 	/* <---- Holder window + child windows ----> */
-
-	if(m_bExtendTabControl &&
-		m_bShowTabBarAtBottom &&
-		m_bShowTabBar)
-	{
-		iHolderHeight = MainWindowHeight - IndentBottom - iHolderTop - TAB_WINDOW_HEIGHT;
-	}
-	else
-	{
-		iHolderHeight = MainWindowHeight - IndentBottom - iHolderTop;
-	}
-
-	iHolderWidth = m_TreeViewWidth;
+	iHolderHeight=MainWindowHeight - IndentBottom - iHolderTop;
+	iHolderWidth =m_TreeViewWidth;
 
 	// Holder
-	SetWindowPos(m_hHolder,NULL,0,iHolderTop,
-		iHolderWidth,iHolderHeight,SWP_NOZORDER);
+	SetWindowPos(m_hHolder,NULL,0,iHolderTop,iHolderWidth,iHolderHeight,SWP_NOZORDER);
 
 	// Treeview label
 	HDC hdcTreeViewLabel = GetDC(m_hTreeViewLabel);
