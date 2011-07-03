@@ -349,8 +349,7 @@ void CFolderView::OnDropFile(const std::list<std::wstring> &PastedFileList,POINT
 	POINT ptOrigin;
 	POINT LocalDropPoint;
 
-	/* Don't reposition the file if it was dropped
-	in a subfolder. */
+	// Don't reposition the file if it was dropped in a subfolder
 	if(!m_bOverFolder)
 	{
 		ListView_GetOrigin(m_hListView,&ptOrigin);
@@ -359,7 +358,7 @@ void CFolderView::OnDropFile(const std::list<std::wstring> &PastedFileList,POINT
 
 		ScreenToClient(m_hListView,(LPPOINT)&LocalDropPoint);
 
-		/* The location of each of the dropped items will be the same. */
+		// The location of each of the dropped items will be the same
 		DroppedFile.DropPoint.x = ptOrigin.x + LocalDropPoint.x;
 		DroppedFile.DropPoint.y = ptOrigin.y + LocalDropPoint.y;
 

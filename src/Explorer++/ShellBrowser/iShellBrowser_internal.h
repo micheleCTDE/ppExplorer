@@ -565,8 +565,6 @@ private:
 	void				ApplyHeaderSortArrow(void);
 	void				QueryFullItemNameInternal(int iItemInternal,TCHAR *szFullFileName);
 	void				CopyColumnsInternal(std::list<Column_t> *pInternalColumns,std::list<Column_t> *pColumns);
-	void				SetInsertSorted(BOOL bInsertSorted);
-	BOOL				GetInsertSorted(void);
 	void				SetHideRecycleBin(BOOL bHideRecycleBin);
 	void				SetHideSysVolInfo(BOOL bHideSysVolInfo);
 	void				SetForceSize(BOOL bForceSize);
@@ -645,7 +643,6 @@ private:
 	BOOL				m_bShowInGroups;
 	BOOL				m_bSortAscending;
 	BOOL				m_bGridlinesActive;
-	BOOL				m_bInsertSorted;
 	BOOL				m_bHideRecycleBin;
 	BOOL				m_bHideSysVolInfo;
 

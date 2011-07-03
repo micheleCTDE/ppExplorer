@@ -837,8 +837,8 @@ int CFolderView::GenerateUniqueItemId(void)
 void CFolderView::PositionDroppedItems(void)
 {
 	std::list<DroppedFile_t>::iterator	itr;
-	BOOL							bDropItemSet = FALSE;
-	int								iItem;
+	BOOL bDropItemSet = FALSE;
+	int	iItem;
 
 	/* LVNI_TOLEFT and LVNI_TORIGHT cause exceptions
 	in details view. */

@@ -48,7 +48,7 @@ WPARAM wParam,LPARAM lParam)
 	case WM_MBUTTONUP:
 		{
 			TVHITTESTINFO tvht=m_pMyTreeView->GetHitItem();
-			if ((tvht.flags & TVHT_ONITEM) && tvht.hItem)
+			if (tvht.hItem)
 			{
 				LPITEMIDLIST pidl = m_pMyTreeView->BuildPath(tvht.hItem);
 				BrowseFolder(pidl,SBSP_ABSOLUTE,TRUE,FALSE,FALSE);

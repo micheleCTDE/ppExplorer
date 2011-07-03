@@ -455,8 +455,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 				HWND hCBSize;
 				int i = 0;
 
-				if(m_bInsertSorted)
-					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_INSERTSORTED,BST_CHECKED);
 				if(m_bOneClickActivate)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_SINGLECLICK,BST_CHECKED);
 				
@@ -513,7 +511,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 
 			switch(LOWORD(wParam))
 			{
-			case IDC_SETTINGS_CHECK_INSERTSORTED:
 			case IDC_SETTINGS_CHECK_ZIPFILES:
 			case IDC_SETTINGS_CHECK_RECYCLE_BIN:
 			case IDC_SETTINGS_CHECK_SYSVOL_INFO:
@@ -556,9 +553,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 						int nTabs;
 						int i = 0;
 
-						m_bInsertSorted = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_INSERTSORTED)
-							== BST_CHECKED);
-
 						m_bOneClickActivate = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_SINGLECLICK)
 							== BST_CHECKED);
 
@@ -594,7 +588,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 							TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
 
 							/* Each one of the options should also be pushed to new tabs when they are created. */
-							m_pShellBrowser[(int)tcItem.lParam]->SetInsertSorted(m_bInsertSorted);
 							m_pShellBrowser[(int)tcItem.lParam]->SetForceSize(m_bForceSize);
 							m_pShellBrowser[(int)tcItem.lParam]->SetSizeDisplayFormat(m_SizeDisplayFormat);
 							m_pShellBrowser[(int)tcItem.lParam]->SetHideRecycleBin(m_bHideRecycleBinGlobal);

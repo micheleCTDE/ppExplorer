@@ -144,23 +144,36 @@ UINT msg,WPARAM wParam,LPARAM lParam)
 				if (tvht.hItem)
 				{
 					m_bDragAllowed=TRUE;
+					m_DragStartPos=tvht.pt;
 				}
 			}
+			/* Disable standard handling. Later sends WM_NOTIFY with NM_RCLICK code manually.
+			   This is done to avoid that when clicking on an empty area of the TV, the item
+			   on that row is highlighted while the R-button is pressed */
+			return 0;
 			break;
 
 		case WM_RBUTTONUP:
-			m_bDragCancelled = FALSE;
 			m_bDragAllowed = FALSE;
+			m_bDragCancelled = FALSE;
+
+			// Send WM_NOTIFY with NM_RCLICK code to parent window for processing
+			NMHDR nmhdr;
+			nmhdr.code = NM_RCLICK;
+			nmhdr.idFrom = 0;
+			nmhdr.hwndFrom = m_hTreeView;
+			SendMessage(m_hParent, WM_NOTIFY, 0, (LPARAM)&nmhdr);
 			break;
 
 		case WM_MOUSEMOVE:
+			if (!m_bDragging && !m_bDragCancelled && m_bDragAllowed)
 			{
-				if (!m_bDragging && !m_bDragCancelled && m_bDragAllowed)
+				if ((wParam & MK_RBUTTON) && !(wParam & MK_LBUTTON) && !(wParam & MK_MBUTTON))
 				{
-					if ((wParam & MK_RBUTTON) && !(wParam & MK_LBUTTON) && !(wParam & MK_MBUTTON))
-					{
-						TVHITTESTINFO tvht=GetHitItem();
+					TVHITTESTINFO tvht=GetHitItem();
 
+					if (tvht.pt.x!=m_DragStartPos.x || tvht.pt.y!=m_DragStartPos.y)
+					{
 						TVITEM tvItem;
 						tvItem.mask=TVIF_PARAM|TVIF_HANDLE;
 						tvItem.hItem=tvht.hItem;
@@ -2195,9 +2208,9 @@ TVHITTESTINFO CMyTreeView::GetHitItem()
 	MapWindowPoints(HWND_DESKTOP,m_hTreeView,&tvht.pt,1);
 	TreeView_HitTest(m_hTreeView,&tvht);
 
-	if (tvht.flags & TVHT_NOWHERE)
+	if (!(tvht.flags & TVHT_ONITEM))
 	{
-		// No item was it
+		// No item was hit
 		tvht.hItem=NULL;
 	}
 

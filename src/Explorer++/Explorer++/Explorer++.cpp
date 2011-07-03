@@ -257,7 +257,6 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_OneClickActivateHoverTime		= DEFAULT_LISTVIEW_HOVER_TIME;
 	m_bAllowMultipleInstances		= TRUE;
 	m_bHandleZipFiles				= FALSE;
-	m_bInsertSorted					= TRUE;
 	m_bCheckBoxSelection			= FALSE;
 	m_bForceSize					= FALSE;
 	m_SizeDisplayFormat				= SIZE_FORMAT_BYTES;

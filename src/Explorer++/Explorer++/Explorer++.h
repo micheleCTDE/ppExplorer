@@ -879,7 +879,6 @@ private:
 	UINT					m_OneClickActivateHoverTime;
 	BOOL					m_bAllowMultipleInstances;
 	BOOL					m_bHandleZipFiles;
-	BOOL					m_bInsertSorted;
 	BOOL					m_bCheckBoxSelection;
 	BOOL					m_bForceSize;
 	BOOL					m_bShowTabBarAtBottom;

@@ -591,16 +591,6 @@ HRESULT CFolderView::Refresh()
 	return S_OK;
 }
 
-void CFolderView::SetInsertSorted(BOOL bInsertSorted)
-{
-	m_bInsertSorted = bInsertSorted;
-}
-
-BOOL CFolderView::GetInsertSorted(void)
-{
-	return m_bInsertSorted;
-}
-
 void CFolderView::SetHideRecycleBin(BOOL bHideRecycleBin)
 {
 	m_bHideRecycleBin = bHideRecycleBin;

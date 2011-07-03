@@ -238,40 +238,9 @@ void CFolderView::OnFileActionAdded(TCHAR *szFileName)
 			{
 				StrRetToBuf(&str,pidlRelative,szDisplayName,SIZEOF_ARRAY(szDisplayName));
 
-				std::list<DroppedFile_t>::iterator itr;
-				BOOL bDropped = FALSE;
-
-				if(!m_DroppedFileNameList.empty())
-				{
-					for(itr = m_DroppedFileNameList.begin();itr != m_DroppedFileNameList.end();itr++)
-					{
-						if(lstrcmp(szDisplayName,itr->szFileName) == 0)
-						{
-							bDropped = TRUE;
-							break;
-						}
-					}
-				}
-
-				/* Only insert the item in its sorted position if it
-				wasn't dropped in. */
-				if(m_bInsertSorted && !bDropped)
-				{
-					int iItemId;
-					int iSorted;
-
-					iItemId = SetItemInformation(m_pidlDirectory,pidlRelative,szDisplayName);
-
-					iSorted = DetermineItemSortedPosition(iItemId);
-
-					AddItemInternal(iSorted,iItemId,TRUE);
-				}
-				else
-				{
-					/* Just add the item to the end of the list. */
-					AddItemInternal(m_pidlDirectory,pidlRelative,szDisplayName,-1,FALSE);
-				}
-				
+				int iItemId = SetItemInformation(m_pidlDirectory,pidlRelative,szDisplayName);
+				int iSorted = DetermineItemSortedPosition(iItemId);
+				AddItemInternal(iSorted,iItemId,TRUE);
 				InsertAwaitingItems(m_bShowInGroups);
 
 				bFileAdded = TRUE;

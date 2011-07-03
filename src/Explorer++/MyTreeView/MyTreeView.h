@@ -193,6 +193,7 @@ LPITEMIDLIST	UpdateItemInfo(LPITEMIDLIST pidlParent,int iItemId);
 	BOOL				m_bDragAllowed;
 	BOOL				m_bDataAccept;
 	DragTypes_t			m_DragType;
+	POINT				m_DragStartPos;
 
 	/* Directory modification. */
 	std::list<AlteredFile_t>	m_AlteredList;

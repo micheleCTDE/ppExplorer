@@ -78,7 +78,6 @@ will need to be changed correspondingly. */
 #define HASH_ONECLICKACTIVATEHOVERTIME	3023373873
 #define HASH_DRIVESTBDISPLAYNAME    3967574143
 #define HASH_HANDLEZIPFILES			1074212343
-#define HASH_INSERTSORTED			1109371947
 #define HASH_ALWAYSSHOWTABBAR		148004675
 #define HASH_CHECKBOXSELECTION		456677010
 #define HASH_FORCESIZE				1918861263
@@ -216,8 +215,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideRecycleBinGlobal"),NXMLSettings::EncodeBoolValue(m_bHideRecycleBinGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideSysVolInfoGlobal"),NXMLSettings::EncodeBoolValue(m_bHideSysVolInfoGlobal));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("InsertSorted"),NXMLSettings::EncodeBoolValue(m_bInsertSorted));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	_itow_s(m_Language,szValue,SIZEOF_ARRAY(szValue),10);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("Language"),szValue);
@@ -1576,10 +1573,6 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	case HASH_HANDLEZIPFILES:
 		m_bHandleZipFiles = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_INSERTSORTED:
-		m_bInsertSorted = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_HIDERECYCLEBINGLOBAL:

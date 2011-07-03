@@ -356,8 +356,6 @@ __interface IShellBrowser2 : IUnknown
 	virtual void			QueueRename(LPITEMIDLIST pidlItem);
 	virtual void			RefreshAllIcons(void);
 	virtual void			OnDeviceChange(WPARAM wParam,LPARAM lParam);
-	virtual void			SetInsertSorted(BOOL bInsertSorted);
-	virtual BOOL			GetInsertSorted(void);
 	virtual void			SetHideRecycleBin(BOOL bHideRecycleBin);
 	virtual void			SetHideSysVolInfo(BOOL bHideSysVolInfo);
 	virtual void			SetForceSize(BOOL bForceSize);
