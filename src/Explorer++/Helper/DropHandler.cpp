@@ -96,10 +96,9 @@ HRESULT CDropHandler::GetDropFormats(std::list<FORMATETC> &ftcList)
 	return S_OK;
 }
 
-void CDropHandler::Drop(IDataObject *pDataObject,DWORD grfKeyState,
-POINTL ptl,DWORD *pdwEffect,HWND hwndDrop,DragTypes_t DragType,
-TCHAR *szDestDirectory,IDropFilesCallback *pDropFilesCallback,
-BOOL bRenameOnCollision)
+void CDropHandler::Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect,
+						HWND hwndDrop,DragTypes_t DragType,TCHAR *szDestDirectory,
+						IDropFilesCallback *pDropFilesCallback)
 {
 	m_pDataObject		= pDataObject;
 	m_grfKeyState		= grfKeyState;
@@ -109,7 +108,6 @@ BOOL bRenameOnCollision)
 	m_DragType			= DragType;
 	m_szDestDirectory	= szDestDirectory;
 	m_pDropFilesCallback	= pDropFilesCallback;
-	m_bRenameOnCollision	= bRenameOnCollision;
 
 	switch(m_DragType)
 	{
@@ -124,15 +122,13 @@ BOOL bRenameOnCollision)
 }
 
 void CDropHandler::CopyClipboardData(IDataObject *pDataObject,HWND hwndDrop,
-TCHAR *szDestDirectory,IDropFilesCallback *pDropFilesCallback,
-BOOL bRenameOnCollision)
+						TCHAR *szDestDirectory,IDropFilesCallback *pDropFilesCallback)
 {
 	m_pDataObject		= pDataObject;
 	m_dwEffect			= DROPEFFECT_COPY;
 	m_hwndDrop			= hwndDrop;
 	m_szDestDirectory	= szDestDirectory;
-	m_pDropFilesCallback	= pDropFilesCallback;
-	m_bRenameOnCollision	= bRenameOnCollision;
+	m_pDropFilesCallback= pDropFilesCallback;
 
 	POINTL ptl = {0,0};
 
@@ -836,8 +832,7 @@ void CDropHandler::CopyDroppedFiles(const HDROP &hd,BOOL bPreferredEffect,DWORD 
 {
 	std::list<std::wstring> CopyFilenameList;
 	std::list<std::wstring> MoveFilenameList;
-
-	BOOL bRenameOnCollision = m_bRenameOnCollision;
+	BOOL bRenameOnCollision = FALSE;
 
 	int nDroppedFiles = DragQueryFile(hd,0xFFFFFFFF,NULL,NULL);
 
@@ -899,7 +894,7 @@ void CDropHandler::CopyDroppedFiles(const HDROP &hd,BOOL bPreferredEffect,DWORD 
 }
 
 void CDropHandler::CopyDroppedFilesInternal(const std::list<std::wstring> &FullFilenameList,
-	BOOL bCopy,BOOL bRenameOnCollision)
+						BOOL bCopy,BOOL bRenameOnCollision)
 {
 	if(FullFilenameList.size() == 0)
 	{

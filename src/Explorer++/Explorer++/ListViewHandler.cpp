@@ -1055,78 +1055,6 @@ void Explorerplusplus::OnListViewColumnClick(LPARAM lParam)
 	return;
 }
 
-/*
- * Called when info tip text is required for an item
- * in the main listview control.
- */
-void Explorerplusplus::OnListViewGetInfoTip(LPARAM lParam)
-{
-	LPNMLVGETINFOTIP	pGetInfoTip	= NULL;
-	TCHAR				szInfoTip[512];
-
-	pGetInfoTip = (LPNMLVGETINFOTIP)lParam;
-	
-	/* The pszText member of pGetInfoTip will contain the text of the
-	item if its name is truncated in the listview. Always concatenate
-	the rest of the info tip onto the name if it is there. */
-	if(m_bShowInfoTips)
-	{
-		CreateFileInfoTip(pGetInfoTip->iItem,szInfoTip,SIZEOF_ARRAY(szInfoTip));
-
-		if(lstrlen(pGetInfoTip->pszText) > 0)
-			StringCchCat(pGetInfoTip->pszText,pGetInfoTip->cchTextMax,_T("\n"));
-
-		StringCchCat(pGetInfoTip->pszText,pGetInfoTip->cchTextMax,
-			szInfoTip);
-	}
-	else
-	{
-		StringCchCopy(pGetInfoTip->pszText,pGetInfoTip->cchTextMax,
-			EMPTY_STRING);
-	}
-}
-
-void Explorerplusplus::CreateFileInfoTip(int iItem,TCHAR *szInfoTip,UINT cchMax)
-{
-	HRESULT	hr;
-
-	/* Use Explorer infotips if the option is selected, or this is a
-	virtual folder. Otherwise, show the modified date. */
-	if((m_InfoTipType == INFOTIP_SYSTEM) || m_pActiveShellBrowser->InVirtualFolder())
-	{
-		LPITEMIDLIST	pidlDirectory = NULL;
-		LPITEMIDLIST	pridlItem = NULL;
-
-		pidlDirectory = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-		pridlItem = m_pActiveShellBrowser->QueryItemRelativeIdl(iItem);
-
-		hr = GetFileInfoTip(m_hContainer,pidlDirectory,const_cast<LPCITEMIDLIST *>(&pridlItem),
-			szInfoTip,cchMax);
-
-		if(!SUCCEEDED(hr))
-			StringCchCopy(szInfoTip,cchMax,EMPTY_STRING);
-
-		CoTaskMemFree(pidlDirectory);
-		CoTaskMemFree(pridlItem);
-	}
-	else
-	{
-		WIN32_FIND_DATA	*pwfd = NULL;
-		TCHAR			szDate[256];
-		TCHAR			szDateModified[256];
-
-		pwfd = m_pActiveShellBrowser->QueryFileFindData(iItem);
-
-		CreateFileTimeString(&pwfd->ftLastWriteTime,szDateModified,SIZEOF_ARRAY(szDateModified));
-
-		LoadString(g_hLanguageModule,IDS_GENERAL_DATEMODIFIED,szDate,
-				SIZEOF_ARRAY(szDate));
-
-		StringCchPrintf(szInfoTip,cchMax,_T("%s: %s"),
-			szDate,szDateModified);
-	}
-}
-
 void Explorerplusplus::OnListViewRClick(HWND hParent,POINT *pCursorPos)
 {
 	/* It may be possible for the active tab/folder
@@ -1853,7 +1781,7 @@ void Explorerplusplus::OnListViewPaste(void)
 		szDestination[lstrlen(szDestination) + 1] = '\0';
 
 		pDropHandler->CopyClipboardData(pClipboardObject,
-			m_hContainer,szDestination,this,!m_bOverwriteExistingFilesConfirmation);
+					m_hContainer,szDestination,this);
 
 		pDropHandler->Release();
 		pClipboardObject->Release();

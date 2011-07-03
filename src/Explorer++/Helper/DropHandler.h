@@ -28,8 +28,11 @@ public:
 
 	static HRESULT		GetDropFormats(std::list<FORMATETC> &ftcList);
 
-	void	Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect,HWND hwndDrop,DragTypes_t DragType,TCHAR *szDestDirectory,IDropFilesCallback *pDropFilesCallback,BOOL bRenameOnCollision);
-	void	CopyClipboardData(IDataObject *pDataObject,HWND hwndDrop,TCHAR *szDestDirectory,IDropFilesCallback *pDropFilesCallback,BOOL bRenameOnCollision);
+	void	Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect,
+		         HWND hwndDrop,DragTypes_t DragType,TCHAR *szDestDirectory,
+				 IDropFilesCallback *pDropFilesCallback);
+	void	CopyClipboardData(IDataObject *pDataObject,HWND hwndDrop,TCHAR *szDestDirectory,
+		         IDropFilesCallback *pDropFilesCallback);
 
 private:
 
@@ -70,7 +73,6 @@ private:
 	HWND				m_hwndDrop;
 	DragTypes_t			m_DragType;
 	TCHAR				*m_szDestDirectory;
-	BOOL				m_bRenameOnCollision;
 };
 
 #endif

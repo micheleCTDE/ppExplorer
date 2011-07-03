@@ -258,7 +258,6 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bAllowMultipleInstances		= TRUE;
 	m_bHandleZipFiles				= FALSE;
 	m_bInsertSorted					= TRUE;
-	m_bOverwriteExistingFilesConfirmation	= TRUE;
 	m_bCheckBoxSelection			= FALSE;
 	m_bForceSize					= FALSE;
 	m_SizeDisplayFormat				= SIZE_FORMAT_BYTES;
@@ -270,10 +269,6 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bLargeToolbarIcons			= FALSE;
 	m_bDrivesTBDisplayName			= FALSE;
 	m_bTreeViewShowZipFolders		= TRUE;
-
-	/* Infotips (user options). */
-	m_bShowInfoTips					= TRUE;
-	m_InfoTipType					= INFOTIP_SYSTEM;
 
 	/* Window states. */
 	m_bShowStatusBar				= TRUE;

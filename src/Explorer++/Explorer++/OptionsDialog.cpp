@@ -464,20 +464,10 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 				EnableWindow(GetDlgItem(hDlg,IDC_OPTIONS_HOVER_TIME),m_bOneClickActivate);
 				EnableWindow(GetDlgItem(hDlg,IDC_LABEL_HOVER_TIME),m_bOneClickActivate);
 
-				if(m_bOverwriteExistingFilesConfirmation)
-					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_EXISTINGFILESCONFIRMATION,BST_CHECKED);
 				if(m_bForceSize)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_FORCESIZE,BST_CHECKED);
 				if(m_bHandleZipFiles)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_ZIPFILES,BST_CHECKED);
-				if(m_bShowInfoTips)
-					CheckDlgButton(hDlg,IDC_OPTIONS_CHECK_SHOWINFOTIPS,BST_CHECKED);
-
-				if(m_InfoTipType == INFOTIP_SYSTEM)
-					CheckDlgButton(hDlg,IDC_OPTIONS_RADIO_SYSTEMINFOTIPS,BST_CHECKED);
-				else
-					CheckDlgButton(hDlg,IDC_OPTIONS_RADIO_CUSTOMINFOTIPS,BST_CHECKED);
-
 				if(m_bHideRecycleBinGlobal)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_RECYCLE_BIN,BST_CHECKED);
 				if(m_bHideSysVolInfoGlobal)
@@ -501,8 +491,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 				{
 					iCBSizePrevSel = (int)SendMessage(hCBSize,CB_GETCURSEL,0,0);
 				}
-
-				SetInfoTipWindowStates(hDlg);
 			}
 			break;
 
@@ -526,23 +514,11 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 			switch(LOWORD(wParam))
 			{
 			case IDC_SETTINGS_CHECK_INSERTSORTED:
-			case IDC_SETTINGS_CHECK_EXISTINGFILESCONFIRMATION:
 			case IDC_SETTINGS_CHECK_ZIPFILES:
 			case IDC_SETTINGS_CHECK_RECYCLE_BIN:
 			case IDC_SETTINGS_CHECK_SYSVOL_INFO:
 			case IDC_OPTIONS_HOVER_TIME:
 			case IDC_OPTION_TREEVIEWZIPFOLDERS:
-				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
-				break;
-
-			case IDC_OPTIONS_RADIO_SYSTEMINFOTIPS:
-			case IDC_OPTIONS_RADIO_CUSTOMINFOTIPS:
-				if(IsDlgButtonChecked(hDlg,LOWORD(wParam)) == BST_CHECKED)
-					PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
-				break;
-
-			case IDC_OPTIONS_CHECK_SHOWINFOTIPS:
-				SetInfoTipWindowStates(hDlg);
 				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 				break;
 
@@ -588,22 +564,11 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 
 						m_OneClickActivateHoverTime = GetDlgItemInt(hDlg,IDC_OPTIONS_HOVER_TIME,NULL,FALSE);
 
-						m_bOverwriteExistingFilesConfirmation = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_EXISTINGFILESCONFIRMATION)
-							== BST_CHECKED);
-
 						m_bForceSize = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_FORCESIZE)
 							== BST_CHECKED);
 
 						m_bHandleZipFiles = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_ZIPFILES)
 							== BST_CHECKED);
-
-						m_bShowInfoTips = (IsDlgButtonChecked(hDlg,IDC_OPTIONS_CHECK_SHOWINFOTIPS)
-							== BST_CHECKED);
-
-						if(IsDlgButtonChecked(hDlg,IDC_OPTIONS_RADIO_SYSTEMINFOTIPS) == BST_CHECKED)
-							m_InfoTipType = INFOTIP_SYSTEM;
-						else
-							m_InfoTipType = INFOTIP_CUSTOM;
 
 						m_bHideRecycleBinGlobal = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_RECYCLE_BIN)
 							== BST_CHECKED);
@@ -1207,20 +1172,4 @@ int Explorerplusplus::GetLanguageIDFromIndex(HWND hDlg,int iIndex)
 	iLanguage = (int)SendMessage(hComboBox,CB_GETITEMDATA,iIndex,0);
 
 	return iLanguage;
-}
-
-void Explorerplusplus::SetInfoTipWindowStates(HWND hDlg)
-{
-	HWND	hCheckSystemInfoTips;
-	HWND	hCheckCustomInfoTips;
-	BOOL	bEnable;
-
-	hCheckSystemInfoTips = GetDlgItem(hDlg,IDC_OPTIONS_RADIO_SYSTEMINFOTIPS);
-	hCheckCustomInfoTips = GetDlgItem(hDlg,IDC_OPTIONS_RADIO_CUSTOMINFOTIPS);
-
-	bEnable = (IsDlgButtonChecked(hDlg,IDC_OPTIONS_CHECK_SHOWINFOTIPS)
-		== BST_CHECKED);
-
-	EnableWindow(hCheckSystemInfoTips,bEnable);
-	EnableWindow(hCheckCustomInfoTips,bEnable);
 }

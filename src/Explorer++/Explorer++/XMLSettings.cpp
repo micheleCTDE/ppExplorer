@@ -61,7 +61,6 @@ will need to be changed correspondingly. */
 #define HASH_SHOWFOLDERS			948345109
 #define HASH_SHOWGRIDLINESGLOBAL	1707929656
 #define HASH_SHOWSTATUSBAR			3554629247
-#define HASH_SHOWINFOTIPS			3018038962
 #define HASH_SHOWTOOLBAR			1852868921
 #define HASH_TOOLBARSTATE			3436473849
 #define HASH_TREEVIEWSHOWZIPFOLDERS	2580130803
@@ -69,7 +68,6 @@ will need to be changed correspondingly. */
 #define HASH_POSITION				3300187802
 #define HASH_LOCKTOOLBARS			3842965076
 #define HASH_NEWTABDIRECTORY		3570078203
-#define HASH_INFOTIPTYPE			3366492864
 #define HASH_SHOWAPPLICATIONTOOLBAR	101571053
 #define HASH_USEFULLROWSELECT		3780943197
 #define HASH_REPLACEEXPLORERMODE	2422294263
@@ -87,7 +85,6 @@ will need to be changed correspondingly. */
 #define HASH_SIZEDISPLAYFOMRAT		3548127263
 #define HASH_SHOWTABBARATBOTTOM		4099029340
 #define HASH_SYNCHRONIZETREEVIEWUNCPATH	3000075327
-#define HASH_OVERWRITEEXISTINGFILESCONFIRMATION	1625342835
 #define HASH_LARGETOOLBARICONS		10895007
 #define HASH_DOUBLECLICKTAB			2498028029
 #define HASH_MIDDLECLICKTAB			2558322353
@@ -220,8 +217,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideSysVolInfoGlobal"),NXMLSettings::EncodeBoolValue(m_bHideSysVolInfoGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("InfoTipType"),NXMLSettings::EncodeIntValue(m_InfoTipType));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("InsertSorted"),NXMLSettings::EncodeBoolValue(m_bInsertSorted));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	_itow_s(m_Language,szValue,SIZEOF_ARRAY(szValue),10);
@@ -244,8 +239,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("OneClickActivateHoverTime"),NXMLSettings::EncodeIntValue(m_OneClickActivateHoverTime));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("OverwriteExistingFilesConfirmation"),NXMLSettings::EncodeBoolValue(m_bOverwriteExistingFilesConfirmation));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	_itow_s(m_ReplaceExplorerMode,szValue,SIZEOF_ARRAY(szValue),10);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ReplaceExplorerMode"),szValue);
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -260,8 +253,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFolders"),NXMLSettings::EncodeBoolValue(m_bShowFolders));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowGridlinesGlobal"),NXMLSettings::EncodeBoolValue(m_bShowGridlinesGlobal));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowInfoTips"),NXMLSettings::EncodeBoolValue(m_bShowInfoTips));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowStatusBar"),NXMLSettings::EncodeBoolValue(m_bShowStatusBar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -1624,10 +1615,6 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_OneClickActivateHoverTime = NXMLSettings::DecodeIntValue(wszValue);
 		break;
 
-	case HASH_OVERWRITEEXISTINGFILESCONFIRMATION:
-		m_bOverwriteExistingFilesConfirmation = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
 	case HASH_REPLACEEXPLORERMODE:
 		m_ReplaceExplorerMode = static_cast<NDefaultFileManager::ReplaceExplorerModes_t>(NXMLSettings::DecodeIntValue(wszValue));
 		break;
@@ -1654,10 +1641,6 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	case HASH_SHOWGRIDLINESGLOBAL:
 		m_bShowGridlinesGlobal = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_SHOWINFOTIPS:
-		m_bShowInfoTips = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_SHOWSTATUSBAR:
@@ -1837,10 +1820,6 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	case HASH_NEWTABDIRECTORY:
 		StringCchCopy(m_DefaultTabDirectory,SIZEOF_ARRAY(m_DefaultTabDirectory),wszValue);
-		break;
-
-	case HASH_INFOTIPTYPE:
-		m_InfoTipType = NXMLSettings::DecodeIntValue(wszValue);
 		break;
 	}
 }

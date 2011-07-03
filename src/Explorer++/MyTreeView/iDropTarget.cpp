@@ -234,7 +234,7 @@ POINTL pt,DWORD *pdwEffect)
 
 		CDropHandler *pDropHandler = CDropHandler::CreateNew();
 		pDropHandler->Drop(pDataObject, grfKeyState, pt, pdwEffect, m_hTreeView,
-						   m_DragType, szDestDirectory, NULL, FALSE);
+						   m_DragType, szDestDirectory, NULL);
 		pDropHandler->Release();
 
 		CoTaskMemFree(pidlDirectory);

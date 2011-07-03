@@ -92,12 +92,6 @@ typedef struct
 	UINT uViewMode;
 } ViewMode_t;
 
-typedef enum
-{
-	INFOTIP_SYSTEM	= 0,
-	INFOTIP_CUSTOM	= 1
-} INFOTIP_TYPE;
-
 static const int ToolbarButtons[] =
 {TOOLBAR_BACK,TOOLBAR_FORWARD,TOOLBAR_UP,
 TOOLBAR_FOLDERS,TOOLBAR_COPYTO,TOOLBAR_MOVETO,
@@ -422,7 +416,6 @@ private:
 	void					OnListViewDoubleClick(NMHDR *nmhdr);
 	void					OnListViewFileRename(void);
 	void					OnListViewColumnClick(LPARAM lParam);
-	void					OnListViewGetInfoTip(LPARAM lParam);
 	LRESULT					OnListViewKeyDown(LPARAM lParam);
 	void					OnListViewItemChanged(LPARAM lParam);
 	HRESULT					OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType);
@@ -560,9 +553,6 @@ private:
 	void					DrivesToolbarUpdateVolumeLabel(TBBUTTON tbButton,const TCHAR *szDrive);
 	BOOL					DrivesToolbarAddVolumeLabel(const TCHAR *szDrive,TCHAR *szDisplayName,const int iDisplayNameSize);
 	void					RefreshDrivesToolbar();
-
-	/* File infotips. */
-	void					CreateFileInfoTip(int iItem,TCHAR *szInfoTip,UINT cchMax);
 
 	/* Control creation. */
 	HWND					CreateAndSubclassListView(HWND hParent,DWORD Style);
@@ -727,9 +717,6 @@ private:
 	void					DefaultSettingsSetNewTabDir(HWND hEdit,LPITEMIDLIST pidl);
 	void					DefaultSettingsSetNewTabDir(HWND hEdit,TCHAR *szPath);
 
-	/* Files and folders dialog. */
-	void					SetInfoTipWindowStates(HWND hDlg);
-
 	/* XML Settings. */
 	void					LoadGenericSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
 	void					SaveGenericSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
@@ -893,7 +880,6 @@ private:
 	BOOL					m_bAllowMultipleInstances;
 	BOOL					m_bHandleZipFiles;
 	BOOL					m_bInsertSorted;
-	BOOL					m_bOverwriteExistingFilesConfirmation;
 	BOOL					m_bCheckBoxSelection;
 	BOOL					m_bForceSize;
 	BOOL					m_bShowTabBarAtBottom;
@@ -906,10 +892,6 @@ private:
 	TabActionType_t			m_DoubleClickBar;
 	TabActionType_t			m_MiddleClickBar;
 	NDefaultFileManager::ReplaceExplorerModes_t	m_ReplaceExplorerMode;
-
-	/* Infotips (user options). */
-	BOOL					m_bShowInfoTips;
-	UINT					m_InfoTipType;
 
 	/* Global options. */
 	BOOL					m_bShowGridlinesGlobal;

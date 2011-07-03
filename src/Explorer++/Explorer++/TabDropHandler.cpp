@@ -245,7 +245,7 @@ HRESULT _stdcall Explorerplusplus::DragLeave(void)
 }
 
 HRESULT _stdcall Explorerplusplus::Drop(IDataObject *pDataObject,DWORD grfKeyState,
-POINTL pt,DWORD *pdwEffect)
+					POINTL pt,DWORD *pdwEffect)
 {
 	TCHITTESTINFO tchi;
 	TCITEM tcItem;
@@ -275,10 +275,8 @@ POINTL pt,DWORD *pdwEffect)
 	if(m_bDataAccept)
 	{
 		CDropHandler *pDropHandler = CDropHandler::CreateNew();
-		pDropHandler->Drop(pDataObject,
-			grfKeyState,pt,pdwEffect,m_hTabCtrl,
-			m_DragType,szDestDirectory,
-			NULL,FALSE);
+		pDropHandler->Drop(pDataObject,grfKeyState,pt,pdwEffect,m_hTabCtrl,
+						   m_DragType,szDestDirectory,NULL);
 		pDropHandler->Release();
 	}
 

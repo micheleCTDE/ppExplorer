@@ -692,8 +692,7 @@ void Explorerplusplus::OnTreeViewPaste(void)
 			szFullFileName[lstrlen(szFullFileName) + 1] = '\0';
 
 			pDropHandler->CopyClipboardData(pClipboardObject,
-				m_hTreeView,szFullFileName,NULL,
-				!m_bOverwriteExistingFilesConfirmation);
+						m_hTreeView,szFullFileName,NULL);
 
 			CoTaskMemFree(pidl);
 
