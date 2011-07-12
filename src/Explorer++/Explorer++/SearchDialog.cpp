@@ -44,6 +44,7 @@
 #define REG_SEARCH_ATTR_READONLY	_T("Attr_ReadOnly")
 #define REG_SEARCH_ATTR_SYSTEM		_T("Attr_System")
 
+#define SEARCH_TYPE_FOLDER			_T("[Folder]")
 
 namespace NSearchDialog
 {
@@ -727,6 +728,16 @@ int CALLBACK CSearchDialog::SortResultsByType(LPARAM lParam1,LPARAM lParam2)
 	StringCchCopy(szType1,SIZEOF_ARRAY(szType1),itr1->second.Extension.c_str());
 	StringCchCopy(szType2,SIZEOF_ARRAY(szType2),itr2->second.Extension.c_str());
 
+	// Folders comes before files
+	bool bType1IsFolder=(lstrcmp(szType1,SEARCH_TYPE_FOLDER)==0);
+	bool bType2IsFolder=(lstrcmp(szType2,SEARCH_TYPE_FOLDER)==0);
+
+	if (bType1IsFolder)  // In case Type2 is a folder too, just put Type1 first
+		return -1;        // In case Type2 is not a folder, Type1 comes first being a folder 
+	else if (bType2IsFolder)
+		return 1;
+	
+	// In case Type1 and Type2 are both files
 	if (szType1[0] && szType2[0])
 		return StrCmpLogicalW(szType1,szType2);
 	else if (szType1[0])
@@ -1075,18 +1086,24 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 		sfi.FullFilename=szFullFileName;
 
 		// Type
-		TCHAR *pszType=PathFindExtension(szFileName);
-	
-		if(pszType[0])
+		if (PathIsDirectory(szFullFileName))
 		{
-			ListView_SetItemText(hListView,iIndex,1,&pszType[1]);
+			sfi.Extension=SEARCH_TYPE_FOLDER;
 		}
 		else
 		{
-			ListView_SetItemText(hListView,iIndex,1,EMPTY_STRING);
+			TCHAR *pszType=PathFindExtension(szFileName);
+			
+			if (pszType[0])
+			{
+				sfi.Extension=&pszType[1];
+			}
+			else
+			{
+				sfi.Extension=EMPTY_STRING;
+			}
 		}
-
-		sfi.Extension=&pszType[1];
+		ListView_SetItemText(hListView,iIndex,1,(TCHAR*)sfi.Extension.c_str());
 
 		// Path
 		ListView_SetItemText(hListView,iIndex,2,szDirectory);
@@ -1105,7 +1122,6 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 		{
 			ListView_SetItemText(hListView,iIndex,3,EMPTY_STRING);
 		}
-
 
 		sfi.FileAttributeData=FileExtraData;
 

@@ -218,18 +218,10 @@ void Explorerplusplus::OnTreeViewShowFileProperties(void)
 
 BOOL Explorerplusplus::OnTreeViewItemExpanding(LPARAM lParam)
 {
-	NMTREEVIEW *pnmtv;
-	TVITEM *tvItem;
-	HTREEITEM *pItem;
-	NMHDR *nmhdr;
-
-	nmhdr = (NMHDR *)lParam;
-
-	pnmtv = (LPNMTREEVIEW)lParam;
-
-	tvItem = &pnmtv->itemNew;
-
-	pItem = &tvItem->hItem;
+	NMHDR *nmhdr=(NMHDR *)lParam;
+	NMTREEVIEW *pnmtv=(LPNMTREEVIEW)lParam;
+	TVITEM *tvItem=&pnmtv->itemNew;
+	HTREEITEM *pItem=&tvItem->hItem;
 
 	if(TreeView_GetParent(nmhdr->hwndFrom,*pItem) == NULL)
 	{

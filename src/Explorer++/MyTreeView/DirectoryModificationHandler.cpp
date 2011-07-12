@@ -168,24 +168,32 @@ void CMyTreeView::DirectoryAlteredRemoveFile(TCHAR *szFullFileName)
 
 void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 {
-	HTREEITEM hItem;
-	HTREEITEM hDeskItem;
-
 	/* If the item is on the desktop, it is a special case.
 	   We need to update the treeview in two places:
 	   1) the root item
 	   2) the user's desktop folder if the tree is expanded to that folder
 		  (i.e. c:\users\'username'\Desktop) */
-	hDeskItem = LocateItemOnDesktopTree(m_szAlteredOldFileName);  
-
-	if(hDeskItem != NULL)
+	HTREEITEM hDeskItem = LocateItemOnDesktopTree(m_szAlteredOldFileName);  
+	if (hDeskItem)
 	{
-		// Update root item
+		// Update root child item and sort treeview items after rename
 		RenameItem(hDeskItem,szFullFileName);
+		
+		HTREEITEM hParent=TreeView_GetParent(m_hTreeView,hDeskItem);
+		if (hParent)
+		{
+			TVSORTCB tvscb;
+
+			tvscb.hParent=hParent;
+			tvscb.lpfnCompare=CompareItemsStub;
+			tvscb.lParam=(LPARAM)this;
+
+			TreeView_SortChildrenCB(m_hTreeView,&tvscb,0);
+		}
 	}
 
 	/* Check if the file currently exists in the treeview. */
-	hItem = LocateItemByPath(m_szAlteredOldFileName,FALSE);
+	HTREEITEM hItem = LocateItemByPath(m_szAlteredOldFileName,FALSE);
 
 	if(hItem != NULL)
 	{
@@ -194,34 +202,33 @@ void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 		/* Notify the parent that the selected item (or one of its ancestors)
 		has been renamed. */
 		HTREEITEM hSelection = TreeView_GetSelection(m_hTreeView);
-		HTREEITEM hAncestor = hSelection;
-
-		while(hAncestor != hItem && hAncestor != NULL) 
-		{
-			hAncestor = TreeView_GetParent(m_hTreeView,hAncestor);
-		} 
-
-		if(hAncestor == hItem)
+		if (hSelection == hItem)
 		{
 			TVITEM tvSelected;
 
-			tvSelected.mask		= TVIF_PARAM;
-			tvSelected.hItem	= hSelection;
+			tvSelected.mask = TVIF_PARAM;
+			tvSelected.hItem= hSelection;
 			BOOL bRes = TreeView_GetItem(m_hTreeView,&tvSelected);
 
-			HWND hParent = GetParent(m_hTreeView);
+			HWND hContainer = GetParent(m_hTreeView);
 
-			if(bRes && hParent != NULL)
+			if (bRes && hContainer)
 			{
 				NMTREEVIEW nmtv;
 
-				nmtv.hdr.code	= TVN_SELCHANGED;
-				nmtv.action		= TVC_UNKNOWN;
-				nmtv.itemNew	= tvSelected;
+				nmtv.hdr.code=TVN_SELCHANGED;
+				nmtv.action  =TVC_UNKNOWN;
+				nmtv.itemNew =tvSelected;
 
-				/* TODO: Switch to custom notification. */
-				SendMessage(hParent,WM_NOTIFY,0,reinterpret_cast<LPARAM>(&nmtv));
+				SendMessage(hContainer,WM_NOTIFY,0,reinterpret_cast<LPARAM>(&nmtv));
 			}
+		}
+
+		// Sort treeview items after rename
+		HTREEITEM hParent=TreeView_GetParent(m_hTreeView,hItem);
+		if (hParent)
+		{
+			TreeView_SortChildren(m_hTreeView,hParent,0);
 		}
 	}
 

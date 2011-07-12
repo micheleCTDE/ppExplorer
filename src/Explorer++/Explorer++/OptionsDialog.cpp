@@ -601,6 +601,7 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 						// Now, push each of the required settings to the treeview
 						m_pMyTreeView->SetHideRecycleBin(m_bHideRecycleBinGlobal);
 						m_pMyTreeView->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
+						m_pMyTreeView->SetShowZipFolders(m_bTreeViewShowZipFolders);
 
 						SaveAllSettings();
 					}
@@ -794,8 +795,6 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 						NListView::ListView_AddRemoveExtendedStyle(m_hListView[(int)tcItem.lParam],
 							LVS_EX_FULLROWSELECT,m_bUseFullRowSelect);
 					}
-
-					m_pMyTreeView->SetShowZipFolders(m_bTreeViewShowZipFolders);
 
 					SaveAllSettings();
 				}

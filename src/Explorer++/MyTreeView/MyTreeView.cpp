@@ -35,8 +35,6 @@ typedef struct
 
 
 LRESULT CALLBACK	TreeViewProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
-int CALLBACK		CompareItemsStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-void CALLBACK		Timer_DirectoryModified(HWND hwnd,UINT uMsg,UINT_PTR idEvent,DWORD dwTime);
 DWORD WINAPI		Thread_SubFoldersStub(LPVOID pVoid);
 DWORD WINAPI		Thread_MonitorAllDrives(LPVOID pParam);
 void CALLBACK		TVFindIconAPC(ULONG_PTR dwParam);
@@ -626,21 +624,19 @@ HTREEITEM hParent)
 						StrRetToBuf(&str,rgelt,ItemName,SIZEOF_ARRAY(ItemName));
 
 						// Hides $RECYCLE.BIN folder
-						if(m_bHideRecycleBin)
+						if (m_bHideRecycleBin &&
+							(lstrcmpi(ItemName,_T("$RECYCLE.BIN"))==0 ||
+							 lstrcmpi(ItemName,_T("RECYCLER"))==0 ||
+							 lstrcmpi(ItemName,_T("RECYCLE BIN"))==0) )
 						{
-							if (lstrcmpi(ItemName,_T("$RECYCLE.BIN")) == 0 ||
-								lstrcmpi(ItemName,_T("RECYCLER")) == 0 ||
-								lstrcmpi(ItemName,_T("RECYCLE BIN")) == 0)
-							{
-								bSkipItem = TRUE;
-							}
+							bSkipItem = TRUE;
 						}
 
 						// Hides "System Volume Information" folder
-						if(m_bHideSysVolInfo)
+						if (m_bHideSysVolInfo && 
+							lstrcmpi(ItemName,_T("System Volume Information"))==0)
 						{
-							if (lstrcmpi(ItemName,_T("System Volume Information")) == 0)
-								bSkipItem = TRUE;
+							bSkipItem = TRUE;
 						}
 
 						/* Hides zip files. If the CTRL key is pressed when expanding
