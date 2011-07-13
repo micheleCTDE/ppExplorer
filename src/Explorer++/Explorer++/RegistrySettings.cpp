@@ -382,16 +382,6 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 					SaveColumnToRegistry(hColumnsKey,_T("PrinterColumns"),&cie.PrintersColumnList);
 					SaveColumnToRegistry(hColumnsKey,_T("NetworkColumns"),&cie.NetworkConnectionsColumnList);
 					SaveColumnToRegistry(hColumnsKey,_T("NetworkPlacesColumns"),&cie.MyNetworkPlacesColumnList);
-
-					/* Now save column widths. In the future, these keys may be merged with
-					the column keys above. */
-					SaveColumnWidthsToRegistry(hColumnsKey,_T("ControlPanelColumnWidths"),&cie.ControlPanelColumnList);
-					SaveColumnWidthsToRegistry(hColumnsKey,_T("MyComputerColumnWidths"),&cie.MyComputerColumnList);
-					SaveColumnWidthsToRegistry(hColumnsKey,_T("RealFolderColumnWidths"),&cie.RealFolderColumnList);
-					SaveColumnWidthsToRegistry(hColumnsKey,_T("RecycleBinColumnWidths"),&cie.RecycleBinColumnList);
-					SaveColumnWidthsToRegistry(hColumnsKey,_T("PrinterColumnWidths"),&cie.PrintersColumnList);
-					SaveColumnWidthsToRegistry(hColumnsKey,_T("NetworkColumnWidths"),&cie.NetworkConnectionsColumnList);
-					SaveColumnWidthsToRegistry(hColumnsKey,_T("NetworkPlacesColumnWidths"),&cie.MyNetworkPlacesColumnList);
 				}
 
 				RegCloseKey(hTabKey);
@@ -399,24 +389,6 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 		}
 
 		RegCloseKey(hKey);
-	}
-}
-
-void UpdateColumnWidths(std::list<Column_t> *pColumnList,std::list<Column_t> *pColumnWidthList)
-{
-	std::list<Column_t>::iterator itr1;
-	std::list<Column_t>::iterator itr2;
-
-	for(itr1 = pColumnWidthList->begin();itr1 != pColumnWidthList->end();itr1++)
-	{
-		for(itr2 = pColumnList->begin();itr2 != pColumnList->end();itr2++)
-		{
-			if(itr2->id == itr1->id)
-			{
-				itr2->iWidth = itr1->iWidth;
-				break;
-			}
-		}
 	}
 }
 
@@ -486,30 +458,6 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 				LoadColumnFromRegistry(hColumnsKey,_T("NetworkColumns"),&NetworkConnectionsColumnList);
 				LoadColumnFromRegistry(hColumnsKey,_T("NetworkPlacesColumns"),&MyNetworkPlacesColumnList);
 
-				std::list<Column_t>	RealFolderColumnListTemp;
-				std::list<Column_t>	MyComputerColumnListTemp;
-				std::list<Column_t>	ControlPanelColumnListTemp;
-				std::list<Column_t>	RecycleBinColumnListTemp;
-				std::list<Column_t>	PrintersColumnListTemp;
-				std::list<Column_t>	NetworkConnectionsColumnListTemp;
-				std::list<Column_t>	MyNetworkPlacesColumnListTemp;
-
-				LoadColumnWidthsFromRegistry(hColumnsKey,_T("ControlPanelColumnWidths"),&ControlPanelColumnListTemp);
-				LoadColumnWidthsFromRegistry(hColumnsKey,_T("MyComputerColumnWidths"),&MyComputerColumnListTemp);
-				LoadColumnWidthsFromRegistry(hColumnsKey,_T("RealFolderColumnWidths"),&RealFolderColumnListTemp);
-				LoadColumnWidthsFromRegistry(hColumnsKey,_T("RecycleBinColumnWidths"),&RecycleBinColumnListTemp);
-				LoadColumnWidthsFromRegistry(hColumnsKey,_T("PrinterColumnWidths"),&PrintersColumnListTemp);
-				LoadColumnWidthsFromRegistry(hColumnsKey,_T("NetworkColumnWidths"),&NetworkConnectionsColumnListTemp);
-				LoadColumnWidthsFromRegistry(hColumnsKey,_T("NetworkPlacesColumnWidths"),&MyNetworkPlacesColumnListTemp);
-
-				UpdateColumnWidths(&ControlPanelColumnList,&ControlPanelColumnListTemp);
-				UpdateColumnWidths(&MyComputerColumnList,&MyComputerColumnListTemp);
-				UpdateColumnWidths(&RealFolderColumnList,&RealFolderColumnListTemp);
-				UpdateColumnWidths(&RecycleBinColumnList,&RecycleBinColumnListTemp);
-				UpdateColumnWidths(&PrintersColumnList,&PrintersColumnListTemp);
-				UpdateColumnWidths(&NetworkConnectionsColumnList,&NetworkConnectionsColumnListTemp);
-				UpdateColumnWidths(&MyNetworkPlacesColumnList,&MyNetworkPlacesColumnListTemp);
-
 				RegCloseKey(hColumnsKey);
 			}
 
@@ -551,110 +499,36 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 	return nTabsCreated;
 }
 
-void Explorerplusplus::SaveColumnWidthsToRegistry(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> *pColumns)
-{
-	typedef struct
-	{
-		unsigned int id;
-		int iWidth;
-	} ColumnWidth_t;
-
-	std::list<Column_t>::iterator	itr;
-	ColumnWidth_t				*pColumnList = NULL;
-	int							iColumn = 0;
-
-	pColumnList = (ColumnWidth_t *)malloc(pColumns->size() * sizeof(ColumnWidth_t));
-
-	for(itr = pColumns->begin();itr != pColumns->end();itr++)
-	{
-		pColumnList[iColumn].id			= itr->id;
-		pColumnList[iColumn].iWidth		= itr->iWidth;
-
-		iColumn++;
-	}
-
-	RegSetValueEx(hColumnsKey,szKeyName,0,REG_BINARY,
-		(LPBYTE)pColumnList,(DWORD)(pColumns->size() * sizeof(ColumnWidth_t)));
-
-	free(pColumnList);
-}
-
-void Explorerplusplus::LoadColumnWidthsFromRegistry(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> *pColumns)
-{
-	typedef struct
-	{
-		unsigned int id;
-		int iWidth;
-	} ColumnWidth_t;
-
-	ColumnWidth_t	ColumnList[64];
-	Column_t		Column;
-	DWORD			dwSize;
-	DWORD			dwType;
-	LONG			ret;
-	unsigned int	i = 0;
-
-	dwType = REG_BINARY;
-	dwSize = sizeof(ColumnList);
-
-	ret = RegQueryValueEx(hColumnsKey,szKeyName,0,&dwType,(LPBYTE)ColumnList,
-		&dwSize);
-
-	if(ret == ERROR_SUCCESS)
-	{
-		for(i = 0;i < dwSize / sizeof(ColumnWidth_t);i++)
-		{
-			Column.id = ColumnList[i].id;
-			Column.iWidth = ColumnList[i].iWidth;
-
-			pColumns->push_back(Column);
-		}
-	}
-}
-
 void Explorerplusplus::SaveColumnToRegistry(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> *pColumns)
 {
-	std::list<Column_t>::iterator itr;
-	ColumnOld_t	*pColumnList = NULL;
+	Column_t *pColumnList=(Column_t*)malloc(pColumns->size()*sizeof(Column_t));
+
 	int	iColumn = 0;
-
-	pColumnList = (ColumnOld_t *)malloc(pColumns->size() * sizeof(ColumnOld_t));
-
-	for(itr = pColumns->begin();itr != pColumns->end();itr++)
+	for each(auto itr in *pColumns)
 	{
-		pColumnList[iColumn].id			= itr->id;
-		pColumnList[iColumn].bChecked	= itr->bChecked;
-
+		pColumnList[iColumn].id      =itr.id;
+		pColumnList[iColumn].bChecked=itr.bChecked;
+		pColumnList[iColumn].iWidth  =itr.iWidth;
 		iColumn++;
 	}
 
 	RegSetValueEx(hColumnsKey,szKeyName,0,REG_BINARY,
-		(LPBYTE)pColumnList,(DWORD)(pColumns->size() * sizeof(ColumnOld_t)));
+		(LPBYTE)pColumnList,(DWORD)(pColumns->size()*sizeof(Column_t)));
 
 	free(pColumnList);
 }
 
 void Explorerplusplus::LoadColumnFromRegistry(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> *pColumns)
 {
-	ColumnOld_t		ColumnList[64];
-	Column_t		Column;
-	DWORD			dwSize;
-	DWORD			dwType;
-	unsigned int	i = 0;
+	Column_t ColumnList[64];
 
-	dwType = REG_BINARY;
-	dwSize = sizeof(ColumnList);
+	DWORD dwType=REG_BINARY;
+	DWORD dwSize=sizeof(ColumnList);
+	RegQueryValueEx(hColumnsKey,szKeyName,0,&dwType,(LPBYTE)ColumnList,&dwSize);
 
-	RegQueryValueEx(hColumnsKey,szKeyName,0,&dwType,(LPBYTE)ColumnList,
-		&dwSize);
-
-	for(i = 0;i < dwSize / sizeof(ColumnOld_t);i++)
+	for (int i=0; i<dwSize/sizeof(Column_t); i++)
 	{
-		Column.id = ColumnList[i].id;
-		Column.bChecked = ColumnList[i].bChecked;
-		Column.iWidth = DEFAULT_COLUMN_WIDTH;
-
-		pColumns->push_back(Column);
+		pColumns->push_back(ColumnList[i]);
 	}
 }
 
@@ -671,26 +545,12 @@ void Explorerplusplus::SaveDefaultColumnsToRegistry(void)
 	if(ReturnValue == ERROR_SUCCESS)
 	{
 		SaveColumnToRegistry(hColumnsKey,_T("ControlPanelColumns"),&m_ControlPanelColumnList);
-		SaveColumnWidthsToRegistry(hColumnsKey,_T("ControlPanelColumnWidths"),&m_ControlPanelColumnList);
-
 		SaveColumnToRegistry(hColumnsKey,_T("MyComputerColumns"),&m_MyComputerColumnList);
-		SaveColumnWidthsToRegistry(hColumnsKey,_T("MyComputerColumnWidths"),&m_MyComputerColumnList);
-
 		SaveColumnToRegistry(hColumnsKey,_T("RealFolderColumns"),&m_RealFolderColumnList);
-		SaveColumnWidthsToRegistry(hColumnsKey,_T("RealFolderColumnWidths"),&m_RealFolderColumnList);
-
 		SaveColumnToRegistry(hColumnsKey,_T("RecycleBinColumns"),&m_RecycleBinColumnList);
-		SaveColumnWidthsToRegistry(hColumnsKey,_T("RecycleBinColumnWidths"),&m_RecycleBinColumnList);
-
 		SaveColumnToRegistry(hColumnsKey,_T("PrinterColumns"),&m_PrintersColumnList);
-		SaveColumnWidthsToRegistry(hColumnsKey,_T("PrinterColumnWidths"),&m_PrintersColumnList);
-
 		SaveColumnToRegistry(hColumnsKey,_T("NetworkColumns"),&m_NetworkConnectionsColumnList);
-		SaveColumnWidthsToRegistry(hColumnsKey,_T("NetworkColumnWidths"),&m_NetworkConnectionsColumnList);
-
 		SaveColumnToRegistry(hColumnsKey,_T("NetworkPlacesColumns"),&m_MyNetworkPlacesColumnList);
-		SaveColumnWidthsToRegistry(hColumnsKey,_T("NetworkPlacesColumnWidths"),&m_MyNetworkPlacesColumnList);
-
 		RegCloseKey(hColumnsKey);
 	}
 }
@@ -720,30 +580,6 @@ void Explorerplusplus::LoadDefaultColumnsFromRegistry(void)
 		LoadColumnFromRegistry(hColumnsKey,_T("PrinterColumns"),&m_PrintersColumnList);
 		LoadColumnFromRegistry(hColumnsKey,_T("NetworkColumns"),&m_NetworkConnectionsColumnList);
 		LoadColumnFromRegistry(hColumnsKey,_T("NetworkPlacesColumns"),&m_MyNetworkPlacesColumnList);
-
-		std::list<Column_t>	RealFolderColumnListTemp;
-		std::list<Column_t>	MyComputerColumnListTemp;
-		std::list<Column_t>	ControlPanelColumnListTemp;
-		std::list<Column_t>	RecycleBinColumnListTemp;
-		std::list<Column_t>	PrintersColumnListTemp;
-		std::list<Column_t>	NetworkConnectionsColumnListTemp;
-		std::list<Column_t>	MyNetworkPlacesColumnListTemp;
-
-		LoadColumnWidthsFromRegistry(hColumnsKey,_T("ControlPanelColumnWidths"),&ControlPanelColumnListTemp);
-		LoadColumnWidthsFromRegistry(hColumnsKey,_T("MyComputerColumnWidths"),&MyComputerColumnListTemp);
-		LoadColumnWidthsFromRegistry(hColumnsKey,_T("RealFolderColumnWidths"),&RealFolderColumnListTemp);
-		LoadColumnWidthsFromRegistry(hColumnsKey,_T("RecycleBinColumnWidths"),&RecycleBinColumnListTemp);
-		LoadColumnWidthsFromRegistry(hColumnsKey,_T("PrinterColumnWidths"),&PrintersColumnListTemp);
-		LoadColumnWidthsFromRegistry(hColumnsKey,_T("NetworkColumnWidths"),&NetworkConnectionsColumnListTemp);
-		LoadColumnWidthsFromRegistry(hColumnsKey,_T("NetworkPlacesColumnWidths"),&MyNetworkPlacesColumnListTemp);
-
-		UpdateColumnWidths(&m_ControlPanelColumnList,&ControlPanelColumnListTemp);
-		UpdateColumnWidths(&m_MyComputerColumnList,&MyComputerColumnListTemp);
-		UpdateColumnWidths(&m_RealFolderColumnList,&RealFolderColumnListTemp);
-		UpdateColumnWidths(&m_RecycleBinColumnList,&RecycleBinColumnListTemp);
-		UpdateColumnWidths(&m_PrintersColumnList,&PrintersColumnListTemp);
-		UpdateColumnWidths(&m_NetworkConnectionsColumnList,&NetworkConnectionsColumnListTemp);
-		UpdateColumnWidths(&m_MyNetworkPlacesColumnList,&MyNetworkPlacesColumnListTemp);
 
 		ValidateColumns();
 

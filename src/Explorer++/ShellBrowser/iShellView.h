@@ -39,15 +39,9 @@ DEFINE_GUID(IID_IShellFolder,
 typedef struct
 {
 	unsigned int id;
-	BOOL bChecked;
-	int iWidth;
+	BOOL		 bChecked;
+	int			 iWidth;
 } Column_t;
-
-typedef struct
-{
-	unsigned int id;
-	BOOL bChecked;
-} ColumnOld_t;
 
 typedef struct
 {
@@ -86,6 +80,7 @@ typedef struct
 	std::list<Column_t>	*pNetworkConnectionsColumnList;
 	std::list<Column_t>	*pMyNetworkPlacesColumnList;
 } InitialSettings_t;
+
 typedef struct
 {
 	ULARGE_INTEGER TotalSelectionSize;
