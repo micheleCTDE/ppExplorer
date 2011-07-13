@@ -16,7 +16,6 @@
 #include "SearchDialog.h"
 #include "WildcardSelectDialog.h"
 #include "SetFileAttributesDialog.h"
-#include "RenameTabDialog.h"
 #include "MassRenameDialog.h"
 #include "FilterDialog.h"
 #include "ColorRuleDialog.h"
@@ -395,16 +394,6 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 					SaveColumnWidthsToRegistry(hColumnsKey,_T("NetworkPlacesColumnWidths"),&cie.MyNetworkPlacesColumnList);
 				}
 
-				/* High-level settings. */
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("Locked"),m_TabInfo[(int)tcItem.lParam].bLocked);
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("AddressLocked"),m_TabInfo[(int)tcItem.lParam].bAddressLocked);
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("UseCustomName"),m_TabInfo[(int)tcItem.lParam].bUseCustomName);
-
-				if(m_TabInfo[(int)tcItem.lParam].bUseCustomName)
-					NRegistrySettings::SaveStringToRegistry(hTabKey,_T("CustomName"),m_TabInfo[(int)tcItem.lParam].szName);
-				else
-					NRegistrySettings::SaveStringToRegistry(hTabKey,_T("CustomName"),EMPTY_STRING);
-
 				RegCloseKey(hTabKey);
 			}
 		}
@@ -437,7 +426,6 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 	HKEY				hTabKey;
 	HKEY				hColumnsKey;
 	InitialSettings_t	Settings;
-	TabInfo_t			TabInfo;
 	TCHAR				szItemKey[128];
 	LPITEMIDLIST		pidlDirectory = NULL;
 	LONG				ReturnValue;
@@ -541,14 +529,7 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 			Settings.pRealFolderColumnList			= &RealFolderColumnList;
 			Settings.pRecycleBinColumnList			= &RecycleBinColumnList;
 
-			/* High-level settings. */
-			SetDefaultTabSettings(&TabInfo);
-			NRegistrySettings::ReadDwordFromRegistry(hTabKey,_T("Locked"),(LPDWORD)&TabInfo.bLocked);
-			NRegistrySettings::ReadDwordFromRegistry(hTabKey,_T("AddressLocked"),(LPDWORD)&TabInfo.bAddressLocked);
-			NRegistrySettings::ReadDwordFromRegistry(hTabKey,_T("UseCustomName"),(LPDWORD)&TabInfo.bUseCustomName);
-			NRegistrySettings::ReadStringFromRegistry(hTabKey,_T("CustomName"),TabInfo.szName,SIZEOF_ARRAY(TabInfo.szName));
-
-			hr = CreateNewTab(pidlDirectory,&Settings,&TabInfo,TRUE,NULL);
+			hr = CreateNewTab(pidlDirectory,&Settings,TRUE,NULL);
 
 			if(hr == S_OK)
 				nTabsCreated++;
@@ -633,9 +614,9 @@ void Explorerplusplus::LoadColumnWidthsFromRegistry(HKEY hColumnsKey,TCHAR *szKe
 
 void Explorerplusplus::SaveColumnToRegistry(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> *pColumns)
 {
-	std::list<Column_t>::iterator	itr;
-	ColumnOld_t					*pColumnList = NULL;
-	int							iColumn = 0;
+	std::list<Column_t>::iterator itr;
+	ColumnOld_t	*pColumnList = NULL;
+	int	iColumn = 0;
 
 	pColumnList = (ColumnOld_t *)malloc(pColumns->size() * sizeof(ColumnOld_t));
 
@@ -1088,7 +1069,6 @@ void Explorerplusplus::SaveStateToRegistry(void)
 		CSearchDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CWildcardSelectDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CSetFileAttributesDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
-		CRenameTabDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CMassRenameDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CFilterDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CColorRuleDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
@@ -1117,7 +1097,6 @@ void Explorerplusplus::LoadStateFromRegistry(void)
 		CSearchDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CWildcardSelectDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CSetFileAttributesDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
-		CRenameTabDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CMassRenameDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CFilterDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CColorRuleDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);

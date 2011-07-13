@@ -22,7 +22,6 @@
 #include "Explorer++.h"
 #include "SearchDialog.h"
 #include "WildcardSelectDialog.h"
-#include "RenameTabDialog.h"
 #include "MassRenameDialog.h"
 #include "FilterDialog.h"
 #include "ColorRuleDialog.h"
@@ -323,7 +322,6 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 	BSTR						bstr = NULL;
 	HRESULT						hr;
 	InitialSettings_t			*pSettings = NULL;
-	TabInfo_t					*pTabInfo = NULL;
 	TCHAR						**szDirectory = NULL;
 	std::list<Column_t>			RealFolderColumnList;
 	std::list<Column_t>			MyComputerColumnList;
@@ -359,7 +357,6 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 		}
 
 		pSettings = (InitialSettings_t *)malloc(sizeof(InitialSettings_t) * length);
-		pTabInfo = (TabInfo_t *)malloc(sizeof(TabInfo_t) * length);
 
 		for(long i = 0;i < length;i++)
 		{
@@ -386,8 +383,6 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 					attached to this node. */
 					am->get_length(&lChildNodes);
 
-					SetDefaultTabSettings(&pTabInfo[i]);
-
 					/* For each tab, the first attribute will just be
 					a tab number (0,1,2...). This number can be safely
 					ignored. */
@@ -404,7 +399,7 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 						if(lstrcmp(bstrName,L"Directory") == 0)
 							StringCchCopy(szDirectory[i],MAX_PATH,bstrValue);
 						else
-							MapTabAttributeValue(bstrName,bstrValue,&pSettings[i],&pTabInfo[i]);
+							MapTabAttributeValue(bstrName,bstrValue,&pSettings[i]);
 					}
 
 					hr = pNode->get_firstChild(&pColumnsNode);
@@ -484,7 +479,7 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 				}
 			}
 
-			hr = CreateNewTab(szDirectory[i],&pSettings[i],&pTabInfo[i],TRUE,NULL);
+			hr = CreateNewTab(szDirectory[i],&pSettings[i],TRUE,NULL);
 
 			if(hr == S_OK)
 				nTabsCreated++;
@@ -493,7 +488,6 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 			pNode = NULL;
 		}
 
-		free(pTabInfo);
 		free(pSettings);
 	}
 
@@ -610,23 +604,6 @@ void Explorerplusplus::SaveTabSettingsToXMLnternal(MSXML2::IXMLDOMDocument *pXML
 		SaveColumnToXML(pXMLDom,pColumnsNode,&ce.MyNetworkPlacesColumnList,_T("NetworkPlaces"),TAB_INDENT);
 
 		NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsnttt,pColumnsNode);
-
-		/* High-level settings. */
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Locked"),
-			NXMLSettings::EncodeBoolValue(m_TabInfo[(int)tcItem.lParam].bLocked));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("AddressLocked"),
-			NXMLSettings::EncodeBoolValue(m_TabInfo[(int)tcItem.lParam].bAddressLocked));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("UseCustomName"),
-			NXMLSettings::EncodeBoolValue(m_TabInfo[(int)tcItem.lParam].bUseCustomName));
-
-		if(m_TabInfo[(int)tcItem.lParam].bUseCustomName)
-			NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("CustomName"),
-			m_TabInfo[(int)tcItem.lParam].szName);
-		else
-			NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("CustomName"),
-			EMPTY_STRING);
-
-		NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsnttt,pParentNode);
 
 		NXMLSettings::AppendChildToParent(pColumnsNode,pParentNode);
 		pColumnsNode->Release();
@@ -1467,8 +1444,6 @@ void Explorerplusplus::LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 						CSearchDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("WildcardSelect")) == 0)
 						CWildcardSelectDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
-					else if(lstrcmpi(bNodeValue,_T("RenameTab")) == 0)
-						CRenameTabDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("MassRename")) == 0)
 						CMassRenameDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("Filter")) == 0)
@@ -1508,7 +1483,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	CSearchDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CWildcardSelectDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CSetFileAttributesDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
-	CRenameTabDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CMassRenameDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CFilterDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CColorRuleDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
@@ -1818,7 +1792,7 @@ WCHAR *wszName,WCHAR *wszValue)
 }
 
 void Explorerplusplus::MapTabAttributeValue(WCHAR *wszName,WCHAR *wszValue,
-InitialSettings_t *pSettings,TabInfo_t *pTabInfo)
+InitialSettings_t *pSettings)
 {
 	if(lstrcmp(wszName,L"ApplyFilter") == 0)
 	{
@@ -1860,23 +1834,6 @@ InitialSettings_t *pSettings,TabInfo_t *pTabInfo)
 	else if(lstrcmp(wszName,L"ViewMode") == 0)
 	{
 		pSettings->ViewMode = NXMLSettings::DecodeIntValue(wszValue);
-	}
-	else if(lstrcmp(wszName,L"Locked") == 0)
-	{
-		pTabInfo->bLocked = NXMLSettings::DecodeBoolValue(wszValue);
-	}
-	else if(lstrcmp(wszName,L"AddressLocked") == 0)
-	{
-		pTabInfo->bAddressLocked = NXMLSettings::DecodeBoolValue(wszValue);
-	}
-	else if(lstrcmp(wszName,L"UseCustomName") == 0)
-	{
-		pTabInfo->bUseCustomName = NXMLSettings::DecodeBoolValue(wszValue);
-	}
-	else if(lstrcmp(wszName,L"CustomName") == 0)
-	{
-		StringCchCopy(pTabInfo->szName,
-			SIZEOF_ARRAY(pTabInfo->szName),wszValue);
 	}
 }
 

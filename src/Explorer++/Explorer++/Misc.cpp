@@ -103,7 +103,7 @@ HRESULT Explorerplusplus::RestoreTabs(ILoadSave *pLoadSave)
 				GetCurrentDirectory(SIZEOF_ARRAY(szDirectory),szDirectory);
 			}
 
-			hr = CreateNewTab(szDirectory,NULL,NULL,TRUE,NULL);
+			hr = CreateNewTab(szDirectory,NULL,TRUE,NULL);
 
 			if(hr == S_OK)
 				nTabsCreated++;
@@ -116,10 +116,10 @@ HRESULT Explorerplusplus::RestoreTabs(ILoadSave *pLoadSave)
 
 	if(nTabsCreated == 0)
 	{
-		hr = CreateNewTab(m_DefaultTabDirectory,NULL,NULL,TRUE,NULL);
+		hr = CreateNewTab(m_DefaultTabDirectory,NULL,TRUE,NULL);
 
 		if(FAILED(hr))
-			hr = CreateNewTab(m_DefaultTabDirectoryStatic,NULL,NULL,TRUE,NULL);
+			hr = CreateNewTab(m_DefaultTabDirectoryStatic,NULL,TRUE,NULL);
 
 		if(hr == S_OK)
 		{

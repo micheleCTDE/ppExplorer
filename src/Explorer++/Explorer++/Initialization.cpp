@@ -171,15 +171,6 @@ void Explorerplusplus::InitializeMenus(void)
 	SetMenuOwnerDraw(m_hGroupBySubMenu);
 }
 
-void Explorerplusplus::SetDefaultTabSettings(TabInfo_t *pTabInfo)
-{
-	pTabInfo->bLocked			= FALSE;
-	pTabInfo->bAddressLocked	= FALSE;
-	pTabInfo->bUseCustomName	= FALSE;
-	StringCchCopy(pTabInfo->szName,
-		SIZEOF_ARRAY(pTabInfo->szName),EMPTY_STRING);
-}
-
 void Explorerplusplus::InitializeColorRules(void)
 {
 	ColorRule_t ColorRule;

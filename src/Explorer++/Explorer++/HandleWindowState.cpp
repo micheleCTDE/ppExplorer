@@ -338,27 +338,19 @@ void Explorerplusplus::HandleTabText(void)
 
 void Explorerplusplus::HandleTabText(int iTab,int iTabId)
 {
-	/* Can optimize - store folder name, only change when
-	folder changes. */
-	if(!m_TabInfo[iTabId].bUseCustomName)
-	{
-		LPITEMIDLIST pidlDirectory = NULL;
-		TCHAR szTabText[MAX_PATH];
-		TCHAR szExpandedTabText[MAX_PATH];
+	LPITEMIDLIST pidlDirectory = NULL;
+	TCHAR szTabText[MAX_PATH];
+	TCHAR szExpandedTabText[MAX_PATH];
 
-		pidlDirectory = m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
-		GetDisplayName(pidlDirectory,szTabText,SHGDN_INFOLDER);
+	pidlDirectory = m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
+	GetDisplayName(pidlDirectory,szTabText,SHGDN_INFOLDER);
 
-		StringCchCopy(m_TabInfo[iTabId].szName,
-			SIZEOF_ARRAY(m_TabInfo[iTabId].szName),szTabText);
-
-		ReplaceCharacterWithString(szTabText,szExpandedTabText,
+	ReplaceCharacterWithString(szTabText,szExpandedTabText,
 			SIZEOF_ARRAY(szExpandedTabText),'&',_T("&&"));
 
-		TabCtrl_SetItemText(m_hTabCtrl,iTab,szExpandedTabText);
+	TabCtrl_SetItemText(m_hTabCtrl,iTab,szExpandedTabText);
 
-		CoTaskMemFree(pidlDirectory);
-	}
+	CoTaskMemFree(pidlDirectory);
 }
 
 void Explorerplusplus::SetTabIcon(void)
@@ -420,38 +412,29 @@ void Explorerplusplus::SetTabIcon(int iIndex,int iTabId,LPITEMIDLIST pidlDirecto
 	int				iImage;
 	int				iRemoveImage;
 
-	/* If the tab is locked, use a lock icon. */
-	if(m_TabInfo[iTabId].bAddressLocked || m_TabInfo[iTabId].bLocked)
-	{
-		iImage = TAB_ICON_LOCK_INDEX;
-	}
-	else
-	{
-		SHGetFileInfo((LPCTSTR)pidlDirectory,0,&shfi,sizeof(shfi),
-			SHGFI_PIDL|SHGFI_ICON|SHGFI_SMALLICON);
+	SHGetFileInfo((LPCTSTR)pidlDirectory,0,&shfi,sizeof(shfi),
+		SHGFI_PIDL|SHGFI_ICON|SHGFI_SMALLICON);
 
-		GetIconInfo(shfi.hIcon,&IconInfo);
-		iImage = ImageList_Add(TabCtrl_GetImageList(m_hTabCtrl),
-			IconInfo.hbmColor,IconInfo.hbmMask);
+	GetIconInfo(shfi.hIcon,&IconInfo);
+	iImage = ImageList_Add(TabCtrl_GetImageList(m_hTabCtrl),
+		IconInfo.hbmColor,IconInfo.hbmMask);
 
-		DeleteObject(IconInfo.hbmColor);
-		DeleteObject(IconInfo.hbmMask);
-		DestroyIcon(shfi.hIcon);
-	}
+	DeleteObject(IconInfo.hbmColor);
+	DeleteObject(IconInfo.hbmMask);
+	DestroyIcon(shfi.hIcon);
 
 	/* Get the index of the current image. This image
 	will be removed after the new image is set. */
-	tcItem.mask		= TCIF_IMAGE;
+	tcItem.mask=TCIF_IMAGE;
 	TabCtrl_GetItem(m_hTabCtrl,iIndex,&tcItem);
-
-	iRemoveImage = tcItem.iImage;
+	iRemoveImage=tcItem.iImage;
 
 	/* Set the new image. */
 	tcItem.mask		= TCIF_IMAGE;
 	tcItem.iImage	= iImage;
 	TabCtrl_SetItem(m_hTabCtrl,iIndex,&tcItem);
 
-	if(iRemoveImage != TAB_ICON_LOCK_INDEX)
+	if (iRemoveImage)
 	{
 		/* Remove the old image. */
 		TabCtrl_RemoveImage(m_hTabCtrl,iRemoveImage);

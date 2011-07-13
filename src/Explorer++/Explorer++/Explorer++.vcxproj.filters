@@ -94,9 +94,6 @@
     <ClCompile Include="WildcardSelectDialog.cpp">
       <Filter>Source Files\Dialogs</Filter>
     </ClCompile>
-    <ClCompile Include="RenameTabDialog.cpp">
-      <Filter>Source Files\Dialogs</Filter>
-    </ClCompile>
     <ClCompile Include="AddressBarHandler.cpp">
       <Filter>Source Files\Handlers</Filter>
     </ClCompile>
@@ -170,9 +167,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="SetFileAttributesDialog.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="RenameTabDialog.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="MassRenameDialog.h">

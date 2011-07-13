@@ -69,12 +69,7 @@ typedef enum
 	TABACTION_DUPLICATETONEWWINDOW,	// Duplicate tab to new window
 	TABACTION_MOVETONEWWINDOW,		// Move tab to new window
 	TABACTION_OPENPARENT,			// Open parent in new tab
-	TABACTION_RENAMETAB,			// Rename tab
-	TABACTION_LOCKTAB,				// Lock tab
-	TABACTION_LOCKTABADDRESS,		// Lock tab and address
-	TABACTION_CLOSETAB,				// Close tab
-	TABACTION_CLOSETABSRIGHT,		// Close tabs to the right		
-	TABACTION_CLOSEOTHERTABS		// Close other tabs
+	TABACTION_CLOSETAB				// Close tab
 } TabActionType_t;
 
 /* Tab control helper functions. */

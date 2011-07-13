@@ -1701,12 +1701,6 @@ HRESULT Explorerplusplus::BrowseFolder(TCHAR *szPath,UINT wFlags)
 HRESULT Explorerplusplus::BrowseFolder(TCHAR *szPath,UINT wFlags,
 BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow)
 {
-	return BrowseFolder(szPath, wFlags, bOpenInNewTab, bSwitchToNewTab, bOpenInNewWindow, FALSE, NULL);
-}
-
-HRESULT Explorerplusplus::BrowseFolder(TCHAR *szPath,UINT wFlags,
-BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow,BOOL bUseCustomName,TCHAR *szName)
-{
 	LPITEMIDLIST	pidl = NULL;
 	HRESULT			hr = S_FALSE;
 
@@ -1715,7 +1709,7 @@ BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow,BOOL bUseCustomNam
 	by the shellbrowser (e.g. when browsing back/forward). */
 	hr = GetIdlFromParsingName(szPath,&pidl);
 
-	BrowseFolder(pidl,wFlags,bOpenInNewTab,bSwitchToNewTab,bOpenInNewWindow,bUseCustomName,szName);
+	BrowseFolder(pidl,wFlags,bOpenInNewTab,bSwitchToNewTab,bOpenInNewWindow);
 
 	if(SUCCEEDED(hr))
 	{
@@ -1730,20 +1724,11 @@ pass through this function. This ensures that tabs that
 have their addresses locked will not change directory. */
 HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 {
-	HRESULT hr = E_FAIL;
+	HRESULT hr=m_pActiveShellBrowser->BrowseFolder(pidlDirectory,wFlags);
 
-	if(!m_TabInfo[m_iObjectIndex].bAddressLocked)
+	if (SUCCEEDED(hr))
 	{
-		hr = m_pActiveShellBrowser->BrowseFolder(pidlDirectory,wFlags);
-
-		if(SUCCEEDED(hr))
-		{
-			OnDirChanged(m_iObjectIndex);
-		}
-	}
-	else
-	{
-		hr = CreateNewTab(pidlDirectory,NULL,NULL,TRUE,NULL);
+		OnDirChanged(m_iObjectIndex);
 	}
 
 	return hr;
@@ -1751,12 +1736,6 @@ HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 
 HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,
 BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow)
-{
-	return BrowseFolder(pidlDirectory, wFlags, bOpenInNewTab, bSwitchToNewTab, bOpenInNewWindow, FALSE, 0);
-}
-
-HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,
-BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow,BOOL bUseCustomName,TCHAR *szName)
 {
 	HRESULT hr = E_FAIL;
 	int iTabObjectIndex = -1;
@@ -1786,31 +1765,14 @@ BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow,BOOL bUseCustomNam
 	}
 	else
 	{
-		if(!bOpenInNewTab && !m_TabInfo[m_iObjectIndex].bAddressLocked)
+		if (!bOpenInNewTab)
 		{
 			hr = m_pActiveShellBrowser->BrowseFolder(pidlDirectory,wFlags);
 			iTabObjectIndex = m_iObjectIndex;
 		}
 		else
 		{
-			if (m_TabInfo[m_iObjectIndex].bAddressLocked)
-			{
-				bSwitchToNewTab = TRUE;
-			}
-			TabInfo_t tabInfo;
-			tabInfo.bUseCustomName = bUseCustomName;
-			tabInfo.bAddressLocked = FALSE;
-			tabInfo.bLocked = FALSE;
-			if (bUseCustomName != FALSE && szName != NULL)
-			{
-				StringCchCopy(tabInfo.szName, SIZEOF_ARRAY(tabInfo.szName),szName);
-			}
-			else
-			{
-				tabInfo.bUseCustomName = FALSE;
-				StringCchCopy(tabInfo.szName, SIZEOF_ARRAY(tabInfo.szName),_T(""));
-			}
-			hr = CreateNewTab(pidlDirectory,NULL,&tabInfo,bSwitchToNewTab,&iTabObjectIndex);
+			hr = CreateNewTab(pidlDirectory,NULL,bSwitchToNewTab,&iTabObjectIndex);
 		}
 
 		if(SUCCEEDED(hr))
@@ -2684,86 +2646,6 @@ void Explorerplusplus::SaveAllSettings(void)
 	pLoadSave->SaveState();
 
 	pLoadSave->Release();
-}
-
-/* Saves directory settings for a particular
-tab. */
-void Explorerplusplus::SaveDirectorySpecificSettings(int iTab)
-{
-	TCITEM tcItem;
-	BOOL bRet;
-
-	tcItem.mask = TCIF_PARAM;
-	bRet = TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
-
-	if(bRet)
-	{
-		int iIndexInternal = (int)tcItem.lParam;
-
-		DirectorySettings_t ds;
-
-		/* TODO: First check if there are already settings held for this
-		tab. If there are, delete them first. */
-
-		ds.pidlDirectory = m_pShellBrowser[iIndexInternal]->QueryCurrentDirectoryIdl();
-
-		m_pFolderView[iIndexInternal]->GetSortMode(&ds.dsi.SortMode);
-		m_pFolderView[iIndexInternal]->GetCurrentViewMode(&ds.dsi.ViewMode);
-
-		ColumnExport_t ce;
-
-		m_pShellBrowser[iIndexInternal]->ExportAllColumns(&ce);
-
-		ds.dsi.ControlPanelColumnList		= ce.ControlPanelColumnList;
-		ds.dsi.MyComputerColumnList			= ce.MyComputerColumnList;
-		ds.dsi.MyNetworkPlacesColumnList	= ce.MyNetworkPlacesColumnList;
-		ds.dsi.NetworkConnectionsColumnList	= ce.NetworkConnectionsColumnList;
-		ds.dsi.PrintersColumnList			= ce.PrintersColumnList;
-		ds.dsi.RealFolderColumnList			= ce.RealFolderColumnList;
-		ds.dsi.RecycleBinColumnList			= ce.RecycleBinColumnList;
-
-		m_DirectorySettingsList.push_back(ds);
-	}
-}
-
-/* TODO: This needs to be moved into the actual shell browser. Can't change
-settings until it's known that the folder has sucessfully changed. */
-void Explorerplusplus::SetDirectorySpecificSettings(int iTab,LPITEMIDLIST pidlDirectory)
-{
-	if(m_DirectorySettingsList.size() > 0)
-	{
-		for each(auto ds in m_DirectorySettingsList)
-		{
-			if(CompareIdls(pidlDirectory,ds.pidlDirectory))
-			{
-				TCITEM tcItem;
-				BOOL bRet;
-
-				tcItem.mask = TCIF_PARAM;
-				bRet = TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
-
-				if(bRet)
-				{
-					int iIndexInternal = (int)tcItem.lParam;
-
-					m_pFolderView[iIndexInternal]->SetSortMode(ds.dsi.SortMode);
-					m_pFolderView[iIndexInternal]->SetCurrentViewMode(ds.dsi.ViewMode);
-
-					ColumnExport_t ce;
-
-					ce.ControlPanelColumnList = ds.dsi.ControlPanelColumnList;
-					ce.MyComputerColumnList = ds.dsi.MyComputerColumnList;
-					ce.MyNetworkPlacesColumnList = ds.dsi.MyNetworkPlacesColumnList;
-					ce.NetworkConnectionsColumnList = ds.dsi.NetworkConnectionsColumnList;
-					ce.PrintersColumnList = ds.dsi.PrintersColumnList;
-					ce.RealFolderColumnList = ds.dsi.RealFolderColumnList;
-					ce.RecycleBinColumnList = ds.dsi.RecycleBinColumnList;
-
-					m_pShellBrowser[iIndexInternal]->ImportAllColumns(&ce);
-				}
-			}
-		}
-	}
 }
 
 void Explorerplusplus::OnModelessDialogDestroy(int iResource)

@@ -233,8 +233,6 @@ __interface IExplorerplusplus
 	virtual HWND			GetActiveListView();
 	virtual IShellBrowser2	*GetActiveShellBrowser();
 
-	virtual std::wstring	GetTabName(int iTab);
-	virtual void			SetTabName(int iTab,std::wstring strName,BOOL bUseCustomName);
 	virtual void			RefreshTab(int iTabId);
 	virtual int				GetCurrentTabId();
 
@@ -247,9 +245,6 @@ __interface IExplorerplusplus
 
 	virtual HRESULT			BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow);
 };
-
-/* Tab icons. */
-#define TAB_ICON_LOCK_INDEX			0
 
 struct ColorRule_t
 {
@@ -295,27 +290,6 @@ struct TabAction_t
 {
 	TabActionType_t tat;			
 	TCHAR			szDisplayName[64];
-};
-
-/* Used to store settings for individual directories. */
-struct DirectorySettingsInternal_t
-{
-	UINT	SortMode;
-	UINT	ViewMode;
-
-	std::list<Column_t>	RealFolderColumnList;
-	std::list<Column_t>	MyComputerColumnList;
-	std::list<Column_t>	ControlPanelColumnList;
-	std::list<Column_t>	RecycleBinColumnList;
-	std::list<Column_t>	PrintersColumnList;
-	std::list<Column_t>	NetworkConnectionsColumnList;
-	std::list<Column_t>	MyNetworkPlacesColumnList;
-};
-
-struct DirectorySettings_t
-{
-	LPITEMIDLIST				pidlDirectory;
-	DirectorySettingsInternal_t	dsi;
 };
 
 struct FileContextMenuInfo_t
@@ -450,12 +424,7 @@ const TabAction_t g_TabActions[] =
 {TABACTION_DUPLICATETONEWWINDOW,_T("Duplicate tab to new window")},
 {TABACTION_MOVETONEWWINDOW,		_T("Move tab to new window")},
 {TABACTION_OPENPARENT,			_T("Open parent in new tab")},
-{TABACTION_RENAMETAB,			_T("Rename tab")},
-{TABACTION_LOCKTAB,				_T("Lock tab")},
-{TABACTION_LOCKTABADDRESS,		_T("Lock tab and address")},
-{TABACTION_CLOSETAB,			_T("Close tab")},
-{TABACTION_CLOSETABSRIGHT,		_T("Close tabs to the right")},
-{TABACTION_CLOSEOTHERTABS,		_T("Close other tabs")}
+{TABACTION_CLOSETAB,			_T("Close tab")}
 };
 
 extern CRITICAL_SECTION g_csDirMonCallback;

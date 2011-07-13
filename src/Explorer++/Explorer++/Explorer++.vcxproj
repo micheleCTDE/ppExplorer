@@ -281,7 +281,6 @@
     <ClCompile Include="NewBookmarkFolderDialog.cpp" />
     <ClCompile Include="OptionsDialog.cpp" />
     <ClCompile Include="RegistrySettings.cpp" />
-    <ClCompile Include="RenameTabDialog.cpp" />
     <ClCompile Include="SearchDialog.cpp" />
     <ClCompile Include="SelectColumnsDialog.cpp" />
     <ClCompile Include="SetDefaultColumnsDialog.cpp" />
@@ -327,7 +326,6 @@
     <ClInclude Include="MergeFilesDialog.h" />
     <ClInclude Include="NewBookmarkFolderDialog.h" />
     <ClInclude Include="NoTranslationResource.h" />
-    <ClInclude Include="RenameTabDialog.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="SearchDialog.h" />
     <ClInclude Include="SelectColumnsDialog.h" />

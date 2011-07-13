@@ -58,26 +58,9 @@ typedef struct
 	UINT GroupById;
 } ArrangeMenuItem_t;
 
-/* Used to hold information on all tabs. */
 typedef struct
 {
-	BOOL	bLocked;
-	BOOL	bAddressLocked;
-	BOOL	bUseCustomName;
-	TCHAR	szName[MAX_PATH];
-
-	/* Although each tab manages its
-	own columns, it does not know
-	about any column defaults.
-	Therefore, it makes more sense
-	for this setting to remain here. */
-	//BOOL	bUsingDefaultColumns;
-} TabInfo_t;
-
-typedef struct
-{
-	TabInfo_t tabInfo;
-	TCHAR	szDirectory[MAX_PATH];
+	TCHAR szDirectory[MAX_PATH];
 } ClosedTabInfo_t;
 
 typedef struct
@@ -367,9 +350,6 @@ private:
 	void					OnStartedBrowsing(int iTabId,TCHAR *szPath);
 	void					OnRefreshTab(const int iTab);
 	void					OnDuplicateTab(const int iTab);
-	void					OnLockTab(const int iTab);
-	void					OnLockTabInternal(const int iTab,const int iTabId);
-	void					OnLockTabAndAddress(const int iTab);
 	void					OnAutoSizeColumns(void);
 	BOOL					OnMeasureItem(WPARAM wParam,LPARAM lParam);
 	BOOL					OnDrawItem(WPARAM wParam,LPARAM lParam);
@@ -384,10 +364,8 @@ private:
 	void					OnNextWindow(void);
 	HRESULT					BrowseFolder(TCHAR *szPath,UINT wFlags);
 	HRESULT					BrowseFolder(TCHAR *szPath,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow);
-	HRESULT					BrowseFolder(TCHAR *szPath,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow,BOOL bUseCustomName,TCHAR *szName);
 	HRESULT					BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags);
 	HRESULT					BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow);
-	HRESULT					BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow,BOOL bUseCustomName,TCHAR *szName);
 	int						DetermineListViewObjectIndex(HWND hListView);
 	void					OnLockToolbars(void);
 	void					LoadAllSettings(ILoadSave **pLoadSave);
@@ -461,7 +439,6 @@ private:
 	void					OnTBGetInfoTip(LPARAM lParam);
 
 	/* Tab control private message handlers. */
-	void					OnInitTabMenu(WPARAM wParam);
 	void					OnTabCtrlLButtonDown(WPARAM wParam,LPARAM lParam);
 	void					OnTabCtrlLButtonUp(void);
 	void					OnTabCtrlMouseMove(WPARAM wParam,LPARAM lParam);
@@ -477,11 +454,9 @@ private:
 	void					OnTreeViewHolderWindowTimer(void);
 
 	/* Tabs. */
-	std::wstring			GetTabName(int iTab);
-	void					SetTabName(int iTab,std::wstring strName,BOOL bUseCustomName);
 	void					SelectAdjacentTab(BOOL bNextTab);
-	HRESULT					CreateNewTab(TCHAR *TabDirectory,InitialSettings_t *pSettings,TabInfo_t *pTabInfo,BOOL bSwitchToNewTab,int *pTabObjectIndex);
-	HRESULT					CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSettings_t *pSettings,TabInfo_t *pTabInfo,BOOL bSwitchToNewTab,int *pTabObjectIndex);
+	HRESULT					CreateNewTab(TCHAR *TabDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex);
+	HRESULT					CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex);
 	void					InsertNewTab(LPITEMIDLIST pidlDirectory,int iNewTabIndex,int iTabId);
 	HRESULT					CloseTab(int TabIndex);
 	HRESULT					OnCloseTab(void);
@@ -489,16 +464,13 @@ private:
 	void					RefreshTab(int iTabId);
 	void					RefreshCurrentTab();
 	void					RefreshAllTabs(void);
-	void					CloseOtherTabs(int iTab);
 	void					HandleTabAction(const int iTab, const TabActionType_t tabAction);
-	void					RenameTab(const int iTab);
 	void					OpenParentInNewTab(const int iTab);
 	void					ReopenClosedTab(void);
 	void					CreateNewTab(void);
 	void					DuplicateTab(int iTabInternal);
 	void					DuplicateTabToNewWindow(const int iTab);
 	void					MoveTabToNewWindow(const int iTab);
-	void					CloseTabsToTheRight(const int iTab);
 	int						GetCurrentTabId();
 
 	/* Drag and drop. */
@@ -570,10 +542,6 @@ private:
 	void					InitializeMainToolbars(void);
 	void					AdjustMainToolbarSize(void);
 
-	/* Directory specific settings. */
-	void					SaveDirectorySpecificSettings(int iTab);
-	void					SetDirectorySpecificSettings(int iTab,LPITEMIDLIST pidlDirectory);
-
 	/* Settings. */
 	void					SaveAllSettings(void);
 	LONG					SaveSettings();
@@ -638,9 +606,6 @@ private:
 
 	/* Languages. */
 	void					SetLanguageModule(void);
-
-	/* Default settings. */
-	void					SetDefaultTabSettings(TabInfo_t *pTabInfo);
 
 	/* Color rules. */
 	void					InitializeColorRules(void);
@@ -744,7 +709,7 @@ private:
 	void					LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
 	void					SaveStateToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
 	void					MapAttributeToValue(MSXML2::IXMLDOMNode *pNode,WCHAR *wszName,WCHAR *wszValue);
-	void					MapTabAttributeValue(WCHAR *wszName,WCHAR *wszValue,InitialSettings_t *pSettings,TabInfo_t *pTabInfo);
+	void					MapTabAttributeValue(WCHAR *wszName,WCHAR *wszValue,InitialSettings_t *pSettings);
 
 	/* Miscellaneous. */
 	BOOL					CompareVirtualFolders(UINT uFolderCSIDL);
@@ -853,12 +818,8 @@ private:
 	BOOL					m_bLoadSettingsFromXML;
 
 	/* Internal tab state. */
-	TabInfo_t				m_TabInfo[MAX_TABS];
 	UINT					m_uTabMap[MAX_TABS];
 	std::stack<ClosedTabInfo_t>	m_closedTabs; // Data for "Reopen Closed Tab"
-
-	/* Directory-specific settings. */
-	std::list<DirectorySettings_t>	m_DirectorySettingsList;
 
 	/* User options variables. */
 	BOOL					m_bShowStatusBar;

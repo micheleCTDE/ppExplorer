@@ -495,32 +495,15 @@ void CFolderView::SetUserOptions(InitialSettings_t *is)
 
 	StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),is->szFilterPattern);
 
-	CopyColumnsInternal(&m_ControlPanelColumnList,is->pControlPanelColumnList);
-	CopyColumnsInternal(&m_MyComputerColumnList,is->pMyComputerColumnList);
-	CopyColumnsInternal(&m_MyNetworkPlacesColumnList,is->pMyNetworkPlacesColumnList);
-	CopyColumnsInternal(&m_NetworkConnectionsColumnList,is->pNetworkConnectionsColumnList);
-	CopyColumnsInternal(&m_PrintersColumnList,is->pPrintersColumnList);
-	CopyColumnsInternal(&m_RealFolderColumnList,is->pRealFolderColumnList);
-	CopyColumnsInternal(&m_RecycleBinColumnList,is->pRecycleBinColumnList);
+	m_ControlPanelColumnList=*is->pControlPanelColumnList;
+	m_MyComputerColumnList=*is->pMyComputerColumnList;
+	m_MyNetworkPlacesColumnList=*is->pMyNetworkPlacesColumnList;
+	m_NetworkConnectionsColumnList=*is->pNetworkConnectionsColumnList;
+	m_PrintersColumnList=*is->pPrintersColumnList;
+	m_RealFolderColumnList=*is->pRealFolderColumnList;
+	m_RecycleBinColumnList=*is->pRecycleBinColumnList;
 
 	NListView::ListView_SetGridlines(m_hListView,m_bGridlinesActive);
-}
-
-void CFolderView::CopyColumnsInternal(std::list<Column_t> *pInternalColumns,std::list<Column_t> *pColumns)
-{
-	std::list<Column_t>::iterator	itr;
-	Column_t						ci;
-
-	pInternalColumns->clear();
-
-	for(itr = pColumns->begin();itr != pColumns->end();itr++)
-	{
-		ci.id		= itr->id;
-		ci.bChecked	= itr->bChecked;
-		ci.iWidth	= itr->iWidth;
-
-		pInternalColumns->push_back(ci);
-	}
 }
 
 int CFolderView::GetId(void)

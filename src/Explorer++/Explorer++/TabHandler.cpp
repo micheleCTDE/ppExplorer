@@ -15,7 +15,6 @@
 #include "stdafx.h"
 #include <list>
 #include "Explorer++.h"
-#include "RenameTabDialog.h"
 #include "../Helper/FileOperations.h"
 #include "../Helper/Helper.h"
 #include "../Helper/Controls.h"
@@ -34,33 +33,6 @@ UINT TabCtrlStyles			=	WS_VISIBLE|WS_CHILD|TCS_FOCUSNEVER|TCS_SINGLELINE|
 
 extern LRESULT CALLBACK	ListViewSubclassProcStub(HWND ListView,UINT msg,WPARAM wParam,LPARAM lParam);
 extern LRESULT	(CALLBACK *DefaultListViewProc)(HWND,UINT,WPARAM,LPARAM);
-
-std::wstring Explorerplusplus::GetTabName(int iTab)
-{
-	TCITEM tcItem;
-	tcItem.mask = TCIF_PARAM;
-	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
-
-	return std::wstring(m_TabInfo[static_cast<int>(tcItem.lParam)].szName);
-}
-
-void Explorerplusplus::SetTabName(int iTab,std::wstring strName,BOOL bUseCustomName)
-{
-	TCITEM tcItem;
-	tcItem.mask = TCIF_PARAM;
-	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
-
-	StringCchCopy(m_TabInfo[static_cast<int>(tcItem.lParam)].szName,
-		SIZEOF_ARRAY(m_TabInfo[static_cast<int>(tcItem.lParam)].szName),strName.c_str());
-	m_TabInfo[static_cast<int>(tcItem.lParam)].bUseCustomName = bUseCustomName;
-
-	TCHAR szName[256];
-	StringCchCopy(szName,SIZEOF_ARRAY(szName),strName.c_str());
-
-	tcItem.mask = TCIF_TEXT;
-	tcItem.pszText = szName;
-	TabCtrl_SetItem(m_hTabCtrl,iTab,&tcItem);
-}
 
 void Explorerplusplus::InitializeTabMap(void)
 {
@@ -107,140 +79,71 @@ int Explorerplusplus::GenerateUniqueTabId(void)
 }
 
 HRESULT Explorerplusplus::CreateNewTab(TCHAR *TabDirectory,
-InitialSettings_t *pSettings,TabInfo_t *pTabInfo,BOOL bSwitchToNewTab,
+InitialSettings_t *pSettings,BOOL bSwitchToNewTab,
 int *pTabObjectIndex)
 {
-	LPITEMIDLIST	pidl = NULL;
-	TCHAR			szExpandedPath[MAX_PATH];
-	HRESULT			hr;
-	BOOL			bRet;
-
-	/* Attempt to expand the path (in the event that
-	it contains embedded environment variables). */
-	bRet = MyExpandEnvironmentStrings(TabDirectory,
-		szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
-
-	if(!bRet)
+	// Expand the path (in the event that it contains embedded environment variables)
+	TCHAR szExpandedPath[MAX_PATH];
+	BOOL bRet=MyExpandEnvironmentStrings(TabDirectory,szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
+	if (!bRet)
 	{
-		StringCchCopy(szExpandedPath,
-			SIZEOF_ARRAY(szExpandedPath),TabDirectory);
+		StringCchCopy(szExpandedPath,SIZEOF_ARRAY(szExpandedPath),TabDirectory);
 	}
 
-	if(!SUCCEEDED(GetIdlFromParsingName(szExpandedPath,&pidl)))
+	LPITEMIDLIST pidl;
+	if (!SUCCEEDED(GetIdlFromParsingName(szExpandedPath,&pidl)))
 		return E_FAIL;
 
-	hr = CreateNewTab(pidl,pSettings,pTabInfo,bSwitchToNewTab,pTabObjectIndex);
-
+	HRESULT hr=CreateNewTab(pidl,pSettings,bSwitchToNewTab,pTabObjectIndex);
 	CoTaskMemFree(pidl);
-
 	return hr;
 }
 
-/* Creates a new tab. If the settings argument is NULL,
-the global settings will be used. */
-HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,
-InitialSettings_t *pSettings,TabInfo_t *pTabInfo,BOOL bSwitchToNewTab,
-int *pTabObjectIndex)
+HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSettings_t *pSettings,
+									   BOOL bSwitchToNewTab,int *pTabObjectIndex)
 {
-	UINT				uFlags;
-	HRESULT				hr;
-	InitialSettings_t	is;
-	int					iNewTabIndex;
-	int					iTabId;
-
 	if(!CheckIdl(pidlDirectory) || !IsIdlDirectory(pidlDirectory))
 		return E_FAIL;
 
-	iNewTabIndex = TabCtrl_GetItemCount(m_hTabCtrl);
+	int iNewTabIndex=TabCtrl_GetItemCount(m_hTabCtrl);
+	int iTabId=GenerateUniqueTabId();
 
-	iTabId = GenerateUniqueTabId();
-
-	if(iTabId == -1)
+	if (iTabId == -1)
 		return E_FAIL;
 
-	if(pTabInfo == NULL)
-	{
-		m_TabInfo[iTabId].bLocked			= FALSE;
-		m_TabInfo[iTabId].bAddressLocked	= FALSE;
-		m_TabInfo[iTabId].bUseCustomName	= FALSE;
-	}
-	else
-	{
-		m_TabInfo[iTabId] = *pTabInfo;
-	}
+	m_hListView[iTabId]=CreateAndSubclassListView(m_hContainer,ListViewStyles);
 
-	m_hListView[iTabId]	= CreateAndSubclassListView(m_hContainer,ListViewStyles);
-
-	if(m_hListView[iTabId] == NULL)
+	if (!m_hListView[iTabId])
 		return E_FAIL;
 
 	NListView::ListView_ActivateOneClickSelect(m_hListView[iTabId],m_bOneClickActivate,m_OneClickActivateHoverTime);
-
-	/* Set the listview to its initial size. */
 	SetListViewInitialPosition(m_hListView[iTabId]);
 
-	/* If no explicit settings are specified, use the
-	global ones. */
-	if(pSettings == NULL)
+	// If no explicit settings are specified, use the global ones
+	InitialSettings_t is;
+	if (!pSettings)
 	{
-		BOOL bFound = FALSE;
-
 		/* These settings are program-wide. */
 		is.bGridlinesActive		= m_bShowGridlinesGlobal;
 		is.bShowInGroups		= FALSE;
 		is.bSortAscending		= TRUE;
 		is.bAutoArrange			= TRUE;
+		is.SortMode				= DEFAULT_SORT_MODE;
+		is.ViewMode				= VM_DETAILS;
 		is.bHideRecycleBin		= m_bHideRecycleBinGlobal;
 		is.bHideSysVolInfo		= m_bHideSysVolInfoGlobal;
+		is.bApplyFilter			= FALSE;
+		is.bFilterCaseSensitive	= FALSE;
+		is.bFilterUseRegex		= FALSE;
+		StringCchCopy(is.szFilterPattern,SIZEOF_ARRAY(is.szFilterPattern),EMPTY_STRING);
 
-		/* Check if there are any specific settings saved
-		for the specified directory. */
-		for each(auto ds in m_DirectorySettingsList)
-		{
-			if(CompareIdls(pidlDirectory,ds.pidlDirectory))
-			{
-				/* TODO: */
-				//bFound = TRUE;
-
-				is.SortMode				= ds.dsi.SortMode;
-				is.ViewMode				= ds.dsi.ViewMode;
-				is.bApplyFilter			= FALSE;
-				is.bFilterCaseSensitive	= FALSE;
-				is.bFilterUseRegex		= FALSE;
-
-				is.pControlPanelColumnList			= &ds.dsi.ControlPanelColumnList;
-				is.pMyComputerColumnList			= &ds.dsi.MyComputerColumnList;
-				is.pMyNetworkPlacesColumnList		= &ds.dsi.MyNetworkPlacesColumnList;
-				is.pNetworkConnectionsColumnList	= &ds.dsi.NetworkConnectionsColumnList;
-				is.pPrintersColumnList				= &ds.dsi.PrintersColumnList;
-				is.pRealFolderColumnList			= &ds.dsi.RealFolderColumnList;
-				is.pRecycleBinColumnList			= &ds.dsi.RecycleBinColumnList;
-			}
-		}
-
-		if(bFound)
-		{
-			/* There are existing settings for this directory,
-			so use those, rather than the defaults. */
-		}
-		else
-		{
-			is.SortMode				= DEFAULT_SORT_MODE;
-			is.ViewMode				= VM_DETAILS;
-			is.bApplyFilter			= FALSE;
-			is.bFilterCaseSensitive	= FALSE;
-			is.bFilterUseRegex		= FALSE;
-
-			StringCchCopy(is.szFilterPattern,SIZEOF_ARRAY(is.szFilterPattern),EMPTY_STRING);
-
-			is.pControlPanelColumnList			= &m_ControlPanelColumnList;
-			is.pMyComputerColumnList			= &m_MyComputerColumnList;
-			is.pMyNetworkPlacesColumnList		= &m_MyNetworkPlacesColumnList;
-			is.pNetworkConnectionsColumnList	= &m_NetworkConnectionsColumnList;
-			is.pPrintersColumnList				= &m_PrintersColumnList;
-			is.pRealFolderColumnList			= &m_RealFolderColumnList;
-			is.pRecycleBinColumnList			= &m_RecycleBinColumnList;
-		}
+		is.pControlPanelColumnList			= &m_ControlPanelColumnList;
+		is.pMyComputerColumnList			= &m_MyComputerColumnList;
+		is.pMyNetworkPlacesColumnList		= &m_MyNetworkPlacesColumnList;
+		is.pNetworkConnectionsColumnList	= &m_NetworkConnectionsColumnList;
+		is.pPrintersColumnList				= &m_PrintersColumnList;
+		is.pRealFolderColumnList			= &m_RealFolderColumnList;
+		is.pRecycleBinColumnList			= &m_RecycleBinColumnList;
 
 		pSettings = &is;
 	}
@@ -299,16 +202,15 @@ int *pTabObjectIndex)
 		SetFocus(m_hListView[iTabId]);
 	}
 
-	/* SBSP_SAMEBROWSER is used internally. Ignored
-	by the shellbrowser. */
-	uFlags = SBSP_ABSOLUTE;
+	// SBSP_SAMEBROWSER is used internally. Ignored by the shellbrowser
+	UINT uFlags = SBSP_ABSOLUTE;
 
-	hr = m_pShellBrowser[iTabId]->BrowseFolder(pidlDirectory,uFlags);
+	HRESULT hr = m_pShellBrowser[iTabId]->BrowseFolder(pidlDirectory,uFlags);
 
 	if(bSwitchToNewTab)
 		m_pShellBrowser[iTabId]->QueryCurrentDirectory(MAX_PATH,m_CurrentDirectory);
 
-	if(hr != S_OK)
+	if (hr!=S_OK)
 	{
 		/* Folder was not browsed. Likely that the path does not exist
 		(or is locked, cannot be found, etc). */
@@ -376,24 +278,6 @@ void Explorerplusplus::RefreshAllTabs(void)
 		iIndex = (int)tcItem.lParam;
 
 		RefreshTab(iIndex);
-	}
-}
-
-void Explorerplusplus::CloseOtherTabs(int iTab)
-{
-	int nTabs;
-	int i = 0;
-
-	nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
-
-	/* Close all tabs except the
-	specified one. */
-	for(i = nTabs - 1;i >= 0; i--)
-	{
-		if(i != iTab)
-		{
-			CloseTab(i);
-		}
 	}
 }
 
@@ -486,14 +370,9 @@ HRESULT Explorerplusplus::CloseTab(int TabIndex)
 	TabCtrl_GetItem(m_hTabCtrl,TabIndex,&tcItem);
 	iRemoveImage = tcItem.iImage;
 
-	/* The tab is locked. Don't close it. */
-	if(m_TabInfo[(int)tcItem.lParam].bLocked || m_TabInfo[(int)tcItem.lParam].bAddressLocked)
-		return S_FALSE;
-
 	ListViewIndex = (int)tcItem.lParam;
 
 	ClosedTabInfo_t closedTabInfo;
-	closedTabInfo.tabInfo = m_TabInfo[ListViewIndex];
 	m_pShellBrowser[ListViewIndex]->QueryCurrentDirectory(MAX_PATH,closedTabInfo.szDirectory);
 	m_closedTabs.push(closedTabInfo);
 
@@ -619,13 +498,10 @@ LRESULT CALLBACK Explorerplusplus::TabSubclassProc(HWND hTab,UINT msg,WPARAM wPa
 	switch(msg)
 	{
 		case WM_INITMENU:
-			OnInitTabMenu(wParam);
 			SendMessage(m_hContainer,WM_INITMENU,wParam,lParam);
 			break;
 
 		case WM_MENUSELECT:
-			/* Forward the message to the main window so it can
-			handle menu help. */
 			SendMessage(m_hContainer,WM_MENUSELECT,wParam,lParam);
 			break;
 
@@ -694,24 +570,6 @@ LRESULT CALLBACK Explorerplusplus::TabSubclassProc(HWND hTab,UINT msg,WPARAM wPa
 	}
 
 	return DefSubclassProc(hTab,msg,wParam,lParam);
-}
-
-void Explorerplusplus::OnInitTabMenu(WPARAM wParam)
-{
-	HMENU hTabMenu;
-	TCITEM tcItem;
-
-	tcItem.mask = TCIF_PARAM;
-	TabCtrl_GetItem(m_hTabCtrl,m_iTabMenuItem,&tcItem);
-
-	hTabMenu = (HMENU)wParam;
-
-	lCheckMenuItem(hTabMenu,IDM_TAB_LOCKTAB,m_TabInfo[(int)tcItem.lParam].bLocked);
-	lCheckMenuItem(hTabMenu,IDM_TAB_LOCKTABANDADDRESS,m_TabInfo[(int)tcItem.lParam].bAddressLocked);
-	lEnableMenuItem(hTabMenu,IDM_TAB_CLOSETAB,
-		!(m_TabInfo[(int)tcItem.lParam].bLocked || m_TabInfo[(int)tcItem.lParam].bAddressLocked));
-	if (m_closedTabs.size() == 0)
-		lEnableMenuItem(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,FALSE);
 }
 
 void Explorerplusplus::OnTabCtrlLButtonDown(WPARAM wParam,LPARAM lParam)
@@ -834,9 +692,12 @@ void Explorerplusplus::OnTabCtrlRButtonUp(WPARAM wParam,LPARAM lParam)
 
 		m_iTabMenuItem = iTabHit;
 
+		if (m_closedTabs.size() == 0)
+			lEnableMenuItem(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,FALSE);
+
 		Command = TrackPopupMenu(m_hTabRightClickMenu,
-		TPM_LEFTALIGN | TPM_RIGHTBUTTON | TPM_VERTICAL | TPM_RETURNCMD,
-		ptCursor.x,ptCursor.y,0,m_hTabCtrl,NULL);
+						TPM_LEFTALIGN | TPM_RIGHTBUTTON | TPM_VERTICAL | TPM_RETURNCMD,
+						ptCursor.x,ptCursor.y,0,m_hTabCtrl,NULL);
 
 		ProcessTabCommand(Command,iTabHit);
 	}
@@ -878,28 +739,8 @@ void Explorerplusplus::ProcessTabCommand(UINT uMenuID,int iTabHit)
 			RefreshAllTabs();
 			break;
 
-		case IDM_TAB_RENAMETAB:
-			RenameTab(iTabHit);
-			break;
-
-		case IDM_TAB_LOCKTAB:
-			OnLockTab(iTabHit);
-			break;
-
-		case IDM_TAB_LOCKTABANDADDRESS:
-			OnLockTabAndAddress(iTabHit);
-			break;
-
 		case IDM_TAB_CLOSETAB:
 			CloseTab(iTabHit);
-			break;
-
-		case IDM_TAB_CLOSETABSTORIGHT:
-			CloseTabsToTheRight(iTabHit);
-			break;
-
-		case IDM_TAB_CLOSEOTHERTABS:
-			CloseOtherTabs(iTabHit);
 			break;
 
 		default:
@@ -971,19 +812,13 @@ void Explorerplusplus::AddDefaultTabIcons(HIMAGELIST himlTab)
 void Explorerplusplus::InsertNewTab(LPITEMIDLIST pidlDirectory,int iNewTabIndex,int iTabId)
 {
 	TCITEM		tcItem;
-	TCHAR		szTabText[MAX_PATH];
+	TCHAR		szTabName[MAX_PATH];
 	TCHAR		szExpandedTabText[MAX_PATH];
-
+	
 	/* If no custom name is set, use the folders name. */
-	if(!m_TabInfo[iTabId].bUseCustomName)
-	{
-		GetDisplayName(pidlDirectory,szTabText,SHGDN_INFOLDER);
+	GetDisplayName(pidlDirectory,szTabName,SHGDN_INFOLDER);
 
-		StringCchCopy(m_TabInfo[iTabId].szName,
-			SIZEOF_ARRAY(m_TabInfo[iTabId].szName),szTabText);
-	}
-
-	ReplaceCharacterWithString(m_TabInfo[iTabId].szName,szExpandedTabText,
+	ReplaceCharacterWithString(szTabName,szExpandedTabText,
 		SIZEOF_ARRAY(szExpandedTabText),'&',_T("&&"));
 
 	/* Tab control insertion information. The folders name will be used
@@ -1029,47 +864,6 @@ void Explorerplusplus::OnRefreshTab(const int iTab)
 	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
 				
 	RefreshTab(static_cast<int>(tcItem.lParam));
-}
-
-void Explorerplusplus::OnLockTab(const int iTab)
-{
-	TCITEM tcItem;
-
-	tcItem.mask = TCIF_PARAM;
-	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
-
-	OnLockTabInternal(iTab,(int)tcItem.lParam);
-}
-
-void Explorerplusplus::OnLockTabInternal(const int iTab,const int iTabId)
-{
-	m_TabInfo[iTabId].bLocked = !m_TabInfo[iTabId].bLocked;
-
-	/* The "Lock Tab" and "Lock Tab and Address" options
-	are mutually exclusive. */
-	if(m_TabInfo[iTabId].bLocked)
-	{
-		m_TabInfo[iTabId].bAddressLocked = FALSE;
-	}
-
-	SetTabIcon(iTab,iTabId);
-}
-
-void Explorerplusplus::OnLockTabAndAddress(const int iTab)
-{
-	TCITEM tcItem;
-
-	tcItem.mask = TCIF_PARAM;
-	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
-
-	m_TabInfo[(int)tcItem.lParam].bAddressLocked = !m_TabInfo[(int)tcItem.lParam].bAddressLocked;
-
-	if(m_TabInfo[(int)tcItem.lParam].bAddressLocked)
-	{
-		m_TabInfo[(int)tcItem.lParam].bLocked = FALSE;
-	}
-
-	SetTabIcon(iTab,(int)tcItem.lParam);
 }
 
 BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM wParam,LPARAM lParam)
@@ -1258,12 +1052,6 @@ void Explorerplusplus::DuplicateTab(int iTabInternal)
 	BrowseFolder(szTabDirectory,SBSP_ABSOLUTE,TRUE,FALSE,FALSE);
 }
 
-void Explorerplusplus::RenameTab(const int iTab)
-{
-	CRenameTabDialog RenameTabDialog(g_hLanguageModule,IDD_RENAMETAB,m_hContainer,iTab,this);
-	RenameTabDialog.ShowModalDialog();
-}
-
 void Explorerplusplus::OpenParentInNewTab(const int iTab)
 {
 	TCITEM tcItem;
@@ -1289,8 +1077,7 @@ void Explorerplusplus::ReopenClosedTab(void)
 	if (m_closedTabs.size() > 0)
 	{
 		ClosedTabInfo_t closedTab = m_closedTabs.top();
-		BrowseFolder(closedTab.szDirectory,SBSP_ABSOLUTE,TRUE,TRUE,FALSE,
-					 closedTab.tabInfo.bUseCustomName,closedTab.tabInfo.szName);
+		BrowseFolder(closedTab.szDirectory,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
 		m_closedTabs.pop();
 	}
 	if (m_closedTabs.size() == 0)
@@ -1362,16 +1149,6 @@ void Explorerplusplus::MoveTabToNewWindow(const int iTab)
 	CloseTab(iTab);
 }
 
-void Explorerplusplus::CloseTabsToTheRight(const int iTab)
-{
-	int nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
-
-	for(int i = nTabs - 1;i > iTab;i--)
-	{
-		CloseTab(i);
-	}
-}
-
 void Explorerplusplus::HandleTabAction(const int iTab, const TabActionType_t tabAction)
 {
 	switch (tabAction)
@@ -1400,28 +1177,8 @@ void Explorerplusplus::HandleTabAction(const int iTab, const TabActionType_t tab
 			OpenParentInNewTab(iTab);
 			break;
 
-		case TABACTION_RENAMETAB:			// Rename tab
-			RenameTab(iTab);
-			break;
-
-		case TABACTION_LOCKTAB:				// Lock tab
-			OnLockTab(iTab);
-			break;
-			
-		case TABACTION_LOCKTABADDRESS:		// Lock tab and address
-			OnLockTabAndAddress(iTab);
-			break;
-
 		case TABACTION_CLOSETAB:			// Close tab
 			CloseTab(iTab);
-			break;
-
-		case TABACTION_CLOSETABSRIGHT:		// Close tabs to the right
-			CloseTabsToTheRight(iTab);
-			break;
-	
-		case TABACTION_CLOSEOTHERTABS:		// Close other tabs
-			CloseOtherTabs(iTab);
 			break;
 	}
 }
