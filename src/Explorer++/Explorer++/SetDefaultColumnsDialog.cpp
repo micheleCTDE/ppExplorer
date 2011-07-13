@@ -327,7 +327,7 @@ void CSetDefaultColumnsDialog::SetupFolderColumns(FolderType_t FolderType)
 		iItem++;
 	}
 
-	NListView::ListView_SelectItem(hListView,0,TRUE);
+	NListView::SelectItem(hListView,0,TRUE);
 }
 
 std::list<Column_t> *CSetDefaultColumnsDialog::GetCurrentColumnList(FolderType_t FolderType)
@@ -397,11 +397,11 @@ void CSetDefaultColumnsDialog::OnMoveColumn(bool bUp)
 	{
 		if(bUp)
 		{
-			NListView::ListView_SwapItems(hListView,iSelected,iSelected - 1);
+			NListView::SwapItems(hListView,iSelected,iSelected - 1);
 		}
 		else
 		{
-			NListView::ListView_SwapItems(hListView,iSelected,iSelected + 1);
+			NListView::SwapItems(hListView,iSelected,iSelected + 1);
 		}
 
 		SetFocus(hListView);

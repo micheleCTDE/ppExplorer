@@ -116,7 +116,7 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 	if (!m_hListView[iTabId])
 		return E_FAIL;
 
-	NListView::ListView_ActivateOneClickSelect(m_hListView[iTabId],m_bOneClickActivate,m_OneClickActivateHoverTime);
+	NListView::ActivateOneClickSelect(m_hListView[iTabId],m_bOneClickActivate,m_OneClickActivateHoverTime);
 	SetListViewInitialPosition(m_hListView[iTabId]);
 
 	// If no explicit settings are specified, use the global ones
@@ -155,7 +155,7 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 	&m_pFolderView[iTabId],pSettings,m_hIconThread);
 
 	if(pSettings->bApplyFilter)
-		NListView::ListView_SetBackgroundImage(m_hListView[iTabId],IDB_FILTERINGAPPLIED);
+		NListView::SetBackgroundImage(m_hListView[iTabId],IDB_FILTERINGAPPLIED);
 
 	ListViewInfo_t	*plvi = NULL;
 

@@ -77,7 +77,7 @@ BOOL CSelectColumnsDialog::OnInitDialog()
 
 	ListView_SetColumnWidth(hListView,0,LVSCW_AUTOSIZE);
 
-	NListView::ListView_SelectItem(hListView,0,TRUE);
+	NListView::SelectItem(hListView,0,TRUE);
 	SetFocus(hListView);
 
 	m_pscdps->RestoreDialogPosition(m_hDlg,true);
@@ -269,11 +269,11 @@ void CSelectColumnsDialog::OnMoveColumn(bool bUp)
 	{
 		if(bUp)
 		{
-			NListView::ListView_SwapItems(hListView,iSelected,iSelected - 1);
+			NListView::SwapItems(hListView,iSelected,iSelected - 1);
 		}
 		else
 		{
-			NListView::ListView_SwapItems(hListView,iSelected,iSelected + 1);
+			NListView::SwapItems(hListView,iSelected,iSelected + 1);
 		}
 
 		m_bColumnsSwapped = TRUE;

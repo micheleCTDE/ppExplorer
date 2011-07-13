@@ -235,7 +235,7 @@ void CManageBookmarksDialog::SetupListView()
 
 	ListView_SortItems(hListView,NManageBookmarksDialog::SortBookmarksStub,reinterpret_cast<LPARAM>(this));
 
-	NListView::ListView_SelectItem(hListView,0,TRUE);
+	NListView::SelectItem(hListView,0,TRUE);
 
 	m_bListViewInitialized = true;
 }
@@ -762,7 +762,7 @@ void CManageBookmarksDialog::OnLvnKeyDown(NMLVKEYDOWN *pnmlvkd)
 			!(GetKeyState(VK_MENU) & 0x80))
 		{
 			HWND hListView = GetDlgItem(m_hDlg,IDC_MANAGEBOOKMARKS_LISTVIEW);
-			NListView::ListView_SelectAllItems(hListView,TRUE);
+			NListView::SelectAllItems(hListView,TRUE);
 			SetFocus(hListView);
 		}
 		break;
@@ -1132,8 +1132,8 @@ void CManageBookmarksDialog::OnBookmarkFolderAdded(const CBookmarkFolder &Parent
 			HWND hListView = GetDlgItem(m_hDlg,IDC_MANAGEBOOKMARKS_LISTVIEW);
 
 			SetFocus(hListView);
-			NListView::ListView_SelectAllItems(hListView,FALSE);
-			NListView::ListView_SelectItem(hListView,iItem,TRUE);
+			NListView::SelectAllItems(hListView,FALSE);
+			NListView::SelectItem(hListView,iItem,TRUE);
 			ListView_EditLabel(hListView,iItem);
 
 			m_bNewFolderAdded = false;

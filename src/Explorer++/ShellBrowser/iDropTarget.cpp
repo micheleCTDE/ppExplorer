@@ -121,9 +121,9 @@ HRESULT _stdcall CFolderView::DragOver(DWORD grfKeyState,POINTL ptl,DWORD *pdwEf
 	if(m_bDataAccept)
 	{
 		if(!m_bOverFolder)
-			NListView::ListView_HandleInsertionMark(m_hListView,0,&pt);
+			NListView::HandleInsertionMark(m_hListView,0,&pt);
 		else
-			NListView::ListView_HandleInsertionMark(m_hListView,0,NULL);
+			NListView::HandleInsertionMark(m_hListView,0,NULL);
 	}
 
 	return S_OK;
@@ -330,7 +330,7 @@ HRESULT _stdcall CFolderView::DragLeave(void)
 {
 	m_pDropTargetHelper->DragLeave();
 
-	NListView::ListView_HandleInsertionMark(m_hListView,0,NULL);
+	NListView::HandleInsertionMark(m_hListView,0,NULL);
 
 	if(m_bDeselectDropFolder)
 	{
@@ -488,7 +488,7 @@ DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect)
 			files if nothing was actually copied/moved). */
 			if(!m_bOverFolder)
 			{
-				NListView::ListView_SelectAllItems(m_hListView,FALSE);
+				NListView::SelectAllItems(m_hListView,FALSE);
 			}
 
 			pDropHandler->Release();
@@ -502,7 +502,7 @@ DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect)
 	}*/
 
 	/* Remove the insertion mark from the listview. */
-	NListView::ListView_HandleInsertionMark(m_hListView,0,NULL);
+	NListView::HandleInsertionMark(m_hListView,0,NULL);
 
 	//m_bPerformingDrag = FALSE;
 
@@ -539,7 +539,7 @@ void CFolderView::RepositionLocalFiles(POINT *ppt)
 	to be moved. Therefore, if the style is on, turn it
 	off, move the items, and the turn it back on. */
 	if(m_bAutoArrange)
-		NListView::ListView_SetAutoArrange(m_hListView,FALSE);
+		NListView::SetAutoArrange(m_hListView,FALSE);
 
 	for(itr = m_DraggedFilesList.begin();
 		itr != m_DraggedFilesList.end();itr++)
@@ -630,7 +630,7 @@ void CFolderView::RepositionLocalFiles(POINT *ppt)
 					lvhti.pt = pt;
 					iHitItem = ListView_HitTest(m_hListView,&lvhti);
 
-					/* Based on ListView_HandleInsertionMark() code. */
+					/* Based on HandleInsertionMark() code. */
 					if(iHitItem != -1 && lvhti.flags & LVHT_ONITEM)
 					{
 						ListView_GetItemRect(m_hListView,lvhti.iItem,&rcItem,LVIR_BOUNDS);
@@ -743,7 +743,7 @@ void CFolderView::RepositionLocalFiles(POINT *ppt)
 	}
 
 	if(m_bAutoArrange)
-		NListView::ListView_SetAutoArrange(m_hListView,TRUE);
+		NListView::SetAutoArrange(m_hListView,TRUE);
 
 	m_bDragging = FALSE;
 

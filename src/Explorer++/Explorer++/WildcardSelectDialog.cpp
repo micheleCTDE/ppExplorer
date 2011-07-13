@@ -197,7 +197,7 @@ void CWildcardSelectDialog::OnOk()
 
 			if(CheckWildcardMatch(szPattern,szFilename,FALSE) == 1)
 			{
-				NListView::ListView_SelectItem(hListView,i,m_bSelect);
+				NListView::SelectItem(hListView,i,m_bSelect);
 			}
 		}
 	}

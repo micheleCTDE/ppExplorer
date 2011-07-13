@@ -595,7 +595,7 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 
 							RefreshTab((int)tcItem.lParam);
 
-							NListView::ListView_ActivateOneClickSelect(m_hListView[(int)tcItem.lParam],m_bOneClickActivate,m_OneClickActivateHoverTime);
+							NListView::ActivateOneClickSelect(m_hListView[(int)tcItem.lParam],m_bOneClickActivate,m_OneClickActivateHoverTime);
 						}
 
 						// Now, push each of the required settings to the treeview
@@ -792,7 +792,7 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 							m_pShellBrowser[(int)tcItem.lParam]->ToggleGridlines();
 						}
 
-						NListView::ListView_AddRemoveExtendedStyle(m_hListView[(int)tcItem.lParam],
+						NListView::AddRemoveExtendedStyle(m_hListView[(int)tcItem.lParam],
 							LVS_EX_FULLROWSELECT,m_bUseFullRowSelect);
 					}
 

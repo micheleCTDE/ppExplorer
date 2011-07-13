@@ -395,7 +395,7 @@ int Explorerplusplus::SelectAllFolders(HWND ListView)
 	int		nFolders = 0;
 	int		i = 0;
 
-	NListView::ListView_SelectAllItems(ListView,FALSE);
+	NListView::SelectAllItems(ListView,FALSE);
 
 	nItems = ListView_GetItemCount(ListView);
 
@@ -449,12 +449,12 @@ int Explorerplusplus::HighlightSimilarFiles(HWND ListView)
 
 			if(bSimilarTypes)
 			{
-				NListView::ListView_SelectItem(ListView,i,TRUE);
+				NListView::SelectItem(ListView,i,TRUE);
 				nSimilar++;
 			}
 			else
 			{
-				NListView::ListView_SelectItem(ListView,i,FALSE);
+				NListView::SelectItem(ListView,i,FALSE);
 			}
 		}
 	}

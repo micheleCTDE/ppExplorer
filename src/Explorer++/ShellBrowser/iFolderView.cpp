@@ -148,9 +148,9 @@ CFolderView::CFolderView(HWND hOwner,HWND hListView,
 
 	SetUserOptions(pSettings);
 
-	NListView::ListView_SetAutoArrange(m_hListView,m_bAutoArrange);
+	NListView::SetAutoArrange(m_hListView,m_bAutoArrange);
 
-	NListView::ListView_SetGridlines(m_hListView,m_bGridlinesActive);
+	NListView::SetGridlines(m_hListView,m_bGridlinesActive);
 
 	m_nAwaitingAdd = 0;
 
@@ -393,9 +393,9 @@ void CFolderView::SetCurrentViewModeInternal(DWORD ViewMode)
 	m_ViewMode = ViewMode;
 
 	if(ViewMode != VM_DETAILS)
-		NListView::ListView_SetGridlines(m_hListView,FALSE);
+		NListView::SetGridlines(m_hListView,FALSE);
 	else
-		NListView::ListView_SetGridlines(m_hListView,m_bGridlinesActive);
+		NListView::SetGridlines(m_hListView,m_bGridlinesActive);
 
 	SendMessage(m_hListView,LVM_SETVIEW,dwStyle,0);
 }
@@ -503,7 +503,7 @@ void CFolderView::SetUserOptions(InitialSettings_t *is)
 	m_RealFolderColumnList=*is->pRealFolderColumnList;
 	m_RecycleBinColumnList=*is->pRecycleBinColumnList;
 
-	NListView::ListView_SetGridlines(m_hListView,m_bGridlinesActive);
+	NListView::SetGridlines(m_hListView,m_bGridlinesActive);
 }
 
 int CFolderView::GetId(void)
@@ -533,7 +533,7 @@ void CFolderView::ToggleGridlines(void)
 {
 	m_bGridlinesActive = !m_bGridlinesActive;
 
-	NListView::ListView_SetGridlines(m_hListView,m_bGridlinesActive);
+	NListView::SetGridlines(m_hListView,m_bGridlinesActive);
 }
 
 BOOL CFolderView::QueryGridlinesActive(void)

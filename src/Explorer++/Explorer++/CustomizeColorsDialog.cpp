@@ -344,7 +344,7 @@ void CCustomizeColorsDialog::OnMove(BOOL bUp)
 
 		std::iter_swap(itrSelected,itrSwap);
 
-		NListView::ListView_SwapItemsNolParam(hListView,iSelected,iSwap);
+		NListView::SwapItemsNolParam(hListView,iSelected,iSwap);
 	}
 }
 
@@ -375,7 +375,7 @@ void CCustomizeColorsDialog::OnDelete()
 			if(iSelected == (nItems - 1))
 				iSelected--;
 
-			NListView::ListView_SelectItem(hListView,iSelected,TRUE);
+			NListView::SelectItem(hListView,iSelected,TRUE);
 		}
 
 		SetFocus(hListView);

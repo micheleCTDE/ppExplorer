@@ -454,7 +454,7 @@ void CMergeFilesDialog::OnMove(bool bUp)
 
 		std::iter_swap(itrSelected,itrSwap);
 
-		NListView::ListView_SwapItemsNolParam(hListView,iSelected,iSwap);
+		NListView::SwapItemsNolParam(hListView,iSelected,iSwap);
 	}
 }
 

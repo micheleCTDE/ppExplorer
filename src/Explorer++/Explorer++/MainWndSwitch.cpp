@@ -142,18 +142,18 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 		case WM_USER_FOLDEREMPTY:
 			{
 				if((BOOL)lParam == TRUE)
-					NListView::ListView_SetBackgroundImage(m_hListView[(int)wParam],IDB_FOLDEREMPTY);
+					NListView::SetBackgroundImage(m_hListView[(int)wParam],IDB_FOLDEREMPTY);
 				else
-					NListView::ListView_SetBackgroundImage(m_hListView[(int)wParam],NULL);
+					NListView::SetBackgroundImage(m_hListView[(int)wParam],NULL);
 			}
 			break;
 
 		case WM_USER_FILTERINGAPPLIED:
 			{
 				if((BOOL)lParam == TRUE)
-					NListView::ListView_SetBackgroundImage(m_hListView[(int)wParam],IDB_FILTERINGAPPLIED);
+					NListView::SetBackgroundImage(m_hListView[(int)wParam],IDB_FILTERINGAPPLIED);
 				else
-					NListView::ListView_SetBackgroundImage(m_hListView[(int)wParam],NULL);
+					NListView::SetBackgroundImage(m_hListView[(int)wParam],NULL);
 			}
 			break;
 
@@ -413,14 +413,14 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDM_EDIT_SELECTALL:
 			m_bCountingUp = TRUE;
-			NListView::ListView_SelectAllItems(m_hActiveListView,TRUE);
+			NListView::SelectAllItems(m_hActiveListView,TRUE);
 			SetFocus(m_hActiveListView);
 			break;
 
 		case IDM_EDIT_INVERTSELECTION:
 			m_bInverted = TRUE;
 			m_nSelectedOnInvert = m_nSelected;
-			NListView::ListView_InvertSelection(m_hActiveListView);
+			NListView::InvertSelection(m_hActiveListView);
 			SetFocus(m_hActiveListView);
 			break;
 
@@ -431,7 +431,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDM_EDIT_SELECTNONE:
 			m_bCountingDown = TRUE;
-			NListView::ListView_SelectAllItems(m_hActiveListView,FALSE);
+			NListView::SelectAllItems(m_hActiveListView,FALSE);
 			SetFocus(m_hActiveListView);
 			break;
 

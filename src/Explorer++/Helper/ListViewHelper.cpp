@@ -16,7 +16,7 @@
 #include "Macros.h"
 
 
-void NListView::ListView_SelectItem(HWND hListView,int iItem,BOOL bSelect)
+void NListView::SelectItem(HWND hListView,int iItem,BOOL bSelect)
 {
 	UINT uNewState;
 
@@ -32,7 +32,7 @@ void NListView::ListView_SelectItem(HWND hListView,int iItem,BOOL bSelect)
 	ListView_SetItemState(hListView,iItem,uNewState,LVIS_SELECTED);
 }
 
-void NListView::ListView_SelectAllItems(HWND hListView,BOOL bSelect)
+void NListView::SelectAllItems(HWND hListView,BOOL bSelect)
 {
 	UINT uNewState;
 
@@ -50,7 +50,7 @@ void NListView::ListView_SelectAllItems(HWND hListView,BOOL bSelect)
 	SendMessage(hListView,WM_SETREDRAW,TRUE,0);
 }
 
-int NListView::ListView_InvertSelection(HWND hListView)
+int NListView::InvertSelection(HWND hListView)
 {
 	int nTotalItems = ListView_GetItemCount(hListView);
 
@@ -62,11 +62,11 @@ int NListView::ListView_InvertSelection(HWND hListView)
 	{
 		if(ListView_GetItemState(hListView,i,LVIS_SELECTED) == LVIS_SELECTED)
 		{
-			ListView_SelectItem(hListView,i,FALSE);
+			SelectItem(hListView,i,FALSE);
 		}
 		else
 		{
-			ListView_SelectItem(hListView,i,TRUE);
+			SelectItem(hListView,i,TRUE);
 			nSelected++;
 		}
 	}
@@ -76,7 +76,7 @@ int NListView::ListView_InvertSelection(HWND hListView)
 	return nSelected;
 }
 
-void NListView::ListView_FocusItem(HWND hListView,int iItem,BOOL bFocus)
+void NListView::FocusItem(HWND hListView,int iItem,BOOL bFocus)
 {
 	UINT uNewState;
 
@@ -92,7 +92,7 @@ void NListView::ListView_FocusItem(HWND hListView,int iItem,BOOL bFocus)
 	ListView_SetItemState(hListView,iItem,uNewState,LVIS_FOCUSED);
 }
 
-void NListView::ListView_SetGridlines(HWND hListView,BOOL bEnableGridlines)
+void NListView::SetGridlines(HWND hListView,BOOL bEnableGridlines)
 {
 	DWORD dwExtendedStyle = ListView_GetExtendedListViewStyle(hListView);
 
@@ -114,7 +114,7 @@ void NListView::ListView_SetGridlines(HWND hListView,BOOL bEnableGridlines)
 	ListView_SetExtendedListViewStyle(hListView,dwExtendedStyle);
 }
 
-void NListView::ListView_SetAutoArrange(HWND hListView,BOOL bAutoArrange)
+void NListView::SetAutoArrange(HWND hListView,BOOL bAutoArrange)
 {
 	LONG_PTR lStyle = GetWindowLongPtr(hListView,GWL_STYLE);
 
@@ -136,7 +136,7 @@ void NListView::ListView_SetAutoArrange(HWND hListView,BOOL bAutoArrange)
 	SetWindowLongPtr(hListView,GWL_STYLE,lStyle);
 }
 
-void NListView::ListView_ActivateOneClickSelect(HWND hListView,BOOL bActivate,UINT uHoverTime)
+void NListView::ActivateOneClickSelect(HWND hListView,BOOL bActivate,UINT uHoverTime)
 {
 	DWORD dwExtendedStyle = ListView_GetExtendedListViewStyle(hListView);
 
@@ -183,7 +183,7 @@ void NListView::ListView_ActivateOneClickSelect(HWND hListView,BOOL bActivate,UI
 	}
 }
 
-void NListView::ListView_AddRemoveExtendedStyle(HWND hListView,DWORD dwStyle,BOOL bAdd)
+void NListView::AddRemoveExtendedStyle(HWND hListView,DWORD dwStyle,BOOL bAdd)
 {
 	DWORD dwExtendedStyle = ListView_GetExtendedListViewStyle(hListView);
 
@@ -205,7 +205,7 @@ void NListView::ListView_AddRemoveExtendedStyle(HWND hListView,DWORD dwStyle,BOO
 	ListView_SetExtendedListViewStyle(hListView,dwExtendedStyle);
 }
 
-void NListView::ListView_SetBackgroundImage(HWND hListView,UINT uImage)
+void NListView::SetBackgroundImage(HWND hListView,UINT uImage)
 {
 	TCHAR szModuleName[MAX_PATH];
 	GetModuleFileName(NULL,szModuleName,SIZEOF_ARRAY(szModuleName));
@@ -233,7 +233,7 @@ void NListView::ListView_SetBackgroundImage(HWND hListView,UINT uImage)
 	ListView_SetBkImage(hListView,&lvbki);
 }
 
-void NListView::ListView_SwapItems(HWND hListView,int iItem1,int iItem2)
+void NListView::SwapItems(HWND hListView,int iItem1,int iItem2)
 {
 	LVITEM lvItem;
 	LPARAM lParam1;
@@ -348,7 +348,7 @@ void NListView::ListView_SwapItems(HWND hListView,int iItem1,int iItem2)
 	ListView_SetCheckState(hListView,iItem2,bItem1Checked);
 }
 
-void NListView::ListView_SwapItemsNolParam(HWND hListView,int iItem1,int iItem2)
+void NListView::SwapItemsNolParam(HWND hListView,int iItem1,int iItem2)
 {
 	LVITEM lvItem;
 	TCHAR szText1[512];
@@ -455,7 +455,7 @@ void NListView::ListView_SwapItemsNolParam(HWND hListView,int iItem1,int iItem2)
 	ListView_SetCheckState(hListView,iItem2,bItem1Checked);
 }
 
-void NListView::ListView_HandleInsertionMark(HWND hListView,int iItemFocus,POINT *ppt)
+void NListView::HandleInsertionMark(HWND hListView,int iItemFocus,POINT *ppt)
 {
 	/* Remove the insertion mark. */
 	if(ppt == NULL)
@@ -524,24 +524,16 @@ void NListView::ListView_HandleInsertionMark(HWND hListView,int iItemFocus,POINT
 
 		ListView_GetItemRect(hListView,iNext,&ItemRect,LVIR_BOUNDS);
 
-		/* This situation only occurs at the
-		end of the row. Prior to this, it is
-		always the item on the right side that
-		is found, with the insertion mark been
-		inserted before that item.
-		Once the end of the row is reached, the
-		item found will be on the left side of
-		the cursor. */
+		/* This situation only occurs at the end of the row. Prior to this, it is
+		always the item on the right side that is found, with the insertion mark been
+		inserted before that item. Once the end of the row is reached, the
+		item found will be on the left side of the cursor. */
 		if(ppt->x > ItemRect.left +
 			((ItemRect.right - ItemRect.left)/2))
 		{
-			/* At the end of a row, VK_UP appears to
-			find the next item up. Therefore, if we're
-			at the end of a row, and the cursor is
-			completely below the "next" item, find the
-			one under it instead (if there is an item
-			under it), and anchor the insertion mark
-			there. */
+			/* At the end of a row, VK_UP appears to find the next item up. Therefore, if we're
+			at the end of a row, and the cursor is completely below the "next" item, find the one
+			under it instead (if there is an item under it), and anchor the insertion mark there. */
 			if(ppt->y > ItemRect.bottom)
 			{
 				int iBelow;
@@ -560,9 +552,8 @@ void NListView::ListView_HandleInsertionMark(HWND hListView,int iItemFocus,POINT
 		/* Last item is at position nItems - 1. */
 		ListView_GetItemRect(hListView,nItems - 1,&ItemRect,LVIR_BOUNDS);
 
-		/* Special case needed for very last item. If cursor is within 0.5 to 1.5 width
-		of last item, and is greater than it's y coordinate, snap the insertion mark to
-		this item. */
+		/* Special case needed for very last item. If cursor is within 0.5 to 1.5 width of last
+		item, and is greater than it's y coordinate, snap the insertion mark to this item. */
 		if((ppt->x > ItemRect.left + ((ItemRect.right - ItemRect.left)/2)) &&
 			ppt->x < ItemRect.right + ((ItemRect.right - ItemRect.left)/2) + 2 &&
 			ppt->y > ItemRect.top)

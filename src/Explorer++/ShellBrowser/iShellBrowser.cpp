@@ -327,8 +327,8 @@ int CFolderView::SelectFiles(TCHAR *FileNamePattern)
 
 	if(iItem != -1)
 	{
-		NListView::ListView_FocusItem(m_hListView,iItem,TRUE);
-		NListView::ListView_SelectItem(m_hListView,iItem,TRUE);
+		NListView::FocusItem(m_hListView,iItem,TRUE);
+		NListView::SelectItem(m_hListView,iItem,TRUE);
 		ListView_EnsureVisible(m_hListView,iItem,FALSE);
 		return 1;
 	}
@@ -854,7 +854,7 @@ void CFolderView::PositionDroppedItems(void)
 		to be moved. Therefore, if the style is on, turn it
 		off, move the items, and the turn it back on. */
 		if(m_bAutoArrange)
-			NListView::ListView_SetAutoArrange(m_hListView,FALSE);
+			NListView::SetAutoArrange(m_hListView,FALSE);
 
 		for(itr = m_DroppedFileNameList.begin();itr != m_DroppedFileNameList.end();)
 		{
@@ -889,7 +889,7 @@ void CFolderView::PositionDroppedItems(void)
 					lvhti.pt = pt;
 					iHitItem = ListView_HitTest(m_hListView,&lvhti);
 
-					/* Based on ListView_HandleInsertionMark() code. */
+					/* Based on HandleInsertionMark() code. */
 					if(iHitItem != -1 && lvhti.flags & LVHT_ONITEM)
 					{
 						ListView_GetItemRect(m_hListView,lvhti.iItem,&rcItem,LVIR_BOUNDS);
@@ -993,8 +993,8 @@ void CFolderView::PositionDroppedItems(void)
 					ListView_SetItemPosition32(m_hListView,iItem,itr->DropPoint.x,itr->DropPoint.y);
 				}
 
-				NListView::ListView_SelectItem(m_hListView,iItem,TRUE);
-				NListView::ListView_FocusItem(m_hListView,iItem,TRUE);
+				NListView::SelectItem(m_hListView,iItem,TRUE);
+				NListView::FocusItem(m_hListView,iItem,TRUE);
 
 				itr = m_DroppedFileNameList.erase(itr);
 			}
@@ -1005,7 +1005,7 @@ void CFolderView::PositionDroppedItems(void)
 		}
 
 		if(m_bAutoArrange)
-			NListView::ListView_SetAutoArrange(m_hListView,TRUE);
+			NListView::SetAutoArrange(m_hListView,TRUE);
 	}
 }
 
@@ -1612,7 +1612,7 @@ BOOL CFolderView::ToggleAutoArrange(void)
 {
 	m_bAutoArrange = !m_bAutoArrange;
 
-	NListView::ListView_SetAutoArrange(m_hListView,m_bAutoArrange);
+	NListView::SetAutoArrange(m_hListView,m_bAutoArrange);
 
 	return m_bAutoArrange;
 }
@@ -1655,7 +1655,7 @@ void CFolderView::CheckFolderLockState(TCHAR *szParsingPath)
 			}
 			else
 			{
-				//ListView_SetBackgroundImage(m_hListView,IDB_FOLDERLOCKED);
+				//SetBackgroundImage(m_hListView,IDB_FOLDERLOCKED);
 			}
 		}
 	}
@@ -1985,12 +1985,12 @@ void CFolderView::SelectItems(const std::list<std::wstring> &PastedFileList)
 
 		if(iIndex != -1)
 		{
-			NListView::ListView_SelectItem(m_hListView,iIndex,TRUE);
+			NListView::SelectItem(m_hListView,iIndex,TRUE);
 
 			if(i == 0)
 			{
 				/* Focus on the first item, and ensure it is visible. */
-				NListView::ListView_FocusItem(m_hListView,iIndex,TRUE);
+				NListView::FocusItem(m_hListView,iIndex,TRUE);
 				ListView_EnsureVisible(m_hListView,iIndex,FALSE);
 
 				i++;

@@ -180,7 +180,7 @@ void inline CFolderView::InsertAwaitingItems(BOOL bInsertIntoGroup)
 	lv.iSubItem		= 0;
 
 	if(m_bAutoArrange)
-		NListView::ListView_SetAutoArrange(m_hListView,FALSE);
+		NListView::SetAutoArrange(m_hListView,FALSE);
 
 	for(auto itr = m_AwaitingAddList.begin();itr != m_AwaitingAddList.end();itr++)
 	{
@@ -278,7 +278,7 @@ void inline CFolderView::InsertAwaitingItems(BOOL bInsertIntoGroup)
 	}
 
 	if(m_bAutoArrange)
-		NListView::ListView_SetAutoArrange(m_hListView,TRUE);
+		NListView::SetAutoArrange(m_hListView,TRUE);
 
 	m_nTotalItems = nPrevItems + nAdded;
 

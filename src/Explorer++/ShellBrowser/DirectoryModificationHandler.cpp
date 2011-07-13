@@ -118,11 +118,11 @@ void CFolderView::DirectoryAltered(void)
 
 		if(iIndex != -1)
 		{
-			NListView::ListView_SelectItem(m_hListView,iIndex,TRUE);
+			NListView::SelectItem(m_hListView,iIndex,TRUE);
 
 			if(!bFocusSet)
 			{
-				NListView::ListView_FocusItem(m_hListView,iIndex,TRUE);
+				NListView::FocusItem(m_hListView,iIndex,TRUE);
 				ListView_EnsureVisible(m_hListView,iIndex,TRUE);
 
 				bFocusSet = TRUE;
