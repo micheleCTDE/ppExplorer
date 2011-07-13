@@ -630,7 +630,7 @@ void CFolderView::RepositionLocalFiles(POINT *ppt)
 					lvhti.pt = pt;
 					iHitItem = ListView_HitTest(m_hListView,&lvhti);
 
-					/* Based on HandleInsertionMark() code. */
+					/* Based on NListView::HandleInsertionMark() code. */
 					if(iHitItem != -1 && lvhti.flags & LVHT_ONITEM)
 					{
 						ListView_GetItemRect(m_hListView,lvhti.iItem,&rcItem,LVIR_BOUNDS);

@@ -889,7 +889,7 @@ void CFolderView::PositionDroppedItems(void)
 					lvhti.pt = pt;
 					iHitItem = ListView_HitTest(m_hListView,&lvhti);
 
-					/* Based on HandleInsertionMark() code. */
+					/* Based on NListView::HandleInsertionMark() code. */
 					if(iHitItem != -1 && lvhti.flags & LVHT_ONITEM)
 					{
 						ListView_GetItemRect(m_hListView,lvhti.iItem,&rcItem,LVIR_BOUNDS);
@@ -1652,10 +1652,6 @@ void CFolderView::CheckFolderLockState(TCHAR *szParsingPath)
 				work on folders that have been locked by other users).*/
 				SetFileSecurity(szParsingPath,DACL_SECURITY_INFORMATION,
 				&Des);
-			}
-			else
-			{
-				//SetBackgroundImage(m_hListView,IDB_FOLDERLOCKED);
 			}
 		}
 	}

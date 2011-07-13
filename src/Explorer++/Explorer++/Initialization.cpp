@@ -69,9 +69,8 @@ void Explorerplusplus::InitializeMenus(void)
 		mii.fMask		= MIIM_ID|MIIM_STRING;
 		mii.wID			= GetViewModeMenuId(itr->uViewMode);
 		mii.dwTypeData	= szText;
-		InsertMenuItem(hMenu,IDM_VIEW_PLACEHOLDER,FALSE,&mii);
-
-		InsertMenuItem(m_hViewsMenu,IDM_VIEW_PLACEHOLDER,FALSE,&mii);
+		InsertMenuItem(hMenu,IDM_VIEW_PLACEHOLDER,FALSE,&mii);				// Main menu view
+		InsertMenuItem(m_hViewsMenu,IDM_VIEW_PLACEHOLDER,FALSE,&mii);		// Toolbar view
 	}
 
 	/* Delete the placeholder menu. */
@@ -98,13 +97,11 @@ void Explorerplusplus::InitializeMenus(void)
 	/* <---- Associate menu items with a particular image ----> */
 
 	/* <---- Main menu ----> */
-
 	SetMenuItemBitmap(hMenu,IDM_FILE_NEWTAB,SHELLIMAGES_NEWTAB);
 	SetMenuItemBitmap(hMenu,IDM_FILE_SHOWCOMMANDPROMPT,SHELLIMAGES_CMD);
 	SetMenuItemBitmap(hMenu,IDM_FILE_DELETE,SHELLIMAGES_DELETE);
 	SetMenuItemBitmap(hMenu,IDM_FILE_RENAME,SHELLIMAGES_RENAME);
 	SetMenuItemBitmap(hMenu,IDM_FILE_PROPERTIES,SHELLIMAGES_PROPERTIES);
-
 	SetMenuItemBitmap(hMenu,IDM_EDIT_UNDO,SHELLIMAGES_UNDO);
 	SetMenuItemBitmap(hMenu,IDM_EDIT_COPY,SHELLIMAGES_COPY);
 	SetMenuItemBitmap(hMenu,IDM_EDIT_CUT,SHELLIMAGES_CUT);
@@ -112,17 +109,12 @@ void Explorerplusplus::InitializeMenus(void)
 	SetMenuItemBitmap(hMenu,IDM_EDIT_PASTESHORTCUT,SHELLIMAGES_PASTESHORTCUT);
 	SetMenuItemBitmap(hMenu,IDM_EDIT_COPYTOFOLDER,SHELLIMAGES_COPYTO);
 	SetMenuItemBitmap(hMenu,IDM_EDIT_MOVETOFOLDER,SHELLIMAGES_MOVETO);
-
 	SetMenuItemBitmap(hMenu,IDM_ACTIONS_NEWFOLDER,SHELLIMAGES_NEWFOLDER);
-
 	SetMenuItemBitmap(hMenu,IDM_VIEW_REFRESH,SHELLIMAGES_REFRESH);
-
 	SetMenuItemBitmap(hMenu,IDM_FILTER_FILTERRESULTS,SHELLIMAGES_FILTER);
-
 	SetMenuItemBitmap(hMenu,IDM_GO_BACK,SHELLIMAGES_BACK);
 	SetMenuItemBitmap(hMenu,IDM_GO_FORWARD,SHELLIMAGES_FORWARD);
 	SetMenuItemBitmap(hMenu,IDM_GO_UPONELEVEL,SHELLIMAGES_UP);
-
 	SetMenuItemBitmap(hMenu,IDM_BOOKMARKS_BOOKMARKTHISTAB,SHELLIMAGES_ADDFAV);
 	SetMenuItemBitmap(hMenu,IDM_BOOKMARKS_MANAGEBOOKMARKS,SHELLIMAGES_FAV);
 

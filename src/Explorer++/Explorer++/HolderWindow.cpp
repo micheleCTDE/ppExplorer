@@ -19,13 +19,12 @@
 
 #define HOLDER_CLASS_NAME	_T("Holder")
 
-ATOM				RegisterHolderWindowClass(void);
 LRESULT CALLBACK	HolderWndProcStub(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam);
 
 CHolderWindow::CHolderWindow(HWND hHolder)
 {
-	m_hHolder = hHolder;
-	m_bHolderResizing	= FALSE;
+	m_hHolder=hHolder;
+	m_bHolderResizing=FALSE;
 
 	OSVERSIONINFO VersionInfo;
 
@@ -35,19 +34,19 @@ CHolderWindow::CHolderWindow(HWND hHolder)
 	text used to draw the window header). See the documentation
 	for NONCLIENTMETRICS. ONLY NEEDED WHEN COMPILING FOR
 	VISTA OR LATER (i.e. WINVER >= 0x0600). */
-	if(GetVersionEx(&VersionInfo) != 0)
-	{
-		m_dwMajorVersion = VersionInfo.dwMajorVersion;
-	}
+	if (GetVersionEx(&VersionInfo))
+		m_dwMajorVersion=VersionInfo.dwMajorVersion;
+	else
+		m_dwMajorVersion=0;
 }
 
 CHolderWindow::~CHolderWindow()
 {
-	m_bHolderResizing	= FALSE;
 }
 
-ATOM RegisterHolderWindowClass(void)
+HWND CreateHolderWindow(HWND hParent,TCHAR *szWindowName,UINT uStyle)
 {
+	// Register Holder window class
 	WNDCLASS wc;
 
 	wc.style			= 0;
@@ -61,19 +60,10 @@ ATOM RegisterHolderWindowClass(void)
 	wc.lpszMenuName		= NULL;
 	wc.lpszClassName	= HOLDER_CLASS_NAME;
 
-	return RegisterClass(&wc);
-}
+	RegisterClass(&wc);
 
-HWND CreateHolderWindow(HWND hParent,TCHAR *szWindowName,UINT uStyle)
-{
-	HWND hHolder;
-
-	RegisterHolderWindowClass();
-
-	hHolder = CreateWindowEx(0,HOLDER_CLASS_NAME,szWindowName,
+	return CreateWindowEx(0,HOLDER_CLASS_NAME,szWindowName,
 		uStyle,0,0,0,0,hParent,NULL,GetModuleHandle(0),NULL);
-
-	return hHolder;
 }
 
 LRESULT CALLBACK HolderWndProcStub(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam)
@@ -85,7 +75,6 @@ LRESULT CALLBACK HolderWndProcStub(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lPara
 		case WM_CREATE:
 			{
 				pHolderWindow = new CHolderWindow(hwnd);
-
 				SetWindowLongPtr(hwnd,GWLP_USERDATA,(LONG_PTR)pHolderWindow);
 			}
 			break;
@@ -141,7 +130,6 @@ void CHolderWindow::OnHolderWindowLButtonDown(LPARAM lParam)
 void CHolderWindow::OnHolderWindowLButtonUp(void)
 {
 	m_bHolderResizing = FALSE;
-
 	ReleaseCapture();
 }
 
