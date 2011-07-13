@@ -2053,69 +2053,6 @@ TCHAR *ReplaceSubString(TCHAR *szString,TCHAR *szSubString,TCHAR *szReplacement)
 	return szDest;
 }
 
-HRESULT GetMediaMetadata(TCHAR *szFileName,LPCWSTR szAttribute,BYTE **pszOutput)
-{
-	typedef HRESULT (WINAPI *WMCREATEEDITOR_PROC)(IWMMetadataEditor **);
-	WMCREATEEDITOR_PROC pWMCreateEditor = NULL;
-	HMODULE hWMVCore;
-	IWMMetadataEditor *pEditor = NULL;
-	IWMHeaderInfo *pWMHeaderInfo = NULL;
-	HRESULT hr = E_FAIL;
-
-	hWMVCore = LoadLibrary(_T("wmvcore.dll"));
-
-	if(hWMVCore != NULL)
-	{
-		pWMCreateEditor = (WMCREATEEDITOR_PROC)GetProcAddress(hWMVCore,"WMCreateEditor");
-
-		if(pWMCreateEditor != NULL)
-		{
-			hr = pWMCreateEditor(&pEditor);
-
-			if(SUCCEEDED(hr))
-			{
-				hr = pEditor->Open(szFileName);
-
-				if(SUCCEEDED(hr))
-				{
-					hr = pEditor->QueryInterface(IID_IWMHeaderInfo,(void **)&pWMHeaderInfo);
-
-					if(SUCCEEDED(hr))
-					{
-						WORD wStreamNum;
-						WMT_ATTR_DATATYPE Type;
-						WORD cbLength;
-
-						/* Any stream. Should be zero for MP3 files. */
-						wStreamNum = 0;
-
-						hr = pWMHeaderInfo->GetAttributeByName(&wStreamNum,szAttribute,&Type,NULL,&cbLength);
-
-						if(SUCCEEDED(hr))
-						{
-							*pszOutput = (BYTE *)malloc(cbLength * sizeof(TCHAR));
-
-							if(*pszOutput != NULL)
-							{
-								hr = pWMHeaderInfo->GetAttributeByName(&wStreamNum,szAttribute,&Type,
-									*pszOutput,&cbLength);
-							}
-						}
-
-						pWMHeaderInfo->Release();
-					}
-				}
-
-				pEditor->Release();
-			}
-		}
-
-		FreeLibrary(hWMVCore);
-	}
-
-	return hr;
-}
-
 void UpdateToolbarBandSizing(HWND hRebar,HWND hToolbar)
 {
 	REBARBANDINFO rbbi;

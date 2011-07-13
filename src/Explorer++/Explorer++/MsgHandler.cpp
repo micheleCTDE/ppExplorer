@@ -1798,11 +1798,9 @@ void Explorerplusplus::SetAllDefaultColumns(void)
 void Explorerplusplus::SetDefaultRealFolderColumns(std::list<Column_t> *pColumns)
 {
 	Column_t Column;
-	int i = 0;
-
 	pColumns->clear();
 
-	for(i = 0;i <SIZEOF_ARRAY(g_RealFolderColumns);i++)
+	for (int i = 0; i<SIZEOF_ARRAY(g_RealFolderColumns); i++)
 	{
 		Column.id		= g_RealFolderColumns[i].id;
 		Column.bChecked	= g_RealFolderColumns[i].bChecked;

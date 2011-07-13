@@ -1336,102 +1336,6 @@ int Explorerplusplus::LookupColumnNameStringIndex(int iColumnId)
 	case CM_NETWORKADAPTER_STATUS:
 		return IDS_COLUMN_NAME_NETWORKADAPTER_STATUS;
 		break;
-
-	case CM_MEDIA_BITRATE:
-		return IDS_COLUMN_NAME_BITRATE;
-		break;
-
-	case CM_MEDIA_COPYRIGHT:
-		return IDS_COLUMN_NAME_COPYRIGHT;
-		break;
-
-	case CM_MEDIA_DURATION:
-		return IDS_COLUMN_NAME_DURATION;
-		break;
-
-	case CM_MEDIA_PROTECTED:
-		return IDS_COLUMN_NAME_PROTECTED;
-		break;
-
-	case CM_MEDIA_RATING:
-		return IDS_COLUMN_NAME_RATING;
-		break;
-
-	case CM_MEDIA_ALBUMARTIST:
-		return IDS_COLUMN_NAME_ALBUMARTIST;
-		break;
-
-	case CM_MEDIA_ALBUM:
-		return IDS_COLUMN_NAME_ALBUM;
-		break;
-
-	case CM_MEDIA_BEATSPERMINUTE:
-		return IDS_COLUMN_NAME_BEATSPERMINUTE;
-		break;
-
-	case CM_MEDIA_COMPOSER:
-		return IDS_COLUMN_NAME_COMPOSER;
-		break;
-
-	case CM_MEDIA_CONDUCTOR:
-		return IDS_COLUMN_NAME_CONDUCTOR;
-		break;
-
-	case CM_MEDIA_DIRECTOR:
-		return IDS_COLUMN_NAME_DIRECTOR;
-		break;
-
-	case CM_MEDIA_GENRE:
-		return IDS_COLUMN_NAME_GENRE;
-		break;
-
-	case CM_MEDIA_LANGUAGE:
-		return IDS_COLUMN_NAME_LANGUAGE;
-		break;
-
-	case CM_MEDIA_BROADCASTDATE:
-		return IDS_COLUMN_NAME_BROADCASTDATE;
-		break;
-
-	case CM_MEDIA_CHANNEL:
-		return IDS_COLUMN_NAME_CHANNEL;
-		break;
-
-	case CM_MEDIA_STATIONNAME:
-		return IDS_COLUMN_NAME_STATIONNAME;
-		break;
-
-	case CM_MEDIA_MOOD:
-		return IDS_COLUMN_NAME_MOOD;
-		break;
-
-	case CM_MEDIA_PARENTALRATING:
-		return IDS_COLUMN_NAME_PARENTALRATING;
-		break;
-
-	case CM_MEDIA_PARENTALRATINGREASON:
-		return IDS_COLUMN_NAME_PARENTALRATINGREASON;
-		break;
-
-	case CM_MEDIA_PERIOD:
-		return IDS_COLUMN_NAME_PERIOD;
-		break;
-
-	case CM_MEDIA_PRODUCER:
-		return IDS_COLUMN_NAME_PRODUCER;
-		break;
-
-	case CM_MEDIA_PUBLISHER:
-		return IDS_COLUMN_NAME_PUBLISHER;
-		break;
-
-	case CM_MEDIA_WRITER:
-		return IDS_COLUMN_NAME_WRITER;
-		break;
-
-	case CM_MEDIA_YEAR:
-		return IDS_COLUMN_NAME_YEAR;
-		break;
 	}
 
 	return 0;
@@ -1583,10 +1487,6 @@ int Explorerplusplus::LookupColumnDescriptionStringIndex(int iColumnId)
 
 		case CM_NETWORKADAPTER_STATUS:
 			return IDS_COLUMN_DESCRIPTION_NETWORKADAPTER_STATUS;
-			break;
-
-		case CM_MEDIA_BITRATE:
-			return IDS_COLUMN_DESCRIPTION_BITRATE;
 			break;
 	}
 

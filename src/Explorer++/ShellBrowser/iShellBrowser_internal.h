@@ -479,7 +479,6 @@ private:
 	void				SetPrinterLocationColumnData(int iItem,int iColumn);
 	void				SetPrinterModelColumnData(int iItem,int iColumn);
 	void				SetNetworkAdapterStatusColumnData(int iItem,int iColumn);
-	void				SetMediaStatusColumnData(int iItem,int iColumn,int iType);
 
 	/* Device change support. */
 	void				UpdateDriveIcon(TCHAR *szDrive);
