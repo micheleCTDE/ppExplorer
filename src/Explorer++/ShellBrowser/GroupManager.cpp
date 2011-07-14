@@ -205,37 +205,6 @@ int CFolderView::DetermineItemGroup(int iItemInternal)
 			pfnGroupCompare = NameComparison;
 			break;
 
-		case FSM_PRODUCTNAME:
-			DetermineItemVersionGroup(iItemInternal,_T("ProductName"),szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
-			pfnGroupCompare = NameComparison;
-			break;
-
-		case FSM_COMPANY:
-			DetermineItemVersionGroup(iItemInternal,_T("CompanyName"),szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
-			pfnGroupCompare = NameComparison;
-			break;
-
-		case FSM_DESCRIPTION:
-			DetermineItemVersionGroup(iItemInternal,_T("FileDescription"),szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
-			pfnGroupCompare = NameComparison;
-			break;
-
-		case FSM_FILEVERSION:
-			DetermineItemVersionGroup(iItemInternal,_T("FileVersion"),szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
-			pfnGroupCompare = NameComparison;
-			break;
-
-		case FSM_PRODUCTVERSION:
-			DetermineItemVersionGroup(iItemInternal,_T("ProductVersion"),szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
-			pfnGroupCompare = NameComparison;
-			break;
-
-		case FSM_SHORTCUTTO:
-			break;
-
-		case FSM_HARDLINKS:
-			break;
-
 		case FSM_EXTENSION:
 			DetermineItemExtensionGroup(iItemInternal,szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
 			pfnGroupCompare = NameComparison;
@@ -251,9 +220,6 @@ int CFolderView::DetermineItemGroup(int iItemInternal)
 			pfnGroupCompare = NameComparison;
 			break;
 
-		case FSM_VIRTUALCOMMENTS:
-			break;
-
 		case FSM_FILESYSTEM:
 			DetermineItemFileSystemGroup(iItemInternal,szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
 			pfnGroupCompare = NameComparison;
@@ -265,15 +231,12 @@ int CFolderView::DetermineItemGroup(int iItemInternal)
 			break;
 
 		case FSM_NUMPRINTERDOCUMENTS:
-			break;
-
 		case FSM_PRINTERSTATUS:
-			break;
-
 		case FSM_PRINTERCOMMENTS:
-			break;
-
 		case FSM_PRINTERLOCATION:
+		case FSM_VIRTUALCOMMENTS:
+		case FSM_SHORTCUTTO:
+		case FSM_HARDLINKS:
 			break;
 
 		case FSM_NETWORKADAPTER_STATUS:
@@ -677,28 +640,6 @@ void CFolderView::DetermineItemOwnerGroup(int iItemInternal,TCHAR *szGroupHeader
 	GetFileOwner(FullFileName,szOwner,SIZEOF_ARRAY(szOwner));
 
 	StringCchCopy(szGroupHeader,cchMax,szOwner);
-}
-
-void CFolderView::DetermineItemVersionGroup(int iItemInternal,TCHAR *szVersionType,TCHAR *szGroupHeader,int cchMax)
-{
-	BOOL bGroupFound = FALSE;
-	TCHAR FullFileName[MAX_PATH];
-	std::list<TypeGroup_t>::iterator itr;
-	TCHAR szVersion[512];
-	BOOL bVersionInfoObtained;
-
-	StringCchCopy(FullFileName,SIZEOF_ARRAY(FullFileName),m_CurDir);
-	PathAppend(FullFileName,m_pwfdFiles[iItemInternal].cFileName);
-
-	bVersionInfoObtained = GetVersionInfoString(FullFileName,
-		szVersionType,szVersion,SIZEOF_ARRAY(szVersion));
-
-	bGroupFound = FALSE;
-
-	if(!bVersionInfoObtained)
-		StringCchCopy(szVersion,SIZEOF_ARRAY(szVersion),_T("Unspecified"));
-
-	StringCchCopy(szGroupHeader,cchMax,szVersion);
 }
 
 void CFolderView::DetermineItemExtensionGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax)

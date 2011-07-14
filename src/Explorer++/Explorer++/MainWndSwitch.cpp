@@ -602,26 +602,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnSortBy(FSM_OWNER);
 			break;
 
-		case IDM_SORTBY_PRODUCTNAME:
-			OnSortBy(FSM_PRODUCTNAME);
-			break;
-
-		case IDM_SORTBY_COMPANY:
-			OnSortBy(FSM_COMPANY);
-			break;
-
-		case IDM_SORTBY_DESCRIPTION:
-			OnSortBy(FSM_DESCRIPTION);
-			break;
-
-		case IDM_SORTBY_FILEVERSION:
-			OnSortBy(FSM_FILEVERSION);
-			break;
-
-		case IDM_SORTBY_PRODUCTVERSION:
-			OnSortBy(FSM_PRODUCTVERSION);
-			break;
-
 		case IDM_SORTBY_SHORTCUTTO:
 			OnSortBy(FSM_SHORTCUTTO);
 			break;
@@ -712,26 +692,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDM_GROUPBY_OWNER:
 			OnGroupBy(FSM_OWNER);
-			break;
-
-		case IDM_GROUPBY_PRODUCTNAME:
-			OnGroupBy(FSM_PRODUCTNAME);
-			break;
-
-		case IDM_GROUPBY_COMPANY:
-			OnGroupBy(FSM_COMPANY);
-			break;
-
-		case IDM_GROUPBY_DESCRIPTION:
-			OnGroupBy(FSM_DESCRIPTION);
-			break;
-
-		case IDM_GROUPBY_FILEVERSION:
-			OnGroupBy(FSM_FILEVERSION);
-			break;
-
-		case IDM_GROUPBY_PRODUCTVERSION:
-			OnGroupBy(FSM_PRODUCTVERSION);
 			break;
 
 		case IDM_GROUPBY_SHORTCUTTO:

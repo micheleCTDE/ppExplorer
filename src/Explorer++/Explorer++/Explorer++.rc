@@ -1037,15 +1037,6 @@ BEGIN
     IDM_SORTBY_REALSIZE     "Sorts items by their size on disk"
     IDM_SORTBY_SHORTNAME    "Sorts items by their short (8.3) name"
     IDM_SORTBY_OWNER        "Sorts items alphabetically by owner"
-    IDM_SORTBY_PRODUCTNAME  "Sorts items by product name"
-    IDM_SORTBY_COMPANY      "Sorts items by company"
-    IDM_SORTBY_DESCRIPTION  "Sorts items by description"
-END
-
-STRINGTABLE
-BEGIN
-    IDM_SORTBY_FILEVERSION  "Sorts items by file version"
-    IDM_SORTBY_PRODUCTVERSION "Sorts items by product version"
     IDM_SORTBY_SHORTCUTTO   "Sorts items by shortcut"
     IDM_SORTBY_HARDLINKS    "Sorts items by their number of hardlinks"
     IDM_SORTBY_EXTENSION    "Sorts items by their extension"
@@ -1071,10 +1062,6 @@ BEGIN
     IDM_FILTER_APPLYFILTER  "Activates/deactivates the filter"
     IDM_FILTER_FILTERRESULTS "Allows a wildcard filter to be specified"
     IDM_FILE_COPYCOLUMNTEXT "Copies the column text of the selected items to the clipboard"
-END
-
-STRINGTABLE
-BEGIN
     IDM_TAB_DUPLICATETAB    "Duplicates the specified tab"
     IDM_TAB_REFRESH         "Refreshes the contents of the specified tab"
     IDM_TAB_CLOSETAB        "Closes the specified tab"
@@ -1088,16 +1075,8 @@ BEGIN
     IDM_ACTIONS_DESTROYFILES 
                             "Permanently delete the selected files, such that they will not be recoverable."
     IDM_ACTIONS_NEWFOLDER   "Creates a new folder"
-END
-
-STRINGTABLE
-BEGIN
     IDM_TOOLBARS_ADDRESSBAR "Shows/Hides the address bar"
     IDM_TOOLBARS_CUSTOMIZE  "Customizes the main toolbar"
-END
-
-STRINGTABLE
-BEGIN
     IDM_TOOLBARS_MAINTOOLBAR "Shows/Hides the main toolbar"
     IDM_TOOLBARS_BOOKMARKSTOOLBAR "Shows/Hides the bookmarks toolbar"
 END
@@ -1108,11 +1087,6 @@ BEGIN
     IDS_SORTBY_REALSIZE     "Real Size"
     IDS_SORTBY_SHORTNAME    "Short Name"
     IDS_SORTBY_OWNER        "Owner"
-    IDS_SORTBY_PRODUCTNAME  "Product Name"
-    IDS_SORTBY_COMPANY      "Company"
-    IDS_SORTBY_DESCRIPTION  "Description"
-    IDS_SORTBY_FILEVERSION  "File Version"
-    IDS_SORTBY_PRODUCTVERSION "Product Version"
     IDS_SORTBY_SHORTCUTTO   "Shortcut to"
     IDS_SORTBY_HARDLINKS    "Hardlinks"
     IDS_SORTBY_EXTENSION    "Extension"
@@ -1214,13 +1188,6 @@ BEGIN
     IDS_COLUMN_DESCRIPTION_REALSIZE "Physical file size"
     IDS_COLUMN_DESCRIPTION_SHORTNAME "DOS 8.3 name"
     IDS_COLUMN_DESCRIPTION_OWNER "File owner"
-    IDS_COLUMN_DESCRIPTION_PRODUCTNAME 
-                            "Product name associated with executable"
-    IDS_COLUMN_DESCRIPTION_COMPANY "Company associated with executable"
-    IDS_COLUMN_DESCRIPTION_DESCRIPTION "File description"
-    IDS_COLUMN_DESCRIPTION_FILEVERSION 
-                            "Version associated with executable or DLL"
-    IDS_COLUMN_DESCRIPTION_PRODUCTVERSION "Product version"
     IDS_COLUMN_DESCRIPTION_SHORTCUTTO "Target associated with a shortcut"
     IDS_COLUMN_DESCRIPTION_HARDLINKS 
                             "Indicates number of hard links associated with a file"
@@ -1281,17 +1248,8 @@ BEGIN
     IDS_COLUMN_NAME_REALSIZE "Size On Disk"
     IDS_COLUMN_NAME_SHORTNAME "8.3 Name"
     IDS_COLUMN_NAME_OWNER   "Owner"
-    IDS_COLUMN_NAME_PRODUCTNAME "Product Name"
-    IDS_COLUMN_NAME_COMPANY "Company"
-    IDS_COLUMN_NAME_DESCRIPTION "Description"
-    IDS_COLUMN_NAME_FILEVERSION "File Version"
-    IDS_COLUMN_NAME_PRODUCTVERSION "Product Version"
     IDS_COLUMN_NAME_SHORTCUTTO "Shortcut to"
     IDS_COLUMN_NAME_HARDLINKS "Hard links"
-END
-
-STRINGTABLE
-BEGIN
     IDS_COLUMN_NAME_EXTENSION "Extension"
     IDS_COLUMN_NAME_CREATED "Date Created"
     IDS_COLUMN_NAME_ACCESSED "Date Accessed"

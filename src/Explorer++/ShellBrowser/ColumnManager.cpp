@@ -69,22 +69,6 @@ void CFolderView::SetColumnData(unsigned int ColumnId,int iItem,int iColumnIndex
 			SetOwnerColumnData(m_hListView,iItem,iColumnIndex);
 			break;
 
-		case CM_PRODUCTNAME:
-			SetVersionColumnData(m_hListView,iItem,iColumnIndex,_T("ProductName"));
-			break;
-		case CM_COMPANY:
-			SetVersionColumnData(m_hListView,iItem,iColumnIndex,_T("CompanyName"));
-			break;
-		case CM_DESCRIPTION:
-			SetVersionColumnData(m_hListView,iItem,iColumnIndex,_T("FileDescription"));
-			break;
-		case CM_FILEVERSION:
-			SetVersionColumnData(m_hListView,iItem,iColumnIndex,_T("FileVersion"));
-			break;
-		case CM_PRODUCTVERSION:
-			SetVersionColumnData(m_hListView,iItem,iColumnIndex,_T("ProductVersion"));
-			break;
-
 		case CM_SHORTCUTTO:
 			SetShortcutColumnData(m_hListView,iItem,iColumnIndex);
 			break;
@@ -672,40 +656,6 @@ int CFolderView::SetOwnerColumnData(HWND hListView,int iItem,int iColumn)
 	return m_nTotalItems;
 }
 
-int CFolderView::SetVersionColumnData(HWND hListView,int iItem,int iColumn,TCHAR *lpszVersion)
-{
-	LVITEM File;
-	TCHAR FullFileName[MAX_PATH];
-	TCHAR szVersionBuf[512];
-	BOOL bVersionInfoObtained = FALSE;
-	BOOL bItem;
-
-	File.mask		= LVIF_PARAM;
-	File.iItem		= iItem;
-	File.iSubItem	= 0;
-	bItem = ListView_GetItem(hListView,&File);
-
-	if(bItem)
-	{
-		StringCchCopy(FullFileName,SIZEOF_ARRAY(FullFileName),m_CurDir);
-		PathAppend(FullFileName,m_pwfdFiles[(int)File.lParam].cFileName);
-
-		bVersionInfoObtained = GetVersionInfoString(FullFileName,
-			lpszVersion,szVersionBuf,SIZEOF_ARRAY(szVersionBuf));
-
-		if(bVersionInfoObtained)
-		{
-			ListView_SetItemText(m_hListView,iItem,iColumn,szVersionBuf);
-		}
-		else
-		{
-			ListView_SetItemText(m_hListView,iItem,iColumn,EMPTY_STRING);
-		}
-	}
-
-	return m_nTotalItems;
-}
-
 int CFolderView::SetShortcutColumnData(HWND hListView,int iItem,int iColumn)
 {
 	LVITEM File;
@@ -1285,26 +1235,6 @@ unsigned int CFolderView::DetermineColumnSortMode(int iColumnId)
 
 		case CM_OWNER:
 			return FSM_OWNER;
-			break;
-
-		case CM_PRODUCTNAME:
-			return FSM_PRODUCTNAME;
-			break;
-
-		case CM_COMPANY:
-			return FSM_COMPANY;
-			break;
-
-		case CM_DESCRIPTION:
-			return FSM_DESCRIPTION;
-			break;
-
-		case CM_FILEVERSION:
-			return FSM_FILEVERSION;
-			break;
-
-		case CM_PRODUCTVERSION:
-			return FSM_PRODUCTVERSION;
 			break;
 
 		case CM_SHORTCUTTO:

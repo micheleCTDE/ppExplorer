@@ -140,26 +140,6 @@ UINT Explorerplusplus::GetArrangeMenuItemStringIndex(UINT uItemId)
 		return IDS_SORTBY_OWNER;
 		break;
 
-	case IDM_SORTBY_PRODUCTNAME:
-		return IDS_SORTBY_PRODUCTNAME;
-		break;
-
-	case IDM_SORTBY_COMPANY:
-		return IDS_SORTBY_COMPANY;
-		break;
-
-	case IDM_SORTBY_DESCRIPTION:
-		return IDS_SORTBY_DESCRIPTION;
-		break;
-
-	case IDM_SORTBY_FILEVERSION:
-		return IDS_SORTBY_FILEVERSION;
-		break;
-
-	case IDM_SORTBY_PRODUCTVERSION:
-		return IDS_SORTBY_PRODUCTVERSION;
-		break;
-
 	case IDM_SORTBY_SHORTCUTTO:
 		return IDS_SORTBY_SHORTCUTTO;
 		break;
@@ -322,26 +302,6 @@ int Explorerplusplus::DetermineSortModeMenuId(int SortMode)
 			return IDM_SORTBY_OWNER;
 			break;
 
-		case FSM_PRODUCTNAME:
-			return IDM_SORTBY_PRODUCTNAME;
-			break;
-
-		case FSM_COMPANY:
-			return IDM_SORTBY_COMPANY;
-			break;
-
-		case FSM_DESCRIPTION:
-			return IDM_SORTBY_DESCRIPTION;
-			break;
-
-		case FSM_FILEVERSION:
-			return IDM_SORTBY_FILEVERSION;
-			break;
-
-		case FSM_PRODUCTVERSION:
-			return IDM_SORTBY_PRODUCTVERSION;
-			break;
-
 		case FSM_SHORTCUTTO:
 			return IDM_SORTBY_SHORTCUTTO;
 			break;
@@ -440,26 +400,6 @@ int Explorerplusplus::DetermineGroupModeMenuId(int SortMode)
 
 		case FSM_OWNER:
 			return IDM_GROUPBY_OWNER;
-			break;
-
-		case FSM_PRODUCTNAME:
-			return IDM_GROUPBY_PRODUCTNAME;
-			break;
-
-		case FSM_COMPANY:
-			return IDM_GROUPBY_COMPANY;
-			break;
-
-		case FSM_DESCRIPTION:
-			return IDM_GROUPBY_DESCRIPTION;
-			break;
-
-		case FSM_FILEVERSION:
-			return IDM_GROUPBY_FILEVERSION;
-			break;
-
-		case FSM_PRODUCTVERSION:
-			return IDM_GROUPBY_PRODUCTVERSION;
 			break;
 
 		case FSM_SHORTCUTTO:

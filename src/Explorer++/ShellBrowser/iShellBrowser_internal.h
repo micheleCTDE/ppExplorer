@@ -146,10 +146,8 @@ extern int					g_nAPCsQueued;
 
 /* Sort Modes. */
 static const UINT RealFolderSortModes[] =
-{FSM_NAME,FSM_SIZE,FSM_TYPE,FSM_DATEMODIFIED,FSM_ATTRIBUTES,
-FSM_REALSIZE,FSM_SHORTNAME,FSM_OWNER,FSM_PRODUCTNAME,
-FSM_COMPANY,FSM_DESCRIPTION,FSM_FILEVERSION,FSM_PRODUCTVERSION,
-FSM_SHORTCUTTO,FSM_HARDLINKS,FSM_EXTENSION,FSM_CREATED,FSM_ACCESSED};
+{FSM_NAME,FSM_SIZE,FSM_TYPE,FSM_DATEMODIFIED,FSM_ATTRIBUTES,FSM_REALSIZE,FSM_SHORTNAME,
+FSM_OWNER,FSM_SHORTCUTTO,FSM_HARDLINKS,FSM_EXTENSION,FSM_CREATED,FSM_ACCESSED};
 
 static const UINT ControlPanelSortModes[] =
 {FSM_NAME,FSM_VIRTUALCOMMENTS};
@@ -183,11 +181,6 @@ int CALLBACK SortByAttributesStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSor
 int CALLBACK SortByRealSizeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByShortNameStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByOwnerStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByProductNameStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByCompanyStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByDescriptionStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByFileVersionStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByProductVersionStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByShortcutToStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByHardlinksStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByExtensionStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
@@ -347,11 +340,6 @@ public:
 	int CALLBACK		SortByRealSize(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByShortName(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByOwner(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByProductName(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByCompany(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByDescription(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByFileVersion(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByProductVersion(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByVersionInfo(LPARAM lParam1,LPARAM lParam2,int VersionProperty);
 	int CALLBACK		SortByShortcutTo(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByHardlinks(LPARAM lParam1,LPARAM lParam2);
@@ -435,7 +423,6 @@ private:
 	int					SetAttributeColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetShortNameColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetOwnerColumnData(HWND hListView,int iItem,int iColumn);
-	int					SetVersionColumnData(HWND hListView,int iItem,int iColumn,TCHAR *lpszVersion);
 	int					SetShortcutColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetHardLinksColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetExtensionColumnData(HWND hListView,int iItem,int iColumn);
@@ -478,7 +465,6 @@ private:
 	void				DetermineItemDateGroup(int iItemInternal,int iDateType,TCHAR *szGroupHeader,int cchMax);
 	void				DetermineItemAttributeGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
 	void				DetermineItemOwnerGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
-	void				DetermineItemVersionGroup(int iItemInternal,TCHAR *szVersionType,TCHAR *szGroupHeader,int cchMax);
 	void				DetermineItemExtensionGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
 	void				DetermineItemFileSystemGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
 	void				DetermineItemNetworkStatus(int iItemInternal,TCHAR *szGroupHeader,int cchMax);

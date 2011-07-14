@@ -1180,26 +1180,6 @@ int Explorerplusplus::LookupColumnNameStringIndex(int iColumnId)
 		return IDS_COLUMN_NAME_OWNER;
 		break;
 
-	case CM_PRODUCTNAME:
-		return IDS_COLUMN_NAME_PRODUCTNAME;
-		break;
-
-	case CM_COMPANY:
-		return IDS_COLUMN_NAME_COMPANY;
-		break;
-
-	case CM_DESCRIPTION:
-		return IDS_COLUMN_NAME_DESCRIPTION;
-		break;
-
-	case CM_FILEVERSION:
-		return IDS_COLUMN_NAME_FILEVERSION;
-		break;
-
-	case CM_PRODUCTVERSION:
-		return IDS_COLUMN_NAME_PRODUCTVERSION;
-		break;
-
 	case CM_SHORTCUTTO:
 		return IDS_COLUMN_NAME_SHORTCUTTO;
 		break;
@@ -1302,26 +1282,6 @@ int Explorerplusplus::LookupColumnDescriptionStringIndex(int iColumnId)
 
 		case CM_OWNER:
 			return IDS_COLUMN_DESCRIPTION_OWNER;
-			break;
-
-		case CM_PRODUCTNAME:
-			return IDS_COLUMN_DESCRIPTION_PRODUCTNAME;
-			break;
-
-		case CM_COMPANY:
-			return IDS_COLUMN_DESCRIPTION_COMPANY;
-			break;
-
-		case CM_DESCRIPTION:
-			return IDS_COLUMN_DESCRIPTION_DESCRIPTION;
-			break;
-
-		case CM_FILEVERSION:
-			return IDS_COLUMN_DESCRIPTION_FILEVERSION;
-			break;
-
-		case CM_PRODUCTVERSION:
-			return IDS_COLUMN_DESCRIPTION_PRODUCTVERSION;
 			break;
 
 		case CM_SHORTCUTTO:

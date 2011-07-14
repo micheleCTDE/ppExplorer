@@ -1108,26 +1108,6 @@ int CFolderView::DetermineRelativeItemPositions(LPARAM lParam1,LPARAM lParam2)
 		return SortByOwnerStub(lParam1,lParam2,(LPARAM)this);
 		break;
 
-	case FSM_PRODUCTNAME:
-		return SortByProductNameStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_COMPANY:
-		return SortByCompanyStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_DESCRIPTION:
-		return SortByDescriptionStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_FILEVERSION:
-		return SortByFileVersionStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_PRODUCTVERSION:
-		return SortByProductVersionStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
 	case FSM_SHORTCUTTO:
 		return SortByShortcutToStub(lParam1,lParam2,(LPARAM)this);
 		break;

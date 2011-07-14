@@ -100,12 +100,9 @@ static ColumnXMLSaveData ColumnData[] =
 {_T("Size"),CM_SIZE},{_T("DateModified"),CM_DATEMODIFIED},
 {_T("Attributes"),CM_ATTRIBUTES},{_T("SizeOnDisk"),CM_REALSIZE},
 {_T("ShortName"),CM_SHORTNAME},{_T("Owner"),CM_OWNER},
-{_T("ProductName"),CM_PRODUCTNAME},{_T("Company"),CM_COMPANY},
-{_T("Description"),CM_DESCRIPTION},{_T("FileVersion"),CM_FILEVERSION},
-{_T("ProductVersion"),CM_PRODUCTVERSION},{_T("ShortcutTo"),CM_SHORTCUTTO},
-{_T("HardLinks"),CM_HARDLINKS},{_T("Extension"),CM_EXTENSION},
-{_T("Created"),CM_CREATED},{_T("Accessed"),CM_ACCESSED},
-{_T("TotalSize"),CM_TOTALSIZE},
+{_T("ShortcutTo"),CM_SHORTCUTTO},{_T("HardLinks"),CM_HARDLINKS},
+{_T("Extension"),CM_EXTENSION},{_T("Created"),CM_CREATED},
+{_T("Accessed"),CM_ACCESSED},{_T("TotalSize"),CM_TOTALSIZE},
 {_T("FreeSpace"),CM_FREESPACE},{_T("FileSystem"),CM_FILESYSTEM},
 {_T("Documents"),CM_NUMPRINTERDOCUMENTS},{_T("Status"),CM_PRINTERSTATUS}};
 
