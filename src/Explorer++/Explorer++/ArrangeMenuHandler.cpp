@@ -180,22 +180,6 @@ UINT Explorerplusplus::GetArrangeMenuItemStringIndex(UINT uItemId)
 		return IDS_SORTBY_ACCESSED;
 		break;
 
-	case IDM_SORTBY_CAMERAMODEL:
-		return IDS_SORTBY_CAMERAMODEL;
-		break;
-
-	case IDM_SORTBY_DATETAKEN:
-		return IDS_SORTBY_DATETAKEN;
-		break;
-
-	case IDM_SORTBY_WIDTH:
-		return IDS_SORTBY_WIDTH;
-		break;
-
-	case IDM_SORTBY_HEIGHT:
-		return IDS_SORTBY_HEIGHT;
-		break;
-
 	case IDM_SORTBY_VIRTUALCOMMENTS:
 		return IDS_SORTBY_COMMENT;
 		break;
@@ -378,22 +362,6 @@ int Explorerplusplus::DetermineSortModeMenuId(int SortMode)
 			return IDM_SORTBY_ACCESSED;
 			break;
 
-		case FSM_CAMERAMODEL:
-			return IDM_SORTBY_CAMERAMODEL;
-			break;
-
-		case FSM_DATETAKEN:
-			return IDM_SORTBY_DATETAKEN;
-			break;
-
-		case FSM_WIDTH:
-			return IDM_SORTBY_WIDTH;
-			break;
-
-		case FSM_HEIGHT:
-			return IDM_SORTBY_HEIGHT;
-			break;
-
 		case FSM_VIRTUALCOMMENTS:
 			return IDM_SORTBY_VIRTUALCOMMENTS;
 			break;
@@ -512,22 +480,6 @@ int Explorerplusplus::DetermineGroupModeMenuId(int SortMode)
 
 		case FSM_ACCESSED:
 			return IDM_GROUPBY_ACCESSED;
-			break;
-
-		case FSM_CAMERAMODEL:
-			return IDM_GROUPBY_CAMERAMODEL;
-			break;
-
-		case FSM_DATETAKEN:
-			return IDM_GROUPBY_DATETAKEN;
-			break;
-
-		case FSM_WIDTH:
-			return IDM_GROUPBY_WIDTH;
-			break;
-
-		case FSM_HEIGHT:
-			return IDM_GROUPBY_HEIGHT;
 			break;
 
 		case FSM_VIRTUALCOMMENTS:

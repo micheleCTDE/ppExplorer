@@ -639,15 +639,8 @@ BEGIN
         MENUITEM "&Forward\tAlt+Right",         IDM_GO_FORWARD
         MENUITEM "&Up One Level\tBackspace",    IDM_GO_UPONELEVEL
         MENUITEM SEPARATOR
-        MENUITEM "Placeholder",                 IDM_GO_MYCOMPUTER
-        MENUITEM "Placeholder",                 IDM_GO_MYDOCUMENTS
-        MENUITEM "Placeholder",                 IDM_GO_MYMUSIC
-        MENUITEM "Placeholder",                 IDM_GO_MYPICTURES
-        MENUITEM "Placeholder",                 IDM_GO_DESKTOP
-        MENUITEM SEPARATOR
         MENUITEM "Placeholder",                 IDM_GO_CONTROLPANEL
         MENUITEM "Placeholder",                 IDM_GO_PRINTERS
-        MENUITEM "Placeholder",                 IDM_GO_CDBURNING
         MENUITEM "Placeholder",                 IDM_GO_MYNETWORKPLACES
         MENUITEM "Placeholder",                 IDM_GO_NETWORKCONNECTIONS
     END
@@ -1058,10 +1051,6 @@ BEGIN
     IDM_SORTBY_EXTENSION    "Sorts items by their extension"
     IDM_SORTBY_CREATED      "Sorts items by when they were created"
     IDM_SORTBY_ACCESSED     "Sorts items by when they were last accessed"
-    IDM_SORTBY_CAMERAMODEL  "Sorts items by camera model"
-    IDM_SORTBY_DATETAKEN    "Sorts items by the date they were taken"
-    IDM_SORTBY_WIDTH        "Sorts items by width"
-    IDM_SORTBY_HEIGHT       "Sorts items by height"
 END
 
 STRINGTABLE
@@ -1138,10 +1127,6 @@ BEGIN
     IDS_SORTBY_AUTHOR       "Author"
     IDS_SORTBY_KEYWORDS     "Keywords"
     IDS_SORTBY_COMMENT      "Comment"
-    IDS_SORTBY_CAMERAMODEL  "Camera Model"
-    IDS_SORTBY_DATETAKEN    "Date Taken"
-    IDS_SORTBY_WIDTH        "Width"
-    IDS_SORTBY_HEIGHT       "Height"
     IDS_SORTBY_FILESYSTEM   "File System"
     IDS_SORTBY_NUMPRINTERDOCUMENTS "Number of Documents"
     IDS_SORTBY_PRINTERSTATUS "Status"
@@ -1247,10 +1232,6 @@ BEGIN
     IDS_COLUMN_DESCRIPTION_CREATED "Creation date"
     IDS_COLUMN_DESCRIPTION_ACCESSED "Last access date"
     IDS_COLUMN_DESCRIPTION_VIRTUALCOMMENTS "Comments associated with a file"
-    IDS_COLUMN_DESCRIPTION_CAMERAMODEL "Camera model associated with an image file"
-    IDS_COLUMN_DESCRIPTION_DATETAKEN "Date picture was taken"
-    IDS_COLUMN_DESCRIPTION_WIDTH "Image width"
-    IDS_COLUMN_DESCRIPTION_HEIGHT "Image height"
     IDS_COLUMN_DESCRIPTION_TOTALSIZE "Total size of a drive"
     IDS_COLUMN_DESCRIPTION_FREESPACE "Free space available on a drive"
     IDS_COLUMN_DESCRIPTION_FILESYSTEM "File system installed on a drive"
@@ -1314,10 +1295,6 @@ BEGIN
     IDS_COLUMN_NAME_EXTENSION "Extension"
     IDS_COLUMN_NAME_CREATED "Date Created"
     IDS_COLUMN_NAME_ACCESSED "Date Accessed"
-    IDS_COLUMN_NAME_CAMERAMODEL "Camera Model"
-    IDS_COLUMN_NAME_DATETAKEN "Date Taken"
-    IDS_COLUMN_NAME_WIDTH   "Width"
-    IDS_COLUMN_NAME_HEIGHT  "Height"
     IDS_COLUMN_NAME_VIRTUALCOMMENTS "Comments"
     IDS_COLUMN_NAME_TOTALSIZE "Total Size"
     IDS_COLUMN_NAME_FREESPACE "Free Space"

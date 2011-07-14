@@ -95,19 +95,6 @@ void CFolderView::SetColumnData(unsigned int ColumnId,int iItem,int iColumnIndex
 			SetExtensionColumnData(m_hListView,iItem,iColumnIndex);
 			break;
 
-		case CM_CAMERAMODEL:
-			SetImageColumnData(m_hListView,iItem,iColumnIndex,PropertyTagEquipModel);
-			break;
-		case CM_DATETAKEN:
-			SetImageColumnData(m_hListView,iItem,iColumnIndex,PropertyTagExifDTOrig);
-			break;
-		case CM_WIDTH:
-			SetImageColumnData(m_hListView,iItem,iColumnIndex,PropertyTagImageWidth);
-			break;
-		case CM_HEIGHT:
-			SetImageColumnData(m_hListView,iItem,iColumnIndex,PropertyTagImageHeight);
-			break;
-
 		case CM_VIRTUALCOMMENTS:
 			SetControlPanelComments(iItem,iColumnIndex);
 			break;
@@ -846,40 +833,6 @@ int CFolderView::SetSummaryColumnData(HWND hListView,int iItem,int iColumn,DWORD
 	return m_nTotalItems;
 }
 
-int CFolderView::SetImageColumnData(HWND hListView,int iItem,int iColumn,PROPID PropertyId)
-{
-	LVITEM	File;
-	TCHAR	szFullFileName[MAX_PATH];
-	TCHAR	szPropertyBuf[512];
-	BOOL	bRes;
-	BOOL	bItem;
-
-	File.mask		= LVIF_PARAM;
-	File.iItem		= iItem;
-	File.iSubItem	= 0;
-	bItem = ListView_GetItem(hListView,&File);
-
-	if(bItem)
-	{
-		StringCchCopy(szFullFileName,SIZEOF_ARRAY(szFullFileName),m_CurDir);
-		PathAppend(szFullFileName,m_pwfdFiles[(int)File.lParam].cFileName);
-
-		bRes = ReadImageProperty(szFullFileName,PropertyId,szPropertyBuf,
-			SIZEOF_ARRAY(szPropertyBuf));
-
-		if(bRes)
-		{
-			ListView_SetItemText(m_hListView,iItem,iColumn,szPropertyBuf);
-		}
-		else
-		{
-			ListView_SetItemText(m_hListView,iItem,iColumn,EMPTY_STRING);
-		}
-	}
-
-	return m_nTotalItems;
-}
-
 void CFolderView::SetControlPanelComments(int iItem,int iColumn)
 {
 	TCHAR	szInfoTip[512];
@@ -1372,22 +1325,6 @@ unsigned int CFolderView::DetermineColumnSortMode(int iColumnId)
 
 		case CM_ACCESSED:
 			return FSM_ACCESSED;
-			break;
-
-		case CM_CAMERAMODEL:
-			return FSM_CAMERAMODEL;
-			break;
-
-		case CM_DATETAKEN:
-			return FSM_DATETAKEN;
-			break;
-
-		case CM_WIDTH:
-			return FSM_WIDTH;
-			break;
-
-		case CM_HEIGHT:
-			return FSM_HEIGHT;
 			break;
 
 		case CM_VIRTUALCOMMENTS:

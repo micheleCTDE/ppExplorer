@@ -1220,22 +1220,6 @@ int Explorerplusplus::LookupColumnNameStringIndex(int iColumnId)
 		return IDS_COLUMN_NAME_ACCESSED;
 		break;
 
-	case CM_CAMERAMODEL:
-		return IDS_COLUMN_NAME_CAMERAMODEL;
-		break;
-
-	case CM_DATETAKEN:
-		return IDS_COLUMN_NAME_DATETAKEN;
-		break;
-
-	case CM_WIDTH:
-		return IDS_COLUMN_NAME_WIDTH;
-		break;
-
-	case CM_HEIGHT:
-		return IDS_COLUMN_NAME_HEIGHT;
-		break;
-
 	case CM_VIRTUALCOMMENTS:
 		return IDS_COLUMN_NAME_VIRTUALCOMMENTS;
 		break;
@@ -1358,22 +1342,6 @@ int Explorerplusplus::LookupColumnDescriptionStringIndex(int iColumnId)
 			
 		case CM_ACCESSED:
 			return IDS_COLUMN_DESCRIPTION_ACCESSED;
-			break;
-
-		case CM_CAMERAMODEL:
-			return IDS_COLUMN_DESCRIPTION_CAMERAMODEL;
-			break;
-
-		case CM_DATETAKEN:
-			return IDS_COLUMN_DESCRIPTION_DATETAKEN;
-			break;
-
-		case CM_WIDTH:
-			return IDS_COLUMN_DESCRIPTION_WIDTH;
-			break;
-
-		case CM_HEIGHT:
-			return IDS_COLUMN_DESCRIPTION_HEIGHT;
 			break;
 
 		case CM_VIRTUALCOMMENTS:

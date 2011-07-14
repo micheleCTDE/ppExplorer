@@ -251,27 +251,6 @@ int CFolderView::DetermineItemGroup(int iItemInternal)
 			pfnGroupCompare = NameComparison;
 			break;
 
-		case FSM_CAMERAMODEL:
-			DetermineItemCameraPropertyGroup(iItemInternal,PropertyTagEquipModel,szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
-			pfnGroupCompare = NameComparison;
-			break;
-
-		case FSM_DATETAKEN:
-			DetermineItemCameraPropertyGroup(iItemInternal,PropertyTagDateTime,szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
-			pfnGroupCompare = NameComparison;
-			break;
-
-		case FSM_WIDTH:
-			DetermineItemCameraPropertyGroup(iItemInternal,PropertyTagImageWidth,szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
-			pfnGroupCompare = NameComparison;
-			break;
-
-		case FSM_HEIGHT:
-			DetermineItemCameraPropertyGroup(iItemInternal,PropertyTagImageHeight,szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
-			pfnGroupCompare = NameComparison;
-			break;
-
-
 		case FSM_VIRTUALCOMMENTS:
 			break;
 
@@ -720,25 +699,6 @@ void CFolderView::DetermineItemVersionGroup(int iItemInternal,TCHAR *szVersionTy
 		StringCchCopy(szVersion,SIZEOF_ARRAY(szVersion),_T("Unspecified"));
 
 	StringCchCopy(szGroupHeader,cchMax,szVersion);
-}
-
-void CFolderView::DetermineItemCameraPropertyGroup(int iItemInternal,PROPID PropertyId,TCHAR *szGroupHeader,int cchMax)
-{
-	TCHAR szFullFileName[MAX_PATH];
-	std::list<TypeGroup_t>::iterator itr;
-	TCHAR szProperty[512];
-	BOOL bRes;
-
-	StringCchCopy(szFullFileName,SIZEOF_ARRAY(szFullFileName),m_CurDir);
-	PathAppend(szFullFileName,m_pwfdFiles[iItemInternal].cFileName);
-
-	bRes = ReadImageProperty(szFullFileName,PropertyId,szProperty,
-		SIZEOF_ARRAY(szProperty));
-
-	if(!bRes)
-		StringCchCopy(szProperty,SIZEOF_ARRAY(szProperty),_T("Other"));
-
-	StringCchCopy(szGroupHeader,cchMax,szProperty);
 }
 
 void CFolderView::DetermineItemExtensionGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax)

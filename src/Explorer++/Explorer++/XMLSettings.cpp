@@ -105,9 +105,7 @@ static ColumnXMLSaveData ColumnData[] =
 {_T("ProductVersion"),CM_PRODUCTVERSION},{_T("ShortcutTo"),CM_SHORTCUTTO},
 {_T("HardLinks"),CM_HARDLINKS},{_T("Extension"),CM_EXTENSION},
 {_T("Created"),CM_CREATED},{_T("Accessed"),CM_ACCESSED},
-{_T("CameraModel"),CM_CAMERAMODEL},
-{_T("DateTaken"),CM_DATETAKEN},{_T("Width"),CM_WIDTH},
-{_T("Height"),CM_HEIGHT},{_T("TotalSize"),CM_TOTALSIZE},
+{_T("TotalSize"),CM_TOTALSIZE},
 {_T("FreeSpace"),CM_FREESPACE},{_T("FileSystem"),CM_FILESYSTEM},
 {_T("Documents"),CM_NUMPRINTERDOCUMENTS},{_T("Status"),CM_PRINTERSTATUS}};
 

@@ -140,14 +140,8 @@ void Explorerplusplus::InitializeMenus(void)
 	/* CCustomMenu will handle the drawing of all owner drawn menus. */
 	m_pCustomMenu = new CCustomMenu(m_hContainer,hMenu,himlMenu);
 
-	SetGoMenuName(hMenu,IDM_GO_MYCOMPUTER,CSIDL_DRIVES);
-	SetGoMenuName(hMenu,IDM_GO_MYDOCUMENTS,CSIDL_PERSONAL);
-	SetGoMenuName(hMenu,IDM_GO_MYMUSIC,CSIDL_MYMUSIC);
-	SetGoMenuName(hMenu,IDM_GO_MYPICTURES,CSIDL_MYPICTURES);
-	SetGoMenuName(hMenu,IDM_GO_DESKTOP,CSIDL_DESKTOP);
 	SetGoMenuName(hMenu,IDM_GO_CONTROLPANEL,CSIDL_CONTROLS);
 	SetGoMenuName(hMenu,IDM_GO_PRINTERS,CSIDL_PRINTERS);
-	SetGoMenuName(hMenu,IDM_GO_CDBURNING,CSIDL_CDBURN_AREA);
 	SetGoMenuName(hMenu,IDM_GO_MYNETWORKPLACES,CSIDL_NETWORK);
 	SetGoMenuName(hMenu,IDM_GO_NETWORKCONNECTIONS,CSIDL_CONNECTIONS);
 

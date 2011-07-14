@@ -642,22 +642,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnSortBy(FSM_ACCESSED);
 			break;
 
-		case IDM_SORTBY_CAMERAMODEL:
-			OnSortBy(FSM_CAMERAMODEL);
-			break;
-
-		case IDM_SORTBY_DATETAKEN:
-			OnSortBy(FSM_DATETAKEN);
-			break;
-
-		case IDM_SORTBY_WIDTH:
-			OnSortBy(FSM_WIDTH);
-			break;
-
-		case IDM_SORTBY_HEIGHT:
-			OnSortBy(FSM_HEIGHT);
-			break;
-
 		case IDM_SORTBY_VIRTUALCOMMENTS:
 			OnSortBy(FSM_VIRTUALCOMMENTS);
 			break;
@@ -768,22 +752,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDM_GROUPBY_ACCESSED:
 			OnGroupBy(FSM_ACCESSED);
-			break;
-
-		case IDM_GROUPBY_CAMERAMODEL:
-			OnGroupBy(FSM_CAMERAMODEL);
-			break;
-
-		case IDM_GROUPBY_DATETAKEN:
-			OnGroupBy(FSM_DATETAKEN);
-			break;
-
-		case IDM_GROUPBY_WIDTH:
-			OnGroupBy(FSM_WIDTH);
-			break;
-
-		case IDM_GROUPBY_HEIGHT:
-			OnGroupBy(FSM_HEIGHT);
 			break;
 
 		case IDM_GROUPBY_VIRTUALCOMMENTS:
@@ -988,36 +956,12 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnNavigateUp();
 			break;
 
-		case IDM_GO_MYCOMPUTER:
-			GotoFolder(CSIDL_DRIVES);
-			break;
-
-		case IDM_GO_MYDOCUMENTS:
-			GotoFolder(CSIDL_PERSONAL);
-			break;
-
-		case IDM_GO_MYMUSIC:
-			GotoFolder(CSIDL_MYMUSIC);
-			break;
-
-		case IDM_GO_MYPICTURES:
-			GotoFolder(CSIDL_MYPICTURES);
-			break;
-
-		case IDM_GO_DESKTOP:
-			GotoFolder(CSIDL_DESKTOP);
-			break;
-
 		case IDM_GO_CONTROLPANEL:
 			GotoFolder(CSIDL_CONTROLS);
 			break;
 
 		case IDM_GO_PRINTERS:
 			GotoFolder(CSIDL_PRINTERS);
-			break;
-
-		case IDM_GO_CDBURNING:
-			GotoFolder(CSIDL_CDBURN_AREA);
 			break;
 
 		case IDM_GO_MYNETWORKPLACES:

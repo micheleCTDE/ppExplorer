@@ -149,8 +149,7 @@ static const UINT RealFolderSortModes[] =
 {FSM_NAME,FSM_SIZE,FSM_TYPE,FSM_DATEMODIFIED,FSM_ATTRIBUTES,
 FSM_REALSIZE,FSM_SHORTNAME,FSM_OWNER,FSM_PRODUCTNAME,
 FSM_COMPANY,FSM_DESCRIPTION,FSM_FILEVERSION,FSM_PRODUCTVERSION,
-FSM_SHORTCUTTO,FSM_HARDLINKS,FSM_EXTENSION,FSM_CREATED,
-FSM_ACCESSED,FSM_CAMERAMODEL,FSM_DATETAKEN,FSM_WIDTH,FSM_HEIGHT};
+FSM_SHORTCUTTO,FSM_HARDLINKS,FSM_EXTENSION,FSM_CREATED,FSM_ACCESSED};
 
 static const UINT ControlPanelSortModes[] =
 {FSM_NAME,FSM_VIRTUALCOMMENTS};
@@ -194,10 +193,6 @@ int CALLBACK SortByHardlinksStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort
 int CALLBACK SortByExtensionStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByDateCreatedStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByDateAccessedStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByCameraModelStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByDateTakenStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByWidthStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByHeightStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByVirtualCommentsStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByFileSystemStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByVirtualTypeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
@@ -363,11 +358,6 @@ public:
 	int CALLBACK		SortByExtension(LPARAM lParam1,LPARAM lParam2);
 	int	CALLBACK		SortByDateCreated(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByDateAccessed(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByCameraModel(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByDateTaken(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByWidth(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByHeight(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByImageProperty(LPARAM lParam1,LPARAM lParam2,PROPID PropertyId);
 	int CALLBACK		SortByVirtualComments(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByFileSystem(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByVirtualType(LPARAM lParam1,LPARAM lParam2);
@@ -450,7 +440,6 @@ private:
 	int					SetHardLinksColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetExtensionColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetSummaryColumnData(HWND hListView,int iItem,int iColumn,DWORD dwPropertyType);
-	int					SetImageColumnData(HWND hListView,int iItem,int iColumn,PROPID PropertyId);
 	void				SetControlPanelComments(int iItem,int iColumn);
 	void				SetNumPrinterDocumentsColumnData(int iItem,int iColumn);
 	void				SetPrinterStatusColumnData(int iItem,int iColumn);
@@ -490,7 +479,6 @@ private:
 	void				DetermineItemAttributeGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
 	void				DetermineItemOwnerGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
 	void				DetermineItemVersionGroup(int iItemInternal,TCHAR *szVersionType,TCHAR *szGroupHeader,int cchMax);
-	void				DetermineItemCameraPropertyGroup(int iItemInternal,PROPID PropertyId,TCHAR *szGroupHeader,int cchMax);
 	void				DetermineItemExtensionGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
 	void				DetermineItemFileSystemGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
 	void				DetermineItemNetworkStatus(int iItemInternal,TCHAR *szGroupHeader,int cchMax);

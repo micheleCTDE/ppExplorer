@@ -109,13 +109,7 @@ typedef enum
 	FSM_CREATED				= 22,
 	FSM_ACCESSED			= 23,
 
-	FSM_CAMERAMODEL			= 29,
-	FSM_DATETAKEN			= 30,
-	FSM_WIDTH				= 31,
-	FSM_HEIGHT				= 32,
-
 	FSM_VIRTUALCOMMENTS		= 33,
-
 	FSM_FILESYSTEM			= 34,
 	FSM_VIRTUALTYPE			= 35,
 
@@ -162,12 +156,6 @@ typedef enum
 	CM_EXTENSION			= 16,
 	CM_CREATED				= 17,
 	CM_ACCESSED				= 18,
-
-	/* Photo data. */
-	CM_CAMERAMODEL			= 24,
-	CM_DATETAKEN			= 25,
-	CM_WIDTH				= 26,
-	CM_HEIGHT				= 27,
 
 	/* Control panel. */
 	CM_VIRTUALCOMMENTS		= 28,

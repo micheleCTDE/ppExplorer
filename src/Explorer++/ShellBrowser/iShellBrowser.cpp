@@ -1148,22 +1148,6 @@ int CFolderView::DetermineRelativeItemPositions(LPARAM lParam1,LPARAM lParam2)
 		return SortByDateAccessedStub(lParam1,lParam2,(LPARAM)this);
 		break;
 
-	case FSM_CAMERAMODEL:
-		return SortByCameraModelStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_DATETAKEN:
-		return SortByDateTakenStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_WIDTH:
-		return SortByWidthStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_HEIGHT:
-		return SortByHeightStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
 	case FSM_VIRTUALCOMMENTS:
 		return SortByVirtualCommentsStub(lParam1,lParam2,(LPARAM)this);
 		break;
