@@ -1092,14 +1092,6 @@ int CFolderView::DetermineRelativeItemPositions(LPARAM lParam1,LPARAM lParam2)
 		return SortByFreeSpaceStub(lParam1,lParam2,(LPARAM)this);
 		break;
 
-	case FSM_DATEDELETED:
-		return SortByDateDeletedStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_ORIGINALLOCATION:
-		return SortByOriginalLocationStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
 	case FSM_ATTRIBUTES:
 		return SortByAttributesStub(lParam1,lParam2,(LPARAM)this);
 		break;
@@ -1154,26 +1146,6 @@ int CFolderView::DetermineRelativeItemPositions(LPARAM lParam1,LPARAM lParam2)
 
 	case FSM_ACCESSED:
 		return SortByDateAccessedStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_TITLE:
-		return SortByTitleStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_SUBJECT:
-		return SortBySubjectStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_AUTHOR:
-		return SortByAuthorStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_KEYWORDS:
-		return SortByKeywordsStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_COMMENTS:
-		return SortByCommentsStub(lParam1,lParam2,(LPARAM)this);
 		break;
 
 	case FSM_CAMERAMODEL:
@@ -1372,8 +1344,7 @@ void CFolderView::DetermineFolderVirtual(LPITEMIDLIST pidlDirectory)
 
 	if(m_bVirtualFolder)
 	{
-		/* Mark the recycle bin and desktop as
-		real folders. Shouldn't be able to create
+		/* Mark the recycle bin and desktop as real folders. Shouldn't be able to create
 		folders in Recycle Bin. */
 		if(CompareVirtualFolders(CSIDL_BITBUCKET))
 			m_bVirtualFolder = TRUE;
@@ -1514,22 +1485,6 @@ void CFolderView::VerifySortMode(void)
 		for(i = 0;i < sizeof(MyComputerSortModes) / sizeof(int);i++)
 		{
 			if(m_SortMode == MyComputerSortModes[i])
-			{
-				bValid = TRUE;
-				break;
-			}
-		}
-
-		if(!bValid)
-			m_SortMode = FSM_NAME;
-	}
-	else if(CompareVirtualFolders(CSIDL_BITBUCKET))
-	{
-		/* Recycle Bin. */
-
-		for(i = 0;i < sizeof(RecycleBinSortModes) / sizeof(int);i++)
-		{
-			if(m_SortMode == RecycleBinSortModes[i])
 			{
 				bValid = TRUE;
 				break;

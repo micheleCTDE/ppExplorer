@@ -190,12 +190,6 @@ int CFolderView::DetermineItemGroup(int iItemInternal)
 			pfnGroupCompare = FreeSpaceComparison;
 			break;
 
-		case FSM_DATEDELETED:
-			break;
-
-		case FSM_ORIGINALLOCATION:
-			break;
-
 		case FSM_ATTRIBUTES:
 			DetermineItemAttributeGroup(iItemInternal,szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
 			pfnGroupCompare = NameComparison;
@@ -256,32 +250,6 @@ int CFolderView::DetermineItemGroup(int iItemInternal)
 			DetermineItemDateGroup(iItemInternal,GROUP_BY_DATEACCESSED,szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
 			pfnGroupCompare = NameComparison;
 			break;
-
-		case FSM_TITLE:
-			DetermineItemCommentGroup(iItemInternal,PROPERTY_ID_TITLE,szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
-			pfnGroupCompare = NameComparison;
-			break;
-
-		case FSM_SUBJECT:
-			DetermineItemCommentGroup(iItemInternal,PROPERTY_ID_SUBJECT,szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
-			pfnGroupCompare = NameComparison;
-			break;
-
-		case FSM_AUTHOR:
-			DetermineItemCommentGroup(iItemInternal,PROPERTY_ID_AUTHOR,szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
-			pfnGroupCompare = NameComparison;
-			break;
-
-		case FSM_KEYWORDS:
-			DetermineItemCommentGroup(iItemInternal,PROPERTY_ID_KEYWORDS,szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
-			pfnGroupCompare = NameComparison;
-			break;
-
-		case FSM_COMMENTS:
-			DetermineItemCommentGroup(iItemInternal,PROPERTY_ID_COMMENT,szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
-			pfnGroupCompare = NameComparison;
-			break;
-
 
 		case FSM_CAMERAMODEL:
 			DetermineItemCameraPropertyGroup(iItemInternal,PropertyTagEquipModel,szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
@@ -647,26 +615,6 @@ void CFolderView::DetermineItemDateGroup(int iItemInternal,int iDateType,TCHAR *
 	}
 
 	StringCchCopy(szGroupHeader,cchMax,ModifiedGroups[iModified]);
-}
-
-/* TODO: Check if works in XP. */
-void CFolderView::DetermineItemCommentGroup(int iItemInternal,DWORD dwPropertyType,TCHAR *szGroupHeader,int cchMax)
-{
-	TCHAR						szFullFileName[MAX_PATH];
-	TCHAR						szComment[512];
-	std::list<TypeGroup_t>::iterator	itr;
-	int							iRes;
-
-	StringCchCopy(szFullFileName,SIZEOF_ARRAY(szFullFileName),m_CurDir);
-	PathAppend(szFullFileName,m_pwfdFiles[iItemInternal].cFileName);
-
-	iRes = ReadFileProperty(szFullFileName,dwPropertyType,szComment,
-		SIZEOF_ARRAY(szComment));
-
-	if(iRes == -1)
-		StringCchCopy(szComment,SIZEOF_ARRAY(szComment),_T("Unspecified"));
-
-	StringCchCopy(szGroupHeader,cchMax,szComment);
 }
 
 /* TODO: Need to sort based on percentage free. */

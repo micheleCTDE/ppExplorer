@@ -143,7 +143,6 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 		is.pNetworkConnectionsColumnList	= &m_NetworkConnectionsColumnList;
 		is.pPrintersColumnList				= &m_PrintersColumnList;
 		is.pRealFolderColumnList			= &m_RealFolderColumnList;
-		is.pRecycleBinColumnList			= &m_RecycleBinColumnList;
 
 		pSettings = &is;
 	}

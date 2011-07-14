@@ -41,10 +41,9 @@
 #define COLUMN_TYPE_GENERIC			0
 #define COLUMN_TYPE_MYCOMPUTER		1
 #define COLUMN_TYPE_CONTROLPANEL	2
-#define COLUMN_TYPE_RECYCLEBIN		3
-#define COLUMN_TYPE_PRINTERS		4
-#define COLUMN_TYPE_NETWORK			5
-#define COLUMN_TYPE_NETWORKPLACES	6
+#define COLUMN_TYPE_PRINTERS		3
+#define COLUMN_TYPE_NETWORK			4
+#define COLUMN_TYPE_NETWORKPLACES	5
 
 /* These represent the pre-hashed values of attribute
 names. They are used to avoid string comparisons
@@ -106,13 +105,10 @@ static ColumnXMLSaveData ColumnData[] =
 {_T("ProductVersion"),CM_PRODUCTVERSION},{_T("ShortcutTo"),CM_SHORTCUTTO},
 {_T("HardLinks"),CM_HARDLINKS},{_T("Extension"),CM_EXTENSION},
 {_T("Created"),CM_CREATED},{_T("Accessed"),CM_ACCESSED},
-{_T("Title"),CM_TITLE},{_T("Subject"),CM_SUBJECT},
-{_T("Author"),CM_AUTHOR},{_T("Keywords"),CM_KEYWORDS},
-{_T("Comment"),CM_COMMENT},{_T("CameraModel"),CM_CAMERAMODEL},
+{_T("CameraModel"),CM_CAMERAMODEL},
 {_T("DateTaken"),CM_DATETAKEN},{_T("Width"),CM_WIDTH},
 {_T("Height"),CM_HEIGHT},{_T("TotalSize"),CM_TOTALSIZE},
 {_T("FreeSpace"),CM_FREESPACE},{_T("FileSystem"),CM_FILESYSTEM},
-{_T("OriginalLocation"),CM_ORIGINALLOCATION},{_T("DateDeleted"),CM_DATEDELETED},
 {_T("Documents"),CM_NUMPRINTERDOCUMENTS},{_T("Status"),CM_PRINTERSTATUS}};
 
 unsigned long hash_setting(unsigned char *str);
@@ -326,7 +322,6 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 	std::list<Column_t>			RealFolderColumnList;
 	std::list<Column_t>			MyComputerColumnList;
 	std::list<Column_t>			ControlPanelColumnList;
-	std::list<Column_t>			RecycleBinColumnList;
 	std::list<Column_t>			PrintersColumnList;
 	std::list<Column_t>			NetworkConnectionsColumnList;
 	std::list<Column_t>			MyNetworkPlacesColumnList;
@@ -368,7 +363,6 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 			RealFolderColumnList.clear();
 			MyComputerColumnList.clear();
 			ControlPanelColumnList.clear();
-			RecycleBinColumnList.clear();
 			PrintersColumnList.clear();
 			NetworkConnectionsColumnList.clear();
 			MyNetworkPlacesColumnList.clear();
@@ -437,10 +431,6 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 										ControlPanelColumnList = Column;
 										break;
 
-									case COLUMN_TYPE_RECYCLEBIN:
-										RecycleBinColumnList = Column;
-										break;
-
 									case COLUMN_TYPE_PRINTERS:
 										PrintersColumnList = Column;
 										break;
@@ -464,7 +454,6 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 					pSettings[i].pRealFolderColumnList = &RealFolderColumnList;
 					pSettings[i].pMyComputerColumnList = &MyComputerColumnList;
 					pSettings[i].pControlPanelColumnList = &ControlPanelColumnList;
-					pSettings[i].pRecycleBinColumnList = &RecycleBinColumnList;
 					pSettings[i].pPrintersColumnList = &PrintersColumnList;
 					pSettings[i].pNetworkConnectionsColumnList = &NetworkConnectionsColumnList;
 					pSettings[i].pMyNetworkPlacesColumnList = &MyNetworkPlacesColumnList;
@@ -472,7 +461,6 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 					ValidateSingleColumnSet(VALIDATE_REALFOLDER_COLUMNS,&(*pSettings[i].pRealFolderColumnList));
 					ValidateSingleColumnSet(VALIDATE_CONTROLPANEL_COLUMNS,&(*pSettings[i].pControlPanelColumnList));
 					ValidateSingleColumnSet(VALIDATE_MYCOMPUTER_COLUMNS,&(*pSettings[i].pMyComputerColumnList));
-					ValidateSingleColumnSet(VALIDATE_RECYCLEBIN_COLUMNS,&(*pSettings[i].pRecycleBinColumnList));
 					ValidateSingleColumnSet(VALIDATE_PRINTERS_COLUMNS,&(*pSettings[i].pPrintersColumnList));
 					ValidateSingleColumnSet(VALIDATE_NETWORKCONNECTIONS_COLUMNS,&(*pSettings[i].pNetworkConnectionsColumnList));
 					ValidateSingleColumnSet(VALIDATE_MYNETWORKPLACES_COLUMNS,&(*pSettings[i].pMyNetworkPlacesColumnList));
@@ -598,7 +586,6 @@ void Explorerplusplus::SaveTabSettingsToXMLnternal(MSXML2::IXMLDOMDocument *pXML
 		SaveColumnToXML(pXMLDom,pColumnsNode,&ce.RealFolderColumnList,_T("Generic"),TAB_INDENT);
 		SaveColumnToXML(pXMLDom,pColumnsNode,&ce.MyComputerColumnList,_T("MyComputer"),TAB_INDENT);
 		SaveColumnToXML(pXMLDom,pColumnsNode,&ce.ControlPanelColumnList,_T("ControlPanel"),TAB_INDENT);
-		SaveColumnToXML(pXMLDom,pColumnsNode,&ce.RecycleBinColumnList,_T("RecycleBin"),TAB_INDENT);
 		SaveColumnToXML(pXMLDom,pColumnsNode,&ce.PrintersColumnList,_T("Printers"),TAB_INDENT);
 		SaveColumnToXML(pXMLDom,pColumnsNode,&ce.NetworkConnectionsColumnList,_T("Network"),TAB_INDENT);
 		SaveColumnToXML(pXMLDom,pColumnsNode,&ce.MyNetworkPlacesColumnList,_T("NetworkPlaces"),TAB_INDENT);
@@ -661,8 +648,6 @@ int Explorerplusplus::LoadColumnFromXML(MSXML2::IXMLDOMNode *pNode,std::list<Col
 				iColumnType = COLUMN_TYPE_MYCOMPUTER;
 			else if(lstrcmp(bstrValue,_T("ControlPanel")) == 0)
 				iColumnType = COLUMN_TYPE_CONTROLPANEL;
-			else if(lstrcmp(bstrValue,_T("RecycleBin")) == 0)
-				iColumnType = COLUMN_TYPE_RECYCLEBIN;
 			else if(lstrcmp(bstrValue,_T("Printers")) == 0)
 				iColumnType = COLUMN_TYPE_PRINTERS;
 			else if(lstrcmp(bstrValue,_T("Network")) == 0)
@@ -797,10 +782,6 @@ int Explorerplusplus::LoadDefaultColumnsFromXML(MSXML2::IXMLDOMDocument *pXMLDom
 				m_ControlPanelColumnList = ColumnSet;
 				break;
 
-			case COLUMN_TYPE_RECYCLEBIN:
-				m_RecycleBinColumnList = ColumnSet;
-				break;
-
 			case COLUMN_TYPE_PRINTERS:
 				m_PrintersColumnList = ColumnSet;
 				break;
@@ -857,7 +838,6 @@ MSXML2::IXMLDOMElement *pColumnsNode)
 	SaveColumnToXML(pXMLDom,pColumnsNode,&m_RealFolderColumnList,_T("Generic"),DEFAULT_INDENT);
 	SaveColumnToXML(pXMLDom,pColumnsNode,&m_MyComputerColumnList,_T("MyComputer"),DEFAULT_INDENT);
 	SaveColumnToXML(pXMLDom,pColumnsNode,&m_ControlPanelColumnList,_T("ControlPanel"),DEFAULT_INDENT);
-	SaveColumnToXML(pXMLDom,pColumnsNode,&m_RecycleBinColumnList,_T("RecycleBin"),DEFAULT_INDENT);
 	SaveColumnToXML(pXMLDom,pColumnsNode,&m_PrintersColumnList,_T("Printers"),DEFAULT_INDENT);
 	SaveColumnToXML(pXMLDom,pColumnsNode,&m_NetworkConnectionsColumnList,_T("Network"),DEFAULT_INDENT);
 	SaveColumnToXML(pXMLDom,pColumnsNode,&m_MyNetworkPlacesColumnList,_T("NetworkPlaces"),DEFAULT_INDENT);

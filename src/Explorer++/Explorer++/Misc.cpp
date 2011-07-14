@@ -238,7 +238,6 @@ void Explorerplusplus::ValidateColumns(void)
 	ValidateSingleColumnSet(VALIDATE_REALFOLDER_COLUMNS,&m_RealFolderColumnList);
 	ValidateSingleColumnSet(VALIDATE_CONTROLPANEL_COLUMNS,&m_ControlPanelColumnList);
 	ValidateSingleColumnSet(VALIDATE_MYCOMPUTER_COLUMNS,&m_MyComputerColumnList);
-	ValidateSingleColumnSet(VALIDATE_RECYCLEBIN_COLUMNS,&m_RecycleBinColumnList);
 	ValidateSingleColumnSet(VALIDATE_PRINTERS_COLUMNS,&m_PrintersColumnList);
 	ValidateSingleColumnSet(VALIDATE_NETWORKCONNECTIONS_COLUMNS,&m_NetworkConnectionsColumnList);
 	ValidateSingleColumnSet(VALIDATE_MYNETWORKPLACES_COLUMNS,&m_MyNetworkPlacesColumnList);
@@ -269,11 +268,6 @@ void Explorerplusplus::ValidateSingleColumnSet(int iColumnSet,std::list<Column_t
 		case VALIDATE_MYCOMPUTER_COLUMNS:
 			iTotalColumnSize = SIZEOF_ARRAY(g_MyComputerColumns);
 			pColumns = g_MyComputerColumns;
-			break;
-
-		case VALIDATE_RECYCLEBIN_COLUMNS:
-			iTotalColumnSize = SIZEOF_ARRAY(g_RecycleBinColumns);
-			pColumns = g_RecycleBinColumns;
 			break;
 
 		case VALIDATE_PRINTERS_COLUMNS:
@@ -1249,26 +1243,6 @@ int Explorerplusplus::LookupColumnNameStringIndex(int iColumnId)
 		return IDS_COLUMN_NAME_ACCESSED;
 		break;
 
-	case CM_TITLE:
-		return IDS_COLUMN_NAME_TITLE;
-		break;
-
-	case CM_SUBJECT:
-		return IDS_COLUMN_NAME_SUBJECT;
-		break;
-
-	case CM_AUTHOR:
-		return IDS_COLUMN_NAME_AUTHOR;
-		break;
-
-	case CM_KEYWORDS:
-		return IDS_COLUMN_NAME_KEYWORDS;
-		break;
-
-	case CM_COMMENT:
-		return IDS_COLUMN_NAME_COMMENT;
-		break;
-
 	case CM_CAMERAMODEL:
 		return IDS_COLUMN_NAME_CAMERAMODEL;
 		break;
@@ -1303,14 +1277,6 @@ int Explorerplusplus::LookupColumnNameStringIndex(int iColumnId)
 
 	case CM_VIRTUALTYPE:
 		return IDS_COLUMN_NAME_VIRTUALTYPE;
-		break;
-
-	case CM_ORIGINALLOCATION:
-		return IDS_COLUMN_NAME_ORIGINALLOCATION;
-		break;
-
-	case CM_DATEDELETED:
-		return IDS_COLUMN_NAME_DATEDELETED;
 		break;
 
 	case CM_NUMPRINTERDOCUMENTS:
@@ -1417,26 +1383,6 @@ int Explorerplusplus::LookupColumnDescriptionStringIndex(int iColumnId)
 			return IDS_COLUMN_DESCRIPTION_ACCESSED;
 			break;
 
-		case CM_TITLE:
-			return IDS_COLUMN_DESCRIPTION_TITLE;
-			break;
-
-		case CM_SUBJECT:
-			return IDS_COLUMN_DESCRIPTION_SUBJECT;
-			break;
-
-		case CM_AUTHOR:
-			return IDS_COLUMN_DESCRIPTION_AUTHOR;
-			break;
-
-		case CM_KEYWORDS:
-			return IDS_COLUMN_DESCRIPTION_KEYWORDS;
-			break;
-
-		case CM_COMMENT:
-			return IDS_COLUMN_DESCRIPTION_COMMENT;
-			break;
-
 		case CM_CAMERAMODEL:
 			return IDS_COLUMN_DESCRIPTION_CAMERAMODEL;
 			break;
@@ -1454,7 +1400,7 @@ int Explorerplusplus::LookupColumnDescriptionStringIndex(int iColumnId)
 			break;
 
 		case CM_VIRTUALCOMMENTS:
-			return IDS_COLUMN_DESCRIPTION_COMMENT;
+			return IDS_COLUMN_DESCRIPTION_VIRTUALCOMMENTS;
 			break;
 
 		case CM_TOTALSIZE:
@@ -1505,7 +1451,7 @@ void Explorerplusplus::OnSelectDefaultColumns()
 {
 	CSetDefaultColumnsDialog SetDefaultColumnsDialog(g_hLanguageModule,IDD_SETDEFAULTCOLUMNS,
 		m_hContainer,this,&m_RealFolderColumnList,&m_MyComputerColumnList,
-		&m_ControlPanelColumnList,&m_RecycleBinColumnList,&m_PrintersColumnList,
+		&m_ControlPanelColumnList,&m_PrintersColumnList,
 		&m_NetworkConnectionsColumnList,&m_MyNetworkPlacesColumnList);
 	SetDefaultColumnsDialog.ShowModalDialog();
 }

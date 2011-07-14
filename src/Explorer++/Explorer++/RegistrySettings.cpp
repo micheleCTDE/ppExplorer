@@ -378,7 +378,6 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 					SaveColumnToRegistry(hColumnsKey,_T("ControlPanelColumns"),&cie.ControlPanelColumnList);
 					SaveColumnToRegistry(hColumnsKey,_T("MyComputerColumns"),&cie.MyComputerColumnList);
 					SaveColumnToRegistry(hColumnsKey,_T("RealFolderColumns"),&cie.RealFolderColumnList);
-					SaveColumnToRegistry(hColumnsKey,_T("RecycleBinColumns"),&cie.RecycleBinColumnList);
 					SaveColumnToRegistry(hColumnsKey,_T("PrinterColumns"),&cie.PrintersColumnList);
 					SaveColumnToRegistry(hColumnsKey,_T("NetworkColumns"),&cie.NetworkConnectionsColumnList);
 					SaveColumnToRegistry(hColumnsKey,_T("NetworkPlacesColumns"),&cie.MyNetworkPlacesColumnList);
@@ -440,7 +439,6 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 			std::list<Column_t>	RealFolderColumnList;
 			std::list<Column_t>	MyComputerColumnList;
 			std::list<Column_t>	ControlPanelColumnList;
-			std::list<Column_t>	RecycleBinColumnList;
 			std::list<Column_t>	PrintersColumnList;
 			std::list<Column_t>	NetworkConnectionsColumnList;
 			std::list<Column_t>	MyNetworkPlacesColumnList;
@@ -453,7 +451,6 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 				LoadColumnFromRegistry(hColumnsKey,_T("ControlPanelColumns"),&ControlPanelColumnList);
 				LoadColumnFromRegistry(hColumnsKey,_T("MyComputerColumns"),&MyComputerColumnList);
 				LoadColumnFromRegistry(hColumnsKey,_T("RealFolderColumns"),&RealFolderColumnList);
-				LoadColumnFromRegistry(hColumnsKey,_T("RecycleBinColumns"),&RecycleBinColumnList);
 				LoadColumnFromRegistry(hColumnsKey,_T("PrinterColumns"),&PrintersColumnList);
 				LoadColumnFromRegistry(hColumnsKey,_T("NetworkColumns"),&NetworkConnectionsColumnList);
 				LoadColumnFromRegistry(hColumnsKey,_T("NetworkPlacesColumns"),&MyNetworkPlacesColumnList);
@@ -464,7 +461,6 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 			ValidateSingleColumnSet(VALIDATE_REALFOLDER_COLUMNS,&RealFolderColumnList);
 			ValidateSingleColumnSet(VALIDATE_CONTROLPANEL_COLUMNS,&ControlPanelColumnList);
 			ValidateSingleColumnSet(VALIDATE_MYCOMPUTER_COLUMNS,&MyComputerColumnList);
-			ValidateSingleColumnSet(VALIDATE_RECYCLEBIN_COLUMNS,&RecycleBinColumnList);
 			ValidateSingleColumnSet(VALIDATE_PRINTERS_COLUMNS,&PrintersColumnList);
 			ValidateSingleColumnSet(VALIDATE_NETWORKCONNECTIONS_COLUMNS,&NetworkConnectionsColumnList);
 			ValidateSingleColumnSet(VALIDATE_MYNETWORKPLACES_COLUMNS,&MyNetworkPlacesColumnList);
@@ -475,7 +471,6 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 			Settings.pNetworkConnectionsColumnList	= &NetworkConnectionsColumnList;
 			Settings.pPrintersColumnList			= &PrintersColumnList;
 			Settings.pRealFolderColumnList			= &RealFolderColumnList;
-			Settings.pRecycleBinColumnList			= &RecycleBinColumnList;
 
 			hr = CreateNewTab(pidlDirectory,&Settings,TRUE,NULL);
 
@@ -547,7 +542,6 @@ void Explorerplusplus::SaveDefaultColumnsToRegistry(void)
 		SaveColumnToRegistry(hColumnsKey,_T("ControlPanelColumns"),&m_ControlPanelColumnList);
 		SaveColumnToRegistry(hColumnsKey,_T("MyComputerColumns"),&m_MyComputerColumnList);
 		SaveColumnToRegistry(hColumnsKey,_T("RealFolderColumns"),&m_RealFolderColumnList);
-		SaveColumnToRegistry(hColumnsKey,_T("RecycleBinColumns"),&m_RecycleBinColumnList);
 		SaveColumnToRegistry(hColumnsKey,_T("PrinterColumns"),&m_PrintersColumnList);
 		SaveColumnToRegistry(hColumnsKey,_T("NetworkColumns"),&m_NetworkConnectionsColumnList);
 		SaveColumnToRegistry(hColumnsKey,_T("NetworkPlacesColumns"),&m_MyNetworkPlacesColumnList);
@@ -568,7 +562,6 @@ void Explorerplusplus::LoadDefaultColumnsFromRegistry(void)
 		m_ControlPanelColumnList.clear();
 		m_MyComputerColumnList.clear();
 		m_RealFolderColumnList.clear();
-		m_RecycleBinColumnList.clear();
 		m_PrintersColumnList.clear();
 		m_NetworkConnectionsColumnList.clear();
 		m_MyNetworkPlacesColumnList.clear();
@@ -576,7 +569,6 @@ void Explorerplusplus::LoadDefaultColumnsFromRegistry(void)
 		LoadColumnFromRegistry(hColumnsKey,_T("ControlPanelColumns"),&m_ControlPanelColumnList);
 		LoadColumnFromRegistry(hColumnsKey,_T("MyComputerColumns"),&m_MyComputerColumnList);
 		LoadColumnFromRegistry(hColumnsKey,_T("RealFolderColumns"),&m_RealFolderColumnList);
-		LoadColumnFromRegistry(hColumnsKey,_T("RecycleBinColumns"),&m_RecycleBinColumnList);
 		LoadColumnFromRegistry(hColumnsKey,_T("PrinterColumns"),&m_PrintersColumnList);
 		LoadColumnFromRegistry(hColumnsKey,_T("NetworkColumns"),&m_NetworkConnectionsColumnList);
 		LoadColumnFromRegistry(hColumnsKey,_T("NetworkPlacesColumns"),&m_MyNetworkPlacesColumnList);

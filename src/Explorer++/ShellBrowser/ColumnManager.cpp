@@ -95,22 +95,6 @@ void CFolderView::SetColumnData(unsigned int ColumnId,int iItem,int iColumnIndex
 			SetExtensionColumnData(m_hListView,iItem,iColumnIndex);
 			break;
 
-		case CM_TITLE:
-			SetSummaryColumnData(m_hListView,iItem,iColumnIndex,PROPERTY_ID_TITLE);
-			break;
-		case CM_SUBJECT:
-			SetSummaryColumnData(m_hListView,iItem,iColumnIndex,PROPERTY_ID_SUBJECT);
-			break;
-		case CM_AUTHOR:
-			SetSummaryColumnData(m_hListView,iItem,iColumnIndex,PROPERTY_ID_AUTHOR);
-			break;
-		case CM_KEYWORDS:
-			SetSummaryColumnData(m_hListView,iItem,iColumnIndex,PROPERTY_ID_KEYWORDS);
-			break;
-		case CM_COMMENT:
-			SetSummaryColumnData(m_hListView,iItem,iColumnIndex,PROPERTY_ID_COMMENT);
-			break;
-
 		case CM_CAMERAMODEL:
 			SetImageColumnData(m_hListView,iItem,iColumnIndex,PropertyTagEquipModel);
 			break;
@@ -1281,11 +1265,6 @@ void CFolderView::SetActiveColumnSet(void)
 		/* My Computer. */
 		pActiveColumnList = &m_MyComputerColumnList;
 	}
-	else if(CompareVirtualFolders(CSIDL_BITBUCKET))
-	{
-		/* Recycle Bin. */
-		pActiveColumnList = &m_RecycleBinColumnList;
-	}
 	else if(CompareVirtualFolders(CSIDL_PRINTERS))
 	{
 		/* Printers virtual folder. */
@@ -1395,26 +1374,6 @@ unsigned int CFolderView::DetermineColumnSortMode(int iColumnId)
 			return FSM_ACCESSED;
 			break;
 
-		case CM_TITLE:
-			return FSM_TITLE;
-			break;
-
-		case CM_SUBJECT:
-			return FSM_SUBJECT;
-			break;
-
-		case CM_AUTHOR:
-			return FSM_AUTHOR;
-			break;
-
-		case CM_KEYWORDS:
-			return FSM_KEYWORDS;
-			break;
-
-		case CM_COMMENT:
-			return FSM_COMMENTS;
-			break;
-
 		case CM_CAMERAMODEL:
 			return FSM_CAMERAMODEL;
 			break;
@@ -1449,14 +1408,6 @@ unsigned int CFolderView::DetermineColumnSortMode(int iColumnId)
 
 		case CM_VIRTUALTYPE:
 			return FSM_VIRTUALTYPE;
-			break;
-
-		case CM_ORIGINALLOCATION:
-			return FSM_ORIGINALLOCATION;
-			break;
-
-		case CM_DATEDELETED:
-			return FSM_DATEDELETED;
 			break;
 
 		case CM_NUMPRINTERDOCUMENTS:
@@ -1611,7 +1562,6 @@ void CFolderView::ExportAllColumns(ColumnExport_t *pce)
 	pce->NetworkConnectionsColumnList	= m_NetworkConnectionsColumnList;
 	pce->PrintersColumnList				= m_PrintersColumnList;
 	pce->RealFolderColumnList			= m_RealFolderColumnList;
-	pce->RecycleBinColumnList			= m_RecycleBinColumnList;
 }
 
 void CFolderView::SaveColumnWidths(void)
@@ -1629,11 +1579,6 @@ void CFolderView::SaveColumnWidths(void)
 	{
 		/* My Computer. */
 		pActiveColumnList = &m_MyComputerColumnList;
-	}
-	else if(CompareVirtualFolders(CSIDL_BITBUCKET))
-	{
-		/* Recycle Bin. */
-		pActiveColumnList = &m_RecycleBinColumnList;
 	}
 	else if(CompareVirtualFolders(CSIDL_PRINTERS))
 	{

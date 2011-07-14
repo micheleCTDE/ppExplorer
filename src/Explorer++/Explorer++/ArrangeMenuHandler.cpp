@@ -49,7 +49,6 @@ void Explorerplusplus::InitializeArrangeMenuItems(void)
 	SetMenuItemInfo(hArrangeMenu,IDM_VIEW_GROUPBY,FALSE,&mi);
 
 	/* <----Real Folder----> */
-
 	ArrangeMenuItem.SortById = IDM_SORTBY_NAME;
 	ArrangeMenuItem.GroupById = IDM_GROUPBY_NAME;
 	m_ArrangeMenuRealFolder.push_back(ArrangeMenuItem);
@@ -67,7 +66,6 @@ void Explorerplusplus::InitializeArrangeMenuItems(void)
 	m_ArrangeMenuRealFolder.push_back(ArrangeMenuItem);
 
 	/* <----My Computer----> */
-
 	ArrangeMenuItem.SortById = IDM_SORTBY_NAME;
 	ArrangeMenuItem.GroupById = IDM_GROUPBY_NAME;
 	m_ArrangeMenuMyComputer.push_back(ArrangeMenuItem);
@@ -84,45 +82,14 @@ void Explorerplusplus::InitializeArrangeMenuItems(void)
 	ArrangeMenuItem.GroupById = IDM_GROUPBY_FREESPACE;
 	m_ArrangeMenuMyComputer.push_back(ArrangeMenuItem);
 
-	ArrangeMenuItem.SortById = IDM_SORTBY_COMMENTS;
-	ArrangeMenuItem.GroupById = IDM_GROUPBY_COMMENTS;
-	m_ArrangeMenuMyComputer.push_back(ArrangeMenuItem);
-
 	/* <----Control Panel----> */
-
 	ArrangeMenuItem.SortById = IDM_SORTBY_NAME;
 	ArrangeMenuItem.GroupById = IDM_GROUPBY_NAME;
 	m_ArrangeMenuControlPanel.push_back(ArrangeMenuItem);
 
-	ArrangeMenuItem.SortById = IDM_SORTBY_COMMENTS;
-	ArrangeMenuItem.GroupById = IDM_GROUPBY_COMMENTS;
+	ArrangeMenuItem.SortById = IDM_SORTBY_VIRTUALCOMMENTS;
+	ArrangeMenuItem.GroupById = IDM_GROUPBY_VIRTUALCOMMENTS;
 	m_ArrangeMenuControlPanel.push_back(ArrangeMenuItem);
-
-	/* <----Recycle Bin----> */
-
-	ArrangeMenuItem.SortById = IDM_SORTBY_NAME;
-	ArrangeMenuItem.GroupById = IDM_GROUPBY_NAME;
-	m_ArrangeMenuRecycleBin.push_back(ArrangeMenuItem);
-
-	ArrangeMenuItem.SortById = IDM_SORTBY_ORIGINALLOCATION;
-	ArrangeMenuItem.GroupById = IDM_GROUPBY_ORIGINALLOCATION;
-	m_ArrangeMenuRecycleBin.push_back(ArrangeMenuItem);
-
-	ArrangeMenuItem.SortById = IDM_SORTBY_DATEDELETED;
-	ArrangeMenuItem.GroupById = IDM_GROUPBY_DATEDELETED;
-	m_ArrangeMenuRecycleBin.push_back(ArrangeMenuItem);
-
-	ArrangeMenuItem.SortById = IDM_SORTBY_SIZE;
-	ArrangeMenuItem.GroupById = IDM_GROUPBY_SIZE;
-	m_ArrangeMenuRecycleBin.push_back(ArrangeMenuItem);
-
-	ArrangeMenuItem.SortById = IDM_SORTBY_TYPE;
-	ArrangeMenuItem.GroupById = IDM_GROUPBY_TYPE;
-	m_ArrangeMenuRecycleBin.push_back(ArrangeMenuItem);
-
-	ArrangeMenuItem.SortById = IDM_SORTBY_DATEMODIFIED;
-	ArrangeMenuItem.GroupById = IDM_GROUPBY_DATEMODIFIED;
-	m_ArrangeMenuRecycleBin.push_back(ArrangeMenuItem);
 }
 
 /*
@@ -155,14 +122,6 @@ UINT Explorerplusplus::GetArrangeMenuItemStringIndex(UINT uItemId)
 
 	case IDM_SORTBY_FREESPACE:
 		return IDS_SORTBY_FREESPACE;
-		break;
-
-	case IDM_SORTBY_DATEDELETED:
-		return IDS_SORTBY_DATEDELETED;
-		break;
-
-	case IDM_SORTBY_ORIGINALLOCATION:
-		return IDS_SORTBY_ORIGINALLOCATION;
 		break;
 
 	case IDM_SORTBY_ATTRIBUTES:
@@ -219,26 +178,6 @@ UINT Explorerplusplus::GetArrangeMenuItemStringIndex(UINT uItemId)
 
 	case IDM_SORTBY_ACCESSED:
 		return IDS_SORTBY_ACCESSED;
-		break;
-
-	case IDM_SORTBY_TITLE:
-		return IDS_SORTBY_TITLE;
-		break;
-
-	case IDM_SORTBY_SUBJECT:
-		return IDS_SORTBY_SUBJECT;
-		break;
-
-	case IDM_SORTBY_AUTHOR:
-		return IDS_SORTBY_AUTHOR;
-		break;
-
-	case IDM_SORTBY_KEYWORDS:
-		return IDS_SORTBY_KEYWORDS;
-		break;
-
-	case IDM_SORTBY_COMMENTS:
-		return IDS_SORTBY_COMMENT;
 		break;
 
 	case IDM_SORTBY_CAMERAMODEL:
@@ -306,10 +245,6 @@ void Explorerplusplus::SetActiveArrangeMenuItems(void)
 	else if(CompareVirtualFolders(CSIDL_CONTROLS))
 	{
 		m_pActiveArrangeMenuItems = &m_ArrangeMenuControlPanel;
-	}
-	else if(CompareVirtualFolders(CSIDL_BITBUCKET))
-	{
-		m_pActiveArrangeMenuItems = &m_ArrangeMenuRecycleBin;
 	}
 	else
 	{
@@ -387,18 +322,6 @@ int Explorerplusplus::DetermineSortModeMenuId(int SortMode)
 			return IDM_SORTBY_FREESPACE;
 			break;
 
-		case FSM_COMMENTS:
-			return IDM_SORTBY_COMMENTS;
-			break;
-
-		case FSM_DATEDELETED:
-			return IDM_SORTBY_DATEDELETED;
-			break;
-
-		case FSM_ORIGINALLOCATION:
-			return IDM_SORTBY_ORIGINALLOCATION;
-			break;
-
 		case FSM_ATTRIBUTES:
 			return IDM_SORTBY_ATTRIBUTES;
 			break;
@@ -453,22 +376,6 @@ int Explorerplusplus::DetermineSortModeMenuId(int SortMode)
 
 		case FSM_ACCESSED:
 			return IDM_SORTBY_ACCESSED;
-			break;
-
-		case FSM_TITLE:
-			return IDM_SORTBY_TITLE;
-			break;
-
-		case FSM_SUBJECT:
-			return IDM_SORTBY_SUBJECT;
-			break;
-
-		case FSM_AUTHOR:
-			return IDM_SORTBY_AUTHOR;
-			break;
-
-		case FSM_KEYWORDS:
-			return IDM_SORTBY_KEYWORDS;
 			break;
 
 		case FSM_CAMERAMODEL:
@@ -551,18 +458,6 @@ int Explorerplusplus::DetermineGroupModeMenuId(int SortMode)
 			return IDM_GROUPBY_FREESPACE;
 			break;
 
-		case FSM_COMMENTS:
-			return IDM_GROUPBY_COMMENTS;
-			break;
-
-		case FSM_DATEDELETED:
-			return IDM_GROUPBY_DATEDELETED;
-			break;
-
-		case FSM_ORIGINALLOCATION:
-			return IDM_GROUPBY_ORIGINALLOCATION;
-			break;
-
 		case FSM_ATTRIBUTES:
 			return IDM_GROUPBY_ATTRIBUTES;
 			break;
@@ -617,22 +512,6 @@ int Explorerplusplus::DetermineGroupModeMenuId(int SortMode)
 
 		case FSM_ACCESSED:
 			return IDM_GROUPBY_ACCESSED;
-			break;
-
-		case FSM_TITLE:
-			return IDM_GROUPBY_TITLE;
-			break;
-
-		case FSM_SUBJECT:
-			return IDM_GROUPBY_SUBJECT;
-			break;
-
-		case FSM_AUTHOR:
-			return IDM_GROUPBY_AUTHOR;
-			break;
-
-		case FSM_KEYWORDS:
-			return IDM_GROUPBY_KEYWORDS;
 			break;
 
 		case FSM_CAMERAMODEL:

@@ -1789,7 +1789,6 @@ void Explorerplusplus::SetAllDefaultColumns(void)
 	SetDefaultRealFolderColumns(&m_RealFolderColumnList);
 	SetDefaultControlPanelColumns(&m_ControlPanelColumnList);
 	SetDefaultMyComputerColumns(&m_MyComputerColumnList);
-	SetDefaultRecycleBinColumns(&m_RecycleBinColumnList);
 	SetDefaultPrintersColumns(&m_PrintersColumnList);
 	SetDefaultNetworkConnectionsColumns(&m_NetworkConnectionsColumnList);
 	SetDefaultMyNetworkPlacesColumns(&m_MyNetworkPlacesColumnList);
@@ -1836,22 +1835,6 @@ void Explorerplusplus::SetDefaultMyComputerColumns(std::list<Column_t> *pColumns
 	{
 		Column.id		= g_MyComputerColumns[i].id;
 		Column.bChecked	= g_MyComputerColumns[i].bChecked;
-		Column.iWidth	= g_RealFolderColumns[i].iWidth;
-		pColumns->push_back(Column);
-	}
-}
-
-void Explorerplusplus::SetDefaultRecycleBinColumns(std::list<Column_t> *pColumns)
-{
-	Column_t Column;
-	int i = 0;
-
-	pColumns->clear();
-
-	for(i = 0;i <SIZEOF_ARRAY(g_RecycleBinColumns);i++)
-	{
-		Column.id		= g_RecycleBinColumns[i].id;
-		Column.bChecked	= g_RecycleBinColumns[i].bChecked;
 		Column.iWidth	= g_RealFolderColumns[i].iWidth;
 		pColumns->push_back(Column);
 	}

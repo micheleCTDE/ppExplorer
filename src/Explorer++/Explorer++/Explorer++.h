@@ -489,7 +489,6 @@ private:
 	void					SetDefaultRealFolderColumns(std::list<Column_t> *pColumns);
 	void					SetDefaultControlPanelColumns(std::list<Column_t> *pColumns);
 	void					SetDefaultMyComputerColumns(std::list<Column_t> *pColumns);
-	void					SetDefaultRecycleBinColumns(std::list<Column_t> *pColumns);
 	void					SetDefaultPrintersColumns(std::list<Column_t> *pColumns);
 	void					SetDefaultNetworkConnectionsColumns(std::list<Column_t> *pColumns);
 	void					SetDefaultMyNetworkPlacesColumns(std::list<Column_t> *pColumns);
@@ -888,7 +887,6 @@ private:
 	std::list<Column_t>		m_RealFolderColumnList;
 	std::list<Column_t>		m_MyComputerColumnList;
 	std::list<Column_t>		m_ControlPanelColumnList;
-	std::list<Column_t>		m_RecycleBinColumnList;
 	std::list<Column_t>		m_PrintersColumnList;
 	std::list<Column_t>		m_NetworkConnectionsColumnList;
 	std::list<Column_t>		m_MyNetworkPlacesColumnList;
@@ -956,7 +954,6 @@ private:
 	std::list<ArrangeMenuItem_t>	m_ArrangeMenuRealFolder;
 	std::list<ArrangeMenuItem_t>	m_ArrangeMenuMyComputer;
 	std::list<ArrangeMenuItem_t>	m_ArrangeMenuControlPanel;
-	std::list<ArrangeMenuItem_t>	m_ArrangeMenuRecycleBin;
 
 	/* Mousewheel. */
 	int						m_zDeltaTotal;

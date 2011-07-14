@@ -48,7 +48,6 @@ typedef struct
 	std::list<Column_t>	RealFolderColumnList;
 	std::list<Column_t>	MyComputerColumnList;
 	std::list<Column_t>	ControlPanelColumnList;
-	std::list<Column_t>	RecycleBinColumnList;
 	std::list<Column_t>	PrintersColumnList;
 	std::list<Column_t>	NetworkConnectionsColumnList;
 	std::list<Column_t>	MyNetworkPlacesColumnList;
@@ -75,7 +74,6 @@ typedef struct
 	std::list<Column_t>	*pRealFolderColumnList;
 	std::list<Column_t>	*pMyComputerColumnList;
 	std::list<Column_t>	*pControlPanelColumnList;
-	std::list<Column_t>	*pRecycleBinColumnList;
 	std::list<Column_t>	*pPrintersColumnList;
 	std::list<Column_t>	*pNetworkConnectionsColumnList;
 	std::list<Column_t>	*pMyNetworkPlacesColumnList;
@@ -94,9 +92,6 @@ typedef enum
 	FSM_TYPE				= 4,
 	FSM_TOTALSIZE			= 5,
 	FSM_FREESPACE			= 6,
-	FSM_COMMENTS			= 7,
-	FSM_DATEDELETED			= 8,
-	FSM_ORIGINALLOCATION	= 9,
 	FSM_ATTRIBUTES			= 10,
 	FSM_REALSIZE			= 11,
 	FSM_SHORTNAME			= 12,
@@ -113,11 +108,6 @@ typedef enum
 	FSM_EXTENSION			= 21,
 	FSM_CREATED				= 22,
 	FSM_ACCESSED			= 23,
-
-	FSM_TITLE				= 24,
-	FSM_SUBJECT				= 25,
-	FSM_AUTHOR				= 26,
-	FSM_KEYWORDS			= 27,
 
 	FSM_CAMERAMODEL			= 29,
 	FSM_DATETAKEN			= 30,
@@ -173,13 +163,6 @@ typedef enum
 	CM_CREATED				= 17,
 	CM_ACCESSED				= 18,
 
-	/* File summary information. */
-	CM_TITLE				= 19,
-	CM_SUBJECT				= 20,
-	CM_AUTHOR				= 21,
-	CM_KEYWORDS				= 22,
-	CM_COMMENT				= 23,
-
 	/* Photo data. */
 	CM_CAMERAMODEL			= 24,
 	CM_DATETAKEN			= 25,
@@ -194,10 +177,6 @@ typedef enum
 	CM_FREESPACE			= 30,
 	CM_FILESYSTEM			= 31,
 	CM_VIRTUALTYPE			= 32,
-
-	/* Recycle Bin. */
-	CM_ORIGINALLOCATION		= 33,
-	CM_DATEDELETED			= 34,
 
 	/* Printer columns. */
 	CM_NUMPRINTERDOCUMENTS	= 35,

@@ -306,28 +306,6 @@ int CALLBACK CFolderView::SortByDateModified(LPARAM lParam1,LPARAM lParam2)
 	return SortByDate(lParam1,lParam2,DATE_MODIFIED);
 }
 
-int CALLBACK SortByDateDeletedStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
-{
-	CFolderView	*pFolderView = NULL;
-
-	pFolderView = (CFolderView *)lParamSort;
-
-	return pFolderView->SortByDateDeleted(lParam1,lParam2);
-}
-
-/* TODO: Implement. */
-int CFolderView::SortByDateDeleted(LPARAM lParam1,LPARAM lParam2)
-{
-	int			ReturnValue;
-
-	ReturnValue = 0;
-
-	if(!IsSortAscending())
-		ReturnValue = -ReturnValue;
-
-	return ReturnValue;
-}
-
 /*
 DateType:
 0 - Created.
@@ -487,28 +465,6 @@ int CALLBACK SortByFreeSpaceStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort
 	pFolderView = (CFolderView *)lParamSort;
 
 	return pFolderView->SortByTotalSize(lParam1,lParam2,FALSE);
-}
-
-int CALLBACK SortByOriginalLocationStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
-{
-	CFolderView	*pFolderView = NULL;
-
-	pFolderView = (CFolderView *)lParamSort;
-
-	return pFolderView->SortByOriginalLocation(lParam1,lParam2);
-}
-
-/* TODO: Implement. */
-int CALLBACK CFolderView::SortByOriginalLocation(LPARAM lParam1,LPARAM lParam2)
-{
-	int			ReturnValue;
-
-	ReturnValue = 0;
-
-	if(!IsSortAscending())
-			ReturnValue = -ReturnValue;
-
-	return ReturnValue;
 }
 
 int CALLBACK SortByAttributesStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
@@ -1135,135 +1091,6 @@ int CALLBACK SortByDateAccessedStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamS
 int CALLBACK CFolderView::SortByDateAccessed(LPARAM lParam1,LPARAM lParam2)
 {
 	return SortByDate(lParam1,lParam2,DATE_ACCESSED);
-}
-
-int CALLBACK SortByTitleStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
-{
-	CFolderView	*pFolderView = NULL;
-
-	pFolderView = (CFolderView *)lParamSort;
-
-	return pFolderView->SortByTitle(lParam1,lParam2);
-}
-
-int CALLBACK CFolderView::SortByTitle(LPARAM lParam1,LPARAM lParam2)
-{
-	return SortBySummaryProperty(lParam1,lParam2,PROPERTY_ID_TITLE);
-}
-
-int CALLBACK SortBySubjectStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
-{
-	CFolderView	*pFolderView = NULL;
-
-	pFolderView = (CFolderView *)lParamSort;
-
-	return pFolderView->SortBySubject(lParam1,lParam2);
-}
-
-int CALLBACK CFolderView::SortBySubject(LPARAM lParam1,LPARAM lParam2)
-{
-	return SortBySummaryProperty(lParam1,lParam2,PROPERTY_ID_SUBJECT);
-}
-
-int CALLBACK SortByAuthorStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
-{
-	CFolderView	*pFolderView = NULL;
-
-	pFolderView = (CFolderView *)lParamSort;
-
-	return pFolderView->SortByAuthor(lParam1,lParam2);
-}
-
-int CALLBACK CFolderView::SortByAuthor(LPARAM lParam1,LPARAM lParam2)
-{
-	return SortBySummaryProperty(lParam1,lParam2,PROPERTY_ID_AUTHOR);
-}
-
-int CALLBACK SortByKeywordsStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
-{
-	CFolderView	*pFolderView = NULL;
-
-	pFolderView = (CFolderView *)lParamSort;
-
-	return pFolderView->SortByKeywords(lParam1,lParam2);
-}
-
-int CALLBACK CFolderView::SortByKeywords(LPARAM lParam1,LPARAM lParam2)
-{
-	return SortBySummaryProperty(lParam1,lParam2,PROPERTY_ID_KEYWORDS);
-}
-
-int CALLBACK SortByCommentsStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
-{
-	CFolderView	*pFolderView = NULL;
-
-	pFolderView = (CFolderView *)lParamSort;
-
-	return pFolderView->SortByComments(lParam1,lParam2);
-}
-
-int CALLBACK CFolderView::SortByComments(LPARAM lParam1,LPARAM lParam2)
-{
-	return SortBySummaryProperty(lParam1,lParam2,PROPERTY_ID_COMMENT);
-}
-
-int CALLBACK CFolderView::SortBySummaryProperty(LPARAM lParam1,LPARAM lParam2,DWORD dwPropertyType)
-{
-	WIN32_FIND_DATA	*File1 = NULL;
-	WIN32_FIND_DATA	*File2 = NULL;
-	TCHAR			FullFileName1[MAX_PATH];
-	TCHAR			FullFileName2[MAX_PATH];
-	TCHAR			szPropertyBuf1[512];
-	TCHAR			szPropertyBuf2[512];
-	BOOL			IsFolder1;
-	BOOL			IsFolder2;
-	int				ReturnValue;
-
-	File1 = &m_pwfdFiles[(int)lParam1];
-	File2 = &m_pwfdFiles[(int)lParam2];
-
-	IsFolder1 = (File1->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
-	IsFolder2 = (File2->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
-	
-	if(IsFolder1 && IsFolder2)
-	{
-		ReturnValue = StrCmpI(File1->cFileName,File2->cFileName);
-
-		if(!IsSortAscending())
-			ReturnValue = -ReturnValue;
-
-		return ReturnValue;
-	}
-
-	if(IsFolder1)
-	{
-		ReturnValue = -1;
-
-		return ReturnValue;
-	}
-
-	if(IsFolder2)
-	{
-		ReturnValue = 1;
-
-		return ReturnValue;
-	}
-
-	PathCombine(FullFileName1,m_CurDir,File1->cFileName);
-	PathCombine(FullFileName2,m_CurDir,File2->cFileName);
-
-	ReadFileProperty(FullFileName1,dwPropertyType,szPropertyBuf1,
-	SIZEOF_ARRAY(szPropertyBuf1));
-
-	ReadFileProperty(FullFileName2,dwPropertyType,szPropertyBuf2,
-	SIZEOF_ARRAY(szPropertyBuf2));
-
-	ReturnValue = lstrcmp(szPropertyBuf1,szPropertyBuf2);
-
-	if(!IsSortAscending())
-			ReturnValue = -ReturnValue;
-
-	return ReturnValue;
 }
 
 int CALLBACK SortByCameraModelStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)

@@ -30,10 +30,9 @@ need to be included here. */
 #define VALIDATE_REALFOLDER_COLUMNS			0
 #define VALIDATE_CONTROLPANEL_COLUMNS		1
 #define VALIDATE_MYCOMPUTER_COLUMNS			2
-#define VALIDATE_RECYCLEBIN_COLUMNS			3
-#define VALIDATE_PRINTERS_COLUMNS			4
-#define VALIDATE_NETWORKCONNECTIONS_COLUMNS	5
-#define VALIDATE_MYNETWORKPLACES_COLUMNS	6
+#define VALIDATE_PRINTERS_COLUMNS			3
+#define VALIDATE_NETWORKCONNECTIONS_COLUMNS	4
+#define VALIDATE_MYNETWORKPLACES_COLUMNS	5
 
 #define DEFAULT_UNKNOWN_ICON				3
 
@@ -151,8 +150,7 @@ static const UINT RealFolderSortModes[] =
 FSM_REALSIZE,FSM_SHORTNAME,FSM_OWNER,FSM_PRODUCTNAME,
 FSM_COMPANY,FSM_DESCRIPTION,FSM_FILEVERSION,FSM_PRODUCTVERSION,
 FSM_SHORTCUTTO,FSM_HARDLINKS,FSM_EXTENSION,FSM_CREATED,
-FSM_ACCESSED,FSM_TITLE,FSM_SUBJECT,FSM_AUTHOR,FSM_KEYWORDS,
-FSM_COMMENTS,FSM_CAMERAMODEL,FSM_DATETAKEN,FSM_WIDTH,FSM_HEIGHT};
+FSM_ACCESSED,FSM_CAMERAMODEL,FSM_DATETAKEN,FSM_WIDTH,FSM_HEIGHT};
 
 static const UINT ControlPanelSortModes[] =
 {FSM_NAME,FSM_VIRTUALCOMMENTS};
@@ -160,10 +158,6 @@ static const UINT ControlPanelSortModes[] =
 static const UINT MyComputerSortModes[] =
 {FSM_NAME,FSM_VIRTUALTYPE,FSM_TOTALSIZE,FSM_FREESPACE,
 FSM_VIRTUALCOMMENTS,FSM_FILESYSTEM};
-
-static const UINT RecycleBinSortModes[] =
-{FSM_NAME,FSM_ORIGINALLOCATION,FSM_DATEDELETED,
-FSM_SIZE,FSM_TYPE,FSM_DATEMODIFIED};
 
 static const UINT PrintersSortModes[] =
 {FSM_NAME,FSM_NUMPRINTERDOCUMENTS,FSM_PRINTERSTATUS,
@@ -186,9 +180,6 @@ int CALLBACK SortBySizeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByNameStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByTotalSizeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByFreeSpaceStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByCommentsStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByDateDeletedStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByOriginalLocationStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByAttributesStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByRealSizeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByShortNameStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
@@ -203,10 +194,6 @@ int CALLBACK SortByHardlinksStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort
 int CALLBACK SortByExtensionStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByDateCreatedStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByDateAccessedStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByTitleStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortBySubjectStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByAuthorStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByKeywordsStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByCameraModelStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByDateTakenStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByWidthStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
@@ -361,9 +348,6 @@ public:
 	int CALLBACK		SortByType(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByDateModified(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL bTotalSize);
-	int CALLBACK		SortByComments(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByDateDeleted(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByOriginalLocation(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByAttributes(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByRealSize(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByShortName(LPARAM lParam1,LPARAM lParam2);
@@ -379,11 +363,6 @@ public:
 	int CALLBACK		SortByExtension(LPARAM lParam1,LPARAM lParam2);
 	int	CALLBACK		SortByDateCreated(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByDateAccessed(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByTitle(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortBySubject(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByAuthor(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByKeywords(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortBySummaryProperty(LPARAM lParam1,LPARAM lParam2,DWORD dwPropertyType);
 	int CALLBACK		SortByCameraModel(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByDateTaken(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByWidth(LPARAM lParam1,LPARAM lParam2);
@@ -520,7 +499,6 @@ private:
 	void				DetermineItemTypeGroupVirtual(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
 	void				DetermineItemTotalSizeGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
 	void				DetermineItemFreeSpaceGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
-	void				DetermineItemCommentGroup(int iItemInternal,DWORD dwPropertyType,TCHAR *szGroupHeader,int cchMax);
 
 	/* Other grouping support. */
 	int					CheckGroup(TCHAR *szGroupHeader,PFNLVGROUPCOMPARE pfnGroupCompare);
@@ -690,7 +668,6 @@ private:
 	std::list<Column_t>	m_RealFolderColumnList;
 	std::list<Column_t>	m_MyComputerColumnList;
 	std::list<Column_t>	m_ControlPanelColumnList;
-	std::list<Column_t>	m_RecycleBinColumnList;
 	std::list<Column_t>	m_PrintersColumnList;
 	std::list<Column_t>	m_NetworkConnectionsColumnList;
 	std::list<Column_t>	m_MyNetworkPlacesColumnList;

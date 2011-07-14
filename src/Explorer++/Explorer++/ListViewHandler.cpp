@@ -1295,11 +1295,6 @@ int Explorerplusplus::GetColumnHeaderMenuList(unsigned int **pHeaderList)
 		*pHeaderList = g_ControlPanelHeaderList;
 		nItems = sizeof(g_ControlPanelHeaderList) / sizeof(g_ControlPanelHeaderList[0]);
 	}
-	else if(CompareVirtualFolders(CSIDL_BITBUCKET))
-	{
-		*pHeaderList = g_RecycleBinHeaderList;
-		nItems = sizeof(g_RecycleBinHeaderList) / sizeof(g_RecycleBinHeaderList[0]);
-	}
 	else if(CompareVirtualFolders(CSIDL_CONNECTIONS))
 	{
 		*pHeaderList = g_NetworkConnectionsHeaderList;

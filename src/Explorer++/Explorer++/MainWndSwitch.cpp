@@ -596,14 +596,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnSortBy(FSM_FREESPACE);
 			break;
 
-		case IDM_SORTBY_DATEDELETED:
-			OnSortBy(FSM_DATEDELETED);
-			break;
-
-		case IDM_SORTBY_ORIGINALLOCATION:
-			OnSortBy(FSM_ORIGINALLOCATION);
-			break;
-
 		case IDM_SORTBY_ATTRIBUTES:
 			OnSortBy(FSM_ATTRIBUTES);
 			break;
@@ -658,26 +650,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDM_SORTBY_ACCESSED:
 			OnSortBy(FSM_ACCESSED);
-			break;
-
-		case IDM_SORTBY_TITLE:
-			OnSortBy(FSM_TITLE);
-			break;
-
-		case IDM_SORTBY_SUBJECT:
-			OnSortBy(FSM_SUBJECT);
-			break;
-
-		case IDM_SORTBY_AUTHOR:
-			OnSortBy(FSM_AUTHOR);
-			break;
-
-		case IDM_SORTBY_KEYWORDS:
-			OnSortBy(FSM_KEYWORDS);
-			break;
-
-		case IDM_SORTBY_COMMENTS:
-			OnSortBy(FSM_COMMENTS);
 			break;
 
 		case IDM_SORTBY_CAMERAMODEL:
@@ -752,14 +724,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnGroupBy(FSM_FREESPACE);
 			break;
 
-		case IDM_GROUPBY_DATEDELETED:
-			OnGroupBy(FSM_DATEDELETED);
-			break;
-
-		case IDM_GROUPBY_ORIGINALLOCATION:
-			OnGroupBy(FSM_ORIGINALLOCATION);
-			break;
-
 		case IDM_GROUPBY_ATTRIBUTES:
 			OnGroupBy(FSM_ATTRIBUTES);
 			break;
@@ -814,26 +778,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDM_GROUPBY_ACCESSED:
 			OnGroupBy(FSM_ACCESSED);
-			break;
-
-		case IDM_GROUPBY_TITLE:
-			OnGroupBy(FSM_TITLE);
-			break;
-
-		case IDM_GROUPBY_SUBJECT:
-			OnGroupBy(FSM_SUBJECT);
-			break;
-
-		case IDM_GROUPBY_AUTHOR:
-			OnGroupBy(FSM_AUTHOR);
-			break;
-
-		case IDM_GROUPBY_KEYWORDS:
-			OnGroupBy(FSM_KEYWORDS);
-			break;
-
-		case IDM_GROUPBY_COMMENTS:
-			OnGroupBy(FSM_COMMENTS);
 			break;
 
 		case IDM_GROUPBY_CAMERAMODEL:
@@ -928,7 +872,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 				LPITEMIDLIST pidl = NULL;
 				LPITEMIDLIST pidlDrives = NULL;
 				LPITEMIDLIST pidlControls = NULL;
-				LPITEMIDLIST pidlBitBucket = NULL;
 				LPITEMIDLIST pidlPrinters = NULL;
 				LPITEMIDLIST pidlConnections = NULL;
 				LPITEMIDLIST pidlNetwork = NULL;
@@ -939,7 +882,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 				SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidlDrives);
 				SHGetFolderLocation(NULL,CSIDL_CONTROLS,NULL,0,&pidlControls);
-				SHGetFolderLocation(NULL,CSIDL_BITBUCKET,NULL,0,&pidlBitBucket);
 				SHGetFolderLocation(NULL,CSIDL_PRINTERS,NULL,0,&pidlPrinters);
 				SHGetFolderLocation(NULL,CSIDL_CONNECTIONS,NULL,0,&pidlConnections);
 				SHGetFolderLocation(NULL,CSIDL_NETWORK,NULL,0,&pidlNetwork);
@@ -953,10 +895,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 				else if(pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlControls) == 0)
 				{
 					m_ControlPanelColumnList = pActiveColumnList;
-				}
-				else if(pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlBitBucket) == 0)
-				{
-					m_RecycleBinColumnList = pActiveColumnList;
 				}
 				else if(pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlPrinters) == 0)
 				{
@@ -1078,10 +1016,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDM_GO_DESKTOP:
 			GotoFolder(CSIDL_DESKTOP);
-			break;
-
-		case IDM_GO_RECYCLEBIN:
-			GotoFolder(CSIDL_BITBUCKET);
 			break;
 
 		case IDM_GO_CONTROLPANEL:

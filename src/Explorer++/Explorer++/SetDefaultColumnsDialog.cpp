@@ -29,9 +29,8 @@ const TCHAR CSetDefaultColumnsDialogPersistentSettings::SETTINGS_KEY[] = _T("Set
 
 CSetDefaultColumnsDialog::CSetDefaultColumnsDialog(HINSTANCE hInstance,int iResource,HWND hParent,
 	IExplorerplusplus *pexpp,std::list<Column_t> *pRealFolderColumnList,std::list<Column_t> *pMyComputerColumnList,
-	std::list<Column_t> *pControlPanelColumnList,std::list<Column_t> *pRecycleBinColumnList,
-	std::list<Column_t> *pPrintersColumnList,std::list<Column_t> *pNetworkConnectionsColumnList,
-	std::list<Column_t> *pMyNetworkPlacesColumnList) :
+	std::list<Column_t> *pControlPanelColumnList,std::list<Column_t> *pPrintersColumnList,
+	std::list<Column_t> *pNetworkConnectionsColumnList,std::list<Column_t> *pMyNetworkPlacesColumnList) :
 CBaseDialog(hInstance,iResource,hParent,true)
 {
 	m_pexpp = pexpp;
@@ -39,7 +38,6 @@ CBaseDialog(hInstance,iResource,hParent,true)
 	m_pRealFolderColumnList			= pRealFolderColumnList;
 	m_pMyComputerColumnList			= pMyComputerColumnList;
 	m_pControlPanelColumnList		= pControlPanelColumnList;
-	m_pRecycleBinColumnList			= pRecycleBinColumnList;
 	m_pPrintersColumnList			= pPrintersColumnList;
 	m_pNetworkConnectionsColumnList	= pNetworkConnectionsColumnList;
 	m_pMyNetworkPlacesColumnList	= pMyNetworkPlacesColumnList;
@@ -82,10 +80,6 @@ BOOL CSetDefaultColumnsDialog::OnInitDialog()
 	GetCsidlFolderName(CSIDL_PRINTERS,szFolderName,SHGDN_INFOLDER);
 	iPos = static_cast<int>(SendMessage(hComboBox,CB_INSERTSTRING,static_cast<WPARAM>(-1),reinterpret_cast<LPARAM>(szFolderName)));
 	m_FolderMap.insert(std::tr1::unordered_map<int,FolderType_t>::value_type(iPos,FOLDER_TYPE_PRINTERS));
-
-	GetCsidlFolderName(CSIDL_BITBUCKET,szFolderName,SHGDN_INFOLDER);
-	iPos = static_cast<int>(SendMessage(hComboBox,CB_INSERTSTRING,static_cast<WPARAM>(-1),reinterpret_cast<LPARAM>(szFolderName)));
-	m_FolderMap.insert(std::tr1::unordered_map<int,FolderType_t>::value_type(iPos,FOLDER_TYPE_RECYCLE_BIN));
 
 	auto FolderType = m_psdcdps->m_FolderType;
 	auto itr = std::find_if(m_FolderMap.begin(),m_FolderMap.end(),
@@ -356,10 +350,6 @@ std::list<Column_t> *CSetDefaultColumnsDialog::GetCurrentColumnList(FolderType_t
 
 	case FOLDER_TYPE_PRINTERS:
 		return m_pPrintersColumnList;
-		break;
-
-	case FOLDER_TYPE_RECYCLE_BIN:
-		return m_pRecycleBinColumnList;
 		break;
 	}
 

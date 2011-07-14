@@ -12,13 +12,6 @@ Windows. */
 
 #define MAX_STRING_LENGTH	512
 
-/* SummaryInformation stream constants. */
-#define PROPERTY_ID_TITLE		0x02
-#define PROPERTY_ID_SUBJECT		0x03
-#define PROPERTY_ID_AUTHOR		0x04
-#define PROPERTY_ID_KEYWORDS	0x05
-#define PROPERTY_ID_COMMENT		0x06
-
 /* DocumentSummaryInformation stream. */
 #define PROPERTY_ID_CATEGORY	0x02
 

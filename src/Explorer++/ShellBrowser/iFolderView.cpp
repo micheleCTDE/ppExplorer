@@ -501,7 +501,6 @@ void CFolderView::SetUserOptions(InitialSettings_t *is)
 	m_NetworkConnectionsColumnList=*is->pNetworkConnectionsColumnList;
 	m_PrintersColumnList=*is->pPrintersColumnList;
 	m_RealFolderColumnList=*is->pRealFolderColumnList;
-	m_RecycleBinColumnList=*is->pRecycleBinColumnList;
 
 	NListView::SetGridlines(m_hListView,m_bGridlinesActive);
 }
