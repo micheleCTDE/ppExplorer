@@ -77,8 +77,7 @@ typedef struct
 
 static const int ToolbarButtons[] =
 {TOOLBAR_BACK,TOOLBAR_FORWARD,TOOLBAR_UP,
-TOOLBAR_FOLDERS,TOOLBAR_COPYTO,TOOLBAR_MOVETO,
-TOOLBAR_NEWFOLDER,TOOLBAR_CUT,TOOLBAR_COPY,
+TOOLBAR_FOLDERS,TOOLBAR_NEWFOLDER,TOOLBAR_CUT,TOOLBAR_COPY,
 TOOLBAR_PASTE,TOOLBAR_DELETE,TOOLBAR_VIEWS,
 TOOLBAR_SEARCH,TOOLBAR_PROPERTIES,TOOLBAR_REFRESH,TOOLBAR_APPLYFILTER};
 
@@ -617,7 +616,6 @@ private:
 	int						DetermineGroupModeMenuId(int SortMode);
 
 	/* File operations. */
-	void					CopyToFolder(BOOL bMove);
 	void					GotoFolder(int FolderCSIDL);
 	void					OpenAllSelectedItems(BOOL bOpenInNewTab);
 	void					OpenListViewItem(int iItem,BOOL bOpenInNewTab,BOOL bOpenInNewWindow);

@@ -67,12 +67,6 @@ void Explorerplusplus::SetInitialToolbarButtons(void)
 	tb.iItemID		= TOOLBAR_NEWFOLDER;
 	m_tbInitial.push_back(tb);
 
-	tb.iItemID		= TOOLBAR_COPYTO;
-	m_tbInitial.push_back(tb);
-
-	tb.iItemID		= TOOLBAR_MOVETO;
-	m_tbInitial.push_back(tb);
-
 	tb.iItemID		= TOOLBAR_SEPARATOR;
 	m_tbInitial.push_back(tb);
 
@@ -117,14 +111,6 @@ int Explorerplusplus::LookupToolbarButtonTextID(int iButtonID)
 
 	case TOOLBAR_FOLDERS:
 		return IDS_TOOLBAR_FOLDERS;
-		break;
-
-	case TOOLBAR_COPYTO:
-		return IDS_TOOLBAR_COPYTO;
-		break;
-
-	case TOOLBAR_MOVETO:
-		return IDS_TOOLBAR_MOVETO;
 		break;
 
 	case TOOLBAR_NEWFOLDER:
@@ -211,14 +197,6 @@ int Explorerplusplus::LookupToolbarButtonImage(int iButtonID)
 			return SHELLIMAGES_FOLDERS;
 			break;
 
-		case TOOLBAR_COPYTO:
-			return SHELLIMAGES_COPYTO;
-			break;
-
-		case TOOLBAR_MOVETO:
-			return SHELLIMAGES_MOVETO;
-			break;
-
 		case TOOLBAR_NEWFOLDER:
 			return SHELLIMAGES_NEWFOLDER;
 			break;
@@ -281,90 +259,34 @@ int Explorerplusplus::LookupToolbarButtonImage(int iButtonID)
 
 BYTE Explorerplusplus::LookupToolbarButtonExtraStyles(int iButtonID)
 {
-	switch(iButtonID)
+	switch (iButtonID)
 	{
-		case TOOLBAR_SEPARATOR:
-			return 0;
-			break;
-
 		case TOOLBAR_BACK:
-			return BTNS_DROPDOWN;
-			break;
-
+		case TOOLBAR_VIEWS:
 		case TOOLBAR_FORWARD:
 			return BTNS_DROPDOWN;
 			break;
 
+		case TOOLBAR_SEPARATOR:
 		case TOOLBAR_UP:
+		case TOOLBAR_NEWFOLDER:
+		case TOOLBAR_COPY:
+		case TOOLBAR_CUT:
+		case TOOLBAR_PASTE:
+		case TOOLBAR_DELETE:
+		case TOOLBAR_SEARCH:
+		case TOOLBAR_APPLYFILTER:
+		case TOOLBAR_PROPERTIES:
+		case TOOLBAR_REFRESH:
+		case TOOLBAR_ADDBOOKMARK:
+		case TOOLBAR_ORGANIZEBOOKMARKS:
+		case TOOLBAR_NEWTAB:
+		case TOOLBAR_SHOWCOMMANDPROMPT:
 			return 0;
 			break;
 
 		case TOOLBAR_FOLDERS:
 			return BTNS_SHOWTEXT | BTNS_CHECK;
-			break;
-
-		case TOOLBAR_COPYTO:
-			return 0;
-			break;
-
-		case TOOLBAR_MOVETO:
-			return 0;
-			break;
-
-		case TOOLBAR_NEWFOLDER:
-			return 0;
-			break;
-
-		case TOOLBAR_COPY:
-			return 0;
-			break;
-
-		case TOOLBAR_CUT:
-			return 0;
-			break;
-
-		case TOOLBAR_PASTE:
-			return 0;
-			break;
-
-		case TOOLBAR_DELETE:
-			return 0;
-			break;
-
-		case TOOLBAR_VIEWS:
-			return BTNS_DROPDOWN;
-			break;
-
-		case TOOLBAR_SEARCH:
-			return 0;
-			break;
-
-		case TOOLBAR_APPLYFILTER:
-			return 0;
-			break;
-
-		case TOOLBAR_PROPERTIES:
-			return 0;
-			break;
-
-		case TOOLBAR_REFRESH:
-			return 0;
-			break;
-
-		case TOOLBAR_ADDBOOKMARK:
-			return 0;
-			break;
-
-		case TOOLBAR_ORGANIZEBOOKMARKS:
-			return 0;
-			break;
-
-		case TOOLBAR_NEWTAB:
-			return 0;
-			break;
-
-		case TOOLBAR_SHOWCOMMANDPROMPT:
-			return 0;
 			break;
 	}
 
@@ -394,18 +316,6 @@ void Explorerplusplus::AddStringsToMainToolbar(void)
 	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
 
 	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_FOLDERS),
-		szText,SIZEOF_ARRAY(szText));
-	/* Double NULL terminated. */
-	szText[lstrlen(szText) + 1] = '\0';
-	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
-
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_COPYTO),
-		szText,SIZEOF_ARRAY(szText));
-	/* Double NULL terminated. */
-	szText[lstrlen(szText) + 1] = '\0';
-	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
-
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_MOVETO),
 		szText,SIZEOF_ARRAY(szText));
 	/* Double NULL terminated. */
 	szText[lstrlen(szText) + 1] = '\0';
@@ -508,8 +418,6 @@ void Explorerplusplus::HandleToolbarItemStates(void)
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,TOOLBAR_UP,m_pActiveShellBrowser->CanBrowseUp());
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,TOOLBAR_BACK,m_pActiveShellBrowser->IsBackHistory());
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,TOOLBAR_FORWARD,m_pActiveShellBrowser->IsForwardHistory());
-	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_COPYTO,CanCutOrCopySelection() && GetFocus() != m_hTreeView);
-	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_MOVETO,CanCutOrCopySelection() && GetFocus() != m_hTreeView);
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_COPY,CanCutOrCopySelection());
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_CUT,CanCutOrCopySelection());
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_PASTE,CanPaste());

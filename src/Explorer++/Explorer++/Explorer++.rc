@@ -571,9 +571,6 @@ BEGIN
         MENUITEM "&Delete\tDelete",             IDM_FILE_DELETE
         MENUITEM "Rena&me\tF2",                 IDM_FILE_RENAME
         MENUITEM SEPARATOR
-        MENUITEM "Copy To &Folder\tCtrl+Shift+C", IDM_EDIT_COPYTOFOLDER
-        MENUITEM "Mo&ve To Folder\tCtrl+Shift+M", IDM_EDIT_MOVETOFOLDER
-        MENUITEM SEPARATOR
         MENUITEM "Save File S&lack...",         IDM_EDIT_SHOWFILESLACK
         MENUITEM "&Resolve Link",               IDM_EDIT_RESOLVELINK
     END
@@ -964,8 +961,6 @@ BEGIN
     IDM_EDIT_COPY           "Copies the selected items and place them on the clipboard"
     IDM_EDIT_PASTE          "Paste any files that are on the clipboard"
     IDM_EDIT_PASTESHORTCUT  "Creates a shortcut to any files on the clipboard"
-    IDM_EDIT_COPYTOFOLDER   "Copies the selected items into another folder"
-    IDM_EDIT_MOVETOFOLDER   "Moves the selected items into another folder"
     IDM_EDIT_SELECTALL      "Selects all items in the current tab"
     IDM_EDIT_INVERTSELECTION 
                             "Selects the items that are not selected; deselects the ones that are"
@@ -1163,13 +1158,7 @@ BEGIN
     IDS_TOOLBAR_BACK        "Back"
     IDS_TOOLBAR_FORWARD     "Forward"
     IDS_TOOLBAR_UP          "Up"
-END
-
-STRINGTABLE
-BEGIN
     IDS_TOOLBAR_FOLDERS     "Folders"
-    IDS_TOOLBAR_COPYTO      "Copy To"
-    IDS_TOOLBAR_MOVETO      "Move To"
 END
 
 STRINGTABLE
@@ -1444,8 +1433,6 @@ BEGIN
     IDS_ABOUT_UNICODE_BUILD "Unicode build"
     IDS_SEARCH_OPEN_FILE_LOCATION "Open file location"
     IDS_SEARCH_OPEN_FOLDER_LOCATION "Open folder location"
-    IDS_GENERAL_COPY_TO_FOLDER_TITLE 
-                            "Select a folder to copy the selected files to, then press OK"
     IDS_GENERAL_COLOR_RULE_COMPRESSED "Compressed files"
     IDS_GENERAL_COLOR_RULE_ENCRYPTED "Encrypted files"
     IDS_GENERAL_OPEN_IN_NEW_TAB "Open in New Tab"
@@ -1455,43 +1442,10 @@ END
 
 STRINGTABLE
 BEGIN
-    IDS_GENERAL_TRANSLATION_DLL_VERSION_MISMATCH_CHINESE_SIMPLIFIED 
-                            "?????DLL?????????????"
-    IDS_GENERAL_TRANSLATION_DLL_VERSION_MISMATCH_CZECH 
-                            "verze uvedených prekladu DLL neodpovídá verzi spustitelného souboru."
-    IDS_GENERAL_TRANSLATION_DLL_VERSION_MISMATCH_DANISH 
-                            "Den version af den angivne oversættelse DLL passer ikke den version af den eksekverbare."
-    IDS_GENERAL_TRANSLATION_DLL_VERSION_MISMATCH_DUTCH 
-                            "De versie van de opgegeven DLL vertaling komt niet overeen met de versie van het uitvoerbare."
-    IDS_GENERAL_TRANSLATION_DLL_VERSION_MISMATCH_FRENCH 
-                            "La version de la DLL de traduction spécifié ne correspond pas à la version de l'exécutable."
-    IDS_GENERAL_TRANSLATION_DLL_VERSION_MISMATCH_GERMAN 
-                            "Die Version des angegebenen DLL Übersetzung stimmt nicht mit der Version der ausführbaren Datei."
-    IDS_GENERAL_TRANSLATION_DLL_VERSION_MISMATCH_ITALIAN 
-                            "La versione della DLL traduzione specificata non corrisponde alla versione del file eseguibile."
-    IDS_GENERAL_TRANSLATION_DLL_VERSION_MISMATCH_JAPANESE 
-                            "???????DLL??????????????????????????????"
-END
-
-STRINGTABLE
-BEGIN
-    IDS_GENERAL_TRANSLATION_DLL_VERSION_MISMATCH_KOREAN 
-                            "??? ?? DLL? ??? ?? ??? ??? ???? ????."
-    IDS_GENERAL_TRANSLATION_DLL_VERSION_MISMATCH_NORWEGIAN 
-                            "Den versjonen av den angitte oversettelsen DLL samsvarer ikke med den versjonen av kjørbare."
-    IDS_GENERAL_TRANSLATION_DLL_VERSION_MISMATCH_PORTUGUESE 
-                            "A versão da tradução DLL especificada não coincide com a versão do executável."
-    IDS_GENERAL_TRANSLATION_DLL_VERSION_MISMATCH_ROMANIAN 
-                            "versiunea de DLL traducere specificat nu se potriveste cu versiunea de executabil."
-    IDS_GENERAL_TRANSLATION_DLL_VERSION_MISMATCH_RUSSIAN 
-                            "?????? ?????????? DLL ??????? ?? ????????????? ?????? ???????????? ?????."
-    IDS_GENERAL_TRANSLATION_DLL_VERSION_MISMATCH_SPANISH 
-                            "La versión de la DLL de traducción especificado no coincide con la versión del ejecutable."
     IDS_SPLITFILEDIALOG_SPLITTING "Splitting file..."
     IDS_SPLITFILEDIALOG_FINISHED "Finished"
     IDS_SPLITFILEDIALOG_CANCELLED "Cancelled"
-    IDS_SPLITFILEDIALOG_INPUTFILEINVALID 
-                            "Error - the input file could not be opened"
+    IDS_SPLITFILEDIALOG_INPUTFILEINVALID "Error - the input file could not be opened"
     IDS_MERGE_FILES_OUTPUTFILEINVALID "The output file could not be created"
     IDS_BOOKMARKS_ALLBOOKMARKS "All Bookmarks"
     IDS_BOOKMARKS_BOOKMARKSTOOLBAR "Bookmarks Toolbar"

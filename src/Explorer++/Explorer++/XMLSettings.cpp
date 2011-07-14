@@ -1669,10 +1669,6 @@ WCHAR *wszName,WCHAR *wszValue)
 					tb.iItemID = TOOLBAR_UP;
 				else if(lstrcmpi(bstrValue,L"Folders") == 0)
 					tb.iItemID = TOOLBAR_FOLDERS;
-				else if(lstrcmpi(bstrValue,L"Copy To") == 0)
-					tb.iItemID = TOOLBAR_COPYTO;
-				else if(lstrcmpi(bstrValue,L"Move To") == 0)
-					tb.iItemID = TOOLBAR_MOVETO;
 				else if(lstrcmpi(bstrValue,L"New Folder") == 0)
 					tb.iItemID = TOOLBAR_NEWFOLDER;
 				else if(lstrcmpi(bstrValue,L"Copy") == 0)

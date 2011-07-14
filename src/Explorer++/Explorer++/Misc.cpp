@@ -514,29 +514,6 @@ LRESULT Explorerplusplus::StatusBarMenuSelect(WPARAM wParam,LPARAM lParam)
 	return 0;
 }
 
-void Explorerplusplus::CopyToFolder(BOOL bMove)
-{
-	if(ListView_GetSelectedCount(m_hActiveListView) == 0)
-	{
-		return;
-	}
-
-	std::list<std::wstring> FullFilenameList;
-	int iItem = -1;
-
-	while((iItem = ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED)) != -1)
-	{
-		TCHAR szFullFilename[MAX_PATH];
-		m_pActiveShellBrowser->QueryFullItemName(iItem,szFullFilename);
-
-		FullFilenameList.push_back(szFullFilename);
-	}
-
-	TCHAR szTemp[128];
-	LoadString(g_hLanguageModule,IDS_GENERAL_COPY_TO_FOLDER_TITLE,szTemp,SIZEOF_ARRAY(szTemp));
-	NFileOperations::CopyFilesToFolder(m_hContainer,szTemp,FullFilenameList,bMove);
-}
-
 HRESULT Explorerplusplus::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 {
 	TCITEM tcItem;

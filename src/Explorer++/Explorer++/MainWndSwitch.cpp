@@ -401,16 +401,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			PasteHardLinks(m_CurrentDirectory);
 			break;
 
-		case IDM_EDIT_COPYTOFOLDER:
-		case TOOLBAR_COPYTO:
-			CopyToFolder(FALSE);
-			break;
-
-		case TOOLBAR_MOVETO:
-		case IDM_EDIT_MOVETOFOLDER:
-			CopyToFolder(TRUE);
-			break;
-
 		case IDM_EDIT_SELECTALL:
 			m_bCountingUp = TRUE;
 			NListView::SelectAllItems(m_hActiveListView,TRUE);

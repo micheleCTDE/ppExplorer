@@ -71,42 +71,6 @@ BOOL NFileOperations::DeleteFiles(HWND hwnd,const std::list<std::wstring> &FullF
 	return bRes;
 }
 
-BOOL NFileOperations::CopyFilesToFolder(HWND hOwner,const std::wstring &strTitle,
-	const std::list<std::wstring> &FullFilenameList,BOOL bMove)
-{
-	std::wstring strOutputFilename;
-	BOOL bRes = NFileOperations::CreateBrowseDialog(hOwner,strTitle.c_str(),strOutputFilename);
-
-	if(!bRes)
-	{
-		return FALSE;
-	}
-
-	TCHAR *pszFullFilenames = NFileOperations::BuildFilenameList(FullFilenameList);
-
-	/* TODO: Pass off to copy function. */
-	SHFILEOPSTRUCT shfo;
-
-	if(bMove)
-	{
-		shfo.wFunc = FO_MOVE;
-	}
-	else
-	{
-		shfo.wFunc = FO_COPY;
-	}
-
-	shfo.hwnd	= hOwner;
-	shfo.pFrom	= pszFullFilenames;
-	shfo.pTo	= strOutputFilename.c_str();
-	shfo.fFlags	= FOF_ALLOWUNDO;
-	bRes = (!SHFileOperation(&shfo) && !shfo.fAnyOperationsAborted);
-
-	free(pszFullFilenames);
-
-	return bRes;
-}
-
 TCHAR *NFileOperations::BuildFilenameList(const std::list<std::wstring> &FilenameList)
 {
 	TCHAR *pszFilenames = NULL;
