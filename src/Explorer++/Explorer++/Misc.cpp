@@ -991,7 +991,7 @@ HRESULT Explorerplusplus::HandleStatusText(void)
 	return S_OK;
 }
 
-BOOL Explorerplusplus::CompareVirtualFolders(UINT uFolderCSIDL)
+BOOL Explorerplusplus::CompareVirtualFolders(const UINT uFolderCSIDL) const
 {
 	TCHAR szParsingPath[MAX_PATH];
 

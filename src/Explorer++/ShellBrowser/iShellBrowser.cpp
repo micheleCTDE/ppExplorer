@@ -1119,14 +1119,11 @@ int CFolderView::DetermineRelativeItemPositions(LPARAM lParam1,LPARAM lParam2)
 BOOL CFolderView::IsFileReal(int iItem)
 {
 	LVITEM	lvItem;
-	BOOL	bRes;
+	lvItem.mask	   =LVIF_PARAM;
+	lvItem.iItem   =iItem;
+	lvItem.iSubItem=0;
 
-	lvItem.mask		= LVIF_PARAM;
-	lvItem.iItem	= iItem;
-	lvItem.iSubItem	= 0;
-	bRes = ListView_GetItem(m_hListView,&lvItem);
-
-	if(bRes)
+	if (ListView_GetItem(m_hListView,&lvItem))
 		return m_pExtraItemInfo[(int)lvItem.lParam].bReal;
 
 	return FALSE;

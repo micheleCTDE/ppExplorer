@@ -751,15 +751,6 @@ BEGIN
     END
 END
 
-IDR_HEADER_MENU MENU
-BEGIN
-    POPUP "Popup"
-    BEGIN
-        MENUITEM SEPARATOR
-        MENUITEM "&More...",                    IDM_HEADER_MORE
-    END
-END
-
 IDR_MASSRENAME_MENU MENU
 BEGIN
     POPUP "Popup"
@@ -1219,18 +1210,9 @@ BEGIN
     IDS_GENERAL_DATEMODIFIED "Date Modified"
     IDS_GENERAL_NEW         "Ne&w"
     IDS_TAB_CLOSE_TIP       "Close the current tab"
-END
-
-STRINGTABLE
-BEGIN
-    IDM_HEADER_MORE         "Select additional columns to show."
     IDM_FILE_CLONEWINDOW    "Clones the current window"
     IDM_GROUPBY_ASCENDING   "Sorts groups in increasing order"
     IDM_GROUPBY_DESCENDING  "Sorts groups in decreasing order"
-END
-
-STRINGTABLE
-BEGIN
     IDM_FILE_COPYUNIVERSALFILEPATHS 
                             "Copies the universal paths of all selected items"
     IDM_TOOLS_SEARCHFORFILES "Search for files"

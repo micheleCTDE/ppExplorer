@@ -1220,51 +1220,37 @@ void Explorerplusplus::OnListViewItemRClick(POINT *pCursorPos)
 
 void Explorerplusplus::OnListViewHeaderRClick(POINT *pCursorPos)
 {
-	HMENU						hHeaderPopupMenu;
-	HMENU						hMenu;
-	MENUITEMINFO				mii;
-	std::list<Column_t>			m_pActiveColumnList;
-	std::list<Column_t>::iterator	itr;
-	TCHAR						szColumnText[256];
-	unsigned int				*pHeaderList = NULL;
-	int							nItems = 0;
-	int							iItem = 0;
-	int							i = 0;
+	HMENU hMenu=CreatePopupMenu();
 
-	hHeaderPopupMenu = LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_HEADER_MENU));
+	std::list<Column_t> pColumnsList=GetCurrentColumnsList();
+	std::list<Column_t> pActiveColumnList;
+	m_pActiveShellBrowser->ExportCurrentColumns(&pActiveColumnList);
 
-	hMenu = GetSubMenu(hHeaderPopupMenu,0);
-
-	m_pActiveShellBrowser->ExportCurrentColumns(&m_pActiveColumnList);
-
-	nItems = GetColumnHeaderMenuList(&pHeaderList);
-
-	for(i = 0;i < nItems;i++)
+	TCHAR szColumnText[MAX_PATH];
+	MENUITEMINFO mii;
+	int iItem=0;
+	for each (auto column in pColumnsList)
 	{
-		for(itr = m_pActiveColumnList.begin();itr != m_pActiveColumnList.end();itr++)
-		{
-			if(itr->id == pHeaderList[i])
-			{
-				LoadString(g_hLanguageModule,LookupColumnNameStringIndex(itr->id),
+		LoadString(g_hLanguageModule,LookupColumnNameStringIndex(column.id),
 					szColumnText,SIZEOF_ARRAY(szColumnText));
 
-				if(itr->bChecked)
-					mii.fState	= MFS_CHECKED;
-				else
-					mii.fState	= MFS_ENABLED;
-
-				/* Build a list of the current columns, and add them
-				to the menu. */
-				mii.cbSize			= sizeof(mii);
-				mii.fMask			= MIIM_STRING|MIIM_STATE|MIIM_ID;
-				mii.dwTypeData		= szColumnText;
-				mii.wID				= MENU_HEADER_STARTID + iItem;
-				InsertMenuItem(hMenu,iItem,TRUE,&mii);
-
-				iItem++;
+		mii.fState=MFS_ENABLED;
+		for (auto itr=pActiveColumnList.begin(); itr!=pActiveColumnList.end(); itr++)
+		{
+			if (itr->id==column.id)
+			{
+				if (itr->bChecked)
+					mii.fState=MFS_CHECKED;
 				break;
 			}
 		}
+
+		mii.cbSize	  =sizeof(mii);
+		mii.fMask	  =MIIM_STRING|MIIM_STATE|MIIM_ID;
+		mii.dwTypeData=szColumnText;
+		mii.wID		  =MENU_HEADER_STARTID+column.id;
+		InsertMenuItem(hMenu,iItem,TRUE,&mii);
+		iItem++;
 	}
 
 	SetMenuOwnerDraw(hMenu);
@@ -1272,51 +1258,23 @@ void Explorerplusplus::OnListViewHeaderRClick(POINT *pCursorPos)
 	TrackPopupMenu(hMenu,TPM_LEFTALIGN|TPM_RIGHTBUTTON|TPM_VERTICAL,
 		pCursorPos->x,pCursorPos->y,0,m_hContainer,NULL);
 
-	mii.cbSize	= sizeof(mii);
-	mii.fMask	= MIIM_DATA;
-	GetMenuItemInfo(hHeaderPopupMenu,0,TRUE,&mii);
-
-	free((CustomMenuInfo_t *)mii.dwItemData);
-
-	DestroyMenu(hHeaderPopupMenu);
+	DestroyMenu(hMenu);
 }
 
-int Explorerplusplus::GetColumnHeaderMenuList(unsigned int **pHeaderList)
+std::list<Column_t>& Explorerplusplus::GetCurrentColumnsList() const
 {
-	int nItems;
-
-	if(CompareVirtualFolders(CSIDL_DRIVES))
-	{
-		*pHeaderList = g_MyComputerHeaderList;
-		nItems = sizeof(g_MyComputerHeaderList) / sizeof(g_MyComputerHeaderList[0]);
-	}
-	else if(CompareVirtualFolders(CSIDL_CONTROLS))
-	{
-		*pHeaderList = g_ControlPanelHeaderList;
-		nItems = sizeof(g_ControlPanelHeaderList) / sizeof(g_ControlPanelHeaderList[0]);
-	}
-	else if(CompareVirtualFolders(CSIDL_CONNECTIONS))
-	{
-		*pHeaderList = g_NetworkConnectionsHeaderList;
-		nItems = sizeof(g_NetworkConnectionsHeaderList) / sizeof(g_NetworkConnectionsHeaderList[0]);
-	}
-	else if(CompareVirtualFolders(CSIDL_NETWORK))
-	{
-		*pHeaderList = g_NetworkHeaderList;
-		nItems = sizeof(g_NetworkHeaderList) / sizeof(g_NetworkHeaderList[0]);
-	}
-	else if(CompareVirtualFolders(CSIDL_PRINTERS))
-	{
-		*pHeaderList = g_PrintersHeaderList;
-		nItems = sizeof(g_PrintersHeaderList) / sizeof(g_PrintersHeaderList[0]);
-	}
+	if (CompareVirtualFolders(CSIDL_DRIVES))
+		return g_MyComputerColumnsList;
+	else if (CompareVirtualFolders(CSIDL_CONTROLS))
+		return g_ControlPanelColumnsList;
+	else if (CompareVirtualFolders(CSIDL_CONNECTIONS))
+		return g_NetworkConnectionsColumnsList;
+	else if (CompareVirtualFolders(CSIDL_NETWORK))
+		return g_MyNetworkPlacesColumnsList;
+	else if (CompareVirtualFolders(CSIDL_PRINTERS))
+		return g_PrintersColumnsList;
 	else
-	{
-		*pHeaderList = g_RealFolderHeaderList;
-		nItems = sizeof(g_RealFolderHeaderList) / sizeof(g_RealFolderHeaderList[0]);
-	}
-
-	return nItems;
+		return g_RealFolderColumnsList;
 }
 
 HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType)

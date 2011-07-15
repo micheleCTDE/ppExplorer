@@ -25,7 +25,6 @@
 #define IDD_NEWBOOKMARKFOLDER           211
 #define IDD_EDITAPPLICATIONBUTTON       216
 #define IDR_APPLICATIONTOOLBAR_MENU     217
-#define IDR_HEADER_MENU                 218
 #define IDD_NEWCOLORRULE                220
 #define IDR_MASSRENAME_MENU             223
 #define IDD_SEARCH                      224
@@ -438,7 +437,6 @@
 #define IDM_APP_DELETE                  40361
 #define IDM_APP_PROPERTIES              40362
 #define IDM_APP_ADD_SEP                 40363
-#define IDM_HEADER_MORE                 40369
 #define IDM_FILE_CLONEWINDOW            40371
 #define IDM_VIEW_GROUPBY                40377
 #define IDM_POPUP_GROUPBY               40378

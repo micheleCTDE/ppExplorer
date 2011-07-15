@@ -404,7 +404,7 @@ private:
 	void					OnListViewBackgroundRClick(POINT *pCursorPos);
 	void					OnListViewItemRClick(POINT *pCursorPos);
 	void					OnListViewHeaderRClick(POINT *pCursorPos);
-	int						GetColumnHeaderMenuList(unsigned int **pHeaderList);
+	std::list<Column_t>&	GetCurrentColumnsList() const;
 	void					OnListViewShowFileProperties(void);
 	void					OnListViewCopyItemPath(void);
 	void					OnListViewCopyUniversalPaths(void);
@@ -706,7 +706,7 @@ private:
 	void					MapTabAttributeValue(WCHAR *wszName,WCHAR *wszValue,InitialSettings_t *pSettings);
 
 	/* Miscellaneous. */
-	BOOL					CompareVirtualFolders(UINT uFolderCSIDL);
+	BOOL					CompareVirtualFolders(const UINT uFolderCSIDL) const;
 	void					OnShowOptions(void);
 	void					AddLanguages(HWND hDlg);
 	WORD					AddLanguageToComboBox(HWND hComboBox,TCHAR *szImageDirectory,TCHAR *szFileName);

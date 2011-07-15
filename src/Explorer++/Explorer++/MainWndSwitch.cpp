@@ -245,46 +245,24 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 	{
 		/* TODO: [Bookmarks] Open bookmark. */
 	}
-	else if(!HIWORD(wParam) && LOWORD(wParam) >= MENU_HEADER_STARTID &&
-	LOWORD(wParam) <= MENU_HEADER_ENDID)
+	else if(!HIWORD(wParam) && 
+			LOWORD(wParam)>=MENU_HEADER_STARTID && LOWORD(wParam)<=MENU_HEADER_ENDID)
 	{
-		int iOffset;
+		unsigned int iOffset=LOWORD(wParam)-MENU_HEADER_STARTID;
 
-		iOffset = LOWORD(wParam) - MENU_HEADER_STARTID;
+		std::list<Column_t> pActiveColumnList;
+		m_pActiveShellBrowser->ExportCurrentColumns(&pActiveColumnList);
 
-		std::list<Column_t>			m_pActiveColumnList;
-		std::list<Column_t>::iterator	itr;
-		int							iItem = 0;
-		unsigned int				*pHeaderList = NULL;
-
-		m_pActiveShellBrowser->ExportCurrentColumns(&m_pActiveColumnList);
-
-		GetColumnHeaderMenuList(&pHeaderList);
-
-		/* Loop through all current items to find the item that was clicked, and
-		flip its active state. */
-		for(itr = m_pActiveColumnList.begin();itr != m_pActiveColumnList.end();itr++)
+		for (auto itr=pActiveColumnList.begin(); itr!=pActiveColumnList.end(); itr++)
 		{
-			if(itr->id == pHeaderList[iOffset])
+			if (itr->id==iOffset)
 			{
-				itr->bChecked = !itr->bChecked;
+				itr->bChecked=!itr->bChecked;
 				break;
 			}
-
-			iItem++;
 		}
 
-		/* If it was the first column that was changed, need to refresh
-		all columns. */
-		if(iOffset == 0)
-		{
-			m_pActiveShellBrowser->ImportColumns(&m_pActiveColumnList,TRUE);
-			RefreshCurrentTab();
-		}
-		else
-		{
-			m_pActiveShellBrowser->ImportColumns(&m_pActiveColumnList,FALSE);
-		}
+		m_pActiveShellBrowser->ImportColumns(&pActiveColumnList,FALSE);
 	}
 
 	/* Was one of the items on the bookmarks toolbar clicked? */
@@ -1078,11 +1056,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDM_APP_PROPERTIES:
 			ApplicationToolbarShowItemProperties(m_iSelectedRClick);
-			break;
-
-		/* Listview column header context menu. */
-		case IDM_HEADER_MORE:
-			OnSelectColumns();
 			break;
 
 		case IDM_DRIVETB_REFRESH:
