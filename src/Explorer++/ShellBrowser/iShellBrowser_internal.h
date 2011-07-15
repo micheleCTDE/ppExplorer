@@ -146,8 +146,7 @@ extern int					g_nAPCsQueued;
 
 /* Sort Modes. */
 static const UINT RealFolderSortModes[] =
-{FSM_NAME,FSM_SIZE,FSM_TYPE,FSM_DATEMODIFIED,FSM_ATTRIBUTES,FSM_REALSIZE,FSM_SHORTNAME,
-FSM_OWNER,FSM_SHORTCUTTO,FSM_HARDLINKS,FSM_EXTENSION,FSM_CREATED,FSM_ACCESSED};
+{FSM_NAME,FSM_SIZE,FSM_TYPE,FSM_DATEMODIFIED,FSM_ATTRIBUTES,FSM_SHORTNAME,FSM_OWNER};
 
 static const UINT ControlPanelSortModes[] =
 {FSM_NAME,FSM_VIRTUALCOMMENTS};
@@ -177,23 +176,9 @@ int CALLBACK SortBySizeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByNameStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByTotalSizeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByFreeSpaceStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByAttributesStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByRealSizeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByShortNameStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByOwnerStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByShortcutToStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByHardlinksStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByExtensionStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByDateCreatedStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByDateAccessedStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByVirtualCommentsStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByFileSystemStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByVirtualTypeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByNumPrinterDocumentsStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByPrinterStatusStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByPrinterCommentsStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByPrinterLocationStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByNetworkAdapterStatusStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 
 class CFolderView :  public MyIFolderView2, public MyIShellView3, public IShellBrowser2,
 public IShellFolder3, public IDropTarget, public IDropFilesCallback
@@ -319,41 +304,23 @@ public:
 	HRESULT				CreateViewObject(HWND hOwner,REFIID iid,void **ppv);
 
 	/* Column queueing. */
-	void				AddToColumnQueue(int iItem);
 	void				EmptyColumnQueue(void);
 	BOOL				RemoveFromColumnQueue(int *iItem);
 
 	/* Folder size queueing. */
-	void				AddToFolderQueue(int iItem);
 	void				EmptyFolderQueue(void);
 	BOOL				RemoveFromFolderQueue(int *iItem);
 
 	/* Listview sorting. */
-	int CALLBACK		Sort(LPARAM lParam1,LPARAM lParam2);
-	int					SortByDate(LPARAM lParam1,LPARAM lParam2,int DateType);
+	int					SortItems(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByName(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortBySize(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByType(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByDateModified(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL bTotalSize);
-	int CALLBACK		SortByAttributes(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByRealSize(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByShortName(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByOwner(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByVersionInfo(LPARAM lParam1,LPARAM lParam2,int VersionProperty);
-	int CALLBACK		SortByShortcutTo(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByHardlinks(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByExtension(LPARAM lParam1,LPARAM lParam2);
-	int	CALLBACK		SortByDateCreated(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByDateAccessed(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByVirtualComments(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByFileSystem(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK		SortByVirtualType(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByNumPrinterDocuments(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByPrinterStatus(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByPrinterComments(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByPrinterLocation(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByNetworkAdapterStatus(LPARAM lParam1,LPARAM lParam2);
 
 	int CALLBACK		SortTemporary(LPARAM lParam1,LPARAM lParam2);
 
@@ -414,18 +381,14 @@ private:
 	/* Listview columns - set column data. */
 	int					SetNameColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetSizeColumnData(HWND hListView,int iItem,int iColumn);
-	int					SetRealSizeColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetTypeColumnData(HWND hListView,int iItem,int iColumn);
 	void				SetVirtualTypeColumnData(int iItem,int iColumn);
 	void				SetTotalSizeColumnData(int iItem,int iColumn,BOOL bTotalSize);
 	void				SetFileSystemColumnData(int iItem,int iColumn);
-	int					SetTimeColumnData(HWND hListView,int iItem,int iColumn,int TimeType);
+	int					SetDateModifiedColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetAttributeColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetShortNameColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetOwnerColumnData(HWND hListView,int iItem,int iColumn);
-	int					SetShortcutColumnData(HWND hListView,int iItem,int iColumn);
-	int					SetHardLinksColumnData(HWND hListView,int iItem,int iColumn);
-	int					SetExtensionColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetSummaryColumnData(HWND hListView,int iItem,int iColumn,DWORD dwPropertyType);
 	void				SetControlPanelComments(int iItem,int iColumn);
 	void				SetNumPrinterDocumentsColumnData(int iItem,int iColumn);
@@ -448,7 +411,6 @@ private:
 	void				OnFileActionRenamedNewName(TCHAR *szFileName);
 	void				RenameItem(int iItemInternal,TCHAR *szNewFileName);
 	int					DetermineItemSortedPosition(LPARAM lParam);
-	int					SortItemsRelative(LPARAM lParam1,LPARAM lParam2);
 	int					DetermineRelativeItemPositions(LPARAM lParam1,LPARAM lParam2);
 
 	/* Filtering support. */
@@ -462,10 +424,9 @@ private:
 	int					DetermineItemGroup(int iItemInternal);
 	void				DetermineItemNameGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
 	void				DetermineItemSizeGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
-	void				DetermineItemDateGroup(int iItemInternal,int iDateType,TCHAR *szGroupHeader,int cchMax);
+	void				DetermineItemDateModifiedGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
 	void				DetermineItemAttributeGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
 	void				DetermineItemOwnerGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
-	void				DetermineItemExtensionGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
 	void				DetermineItemFileSystemGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
 	void				DetermineItemNetworkStatus(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
 

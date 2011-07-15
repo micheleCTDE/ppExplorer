@@ -297,8 +297,6 @@ BEGIN
     CONTROL         "",IDC_DEFAULTCOLUMNS_LISTVIEW,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_ALIGNLEFT | LVS_NOCOLUMNHEADER | WS_BORDER | WS_TABSTOP,6,56,137,174
     PUSHBUTTON      "Move &Up",IDC_DEFAULTCOLUMNS_MOVEUP,148,56,50,14,WS_CLIPSIBLINGS
     PUSHBUTTON      "Move &Down",IDC_DEFAULTCOLUMNS_MOVEDOWN,148,72,50,14,WS_CLIPSIBLINGS
-    LTEXT           "Description:",IDC_STATIC_DESCRIPTION,6,236,39,8
-    LTEXT           "",IDC_DEFAULTCOLUMNS_DESCRIPTION,48,236,149,23
     CONTROL         "",IDC_STATIC_ETCHEDHORZ,"Static",SS_ETCHEDHORZ,7,267,191,1
     DEFPUSHBUTTON   "OK",IDOK,95,272,50,14,WS_CLIPSIBLINGS
     PUSHBUTTON      "Cancel",IDCANCEL,148,272,50,14,WS_CLIPSIBLINGS
@@ -313,8 +311,6 @@ BEGIN
     CONTROL         "",IDC_COLUMNS_LISTVIEW,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_ALIGNLEFT | LVS_NOCOLUMNHEADER | WS_BORDER | WS_TABSTOP,3,3,137,174
     PUSHBUTTON      "Move &Up",IDC_COLUMNS_MOVEUP,145,3,50,14,WS_CLIPSIBLINGS
     PUSHBUTTON      "Move &Down",IDC_COLUMNS_MOVEDOWN,145,19,50,14,WS_CLIPSIBLINGS
-    LTEXT           "Description:",IDC_STATIC_DESCRIPTION,3,183,39,8
-    LTEXT           "",IDC_COLUMNS_DESCRIPTION,45,183,149,23
     CONTROL         "",IDC_STATIC_ETCHEDHORZ,"Static",SS_ETCHEDHORZ,4,214,191,1
     DEFPUSHBUTTON   "OK",IDOK,92,219,50,14,WS_CLIPSIBLINGS
     PUSHBUTTON      "Cancel",IDCANCEL,145,219,50,14,WS_CLIPSIBLINGS
@@ -1034,18 +1030,8 @@ BEGIN
     IDM_SORTBY_TOTALSIZE    "Sorts items by their total size"
     IDM_SORTBY_FREESPACE    "Sorts items by the amount of free space they have"
     IDM_SORTBY_ATTRIBUTES   "Sorts items by attribute"
-    IDM_SORTBY_REALSIZE     "Sorts items by their size on disk"
     IDM_SORTBY_SHORTNAME    "Sorts items by their short (8.3) name"
     IDM_SORTBY_OWNER        "Sorts items alphabetically by owner"
-    IDM_SORTBY_SHORTCUTTO   "Sorts items by shortcut"
-    IDM_SORTBY_HARDLINKS    "Sorts items by their number of hardlinks"
-    IDM_SORTBY_EXTENSION    "Sorts items by their extension"
-    IDM_SORTBY_CREATED      "Sorts items by when they were created"
-    IDM_SORTBY_ACCESSED     "Sorts items by when they were last accessed"
-END
-
-STRINGTABLE
-BEGIN
     IDM_SORTBY_VIRTUALCOMMENTS "Sorts items by comment"
     IDM_SORTBY_FILESYSTEM   "Sorts items by filesystem"
     IDM_SORTBY_VIRTUALTYPE  "Sorts items by type"
@@ -1084,19 +1070,9 @@ END
 STRINGTABLE
 BEGIN
     IDS_SORTBY_ATTRIBUTES   "Attributes"
-    IDS_SORTBY_REALSIZE     "Real Size"
     IDS_SORTBY_SHORTNAME    "Short Name"
     IDS_SORTBY_OWNER        "Owner"
-    IDS_SORTBY_SHORTCUTTO   "Shortcut to"
-    IDS_SORTBY_HARDLINKS    "Hardlinks"
-    IDS_SORTBY_EXTENSION    "Extension"
-    IDS_SORTBY_CREATED      "Date Created"
-    IDS_SORTBY_ACCESSED     "Date Last Accessed"
     IDS_SORTBY_TITLE        "Title"
-END
-
-STRINGTABLE
-BEGIN
     IDS_SORTBY_SUBJECT      "Subject"
     IDS_SORTBY_AUTHOR       "Author"
     IDS_SORTBY_KEYWORDS     "Keywords"
@@ -1155,10 +1131,6 @@ BEGIN
     IDM_VIEW_SETDEFAULTCOLUMNS "Sets the default columns used for each tab"
     IDM_EDIT_UNDO           "Undo any previous file operation"
     IDM_TOOLBARS_DRIVES     "Shows/Hides the drives toolbar"
-END
-
-STRINGTABLE
-BEGIN
     IDS_NEWFOLDERERROR      "The folder could not be created. Please ensure you have sufficient privileges to create a new folder in this directory."
     IDS_BOOKMARKDLG_NAME    "Name"
     IDS_BOOKMARKDLG_LOCATION "Location"
@@ -1180,36 +1152,6 @@ END
 
 STRINGTABLE
 BEGIN
-    IDS_COLUMN_DESCRIPTION_NAME "File name"
-    IDS_COLUMN_DESCRIPTION_TYPE "File type"
-    IDS_COLUMN_DESCRIPTION_SIZE "Logical file size"
-    IDS_COLUMN_DESCRIPTION_MODIFIED "File modification date"
-    IDS_COLUMN_DESCRIPTION_ATTRIBUTES "File attributes"
-    IDS_COLUMN_DESCRIPTION_REALSIZE "Physical file size"
-    IDS_COLUMN_DESCRIPTION_SHORTNAME "DOS 8.3 name"
-    IDS_COLUMN_DESCRIPTION_OWNER "File owner"
-    IDS_COLUMN_DESCRIPTION_SHORTCUTTO "Target associated with a shortcut"
-    IDS_COLUMN_DESCRIPTION_HARDLINKS 
-                            "Indicates number of hard links associated with a file"
-    IDS_COLUMN_DESCRIPTION_EXTENSION "Filename extension"
-END
-
-STRINGTABLE
-BEGIN
-    IDS_COLUMN_DESCRIPTION_CREATED "Creation date"
-    IDS_COLUMN_DESCRIPTION_ACCESSED "Last access date"
-    IDS_COLUMN_DESCRIPTION_VIRTUALCOMMENTS "Comments associated with a file"
-    IDS_COLUMN_DESCRIPTION_TOTALSIZE "Total size of a drive"
-    IDS_COLUMN_DESCRIPTION_FREESPACE "Free space available on a drive"
-    IDS_COLUMN_DESCRIPTION_FILESYSTEM "File system installed on a drive"
-    IDS_COLUMN_DESCRIPTION_NUMPRINTERDOCUMENTS "Number of documents associated with a printer"
-    IDS_COLUMN_DESCRIPTION_PRINTERCOMMENTS "Comments associated with a printer"
-END
-
-STRINGTABLE
-BEGIN
-    IDS_COLUMN_DESCRIPTION_PRINTERLOCATION "Location of a printer"
-    IDS_COLUMN_DESCRIPTION_NETWORKADAPTER_STATUS "Status of a network adapter"
     IDS_NETWORKADAPTER_CONNECTED "Connected"
     IDS_NETWORKADAPTER_DISCONNECTED "Disconnected"
     IDS_NETWORKADAPTER_TESTING "Testing"
@@ -1245,14 +1187,8 @@ BEGIN
     IDS_COLUMN_NAME_SIZE    "Size"
     IDS_COLUMN_NAME_DATEMODIFIED "Date Modified"
     IDS_COLUMN_NAME_ATTRIBUTES "Attributes"
-    IDS_COLUMN_NAME_REALSIZE "Size On Disk"
     IDS_COLUMN_NAME_SHORTNAME "8.3 Name"
     IDS_COLUMN_NAME_OWNER   "Owner"
-    IDS_COLUMN_NAME_SHORTCUTTO "Shortcut to"
-    IDS_COLUMN_NAME_HARDLINKS "Hard links"
-    IDS_COLUMN_NAME_EXTENSION "Extension"
-    IDS_COLUMN_NAME_CREATED "Date Created"
-    IDS_COLUMN_NAME_ACCESSED "Date Accessed"
     IDS_COLUMN_NAME_VIRTUALCOMMENTS "Comments"
     IDS_COLUMN_NAME_TOTALSIZE "Total Size"
     IDS_COLUMN_NAME_FREESPACE "Free Space"

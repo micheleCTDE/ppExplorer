@@ -590,36 +590,12 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnSortBy(FSM_ATTRIBUTES);
 			break;
 
-		case IDM_SORTBY_REALSIZE:
-			OnSortBy(FSM_REALSIZE);
-			break;
-
 		case IDM_SORTBY_SHORTNAME:
 			OnSortBy(FSM_SHORTNAME);
 			break;
 
 		case IDM_SORTBY_OWNER:
 			OnSortBy(FSM_OWNER);
-			break;
-
-		case IDM_SORTBY_SHORTCUTTO:
-			OnSortBy(FSM_SHORTCUTTO);
-			break;
-
-		case IDM_SORTBY_HARDLINKS:
-			OnSortBy(FSM_HARDLINKS);
-			break;
-
-		case IDM_SORTBY_EXTENSION:
-			OnSortBy(FSM_EXTENSION);
-			break;
-
-		case IDM_SORTBY_CREATED:
-			OnSortBy(FSM_CREATED);
-			break;
-
-		case IDM_SORTBY_ACCESSED:
-			OnSortBy(FSM_ACCESSED);
 			break;
 
 		case IDM_SORTBY_VIRTUALCOMMENTS:
@@ -682,36 +658,12 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnGroupBy(FSM_ATTRIBUTES);
 			break;
 
-		case IDM_GROUPBY_REALSIZE:
-			OnGroupBy(FSM_REALSIZE);
-			break;
-
 		case IDM_GROUPBY_SHORTNAME:
 			OnGroupBy(FSM_SHORTNAME);
 			break;
 
 		case IDM_GROUPBY_OWNER:
 			OnGroupBy(FSM_OWNER);
-			break;
-
-		case IDM_GROUPBY_SHORTCUTTO:
-			OnGroupBy(FSM_SHORTCUTTO);
-			break;
-
-		case IDM_GROUPBY_HARDLINKS:
-			OnGroupBy(FSM_HARDLINKS);
-			break;
-
-		case IDM_GROUPBY_EXTENSION:
-			OnGroupBy(FSM_EXTENSION);
-			break;
-
-		case IDM_GROUPBY_CREATED:
-			OnGroupBy(FSM_CREATED);
-			break;
-
-		case IDM_GROUPBY_ACCESSED:
-			OnGroupBy(FSM_ACCESSED);
 			break;
 
 		case IDM_GROUPBY_VIRTUALCOMMENTS:

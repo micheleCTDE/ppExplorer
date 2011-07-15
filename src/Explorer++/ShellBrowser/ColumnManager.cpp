@@ -25,10 +25,7 @@
 #include "../Helper/Helper.h"
 #include "../Helper/Macros.h"
 
-
 #define COLUMN_TIME_MODIFIED	0
-#define COLUMN_TIME_CREATED		1
-#define COLUMN_TIME_ACCESSED	2
 
 
 void CFolderView::SetColumnData(unsigned int ColumnId,int iItem,int iColumnIndex)
@@ -47,36 +44,17 @@ void CFolderView::SetColumnData(unsigned int ColumnId,int iItem,int iColumnIndex
 			break;
 
 		case CM_DATEMODIFIED:
-			SetTimeColumnData(m_hListView,iItem,iColumnIndex,COLUMN_TIME_MODIFIED);
-			break;
-		case CM_CREATED:
-			SetTimeColumnData(m_hListView,iItem,iColumnIndex,COLUMN_TIME_CREATED);
-			break;
-		case CM_ACCESSED:
-			SetTimeColumnData(m_hListView,iItem,iColumnIndex,COLUMN_TIME_ACCESSED);
+			SetDateModifiedColumnData(m_hListView,iItem,iColumnIndex);
 			break;
 
 		case CM_ATTRIBUTES:
 			SetAttributeColumnData(m_hListView,iItem,iColumnIndex);
-			break;
-		case CM_REALSIZE:
-			SetRealSizeColumnData(m_hListView,iItem,iColumnIndex);
 			break;
 		case CM_SHORTNAME:
 			SetShortNameColumnData(m_hListView,iItem,iColumnIndex);
 			break;
 		case CM_OWNER:
 			SetOwnerColumnData(m_hListView,iItem,iColumnIndex);
-			break;
-
-		case CM_SHORTCUTTO:
-			SetShortcutColumnData(m_hListView,iItem,iColumnIndex);
-			break;
-		case CM_HARDLINKS:
-			SetHardLinksColumnData(m_hListView,iItem,iColumnIndex);
-			break;
-		case CM_EXTENSION:
-			SetExtensionColumnData(m_hListView,iItem,iColumnIndex);
 			break;
 
 		case CM_VIRTUALCOMMENTS:
@@ -135,29 +113,10 @@ void CALLBACK SetAllColumnDataAPC(ULONG_PTR dwParam)
 	pFolderView->Release();
 }
 
-/* Queueing model:
-When first browsing into a folder, all items in queue
-are cleared.
-Then, all new items are added.
-Finally, the APC is queued to the worker thread.
-
-The worker thread will process items, removing items
-from the queue as it does. Interlocking is required
-between queue removal and emptying the queue.
-
-Folder sizes are NOT calculated here. They are done
-within a separate thread called from the main thread. */
-void CFolderView::AddToColumnQueue(int iItem)
-{
-	m_pColumnInfoList.push_back(iItem);
-}
-
 void CFolderView::EmptyColumnQueue(void)
 {
 	EnterCriticalSection(&m_column_cs);
-
 	m_pColumnInfoList.clear();
-
 	LeaveCriticalSection(&m_column_cs);
 }
 
@@ -167,23 +126,16 @@ BOOL CFolderView::RemoveFromColumnQueue(int *iItem)
 
 	EnterCriticalSection(&m_column_cs);
 
-	if(m_pColumnInfoList.empty() == TRUE)
+	if (m_pColumnInfoList.empty())
 	{
 		SetEvent(m_hColumnQueueEvent);
 		bQueueNotEmpty = FALSE;
 	}
 	else
 	{
-		std::list<int>::iterator itr;
-
-		itr = m_pColumnInfoList.begin();
-
-		*iItem = *itr;
-
+		*iItem = *(m_pColumnInfoList.begin());
 		ResetEvent(m_hColumnQueueEvent);
-
-		m_pColumnInfoList.erase(itr);
-
+		m_pColumnInfoList.erase(m_pColumnInfoList.begin());
 		bQueueNotEmpty = TRUE;
 	}
 
@@ -237,17 +189,10 @@ end:
 	return 1;
 }
 
-void CFolderView::AddToFolderQueue(int iItem)
-{
-	m_pFolderInfoList.push_back(iItem);
-}
-
 void CFolderView::EmptyFolderQueue(void)
 {
 	EnterCriticalSection(&m_folder_cs);
-
 	m_pFolderInfoList.clear();
-
 	LeaveCriticalSection(&m_folder_cs);
 }
 
@@ -330,53 +275,6 @@ int CFolderView::SetSizeColumnData(HWND hListView,int iItem,int iColumn)
 
 			ListView_SetItemText(hListView,iItem,iColumn,lpszFileSize);
 		}
-	}
-
-	return m_nTotalItems;
-}
-
-int CFolderView::SetRealSizeColumnData(HWND hListView,int iItem,int iColumn)
-{
-	LVITEM File;
-	ULARGE_INTEGER lRealFileSize;
-	DWORD ClusterSize;
-	DWORD RealFileSize;
-	TCHAR Root[MAX_PATH];
-	TCHAR lpszFileSize[32];
-	BOOL bItem;
-
-	File.mask		= LVIF_PARAM;
-	File.iItem		= iItem;
-	File.iSubItem	= 0;
-	bItem = ListView_GetItem(hListView,&File);
-
-	if(bItem)
-	{
-		StringCchCopy(Root,SIZEOF_ARRAY(Root),m_CurDir);
-		PathStripToRoot(Root);
-
-		if((m_pwfdFiles[(int)File.lParam].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ==
-			FILE_ATTRIBUTE_DIRECTORY)
-		{
-			StringCchCopy(lpszFileSize,SIZEOF_ARRAY(lpszFileSize),EMPTY_STRING);
-		}
-		else
-		{
-			ClusterSize = GetClusterSize(Root);
-
-			RealFileSize = m_pwfdFiles[(int)File.lParam].nFileSizeLow;
-
-			if(RealFileSize != 0 && (RealFileSize % ClusterSize) != 0)
-				RealFileSize += ClusterSize - (RealFileSize % ClusterSize);
-
-			lRealFileSize.LowPart = RealFileSize;
-			lRealFileSize.HighPart = m_pwfdFiles[(int)File.lParam].nFileSizeHigh;
-
-			FormatSizeString(lRealFileSize,lpszFileSize,SIZEOF_ARRAY(lpszFileSize),
-				m_bForceSize,m_SizeDisplayFormat);
-		}
-
-		ListView_SetItemText(hListView,iItem,iColumn,lpszFileSize);
 	}
 
 	return m_nTotalItems;
@@ -549,7 +447,7 @@ void CFolderView::SetFileSystemColumnData(int iItem,int iColumn)
 	}
 }
 
-int CFolderView::SetTimeColumnData(HWND hListView,int iItem,int iColumn,int TimeType)
+int CFolderView::SetDateModifiedColumnData(HWND hListView,int iItem,int iColumn)
 {
 	LVITEM File;
 	TCHAR lpszFileTime[64];
@@ -563,25 +461,10 @@ int CFolderView::SetTimeColumnData(HWND hListView,int iItem,int iColumn,int Time
 
 	if(bItem)
 	{
-		switch(TimeType)
-		{
-		case COLUMN_TIME_MODIFIED:
-			iReturn = CreateFileTimeString(&m_pwfdFiles[(int)File.lParam].ftLastWriteTime,
-				lpszFileTime,SIZEOF_ARRAY(lpszFileTime));
-			break;
+		iReturn = CreateFileTimeString(&m_pwfdFiles[(int)File.lParam].ftLastWriteTime,
+			lpszFileTime,SIZEOF_ARRAY(lpszFileTime));
 
-		case COLUMN_TIME_CREATED:
-			iReturn = CreateFileTimeString(&m_pwfdFiles[(int)File.lParam].ftCreationTime,
-				lpszFileTime,SIZEOF_ARRAY(lpszFileTime));
-			break;
-
-		case COLUMN_TIME_ACCESSED:
-			iReturn = CreateFileTimeString(&m_pwfdFiles[(int)File.lParam].ftLastAccessTime,
-				lpszFileTime,SIZEOF_ARRAY(lpszFileTime));
-			break;
-		}
-
-		if(iReturn != -1)
+		if (iReturn != -1)
 		{
 			ListView_SetItemText(m_hListView,iItem,iColumn,lpszFileTime);
 		}
@@ -651,99 +534,6 @@ int CFolderView::SetOwnerColumnData(HWND hListView,int iItem,int iColumn)
 		GetFileOwner(FullFileName,szOwner,SIZEOF_ARRAY(szOwner));
 
 		ListView_SetItemText(m_hListView,iItem,iColumn,szOwner);
-	}
-
-	return m_nTotalItems;
-}
-
-int CFolderView::SetShortcutColumnData(HWND hListView,int iItem,int iColumn)
-{
-	LVITEM File;
-	TCHAR FullFileName[MAX_PATH];
-	TCHAR szResolvedLinkPath[MAX_PATH];
-	HRESULT hr;
-	BOOL bItem;
-
-	File.mask		= LVIF_PARAM;
-	File.iItem		= iItem;
-	File.iSubItem	= 0;
-	bItem = ListView_GetItem(hListView,&File);
-
-	if(bItem)
-	{
-		StringCchCopy(FullFileName,SIZEOF_ARRAY(FullFileName),m_CurDir);
-		PathAppend(FullFileName,m_pwfdFiles[(int)File.lParam].cFileName);
-		hr = NFileOperations::ResolveLink(NULL,SLR_NO_UI,FullFileName,szResolvedLinkPath,SIZEOF_ARRAY(szResolvedLinkPath));
-
-		if(SUCCEEDED(hr))
-		{
-			ListView_SetItemText(m_hListView,iItem,iColumn,szResolvedLinkPath);
-		}
-		else
-		{
-			ListView_SetItemText(m_hListView,iItem,iColumn,EMPTY_STRING);
-		}
-	}
-
-	return m_nTotalItems;
-}
-
-int CFolderView::SetHardLinksColumnData(HWND hListView,int iItem,int iColumn)
-{
-	LVITEM File;
-	TCHAR FullFileName[MAX_PATH];
-	TCHAR szNumHardLinks[32];
-	DWORD dwNumHardLinks;
-	BOOL bItem;
-
-	File.mask		= LVIF_PARAM;
-	File.iItem		= iItem;
-	File.iSubItem	= 0;
-	bItem = ListView_GetItem(hListView,&File);
-
-	if(bItem)
-	{
-		StringCchCopy(FullFileName,SIZEOF_ARRAY(FullFileName),m_CurDir);
-		PathAppend(FullFileName,m_pwfdFiles[(int)File.lParam].cFileName);
-		dwNumHardLinks = GetNumFileHardLinks(FullFileName);
-
-		if(dwNumHardLinks == -1)
-		{
-			ListView_SetItemText(m_hListView,iItem,iColumn,EMPTY_STRING);
-		}
-		else
-		{
-			StringCchPrintf(szNumHardLinks,SIZEOF_ARRAY(szNumHardLinks),_T("%ld"),dwNumHardLinks);
-			ListView_SetItemText(m_hListView,iItem,iColumn,szNumHardLinks);
-		}
-	}
-
-	return m_nTotalItems;
-}
-
-int CFolderView::SetExtensionColumnData(HWND hListView,int iItem,int iColumn)
-{
-	LVITEM File;
-	TCHAR *pExt = NULL;
-	BOOL bItem;
-
-	File.mask		= LVIF_PARAM;
-	File.iItem		= iItem;
-	File.iSubItem	= 0;
-	bItem = ListView_GetItem(hListView,&File);
-
-	if(bItem)
-	{
-		pExt = PathFindExtension(m_pwfdFiles[(int)File.lParam].cFileName);
-
-		if(*pExt != '.')
-		{
-			ListView_SetItemText(m_hListView,iItem,iColumn,EMPTY_STRING);
-		}
-		else
-		{
-			ListView_SetItemText(m_hListView,iItem,iColumn,pExt + 1);
-		}
 	}
 
 	return m_nTotalItems;
@@ -1136,11 +926,10 @@ void CFolderView::InsertColumn(unsigned int ColumnId,int iColumnIndex,int iWidth
 	lvColumn.pszText	= szText;
 	lvColumn.cx			= iWidth;
 
-	if(ColumnId == CM_SIZE || ColumnId == CM_REALSIZE || 
-		ColumnId == CM_TOTALSIZE || ColumnId == CM_FREESPACE)
+	if(ColumnId == CM_SIZE || ColumnId == CM_TOTALSIZE || ColumnId == CM_FREESPACE)
 	{
-		lvColumn.mask	|= LVCF_FMT;
-		lvColumn.fmt	= LVCFMT_RIGHT;
+		lvColumn.mask|=LVCF_FMT;
+		lvColumn.fmt=LVCFMT_RIGHT;
 	}
 
 	iActualColumnIndex = ListView_InsertColumn(m_hListView,iColumnIndex,&lvColumn);
@@ -1225,36 +1014,12 @@ unsigned int CFolderView::DetermineColumnSortMode(int iColumnId)
 			return FSM_ATTRIBUTES;
 			break;
 
-		case CM_REALSIZE:
-			return FSM_REALSIZE;
-			break;
-
 		case CM_SHORTNAME:
 			return FSM_SHORTNAME;
 			break;
 
 		case CM_OWNER:
 			return FSM_OWNER;
-			break;
-
-		case CM_SHORTCUTTO:
-			return FSM_SHORTCUTTO;
-			break;
-
-		case CM_HARDLINKS:
-			return FSM_HARDLINKS;
-			break;
-
-		case CM_EXTENSION:
-			return FSM_EXTENSION;
-			break;
-
-		case CM_CREATED:
-			return FSM_CREATED;
-			break;
-
-		case CM_ACCESSED:
-			return FSM_ACCESSED;
 			break;
 
 		case CM_VIRTUALCOMMENTS:

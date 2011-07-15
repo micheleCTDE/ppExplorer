@@ -273,10 +273,8 @@ HRESULT CFolderView::SetCurrentViewMode(DWORD ViewMode)
 	{
 		case VM_DETAILS:
 			{
-				int i = 0;
-
-				for(i = 0;i < m_nTotalItems;i++)
-					AddToColumnQueue(i);
+				for(int i=0; i<m_nTotalItems; i++)
+					m_pColumnInfoList.push_back(i);
 
 				this->AddRef();
 				QueueUserAPC(SetAllColumnDataAPC,m_hThread,(ULONG_PTR)this);

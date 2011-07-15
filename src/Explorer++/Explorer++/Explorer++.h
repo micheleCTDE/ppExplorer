@@ -660,7 +660,6 @@ private:
 	void					OnSelectColumns();
 	void					OnSelectDefaultColumns();
 	int						LookupColumnNameStringIndex(int iColumnId);
-	int						LookupColumnDescriptionStringIndex(int iColumnId);
 	void					CopyColumnInfoToClipboard(void);
 
 	/* Bookmark handling. */

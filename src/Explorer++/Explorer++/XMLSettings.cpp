@@ -98,11 +98,8 @@ typedef struct
 static ColumnXMLSaveData ColumnData[] =
 {{_T("Name"),CM_NAME},{_T("Type"),CM_TYPE},
 {_T("Size"),CM_SIZE},{_T("DateModified"),CM_DATEMODIFIED},
-{_T("Attributes"),CM_ATTRIBUTES},{_T("SizeOnDisk"),CM_REALSIZE},
-{_T("ShortName"),CM_SHORTNAME},{_T("Owner"),CM_OWNER},
-{_T("ShortcutTo"),CM_SHORTCUTTO},{_T("HardLinks"),CM_HARDLINKS},
-{_T("Extension"),CM_EXTENSION},{_T("Created"),CM_CREATED},
-{_T("Accessed"),CM_ACCESSED},{_T("TotalSize"),CM_TOTALSIZE},
+{_T("Attributes"),CM_ATTRIBUTES},{_T("ShortName"),CM_SHORTNAME},
+{_T("Owner"),CM_OWNER},{_T("TotalSize"),CM_TOTALSIZE},
 {_T("FreeSpace"),CM_FREESPACE},{_T("FileSystem"),CM_FILESYSTEM},
 {_T("Documents"),CM_NUMPRINTERDOCUMENTS},{_T("Status"),CM_PRINTERSTATUS}};
 

@@ -112,16 +112,6 @@ void CSelectColumnsDialog::GetResizableControlInformation(CBaseDialog::DialogSiz
 	Control.Constraint = CResizableDialog::CONSTRAINT_Y;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_COLUMNS_DESCRIPTION;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_Y;
-	ControlList.push_back(Control);
-
-	Control.iID = IDC_COLUMNS_DESCRIPTION;
-	Control.Type = CResizableDialog::TYPE_RESIZE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_X;
-	ControlList.push_back(Control);
-
 	Control.iID = IDC_STATIC_ETCHEDHORZ;
 	Control.Type = CResizableDialog::TYPE_MOVE;
 	Control.Constraint = CResizableDialog::CONSTRAINT_Y;
@@ -166,18 +156,6 @@ BOOL CSelectColumnsDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 
 	case IDCANCEL:
 		OnCancel();
-		break;
-	}
-
-	return 0;
-}
-
-BOOL CSelectColumnsDialog::OnNotify(NMHDR *pnmhdr)
-{
-	switch(pnmhdr->code)
-	{
-	case LVN_ITEMCHANGING:
-		OnLvnItemChanging(reinterpret_cast<NMLISTVIEW *>(pnmhdr));
 		break;
 	}
 
@@ -236,27 +214,6 @@ void CSelectColumnsDialog::OnOk()
 void CSelectColumnsDialog::OnCancel()
 {
 	EndDialog(m_hDlg,0);
-}
-
-void CSelectColumnsDialog::OnLvnItemChanging(NMLISTVIEW *pnmlv)
-{
-	if(pnmlv->uNewState & LVIS_SELECTED)
-	{
-		HWND hListView = GetDlgItem(m_hDlg,IDC_COLUMNS_LISTVIEW);
-
-		LVITEM lvItem;
-		lvItem.mask		= LVIF_PARAM;
-		lvItem.iItem	= pnmlv->iItem;
-		lvItem.iSubItem	= 0;
-		ListView_GetItem(hListView,&lvItem);
-
-		int iDescriptionStringIndex = m_pexpp->LookupColumnDescriptionStringIndex(static_cast<int>(lvItem.lParam));
-
-		TCHAR szColumnDescription[128];
-		LoadString(GetInstance(),iDescriptionStringIndex,szColumnDescription,
-			SIZEOF_ARRAY(szColumnDescription));
-		SetDlgItemText(m_hDlg,IDC_COLUMNS_DESCRIPTION,szColumnDescription);
-	}
 }
 
 void CSelectColumnsDialog::OnMoveColumn(bool bUp)

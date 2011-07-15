@@ -38,7 +38,6 @@ protected:
 
 	BOOL	OnInitDialog();
 	BOOL	OnCommand(WPARAM wParam,LPARAM lParam);
-	BOOL	OnNotify(NMHDR *pnmhdr);
 	BOOL	OnClose();
 
 	void	SaveState();
@@ -49,7 +48,6 @@ private:
 
 	void	OnOk();
 	void	OnCancel();
-	void	OnLvnItemChanging(NMLISTVIEW *pnmlv);
 	void	OnMoveColumn(bool bUp);
 
 	IExplorerplusplus	*m_pexpp;

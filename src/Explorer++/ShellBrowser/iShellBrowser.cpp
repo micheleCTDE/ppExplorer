@@ -1027,7 +1027,7 @@ int CFolderView::DetermineItemSortedPosition(LPARAM lParam)
 		bItem = ListView_GetItem(m_hListView,&lvItem);
 
 		if(bItem)
-			res = SortItemsRelative(lParam,lvItem.lParam);
+			res = SortItems(lParam,lvItem.lParam);
 		else
 			res = 0;
 
@@ -1049,16 +1049,14 @@ int CFolderView::DetermineItemSortedPosition(LPARAM lParam)
 	return i - 1;
 }
 
-int CFolderView::SortItemsRelative(LPARAM lParam1,LPARAM lParam2)
+int CFolderView::SortItems(LPARAM lParam1,LPARAM lParam2)
 {
-	int iSort;
+	int iSort=DetermineRelativeItemPositions(lParam1,lParam2);
 
-	iSort = DetermineRelativeItemPositions(lParam1,lParam2);
-
-	if(iSort == 0)
+	if (!iSort)
 	{
-		iSort = StrCmpLogicalW(m_pExtraItemInfo[lParam1].szDisplayName,
-			m_pExtraItemInfo[lParam2].szDisplayName);
+		iSort=StrCmpLogicalW(m_pExtraItemInfo[lParam1].szDisplayName,
+							 m_pExtraItemInfo[lParam2].szDisplayName);
 	}
 
 	return iSort;
@@ -1092,14 +1090,6 @@ int CFolderView::DetermineRelativeItemPositions(LPARAM lParam1,LPARAM lParam2)
 		return SortByFreeSpaceStub(lParam1,lParam2,(LPARAM)this);
 		break;
 
-	case FSM_ATTRIBUTES:
-		return SortByAttributesStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_REALSIZE:
-		return SortByRealSizeStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
 	case FSM_SHORTNAME:
 		return SortByShortNameStub(lParam1,lParam2,(LPARAM)this);
 		break;
@@ -1108,56 +1098,18 @@ int CFolderView::DetermineRelativeItemPositions(LPARAM lParam1,LPARAM lParam2)
 		return SortByOwnerStub(lParam1,lParam2,(LPARAM)this);
 		break;
 
-	case FSM_SHORTCUTTO:
-		return SortByShortcutToStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_HARDLINKS:
-		return SortByHardlinksStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_EXTENSION:
-		return SortByExtensionStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_CREATED:
-		return SortByDateCreatedStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_ACCESSED:
-		return SortByDateAccessedStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_VIRTUALCOMMENTS:
-		return SortByVirtualCommentsStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_FILESYSTEM:
-		return SortByFileSystemStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
 	case FSM_VIRTUALTYPE:
 		return SortByVirtualTypeStub(lParam1,lParam2,(LPARAM)this);
 		break;
 
-	case FSM_NUMPRINTERDOCUMENTS:
-		return SortByNumPrinterDocumentsStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_PRINTERSTATUS:
-		return SortByPrinterStatusStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
+	case FSM_ATTRIBUTES:
+	case FSM_FILESYSTEM:
+	case FSM_VIRTUALCOMMENTS:
 	case FSM_PRINTERCOMMENTS:
-		return SortByPrinterCommentsStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
 	case FSM_PRINTERLOCATION:
-		return SortByPrinterLocationStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
+	case FSM_PRINTERSTATUS:
+	case FSM_NUMPRINTERDOCUMENTS:
 	case FSM_NETWORKADAPTER_STATUS:
-		return SortByNetworkAdapterStatusStub(lParam1,lParam2,(LPARAM)this);
 		break;
 	}
 

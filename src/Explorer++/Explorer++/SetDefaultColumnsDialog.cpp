@@ -134,16 +134,6 @@ void CSetDefaultColumnsDialog::GetResizableControlInformation(CBaseDialog::Dialo
 	Control.Constraint = CResizableDialog::CONSTRAINT_Y;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_DEFAULTCOLUMNS_DESCRIPTION;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_Y;
-	ControlList.push_back(Control);
-
-	Control.iID = IDC_DEFAULTCOLUMNS_DESCRIPTION;
-	Control.Type = CResizableDialog::TYPE_RESIZE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_X;
-	ControlList.push_back(Control);
-
 	Control.iID = IDC_STATIC_ETCHEDHORZ;
 	Control.Type = CResizableDialog::TYPE_MOVE;
 	Control.Constraint = CResizableDialog::CONSTRAINT_Y;
@@ -195,18 +185,6 @@ BOOL CSetDefaultColumnsDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 
 	case IDCANCEL:
 		OnCancel();
-		break;
-	}
-
-	return 0;
-}
-
-BOOL CSetDefaultColumnsDialog::OnNotify(NMHDR *pnmhdr)
-{
-	switch(pnmhdr->code)
-	{
-	case LVN_ITEMCHANGING:
-		OnLvnItemChanging(reinterpret_cast<NMLISTVIEW *>(pnmhdr));
 		break;
 	}
 
@@ -354,27 +332,6 @@ std::list<Column_t> *CSetDefaultColumnsDialog::GetCurrentColumnList(FolderType_t
 	}
 
 	return NULL;
-}
-
-void CSetDefaultColumnsDialog::OnLvnItemChanging(NMLISTVIEW *pnmlv)
-{
-	if(pnmlv->uNewState & LVIS_SELECTED)
-	{
-		HWND hListView = GetDlgItem(m_hDlg,IDC_COLUMNS_LISTVIEW);
-
-		LVITEM lvItem;
-		lvItem.mask		= LVIF_PARAM;
-		lvItem.iItem	= pnmlv->iItem;
-		lvItem.iSubItem	= 0;
-		ListView_GetItem(hListView,&lvItem);
-
-		int iDescriptionStringIndex = m_pexpp->LookupColumnDescriptionStringIndex(static_cast<int>(lvItem.lParam));
-
-		TCHAR szColumnDescription[128];
-		LoadString(GetInstance(),iDescriptionStringIndex,szColumnDescription,
-			SIZEOF_ARRAY(szColumnDescription));
-		SetDlgItemText(m_hDlg,IDC_COLUMNS_DESCRIPTION,szColumnDescription);
-	}
 }
 
 void CSetDefaultColumnsDialog::OnMoveColumn(bool bUp)

@@ -592,9 +592,8 @@ HRESULT inline CFolderView::AddItemInternal(int iItemIndex,int iItemId,BOOL bPos
 	AwaitingAdd.iAfter = iItemIndex - 1;
 
 	m_AwaitingAddList.push_back(AwaitingAdd);
-
-	AddToColumnQueue(AwaitingAdd.iItem);
-	AddToFolderQueue(AwaitingAdd.iItem);
+	m_pColumnInfoList.push_back(AwaitingAdd.iItem);
+	m_pFolderInfoList.push_back(AwaitingAdd.iItem);
 
 	return S_OK;
 }

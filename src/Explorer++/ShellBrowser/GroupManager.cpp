@@ -21,14 +21,10 @@
 #include "../Helper/Macros.h"
 
 
-#define GROUP_BY_DATECREATED	0
 #define GROUP_BY_DATEMODIFIED	1
-#define GROUP_BY_DATEACCESSED	2
 
 #define GROUP_BY_SIZE			0
 #define GROUP_BY_TOTALSIZE		1
-
-#define GROUP_OTHER				27
 
 TCHAR *RetrieveGroupHeader(int iGroupId);
 
@@ -40,11 +36,9 @@ BOOL g_bSortAscending;
 
 std::list<TypeGroup_t> *g_pGroupList = NULL;
 
-/* Simply sets the grouping flag, without actually moving
-items into groups. */
 void CFolderView::SetGroupingFlag(BOOL bShowInGroups)
 {
-	m_bShowInGroups = bShowInGroups;
+	m_bShowInGroups=bShowInGroups;
 }
 
 void CFolderView::SetGrouping(BOOL bShowInGroups)
@@ -176,7 +170,7 @@ int CFolderView::DetermineItemGroup(int iItemInternal)
 			break;
 
 		case FSM_DATEMODIFIED:
-			DetermineItemDateGroup(iItemInternal,GROUP_BY_DATEMODIFIED,szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
+			DetermineItemDateModifiedGroup(iItemInternal,szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
 			pfnGroupCompare = NameComparison;
 			break;
 
@@ -205,21 +199,6 @@ int CFolderView::DetermineItemGroup(int iItemInternal)
 			pfnGroupCompare = NameComparison;
 			break;
 
-		case FSM_EXTENSION:
-			DetermineItemExtensionGroup(iItemInternal,szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
-			pfnGroupCompare = NameComparison;
-			break;
-
-		case FSM_CREATED:
-			DetermineItemDateGroup(iItemInternal,GROUP_BY_DATECREATED,szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
-			pfnGroupCompare = NameComparison;
-			break;
-
-		case FSM_ACCESSED:
-			DetermineItemDateGroup(iItemInternal,GROUP_BY_DATEACCESSED,szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
-			pfnGroupCompare = NameComparison;
-			break;
-
 		case FSM_FILESYSTEM:
 			DetermineItemFileSystemGroup(iItemInternal,szGroupHeader,SIZEOF_ARRAY(szGroupHeader));
 			pfnGroupCompare = NameComparison;
@@ -235,8 +214,6 @@ int CFolderView::DetermineItemGroup(int iItemInternal)
 		case FSM_PRINTERCOMMENTS:
 		case FSM_PRINTERLOCATION:
 		case FSM_VIRTUALCOMMENTS:
-		case FSM_SHORTCUTTO:
-		case FSM_HARDLINKS:
 			break;
 
 		case FSM_NETWORKADAPTER_STATUS:
@@ -496,9 +473,8 @@ void CFolderView::DetermineItemTypeGroupVirtual(int iItemInternal,TCHAR *szGroup
 	CoTaskMemFree(pidlDirectory);
 }
 
-void CFolderView::DetermineItemDateGroup(int iItemInternal,int iDateType,TCHAR *szGroupHeader,int cchMax)
+void CFolderView::DetermineItemDateModifiedGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax)
 {
-	/* TODO: Move strings into string table. */
 	SYSTEMTIME	stCurrentTime;
 	SYSTEMTIME	stFileTime;
 	FILETIME	ftLocalFileTime;
@@ -507,22 +483,7 @@ void CFolderView::DetermineItemDateGroup(int iItemInternal,int iDateType,TCHAR *
 	int			iModified;
 
 	GetLocalTime(&stCurrentTime);
-
-	switch(iDateType)
-	{
-	case GROUP_BY_DATEMODIFIED:
-		FileTimeToLocalFileTime(&m_pwfdFiles[iItemInternal].ftLastWriteTime,&ftLocalFileTime);
-		break;
-
-	case GROUP_BY_DATECREATED:
-		FileTimeToLocalFileTime(&m_pwfdFiles[iItemInternal].ftCreationTime,&ftLocalFileTime);
-		break;
-
-	case GROUP_BY_DATEACCESSED:
-		FileTimeToLocalFileTime(&m_pwfdFiles[iItemInternal].ftLastAccessTime,&ftLocalFileTime);
-		break;
-	}
-
+	FileTimeToLocalFileTime(&m_pwfdFiles[iItemInternal].ftLastWriteTime,&ftLocalFileTime);
 	FileTimeToSystemTime(&ftLocalFileTime,&stFileTime);
 
 	if(stFileTime.wYear == stCurrentTime.wYear)
@@ -640,28 +601,6 @@ void CFolderView::DetermineItemOwnerGroup(int iItemInternal,TCHAR *szGroupHeader
 	GetFileOwner(FullFileName,szOwner,SIZEOF_ARRAY(szOwner));
 
 	StringCchCopy(szGroupHeader,cchMax,szOwner);
-}
-
-void CFolderView::DetermineItemExtensionGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax)
-{
-	TCHAR FullFileName[MAX_PATH];
-	TCHAR *pExt;
-
-	StringCchCopy(FullFileName,SIZEOF_ARRAY(FullFileName),m_CurDir);
-	PathAppend(FullFileName,m_pwfdFiles[iItemInternal].cFileName);
-
-	pExt = PathFindExtension(FullFileName);
-
-	/* TODO: Folder? */
-	if(*pExt == '\0')
-	{
-		/* TODO: Move into string table. */
-		StringCchCopy(szGroupHeader,cchMax,_T("None"));
-	}
-	else
-	{
-		StringCchCopy(szGroupHeader,cchMax,pExt);
-	}
 }
 
 void CFolderView::DetermineItemFileSystemGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax)

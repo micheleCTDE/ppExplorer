@@ -767,30 +767,6 @@ BOOL GetVersionInfoString(TCHAR *szFileName,TCHAR *szVersionInfo,TCHAR *szBuffer
 	return bRet;
 }
 
-DWORD GetNumFileHardLinks(TCHAR *lpszFileName)
-{
-	HANDLE hFile;
-	BY_HANDLE_FILE_INFORMATION FileInfo;
-	BOOL bRes;
-
-	hFile = CreateFile(lpszFileName,FILE_READ_ATTRIBUTES,FILE_SHARE_READ,NULL,
-	OPEN_EXISTING,NULL,NULL);
-
-	if(hFile == INVALID_HANDLE_VALUE)
-		return 0;
-
-	bRes = GetFileInformationByHandle(hFile,&FileInfo);
-
-	CloseHandle(hFile);
-
-	if(bRes == 0)
-	{
-		return 0;
-	}
-
-	return FileInfo.nNumberOfLinks;
-}
-
 int ReadFileProperty(TCHAR *lpszFileName,DWORD dwPropertyType,TCHAR *lpszPropertyBuf,DWORD dwBufLen)
 {
 	HANDLE hFile;

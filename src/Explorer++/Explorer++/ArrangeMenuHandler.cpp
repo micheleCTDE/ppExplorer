@@ -128,36 +128,12 @@ UINT Explorerplusplus::GetArrangeMenuItemStringIndex(UINT uItemId)
 		return IDS_SORTBY_ATTRIBUTES;
 		break;
 
-	case IDM_SORTBY_REALSIZE:
-		return IDS_SORTBY_REALSIZE;
-		break;
-
 	case IDM_SORTBY_SHORTNAME:
 		return IDS_SORTBY_SHORTNAME;
 		break;
 
 	case IDM_SORTBY_OWNER:
 		return IDS_SORTBY_OWNER;
-		break;
-
-	case IDM_SORTBY_SHORTCUTTO:
-		return IDS_SORTBY_SHORTCUTTO;
-		break;
-
-	case IDM_SORTBY_HARDLINKS:
-		return IDS_SORTBY_HARDLINKS;
-		break;
-
-	case IDM_SORTBY_EXTENSION:
-		return IDS_SORTBY_EXTENSION;
-		break;
-
-	case IDM_SORTBY_CREATED:
-		return IDS_SORTBY_CREATED;
-		break;
-
-	case IDM_SORTBY_ACCESSED:
-		return IDS_SORTBY_ACCESSED;
 		break;
 
 	case IDM_SORTBY_VIRTUALCOMMENTS:
@@ -290,36 +266,12 @@ int Explorerplusplus::DetermineSortModeMenuId(int SortMode)
 			return IDM_SORTBY_ATTRIBUTES;
 			break;
 
-		case FSM_REALSIZE:
-			return IDM_SORTBY_REALSIZE;
-			break;
-
 		case FSM_SHORTNAME:
 			return IDM_SORTBY_SHORTNAME;
 			break;
 
 		case FSM_OWNER:
 			return IDM_SORTBY_OWNER;
-			break;
-
-		case FSM_SHORTCUTTO:
-			return IDM_SORTBY_SHORTCUTTO;
-			break;
-
-		case FSM_HARDLINKS:
-			return IDM_SORTBY_HARDLINKS;
-			break;
-
-		case FSM_EXTENSION:
-			return IDM_SORTBY_EXTENSION;
-			break;
-
-		case FSM_CREATED:
-			return IDM_SORTBY_CREATED;
-			break;
-
-		case FSM_ACCESSED:
-			return IDM_SORTBY_ACCESSED;
 			break;
 
 		case FSM_VIRTUALCOMMENTS:
@@ -390,36 +342,12 @@ int Explorerplusplus::DetermineGroupModeMenuId(int SortMode)
 			return IDM_GROUPBY_ATTRIBUTES;
 			break;
 
-		case FSM_REALSIZE:
-			return IDM_GROUPBY_REALSIZE;
-			break;
-
 		case FSM_SHORTNAME:
 			return IDM_GROUPBY_SHORTNAME;
 			break;
 
 		case FSM_OWNER:
 			return IDM_GROUPBY_OWNER;
-			break;
-
-		case FSM_SHORTCUTTO:
-			return IDM_GROUPBY_SHORTCUTTO;
-			break;
-
-		case FSM_HARDLINKS:
-			return IDM_GROUPBY_HARDLINKS;
-			break;
-
-		case FSM_EXTENSION:
-			return IDM_GROUPBY_EXTENSION;
-			break;
-
-		case FSM_CREATED:
-			return IDM_GROUPBY_CREATED;
-			break;
-
-		case FSM_ACCESSED:
-			return IDM_GROUPBY_ACCESSED;
 			break;
 
 		case FSM_VIRTUALCOMMENTS:

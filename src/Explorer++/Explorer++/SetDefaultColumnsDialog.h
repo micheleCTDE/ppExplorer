@@ -61,7 +61,6 @@ protected:
 
 	BOOL	OnInitDialog();
 	BOOL	OnCommand(WPARAM wParam,LPARAM lParam);
-	BOOL	OnNotify(NMHDR *pnmhdr);
 	BOOL	OnClose();
 
 	void	SaveState();
@@ -73,7 +72,6 @@ private:
 	void	OnOk();
 	void	OnCancel();
 	void	OnCbnSelChange();
-	void	OnLvnItemChanging(NMLISTVIEW *pnmlv);
 	void	OnMoveColumn(bool bUp);
 
 	void	SaveCurrentColumnState(FolderType_t FolderType);

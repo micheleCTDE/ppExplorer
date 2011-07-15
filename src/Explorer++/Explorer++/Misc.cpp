@@ -1168,36 +1168,12 @@ int Explorerplusplus::LookupColumnNameStringIndex(int iColumnId)
 		return IDS_COLUMN_NAME_ATTRIBUTES;
 		break;
 
-	case CM_REALSIZE:
-		return IDS_COLUMN_NAME_REALSIZE;
-		break;
-
 	case CM_SHORTNAME:
 		return IDS_COLUMN_NAME_SHORTNAME;
 		break;
 
 	case CM_OWNER:
 		return IDS_COLUMN_NAME_OWNER;
-		break;
-
-	case CM_SHORTCUTTO:
-		return IDS_COLUMN_NAME_SHORTCUTTO;
-		break;
-
-	case CM_HARDLINKS:
-		return IDS_COLUMN_NAME_HARDLINKS;
-		break;
-
-	case CM_EXTENSION:
-		return IDS_COLUMN_NAME_EXTENSION;
-		break;
-
-	case CM_CREATED:
-		return IDS_COLUMN_NAME_CREATED;
-		break;
-
-	case CM_ACCESSED:
-		return IDS_COLUMN_NAME_ACCESSED;
 		break;
 
 	case CM_VIRTUALCOMMENTS:
@@ -1243,102 +1219,6 @@ int Explorerplusplus::LookupColumnNameStringIndex(int iColumnId)
 	case CM_NETWORKADAPTER_STATUS:
 		return IDS_COLUMN_NAME_NETWORKADAPTER_STATUS;
 		break;
-	}
-
-	return 0;
-}
-
-int Explorerplusplus::LookupColumnDescriptionStringIndex(int iColumnId)
-{
-	switch(iColumnId)
-	{
-		case CM_NAME:
-			return IDS_COLUMN_DESCRIPTION_NAME;
-			break;
-
-		case CM_TYPE:
-			return IDS_COLUMN_DESCRIPTION_TYPE;
-			break;
-
-		case CM_SIZE:
-			return IDS_COLUMN_DESCRIPTION_SIZE;
-			break;
-
-		case CM_DATEMODIFIED:
-			return IDS_COLUMN_DESCRIPTION_MODIFIED;
-			break;
-
-		case CM_ATTRIBUTES:
-			return IDS_COLUMN_DESCRIPTION_ATTRIBUTES;
-			break;
-
-		case CM_REALSIZE:
-			return IDS_COLUMN_DESCRIPTION_REALSIZE;
-			break;
-
-		case CM_SHORTNAME:
-			return IDS_COLUMN_DESCRIPTION_SHORTNAME;
-			break;
-
-		case CM_OWNER:
-			return IDS_COLUMN_DESCRIPTION_OWNER;
-			break;
-
-		case CM_SHORTCUTTO:
-			return IDS_COLUMN_DESCRIPTION_SHORTCUTTO;
-			break;
-
-		case CM_HARDLINKS:
-			return IDS_COLUMN_DESCRIPTION_HARDLINKS;
-			break;
-
-		case CM_EXTENSION:
-			return IDS_COLUMN_DESCRIPTION_EXTENSION;
-			break;
-			
-		case CM_CREATED:
-			return IDS_COLUMN_DESCRIPTION_CREATED;
-			break;
-			
-		case CM_ACCESSED:
-			return IDS_COLUMN_DESCRIPTION_ACCESSED;
-			break;
-
-		case CM_VIRTUALCOMMENTS:
-			return IDS_COLUMN_DESCRIPTION_VIRTUALCOMMENTS;
-			break;
-
-		case CM_TOTALSIZE:
-			return IDS_COLUMN_DESCRIPTION_TOTALSIZE;
-			break;
-
-		case CM_FREESPACE:
-			return IDS_COLUMN_DESCRIPTION_FREESPACE;
-			break;
-
-		case CM_FILESYSTEM:
-			return IDS_COLUMN_DESCRIPTION_FILESYSTEM;
-			break;
-
-		case CM_VIRTUALTYPE:
-			return IDS_COLUMN_DESCRIPTION_TYPE;
-			break;
-
-		case CM_NUMPRINTERDOCUMENTS:
-			return IDS_COLUMN_DESCRIPTION_NUMPRINTERDOCUMENTS;
-			break;
-
-		case CM_PRINTERCOMMENTS:
-			return IDS_COLUMN_DESCRIPTION_PRINTERCOMMENTS;
-			break;
-
-		case CM_PRINTERLOCATION:
-			return IDS_COLUMN_DESCRIPTION_PRINTERLOCATION;
-			break;
-
-		case CM_NETWORKADAPTER_STATUS:
-			return IDS_COLUMN_DESCRIPTION_NETWORKADAPTER_STATUS;
-			break;
 	}
 
 	return 0;
