@@ -88,11 +88,11 @@ will need to be changed correspondingly. */
 #define HASH_DOUBLECLICKBAR			2498008443
 #define HASH_MIDDLECLICKBAR			2558302767
 
-typedef struct
+struct ColumnXMLSaveData
 {
-	TCHAR			szName[64];
-	unsigned int	id;
-} ColumnXMLSaveData;
+	TCHAR szName[64];
+	int	id;
+};
 
 /* Maps column save names to id's. */
 static ColumnXMLSaveData ColumnData[] =
@@ -450,12 +450,12 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 					pSettings[i].pNetworkConnectionsColumnList = &NetworkConnectionsColumnList;
 					pSettings[i].pMyNetworkPlacesColumnList = &MyNetworkPlacesColumnList;
 
-					ValidateSingleColumnSet(VALIDATE_REALFOLDER_COLUMNS,&(*pSettings[i].pRealFolderColumnList));
-					ValidateSingleColumnSet(VALIDATE_CONTROLPANEL_COLUMNS,&(*pSettings[i].pControlPanelColumnList));
-					ValidateSingleColumnSet(VALIDATE_MYCOMPUTER_COLUMNS,&(*pSettings[i].pMyComputerColumnList));
-					ValidateSingleColumnSet(VALIDATE_PRINTERS_COLUMNS,&(*pSettings[i].pPrintersColumnList));
-					ValidateSingleColumnSet(VALIDATE_NETWORKCONNECTIONS_COLUMNS,&(*pSettings[i].pNetworkConnectionsColumnList));
-					ValidateSingleColumnSet(VALIDATE_MYNETWORKPLACES_COLUMNS,&(*pSettings[i].pMyNetworkPlacesColumnList));
+					ValidateSingleColumnSet(VALIDATE_REALFOLDER_COLUMNS,*pSettings[i].pRealFolderColumnList);
+					ValidateSingleColumnSet(VALIDATE_CONTROLPANEL_COLUMNS,*pSettings[i].pControlPanelColumnList);
+					ValidateSingleColumnSet(VALIDATE_MYCOMPUTER_COLUMNS,*pSettings[i].pMyComputerColumnList);
+					ValidateSingleColumnSet(VALIDATE_PRINTERS_COLUMNS,*pSettings[i].pPrintersColumnList);
+					ValidateSingleColumnSet(VALIDATE_NETWORKCONNECTIONS_COLUMNS,*pSettings[i].pNetworkConnectionsColumnList);
+					ValidateSingleColumnSet(VALIDATE_MYNETWORKPLACES_COLUMNS,*pSettings[i].pMyNetworkPlacesColumnList);
 				}
 			}
 
@@ -836,8 +836,8 @@ MSXML2::IXMLDOMElement *pColumnsNode)
 }
 
 void Explorerplusplus::SaveColumnToXML(MSXML2::IXMLDOMDocument *pXMLDom,
-MSXML2::IXMLDOMElement *pColumnsNode,std::list<Column_t> *pColumns,
-TCHAR *szColumnSet,int iIndent)
+		MSXML2::IXMLDOMElement *pColumnsNode,std::list<Column_t> *pColumns,
+		TCHAR *szColumnSet,int iIndent)
 {
 	MSXML2::IXMLDOMElement		*pColumnNode = NULL;
 	std::list<Column_t>::iterator	itr;
@@ -861,7 +861,7 @@ TCHAR *szColumnSet,int iIndent)
 	{
 		for(i = 0;i < sizeof(ColumnData) / sizeof(ColumnData[0]);i++)
 		{
-			if(ColumnData[i].id == itr->id)
+			if (ColumnData[i].id==itr->id)
 			{
 				pszColumnSaveName = ColumnData[i].szName;
 				break;

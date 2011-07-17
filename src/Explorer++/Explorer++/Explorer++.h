@@ -404,7 +404,6 @@ private:
 	void					OnListViewBackgroundRClick(POINT *pCursorPos);
 	void					OnListViewItemRClick(POINT *pCursorPos);
 	void					OnListViewHeaderRClick(POINT *pCursorPos);
-	std::list<Column_t>&	GetCurrentColumnsList() const;
 	void					OnListViewShowFileProperties(void);
 	void					OnListViewCopyItemPath(void);
 	void					OnListViewCopyUniversalPaths(void);
@@ -484,13 +483,15 @@ private:
 	void					SetArrangeMenuItemStates(HMENU);
 
 	/* Columns. */
+	const std::list<Column_t>&	GetCurrentColumnsList() const;
+	const std::list<Column_t>*	GetColumnsList(const int index) const;
 	void					SetAllDefaultColumns(void);
-	void					SetDefaultRealFolderColumns(std::list<Column_t> *pColumns);
-	void					SetDefaultControlPanelColumns(std::list<Column_t> *pColumns);
-	void					SetDefaultMyComputerColumns(std::list<Column_t> *pColumns);
-	void					SetDefaultPrintersColumns(std::list<Column_t> *pColumns);
-	void					SetDefaultNetworkConnectionsColumns(std::list<Column_t> *pColumns);
-	void					SetDefaultMyNetworkPlacesColumns(std::list<Column_t> *pColumns);
+	void					SetDefaultRealFolderColumns(std::list<Column_t> &Columns);
+	void					SetDefaultControlPanelColumns(std::list<Column_t> &Columns);
+	void					SetDefaultMyComputerColumns(std::list<Column_t> &Columns);
+	void					SetDefaultPrintersColumns(std::list<Column_t> &Columns);
+	void					SetDefaultNetworkConnectionsColumns(std::list<Column_t> &Columns);
+	void					SetDefaultMyNetworkPlacesColumns(std::list<Column_t> &Columns);
 
 	/* Application toolbar. */
 	void					InitializeApplicationToolbar(void);
@@ -547,7 +548,7 @@ private:
 	void					ValidateLoadedSettings(void);
 	void					ValidateToolbarSettings(void);
 	void					ValidateColumns(void);
-	void					ValidateSingleColumnSet(int iColumnSet,std::list<Column_t> *pColumnList);
+	void					ValidateSingleColumnSet(int iColumnSet,std::list<Column_t> &ColumnList);
 	void					ApplyLoadedSettings(void);
 	void					ApplyToolbarSettings(void);
 	void					AddStyleToToolbar(UINT *fStyle,UINT fStyleToAdd);

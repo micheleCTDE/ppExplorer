@@ -235,90 +235,65 @@ void Explorerplusplus::ValidateToolbarSettings(void)
 
 void Explorerplusplus::ValidateColumns(void)
 {
-	ValidateSingleColumnSet(VALIDATE_REALFOLDER_COLUMNS,&m_RealFolderColumnList);
-	ValidateSingleColumnSet(VALIDATE_CONTROLPANEL_COLUMNS,&m_ControlPanelColumnList);
-	ValidateSingleColumnSet(VALIDATE_MYCOMPUTER_COLUMNS,&m_MyComputerColumnList);
-	ValidateSingleColumnSet(VALIDATE_PRINTERS_COLUMNS,&m_PrintersColumnList);
-	ValidateSingleColumnSet(VALIDATE_NETWORKCONNECTIONS_COLUMNS,&m_NetworkConnectionsColumnList);
-	ValidateSingleColumnSet(VALIDATE_MYNETWORKPLACES_COLUMNS,&m_MyNetworkPlacesColumnList);
+	ValidateSingleColumnSet(VALIDATE_REALFOLDER_COLUMNS,m_RealFolderColumnList);
+	ValidateSingleColumnSet(VALIDATE_CONTROLPANEL_COLUMNS,m_ControlPanelColumnList);
+	ValidateSingleColumnSet(VALIDATE_MYCOMPUTER_COLUMNS,m_MyComputerColumnList);
+	ValidateSingleColumnSet(VALIDATE_PRINTERS_COLUMNS,m_PrintersColumnList);
+	ValidateSingleColumnSet(VALIDATE_NETWORKCONNECTIONS_COLUMNS,m_NetworkConnectionsColumnList);
+	ValidateSingleColumnSet(VALIDATE_MYNETWORKPLACES_COLUMNS,m_MyNetworkPlacesColumnList);
 }
 
-void Explorerplusplus::ValidateSingleColumnSet(int iColumnSet,std::list<Column_t> *pColumnList)
+void Explorerplusplus::ValidateSingleColumnSet(int iColumnSet,std::list<Column_t> &ColumnList)
 {
-	std::list<Column_t>::iterator	itr;
-	Column_t					Column;
-	int							*pColumnMap = NULL;
-	BOOL						bFound = FALSE;
-	const Column_t				*pColumns = NULL;
-	unsigned int				iTotalColumnSize = 0;
-	unsigned int				i = 0;
+	const std::list<Column_t> *pColumns=GetColumnsList(iColumnSet);
+	if (!pColumns)
+		return;
 
-	switch(iColumnSet)
+	// First check that the column list doesn't contain illegal columns
+	bool bFound;
+	auto itr=ColumnList.begin();
+	while (itr!=ColumnList.end())
 	{
-		case VALIDATE_REALFOLDER_COLUMNS:
-			iTotalColumnSize = SIZEOF_ARRAY(g_RealFolderColumns);
-			pColumns = g_RealFolderColumns;
-			break;
-
-		case VALIDATE_CONTROLPANEL_COLUMNS:
-			iTotalColumnSize = SIZEOF_ARRAY(g_ControlPanelColumns);
-			pColumns = g_ControlPanelColumns;
-			break;
-
-		case VALIDATE_MYCOMPUTER_COLUMNS:
-			iTotalColumnSize = SIZEOF_ARRAY(g_MyComputerColumns);
-			pColumns = g_MyComputerColumns;
-			break;
-
-		case VALIDATE_PRINTERS_COLUMNS:
-			iTotalColumnSize = SIZEOF_ARRAY(g_PrintersColumns);
-			pColumns = g_PrintersColumns;
-			break;
-
-		case VALIDATE_NETWORKCONNECTIONS_COLUMNS:
-			iTotalColumnSize = SIZEOF_ARRAY(g_NetworkConnectionsColumns);
-			pColumns = g_NetworkConnectionsColumns;
-			break;
-
-		case VALIDATE_MYNETWORKPLACES_COLUMNS:
-			iTotalColumnSize = SIZEOF_ARRAY(g_MyNetworkPlacesColumns);
-			pColumns = g_MyNetworkPlacesColumns;
-			break;
-	}
-
-	pColumnMap = (int *)malloc(iTotalColumnSize * sizeof(int));
-
-	for(i = 0;i < iTotalColumnSize;i++)
-	{
-		pColumnMap[i] = 0;
-	}
-
-	/* Check that every column that is supposed to appear
-	is in the column list. */
-	for(i = 0;i < iTotalColumnSize;i++)
-	{
-		bFound = FALSE;
-
-		for(itr = pColumnList->begin();itr != pColumnList->end();itr++)
+		bFound=false;
+		for each (Column_t allowedColumn in *pColumns)
 		{
-			if(itr->id == pColumns[i].id)
+			if (allowedColumn.id==itr->id)
 			{
-				bFound = TRUE;
+				bFound=true;
 				break;
 			}
 		}
 
-		/* The column is not currently in the set. Add it in. */
-		if(!bFound)
-		{
-			Column.id		= pColumns[i].id;
-			Column.bChecked	= pColumns[i].bChecked;
-			Column.iWidth	= DEFAULT_COLUMN_WIDTH;
-			pColumnList->push_back(Column);
-		}
+		if (!bFound)
+			itr=ColumnList.erase(itr);
+		else
+			itr++;
 	}
 
-	free(pColumnMap);
+	// Check that all columns are in the list
+	for each (Column_t allowedColumn in *pColumns)
+	{
+		bFound=false;
+		for each (Column_t column in ColumnList)
+		{
+			if (column.id==allowedColumn.id)
+			{
+				bFound=true;
+				break;
+			}
+		}
+
+		// The column is not currently in the set. Add it in
+		if (!bFound)
+			ColumnList.push_back(allowedColumn);
+	}
+
+	// Finally check column width
+	for (itr=ColumnList.begin(); itr!=ColumnList.end(); itr++)
+	{
+		if (itr->iWidth<=0)
+			itr->iWidth=DEFAULT_COLUMN_WIDTH;
+	}
 }
 
 void Explorerplusplus::ApplyLoadedSettings(void)
@@ -1245,3 +1220,38 @@ CStatusBar *Explorerplusplus::GetStatusBar()
 {
 	return m_pStatusBar;
 }
+
+const std::list<Column_t>* Explorerplusplus::GetColumnsList(const int index) const
+{
+	if (index==VALIDATE_CONTROLPANEL_COLUMNS)
+		return &m_ControlPanelColumnList;
+	else if (index==VALIDATE_MYCOMPUTER_COLUMNS)
+		return &m_MyComputerColumnList;
+	else if (index==VALIDATE_PRINTERS_COLUMNS)
+		return &m_PrintersColumnList;
+	else if (index==VALIDATE_NETWORKCONNECTIONS_COLUMNS)
+		return &m_NetworkConnectionsColumnList;
+	else if (index==VALIDATE_MYNETWORKPLACES_COLUMNS)
+		return &m_MyNetworkPlacesColumnList;
+	else if (index==VALIDATE_REALFOLDER_COLUMNS) 
+		return &m_RealFolderColumnList;
+	else
+		return NULL;
+}
+
+const std::list<Column_t>& Explorerplusplus::GetCurrentColumnsList() const
+{
+	if (CompareVirtualFolders(CSIDL_DRIVES))
+		return m_MyComputerColumnList;
+	else if (CompareVirtualFolders(CSIDL_CONTROLS))
+		return m_ControlPanelColumnList;
+	else if (CompareVirtualFolders(CSIDL_CONNECTIONS))
+		return m_NetworkConnectionsColumnList;
+	else if (CompareVirtualFolders(CSIDL_NETWORK))
+		return m_MyNetworkPlacesColumnList;
+	else if (CompareVirtualFolders(CSIDL_PRINTERS))
+		return m_PrintersColumnList;
+	else 
+		return m_RealFolderColumnList;
+}
+

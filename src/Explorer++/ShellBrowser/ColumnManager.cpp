@@ -24,11 +24,10 @@
 #include "iShellBrowser_internal.h"
 #include "../Helper/Helper.h"
 #include "../Helper/Macros.h"
+#include "../Helper/ListViewHelper.h"
 
-#define COLUMN_TIME_MODIFIED	0
 
-
-void CFolderView::SetColumnData(unsigned int ColumnId,int iItem,int iColumnIndex)
+void CFolderView::SetColumnData(int ColumnId,int iItem,int iColumnIndex)
 {
 	switch(ColumnId)
 	{
@@ -146,46 +145,31 @@ BOOL CFolderView::RemoveFromColumnQueue(int *iItem)
 
 int CFolderView::SetAllColumnData(void)
 {
-	std::list<Column_t>			pActiveColumnList;
-	std::list<Column_t>::iterator	itr;
-	BOOL						bQueueNotEmpty;
-	int							iItem;
-	int							iColumnIndex = 0;
+	int	iItem;
+	BOOL bQueueNotEmpty = RemoveFromColumnQueue(&iItem);
 
-	pActiveColumnList = *m_pActiveColumnList;
-
-	bQueueNotEmpty = RemoveFromColumnQueue(&iItem);
-
-	while(bQueueNotEmpty)
+	int	iColumnIndex = 0;
+	while (bQueueNotEmpty)
 	{
-		if(m_bBrowsing)
-		{
-			goto end;
-			break;
-		}
+		if (m_bBrowsing)
+			return 1;
 
-		for(itr = pActiveColumnList.begin();itr != pActiveColumnList.end();itr++)
+		for (auto itr=m_pActiveColumnList->begin(); itr!=m_pActiveColumnList->end(); itr++)
 		{
-			if(m_bBrowsing)
-			{
-				goto end;
-				break;
-			}
+			if (m_bBrowsing)
+				return 1;
 
-			if(itr->bChecked)
+			if (itr->bChecked)
 			{
 				SetColumnData(itr->id,iItem,iColumnIndex++);
 			}
 		}
-		iColumnIndex = 0;
 
+		iColumnIndex = 0;
 		bQueueNotEmpty = RemoveFromColumnQueue(&iItem);
 	}
 
 	ApplyHeaderSortArrow();
-
-end:
-
 	return 1;
 }
 
@@ -874,41 +858,30 @@ void CFolderView::SetNetworkAdapterStatusColumnData(int iItem,int iColumn)
 
 void CFolderView::PlaceColumns(void)
 {
-	std::list<Column_t>::iterator	itr;
-	int							iColumnIndex = 0;
-	int							i = 0;
+	/* In Windows XP it is not possible to delete column 0. So first add all columns
+	   starting from the left and then remove all the old remaining columns on the right */
+	
+	if (!m_pActiveColumnList)
+		return;
 
-	m_nActiveColumns = 0;
-
-	if(m_pActiveColumnList != NULL)
+	int iCurrentColumns=NListView::GetColumnCount(m_hListView);
+	int iActiveColumns=0;
+	for (auto itr=m_pActiveColumnList->begin(); itr!=m_pActiveColumnList->end(); itr++)
 	{
-		for(itr = m_pActiveColumnList->begin();itr != m_pActiveColumnList->end();itr++)
+		if(itr->bChecked)
 		{
-			if(itr->bChecked)
-			{
-				InsertColumn(itr->id,iColumnIndex,itr->iWidth);
-
-				/* Do NOT set column widths here. For some reason, this causes list mode to
-				break. (If this code is active, and the listview starts of in details mode
-				and is then switched to list mode, no items will be shown; they appear to
-				be placed off the left edge of the listview). */
-				//ListView_SetColumnWidth(m_hListView,iColumnIndex,LVSCW_AUTOSIZE_USEHEADER);
-
-				iColumnIndex++;
-				m_nActiveColumns++;
-			}
+			InsertColumn(itr->id,iActiveColumns,itr->iWidth);
+			iActiveColumns++;
 		}
+	}
 
-		for(i = m_nCurrentColumns + m_nActiveColumns;i >= m_nActiveColumns;i--)
-		{
-			ListView_DeleteColumn(m_hListView,i);
-		}
-
-		m_nCurrentColumns = m_nActiveColumns;
+	for (int i=iCurrentColumns+iActiveColumns; i>=iActiveColumns; i--)
+	{
+		ListView_DeleteColumn(m_hListView,i);
 	}
 }
 
-void CFolderView::InsertColumn(unsigned int ColumnId,int iColumnIndex,int iWidth)
+void CFolderView::InsertColumn(int ColumnId,int iColumnIndex,int iWidth)
 {
 	HWND		hHeader;
 	HDITEM		hdItem;
@@ -945,7 +918,7 @@ void CFolderView::InsertColumn(unsigned int ColumnId,int iColumnIndex,int iWidth
 
 void CFolderView::SetActiveColumnSet(void)
 {
-	std::list<Column_t> *pActiveColumnList = NULL;
+	std::list<Column_t> *pActiveColumnList=NULL;
 
 	if(CompareVirtualFolders(CSIDL_CONTROLS))
 	{
@@ -978,15 +951,10 @@ void CFolderView::SetActiveColumnSet(void)
 		pActiveColumnList = &m_RealFolderColumnList;
 	}
 
-	/* If the current set of columns are different
-	from the previous set of columns (i.e. the
-	current folder and previous folder are of a
-	different 'type'), set the new columns, and
-	place them (else do nothing). */
-	if(m_pActiveColumnList != pActiveColumnList)
+	if (m_pActiveColumnList!=pActiveColumnList)
 	{
-		m_pActiveColumnList = pActiveColumnList;
-		m_bColumnsPlaced = FALSE;
+		m_pActiveColumnList=pActiveColumnList;
+		m_bColumnsPlaced=false;
 	}
 }
 
@@ -1070,18 +1038,17 @@ void CFolderView::ColumnClicked(int iClickedColumn)
 {
 	std::list<Column_t>::iterator itr;
 	int iCurrentColumn = 0;
-	UINT SortMode = 0;
-	UINT iColumnId = 0;
+	int SortMode = 0;
+	int iColumnId = 0;
 
 	for(itr = m_pActiveColumnList->begin();itr != m_pActiveColumnList->end();itr++)
 	{
-		/* Only increment if this column is actually been shown. */
 		if(itr->bChecked)
 		{
-			if(iCurrentColumn == iClickedColumn)
+			if (iCurrentColumn==iClickedColumn)
 			{
 				SortMode = DetermineColumnSortMode(itr->id);
-				iColumnId = itr->id;
+				iColumnId=itr->id;
 				break;
 			}
 
@@ -1089,11 +1056,7 @@ void CFolderView::ColumnClicked(int iClickedColumn)
 		}
 	}
 
-	/* Same column was clicked. Toggle the
-	ascending/descending sort state. Use unique
-	column ID, not index, as columns may be
-	inserted/deleted. */
-	if(m_iPreviousSortedColumnId == iColumnId)
+	if (m_iPreviousSortedColumnId==iColumnId)
 	{
 		ToggleSortAscending();
 	}
@@ -1120,7 +1083,7 @@ void CFolderView::ApplyHeaderSortArrow(void)
 		/* Only increment if this column is actually been shown. */
 		if(itr->bChecked)
 		{
-			if(m_iPreviousSortedColumnId == itr->id)
+			if (m_iPreviousSortedColumnId==itr->id)
 			{
 				bPreviousColumnExists = TRUE;
 				break;
@@ -1177,11 +1140,6 @@ void CFolderView::ApplyHeaderSortArrow(void)
 	Header_SetItem(hHeader,iColumn,&hdItem);
 
 	m_iPreviousSortedColumnId = iColumnId;
-}
-
-size_t CFolderView::QueryNumActiveColumns(void)
-{
-	return m_pActiveColumnList->size();
 }
 
 void CFolderView::ExportAllColumns(ColumnExport_t *pce)

@@ -1612,15 +1612,13 @@ void CFolderView::SetTerminationStatus(void)
 
 void CFolderView::QueryCurrentSortModes(std::list<int> *pSortModes)
 {
-	std::list<Column_t>::iterator itr;
 	int ColumnSortMode;
 
-	for(itr = m_pActiveColumnList->begin();itr != m_pActiveColumnList->end();itr++)
+	for (auto itr=m_pActiveColumnList->begin(); itr!=m_pActiveColumnList->end(); itr++)
 	{
 		if(itr->bChecked)
 		{
 			ColumnSortMode = DetermineColumnSortMode(itr->id);
-
 			pSortModes->push_back(ColumnSortMode);
 		}
 	}
@@ -1661,78 +1659,44 @@ HICON CFolderView::GetItemIconInternal(int iItemInternal)
 	m_pExtraItemInfo[iItemInternal].iIcon,ILD_NORMAL);
 }
 
-void CFolderView::ExportCurrentColumns(std::list<Column_t> *pColumns)
+void CFolderView::ExportCurrentColumns(std::list<Column_t> &Columns)
 {
-	std::list<Column_t>::iterator itr;
-	Column_t Column;
 	int iColumn = 0;
-
-	for(itr = m_pActiveColumnList->begin();itr != m_pActiveColumnList->end();itr++)
+	for (auto itr=m_pActiveColumnList->begin(); itr!=m_pActiveColumnList->end(); itr++)
 	{
 		if(m_ViewMode == VM_DETAILS && itr->bChecked)
 		{
 			itr->iWidth = ListView_GetColumnWidth(m_hListView,iColumn);
-
 			iColumn++;
 		}
-
-		Column.id		= itr->id;
-		Column.bChecked	= itr->bChecked;
-		Column.iWidth	= itr->iWidth;
-
-		pColumns->push_back(Column);
 	}
+
+	Columns=*m_pActiveColumnList;
 }
 
-void CFolderView::ImportColumns(std::list<Column_t> *pColumns,BOOL bColumnsSwapped)
+void CFolderView::ImportColumns(const std::list<Column_t> &Columns,const bool bColumnsSwapped)
 {
-	std::list<Column_t>::iterator itr;
-	std::list<Column_t>::iterator itr2;
-	std::list<Column_t>::iterator itr3;
-	Column_t ci;
-	BOOL bResortFolder = FALSE;
-	int iColumn = 0;
-	int i = 0;
-
-	for(itr = pColumns->begin();itr != pColumns->end();itr++)
+	int iColumn=0;
+	bool bResortFolder=false;
+	for each (Column_t column in Columns)
 	{
-		/* Check if this column represents the current sorting mode.
-		If it does, and it is been removed, set the sort mode back
-		to the first checked column. */
-		if(!itr->bChecked && DetermineColumnSortMode(itr->id) == m_SortMode)
+		/* Check if this column represents the current sorting mode. If it does, 
+		and it is been removed, set the sort mode back to the first checked column. */
+		if (!column.bChecked && DetermineColumnSortMode(column.id)==m_SortMode)
+			bResortFolder=true;
+
+		Column_t *pac=GetColumnFromId(*m_pActiveColumnList,column.id);
+		if (column.bChecked)
 		{
-			/* Find the first checked column. */
-			for(itr2 = pColumns->begin();itr2 != pColumns->end();itr2++)
+			if (m_ViewMode==VM_DETAILS)
 			{
-				if(itr2->bChecked)
+				if (pac && !pac->bChecked)
 				{
-					m_SortMode = DetermineColumnSortMode(itr2->id);
+					InsertColumn(column.id,iColumn,column.iWidth);
 
-					bResortFolder = TRUE;
-					break;
-				}
-			}
-		}
-
-		GetColumnInternal(itr->id,&ci);
-
-		if(itr->bChecked)
-		{
-			if(m_ViewMode == VM_DETAILS)
-			{
-				for(itr2 = m_pActiveColumnList->begin();itr2 != m_pActiveColumnList->end();itr2++)
-				{
-					if(itr2->id == itr->id)
-						break;
-				}
-
-				if(!itr2->bChecked)
-				{
-					InsertColumn(itr->id,iColumn,itr->iWidth);
-
-					for(i = 0;i < m_nTotalItems;i++)
+					for (int i=0; i<m_nTotalItems; i++)
 					{
-						SetColumnData(itr->id,i,iColumn);
+						SetColumnData(column.id,i,iColumn);
 					}
 				}
 			}
@@ -1741,42 +1705,29 @@ void CFolderView::ImportColumns(std::list<Column_t> *pColumns,BOOL bColumnsSwapp
 		}
 		else
 		{
-			for(itr2 = m_pActiveColumnList->begin();itr2 != m_pActiveColumnList->end();itr2++)
-			{
-				if(itr2->id == itr->id)
-					break;
-			}
-
-			if(itr2->bChecked)
+			if (pac && pac->bChecked)
 				ListView_DeleteColumn(m_hListView,iColumn);
 		}
 	}
 
-	/* Copy the new columns. */
-	*m_pActiveColumnList = *pColumns;
+	*m_pActiveColumnList=Columns;
 
-	/* The folder will need to be resorted if the
-	sorting column was removed. */
-	if(bResortFolder)
+	// The folder will need to be resorted if the sorting column was removed
+	if (bResortFolder)
 	{
+		// Find the first checked column
+		for each (Column_t column in *m_pActiveColumnList)
+		{
+			if (column.bChecked)
+			{
+				m_SortMode=DetermineColumnSortMode(column.id);
+				break;
+			}
+		}
 		SortFolder(m_SortMode);
 	}
 
-	m_bColumnsPlaced = FALSE;
-}
-
-void CFolderView::GetColumnInternal(unsigned int id,Column_t *pci)
-{
-	std::list<Column_t>::iterator itr;
-
-	for(itr = m_pActiveColumnList->begin();itr != m_pActiveColumnList->end();itr++)
-	{
-		if(itr->id == id)
-		{
-			*pci = *itr;
-			return;
-		}
-	}
+	m_bColumnsPlaced=false;
 }
 
 /* Queues an in-place rename for an item.

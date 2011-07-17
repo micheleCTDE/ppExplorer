@@ -1095,8 +1095,7 @@ void Explorerplusplus::AddLanguages(HWND hDlg)
 	SendMessage(hLanguageComboBox,CB_SETCURSEL,iSel,0);
 }
 
-WORD Explorerplusplus::AddLanguageToComboBox(HWND hComboBox,
-TCHAR *szImageDirectory,TCHAR *szFileName)
+WORD Explorerplusplus::AddLanguageToComboBox(HWND hComboBox,TCHAR *szImageDirectory,TCHAR *szFileName)
 {
 	TCHAR			szFullFileName[MAX_PATH];
 	TCHAR			szLanguageName[32];
@@ -1123,18 +1122,10 @@ TCHAR *szImageDirectory,TCHAR *szFileName)
 			VerQueryValue(pTranslateInfo,_T("\\VarFileInfo\\Translation"),
 				(LPVOID *)&plcp,&uLen);
 
-			if(uLen >= sizeof(LANGANDCODEPAGE))
+			if (uLen>=sizeof(LANGANDCODEPAGE))
 			{
-				if(plcp[0].wLanguage == LANG_SINHALA)
-				{
-					StringCchCopy(szLanguageName,SIZEOF_ARRAY(szLanguageName),
-						_T("Sinhala"));
-				}
-				else
-				{
-					GetLocaleInfo(plcp[0].wLanguage,LOCALE_SNATIVELANGNAME,
-						szLanguageName,SIZEOF_ARRAY(szLanguageName));
-				}
+				GetLocaleInfo(plcp[0].wLanguage,LOCALE_SNATIVELANGNAME,
+					szLanguageName,SIZEOF_ARRAY(szLanguageName));
 
 				iIndex = (int)SendMessage(hComboBox,CB_ADDSTRING,0,(LPARAM)szLanguageName);
 

@@ -16,7 +16,6 @@
 #include "Explorer++_internal.h"
 #include "SetDefaultColumnsDialog.h"
 #include "MainResource.h"
-#include "../ShellBrowser/iShellView.h"
 #include "../Helper/Helper.h"
 #include "../Helper/ShellHelper.h"
 #include "../Helper/RegistrySettings.h"
@@ -244,10 +243,10 @@ void CSetDefaultColumnsDialog::SaveCurrentColumnState(FolderType_t FolderType)
 {
 	HWND hListView = GetDlgItem(m_hDlg,IDC_DEFAULTCOLUMNS_LISTVIEW);
 
-	std::list<Column_t> *pColumnList = GetCurrentColumnList(FolderType);
+	std::list<Column_t> *pColumnList=GetCurrentColumnList(FolderType);
 	std::list<Column_t> TempColumnList;
 
-	for(int i = 0;i < ListView_GetItemCount(hListView);i++)
+	for (int i=0; i<ListView_GetItemCount(hListView); i++)
 	{
 		LVITEM lvItem;
 		lvItem.mask		= LVIF_PARAM;
@@ -257,14 +256,15 @@ void CSetDefaultColumnsDialog::SaveCurrentColumnState(FolderType_t FolderType)
 
 		/* Since the column list will be rebuilt, find this column
 		in the current list, and reuse its width. */
-		UINT id = static_cast<int>(lvItem.lParam);
-		auto itr = std::find_if(pColumnList->begin(),pColumnList->end(),
-			[id](const Column_t &Column){return Column.id == id;});
+		int id=(int)lvItem.lParam;
+		Column_t *pCol=GetColumnFromId(*pColumnList,id);
 
 		Column_t Column;
-		Column.id		= id;
-		Column.iWidth	= itr->iWidth;
-		Column.bChecked	= ListView_GetCheckState(hListView,i);
+		Column.id=id;
+		if (pCol)
+			Column.iWidth=pCol->iWidth;
+		Column.bChecked=ListView_GetCheckState(hListView,i);
+
 		TempColumnList.push_back(Column);
 	}
 

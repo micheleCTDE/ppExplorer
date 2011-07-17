@@ -139,40 +139,6 @@ ensure you have administrator privileges."),NExplorerplusplus::WINDOW_NAME,MB_IC
 ensure you have administrator privileges."),NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING|MB_OK);
 			}
 		}
-		else if(lstrcmp(szPath,NExplorerplusplus::JUMPLIST_TASK_NEWTAB_ARGUMENT) == 0)
-		{
-			/* This will be called when the user clicks the
-			'New Tab' item on the tasks menu in Windows 7.
-			Find the already opened version of Explorer++,
-			and tell it to open a new tab. */
-			HANDLE hMutex;
-
-			hMutex = CreateMutex(NULL,TRUE,_T("Explorer++"));
-
-			if(GetLastError() == ERROR_ALREADY_EXISTS)
-			{
-				HWND hPrev;
-
-				hPrev = FindWindow(NExplorerplusplus::CLASS_NAME,NULL);
-
-				if(hPrev != NULL)
-				{
-					COPYDATASTRUCT cds;
-
-					cds.cbData	= 0;
-					cds.lpData	= NULL;
-					SendMessage(hPrev,WM_COPYDATA,NULL,(LPARAM)&cds);
-
-					SetForegroundWindow(hPrev);
-					ShowWindow(hPrev,SW_SHOW);
-				}
-			}
-
-			if(hMutex != NULL)
-				CloseHandle(hMutex);
-
-			bExit = TRUE;
-		}
 		else if(wcsncmp(szPath,_T("."),1) == 0 ||
 			    wcsncmp(szPath,_T(".."),2) == 0)
 		{

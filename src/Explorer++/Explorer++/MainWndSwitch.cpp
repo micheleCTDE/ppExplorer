@@ -171,10 +171,9 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 
 		case WM_USER_HOLDERRESIZED:
 			{
-				RECT	rc;
-
 				m_TreeViewWidth = (int)lParam + TREEVIEW_DRAG_OFFSET;
 
+				RECT rc;
 				GetClientRect(m_hContainer,&rc);
 
 				SendMessage(m_hContainer,WM_SIZE,SIZE_RESTORED,(LPARAM)MAKELPARAM(rc.right,rc.bottom));
@@ -248,12 +247,12 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 	else if(!HIWORD(wParam) && 
 			LOWORD(wParam)>=MENU_HEADER_STARTID && LOWORD(wParam)<=MENU_HEADER_ENDID)
 	{
-		unsigned int iOffset=LOWORD(wParam)-MENU_HEADER_STARTID;
+		int iOffset=LOWORD(wParam)-MENU_HEADER_STARTID;
 
-		std::list<Column_t> pActiveColumnList;
-		m_pActiveShellBrowser->ExportCurrentColumns(&pActiveColumnList);
+		std::list<Column_t> ActiveColumnList;
+		m_pActiveShellBrowser->ExportCurrentColumns(ActiveColumnList);
 
-		for (auto itr=pActiveColumnList.begin(); itr!=pActiveColumnList.end(); itr++)
+		for (auto itr=ActiveColumnList.begin(); itr!=ActiveColumnList.end(); itr++)
 		{
 			if (itr->id==iOffset)
 			{
@@ -262,7 +261,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			}
 		}
 
-		m_pActiveShellBrowser->ImportColumns(&pActiveColumnList,FALSE);
+		m_pActiveShellBrowser->ImportColumns(ActiveColumnList,false);
 	}
 
 	/* Was one of the items on the bookmarks toolbar clicked? */
@@ -713,10 +712,9 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		case IDM_VIEW_SAVECOLUMNLAYOUTASDEFAULT:
 			{
 				/* Dump the columns from the current tab, and save
-				them as the default columns for the appropriate folder
-				type.. */
+				them as the default columns for the appropriate folder type.. */
 				IShellFolder *pShellFolder = NULL;
-				std::list<Column_t> pActiveColumnList;
+				std::list<Column_t> ActiveColumnList;
 				LPITEMIDLIST pidl = NULL;
 				LPITEMIDLIST pidlDrives = NULL;
 				LPITEMIDLIST pidlControls = NULL;
@@ -724,7 +722,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 				LPITEMIDLIST pidlConnections = NULL;
 				LPITEMIDLIST pidlNetwork = NULL;
 
-				m_pActiveShellBrowser->ExportCurrentColumns(&pActiveColumnList);
+				m_pActiveShellBrowser->ExportCurrentColumns(ActiveColumnList);
 
 				pidl = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 
@@ -738,33 +736,30 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 				if(pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlDrives) == 0)
 				{
-					m_MyComputerColumnList = pActiveColumnList;
+					m_MyComputerColumnList=ActiveColumnList;
 				}
 				else if(pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlControls) == 0)
 				{
-					m_ControlPanelColumnList = pActiveColumnList;
+					m_ControlPanelColumnList=ActiveColumnList;
 				}
 				else if(pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlPrinters) == 0)
 				{
-					m_PrintersColumnList = pActiveColumnList;
+					m_PrintersColumnList=ActiveColumnList;
 				}
 				else if(pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlConnections) == 0)
 				{
-					m_NetworkConnectionsColumnList = pActiveColumnList;
+					m_NetworkConnectionsColumnList=ActiveColumnList;
 				}
 				else if(pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlNetwork) == 0)
 				{
-					m_MyNetworkPlacesColumnList = pActiveColumnList;
+					m_MyNetworkPlacesColumnList=ActiveColumnList;
 				}
 				else
 				{
-					m_RealFolderColumnList = pActiveColumnList;
+					m_RealFolderColumnList=ActiveColumnList;
 				}
 
-				pActiveColumnList.clear();
-
 				pShellFolder->Release();
-
 				CoTaskMemFree(pidl);
 			}
 			break;

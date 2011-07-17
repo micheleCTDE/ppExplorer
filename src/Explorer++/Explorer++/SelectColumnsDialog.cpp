@@ -16,7 +16,6 @@
 #include "Explorer++_internal.h"
 #include "SelectColumnsDialog.h"
 #include "MainResource.h"
-#include "../ShellBrowser/iShellView.h"
 #include "../Helper/Helper.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
@@ -24,12 +23,12 @@
 
 const TCHAR CSelectColumnsDialogPersistentSettings::SETTINGS_KEY[] = _T("SelectColumns");
 
-CSelectColumnsDialog::CSelectColumnsDialog(HINSTANCE hInstance,
-	int iResource,HWND hParent,IExplorerplusplus *pexpp) :
+CSelectColumnsDialog::CSelectColumnsDialog(HINSTANCE hInstance,int iResource,
+					HWND hParent,IExplorerplusplus *pexpp) :
 CBaseDialog(hInstance,iResource,hParent,true)
 {
 	m_pexpp = pexpp;
-	m_bColumnsSwapped = FALSE;
+	m_bColumnsSwapped=false;
 
 	m_pscdps = &CSelectColumnsDialogPersistentSettings::GetInstance();
 }
@@ -52,7 +51,7 @@ BOOL CSelectColumnsDialog::OnInitDialog()
 	ListView_InsertColumn(hListView,0,&lvColumn);
 
 	std::list<Column_t> ActiveColumnList;
-	m_pexpp->GetActiveShellBrowser()->ExportCurrentColumns(&ActiveColumnList);
+	m_pexpp->GetActiveShellBrowser()->ExportCurrentColumns(ActiveColumnList);
 
 	int iItem = 0;
 
@@ -180,7 +179,7 @@ void CSelectColumnsDialog::OnOk()
 	std::list<Column_t> ColumnTempList;
 
 	std::list<Column_t> ActiveColumnList;
-	m_pexpp->GetActiveShellBrowser()->ExportCurrentColumns(&ActiveColumnList);
+	m_pexpp->GetActiveShellBrowser()->ExportCurrentColumns(ActiveColumnList);
 
 	for(int i = 0;i < ListView_GetItemCount(hListView);i++)
 	{
@@ -190,20 +189,21 @@ void CSelectColumnsDialog::OnOk()
 		lvItem.iSubItem	= 0;
 		ListView_GetItem(hListView,&lvItem);
 
-		UINT id = static_cast<int>(lvItem.lParam);
-		auto itr = std::find_if(ActiveColumnList.begin(),ActiveColumnList.end(),
-			[id](const Column_t &Column){return Column.id == id;});
+		int id = (int)lvItem.lParam;
+		Column_t *pCol=GetColumnFromId(ActiveColumnList,id);
 
 		Column_t Column;
-		Column.id		= id;
-		Column.iWidth	= itr->iWidth;
-		Column.bChecked	= ListView_GetCheckState(hListView,i);
+		Column.id=id;
+		if (pCol)
+			Column.iWidth=pCol->iWidth;
+		Column.bChecked=ListView_GetCheckState(hListView,i);
+
 		ColumnTempList.push_back(Column);
 	}
 
-	m_pexpp->GetActiveShellBrowser()->ImportColumns(&ColumnTempList,m_bColumnsSwapped);
+	m_pexpp->GetActiveShellBrowser()->ImportColumns(ColumnTempList,m_bColumnsSwapped);
 
-	if(m_bColumnsSwapped)
+	if (m_bColumnsSwapped)
 	{
 		m_pexpp->RefreshTab(m_pexpp->GetCurrentTabId());
 	}
@@ -233,7 +233,7 @@ void CSelectColumnsDialog::OnMoveColumn(bool bUp)
 			NListView::SwapItems(hListView,iSelected,iSelected + 1);
 		}
 
-		m_bColumnsSwapped = TRUE;
+		m_bColumnsSwapped=true;
 
 		SetFocus(hListView);
 	}

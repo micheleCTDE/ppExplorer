@@ -255,60 +255,48 @@ UINT msg,WPARAM wParam,LPARAM lParam)
 
 			case HDN_ENDDRAG:
 				{
-					/* When the drag ends, the dragged item
-					is shifted into position, and all later
-					items are shifted down one. Therefore,
-					take the item out of its position in the
-					list, and move it into its new position. */
-					NMHEADER *pnmHeader = NULL;
-					std::list<Column_t> ActiveColumnList;
 					std::list<Column_t>::iterator itr;
 					Column_t Column;
-					int i = 0;
 
-					pnmHeader = (NMHEADER *)lParam;
+					NMHEADER *pnmHeader=(NMHEADER*)lParam;
 
-					m_pActiveShellBrowser->ExportCurrentColumns(&ActiveColumnList);
+					std::list<Column_t> ActiveColumnList;
+					m_pActiveShellBrowser->ExportCurrentColumns(ActiveColumnList);
 
-					i = 0;
+					int i=0;
 					itr = ActiveColumnList.begin();
-					while(i < (pnmHeader->iItem + 1) && itr != ActiveColumnList.end())
+					while (i<(pnmHeader->iItem+1) && itr!=ActiveColumnList.end())
 					{
-						if(itr->bChecked)
-						{
+						if (itr->bChecked)
 							i++;
-						}
 
 						itr++;
 					}
 
-					if(itr != ActiveColumnList.begin())
+					if (itr!=ActiveColumnList.begin())
 						itr--;
 
-					Column = *itr;
+					Column=*itr;
 					ActiveColumnList.erase(itr);
 
-					i = 0;
-					itr = ActiveColumnList.begin();
-					while(i < (pnmHeader->pitem->iOrder + 1) && itr != ActiveColumnList.end())
+					i=0;
+					itr=ActiveColumnList.begin();
+					while (i<(pnmHeader->pitem->iOrder+1) && itr != ActiveColumnList.end())
 					{
 						if(itr->bChecked)
-						{
 							i++;
-						}
 
 						itr++;
 					}
 
-					if(itr != ActiveColumnList.begin())
+					if (itr!=ActiveColumnList.begin())
 						itr--;
 
 					ActiveColumnList.insert(itr,Column);
 
-					m_pActiveShellBrowser->ImportColumns(&ActiveColumnList,TRUE);
+					m_pActiveShellBrowser->ImportColumns(ActiveColumnList,true);
 
 					RefreshCurrentTab();
-
 					return TRUE;
 				}
 				break;
@@ -1223,8 +1211,8 @@ void Explorerplusplus::OnListViewHeaderRClick(POINT *pCursorPos)
 	HMENU hMenu=CreatePopupMenu();
 
 	std::list<Column_t> pColumnsList=GetCurrentColumnsList();
-	std::list<Column_t> pActiveColumnList;
-	m_pActiveShellBrowser->ExportCurrentColumns(&pActiveColumnList);
+	std::list<Column_t> ActiveColumnList;
+	m_pActiveShellBrowser->ExportCurrentColumns(ActiveColumnList);
 
 	TCHAR szColumnText[MAX_PATH];
 	MENUITEMINFO mii;
@@ -1235,7 +1223,7 @@ void Explorerplusplus::OnListViewHeaderRClick(POINT *pCursorPos)
 					szColumnText,SIZEOF_ARRAY(szColumnText));
 
 		mii.fState=MFS_ENABLED;
-		for (auto itr=pActiveColumnList.begin(); itr!=pActiveColumnList.end(); itr++)
+		for (auto itr=ActiveColumnList.begin(); itr!=ActiveColumnList.end(); itr++)
 		{
 			if (itr->id==column.id)
 			{
@@ -1259,22 +1247,6 @@ void Explorerplusplus::OnListViewHeaderRClick(POINT *pCursorPos)
 		pCursorPos->x,pCursorPos->y,0,m_hContainer,NULL);
 
 	DestroyMenu(hMenu);
-}
-
-std::list<Column_t>& Explorerplusplus::GetCurrentColumnsList() const
-{
-	if (CompareVirtualFolders(CSIDL_DRIVES))
-		return g_MyComputerColumnsList;
-	else if (CompareVirtualFolders(CSIDL_CONTROLS))
-		return g_ControlPanelColumnsList;
-	else if (CompareVirtualFolders(CSIDL_CONNECTIONS))
-		return g_NetworkConnectionsColumnsList;
-	else if (CompareVirtualFolders(CSIDL_NETWORK))
-		return g_MyNetworkPlacesColumnsList;
-	else if (CompareVirtualFolders(CSIDL_PRINTERS))
-		return g_PrintersColumnsList;
-	else
-		return g_RealFolderColumnsList;
 }
 
 HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType)
@@ -1320,62 +1292,59 @@ HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType
 
 	if(SUCCEEDED(hr))
 	{
-		hr = CreateDropSource(&pDropSource,DragType);
+		pDropSource=new CDropSource(DragType);
 
-		if(SUCCEEDED(hr))
-		{
-			FORMATETC ftc[2];
-			STGMEDIUM stg[2];
+		FORMATETC ftc[2];
+		STGMEDIUM stg[2];
 
-			/* We'll export two formats:
-			CF_HDROP
-			CFSTR_SHELLIDLIST */
-			BuildHDropList(&ftc[0],&stg[0],FilenameList);
-			BuildShellIDList(&ftc[1],&stg[1],pidlDirectory,ItemList);
+		/* We'll export two formats:
+		CF_HDROP
+		CFSTR_SHELLIDLIST */
+		BuildHDropList(&ftc[0],&stg[0],FilenameList);
+		BuildShellIDList(&ftc[1],&stg[1],pidlDirectory,ItemList);
 
-			IDataObject *pDataObject = NULL;
-			IAsyncOperation *pAsyncOperation = NULL;
+		IDataObject *pDataObject = NULL;
+		IAsyncOperation *pAsyncOperation = NULL;
 			
-			hr = CreateDataObject(ftc,stg,&pDataObject,2);
-			pDataObject->QueryInterface(IID_IAsyncOperation,(void **)&pAsyncOperation);
+		hr = CreateDataObject(ftc,stg,&pDataObject,2);
+		pDataObject->QueryInterface(IID_IAsyncOperation,(void **)&pAsyncOperation);
 
-			assert(pAsyncOperation != NULL);
+		assert(pAsyncOperation != NULL);
 
-			/* Docs mention setting the argument to VARIANT_TRUE/VARIANT_FALSE.
-			But the argument is a BOOL, so we'll go with regular TRUE/FALSE. */
-			pAsyncOperation->SetAsyncMode(TRUE);
+		/* Docs mention setting the argument to VARIANT_TRUE/VARIANT_FALSE.
+		But the argument is a BOOL, so we'll go with regular TRUE/FALSE. */
+		pAsyncOperation->SetAsyncMode(TRUE);
 
-			hr = pDragSourceHelper->InitializeFromWindow(m_hActiveListView,&pt,pDataObject);
+		hr = pDragSourceHelper->InitializeFromWindow(m_hActiveListView,&pt,pDataObject);
 
-			m_pActiveShellBrowser->DragStarted(pnmlv->iItem,&pnmlv->ptAction);
-			m_bDragging = TRUE;
+		m_pActiveShellBrowser->DragStarted(pnmlv->iItem,&pnmlv->ptAction);
+		m_bDragging = TRUE;
 
-			/* Need to remember which tab started the drag (as
-			it may be different from the tab in which the drag
-			finishes). */
-			iDragStartObjectIndex = m_iObjectIndex;
+		/* Need to remember which tab started the drag (as
+		it may be different from the tab in which the drag
+		finishes). */
+		iDragStartObjectIndex = m_iObjectIndex;
 
-			DWORD dwEffect;
+		DWORD dwEffect;
 
-			hr = DoDragDrop(pDataObject,pDropSource,DROPEFFECT_COPY|DROPEFFECT_MOVE|
-				DROPEFFECT_LINK,&dwEffect);
+		hr = DoDragDrop(pDataObject,pDropSource,DROPEFFECT_COPY|DROPEFFECT_MOVE|
+			DROPEFFECT_LINK,&dwEffect);
 
-			m_bDragging = FALSE;
+		m_bDragging = FALSE;
 
-			/* The object that starts any drag may NOT be the
-			object that stops it (i.e. when a file is dragged
-			between tabs). Therefore, need to tell the object
-			that STARTED dragging that dragging has stopped. */
-			m_pShellBrowser[iDragStartObjectIndex]->DragStopped();
+		/* The object that starts any drag may NOT be the
+		object that stops it (i.e. when a file is dragged
+		between tabs). Therefore, need to tell the object
+		that STARTED dragging that dragging has stopped. */
+		m_pShellBrowser[iDragStartObjectIndex]->DragStopped();
 
-			BOOL bInAsyncOp;
+		BOOL bInAsyncOp;
 
-			hr = pAsyncOperation->InOperation(&bInAsyncOp);
+		hr = pAsyncOperation->InOperation(&bInAsyncOp);
 
-			pAsyncOperation->Release();
-			pDataObject->Release();
-			pDropSource->Release();
-		}
+		pAsyncOperation->Release();
+		pDataObject->Release();
+		pDropSource->Release();
 
 		pDragSourceHelper->Release();
 	}

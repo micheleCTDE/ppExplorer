@@ -2,50 +2,36 @@
 #define EXPLORERINTERNAL_INCLUDED
 
 #include <list>
-#include "iDropSource.h"
 #include "../Helper/Controls.h"
-#include "../Helper/RegistrySettings.h"
+#include "../Helper/CustomMenu.h"
+#include "../Helper/DropHandler.h"
+#include "../Helper/FileOperations.h"
 #include "../Helper/Helper.h"
+#include "../Helper/iDataObject.h"
+#include "../Helper/Macros.h"
+#include "../Helper/RegistrySettings.h"
 #include "../Helper/StatusBar.h"
 #include "../MyTreeView/MyTreeView.h"
-#include "../Helper/iDataObject.h"
-#include "../Helper/FileOperations.h"
-#include "../Helper/CustomMenu.h"
-#include "../Helper/Macros.h"
 #include "HolderWindow.h"
 #include "MainResource.h"
+#include "../ShellBrowser/iShellView.h"
 
-/* Used to share global data across the
-classes within the Explorer++ project. */
+
+// Used to share global data across the classes within the Explorer++ project
 namespace NExplorerplusplus
 {
-	const TCHAR WINDOW_NAME[]		= _T("Explorer++");
-	const TCHAR CLASS_NAME[]		= _T("Explorer++");
+	const TCHAR WINDOW_NAME[]=_T("Explorer++");
+	const TCHAR CLASS_NAME[]=_T("Explorer++");
 
-	/* The name of the XML file that preferences are
-	saved to/loaded from. */
-	const TCHAR XML_FILENAME[]		= _T("config.xml");
-
-	/* Command line arguments supplied to the program
-	for each jump list task. */
-	const TCHAR JUMPLIST_TASK_NEWTAB_ARGUMENT[]	= _T("-open_new_tab");
+	// The name of the XML file that preferences are saved to/loaded from
+	const TCHAR XML_FILENAME[]=_T("config.xml");
 }
 
 extern HINSTANCE g_hLanguageModule;
 
-/* Used when setting Explorer++ as the default
-file manager. */
+/* Used when setting Explorer++ as the default file manager. */
 #define SHELL_DEFAULT_INTERNAL_COMMAND_NAME _T("openinexplorer++")
 #define SHELL_DEFAULT_MENU_TEXT _T("Open In Explorer++")
-
-#define LANG_SINHALA	1115
-
-/* This is only defined for Windows Vista and later.
-If building for XP as well, this definition will
-need to be included here. */
-#ifndef SHIL_JUMBO
-	#define SHIL_JUMBO	0x4
-#endif
 
 /* These are used with the IncludeItems()
 method of INewMenuClient. INewMenuClient
@@ -143,12 +129,15 @@ a resizing operation. */
 
 #define DEFAULT_COLUMN_WIDTH	150
 
-#define VALIDATE_REALFOLDER_COLUMNS			0
-#define VALIDATE_CONTROLPANEL_COLUMNS		1
-#define VALIDATE_MYCOMPUTER_COLUMNS			2
-#define VALIDATE_PRINTERS_COLUMNS			3
-#define VALIDATE_NETWORKCONNECTIONS_COLUMNS	4
-#define VALIDATE_MYNETWORKPLACES_COLUMNS	5
+enum e_ValidateColumns
+{
+	VALIDATE_REALFOLDER_COLUMNS,
+	VALIDATE_CONTROLPANEL_COLUMNS,
+	VALIDATE_MYCOMPUTER_COLUMNS,
+	VALIDATE_PRINTERS_COLUMNS,
+	VALIDATE_NETWORKCONNECTIONS_COLUMNS,
+	VALIDATE_MYNETWORKPLACES_COLUMNS
+};
 
 /* Keep all identifiers below 70000. Above what can be handled. */
 #define TOOLBAR_ID_START			45000
@@ -186,12 +175,9 @@ TOOLBAR_ORGANIZEBOOKMARKS,TOOLBAR_APPLYFILTER};
 #define TOOLBAR_DRIVES_ID_START			47000
 #define TOOLBAR_APPLICATIONS_ID_START	49000
 
-/* These define the order of the images
-within the shell bitmap resource. The
-order of these definitions is critical
-(in that each individual image has a
-specific and fixed location within the
-bitmap). */
+/* These define the order of the images within the shell bitmap resource. The
+order of these definitions is critical (in that each individual image has a
+specific and fixed location within the bitmap). */
 #define SHELLIMAGES_BACK				 0
 #define SHELLIMAGES_FORWARD				 1
 #define SHELLIMAGES_CUT					 2
@@ -224,8 +210,7 @@ bitmap). */
 #define SHELLIMAGES_LOCK				29
 #define SHELLIMAGES_PASTESHORTCUT		30
 
-/* Basic interface between Explorerplusplus
-and the dialogs. */
+/* Basic interface between Explorerplusplus and the dialogs. */
 __interface IExplorerplusplus
 {
 	virtual HWND			GetActiveListView();
@@ -293,45 +278,6 @@ struct FileContextMenuInfo_t
 {
 	UINT	uFrom;
 };
-
-static Column_t g_RealFolderColumns[] =
-		{{CM_NAME,TRUE,DEFAULT_COLUMN_WIDTH},{CM_TYPE,TRUE,DEFAULT_COLUMN_WIDTH},
-		{CM_SIZE,TRUE,DEFAULT_COLUMN_WIDTH},{CM_DATEMODIFIED,TRUE,DEFAULT_COLUMN_WIDTH},
-		{CM_ATTRIBUTES,FALSE,DEFAULT_COLUMN_WIDTH},{CM_SHORTNAME,FALSE,DEFAULT_COLUMN_WIDTH},
-		{CM_OWNER,FALSE,DEFAULT_COLUMN_WIDTH}};
-
-static Column_t g_ControlPanelColumns[] =
-		{{CM_NAME,TRUE,DEFAULT_COLUMN_WIDTH},{CM_VIRTUALCOMMENTS,TRUE,DEFAULT_COLUMN_WIDTH}};
-
-static Column_t g_MyComputerColumns[] =
-		{{CM_NAME,TRUE,DEFAULT_COLUMN_WIDTH},{CM_VIRTUALTYPE,TRUE,DEFAULT_COLUMN_WIDTH},
-		{CM_TOTALSIZE,TRUE,DEFAULT_COLUMN_WIDTH},{CM_FREESPACE,TRUE,DEFAULT_COLUMN_WIDTH},
-		{CM_FILESYSTEM,FALSE,DEFAULT_COLUMN_WIDTH}};
-
-static Column_t g_PrintersColumns[] =
-		{{CM_NAME,TRUE,DEFAULT_COLUMN_WIDTH},{CM_NUMPRINTERDOCUMENTS,TRUE,DEFAULT_COLUMN_WIDTH},
-		{CM_PRINTERSTATUS,TRUE,DEFAULT_COLUMN_WIDTH},{CM_PRINTERCOMMENTS,TRUE,DEFAULT_COLUMN_WIDTH},
-		{CM_PRINTERLOCATION,TRUE,DEFAULT_COLUMN_WIDTH},{CM_PRINTERMODEL,TRUE,DEFAULT_COLUMN_WIDTH}};
-
-static Column_t g_NetworkConnectionsColumns[] =
-		{{CM_NAME,TRUE,DEFAULT_COLUMN_WIDTH},{CM_VIRTUALTYPE,TRUE,DEFAULT_COLUMN_WIDTH},
-		{CM_NETWORKADAPTER_STATUS,TRUE,DEFAULT_COLUMN_WIDTH},{CM_OWNER,TRUE,DEFAULT_COLUMN_WIDTH}};
-
-static Column_t g_MyNetworkPlacesColumns[] =
-		{{CM_NAME,TRUE,DEFAULT_COLUMN_WIDTH},{CM_VIRTUALCOMMENTS,TRUE,DEFAULT_COLUMN_WIDTH}};
-
-static std::list<Column_t> g_RealFolderColumnsList(g_RealFolderColumns, 
-						   g_RealFolderColumns+SIZEOF_ARRAY(g_RealFolderColumns));
-static std::list<Column_t> g_ControlPanelColumnsList(g_ControlPanelColumns, 
-						   g_ControlPanelColumns+SIZEOF_ARRAY(g_ControlPanelColumns));
-static std::list<Column_t> g_MyComputerColumnsList(g_MyComputerColumns, 
-						   g_MyComputerColumns+SIZEOF_ARRAY(g_MyComputerColumns));
-static std::list<Column_t> g_PrintersColumnsList(g_PrintersColumns, 
-						   g_PrintersColumns+SIZEOF_ARRAY(g_PrintersColumns));
-static std::list<Column_t> g_NetworkConnectionsColumnsList(g_NetworkConnectionsColumns, 
-						   g_NetworkConnectionsColumns+SIZEOF_ARRAY(g_NetworkConnectionsColumns));
-static std::list<Column_t> g_MyNetworkPlacesColumnsList(g_MyNetworkPlacesColumns, 
-						   g_MyNetworkPlacesColumns+SIZEOF_ARRAY(g_MyNetworkPlacesColumns));
 
 
 const TabAction_t g_TabActions[] =

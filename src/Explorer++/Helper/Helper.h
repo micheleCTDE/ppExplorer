@@ -36,11 +36,20 @@ add a definition here. */
 #define HIDA_GetPIDLFolder(pida) (LPCITEMIDLIST)(((LPBYTE)pida)+(pida)->aoffset[0])
 #define HIDA_GetPIDLItem(pida, i) (LPCITEMIDLIST)(((LPBYTE)pida)+(pida)->aoffset[i+1])
 
-typedef struct
+struct Column_t
+{
+	int  id;
+	BOOL bChecked;
+	int  iWidth;
+
+	bool operator==(const Column_t &o) const;
+};
+
+struct LANGANDCODEPAGE
 {
 	WORD wLanguage;
 	WORD wCodePage;
-} LANGANDCODEPAGE;
+};
 
 enum SizeDisplayFormat_t
 {
@@ -53,7 +62,7 @@ enum SizeDisplayFormat_t
 	SIZE_FORMAT_PBYTES
 };
 
-typedef enum
+enum TabActionType_t
 {
 	TABACTION_NONE,					// No action
 	TABACTION_NEWTAB,				// Open new tab
@@ -63,7 +72,7 @@ typedef enum
 	TABACTION_MOVETONEWWINDOW,		// Move tab to new window
 	TABACTION_OPENPARENT,			// Open parent in new tab
 	TABACTION_CLOSETAB				// Close tab
-} TabActionType_t;
+};
 
 /* Tab control helper functions. */
 void			TabCtrl_SwapItems(HWND hTabCtrl,int iItem1,int iItem2);
@@ -179,5 +188,6 @@ BOOL			lCheckDlgButton(HWND hDlg,int ButtonId,BOOL bCheck);
 void			TrimStringLeft(std::wstring &str,const std::wstring &strWhitespace);
 void			TrimStringRight(std::wstring &str,const std::wstring &strWhitespace);
 void			TrimString(std::wstring &str,const std::wstring &strWhitespace);
+Column_t*		GetColumnFromId(std::list<Column_t> &ColumnList,const int id);
 
 #endif

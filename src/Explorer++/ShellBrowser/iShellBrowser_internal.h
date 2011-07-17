@@ -13,7 +13,7 @@
 #define MBYTE					1024 * 1024
 #define GBYTE					1024 * 1024 *1024
 
-#define DEFAULT_MEM_ALLOC					250
+#define DEFAULT_MEM_ALLOC			 250
 
 #define MEM_ALLOCATION_LEVEL_LOW	1000
 #define MEM_ALLOCATION_LEVEL_MEDIUM	5000
@@ -21,20 +21,6 @@
 /* Used for testing what version of Windows we're running on. */
 #define WINDOWS_VISTA_MAJORVERSION	6
 #define WINDOWS_XP_MAJORVERSION		5
-
-/* This is only defined for Windows Vista and later.
-If building for XP as well, this definition will
-need to be included here. */
-#define SHIL_JUMBO	0x4
-
-#define VALIDATE_REALFOLDER_COLUMNS			0
-#define VALIDATE_CONTROLPANEL_COLUMNS		1
-#define VALIDATE_MYCOMPUTER_COLUMNS			2
-#define VALIDATE_PRINTERS_COLUMNS			3
-#define VALIDATE_NETWORKCONNECTIONS_COLUMNS	4
-#define VALIDATE_MYNETWORKPLACES_COLUMNS	5
-
-#define DEFAULT_UNKNOWN_ICON				3
 
 #define THUMBNAIL_ITEM_WIDTH				120
 #define THUMBNAIL_ITEM_HEIGHT				120
@@ -160,8 +146,7 @@ static const UINT PrintersSortModes[] =
 FSM_PRINTERCOMMENTS,FSM_PRINTERLOCATION};
 
 static const UINT NetworkConnectionsSortModes[] =
-{FSM_NAME,FSM_VIRTUALTYPE,FSM_NETWORKADAPTER_STATUS,
-FSM_OWNER};
+{FSM_NAME,FSM_VIRTUALTYPE,FSM_NETWORKADAPTER_STATUS,FSM_OWNER};
 
 extern CRITICAL_SECTION g_csThumbnails;
 extern BOOL g_bcsThumbnailInitialized;
@@ -269,8 +254,8 @@ public:
 	
 	/* Column support. */
 	int					SetAllColumnData(void);
-	void				ExportCurrentColumns(std::list<Column_t> *pColumns);
-	void				ImportColumns(std::list<Column_t> *pColumns,BOOL bColumnsSwapped);
+	void				ExportCurrentColumns(std::list<Column_t> &Columns);
+	void				ImportColumns(const std::list<Column_t> &Columns,const bool bColumnsSwapped);
 
 	/* Thumbnails view. */
 	int					GetExtractedThumbnail(HBITMAP hThumbnailBitmap);
@@ -335,7 +320,6 @@ public:
 
 	void				ColumnClicked(int iClickedColumn);
 	void				QueryCurrentSortModes(std::list<int> *pSortModes);
-	size_t				QueryNumActiveColumns(void);
 	void				ToggleGridlines(void);
 	BOOL				QueryGridlinesActive(void);
 	void				SetResourceModule(HINSTANCE hResourceModule);
@@ -371,11 +355,10 @@ private:
 
 	/* Listview column support. */
 	void				PlaceColumns(void);
-	void				SetColumnData(unsigned int ColumnId,int iItem,int iColumnIndex);
-	void				InsertColumn(unsigned int ColumnId,int iColumndIndex,int iWidth);
+	void				SetColumnData(int ColumnId,int iItem,int iColumnIndex);
+	void				InsertColumn(int ColumnId,int iColumndIndex,int iWidth);
 	void				SetActiveColumnSet(void);
 	unsigned int		DetermineColumnSortMode(int iColumnId);
-	void				GetColumnInternal(unsigned int id,Column_t *pci);
 	void				SaveColumnWidths(void);
 
 	/* Listview columns - set column data. */
@@ -606,10 +589,8 @@ private:
 	std::list<Column_t>	m_PrintersColumnList;
 	std::list<Column_t>	m_NetworkConnectionsColumnList;
 	std::list<Column_t>	m_MyNetworkPlacesColumnList;
-	BOOL				m_bColumnsPlaced;
-	int					m_nCurrentColumns;
-	int					m_nActiveColumns;
-	unsigned int		m_iPreviousSortedColumnId;
+	bool				m_bColumnsPlaced;
+	int					m_iPreviousSortedColumnId;
 
 	/* Drag and drop related data. */
 	IDragSourceHelper *	m_pDragSourceHelper;

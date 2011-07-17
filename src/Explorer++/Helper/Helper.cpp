@@ -2021,3 +2021,19 @@ void TrimString(std::wstring &str,const std::wstring &strWhitespace)
 	TrimStringLeft(str,strWhitespace);
 	TrimStringRight(str,strWhitespace);
 }
+
+Column_t* GetColumnFromId(std::list<Column_t> &ColumnList,const int id)
+{
+	for (auto itr=ColumnList.begin(); itr!=ColumnList.end(); itr++)
+	{
+		if (itr->id==id)
+			return &(*itr);
+	}
+
+	return NULL;
+}
+
+bool Column_t::operator==(const Column_t &o) const
+{
+	return (id==o.id && bChecked==o.bChecked && iWidth==o.iWidth);
+}

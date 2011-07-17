@@ -36,14 +36,7 @@ DEFINE_GUID(IID_IShellBrowser,
 DEFINE_GUID(IID_IShellFolder, 
 0xea626b86, 0xb1c3, 0x4c0d, 0xbe, 0x71, 0x83, 0x69, 0xfd, 0xd8, 0xef, 0xe0);
 
-typedef struct
-{
-	unsigned int id;
-	BOOL		 bChecked;
-	int			 iWidth;
-} Column_t;
-
-typedef struct
+struct ColumnExport_t
 {
 	std::list<Column_t>	RealFolderColumnList;
 	std::list<Column_t>	MyComputerColumnList;
@@ -51,9 +44,9 @@ typedef struct
 	std::list<Column_t>	PrintersColumnList;
 	std::list<Column_t>	NetworkConnectionsColumnList;
 	std::list<Column_t>	MyNetworkPlacesColumnList;
-} ColumnExport_t;
+};
 
-typedef struct
+struct InitialSettings_t
 {
 	UINT	SortMode;
 	UINT	ViewMode;
@@ -77,14 +70,14 @@ typedef struct
 	std::list<Column_t>	*pPrintersColumnList;
 	std::list<Column_t>	*pNetworkConnectionsColumnList;
 	std::list<Column_t>	*pMyNetworkPlacesColumnList;
-} InitialSettings_t;
+};
 
-typedef struct
+struct FolderInfo_t
 {
 	ULARGE_INTEGER TotalSelectionSize;
-} FolderInfo_t;
+};
 
-typedef enum
+enum SORT_MODES
 {
 	FSM_NAME				= 1,
 	FSM_DATEMODIFIED		= 2,
@@ -106,9 +99,9 @@ typedef enum
 	FSM_PRINTERLOCATION		= 39,
 
 	FSM_NETWORKADAPTER_STATUS	= 40
-} SORT_MODES;
+};
 
-typedef enum
+enum VIEW_MODES
 {
 	VM_ICONS				= 1,
 	VM_SMALLICONS			= 2,
@@ -118,9 +111,9 @@ typedef enum
 	VM_THUMBNAILS			= 6,
 	VM_EXTRALARGEICONS		= 7,
 	VM_LARGEICONS			= 8,
-} VIEW_MODES;
+};
 
-typedef enum
+enum COLUMNS
 {
 	CM_NAME					= 1,
 	CM_TYPE					= 2,
@@ -150,7 +143,7 @@ typedef enum
 
 	/* Printer columns. */
 	CM_PRINTERMODEL			= 40
-} COLUMNS;
+};
 
 [
 	  uuid(62F890DA-C361-11d1-A54D-0000F8751BA7)
@@ -250,12 +243,11 @@ __interface IShellBrowser2 : IUnknown
 	virtual void			ColumnClicked(int iColumn);
 	virtual void			QueryCurrentSortModes(std::list<int> *pSortModes);
 	virtual int				QueryNumSelected(void);
-	virtual size_t			QueryNumActiveColumns(void);
 	virtual void			ToggleGridlines(void);
 	virtual BOOL			QueryGridlinesActive(void);
 	virtual HICON			GetItemIcon(int iItem);
-	virtual void			ExportCurrentColumns(std::list<Column_t> *pColumns);
-	virtual void			ImportColumns(std::list<Column_t> *pColumns,BOOL bColumnsSwapped);
+	virtual void			ExportCurrentColumns(std::list<Column_t> &Columns);
+	virtual void			ImportColumns(const std::list<Column_t> &Columns,const bool bColumnsSwapped);
 	virtual void			ExportAllColumns(ColumnExport_t *pcie);
 	virtual void			QueueRename(LPITEMIDLIST pidlItem);
 	virtual void			RefreshAllIcons(void);

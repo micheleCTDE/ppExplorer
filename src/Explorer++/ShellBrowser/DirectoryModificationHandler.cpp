@@ -307,8 +307,7 @@ void CFolderView::ModifyItemInternal(TCHAR *FileName)
 	iItem = LocateFileItemIndex(FileName);
 
 	/* Although an item may not have been added to the listview
-	yet, it is critical that its' size still be updated if
-	neccesary.
+	yet, it is critical that its' size still be updated if neccesary.
 	It is possible (and quite likely) that the file add and
 	modified messages will be sent in the same group, meaning
 	that when the modification message is processed, the item
@@ -321,12 +320,10 @@ void CFolderView::ModifyItemInternal(TCHAR *FileName)
 	{
 		/* The item doesn't exist in the listview. This can
 		happen when a file has been created with a non-zero
-		size, but an item has not yet been inserted into
-		the listview.
+		size, but an item has not yet been inserted into the listview.
 		Search through the list of items waiting to be
 		inserted, so that files the have just been created
-		can be updated without them residing within the
-		listview. */
+		can be updated without them residing within the listview. */
 		std::list<AwaitingAdd_t>::iterator itr;
 
 		for(itr = m_AwaitingAddList.begin();itr!= m_AwaitingAddList.end();itr++)
@@ -362,8 +359,7 @@ void CFolderView::ModifyItemInternal(TCHAR *FileName)
 
 		m_ulTotalDirSize.QuadPart -= ulFileSize.QuadPart;
 
-		if(ListView_GetItemState(m_hListView,iItem,LVIS_SELECTED)
-		== LVIS_SELECTED)
+		if (ListView_GetItemState(m_hListView,iItem,LVIS_SELECTED)==LVIS_SELECTED)
 		{
 			ulFileSize.LowPart = m_pwfdFiles[iItemInternal].nFileSizeLow;
 			ulFileSize.HighPart = m_pwfdFiles[iItemInternal].nFileSizeHigh;
@@ -376,15 +372,14 @@ void CFolderView::ModifyItemInternal(TCHAR *FileName)
 
 		hFirstFile = FindFirstFile(FullFileName,&m_pwfdFiles[iItemInternal]);
 
-		if(hFirstFile != INVALID_HANDLE_VALUE)
+		if (hFirstFile!=INVALID_HANDLE_VALUE)
 		{
 			ulFileSize.LowPart = m_pwfdFiles[iItemInternal].nFileSizeLow;
 			ulFileSize.HighPart = m_pwfdFiles[iItemInternal].nFileSizeHigh;
 
 			m_ulTotalDirSize.QuadPart += ulFileSize.QuadPart;
 
-			if(ListView_GetItemState(m_hListView,iItem,LVIS_SELECTED)
-				== LVIS_SELECTED)
+			if (ListView_GetItemState(m_hListView,iItem,LVIS_SELECTED)==LVIS_SELECTED)
 			{
 				ulFileSize.LowPart = m_pwfdFiles[iItemInternal].nFileSizeLow;
 				ulFileSize.HighPart = m_pwfdFiles[iItemInternal].nFileSizeHigh;
@@ -400,19 +395,14 @@ void CFolderView::ModifyItemInternal(TCHAR *FileName)
 			else
 				ListView_SetItemState(m_hListView,iItem,0,LVIS_CUT);
 
-			if(m_ViewMode == VM_DETAILS)
+			if (m_ViewMode==VM_DETAILS && m_pActiveColumnList)
 			{
-				std::list<Column_t>::iterator itrColumn;
-				int iColumnIndex = 0;
-
-				if(m_pActiveColumnList != NULL)
+				int iColumnIndex=0;
+				for (auto itr=m_pActiveColumnList->begin(); itr!=m_pActiveColumnList->end(); itr++)
 				{
-					for(itrColumn = m_pActiveColumnList->begin();itrColumn != m_pActiveColumnList->end();itrColumn++)
+					if (itr->bChecked)
 					{
-						if(itrColumn->bChecked)
-						{
-							SetColumnData(itrColumn->id,iItem,iColumnIndex++);
-						}
+						SetColumnData(itr->id,iItem,iColumnIndex++);
 					}
 				}
 			}
@@ -430,8 +420,8 @@ void CFolderView::ModifyItemInternal(TCHAR *FileName)
 			modification. If the internal structures still hold
 			the old size, the total directory size will become
 			corrupted. */
-			m_pwfdFiles[iItemInternal].nFileSizeLow		= 0;
-			m_pwfdFiles[iItemInternal].nFileSizeHigh	= 0;
+			m_pwfdFiles[iItemInternal].nFileSizeLow=0;
+			m_pwfdFiles[iItemInternal].nFileSizeHigh=0;
 		}
 	}
 }

@@ -51,7 +51,7 @@ private:
 	void	OnMoveColumn(bool bUp);
 
 	IExplorerplusplus	*m_pexpp;
-	BOOL	m_bColumnsSwapped;
+	bool	m_bColumnsSwapped;
 
 	CSelectColumnsDialogPersistentSettings	*m_pscdps;
 };

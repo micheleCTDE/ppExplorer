@@ -23,6 +23,7 @@
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 
+#define SHIL_JUMBO	0x4
 
 BOOL g_bInitialized = FALSE;
 
@@ -125,12 +126,11 @@ CFolderView::CFolderView(HWND hOwner,HWND hListView,
 	m_bHideSysVolInfo		= FALSE;
 
 	/* Internal state. */
-	m_bColumnsPlaced		= FALSE;
+	m_bColumnsPlaced		= false;
 	m_bOverFolder			= FALSE;
 	m_bDragging				= FALSE;
 	m_bVirtualFolder		= FALSE;
 	m_bThumbnailsSetup		= FALSE;
-	m_nCurrentColumns		= 0;
 	m_iDirMonitorId			= -1;
 	m_iParentDirMonitorId	= -1;
 	m_nItemsInInfoList		= 0;
@@ -139,7 +139,6 @@ CFolderView::CFolderView(HWND hOwner,HWND hListView,
 	m_pActiveColumnList		= NULL;
 	m_bPerformingDrag		= FALSE;
 	m_bNotifiedOfTermination	= FALSE;
-	m_nActiveColumns		= 0;
 	m_bViewSet				= FALSE;
 	m_bNewItemCreated		= FALSE;
 	m_iDropped				= -1;
@@ -368,10 +367,10 @@ void CFolderView::SetCurrentViewModeInternal(DWORD ViewMode)
 		case VM_DETAILS:
 			dwStyle = LV_VIEW_DETAILS;
 
-			if(!m_bColumnsPlaced)
+			if (!m_bColumnsPlaced)
 			{
 				PlaceColumns();
-				m_bColumnsPlaced = TRUE;
+				m_bColumnsPlaced=true;
 			}
 			break;
 

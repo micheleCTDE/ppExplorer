@@ -17,13 +17,30 @@ __interface IDropFilesCallback
 	void OnDropFile(const std::list<std::wstring> &PastedFileList,POINT *ppt);
 };
 
+class CDropSource : public IDropSource
+{
+public:
+
+	CDropSource(DragTypes_t DragType);
+	~CDropSource();
+
+	HRESULT	__stdcall	QueryInterface(REFIID iid, void **ppvObject);
+	ULONG	__stdcall	AddRef(void);
+	ULONG	__stdcall	Release(void);
+
+	HRESULT _stdcall	QueryContinueDrag(BOOL fEscapePressed,DWORD gfrKeyState);
+	HRESULT _stdcall	GiveFeedback(DWORD dwEffect);
+
+private:
+
+	LONG		m_lRefCount;
+	DragTypes_t	m_DragType;
+};
+
 class CDropHandler : public CReferenceCount
 {
 public:
 
-	/* As this class is reference counted, the constructor
-	and deconstructor are both private. Use this method to
-	get a new instance of this class. */
 	static CDropHandler	*CreateNew();
 
 	static HRESULT		GetDropFormats(std::list<FORMATETC> &ftcList);

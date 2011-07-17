@@ -1308,18 +1308,11 @@ void Explorerplusplus::OnStartedBrowsing(int iTabId,TCHAR *szFolderPath)
 	}
 }
 
-/*
- * Sizes all columns in the active listview
- * based on their text.
- */
 void Explorerplusplus::OnAutoSizeColumns(void)
 {
-	size_t	nColumns;
-	UINT	iCol = 0;
+	int iColNum=NListView::GetColumnCount(m_hActiveListView);
 
-	nColumns = m_pActiveShellBrowser->QueryNumActiveColumns();
-
-	for(iCol = 0;iCol < nColumns;iCol++)
+	for (int iCol=0; iCol<iColNum; iCol++)
 	{
 		ListView_SetColumnWidth(m_hActiveListView,iCol,LVSCW_AUTOSIZE);
 	}
@@ -1707,108 +1700,75 @@ BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow)
 
 void Explorerplusplus::SetAllDefaultColumns(void)
 {
-	/* Set the default columns as the initial set. When the
-	settings are loaded, these columns may be overwritten. */
-	SetDefaultRealFolderColumns(&m_RealFolderColumnList);
-	SetDefaultControlPanelColumns(&m_ControlPanelColumnList);
-	SetDefaultMyComputerColumns(&m_MyComputerColumnList);
-	SetDefaultPrintersColumns(&m_PrintersColumnList);
-	SetDefaultNetworkConnectionsColumns(&m_NetworkConnectionsColumnList);
-	SetDefaultMyNetworkPlacesColumns(&m_MyNetworkPlacesColumnList);
+	SetDefaultRealFolderColumns(m_RealFolderColumnList);
+	SetDefaultControlPanelColumns(m_ControlPanelColumnList);
+	SetDefaultMyComputerColumns(m_MyComputerColumnList);
+	SetDefaultPrintersColumns(m_PrintersColumnList);
+	SetDefaultNetworkConnectionsColumns(m_NetworkConnectionsColumnList);
+	SetDefaultMyNetworkPlacesColumns(m_MyNetworkPlacesColumnList);
 }
 
-void Explorerplusplus::SetDefaultRealFolderColumns(std::list<Column_t> *pColumns)
+void Explorerplusplus::SetDefaultRealFolderColumns(std::list<Column_t> &Columns)
 {
-	Column_t Column;
-	pColumns->clear();
+	Column_t tmpColumns[]={{CM_NAME,		TRUE,  DEFAULT_COLUMN_WIDTH},
+						   {CM_TYPE,		TRUE,  DEFAULT_COLUMN_WIDTH},
+						   {CM_SIZE,		TRUE,  DEFAULT_COLUMN_WIDTH},
+						   {CM_DATEMODIFIED,TRUE,  DEFAULT_COLUMN_WIDTH},
+						   {CM_ATTRIBUTES,	FALSE, DEFAULT_COLUMN_WIDTH},
+						   {CM_SHORTNAME,	FALSE, DEFAULT_COLUMN_WIDTH},
+						   {CM_OWNER,		FALSE, DEFAULT_COLUMN_WIDTH}};
 
-	for (int i = 0; i<SIZEOF_ARRAY(g_RealFolderColumns); i++)
-	{
-		Column.id		= g_RealFolderColumns[i].id;
-		Column.bChecked	= g_RealFolderColumns[i].bChecked;
-		Column.iWidth	= g_RealFolderColumns[i].iWidth;
-		pColumns->push_back(Column);
-	}
+	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
 }
 
-void Explorerplusplus::SetDefaultControlPanelColumns(std::list<Column_t> *pColumns)
+void Explorerplusplus::SetDefaultControlPanelColumns(std::list<Column_t> &Columns)
 {
-	Column_t Column;
-	int i = 0;
+	Column_t tmpColumns[]={{CM_NAME,		   TRUE, DEFAULT_COLUMN_WIDTH},
+						  {CM_VIRTUALCOMMENTS, TRUE, DEFAULT_COLUMN_WIDTH}};
 
-	pColumns->clear();
-
-	for(i = 0;i <SIZEOF_ARRAY(g_ControlPanelColumns);i++)
-	{
-		Column.id		= g_ControlPanelColumns[i].id;
-		Column.bChecked	= g_ControlPanelColumns[i].bChecked;
-		Column.iWidth	= g_RealFolderColumns[i].iWidth;
-		pColumns->push_back(Column);
-	}
+	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
 }
 
-void Explorerplusplus::SetDefaultMyComputerColumns(std::list<Column_t> *pColumns)
+void Explorerplusplus::SetDefaultMyComputerColumns(std::list<Column_t> &Columns)
 {
-	Column_t Column;
-	int i = 0;
+	Column_t tmpColumns[]={{CM_NAME,		TRUE,  DEFAULT_COLUMN_WIDTH},
+						   {CM_VIRTUALTYPE, TRUE,  DEFAULT_COLUMN_WIDTH},
+						   {CM_TOTALSIZE,   TRUE,  DEFAULT_COLUMN_WIDTH},
+						   {CM_FREESPACE,   TRUE,  DEFAULT_COLUMN_WIDTH},
+						   {CM_FILESYSTEM,  FALSE, DEFAULT_COLUMN_WIDTH}};
 
-	pColumns->clear();
-
-	for(i = 0;i <SIZEOF_ARRAY(g_MyComputerColumns);i++)
-	{
-		Column.id		= g_MyComputerColumns[i].id;
-		Column.bChecked	= g_MyComputerColumns[i].bChecked;
-		Column.iWidth	= g_RealFolderColumns[i].iWidth;
-		pColumns->push_back(Column);
-	}
+	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
 }
 
-void Explorerplusplus::SetDefaultPrintersColumns(std::list<Column_t> *pColumns)
+void Explorerplusplus::SetDefaultPrintersColumns(std::list<Column_t> &Columns)
 {
-	Column_t Column;
-	int i = 0;
+	Column_t tmpColumns[]={{CM_NAME,			   TRUE, DEFAULT_COLUMN_WIDTH},
+						   {CM_NUMPRINTERDOCUMENTS,TRUE, DEFAULT_COLUMN_WIDTH},
+						   {CM_PRINTERSTATUS,	   TRUE, DEFAULT_COLUMN_WIDTH},
+						   {CM_PRINTERCOMMENTS,	   TRUE, DEFAULT_COLUMN_WIDTH},
+						   {CM_PRINTERLOCATION,	   TRUE, DEFAULT_COLUMN_WIDTH},
+						   {CM_PRINTERMODEL,	   TRUE, DEFAULT_COLUMN_WIDTH}};
 
-	pColumns->clear();
-
-	for(i = 0;i <SIZEOF_ARRAY(g_PrintersColumns);i++)
-	{
-		Column.id		= g_PrintersColumns[i].id;
-		Column.bChecked	= g_PrintersColumns[i].bChecked;
-		Column.iWidth	= g_RealFolderColumns[i].iWidth;
-		pColumns->push_back(Column);
-	}
+	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
 }
 
-void Explorerplusplus::SetDefaultNetworkConnectionsColumns(std::list<Column_t> *pColumns)
+void Explorerplusplus::SetDefaultNetworkConnectionsColumns(std::list<Column_t> &Columns)
 {
-	Column_t Column;
-	int i = 0;
+	Column_t tmpColumns[]={{CM_NAME,				 TRUE,  DEFAULT_COLUMN_WIDTH},
+						   {CM_TYPE,				 TRUE,  DEFAULT_COLUMN_WIDTH},
+						   {CM_VIRTUALTYPE,			 TRUE,  DEFAULT_COLUMN_WIDTH},
+						   {CM_NETWORKADAPTER_STATUS,TRUE,  DEFAULT_COLUMN_WIDTH},
+						   {CM_OWNER,				 FALSE, DEFAULT_COLUMN_WIDTH}};
 
-	pColumns->clear();
-
-	for(i = 0;i <SIZEOF_ARRAY(g_NetworkConnectionsColumns);i++)
-	{
-		Column.id		= g_NetworkConnectionsColumns[i].id;
-		Column.bChecked	= g_NetworkConnectionsColumns[i].bChecked;
-		Column.iWidth	= g_RealFolderColumns[i].iWidth;
-		pColumns->push_back(Column);
-	}
+	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
 }
 
-void Explorerplusplus::SetDefaultMyNetworkPlacesColumns(std::list<Column_t> *pColumns)
+void Explorerplusplus::SetDefaultMyNetworkPlacesColumns(std::list<Column_t> &Columns)
 {
-	Column_t Column;
-	int i = 0;
+	Column_t tmpColumns[]={{CM_NAME,			TRUE, DEFAULT_COLUMN_WIDTH},
+						   {CM_VIRTUALCOMMENTS,	TRUE, DEFAULT_COLUMN_WIDTH}};
 
-	pColumns->clear();
-
-	for(i = 0;i <SIZEOF_ARRAY(g_MyNetworkPlacesColumns);i++)
-	{
-		Column.id		= g_MyNetworkPlacesColumns[i].id;
-		Column.bChecked	= g_MyNetworkPlacesColumns[i].bChecked;
-		Column.iWidth	= g_RealFolderColumns[i].iWidth;
-		pColumns->push_back(Column);
-	}
+	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
 }
 
 void Explorerplusplus::OnLockToolbars(void)
@@ -1981,7 +1941,7 @@ void Explorerplusplus::OnRefresh(void)
 void Explorerplusplus::CopyColumnInfoToClipboard(void)
 {
 	std::list<Column_t> Columns;
-	m_pActiveShellBrowser->ExportCurrentColumns(&Columns);
+	m_pActiveShellBrowser->ExportCurrentColumns(Columns);
 
 	std::wstring strColumnInfo;
 	int nActiveColumns = 0;

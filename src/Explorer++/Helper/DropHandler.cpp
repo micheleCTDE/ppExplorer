@@ -55,11 +55,88 @@ struct AsyncOperationInfo_t
 
 DWORD WINAPI CopyDroppedFilesInternalAsyncStub(LPVOID lpParameter);
 BOOL CopyDroppedFilesInternalAsync(PastedFilesInfo_t *ppfi);
-LRESULT CALLBACK DropWindowSubclass(HWND hwnd,UINT uMsg,
-WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
+LRESULT CALLBACK DropWindowSubclass(HWND hwnd,UINT uMsg,WPARAM wParam,
+					LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
 
-/* TODO: */
-void CreateDropOptionsMenu(HWND hDrop,LPCITEMIDLIST pidlDirectory,IDataObject *pDataObject);
+
+CDropSource::CDropSource(DragTypes_t DragType)
+{
+	m_lRefCount = 1;
+	m_DragType = DragType;
+}
+
+CDropSource::~CDropSource()
+{
+
+}
+
+/* IUnknown interface members. */
+HRESULT __stdcall CDropSource::QueryInterface(REFIID iid, void **ppvObject)
+{
+	*ppvObject = NULL;
+
+	if (iid==IID_IDropSource || iid==IID_IUnknown)
+	{
+		*ppvObject = this;
+	}
+
+	if(*ppvObject)
+	{
+		AddRef();
+		return S_OK;
+	}
+
+	return E_NOINTERFACE;
+}
+
+ULONG __stdcall CDropSource::AddRef(void)
+{
+	return InterlockedIncrement(&m_lRefCount);
+}
+
+ULONG __stdcall CDropSource::Release(void)
+{
+	LONG lCount = InterlockedDecrement(&m_lRefCount);
+
+	if(lCount == 0)
+	{
+		delete this;
+		return 0;
+	}
+
+	return lCount;
+}
+
+
+HRESULT _stdcall CDropSource::QueryContinueDrag(BOOL fEscapePressed,DWORD grfKeyState)
+{
+	DWORD dwStopButton = 0;
+
+	if(m_DragType == DRAG_TYPE_LEFTCLICK)
+	{
+		if((grfKeyState & MK_LBUTTON) == 0)
+			return DRAGDROP_S_DROP;
+
+		dwStopButton = MK_RBUTTON;
+	}
+	else if(m_DragType == DRAG_TYPE_RIGHTCLICK)
+	{
+		if((grfKeyState & MK_RBUTTON) == 0)
+			return DRAGDROP_S_DROP;
+
+		dwStopButton = MK_LBUTTON;
+	}
+
+	if(fEscapePressed == TRUE || grfKeyState & dwStopButton)
+		return DRAGDROP_S_CANCEL;
+
+	return S_OK;
+}
+
+HRESULT _stdcall CDropSource::GiveFeedback(DWORD dwEffect)
+{
+	return DRAGDROP_S_USEDEFAULTCURSORS;
+}
 
 /* Drop formats supported. */
 FORMATETC	CDropHandler::m_ftcHDrop = {CF_HDROP,NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
@@ -1237,20 +1314,4 @@ BOOL CDropHandler::CheckItemLocations(int iDroppedItem)
 	}
 
 	return bOnSameDrive;
-}
-
-/* TODO: */
-void CreateDropOptionsMenu(HWND hDrop,LPCITEMIDLIST pidlDirectory,IDataObject *pDataObject)
-{
-	/*list<ContextMenuHandler_t> ContextMenuHandlers;
-	MENUITEMINFO mii;
-
-	HMENU hMenu = CreatePopupMenu();
-
-	CContextMenuManager cmm(CMT_DRAGDROP_HANDLERS,
-		pidlDirectory,pDataObject,NULL);
-
-	cmm.AddMenuEntries(hMenu,0,1,1000);
-
-	TrackPopupMenu(hMenu,TPM_LEFTALIGN,0,0,0,hDrop,NULL);*/
 }

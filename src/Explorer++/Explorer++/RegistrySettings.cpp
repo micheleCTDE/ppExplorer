@@ -458,12 +458,12 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 				RegCloseKey(hColumnsKey);
 			}
 
-			ValidateSingleColumnSet(VALIDATE_REALFOLDER_COLUMNS,&RealFolderColumnList);
-			ValidateSingleColumnSet(VALIDATE_CONTROLPANEL_COLUMNS,&ControlPanelColumnList);
-			ValidateSingleColumnSet(VALIDATE_MYCOMPUTER_COLUMNS,&MyComputerColumnList);
-			ValidateSingleColumnSet(VALIDATE_PRINTERS_COLUMNS,&PrintersColumnList);
-			ValidateSingleColumnSet(VALIDATE_NETWORKCONNECTIONS_COLUMNS,&NetworkConnectionsColumnList);
-			ValidateSingleColumnSet(VALIDATE_MYNETWORKPLACES_COLUMNS,&MyNetworkPlacesColumnList);
+			ValidateSingleColumnSet(VALIDATE_REALFOLDER_COLUMNS,RealFolderColumnList);
+			ValidateSingleColumnSet(VALIDATE_CONTROLPANEL_COLUMNS,ControlPanelColumnList);
+			ValidateSingleColumnSet(VALIDATE_MYCOMPUTER_COLUMNS,MyComputerColumnList);
+			ValidateSingleColumnSet(VALIDATE_PRINTERS_COLUMNS,PrintersColumnList);
+			ValidateSingleColumnSet(VALIDATE_NETWORKCONNECTIONS_COLUMNS,NetworkConnectionsColumnList);
+			ValidateSingleColumnSet(VALIDATE_MYNETWORKPLACES_COLUMNS,MyNetworkPlacesColumnList);
 
 			Settings.pControlPanelColumnList		= &ControlPanelColumnList;
 			Settings.pMyComputerColumnList			= &MyComputerColumnList;

@@ -569,3 +569,11 @@ void NListView::HandleInsertionMark(HWND hListView,int iItemFocus,POINT *ppt)
 	lvim.iItem			= iNext;
 	ListView_SetInsertMark(hListView,&lvim);
 }
+
+int NListView::GetColumnCount(HWND hListView)
+{
+	HWND hHeader=ListView_GetHeader(hListView);
+	if (!hHeader)
+		return -1;
+	return (int)SendMessage(hHeader,HDM_GETITEMCOUNT,0,0);
+}

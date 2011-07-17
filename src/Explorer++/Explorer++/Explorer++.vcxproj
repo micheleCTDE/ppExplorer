@@ -268,7 +268,6 @@
     <ClCompile Include="FilterDialog.cpp" />
     <ClCompile Include="HandleWindowState.cpp" />
     <ClCompile Include="HolderWindow.cpp" />
-    <ClCompile Include="iDropSource.cpp" />
     <ClCompile Include="Initialization.cpp" />
     <ClCompile Include="ListViewHandler.cpp" />
     <ClCompile Include="MainToolbarHandler.cpp" />
@@ -319,7 +318,6 @@
     <ClInclude Include="Explorer++_internal.h" />
     <ClInclude Include="FilterDialog.h" />
     <ClInclude Include="HolderWindow.h" />
-    <ClInclude Include="iDropSource.h" />
     <ClInclude Include="MainResource.h" />
     <ClInclude Include="ManageBookmarksDialog.h" />
     <ClInclude Include="MassRenameDialog.h" />

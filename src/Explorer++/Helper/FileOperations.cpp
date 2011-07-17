@@ -368,12 +368,6 @@ BOOL bMove,IDataObject **pClipboardDataObject)
 	return hr;
 }
 
-struct HANDLETOMAPPINGS
-{
-	UINT			uNumberOfMappings;
-	LPSHNAMEMAPPING	lpSHNameMapping;
-};
-
 int PasteLinksToClipboardFiles(TCHAR *szDestination)
 {
 	return PasteFilesFromClipboardSpecial(szDestination,PASTE_CLIPBOARD_LINK);
@@ -455,7 +449,7 @@ int PasteFilesFromClipboardSpecial(TCHAR *szDestination,UINT fPasteType)
 }
 
 HRESULT NFileOperations::CreateLinkToFile(const std::wstring &strTargetFilename,
-	const std::wstring &strLinkFilename,const std::wstring &strLinkDescription)
+		const std::wstring &strLinkFilename,const std::wstring &strLinkDescription)
 {
 	IShellLink *pShellLink = NULL;
 	HRESULT hr = CoCreateInstance(CLSID_ShellLink,NULL,CLSCTX_INPROC_SERVER,

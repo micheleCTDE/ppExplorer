@@ -10,9 +10,6 @@
     <ClCompile Include="HandleWindowState.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="iDropSource.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Initialization.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -140,9 +137,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Explorer++_internal.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="iDropSource.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="NoTranslationResource.h">
