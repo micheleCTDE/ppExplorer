@@ -25,6 +25,21 @@ namespace NExplorerplusplus
 
 	// The name of the XML file that preferences are saved to/loaded from
 	const TCHAR XML_FILENAME[]=_T("config.xml");
+
+	enum IPNotificationType_t
+	{
+		/* Bookmark notifications. */
+		IP_NOTIFICATION_TYPE_BOOKMARK_MODIFIED = 2
+	};
+
+	struct IPBookmarkNotification_t
+	{
+		/* Use a series of different structures. This field
+		must ALWAYS appear first in each of the structures.
+		Decode by switching on the type and casting to the
+		appropriate structure. */
+		IPNotificationType_t Type;
+	};
 }
 
 extern HINSTANCE g_hLanguageModule;

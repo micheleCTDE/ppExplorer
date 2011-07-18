@@ -1300,6 +1300,7 @@ BEGIN
     IDS_SPLITFILEDIALOG_CANCELLED "Cancelled"
     IDS_SPLITFILEDIALOG_INPUTFILEINVALID "Error - the input file could not be opened"
     IDS_MERGE_FILES_OUTPUTFILEINVALID "The output file could not be created"
+    IDS_APPLICATIONBUTTON_NEW "New Application Button"
     IDS_BOOKMARKS_ALLBOOKMARKS "All Bookmarks"
     IDS_BOOKMARKS_BOOKMARKSTOOLBAR "Bookmarks Toolbar"
     IDS_BOOKMARKS_BOOKMARKSMENU "Bookmarks Menu"
