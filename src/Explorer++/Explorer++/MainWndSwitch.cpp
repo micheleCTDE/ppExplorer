@@ -696,11 +696,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnRefresh();
 			break;
 
-		case IDM_SORTBY_MORE:
-		case IDM_VIEW_SELECTCOLUMNS:
-			OnSelectColumns();
-			break;
-
 		case IDM_VIEW_SELECT_DEFAULT_COLUMNS:
 			OnSelectDefaultColumns();
 			break;

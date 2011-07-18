@@ -16,7 +16,6 @@
 #include <list>
 #include <shobjidl.h>
 #include "Explorer++.h"
-#include "SelectColumnsDialog.h"
 #include "SetDefaultColumnsDialog.h"
 #include "../Helper/FileOperations.h"
 #include "../Helper/Helper.h"
@@ -1197,14 +1196,6 @@ int Explorerplusplus::LookupColumnNameStringIndex(int iColumnId)
 	}
 
 	return 0;
-}
-
-void Explorerplusplus::OnSelectColumns()
-{
-	CSelectColumnsDialog SelectColumnsDialog(g_hLanguageModule,IDD_SELECTCOLUMNS,m_hContainer,this);
-	SelectColumnsDialog.ShowModalDialog();
-
-	UpdateArrangeMenuItems();
 }
 
 void Explorerplusplus::OnSelectDefaultColumns()

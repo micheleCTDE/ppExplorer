@@ -37,9 +37,6 @@
     <ClCompile Include="SearchDialog.cpp">
       <Filter>Source Files\Dialogs</Filter>
     </ClCompile>
-    <ClCompile Include="SelectColumnsDialog.cpp">
-      <Filter>Source Files\Dialogs</Filter>
-    </ClCompile>
     <ClCompile Include="SetDefaultColumnsDialog.cpp">
       <Filter>Source Files\Dialogs</Filter>
     </ClCompile>
@@ -182,9 +179,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="MergeFilesDialog.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="SelectColumnsDialog.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="SetDefaultColumnsDialog.h">

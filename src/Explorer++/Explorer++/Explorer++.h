@@ -658,7 +658,6 @@ private:
 	void					BookmarkToolbarNewFolder(int iItem);
 
 	/* Columns. */
-	void					OnSelectColumns();
 	void					OnSelectDefaultColumns();
 	int						LookupColumnNameStringIndex(int iColumnId);
 	void					CopyColumnInfoToClipboard(void);

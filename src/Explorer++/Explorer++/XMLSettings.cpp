@@ -30,7 +30,6 @@
 #include "DestroyFilesDialog.h"
 #include "MergeFilesDialog.h"
 #include "SetFileAttributesDialog.h"
-#include "SelectColumnsDialog.h"
 #include "SetDefaultColumnsDialog.h"
 #include "../Helper/XMLSettings.h"
 #include "../Helper/Macros.h"
@@ -1428,8 +1427,6 @@ void Explorerplusplus::LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 						CMergeFilesDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("SetFileAttributes")) == 0)
 						CSetFileAttributesDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
-					else if(lstrcmpi(bNodeValue,_T("SelectColumns")) == 0)
-						CSelectColumnsDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("SetDefaultColumns")) == 0)
 						CSetDefaultColumnsDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
 				}
@@ -1462,7 +1459,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	CSplitFileDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CDestroyFilesDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CMergeFilesDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
-	CSelectColumnsDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CSetDefaultColumnsDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pe);

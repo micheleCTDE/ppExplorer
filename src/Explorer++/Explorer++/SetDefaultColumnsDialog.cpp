@@ -1,7 +1,7 @@
 /******************************************************************
  *
  * Project: Explorer++
- * File: SelectColumnsDialog.cpp
+ * File: SelectDefaultColumnsDialog.cpp
  * License: GPL - See COPYING in the top level directory
  *
  * Handles the 'Select Columns' dialog.
@@ -113,17 +113,17 @@ void CSetDefaultColumnsDialog::GetResizableControlInformation(CBaseDialog::Dialo
 
 	CResizableDialog::Control_t Control;
 
-	Control.iID = IDC_COLUMNS_LISTVIEW;
+	Control.iID = IDC_DEFAULTCOLUMNS_LISTVIEW;
 	Control.Type = CResizableDialog::TYPE_RESIZE;
 	Control.Constraint = CResizableDialog::CONSTRAINT_NONE;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_COLUMNS_MOVEUP;
+	Control.iID = IDC_DEFAULTCOLUMNS_MOVEUP;
 	Control.Type = CResizableDialog::TYPE_MOVE;
 	Control.Constraint = CResizableDialog::CONSTRAINT_X;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_COLUMNS_MOVEDOWN;
+	Control.iID = IDC_DEFAULTCOLUMNS_MOVEDOWN;
 	Control.Type = CResizableDialog::TYPE_MOVE;
 	Control.Constraint = CResizableDialog::CONSTRAINT_X;
 	ControlList.push_back(Control);
@@ -336,7 +336,7 @@ std::list<Column_t> *CSetDefaultColumnsDialog::GetCurrentColumnList(FolderType_t
 
 void CSetDefaultColumnsDialog::OnMoveColumn(bool bUp)
 {
-	HWND hListView = GetDlgItem(m_hDlg,IDC_COLUMNS_LISTVIEW);
+	HWND hListView = GetDlgItem(m_hDlg,IDC_DEFAULTCOLUMNS_LISTVIEW);
 
 	int iSelected = ListView_GetNextItem(hListView,-1,LVNI_SELECTED);
 

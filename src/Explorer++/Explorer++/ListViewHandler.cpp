@@ -1210,28 +1210,21 @@ void Explorerplusplus::OnListViewHeaderRClick(POINT *pCursorPos)
 {
 	HMENU hMenu=CreatePopupMenu();
 
-	std::list<Column_t> pColumnsList=GetCurrentColumnsList();
 	std::list<Column_t> ActiveColumnList;
 	m_pActiveShellBrowser->ExportCurrentColumns(ActiveColumnList);
 
 	TCHAR szColumnText[MAX_PATH];
 	MENUITEMINFO mii;
 	int iItem=0;
-	for each (auto column in pColumnsList)
+	for each (Column_t column in ActiveColumnList)
 	{
 		LoadString(g_hLanguageModule,LookupColumnNameStringIndex(column.id),
 					szColumnText,SIZEOF_ARRAY(szColumnText));
 
-		mii.fState=MFS_ENABLED;
-		for (auto itr=ActiveColumnList.begin(); itr!=ActiveColumnList.end(); itr++)
-		{
-			if (itr->id==column.id)
-			{
-				if (itr->bChecked)
-					mii.fState=MFS_CHECKED;
-				break;
-			}
-		}
+		if (column.bChecked)
+			mii.fState=MFS_CHECKED;
+		else
+			mii.fState=MFS_ENABLED;
 
 		mii.cbSize	  =sizeof(mii);
 		mii.fMask	  =MIIM_STRING|MIIM_STATE|MIIM_ID;

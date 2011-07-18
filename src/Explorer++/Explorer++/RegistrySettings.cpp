@@ -23,7 +23,6 @@
 #include "SplitFileDialog.h"
 #include "DestroyFilesDialog.h"
 #include "MergeFilesDialog.h"
-#include "SelectColumnsDialog.h"
 #include "SetDefaultColumnsDialog.h"
 #include "AddBookmarkDialog.h"
 #include "../Helper/RegistrySettings.h"
@@ -904,7 +903,6 @@ void Explorerplusplus::SaveStateToRegistry(void)
 		CSplitFileDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CDestroyFilesDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CMergeFilesDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
-		CSelectColumnsDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CSetDefaultColumnsDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CAddBookmarkDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 
@@ -932,7 +930,6 @@ void Explorerplusplus::LoadStateFromRegistry(void)
 		CSplitFileDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CDestroyFilesDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CMergeFilesDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
-		CSelectColumnsDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CSetDefaultColumnsDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CAddBookmarkDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 
