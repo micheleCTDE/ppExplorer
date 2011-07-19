@@ -71,16 +71,6 @@ HWND CreateTreeView(HWND Parent,DWORD Style)
 	return TreeView;
 }
 
-HWND CreateStatusBar(HWND Parent,DWORD Style)
-{
-	HWND StatusBar;
-
-	StatusBar = CreateWindow(STATUSCLASSNAME,EMPTY_STRING,Style,
-	0,0,0,0,Parent,NULL,GetModuleHandle(0),NULL);
-
-	return StatusBar;
-}
-
 HWND CreateToolbar(HWND hParent,DWORD dwStyle,DWORD dwExStyle)
 {
 	HWND hToolbar;

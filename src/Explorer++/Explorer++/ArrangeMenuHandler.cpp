@@ -21,75 +21,21 @@
 #include "MainResource.h"
 
 
-/*
- * Sets the arrange menu items that will be shown
- * for each folder.
- */
 void Explorerplusplus::InitializeArrangeMenuItems(void)
 {
-	HMENU				hMainMenu;
-	HMENU				hArrangeMenu;
-	MENUITEMINFO		mi;
-	ArrangeMenuItem_t	ArrangeMenuItem;
+	HMENU hMainMenu = GetMenu(m_hContainer);
+	HMENU hArrangeMenu = GetSubMenu(hMainMenu,3);
 
-	hMainMenu = GetMenu(m_hContainer);
-	hArrangeMenu = GetSubMenu(hMainMenu,3);
-
-	mi.cbSize	= sizeof(mi);
-	mi.fMask	= MIIM_SUBMENU;
-	mi.hSubMenu	= m_hArrangeSubMenu;
-
-	/* Insert the default arrange sub menu. This
-	menu will not contain any sort menu items. */
+	MENUITEMINFO mi;
+	mi.cbSize  =sizeof(mi);
+	mi.fMask   =MIIM_SUBMENU;
+	mi.hSubMenu=m_hSortBySubMenu;
 	SetMenuItemInfo(hArrangeMenu,IDM_VIEW_SORTBY,FALSE,&mi);
 
-	mi.cbSize	= sizeof(mi);
-	mi.fMask	= MIIM_SUBMENU;
-	mi.hSubMenu	= m_hGroupBySubMenu;
+	mi.cbSize  =sizeof(mi);
+	mi.fMask   =MIIM_SUBMENU;
+	mi.hSubMenu=m_hGroupBySubMenu;
 	SetMenuItemInfo(hArrangeMenu,IDM_VIEW_GROUPBY,FALSE,&mi);
-
-	/* <----Real Folder----> */
-	ArrangeMenuItem.SortById = IDM_SORTBY_NAME;
-	ArrangeMenuItem.GroupById = IDM_GROUPBY_NAME;
-	m_ArrangeMenuRealFolder.push_back(ArrangeMenuItem);
-
-	ArrangeMenuItem.SortById = IDM_SORTBY_SIZE;
-	ArrangeMenuItem.GroupById = IDM_GROUPBY_SIZE;
-	m_ArrangeMenuRealFolder.push_back(ArrangeMenuItem);
-
-	ArrangeMenuItem.SortById = IDM_SORTBY_TYPE;
-	ArrangeMenuItem.GroupById = IDM_GROUPBY_TYPE;
-	m_ArrangeMenuRealFolder.push_back(ArrangeMenuItem);
-
-	ArrangeMenuItem.SortById = IDM_SORTBY_DATEMODIFIED;
-	ArrangeMenuItem.GroupById = IDM_GROUPBY_DATEMODIFIED;
-	m_ArrangeMenuRealFolder.push_back(ArrangeMenuItem);
-
-	/* <----My Computer----> */
-	ArrangeMenuItem.SortById = IDM_SORTBY_NAME;
-	ArrangeMenuItem.GroupById = IDM_GROUPBY_NAME;
-	m_ArrangeMenuMyComputer.push_back(ArrangeMenuItem);
-
-	ArrangeMenuItem.SortById = IDM_SORTBY_TYPE;
-	ArrangeMenuItem.GroupById = IDM_GROUPBY_TYPE;
-	m_ArrangeMenuMyComputer.push_back(ArrangeMenuItem);
-
-	ArrangeMenuItem.SortById = IDM_SORTBY_TOTALSIZE;
-	ArrangeMenuItem.GroupById = IDM_GROUPBY_TOTALSIZE;
-	m_ArrangeMenuMyComputer.push_back(ArrangeMenuItem);
-
-	ArrangeMenuItem.SortById = IDM_SORTBY_FREESPACE;
-	ArrangeMenuItem.GroupById = IDM_GROUPBY_FREESPACE;
-	m_ArrangeMenuMyComputer.push_back(ArrangeMenuItem);
-
-	/* <----Control Panel----> */
-	ArrangeMenuItem.SortById = IDM_SORTBY_NAME;
-	ArrangeMenuItem.GroupById = IDM_GROUPBY_NAME;
-	m_ArrangeMenuControlPanel.push_back(ArrangeMenuItem);
-
-	ArrangeMenuItem.SortById = IDM_SORTBY_VIRTUALCOMMENTS;
-	ArrangeMenuItem.GroupById = IDM_GROUPBY_VIRTUALCOMMENTS;
-	m_ArrangeMenuControlPanel.push_back(ArrangeMenuItem);
 }
 
 /*
@@ -172,39 +118,14 @@ UINT Explorerplusplus::GetArrangeMenuItemStringIndex(UINT uItemId)
 	return 0;
 }
 
-/*
- * Sets the current arrange menu used based on
- * the current folder.
- */
-void Explorerplusplus::SetActiveArrangeMenuItems(void)
+int Explorerplusplus::InsertArrangeMenuItems(HMENU hMenu,std::list<ArrangeMenuItem_t> &ArrangeList)
 {
-	if(CompareVirtualFolders(CSIDL_DRIVES))
-	{
-		m_pActiveArrangeMenuItems = &m_ArrangeMenuMyComputer;
-	}
-	else if(CompareVirtualFolders(CSIDL_CONTROLS))
-	{
-		m_pActiveArrangeMenuItems = &m_ArrangeMenuControlPanel;
-	}
-	else
-	{
-		m_pActiveArrangeMenuItems = &m_ArrangeMenuRealFolder;
-	}
-}
+	MENUITEMINFO mi;
+	TCHAR szStringTemp[32];
+	UINT uStringIndex;
+	int i=0;
 
-/*
- * Inserts the current arrange menu items onto the
- * specified menu.
- */
-int Explorerplusplus::InsertArrangeMenuItems(HMENU hMenu)
-{
-	MENUITEMINFO						mi;
-	std::list<ArrangeMenuItem_t>::iterator	itr;
-	TCHAR								szStringTemp[32];
-	UINT								uStringIndex;
-	int									i = 0;
-
-	for(itr = m_pActiveArrangeMenuItems->begin();itr != m_pActiveArrangeMenuItems->end();itr++)
+	for (auto itr=ArrangeList.begin(); itr!=ArrangeList.end(); itr++)
 	{
 		uStringIndex = GetArrangeMenuItemStringIndex(itr->SortById);
 		LoadString(g_hLanguageModule,uStringIndex,szStringTemp,SIZEOF_ARRAY(szStringTemp));
@@ -213,16 +134,16 @@ int Explorerplusplus::InsertArrangeMenuItems(HMENU hMenu)
 		mi.fMask		= MIIM_ID|MIIM_STRING;
 		mi.dwTypeData	= szStringTemp;
 		mi.wID			= itr->SortById;
-		InsertMenuItem(hMenu,i,TRUE,&mi);
-		InsertMenuItem(m_hArrangeSubMenuRClick,i,TRUE,&mi);
+		InsertMenuItem(hMenu,i,TRUE,&mi);					// Main menu -> View -> SortBy
+		InsertMenuItem(m_hRClickSortBySubMenu,i,TRUE,&mi);  // Listview R-click menu -> SortBy
 
 		ZeroMemory(&mi,sizeof(mi));
 		mi.cbSize		= sizeof(mi);
 		mi.fMask		= MIIM_ID|MIIM_STRING;
 		mi.dwTypeData	= szStringTemp;
 		mi.wID			= itr->GroupById;
-		InsertMenuItem(m_hGroupBySubMenu,i,TRUE,&mi);
-		InsertMenuItem(m_hGroupBySubMenuRClick,i,TRUE,&mi);
+		InsertMenuItem(m_hGroupBySubMenu,i,TRUE,&mi);		// Main menu -> View -> GroupBy
+		InsertMenuItem(m_hRClickGroupBySubMenu,i,TRUE,&mi); // Listview R-click menu -> GroupBy
 
 		i++;
 	}
@@ -386,9 +307,6 @@ int Explorerplusplus::DetermineGroupModeMenuId(int SortMode)
 	return -1;
 }
 
-/*
- * Removes the previous arrange menu items from the menu.
- */
 void Explorerplusplus::DeletePreviousArrangeMenuItems(void)
 {
 	MENUITEMINFO	mii;
@@ -398,26 +316,21 @@ void Explorerplusplus::DeletePreviousArrangeMenuItems(void)
 	{
 		mii.cbSize	= sizeof(mii);
 		mii.fMask	= MIIM_DATA;
-		GetMenuItemInfo(m_hArrangeSubMenu,i,TRUE,&mii);
-
+		GetMenuItemInfo(m_hSortBySubMenu,i,TRUE,&mii);
 		free((CustomMenuInfo_t *)mii.dwItemData);
 
 		mii.cbSize	= sizeof(mii);
 		mii.fMask	= MIIM_DATA;
 		GetMenuItemInfo(m_hGroupBySubMenu,i,TRUE,&mii);
-
 		free((CustomMenuInfo_t *)mii.dwItemData);
 
-		DeleteMenu(m_hArrangeSubMenu,i,MF_BYPOSITION);
-		DeleteMenu(m_hArrangeSubMenuRClick,i,MF_BYPOSITION);
+		DeleteMenu(m_hSortBySubMenu,i,MF_BYPOSITION);
+		DeleteMenu(m_hRClickSortBySubMenu,i,MF_BYPOSITION);
 		DeleteMenu(m_hGroupBySubMenu,i,MF_BYPOSITION);
-		DeleteMenu(m_hGroupBySubMenuRClick,i,MF_BYPOSITION);
+		DeleteMenu(m_hRClickGroupBySubMenu,i,MF_BYPOSITION);
 	}
 }
 
-/*
- * Updates the arrange menu with the new items.
- */
 void Explorerplusplus::UpdateArrangeMenuItems(void)
 {
 	std::list<int>			SortModes;
@@ -430,9 +343,9 @@ void Explorerplusplus::UpdateArrangeMenuItems(void)
 
 	m_pActiveShellBrowser->QueryCurrentSortModes(&SortModes);
 
-	m_ArrangeList.clear();
+	std::list<ArrangeMenuItem_t> ArrangeList;
 
-	if(SortModes.size() != 0)
+	if(SortModes.size() != 0)  //------- DA TOGLIERE DOPO ANALISI
 	{
 		for(itr = SortModes.begin();itr != SortModes.end();itr++)
 		{
@@ -444,25 +357,19 @@ void Explorerplusplus::UpdateArrangeMenuItems(void)
 				am.SortById		= SortById;
 				am.GroupById	= GroupById;
 
-				m_ArrangeList.push_back(am);
+				ArrangeList.push_back(am);
 			}
 		}
-
-		m_pActiveArrangeMenuItems = &m_ArrangeList;
-	}
-	else
-	{
-		SetActiveArrangeMenuItems();
 	}
 
 	SortModes.clear();
 
-	m_iMaxArrangeMenuItem = InsertArrangeMenuItems(m_hArrangeSubMenu);
+	m_iMaxArrangeMenuItem = InsertArrangeMenuItems(m_hSortBySubMenu,ArrangeList);
 
 	/* Do NOT mark the whole menu to be owner
 	drawn. The lower menus (below the sort modes)
 	are already owner drawn. ONLY mark the current
 	sort modes as owner drawn. */
-	SetMenuOwnerDrawInternal(m_hArrangeSubMenu,m_iMaxArrangeMenuItem);
+	SetMenuOwnerDrawInternal(m_hSortBySubMenu,m_iMaxArrangeMenuItem);
 	SetMenuOwnerDrawInternal(m_hGroupBySubMenu,m_iMaxArrangeMenuItem);
 }

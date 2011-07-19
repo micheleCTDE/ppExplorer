@@ -443,20 +443,13 @@ void Explorerplusplus::AdjustFolderPanePosition(void)
 	if(m_hMainRebar)
 	{
 		RECT RebarRect;
-
 		GetWindowRect(m_hMainRebar,&RebarRect);
-
 		IndentTop += RebarRect.bottom - RebarRect.top;
 	}
 
-	if(m_bShowStatusBar)
-	{
-		RECT m_hStatusBarRect;
-
-		GetWindowRect(m_hStatusBar,&m_hStatusBarRect);
-
-		IndentBottom += m_hStatusBarRect.bottom - m_hStatusBarRect.top;
-	}
+	RECT m_hStatusBarRect;
+	GetWindowRect(m_hStatusBar,&m_hStatusBarRect);
+	IndentBottom+=m_hStatusBarRect.bottom-m_hStatusBarRect.top;
 
 	if(m_bShowFolders)
 	{

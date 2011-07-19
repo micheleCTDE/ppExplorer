@@ -1125,8 +1125,8 @@ void Explorerplusplus::OnListViewBackgroundRClick(POINT *pCursorPos)
 on this menu. */
 HMENU Explorerplusplus::InitializeRightClickMenu(void)
 {
-	HMENU hMenu = GetSubMenu(LoadMenu(g_hLanguageModule,
-		MAKEINTRESOURCE(IDR_MAINMENU_RCLICK)),0);
+	HMENU hMenu=GetSubMenu(LoadMenu(g_hLanguageModule,
+						   MAKEINTRESOURCE(IDR_MAINMENU_RCLICK)),0);
 
 	MENUITEMINFO mii;
 
@@ -1142,31 +1142,25 @@ HMENU Explorerplusplus::InitializeRightClickMenu(void)
 		mii.dwTypeData	= szTemp;
 		InsertMenuItem(hMenu,IDM_RCLICK_VIEW_PLACEHOLDER,FALSE,&mii);
 	}
-
 	DeleteMenu(hMenu,IDM_RCLICK_VIEW_PLACEHOLDER,MF_BYCOMMAND);
 
-	/* TODO: Menu system needs to at least partially restructured/rewritten. */
 	mii.cbSize		= sizeof(mii);
 	mii.fMask		= MIIM_SUBMENU;
-	mii.hSubMenu	= m_hArrangeSubMenuRClick;
+	mii.hSubMenu	= m_hRClickSortBySubMenu;
 	SetMenuItemInfo(hMenu,IDM_POPUP_SORTBY,FALSE,&mii);
 
 	mii.cbSize		= sizeof(mii);
 	mii.fMask		= MIIM_SUBMENU;
-	mii.hSubMenu	= m_hGroupBySubMenuRClick;
+	mii.hSubMenu	= m_hRClickGroupBySubMenu;
 	SetMenuItemInfo(hMenu,IDM_POPUP_GROUPBY,FALSE,&mii);
 
 	UINT uViewMode;
 	m_pFolderView[m_iObjectIndex]->GetCurrentViewMode(&uViewMode);
 
-	if(uViewMode == VM_LIST)
-	{
+	if(uViewMode==VM_LIST)
 		lEnableMenuItem(hMenu,IDM_POPUP_GROUPBY,FALSE);
-	}
 	else
-	{
 		lEnableMenuItem(hMenu,IDM_POPUP_GROUPBY,TRUE);
-	}
 
 	return hMenu;
 }

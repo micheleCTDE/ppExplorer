@@ -270,7 +270,6 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bTreeViewShowZipFolders		= TRUE;
 
 	/* Window states. */
-	m_bShowStatusBar				= TRUE;
 	m_bShowFolders					= TRUE;
 	m_bShowAddressBar				= TRUE;
 	m_bShowMainToolbar				= TRUE;

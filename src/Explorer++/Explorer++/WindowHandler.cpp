@@ -511,11 +511,8 @@ void Explorerplusplus::SetListViewInitialPosition(HWND hListView)
 		iIndentRebar += GetRectHeight(&rc);
 	}
 
-	if(m_bShowStatusBar)
-	{
-		GetWindowRect(m_hStatusBar,&rc);
-		IndentBottom += GetRectHeight(&rc);
-	}
+	GetWindowRect(m_hStatusBar,&rc);
+	IndentBottom+=GetRectHeight(&rc);
 
 	if(m_bShowFolders)
 	{

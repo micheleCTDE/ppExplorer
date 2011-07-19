@@ -609,8 +609,7 @@ private:
 
 	/* Arrange menu. */
 	void					InitializeArrangeMenuItems(void);
-	void					SetActiveArrangeMenuItems(void);
-	int						InsertArrangeMenuItems(HMENU hMenu);
+	int						InsertArrangeMenuItems(HMENU hMenu,std::list<ArrangeMenuItem_t> &ArrangeList);
 	UINT					GetArrangeMenuItemStringIndex(UINT uItemId);
 	void					DeletePreviousArrangeMenuItems(void);
 	int						DetermineSortModeMenuId(int SortMode);
@@ -778,10 +777,10 @@ private:
 	HWND					m_hLastActiveWindow;
 	HWND					m_hNextClipboardViewer;
 	LPITEMIDLIST			m_pidlDirectory;
-	HMENU					m_hArrangeSubMenu;
+	HMENU					m_hSortBySubMenu;
 	HMENU					m_hGroupBySubMenu;
-	HMENU					m_hArrangeSubMenuRClick;
-	HMENU					m_hGroupBySubMenuRClick;
+	HMENU					m_hRClickSortBySubMenu;
+	HMENU					m_hRClickGroupBySubMenu;
 	HMENU					m_hBookmarksMenu;
 	HMENU					m_hTabRightClickMenu;
 	HMENU					m_hToolbarRightClickMenu;
@@ -816,7 +815,6 @@ private:
 	std::stack<ClosedTabInfo_t>	m_closedTabs; // Data for "Reopen Closed Tab"
 
 	/* User options variables. */
-	BOOL					m_bShowStatusBar;
 	BOOL					m_bShowFolders;
 	BOOL					m_bShowAddressBar;
 	BOOL					m_bShowMainToolbar;
@@ -944,13 +942,6 @@ private:
 	/* Cut items data. */
 	std::list<std::wstring>	m_CutFileNameList;
 	int						m_iCutTabInternal;
-
-	/* Arrange menu related data. */
-	std::list<ArrangeMenuItem_t>	m_ArrangeList;
-	std::list<ArrangeMenuItem_t>	*m_pActiveArrangeMenuItems;
-	std::list<ArrangeMenuItem_t>	m_ArrangeMenuRealFolder;
-	std::list<ArrangeMenuItem_t>	m_ArrangeMenuMyComputer;
-	std::list<ArrangeMenuItem_t>	m_ArrangeMenuControlPanel;
 
 	/* Mousewheel. */
 	int						m_zDeltaTotal;

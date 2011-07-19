@@ -561,7 +561,6 @@ BEGIN
     END
     POPUP "&View"
     BEGIN
-        MENUITEM "Status &Bar",                 IDM_VIEW_STATUSBAR
         MENUITEM "Fol&ders",                    IDM_VIEW_FOLDERS
         POPUP "&Toolbars"
         BEGIN
@@ -583,7 +582,6 @@ BEGIN
         END
         MENUITEM "S&ort By",                    IDM_VIEW_SORTBY
         MENUITEM "&Group By",                   IDM_VIEW_GROUPBY
-        MENUITEM "&Refresh\tF5",                IDM_VIEW_REFRESH
         POPUP "&Columns"
         BEGIN
             MENUITEM "Select &Default Columns", IDM_VIEW_SELECT_DEFAULT_COLUMNS
@@ -595,6 +593,7 @@ BEGIN
             MENUITEM "&Set Filter...\tCtrl+Shift+F", IDM_FILTER_FILTERRESULTS
             MENUITEM "&Apply Filter\tCtrl+F",       IDM_FILTER_APPLYFILTER
         END
+        MENUITEM "&Refresh\tF5",                IDM_VIEW_REFRESH
     END
     POPUP "&Actions"
     BEGIN
@@ -662,7 +661,7 @@ BEGIN
     END
 END
 
-IDR_ARRANGEMENU MENU
+IDR_SORTBYMENU MENU
 BEGIN
     POPUP "Popup"
     BEGIN
@@ -920,7 +919,6 @@ BEGIN
     IDM_EDIT_INVERTSELECTION 
                             "Selects the items that are not selected; deselects the ones that are"
     IDM_EDIT_SELECTNONE     "Deselects all items in the current tab"
-    IDM_VIEW_STATUSBAR      "Shows/Hides the Status Bar"
     IDM_VIEW_FOLDERS        "Shows/Hides the Folders pane"
     IDM_VIEW_ADDRESSBAR     "Shows/Hides the Address Bar"
 END

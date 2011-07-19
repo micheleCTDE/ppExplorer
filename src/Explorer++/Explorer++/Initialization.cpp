@@ -148,7 +148,7 @@ void Explorerplusplus::InitializeMenus(void)
 	DeleteObject(hBitmap);
 
 	/* Arrange submenu. */
-	SetMenuOwnerDraw(m_hArrangeSubMenu);
+	SetMenuOwnerDraw(m_hSortBySubMenu);
 
 	/* Group by submenu. */
 	SetMenuOwnerDraw(m_hGroupBySubMenu);

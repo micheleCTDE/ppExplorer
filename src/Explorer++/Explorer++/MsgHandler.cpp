@@ -20,11 +20,6 @@
 #include "../Helper/Macros.h"
 
 
-/* Visibility states should NOT be included here. The visibility of
-an item will be set dynamically based on any loaded settings. */
-UINT StatusBarStyles		=	WS_CHILD|WS_CLIPSIBLINGS|SBARS_SIZEGRIP|
-								WS_CLIPCHILDREN;
-
 UINT DirectoryWatchFlags	=	FILE_NOTIFY_CHANGE_FILE_NAME|FILE_NOTIFY_CHANGE_SIZE|
 								FILE_NOTIFY_CHANGE_DIR_NAME|FILE_NOTIFY_CHANGE_ATTRIBUTES|
 								FILE_NOTIFY_CHANGE_LAST_WRITE|FILE_NOTIFY_CHANGE_LAST_ACCESS|
@@ -107,10 +102,10 @@ void Explorerplusplus::OnWindowCreate(void)
 	has been initialized, but before the tabs are
 	restored. */
 	SetMenu(m_hContainer,LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_MAINMENU)));
-	m_hArrangeSubMenu				= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_ARRANGEMENU)),0);
-	m_hArrangeSubMenuRClick			= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_ARRANGEMENU)),0);
+	m_hSortBySubMenu				= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_SORTBYMENU)),0);
+	m_hRClickSortBySubMenu			= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_SORTBYMENU)),0);
 	m_hGroupBySubMenu				= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_GROUPBY_MENU)),0);
-	m_hGroupBySubMenuRClick			= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_GROUPBY_MENU)),0);
+	m_hRClickGroupBySubMenu			= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_GROUPBY_MENU)),0);
 	m_hBookmarksMenu				= GetSubMenu(GetMenu(m_hContainer),6);
 	m_hTabRightClickMenu			= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_TAB_RCLICK)),0);
 	m_hToolbarRightClickMenu		= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_TOOLBAR_MENU)),0);
@@ -820,11 +815,8 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 		iIndentRebar += GetRectHeight(&rc);
 	}
 
-	if(m_bShowStatusBar)
-	{
-		GetWindowRect(m_hStatusBar,&rc);
-		IndentBottom += GetRectHeight(&rc);
-	}
+	GetWindowRect(m_hStatusBar,&rc);
+	IndentBottom+=GetRectHeight(&rc);
 
 	if(m_bShowFolders)
 	{
@@ -1553,11 +1545,10 @@ HWND Explorerplusplus::MyGetNextWindow(HWND hwndCurrent)
 
 void Explorerplusplus::CreateStatusBar(void)
 {
-	if(m_bShowStatusBar)
-		StatusBarStyles |= WS_VISIBLE;
-
-	m_hStatusBar = ::CreateStatusBar(m_hContainer,StatusBarStyles);
-	m_pStatusBar = new CStatusBar(m_hStatusBar);
+	UINT StatusBarStyles=WS_CHILD|WS_CLIPSIBLINGS|SBARS_SIZEGRIP|WS_CLIPCHILDREN|WS_VISIBLE;
+	m_hStatusBar=CreateWindow(STATUSCLASSNAME,EMPTY_STRING,StatusBarStyles,0,0,0,0,
+							  m_hContainer,NULL,GetModuleHandle(0),NULL);
+	m_pStatusBar=new CStatusBar(m_hStatusBar);
 }
 
 void Explorerplusplus::SetGoMenuName(HMENU hMenu,UINT uMenuID,UINT csidl)

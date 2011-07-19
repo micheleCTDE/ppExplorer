@@ -87,7 +87,6 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	lEnableMenuItem(hProgramMenu,IDM_EDIT_SHOWFILESLACK,m_nSelected);
 	lEnableMenuItem(hProgramMenu,IDM_EDIT_RESOLVELINK,m_nSelected);
 
-	lCheckMenuItem(hProgramMenu,IDM_VIEW_STATUSBAR,m_bShowStatusBar);
 	lCheckMenuItem(hProgramMenu,IDM_VIEW_FOLDERS,m_bShowFolders);
 	lCheckMenuItem(hProgramMenu,IDM_TOOLBARS_ADDRESSBAR,m_bShowAddressBar);
 	lCheckMenuItem(hProgramMenu,IDM_TOOLBARS_MAINTOOLBAR,m_bShowMainToolbar);
@@ -143,11 +142,6 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	SetArrangeMenuItemStates(hProgramMenu);
 }
 
-/*
-* Set the state of the items in the
-* 'arrange menu', which appears as a
-* submenu in other higher level menus.
-*/
 void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
 {
 	UINT ItemToCheck;
@@ -170,26 +164,24 @@ void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
 	/* Go through both the sort by and group by menus and
 	remove all the checkmarks. Alternatively, could remember
 	which items have checkmarks, and just uncheck those. */
-	nItems = GetMenuItemCount(m_hArrangeSubMenu);
-
+	nItems = GetMenuItemCount(m_hSortBySubMenu);
 	for(i = 0;i < nItems;i++)
 	{
-		CheckMenuItem(m_hArrangeSubMenu,i,MF_BYPOSITION|MF_UNCHECKED);
-		CheckMenuItem(m_hArrangeSubMenuRClick,i,MF_BYPOSITION|MF_UNCHECKED);
+		CheckMenuItem(m_hSortBySubMenu,i,MF_BYPOSITION|MF_UNCHECKED);
+		CheckMenuItem(m_hRClickSortBySubMenu,i,MF_BYPOSITION|MF_UNCHECKED);
 	}
 
 	nItems = GetMenuItemCount(m_hGroupBySubMenu);
-
 	for(i = 0;i < nItems;i++)
 	{
 		CheckMenuItem(m_hGroupBySubMenu,i,MF_BYPOSITION|MF_UNCHECKED);
-		CheckMenuItem(m_hGroupBySubMenuRClick,i,MF_BYPOSITION|MF_UNCHECKED);
+		CheckMenuItem(m_hRClickGroupBySubMenu,i,MF_BYPOSITION|MF_UNCHECKED);
 	}
 
-	if(bShowInGroups)
+	if (bShowInGroups)
 	{
 		hMenu = m_hGroupBySubMenu;
-		hMenuRClick = m_hGroupBySubMenuRClick;
+		hMenuRClick = m_hRClickGroupBySubMenu;
 
 		ItemToCheck = DetermineGroupModeMenuId(SortMode);
 
@@ -203,34 +195,30 @@ void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
 		uFirst = GROUPBY_BASE;
 		uLast = GROUPBY_END;
 
-		lEnableMenuItem(m_hArrangeSubMenu,IDM_ARRANGEICONSBY_ASCENDING,FALSE);
-		lEnableMenuItem(m_hArrangeSubMenu,IDM_ARRANGEICONSBY_DESCENDING,FALSE);
-		lEnableMenuItem(m_hArrangeSubMenuRClick,IDM_ARRANGEICONSBY_ASCENDING,FALSE);
-		lEnableMenuItem(m_hArrangeSubMenuRClick,IDM_ARRANGEICONSBY_DESCENDING,FALSE);
+		lEnableMenuItem(m_hSortBySubMenu,IDM_ARRANGEICONSBY_ASCENDING,FALSE);
+		lEnableMenuItem(m_hSortBySubMenu,IDM_ARRANGEICONSBY_DESCENDING,FALSE);
+		lEnableMenuItem(m_hRClickSortBySubMenu,IDM_ARRANGEICONSBY_ASCENDING,FALSE);
+		lEnableMenuItem(m_hRClickSortBySubMenu,IDM_ARRANGEICONSBY_DESCENDING,FALSE);
 
 		lEnableMenuItem(m_hGroupBySubMenu,IDM_ARRANGEICONSBY_ASCENDING,TRUE);
 		lEnableMenuItem(m_hGroupBySubMenu,IDM_ARRANGEICONSBY_DESCENDING,TRUE);
-		lEnableMenuItem(m_hGroupBySubMenuRClick,IDM_ARRANGEICONSBY_ASCENDING,TRUE);
-		lEnableMenuItem(m_hGroupBySubMenuRClick,IDM_ARRANGEICONSBY_DESCENDING,TRUE);
+		lEnableMenuItem(m_hRClickGroupBySubMenu,IDM_ARRANGEICONSBY_ASCENDING,TRUE);
+		lEnableMenuItem(m_hRClickGroupBySubMenu,IDM_ARRANGEICONSBY_DESCENDING,TRUE);
 
-		/* May need to change this (i.e. uncheck each menu item
-		individually). */
-		CheckMenuRadioItem(m_hArrangeSubMenu,SORTBY_BASE,SORTBY_END,
+		CheckMenuRadioItem(m_hSortBySubMenu,SORTBY_BASE,SORTBY_END,
 			0,MF_BYCOMMAND);
-		CheckMenuRadioItem(m_hArrangeSubMenuRClick,SORTBY_BASE,SORTBY_END,
+		CheckMenuRadioItem(m_hRClickSortBySubMenu,SORTBY_BASE,SORTBY_END,
 			0,MF_BYCOMMAND);
 	}
 	else
 	{
-		hMenu = m_hArrangeSubMenu;
-		hMenuRClick = m_hArrangeSubMenuRClick;
+		hMenu = m_hSortBySubMenu;
+		hMenuRClick = m_hRClickSortBySubMenu;
 
 		ItemToCheck = DetermineSortModeMenuId(SortMode);
 
 		if(ItemToCheck == -1)
 		{
-			/* Sort mode is invalid. Set it back to the default
-			(i.e. sort by name). */
 			ItemToCheck = IDM_SORTBY_NAME;
 		}
 
@@ -239,13 +227,13 @@ void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
 
 		lEnableMenuItem(m_hGroupBySubMenu,IDM_ARRANGEICONSBY_ASCENDING,FALSE);
 		lEnableMenuItem(m_hGroupBySubMenu,IDM_ARRANGEICONSBY_DESCENDING,FALSE);
-		lEnableMenuItem(m_hGroupBySubMenuRClick,IDM_ARRANGEICONSBY_ASCENDING,FALSE);
-		lEnableMenuItem(m_hGroupBySubMenuRClick,IDM_ARRANGEICONSBY_DESCENDING,FALSE);
+		lEnableMenuItem(m_hRClickGroupBySubMenu,IDM_ARRANGEICONSBY_ASCENDING,FALSE);
+		lEnableMenuItem(m_hRClickGroupBySubMenu,IDM_ARRANGEICONSBY_DESCENDING,FALSE);
 
-		lEnableMenuItem(m_hArrangeSubMenu,IDM_ARRANGEICONSBY_ASCENDING,TRUE);
-		lEnableMenuItem(m_hArrangeSubMenu,IDM_ARRANGEICONSBY_DESCENDING,TRUE);
-		lEnableMenuItem(m_hArrangeSubMenuRClick,IDM_ARRANGEICONSBY_ASCENDING,TRUE);
-		lEnableMenuItem(m_hArrangeSubMenuRClick,IDM_ARRANGEICONSBY_DESCENDING,TRUE);
+		lEnableMenuItem(m_hSortBySubMenu,IDM_ARRANGEICONSBY_ASCENDING,TRUE);
+		lEnableMenuItem(m_hSortBySubMenu,IDM_ARRANGEICONSBY_DESCENDING,TRUE);
+		lEnableMenuItem(m_hRClickSortBySubMenu,IDM_ARRANGEICONSBY_ASCENDING,TRUE);
+		lEnableMenuItem(m_hRClickSortBySubMenu,IDM_ARRANGEICONSBY_DESCENDING,TRUE);
 	}
 
 	CheckMenuRadioItem(hMenu,uFirst,uLast,

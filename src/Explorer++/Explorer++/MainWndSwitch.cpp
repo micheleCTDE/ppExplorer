@@ -418,12 +418,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnResolveLink();
 			break;
 
-		case IDM_VIEW_STATUSBAR:
-			m_bShowStatusBar = !m_bShowStatusBar;
-			lShowWindow(m_hStatusBar,m_bShowStatusBar);
-			ResizeWindows();
-			break;
-
 		case IDM_VIEW_FOLDERS:
 		case TOOLBAR_FOLDERS:
 			ToggleFolders();

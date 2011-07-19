@@ -57,7 +57,6 @@ will need to be changed correspondingly. */
 #define HASH_SHOWDRIVESTOOLBAR		899091590
 #define HASH_SHOWFOLDERS			948345109
 #define HASH_SHOWGRIDLINESGLOBAL	1707929656
-#define HASH_SHOWSTATUSBAR			3554629247
 #define HASH_SHOWTOOLBAR			1852868921
 #define HASH_TOOLBARSTATE			3436473849
 #define HASH_TREEVIEWSHOWZIPFOLDERS	2580130803
@@ -236,8 +235,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFolders"),NXMLSettings::EncodeBoolValue(m_bShowFolders));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowGridlinesGlobal"),NXMLSettings::EncodeBoolValue(m_bShowGridlinesGlobal));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowStatusBar"),NXMLSettings::EncodeBoolValue(m_bShowStatusBar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowTabBarAtBottom"),NXMLSettings::EncodeBoolValue(m_bShowTabBarAtBottom));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -1576,10 +1573,6 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	case HASH_SHOWGRIDLINESGLOBAL:
 		m_bShowGridlinesGlobal = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_SHOWSTATUSBAR:
-		m_bShowStatusBar = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_SHOWTABBARATBOTTOM:

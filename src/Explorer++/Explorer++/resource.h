@@ -8,7 +8,7 @@
 #define IDD_FILTER                      139
 #define IDR_MAINMENU                    151
 #define IDR_MAINMENU_RCLICK             155
-#define IDR_ARRANGEMENU                 156
+#define IDR_SORTBYMENU                  156
 #define IDR_TAB_RCLICK                  164
 #define IDD_OPTIONS_TABS                166
 #define IDD_SETFILEATTRIBUTES           167
@@ -362,7 +362,6 @@
 #define IDM_EDIT_SELECTALL              40074
 #define IDM_EDIT_INVERTSELECTION        40075
 #define IDM_EDIT_SELECTNONE             40076
-#define IDM_VIEW_STATUSBAR              40077
 #define IDM_VIEW_FOLDERS                40078
 #define IDM_VIEW_ADDRESSBAR             40079
 #define IDM_ARRANGEICONSBY_NAME         40085
