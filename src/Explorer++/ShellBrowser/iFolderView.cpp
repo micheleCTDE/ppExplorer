@@ -407,11 +407,9 @@ HRESULT CFolderView::GetCurrentViewMode(UINT *pViewMode)
 	return S_OK;
 }
 
-HRESULT CFolderView::GetSortMode(UINT *SortMode)
+const int CFolderView::GetSortMode() const 
 {
-	*SortMode = m_SortMode;
-
-	return S_OK;
+	return m_SortMode;
 }
 
 HRESULT CFolderView::SetSortMode(UINT SortMode)

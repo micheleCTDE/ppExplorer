@@ -160,13 +160,13 @@ BOOL CCustomMenu::OnDrawItem(WPARAM wParam,LPARAM lParam)
 	DWORD			dwPrefixState;
 	int				i = 0;
 
-	pDrawItem = (DRAWITEMSTRUCT *)lParam;
+	pDrawItem = (DRAWITEMSTRUCT*)lParam;
 
 	/* Is this item actually a menu? */
 	if(pDrawItem->CtlType == ODT_MENU)
 	{
-		if(pDrawItem->itemAction & ODA_DRAWENTIRE ||
-		(pDrawItem->itemAction & ODA_SELECT))
+		if (pDrawItem->itemAction & ODA_DRAWENTIRE ||
+		   (pDrawItem->itemAction & ODA_SELECT))
 		{
 			if(pDrawItem->itemState & ODS_SELECTED)
 			{
@@ -199,9 +199,7 @@ BOOL CCustomMenu::OnDrawItem(WPARAM wParam,LPARAM lParam)
 			}
 			else if(!(pDrawItem->itemState & ODS_SELECTED))
 			{
-				COLORREF	MenuBackColor;
-
-				MenuBackColor = GetSysColor(COLOR_MENU);
+				COLORREF MenuBackColor = GetSysColor(COLOR_MENU);
 
 				/* <---- Item been deselected ----> */
 				hBrush = CreateSolidBrush(MenuBackColor);

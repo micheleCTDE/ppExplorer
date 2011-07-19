@@ -1121,8 +1121,6 @@ void Explorerplusplus::OnListViewBackgroundRClick(POINT *pCursorPos)
 	DestroyMenu(hMenu);
 }
 
-/* TODO: Helper strings needed for shell extensions shown
-on this menu. */
 HMENU Explorerplusplus::InitializeRightClickMenu(void)
 {
 	HMENU hMenu=GetSubMenu(LoadMenu(g_hLanguageModule,
@@ -1227,8 +1225,6 @@ void Explorerplusplus::OnListViewHeaderRClick(POINT *pCursorPos)
 		InsertMenuItem(hMenu,iItem,TRUE,&mii);
 		iItem++;
 	}
-
-	SetMenuOwnerDraw(hMenu);
 
 	TrackPopupMenu(hMenu,TPM_LEFTALIGN|TPM_RIGHTBUTTON|TPM_VERTICAL,
 		pCursorPos->x,pCursorPos->y,0,m_hContainer,NULL);

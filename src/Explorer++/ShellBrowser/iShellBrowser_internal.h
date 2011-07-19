@@ -199,7 +199,7 @@ public:
 	HRESULT				SortFolder(UINT SortMode);
 	HRESULT				SetCurrentViewMode(DWORD ViewMode);
 	HRESULT				GetCurrentViewMode(UINT *pViewMode);
-	HRESULT				GetSortMode(UINT *SortMode);
+	const int			GetSortMode() const;
 	HRESULT				SetSortMode(UINT SortMode);
 	HRESULT				SetEnumFlags(DWORD pgrfFlags);
 	BOOL				IsSortAscending(void);

@@ -67,9 +67,7 @@ LRESULT CALLBACK WndProcStub(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam)
 		return DefWindowProc(hwnd,Msg,wParam,lParam);
 }
 
-/*
- * Main window procedure.
- */
+// Main window procedure.
 LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam)
 {
 	switch(Msg)

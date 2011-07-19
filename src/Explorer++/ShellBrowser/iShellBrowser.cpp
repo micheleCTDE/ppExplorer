@@ -1605,22 +1605,14 @@ void CFolderView::SetTerminationStatus(void)
 	EmptyColumnQueue();
 	EmptyFolderQueue();
 	m_bNotifiedOfTermination = TRUE;
-
-	/*if(g_nAPCsRan == g_nAPCsQueued)
-		SendMessage(m_hOwner,WM_USER_RELEASEBROWSER,(WPARAM)m_ID,NULL);*/
 }
 
 void CFolderView::QueryCurrentSortModes(std::list<int> *pSortModes)
 {
-	int ColumnSortMode;
-
 	for (auto itr=m_pActiveColumnList->begin(); itr!=m_pActiveColumnList->end(); itr++)
 	{
-		if(itr->bChecked)
-		{
-			ColumnSortMode = DetermineColumnSortMode(itr->id);
-			pSortModes->push_back(ColumnSortMode);
-		}
+		if (itr->bChecked)
+			pSortModes->push_back(DetermineColumnSortMode(itr->id));
 	}
 }
 

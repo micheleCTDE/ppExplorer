@@ -154,7 +154,7 @@ __interface MyIFolderView2 : IUnknown
 	virtual HRESULT	SortFolder(UINT);
 	virtual HRESULT	SetCurrentViewMode(DWORD);
 	virtual HRESULT	GetCurrentViewMode(UINT *);
-	virtual HRESULT	GetSortMode(UINT *);
+	virtual const int GetSortMode() const;
 	virtual HRESULT	SetSortMode(UINT SortMode);
 	virtual BOOL	IsGroupViewEnabled(void);
 	virtual BOOL	IsSortAscending(void);

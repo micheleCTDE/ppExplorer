@@ -508,7 +508,6 @@ void Explorerplusplus::SaveTabSettingsToXMLnternal(MSXML2::IXMLDOMDocument *pXML
 	BSTR					bstr = NULL;
 	TCHAR					szNodeName[32];
 	TCHAR					szTabDirectory[MAX_PATH];
-	UINT					SortMode;
 	UINT					ViewMode;
 	int						nTabs;
 	int						i = 0;
@@ -554,7 +553,7 @@ void Explorerplusplus::SaveTabSettingsToXMLnternal(MSXML2::IXMLDOMDocument *pXML
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("SortAscending"),
 			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->QuerySortAscending()));
 
-		m_pFolderView[(int)tcItem.lParam]->GetSortMode(&SortMode);
+		int SortMode=m_pFolderView[(int)tcItem.lParam]->GetSortMode();
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("SortMode"),NXMLSettings::EncodeIntValue(SortMode));
 
 		m_pFolderView[(int)tcItem.lParam]->GetCurrentViewMode(&ViewMode);

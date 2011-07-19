@@ -48,12 +48,11 @@ void Explorerplusplus::InitializeBookmarks(void)
 
 void Explorerplusplus::InitializeMenus(void)
 {
-	HMENU	hMenu;
 	HBITMAP	hBitmap;
 	int		nTopLevelMenus;
 	int		i = 0;
 
-	hMenu = GetMenu(m_hContainer);
+	HMENU hMenu = GetMenu(m_hContainer);
 
 	/* Insert the view mode (icons, small icons, details, etc) menus in. */
 	MENUITEMINFO mii;
@@ -76,6 +75,22 @@ void Explorerplusplus::InitializeMenus(void)
 	/* Delete the placeholder menu. */
 	DeleteMenu(hMenu,IDM_VIEW_PLACEHOLDER,MF_BYCOMMAND);
 	DeleteMenu(m_hViewsMenu,IDM_VIEW_PLACEHOLDER,MF_BYCOMMAND);
+
+	// Initialize sortby, groupby submenus
+	HMENU hArrangeMenu = GetSubMenu(hMenu,3);
+
+	MENUITEMINFO mi;
+	mi.cbSize  =sizeof(mi);
+	mi.fMask   =MIIM_SUBMENU;
+	mi.hSubMenu=m_hSortBySubMenu;
+	SetMenuItemInfo(hArrangeMenu,IDM_VIEW_SORTBY,FALSE,&mi);
+	SetMenuOwnerDraw(m_hSortBySubMenu);
+
+	mi.cbSize  =sizeof(mi);
+	mi.fMask   =MIIM_SUBMENU;
+	mi.hSubMenu=m_hGroupBySubMenu;
+	SetMenuItemInfo(hArrangeMenu,IDM_VIEW_GROUPBY,FALSE,&mi);
+	SetMenuOwnerDraw(m_hGroupBySubMenu);
 
 	nTopLevelMenus = GetMenuItemCount(hMenu);
 
@@ -146,12 +161,6 @@ void Explorerplusplus::InitializeMenus(void)
 	SetGoMenuName(hMenu,IDM_GO_NETWORKCONNECTIONS,CSIDL_CONNECTIONS);
 
 	DeleteObject(hBitmap);
-
-	/* Arrange submenu. */
-	SetMenuOwnerDraw(m_hSortBySubMenu);
-
-	/* Group by submenu. */
-	SetMenuOwnerDraw(m_hGroupBySubMenu);
 }
 
 void Explorerplusplus::InitializeColorRules(void)

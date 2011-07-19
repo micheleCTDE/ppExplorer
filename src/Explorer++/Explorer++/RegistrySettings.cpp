@@ -301,7 +301,6 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 	TCHAR	szItemKey[128];
 	LPITEMIDLIST	pidlDirectory = NULL;
 	UINT	ViewMode;
-	UINT	SortMode;
 	DWORD	Disposition;
 	LONG	ReturnValue;
 	int		iNumTabs;
@@ -345,7 +344,7 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 
 				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("ViewMode"),ViewMode);
 
-				m_pFolderView[(int)tcItem.lParam]->GetSortMode(&SortMode);
+				int SortMode=m_pFolderView[(int)tcItem.lParam]->GetSortMode();
 				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("SortMode"),SortMode);
 
 				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("SortAscending"),m_pFolderView[(int)tcItem.lParam]->IsSortAscending());

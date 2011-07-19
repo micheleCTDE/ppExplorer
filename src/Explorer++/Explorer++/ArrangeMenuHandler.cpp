@@ -21,27 +21,6 @@
 #include "MainResource.h"
 
 
-void Explorerplusplus::InitializeArrangeMenuItems(void)
-{
-	HMENU hMainMenu = GetMenu(m_hContainer);
-	HMENU hArrangeMenu = GetSubMenu(hMainMenu,3);
-
-	MENUITEMINFO mi;
-	mi.cbSize  =sizeof(mi);
-	mi.fMask   =MIIM_SUBMENU;
-	mi.hSubMenu=m_hSortBySubMenu;
-	SetMenuItemInfo(hArrangeMenu,IDM_VIEW_SORTBY,FALSE,&mi);
-
-	mi.cbSize  =sizeof(mi);
-	mi.fMask   =MIIM_SUBMENU;
-	mi.hSubMenu=m_hGroupBySubMenu;
-	SetMenuItemInfo(hArrangeMenu,IDM_VIEW_GROUPBY,FALSE,&mi);
-}
-
-/*
- * Returns the index in the string table of the text
- * for the specified arrange menu item.
- */
 UINT Explorerplusplus::GetArrangeMenuItemStringIndex(UINT uItemId)
 {
 	switch(uItemId)
@@ -118,8 +97,11 @@ UINT Explorerplusplus::GetArrangeMenuItemStringIndex(UINT uItemId)
 	return 0;
 }
 
-int Explorerplusplus::InsertArrangeMenuItems(HMENU hMenu,std::list<ArrangeMenuItem_t> &ArrangeList)
+int Explorerplusplus::SetArrangeMenuItems(HMENU hMenu, 
+								const std::list<ArrangeMenuItem_t> &ArrangeList)
 {
+	DeletePreviousArrangeMenuItems();
+	
 	MENUITEMINFO mi;
 	TCHAR szStringTemp[32];
 	UINT uStringIndex;
@@ -151,10 +133,6 @@ int Explorerplusplus::InsertArrangeMenuItems(HMENU hMenu,std::list<ArrangeMenuIt
 	return i;
 }
 
-/*
- * Translates the specified sort mode into its
- * associated menu id.
- */
 int Explorerplusplus::DetermineSortModeMenuId(int SortMode)
 {
 	switch(SortMode)
@@ -309,21 +287,8 @@ int Explorerplusplus::DetermineGroupModeMenuId(int SortMode)
 
 void Explorerplusplus::DeletePreviousArrangeMenuItems(void)
 {
-	MENUITEMINFO	mii;
-	int				i = 0;
-
-	for(i = m_iMaxArrangeMenuItem - 1;i >= 0;i--)
+	for (int i=m_iMaxArrangeMenuItem-1; i>=0; i--)
 	{
-		mii.cbSize	= sizeof(mii);
-		mii.fMask	= MIIM_DATA;
-		GetMenuItemInfo(m_hSortBySubMenu,i,TRUE,&mii);
-		free((CustomMenuInfo_t *)mii.dwItemData);
-
-		mii.cbSize	= sizeof(mii);
-		mii.fMask	= MIIM_DATA;
-		GetMenuItemInfo(m_hGroupBySubMenu,i,TRUE,&mii);
-		free((CustomMenuInfo_t *)mii.dwItemData);
-
 		DeleteMenu(m_hSortBySubMenu,i,MF_BYPOSITION);
 		DeleteMenu(m_hRClickSortBySubMenu,i,MF_BYPOSITION);
 		DeleteMenu(m_hGroupBySubMenu,i,MF_BYPOSITION);
@@ -333,43 +298,25 @@ void Explorerplusplus::DeletePreviousArrangeMenuItems(void)
 
 void Explorerplusplus::UpdateArrangeMenuItems(void)
 {
-	std::list<int>			SortModes;
-	std::list<int>::iterator	itr;
-	ArrangeMenuItem_t		am;
-	int						SortById;
-	int						GroupById;
-
-	DeletePreviousArrangeMenuItems();
+	std::list<ArrangeMenuItem_t> ArrangeList;
+	std::list<int> SortModes;
 
 	m_pActiveShellBrowser->QueryCurrentSortModes(&SortModes);
-
-	std::list<ArrangeMenuItem_t> ArrangeList;
-
-	if(SortModes.size() != 0)  //------- DA TOGLIERE DOPO ANALISI
+	for each (int sortMode in SortModes)
 	{
-		for(itr = SortModes.begin();itr != SortModes.end();itr++)
+		int SortById =DetermineSortModeMenuId(sortMode);
+		int GroupById=DetermineGroupModeMenuId(sortMode);
+
+		if (SortById!=-1 && GroupById!=-1)
 		{
-			SortById = DetermineSortModeMenuId(*itr);
-			GroupById = DetermineGroupModeMenuId(*itr);
-
-			if(SortById != -1 && GroupById != -1)
-			{
-				am.SortById		= SortById;
-				am.GroupById	= GroupById;
-
-				ArrangeList.push_back(am);
-			}
+			ArrangeMenuItem_t am;
+			am.SortById =SortById;
+			am.GroupById=GroupById;
+			ArrangeList.push_back(am);
 		}
 	}
 
-	SortModes.clear();
+	m_iMaxArrangeMenuItem=SetArrangeMenuItems(m_hSortBySubMenu,ArrangeList);
 
-	m_iMaxArrangeMenuItem = InsertArrangeMenuItems(m_hSortBySubMenu,ArrangeList);
-
-	/* Do NOT mark the whole menu to be owner
-	drawn. The lower menus (below the sort modes)
-	are already owner drawn. ONLY mark the current
-	sort modes as owner drawn. */
-	SetMenuOwnerDrawInternal(m_hSortBySubMenu,m_iMaxArrangeMenuItem);
-	SetMenuOwnerDrawInternal(m_hGroupBySubMenu,m_iMaxArrangeMenuItem);
+//	SetMenuOwnerDrawInternal(m_hSortBySubMenu,m_iMaxArrangeMenuItem);
 }

@@ -379,8 +379,8 @@ private:
 	void					OnIdaRClick(void);
 	void					OnAssocChanged(void);
 	LRESULT					OnCustomDraw(LPARAM lParam);
-	void					OnSortBy(UINT uSortMode);
-	void					OnGroupBy(UINT uSortMode);
+	void					OnSortBy(const int iSortMode);
+	void					OnGroupBy(const int iSortMode);
 	void					OnHome(void);
 	void					OnNavigateUp(void);
 	void					OnSelectTab(int iTab);
@@ -608,8 +608,7 @@ private:
 	void					InitializeColorRules(void);
 
 	/* Arrange menu. */
-	void					InitializeArrangeMenuItems(void);
-	int						InsertArrangeMenuItems(HMENU hMenu,std::list<ArrangeMenuItem_t> &ArrangeList);
+	int						SetArrangeMenuItems(HMENU hMenu,const std::list<ArrangeMenuItem_t> &ArrangeList);
 	UINT					GetArrangeMenuItemStringIndex(UINT uItemId);
 	void					DeletePreviousArrangeMenuItems(void);
 	int						DetermineSortModeMenuId(int SortMode);

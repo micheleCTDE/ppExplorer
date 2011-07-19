@@ -43,10 +43,7 @@ void Explorerplusplus::UpdateWindowStates(void)
 		SendMessage(m_hMainToolbar,TB_CHECKBUTTON,(WPARAM)TOOLBAR_FOLDERS,(LPARAM)TRUE);
 }
 
-/*
-* Set the state of the items in the main
-* program menu.
-*/
+// Set the state of the items in the main program menu.
 void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 {
 	LONG WindowStyle;
@@ -76,10 +73,7 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	lEnableMenuItem(hProgramMenu,IDM_EDIT_PASTEHARDLINK,CanPaste());
 
 	/* The following menu items are only enabled when one
-	or more files are selected (they represent file
-	actions, cut/copy, etc). */
-	/* TODO: Split CanCutOrCopySelection() into two, as some
-	items may only be copied/cut (not both). */
+	or more files are selected (they represent file actions, cut/copy, etc). */
 	lEnableMenuItem(hProgramMenu,IDM_EDIT_COPY,CanCutOrCopySelection());
 	lEnableMenuItem(hProgramMenu,IDM_EDIT_CUT,CanCutOrCopySelection());
 	lEnableMenuItem(hProgramMenu,IDM_EDIT_WILDCARDDESELECT,m_nSelected);
@@ -145,9 +139,6 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
 {
 	UINT ItemToCheck;
-	UINT SortMode;
-	BOOL bShowInGroups;
-	BOOL bVirtualFolder;
 	UINT uFirst;
 	UINT uLast;
 	HMENU hMenu;
@@ -155,11 +146,8 @@ void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
 	int nItems;
 	int i = 0;
 
-	bVirtualFolder = m_pActiveShellBrowser->InVirtualFolder();
-
-	m_pFolderView[m_iObjectIndex]->GetSortMode(&SortMode);
-
-	bShowInGroups = m_pFolderView[m_iObjectIndex]->IsGroupViewEnabled();
+	int SortMode=m_pFolderView[m_iObjectIndex]->GetSortMode();
+	BOOL bShowInGroups=m_pFolderView[m_iObjectIndex]->IsGroupViewEnabled();
 
 	/* Go through both the sort by and group by menus and
 	remove all the checkmarks. Alternatively, could remember
@@ -184,13 +172,8 @@ void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
 		hMenuRClick = m_hRClickGroupBySubMenu;
 
 		ItemToCheck = DetermineGroupModeMenuId(SortMode);
-
-		if(ItemToCheck == -1)
-		{
-			/* Sort mode is invalid. Set it back to the default
-			(i.e. sort by name). */
-			ItemToCheck = IDM_GROUPBY_NAME;
-		}
+		if (ItemToCheck==-1)
+			ItemToCheck=IDM_GROUPBY_NAME;
 
 		uFirst = GROUPBY_BASE;
 		uLast = GROUPBY_END;
@@ -205,22 +188,17 @@ void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
 		lEnableMenuItem(m_hRClickGroupBySubMenu,IDM_ARRANGEICONSBY_ASCENDING,TRUE);
 		lEnableMenuItem(m_hRClickGroupBySubMenu,IDM_ARRANGEICONSBY_DESCENDING,TRUE);
 
-		CheckMenuRadioItem(m_hSortBySubMenu,SORTBY_BASE,SORTBY_END,
-			0,MF_BYCOMMAND);
-		CheckMenuRadioItem(m_hRClickSortBySubMenu,SORTBY_BASE,SORTBY_END,
-			0,MF_BYCOMMAND);
+		CheckMenuRadioItem(m_hSortBySubMenu,SORTBY_BASE,SORTBY_END,0,MF_BYCOMMAND);
+		CheckMenuRadioItem(m_hRClickSortBySubMenu,SORTBY_BASE,SORTBY_END,0,MF_BYCOMMAND);
 	}
 	else
 	{
 		hMenu = m_hSortBySubMenu;
 		hMenuRClick = m_hRClickSortBySubMenu;
 
-		ItemToCheck = DetermineSortModeMenuId(SortMode);
-
-		if(ItemToCheck == -1)
-		{
-			ItemToCheck = IDM_SORTBY_NAME;
-		}
+		ItemToCheck=DetermineSortModeMenuId(SortMode);
+		if(ItemToCheck==-1)
+			ItemToCheck=IDM_SORTBY_NAME;
 
 		uFirst = SORTBY_BASE;
 		uLast = SORTBY_END;
@@ -236,20 +214,18 @@ void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
 		lEnableMenuItem(m_hRClickSortBySubMenu,IDM_ARRANGEICONSBY_DESCENDING,TRUE);
 	}
 
-	CheckMenuRadioItem(hMenu,uFirst,uLast,
-		ItemToCheck,MF_BYCOMMAND);
-	CheckMenuRadioItem(hMenuRClick,uFirst,uLast,
-		ItemToCheck,MF_BYCOMMAND);
+	CheckMenuRadioItem(hMenu,uFirst,uLast,ItemToCheck,MF_BYCOMMAND);
+	CheckMenuRadioItem(hMenuRClick,uFirst,uLast,ItemToCheck,MF_BYCOMMAND);
 
 	if(m_pFolderView[m_iObjectIndex]->IsSortAscending())
-		ItemToCheck = IDM_ARRANGEICONSBY_ASCENDING;
+		ItemToCheck=IDM_ARRANGEICONSBY_ASCENDING;
 	else
-		ItemToCheck = IDM_ARRANGEICONSBY_DESCENDING;
+		ItemToCheck=IDM_ARRANGEICONSBY_DESCENDING;
 
 	CheckMenuRadioItem(hMenu,IDM_ARRANGEICONSBY_ASCENDING,IDM_ARRANGEICONSBY_DESCENDING,
-		ItemToCheck,MF_BYCOMMAND);
+					   ItemToCheck,MF_BYCOMMAND);
 	CheckMenuRadioItem(hMenuRClick,IDM_ARRANGEICONSBY_ASCENDING,IDM_ARRANGEICONSBY_DESCENDING,
-		ItemToCheck,MF_BYCOMMAND);
+					   ItemToCheck,MF_BYCOMMAND);
 }
 
 // Sets the title text for the main window.

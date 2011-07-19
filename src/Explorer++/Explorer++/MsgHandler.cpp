@@ -160,11 +160,8 @@ void Explorerplusplus::OnWindowCreate(void)
 	SHChangeNotifyRegister(m_hContainer,SHCNRF_ShellLevel,SHCNE_ASSOCCHANGED,
 		WM_USER_ASSOCCHANGED,1,&shcne);
 
-	/* Mark the main menus as owner drawn. */
 	InitializeMenus();
-
 	InitializeBookmarks();
-	InitializeArrangeMenuItems();
 
 	/* Place the main window in the clipboard chain. This
 	will allow the 'Paste' button to be enabled/disabled
@@ -377,55 +374,45 @@ void Explorerplusplus::SetLanguageModule(void)
 
 void Explorerplusplus::SetMenuOwnerDraw(HMENU hMenu)
 {
-	int nTopLevelMenus;
-
-	nTopLevelMenus = GetMenuItemCount(hMenu);
-
+	int nTopLevelMenus=GetMenuItemCount(hMenu);
 	SetMenuOwnerDrawInternal(hMenu,nTopLevelMenus);
 }
 
-/*
- * Marks the specified menu as owner drawn.
- */
-void Explorerplusplus::SetMenuOwnerDrawInternal(HMENU hMenu,
-int nMenus)
+// Marks the specified menu as owner drawn.
+void Explorerplusplus::SetMenuOwnerDrawInternal(HMENU hMenu,int nMenus)
 {
-	MENUITEMINFO		mi;
-	int					i = 0;
-
-	for(i = 0;i < nMenus;i++)
+	MENUITEMINFO mi;
+	for (int i=0; i<nMenus; i++)
 	{
 		SetMenuItemOwnerDrawn(hMenu,i);
 
-		mi.cbSize		= sizeof(mi);
-		mi.fMask		= MIIM_SUBMENU;
+		mi.cbSize=sizeof(mi);
+		mi.fMask =MIIM_SUBMENU;
 		GetMenuItemInfo(hMenu,i,TRUE,&mi);
 
-		if(mi.hSubMenu != NULL)
+		if (mi.hSubMenu)
 			SetMenuOwnerDraw(mi.hSubMenu);
 	}
 }
 
 void Explorerplusplus::SetMenuItemOwnerDrawn(HMENU hMenu,int iItem)
 {
-	MENUITEMINFO		mi;
-	CustomMenuInfo_t	*pcmi = NULL;
+	MENUITEMINFO mi;
+	CustomMenuInfo_t *pcmi=NULL;
 
-	mi.cbSize		= sizeof(mi);
-	mi.fMask		= MIIM_FTYPE|MIIM_ID;
-
+	mi.cbSize=sizeof(mi);
+	mi.fMask=MIIM_FTYPE|MIIM_ID;
 	GetMenuItemInfo(hMenu,iItem,TRUE,&mi);
 
-	if(!(mi.fType & MFT_OWNERDRAW))
+	if (!(mi.fType & MFT_OWNERDRAW))
 		mi.fType |= MFT_OWNERDRAW;
 
-	pcmi = (CustomMenuInfo_t *)malloc(sizeof(CustomMenuInfo_t));
+	pcmi=(CustomMenuInfo_t *)malloc(sizeof(CustomMenuInfo_t));
+	pcmi->bUseImage=FALSE;
+	pcmi->dwItemData=0;
 
-	pcmi->bUseImage		= FALSE;
-	pcmi->dwItemData	= 0;
-
-	mi.fMask		|= MIIM_DATA;
-	mi.dwItemData	= (ULONG_PTR)pcmi;
+	mi.fMask|= MIIM_DATA;
+	mi.dwItemData=(ULONG_PTR)pcmi;
 	SetMenuItemInfo(hMenu,iItem,TRUE,&mi);
 }
 
@@ -450,8 +437,11 @@ void Explorerplusplus::SetMenuItemBitmap(HMENU hMenu,UINT ItemID,int iBitmap)
 	{
 		pcmi = (CustomMenuInfo_t *)mi.dwItemData;
 
-		pcmi->bUseImage = TRUE;
-		pcmi->iImage	= iBitmap;
+		if (pcmi)
+		{
+			pcmi->bUseImage = TRUE;
+			pcmi->iImage	= iBitmap;
+		}
 	}
 }
 
@@ -1406,13 +1396,11 @@ void Explorerplusplus::ShowToolbarViewsDropdown(void)
 
 void Explorerplusplus::OnSortByAscending(BOOL bSortAscending)
 {
-	UINT	SortMode;
-
-	if(bSortAscending != m_pActiveShellBrowser->GetSortAscending())
+	if (bSortAscending!=m_pActiveShellBrowser->GetSortAscending())
 	{
 		m_pActiveShellBrowser->SetSortAscending(bSortAscending);
 
-		m_pFolderView[m_iObjectIndex]->GetSortMode(&SortMode);
+		int SortMode=m_pFolderView[m_iObjectIndex]->GetSortMode();
 
 		/* It is quicker to re-sort the folder than refresh it. */
 		m_pFolderView[m_iObjectIndex]->SortFolder(SortMode);
@@ -2417,14 +2405,12 @@ int Explorerplusplus::GetViewModeMenuStringId(UINT uViewMode)
 	return -1;
 }
 
-void Explorerplusplus::OnSortBy(UINT uSortMode)
+void Explorerplusplus::OnSortBy(const int iSortMode)
 {
-	UINT uCurrentSortMode;
-
-	m_pFolderView[m_iObjectIndex]->GetSortMode(&uCurrentSortMode);
+	int iCurrentSortMode=m_pFolderView[m_iObjectIndex]->GetSortMode();
 
 	if(!m_pFolderView[m_iObjectIndex]->IsGroupViewEnabled() &&
-		uSortMode == uCurrentSortMode)
+		iSortMode == iCurrentSortMode)
 	{
 		m_pActiveShellBrowser->ToggleSortAscending();
 	}
@@ -2433,20 +2419,17 @@ void Explorerplusplus::OnSortBy(UINT uSortMode)
 		m_pActiveShellBrowser->SetGrouping(FALSE);
 	}
 
-	m_pFolderView[m_iObjectIndex]->SortFolder(uSortMode);
+	m_pFolderView[m_iObjectIndex]->SortFolder(iSortMode);
 }
 
-void Explorerplusplus::OnGroupBy(UINT uSortMode)
+void Explorerplusplus::OnGroupBy(const int iSortMode)
 {
-	UINT uCurrentSortMode;
-
-	m_pFolderView[m_iObjectIndex]->GetSortMode(&uCurrentSortMode);
+	int iCurrentSortMode=m_pFolderView[m_iObjectIndex]->GetSortMode();
 
 	/* If group view is already enabled, and the current sort
-	mode matches the supplied sort mode, toggle the ascending/
-	descending flag. */
+	mode matches the supplied sort mode, toggle the ascending/descending flag. */
 	if(m_pFolderView[m_iObjectIndex]->IsGroupViewEnabled() &&
-		uSortMode == uCurrentSortMode)
+		iSortMode==iCurrentSortMode)
 	{
 		m_pActiveShellBrowser->ToggleSortAscending();
 	}
@@ -2455,7 +2438,7 @@ void Explorerplusplus::OnGroupBy(UINT uSortMode)
 		m_pActiveShellBrowser->SetGroupingFlag(TRUE);
 	}
 
-	m_pFolderView[m_iObjectIndex]->SortFolder(uSortMode);
+	m_pFolderView[m_iObjectIndex]->SortFolder(iSortMode);
 }
 
 void Explorerplusplus::OnHome(void)
