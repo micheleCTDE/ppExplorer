@@ -975,13 +975,9 @@ int Explorerplusplus::OnDestroy(void)
 int Explorerplusplus::OnClose(void)
 {
 	m_iLastSelectedTab = m_iTabSelectedItem;
-
 	SaveAllSettings();
-
 	RevokeDragDrop(m_hTabCtrl);
-
 	DestroyWindow(m_hContainer);
-
 	return 0;
 }
 
@@ -1135,9 +1131,6 @@ void Explorerplusplus::OnDrawClipboard(void)
 			m_pClipboardDataObject = NULL;
 		}
 	}
-
-	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_PASTE,
-		!m_pActiveShellBrowser->InVirtualFolder() && IsClipboardFormatAvailable(CF_HDROP));
 
 	/* Forward the message to the next window in the chain. */
 	SendMessage(m_hNextClipboardViewer,WM_DRAWCLIPBOARD,0,0);

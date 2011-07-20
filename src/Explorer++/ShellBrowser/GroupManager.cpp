@@ -142,10 +142,6 @@ TCHAR *RetrieveGroupHeader(int iGroupId)
 	return NULL;
 }
 
-/*
- * Determines the id of the group the specified
- * item belongs to.
- */
 int CFolderView::DetermineItemGroup(int iItemInternal)
 {
 	PFNLVGROUPCOMPARE	pfnGroupCompare = NULL;
@@ -328,7 +324,6 @@ PFNLVGROUPCOMPARE pfnGroupCompare)
  * Also returns the text header for the group when szGroupHeader
  * is non-NULL.
  */
-/* TODO: These groups have changed as of Windows Visa.*/
 void CFolderView::DetermineItemNameGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax)
 {
 	TCHAR ch;

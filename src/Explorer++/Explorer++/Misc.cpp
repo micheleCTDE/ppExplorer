@@ -752,10 +752,7 @@ BOOL Explorerplusplus::CanShowFileProperties(void)
 
 BOOL Explorerplusplus::CanCutOrCopySelection(void)
 {
-	HWND hFocus;
-
-	hFocus = GetFocus();
-
+	HWND hFocus = GetFocus();
 	if(hFocus == m_hActiveListView)
 	{
 		return m_nSelected && AreAllSelectedFilesReal();

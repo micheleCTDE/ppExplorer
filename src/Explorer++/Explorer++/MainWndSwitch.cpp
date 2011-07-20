@@ -260,6 +260,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		}
 
 		m_pActiveShellBrowser->ImportColumns(ActiveColumnList,false);
+		UpdateArrangeMenuItems();
 	}
 
 	/* Was one of the items on the bookmarks toolbar clicked? */
@@ -353,17 +354,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			m_FileActionHandler.Undo();
 			break;
 
-		case TOOLBAR_COPY:
-		case IDM_EDIT_COPY:
-			OnCopy(TRUE);
-			break;
-
-		case TOOLBAR_CUT:
-		case IDM_EDIT_CUT:
-			OnCopy(FALSE);
-			break;
-
-		case TOOLBAR_PASTE:
 		case IDM_EDIT_PASTE:
 			OnPaste();
 			break;

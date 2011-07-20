@@ -317,6 +317,4 @@ void Explorerplusplus::UpdateArrangeMenuItems(void)
 	}
 
 	m_iMaxArrangeMenuItem=SetArrangeMenuItems(m_hSortBySubMenu,ArrangeList);
-
-//	SetMenuOwnerDrawInternal(m_hSortBySubMenu,m_iMaxArrangeMenuItem);
 }

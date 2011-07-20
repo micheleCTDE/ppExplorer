@@ -49,18 +49,12 @@ void Explorerplusplus::OnCopyUniversalPaths(void)
 
 void Explorerplusplus::OnCopy(BOOL bCopy)
 {
-	HWND hFocus;
+	HWND hFocus=GetFocus();
 
-	hFocus = GetFocus();
-
-	if(hFocus == m_hActiveListView)
-	{
+	if (hFocus==m_hActiveListView)
 		OnListViewCopy(bCopy);
-	}
-	else if(hFocus == m_hTreeView)
-	{
+	else if (hFocus==m_hTreeView)
 		OnTreeViewCopy(bCopy);
-	}
 }
 
 void Explorerplusplus::OnFileRename(WPARAM wParam)

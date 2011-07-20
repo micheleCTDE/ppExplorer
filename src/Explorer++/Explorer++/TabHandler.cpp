@@ -248,7 +248,6 @@ void Explorerplusplus::OnTabChangeInternal(BOOL bSetFocus)
 	m_nSelected = m_pActiveShellBrowser->QueryNumSelected();
 
 	UpdateArrangeMenuItems();
-
 	UpdateWindowStates();
 
 	/* Show the new listview. */

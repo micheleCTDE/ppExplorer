@@ -538,9 +538,6 @@ BEGIN
     BEGIN
         MENUITEM "&Undo\tCtrl+Z",               IDM_EDIT_UNDO
         MENUITEM SEPARATOR
-        MENUITEM "Cu&t\tCtrl+X",                IDM_EDIT_CUT
-        MENUITEM "&Copy\tCtrl+C",               IDM_EDIT_COPY
-        MENUITEM "&Paste\tCtrl+V",              IDM_EDIT_PASTE
         MENUITEM "Paste &Shortcut\tCtrl+Shift+V", IDM_EDIT_PASTESHORTCUT
         MENUITEM "Paste &Hard Link",            IDM_EDIT_PASTEHARDLINK
         MENUITEM SEPARATOR
@@ -911,9 +908,6 @@ STRINGTABLE
 BEGIN
     IDM_FILE_RENAME         "Renames the selected items"
     IDM_FILE_PROPERTIES     "Shows the properties of the selected items"
-    IDM_EDIT_CUT            "Cuts the selected items and place them on the clipboard"
-    IDM_EDIT_COPY           "Copies the selected items and place them on the clipboard"
-    IDM_EDIT_PASTE          "Paste any files that are on the clipboard"
     IDM_EDIT_PASTESHORTCUT  "Creates a shortcut to any files on the clipboard"
     IDM_EDIT_SELECTALL      "Selects all items in the current tab"
     IDM_EDIT_INVERTSELECTION 
@@ -1053,14 +1047,7 @@ BEGIN
     IDS_TOOLBAR_FORWARD     "Forward"
     IDS_TOOLBAR_UP          "Up"
     IDS_TOOLBAR_FOLDERS     "Folders"
-END
-
-STRINGTABLE
-BEGIN
     IDS_TOOLBAR_NEWFOLDER   "New Folder"
-    IDS_TOOLBAR_COPY        "Copy"
-    IDS_TOOLBAR_CUT         "Cut"
-    IDS_TOOLBAR_PASTE       "Paste"
     IDS_TOOLBAR_DELETE      "Delete"
     IDS_TOOLBAR_VIEWS       "Views"
     IDS_TOOLBAR_SEARCH      "Search"

@@ -40,15 +40,6 @@ void Explorerplusplus::SetInitialToolbarButtons(void)
 	tb.iItemID		= TOOLBAR_SEPARATOR;
 	m_tbInitial.push_back(tb);
 
-	tb.iItemID		= TOOLBAR_CUT;
-	m_tbInitial.push_back(tb);
-
-	tb.iItemID		= TOOLBAR_COPY;
-	m_tbInitial.push_back(tb);
-
-	tb.iItemID		= TOOLBAR_PASTE;
-	m_tbInitial.push_back(tb);
-
 	tb.iItemID		= TOOLBAR_DELETE;
 	m_tbInitial.push_back(tb);
 
@@ -115,18 +106,6 @@ int Explorerplusplus::LookupToolbarButtonTextID(int iButtonID)
 
 	case TOOLBAR_NEWFOLDER:
 		return IDS_TOOLBAR_NEWFOLDER;
-		break;
-
-	case TOOLBAR_COPY:
-		return IDS_TOOLBAR_COPY;
-		break;
-
-	case TOOLBAR_CUT:
-		return IDS_TOOLBAR_CUT;
-		break;
-
-	case TOOLBAR_PASTE:
-		return IDS_TOOLBAR_PASTE;
 		break;
 
 	case TOOLBAR_DELETE:
@@ -201,18 +180,6 @@ int Explorerplusplus::LookupToolbarButtonImage(int iButtonID)
 			return SHELLIMAGES_NEWFOLDER;
 			break;
 
-		case TOOLBAR_COPY:
-			return SHELLIMAGES_COPY;
-			break;
-
-		case TOOLBAR_CUT:
-			return SHELLIMAGES_CUT;
-			break;
-
-		case TOOLBAR_PASTE:
-			return SHELLIMAGES_PASTE;
-			break;
-
 		case TOOLBAR_DELETE:
 			return SHELLIMAGES_DELETE;
 			break;
@@ -270,9 +237,6 @@ BYTE Explorerplusplus::LookupToolbarButtonExtraStyles(int iButtonID)
 		case TOOLBAR_SEPARATOR:
 		case TOOLBAR_UP:
 		case TOOLBAR_NEWFOLDER:
-		case TOOLBAR_COPY:
-		case TOOLBAR_CUT:
-		case TOOLBAR_PASTE:
 		case TOOLBAR_DELETE:
 		case TOOLBAR_SEARCH:
 		case TOOLBAR_APPLYFILTER:
@@ -322,24 +286,6 @@ void Explorerplusplus::AddStringsToMainToolbar(void)
 	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
 
 	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_NEWFOLDER),
-		szText,SIZEOF_ARRAY(szText));
-	/* Double NULL terminated. */
-	szText[lstrlen(szText) + 1] = '\0';
-	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
-
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_COPY),
-		szText,SIZEOF_ARRAY(szText));
-	/* Double NULL terminated. */
-	szText[lstrlen(szText) + 1] = '\0';
-	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
-
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_CUT),
-		szText,SIZEOF_ARRAY(szText));
-	/* Double NULL terminated. */
-	szText[lstrlen(szText) + 1] = '\0';
-	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
-
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_PASTE),
 		szText,SIZEOF_ARRAY(szText));
 	/* Double NULL terminated. */
 	szText[lstrlen(szText) + 1] = '\0';
@@ -418,9 +364,6 @@ void Explorerplusplus::HandleToolbarItemStates(void)
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,TOOLBAR_UP,m_pActiveShellBrowser->CanBrowseUp());
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,TOOLBAR_BACK,m_pActiveShellBrowser->IsBackHistory());
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,TOOLBAR_FORWARD,m_pActiveShellBrowser->IsForwardHistory());
-	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_COPY,CanCutOrCopySelection());
-	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_CUT,CanCutOrCopySelection());
-	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_PASTE,CanPaste());
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_PROPERTIES,CanShowFileProperties());
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_DELETE,IsDeletionPossible());
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_SHOWCOMMANDPROMPT,!bVirtualFolder);

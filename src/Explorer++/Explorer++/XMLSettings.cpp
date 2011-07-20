@@ -1651,12 +1651,6 @@ WCHAR *wszName,WCHAR *wszValue)
 					tb.iItemID = TOOLBAR_FOLDERS;
 				else if(lstrcmpi(bstrValue,L"New Folder") == 0)
 					tb.iItemID = TOOLBAR_NEWFOLDER;
-				else if(lstrcmpi(bstrValue,L"Copy") == 0)
-					tb.iItemID = TOOLBAR_COPY;
-				else if(lstrcmpi(bstrValue,L"Cut") == 0)
-					tb.iItemID = TOOLBAR_CUT;
-				else if(lstrcmpi(bstrValue,L"Paste") == 0)
-					tb.iItemID = TOOLBAR_PASTE;
 				else if(lstrcmpi(bstrValue,L"Delete") == 0)
 					tb.iItemID = TOOLBAR_DELETE;
 				else if(lstrcmpi(bstrValue,L"Views") == 0)

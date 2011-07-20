@@ -313,9 +313,6 @@
 #define IDS_TOOLBAR_UP                  8052
 #define IDS_TOOLBAR_FOLDERS             8096
 #define IDS_TOOLBAR_NEWFOLDER           8166
-#define IDS_TOOLBAR_COPY                8167
-#define IDS_TOOLBAR_CUT                 8168
-#define IDS_TOOLBAR_PASTE               8169
 #define IDS_TOOLBAR_DELETE              8170
 #define IDS_TOOLBAR_VIEWS               8171
 #define IDS_TOOLBAR_SEARCH              8172
@@ -355,8 +352,6 @@
 #define IDM_FILE_DELETE                 40063
 #define IDM_FILE_RENAME                 40064
 #define IDM_FILE_PROPERTIES             40065
-#define IDM_EDIT_CUT                    40067
-#define IDM_EDIT_COPY                   40069
 #define IDM_EDIT_PASTE                  40070
 #define IDM_EDIT_PASTESHORTCUT          40071
 #define IDM_EDIT_SELECTALL              40074
