@@ -128,7 +128,7 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 		is.bShowInGroups		= FALSE;
 		is.bSortAscending		= TRUE;
 		is.bAutoArrange			= TRUE;
-		is.SortMode				= DEFAULT_SORT_MODE;
+		is.SortMode				= FSM_NAME;
 		is.ViewMode				= VM_DETAILS;
 		is.bHideRecycleBin		= m_bHideRecycleBinGlobal;
 		is.bHideSysVolInfo		= m_bHideSysVolInfoGlobal;

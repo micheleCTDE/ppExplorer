@@ -6,25 +6,14 @@
  *
  * Handles the columns in details view.
  *
- * Notes:
- *  - Column widths need to save when:
- *     - Switching to a different folder type
- *     - Swapping columns (i.e. checking/unchecking columns)
- *     - Exiting the program
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
  *****************************************************************/
 
 #include "stdafx.h"
-#include <gdiplus.h>
-#include <list>
-#include "IShellView.h"
-#include "iShellBrowser_internal.h"
 #include "../Helper/Helper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ListViewHelper.h"
+#include "../Helper/ShellHelper.h"
+#include "iShellBrowser_internal.h"
 
 
 void CFolderView::SetColumnData(int ColumnId,int iItem,int iColumnIndex)
@@ -920,27 +909,27 @@ void CFolderView::SetActiveColumnSet(void)
 {
 	std::list<Column_t> *pActiveColumnList=NULL;
 
-	if(CompareVirtualFolders(CSIDL_CONTROLS))
+	if(CompareVirtualFolders(m_CurDir,CSIDL_CONTROLS))
 	{
 		/* Control panel. */
 		pActiveColumnList = &m_ControlPanelColumnList;
 	}
-	else if(CompareVirtualFolders(CSIDL_DRIVES))
+	else if(CompareVirtualFolders(m_CurDir,CSIDL_DRIVES))
 	{
 		/* My Computer. */
 		pActiveColumnList = &m_MyComputerColumnList;
 	}
-	else if(CompareVirtualFolders(CSIDL_PRINTERS))
+	else if(CompareVirtualFolders(m_CurDir,CSIDL_PRINTERS))
 	{
 		/* Printers virtual folder. */
 		pActiveColumnList = &m_PrintersColumnList;
 	}
-	else if(CompareVirtualFolders(CSIDL_CONNECTIONS))
+	else if(CompareVirtualFolders(m_CurDir,CSIDL_CONNECTIONS))
 	{
 		/* Network connections virtual folder. */
 		pActiveColumnList = &m_NetworkConnectionsColumnList;
 	}
-	else if(CompareVirtualFolders(CSIDL_NETWORK))
+	else if(CompareVirtualFolders(m_CurDir,CSIDL_NETWORK))
 	{
 		/* My Network Places (Network on Vista) virtual folder. */
 		pActiveColumnList = &m_MyNetworkPlacesColumnList;
@@ -958,134 +947,33 @@ void CFolderView::SetActiveColumnSet(void)
 	}
 }
 
-unsigned int CFolderView::DetermineColumnSortMode(int iColumnId)
-{
-	switch(iColumnId)
-	{
-		case CM_NAME:
-			return FSM_NAME;
-			break;
-
-		case CM_TYPE:
-			return FSM_TYPE;
-			break;
-
-		case CM_SIZE:
-			return FSM_SIZE;
-			break;
-
-		case CM_DATEMODIFIED:
-			return FSM_DATEMODIFIED;
-			break;
-
-		case CM_ATTRIBUTES:
-			return FSM_ATTRIBUTES;
-			break;
-
-		case CM_SHORTNAME:
-			return FSM_SHORTNAME;
-			break;
-
-		case CM_OWNER:
-			return FSM_OWNER;
-			break;
-
-		case CM_VIRTUALCOMMENTS:
-			return FSM_VIRTUALCOMMENTS;
-			break;
-
-		case CM_TOTALSIZE:
-			return FSM_TOTALSIZE;
-			break;
-
-		case CM_FREESPACE:
-			return FSM_FREESPACE;
-			break;
-
-		case CM_FILESYSTEM:
-			return FSM_FILESYSTEM;
-			break;
-
-		case CM_VIRTUALTYPE:
-			return FSM_VIRTUALTYPE;
-			break;
-
-		case CM_NUMPRINTERDOCUMENTS:
-			return FSM_NUMPRINTERDOCUMENTS;
-			break;
-
-		case CM_PRINTERSTATUS:
-			return FSM_PRINTERSTATUS;
-			break;
-
-		case CM_PRINTERCOMMENTS:
-			return FSM_PRINTERCOMMENTS;
-			break;
-
-		case CM_PRINTERLOCATION:
-			return FSM_PRINTERLOCATION;
-			break;
-
-		case CM_NETWORKADAPTER_STATUS:
-			return FSM_NETWORKADAPTER_STATUS;
-			break;
-	}
-
-	return 0;
-}
-
 void CFolderView::ColumnClicked(int iClickedColumn)
 {
-	std::list<Column_t>::iterator itr;
-	int iCurrentColumn = 0;
-	int SortMode = 0;
-	int iColumnId = 0;
-
-	for(itr = m_pActiveColumnList->begin();itr != m_pActiveColumnList->end();itr++)
-	{
-		if(itr->bChecked)
-		{
-			if (iCurrentColumn==iClickedColumn)
-			{
-				SortMode = DetermineColumnSortMode(itr->id);
-				iColumnId=itr->id;
-				break;
-			}
-
-			iCurrentColumn++;
-		}
-	}
-
-	if (m_iPreviousSortedColumnId==iColumnId)
+	Column_t *pCol=GetColumnFromLVPosition(*m_pActiveColumnList,iClickedColumn);
+	if (m_iPreviousSortedColumnId==pCol->id)
 	{
 		ToggleSortAscending();
 	}
 
-	SortFolder(SortMode);
+	SortFolder(pCol->id);
 }
 
 void CFolderView::ApplyHeaderSortArrow(void)
 {
 	HWND hHeader;
 	HDITEM hdItem;
-	std::list<Column_t>::iterator itr;
-	BOOL bPreviousColumnExists = FALSE;
-	int iColumn = 0;
-	int iPreviousSortedColumn = 0;
-	int iColumnId = -1;
 
 	hHeader = ListView_GetHeader(m_hListView);
 
-	/* Search through the currently active columns to find the column that previously
-	had the up/down arrow. */
-	for(itr = m_pActiveColumnList->begin();itr != m_pActiveColumnList->end();itr++)
+	int iPreviousSortedColumn=0;
+	bool bPreviousColumnExists=false;
+	for each (Column_t prevColumn in *m_pActiveColumnList)
 	{
-		/* Only increment if this column is actually been shown. */
-		if(itr->bChecked)
+		if (prevColumn.bChecked)
 		{
-			if (m_iPreviousSortedColumnId==itr->id)
+			if (m_iPreviousSortedColumnId==prevColumn.id)
 			{
-				bPreviousColumnExists = TRUE;
+				bPreviousColumnExists=true;
 				break;
 			}
 
@@ -1112,17 +1000,17 @@ void CFolderView::ApplyHeaderSortArrow(void)
 		Header_SetItem(hHeader,iPreviousSortedColumn,&hdItem);
 	}
 
-	/* Find the index of the column representing the current sort mode. */
-	for(itr = m_pActiveColumnList->begin();itr != m_pActiveColumnList->end();itr++)
+	int iColumn=0;
+	int iColumnId=0;
+	for each (Column_t column in *m_pActiveColumnList)
 	{
-		if(itr->bChecked)
+		if (column.bChecked)
 		{
-			if(DetermineColumnSortMode(itr->id) == m_SortMode)
+			if (column.id==m_SortMode)
 			{
-				iColumnId = itr->id;
+				iColumnId=column.id;
 				break;
 			}
-
 			iColumn++;
 		}
 	}
@@ -1160,27 +1048,27 @@ void CFolderView::SaveColumnWidths(void)
 	std::list<Column_t>::iterator itr;
 	int iColumn = 0;
 
-	if(CompareVirtualFolders(CSIDL_CONTROLS))
+	if(CompareVirtualFolders(m_CurDir,CSIDL_CONTROLS))
 	{
 		/* Control panel. */
 		pActiveColumnList = &m_ControlPanelColumnList;
 	}
-	else if(CompareVirtualFolders(CSIDL_DRIVES))
+	else if(CompareVirtualFolders(m_CurDir,CSIDL_DRIVES))
 	{
 		/* My Computer. */
 		pActiveColumnList = &m_MyComputerColumnList;
 	}
-	else if(CompareVirtualFolders(CSIDL_PRINTERS))
+	else if(CompareVirtualFolders(m_CurDir,CSIDL_PRINTERS))
 	{
 		/* Printers virtual folder. */
 		pActiveColumnList = &m_PrintersColumnList;
 	}
-	else if(CompareVirtualFolders(CSIDL_CONNECTIONS))
+	else if(CompareVirtualFolders(m_CurDir,CSIDL_CONNECTIONS))
 	{
 		/* Network connections virtual folder. */
 		pActiveColumnList = &m_NetworkConnectionsColumnList;
 	}
-	else if(CompareVirtualFolders(CSIDL_NETWORK))
+	else if(CompareVirtualFolders(m_CurDir,CSIDL_NETWORK))
 	{
 		/* My Network Places (Network on Vista) virtual folder. */
 		pActiveColumnList = &m_MyNetworkPlacesColumnList;

@@ -28,6 +28,7 @@ HRESULT			GetDisplayName(LPITEMIDLIST pidlDirectory,TCHAR *szDisplayName,DWORD u
 BOOL			CheckIdl(LPITEMIDLIST pidl);
 BOOL			IsIdlDirectory(LPITEMIDLIST pidl);
 void			GetVirtualFolderParsingPath(UINT uFolderCSIDL,TCHAR *szParsingPath);
+bool			CompareVirtualFolders(const TCHAR *pDir, const UINT uFolderCSIDL);
 HRESULT			GetVirtualParentPath(LPITEMIDLIST pidlDirectory,LPITEMIDLIST *pidlParent);
 BOOL			IsNamespaceRoot(LPCITEMIDLIST pidl);
 BOOL			IsDesktop(TCHAR *szPath);

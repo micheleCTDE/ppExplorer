@@ -6,18 +6,13 @@
  *
  * Handles messages passed back from the main GUI components.
  *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
  *****************************************************************/
 
 #include "stdafx.h"
 #include "Explorer++.h"
-#include "Explorer++_internal.h"
 #include "WildcardSelectDialog.h"
-#include "../Helper/ShellHelper.h"
 #include "../Helper/ListViewHelper.h"
-#include "../Helper/Macros.h"
+#include "../Helper/ShellHelper.h"
 
 
 UINT DirectoryWatchFlags	=	FILE_NOTIFY_CHANGE_FILE_NAME|FILE_NOTIFY_CHANGE_SIZE|
@@ -1727,7 +1722,6 @@ void Explorerplusplus::SetDefaultPrintersColumns(std::list<Column_t> &Columns)
 void Explorerplusplus::SetDefaultNetworkConnectionsColumns(std::list<Column_t> &Columns)
 {
 	Column_t tmpColumns[]={{CM_NAME,				 TRUE,  DEFAULT_COLUMN_WIDTH},
-						   {CM_TYPE,				 TRUE,  DEFAULT_COLUMN_WIDTH},
 						   {CM_VIRTUALTYPE,			 TRUE,  DEFAULT_COLUMN_WIDTH},
 						   {CM_NETWORKADAPTER_STATUS,TRUE,  DEFAULT_COLUMN_WIDTH},
 						   {CM_OWNER,				 FALSE, DEFAULT_COLUMN_WIDTH}};

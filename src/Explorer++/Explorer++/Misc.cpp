@@ -13,17 +13,11 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include <list>
-#include <shobjidl.h>
 #include "Explorer++.h"
 #include "SetDefaultColumnsDialog.h"
-#include "../Helper/FileOperations.h"
 #include "../Helper/Helper.h"
-#include "../Helper/Controls.h"
-#include "../Helper/ShellHelper.h"
 #include "../Helper/ListViewHelper.h"
-#include "../Helper/Macros.h"
-#include "MainResource.h"
+#include "../Helper/ShellHelper.h"
 
 
 extern std::list<std::wstring> g_TabDirs;
@@ -955,18 +949,6 @@ HRESULT Explorerplusplus::HandleStatusText(void)
 	return S_OK;
 }
 
-BOOL Explorerplusplus::CompareVirtualFolders(const UINT uFolderCSIDL) const
-{
-	TCHAR szParsingPath[MAX_PATH];
-
-	GetVirtualFolderParsingPath(uFolderCSIDL,szParsingPath);
-
-	if(StrCmp(m_CurrentDirectory,szParsingPath) == 0)
-		return TRUE;
-
-	return FALSE;
-}
-
 /*
 RUNS IN CONTEXT OF DIRECTORY MOINTORING WORKER THREAD.
 Possible bugs:
@@ -1222,15 +1204,15 @@ const std::list<Column_t>* Explorerplusplus::GetColumnsList(const int index) con
 
 const std::list<Column_t>& Explorerplusplus::GetCurrentColumnsList() const
 {
-	if (CompareVirtualFolders(CSIDL_DRIVES))
+	if (CompareVirtualFolders(m_CurrentDirectory,CSIDL_DRIVES))
 		return m_MyComputerColumnList;
-	else if (CompareVirtualFolders(CSIDL_CONTROLS))
+	else if (CompareVirtualFolders(m_CurrentDirectory,CSIDL_CONTROLS))
 		return m_ControlPanelColumnList;
-	else if (CompareVirtualFolders(CSIDL_CONNECTIONS))
+	else if (CompareVirtualFolders(m_CurrentDirectory,CSIDL_CONNECTIONS))
 		return m_NetworkConnectionsColumnList;
-	else if (CompareVirtualFolders(CSIDL_NETWORK))
+	else if (CompareVirtualFolders(m_CurrentDirectory,CSIDL_NETWORK))
 		return m_MyNetworkPlacesColumnList;
-	else if (CompareVirtualFolders(CSIDL_PRINTERS))
+	else if (CompareVirtualFolders(m_CurrentDirectory,CSIDL_PRINTERS))
 		return m_PrintersColumnList;
 	else 
 		return m_RealFolderColumnList;

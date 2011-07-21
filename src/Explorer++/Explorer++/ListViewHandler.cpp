@@ -14,16 +14,11 @@
 
 #include "stdafx.h"
 #include "Explorer++.h"
-#include "SetFileAttributesDialog.h"
 #include "MassRenameDialog.h"
-#include "../Helper/DropHandler.h"
-#include "../Helper/ShellHelper.h"
+#include "SetFileAttributesDialog.h"
 #include "../Helper/ContextMenuManager.h"
-#include "../Helper/FileContextMenuManager.h"
-#include "../Helper/FileActionHandler.h"
 #include "../Helper/Helper.h"
 #include "../Helper/ListViewHelper.h"
-#include "../Helper/Macros.h"
 
 
 LRESULT CALLBACK	ListViewSubclassProcStub(HWND ListView,UINT msg,WPARAM wParam,LPARAM lParam);
@@ -31,9 +26,6 @@ LRESULT CALLBACK	ListViewEditProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM l
 
 LRESULT	(CALLBACK *DefaultListViewProc)(HWND,UINT,WPARAM,LPARAM);
 
-/*
- * Creates and then subclasses a new listview control.
- */
 HWND Explorerplusplus::CreateAndSubclassListView(HWND hParent,DWORD Style)
 {
 	HWND hListView;
@@ -1419,20 +1411,16 @@ void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)
 
 void Explorerplusplus::OnListViewFileRename(void)
 {
-	BOOL bIsMyComputer = CompareVirtualFolders(CSIDL_DRIVES);
+	BOOL bIsMyComputer=CompareVirtualFolders(m_CurrentDirectory,CSIDL_DRIVES);
 	
-	if(m_pActiveShellBrowser->InVirtualFolder() && !bIsMyComputer)
-	{
+	if (m_pActiveShellBrowser->InVirtualFolder() && !bIsMyComputer)
 		return;
-	}
 
-	int nSelected = ListView_GetSelectedCount(m_hActiveListView);
+	int nSelected=ListView_GetSelectedCount(m_hActiveListView);
 
 	// Can only rename one drive at a time
 	if (bIsMyComputer && nSelected > 1)
-	{
 		return;
-	}
 
 	/* If there is only item selected, start editing
 	it in-place. If multiple items are selected,

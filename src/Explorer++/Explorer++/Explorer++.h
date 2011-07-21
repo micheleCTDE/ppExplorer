@@ -702,7 +702,6 @@ private:
 	void					MapTabAttributeValue(WCHAR *wszName,WCHAR *wszValue,InitialSettings_t *pSettings);
 
 	/* Miscellaneous. */
-	BOOL					CompareVirtualFolders(const UINT uFolderCSIDL) const;
 	void					OnShowOptions(void);
 	void					AddLanguages(HWND hDlg);
 	WORD					AddLanguageToComboBox(HWND hComboBox,TCHAR *szImageDirectory,TCHAR *szFileName);

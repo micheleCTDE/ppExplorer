@@ -14,9 +14,8 @@
 #include "stdafx.h"
 #include <sstream>
 #include "Helper.h"
-#include "FileOperations.h"
-#include "ShellHelper.h"
 #include "Macros.h"
+#include "ShellHelper.h"
 
 
 /* Local helpers. */
@@ -507,32 +506,6 @@ TCHAR *PrintCommaLargeNum(LARGE_INTEGER lPrint)
 	}
 
 	return p;
-}
-
-int WriteTextToRichEdit(HWND hRichEdit,TCHAR *fmt,...)
-{
-	va_list		varg;
-	SETTEXTEX	TextEx;
-	TCHAR		pszBuf[1024];
-	int			iResult;
-
-	va_start(varg,fmt);
-
-	/* Can't dynamically allocate pszBuf properly, because
-	the string may be expanded. */
-	StringCchVPrintf(pszBuf,SIZEOF_ARRAY(pszBuf),fmt,varg);
-
-	/* Replace current selection. */
-	TextEx.flags	= ST_SELECTION;
-
-	/* Unicode page set. */
-	TextEx.codepage	= CP_UNICODE;
-
-	iResult = (int)SendMessage(hRichEdit,EM_SETTEXTEX,(WPARAM)&TextEx,(LPARAM)pszBuf);
-
-	va_end(varg);
-
-	return iResult;
 }
 
 BOOL lShowWindow(HWND hwnd,BOOL bShowWindow)
@@ -2029,11 +2002,22 @@ Column_t* GetColumnFromId(std::list<Column_t> &ColumnList,const int id)
 		if (itr->id==id)
 			return &(*itr);
 	}
-
 	return NULL;
 }
 
-bool Column_t::operator==(const Column_t &o) const
+Column_t* GetColumnFromLVPosition(std::list<Column_t> &ColumnList,const int columnPos)
 {
-	return (id==o.id && bChecked==o.bChecked && iWidth==o.iWidth);
+	int iCurrentPos=0;
+	for (auto itr=ColumnList.begin(); itr!=ColumnList.end(); itr++)
+	{
+		if (itr->bChecked)
+		{
+			if (iCurrentPos==columnPos)
+				return &(*itr);
+
+			iCurrentPos++;
+		}
+	}
+	return NULL;
 }
+

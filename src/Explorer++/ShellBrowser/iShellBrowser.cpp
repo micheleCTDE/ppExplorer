@@ -6,22 +6,15 @@
  *
  * Main file for folder browsing support.
  *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
  *****************************************************************/
 
 #include "stdafx.h"
-#include <list>
-#include <regex>
 #include "IShellView.h"
 #include "iShellBrowser_internal.h"
-#include "../Helper/Controls.h"
 #include "../Helper/Helper.h"
-#include "../Helper/FileOperations.h"
-#include "../Helper/ShellHelper.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
+#include "../Helper/ShellHelper.h"
 
 
 void CALLBACK	TimerProc(HWND hwnd,UINT uMsg,UINT_PTR idEvent,DWORD dwTime);
@@ -778,18 +771,6 @@ HRESULT CFolderView::RetrieveItemInfoTip(int iItem,TCHAR *szInfoTip,size_t cchMa
 	}
 }
 
-BOOL CFolderView::CompareVirtualFolders(UINT uFolderCSIDL)
-{
-	TCHAR	szParsingPath[MAX_PATH];
-
-	GetVirtualFolderParsingPath(uFolderCSIDL,szParsingPath);
-
-	if(StrCmp(m_CurDir,szParsingPath) == 0)
-		return TRUE;
-
-	return FALSE;
-}
-
 int CFolderView::GenerateUniqueItemId(void)
 {
 	BOOL	bFound = FALSE;
@@ -1259,9 +1240,9 @@ void CFolderView::DetermineFolderVirtual(LPITEMIDLIST pidlDirectory)
 	{
 		/* Mark the recycle bin and desktop as real folders. Shouldn't be able to create
 		folders in Recycle Bin. */
-		if(CompareVirtualFolders(CSIDL_BITBUCKET))
+		if(CompareVirtualFolders(m_CurDir,CSIDL_BITBUCKET))
 			m_bVirtualFolder = TRUE;
-		else if(CompareVirtualFolders(CSIDL_DESKTOP))
+		else if(CompareVirtualFolders(m_CurDir,CSIDL_DESKTOP))
 			m_bVirtualFolder = FALSE;
 	}
 }
@@ -1298,7 +1279,6 @@ void CFolderView::GetFilterPattern(TCHAR *szFilterPattern,int cchMax)
 void CFolderView::ApplyFilter(BOOL bFilterStatus)
 {
 	m_bApplyFilter = bFilterStatus;
-
 	UpdateFiltering();
 }
 
@@ -1375,13 +1355,13 @@ void CFolderView::VerifySortMode(void)
 	BOOL	bValid = FALSE;
 	int		i = 0;
 
-	if(CompareVirtualFolders(CSIDL_CONTROLS))
+	if(CompareVirtualFolders(m_CurDir,CSIDL_CONTROLS))
 	{
 		/* Control panel. */
 
 		for(i = 0;i < sizeof(ControlPanelSortModes) / sizeof(int);i++)
 		{
-			if(m_SortMode == ControlPanelSortModes[i])
+			if (m_SortMode == ControlPanelSortModes[i])
 			{
 				bValid = TRUE;
 				break;
@@ -1391,7 +1371,7 @@ void CFolderView::VerifySortMode(void)
 		if(!bValid)
 			m_SortMode = FSM_NAME;
 	}
-	else if(CompareVirtualFolders(CSIDL_DRIVES))
+	else if(CompareVirtualFolders(m_CurDir,CSIDL_DRIVES))
 	{
 		/* My Computer. */
 
@@ -1407,7 +1387,7 @@ void CFolderView::VerifySortMode(void)
 		if(!bValid)
 			m_SortMode = FSM_NAME;
 	}
-	else if(CompareVirtualFolders(CSIDL_PRINTERS))
+	else if(CompareVirtualFolders(m_CurDir,CSIDL_PRINTERS))
 	{
 		/* Printers virtual folder. */
 
@@ -1423,7 +1403,7 @@ void CFolderView::VerifySortMode(void)
 		if(!bValid)
 			m_SortMode = FSM_NAME;
 	}
-	else if(CompareVirtualFolders(CSIDL_CONNECTIONS))
+	else if(CompareVirtualFolders(m_CurDir,CSIDL_CONNECTIONS))
 	{
 		/* Network connections virtual folder. */
 
@@ -1442,7 +1422,6 @@ void CFolderView::VerifySortMode(void)
 	else
 	{
 		/* Real folder. */
-
 		for(i = 0;i < sizeof(RealFolderSortModes) / sizeof(int);i++)
 		{
 			if(m_SortMode == RealFolderSortModes[i])
@@ -1460,14 +1439,12 @@ void CFolderView::VerifySortMode(void)
 BOOL CFolderView::ToggleSortAscending(void)
 {
 	m_bSortAscending = !m_bSortAscending;
-
 	return m_bSortAscending;
 }
 
 BOOL CFolderView::SetSortAscending(BOOL bAscending)
 {
 	m_bSortAscending = bAscending;
-
 	return m_bSortAscending;
 }
 
@@ -1479,9 +1456,7 @@ BOOL CFolderView::GetSortAscending(void)
 BOOL CFolderView::ToggleAutoArrange(void)
 {
 	m_bAutoArrange = !m_bAutoArrange;
-
 	NListView::SetAutoArrange(m_hListView,m_bAutoArrange);
-
 	return m_bAutoArrange;
 }
 
@@ -1612,7 +1587,7 @@ void CFolderView::QueryCurrentSortModes(std::list<int> *pSortModes)
 	for (auto itr=m_pActiveColumnList->begin(); itr!=m_pActiveColumnList->end(); itr++)
 	{
 		if (itr->bChecked)
-			pSortModes->push_back(DetermineColumnSortMode(itr->id));
+			pSortModes->push_back(itr->id);
 	}
 }
 
@@ -1674,7 +1649,7 @@ void CFolderView::ImportColumns(const std::list<Column_t> &Columns,const bool bC
 	{
 		/* Check if this column represents the current sorting mode. If it does, 
 		and it is been removed, set the sort mode back to the first checked column. */
-		if (!column.bChecked && DetermineColumnSortMode(column.id)==m_SortMode)
+		if (!column.bChecked && column.id==m_SortMode)
 			bResortFolder=true;
 
 		Column_t *pac=GetColumnFromId(*m_pActiveColumnList,column.id);
@@ -1712,7 +1687,7 @@ void CFolderView::ImportColumns(const std::list<Column_t> &Columns,const bool bC
 		{
 			if (column.bChecked)
 			{
-				m_SortMode=DetermineColumnSortMode(column.id);
+				m_SortMode=column.id;
 				break;
 			}
 		}
@@ -1844,7 +1819,7 @@ void CFolderView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 	/* If we are currently not in my computer, this
 	message can be safely ignored (drives are only
 	shown in my computer). */
-	if(CompareVirtualFolders(CSIDL_DRIVES))
+	if(CompareVirtualFolders(m_CurDir,CSIDL_DRIVES))
 	{
 		switch(wParam)
 		{

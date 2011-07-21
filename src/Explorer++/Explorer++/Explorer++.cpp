@@ -14,7 +14,6 @@
 #include "stdafx.h"
 #include "Explorer++.h"
 #include "../Helper/ShellHelper.h"
-#include "../Helper/SetDefaultFileManager.h"
 
 
 CRITICAL_SECTION	g_csDirMonCallback;

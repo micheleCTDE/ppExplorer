@@ -13,10 +13,9 @@
 
 #include "stdafx.h"
 #include "Helper.h"
-#include "ShellHelper.h"
-#include "FileOperations.h"
-#include "RegistrySettings.h"
 #include "Macros.h"
+#include "RegistrySettings.h"
+#include "ShellHelper.h"
 
 
 HRESULT GetIdlFromParsingName(const TCHAR *szParsingName,LPITEMIDLIST *pidl)
@@ -173,29 +172,26 @@ BOOL ExecuteFileAction(HWND hwnd,TCHAR *szVerb,TCHAR *szParameters,TCHAR *szStar
 
 void GetVirtualFolderParsingPath(UINT uFolderCSIDL,TCHAR *szParsingPath)
 {
-	IShellFolder *pShellFolder		= NULL;
-	IShellFolder *pDesktopFolder	= NULL;
-	LPITEMIDLIST pidl				= NULL;
-	LPITEMIDLIST pidlRelative		= NULL;
-	STRRET str;
-	HRESULT hr;
+	IShellFolder *pDesktopFolder=NULL;
+	HRESULT hr = SHGetDesktopFolder(&pDesktopFolder);
 
-	hr = SHGetDesktopFolder(&pDesktopFolder);
-
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
+		LPITEMIDLIST pidl=NULL;
 		hr = SHGetFolderLocation(NULL,uFolderCSIDL,NULL,0,&pidl);
 
-		if(SUCCEEDED(hr))
+		if (SUCCEEDED(hr))
 		{
-			hr = SHBindToParent(pidl,IID_IShellFolder,(void **)&pShellFolder,
-			(LPCITEMIDLIST *)&pidlRelative);
+			IShellFolder *pShellFolder=NULL;
+			LPITEMIDLIST pidlRelative=NULL;
+			hr=SHBindToParent(pidl,IID_IShellFolder,(void **)&pShellFolder,
+				  			  (LPCITEMIDLIST *)&pidlRelative);
 
-			if(SUCCEEDED(hr))
+			if (SUCCEEDED(hr))
 			{
-				hr = pShellFolder->GetDisplayNameOf(pidlRelative,SHGDN_FORPARSING,&str);
-
-				if(SUCCEEDED(hr))
+				STRRET str;
+				hr=pShellFolder->GetDisplayNameOf(pidlRelative,SHGDN_FORPARSING,&str);
+				if (SUCCEEDED(hr))
 				{
 					StrRetToBuf(&str,pidlRelative,szParsingPath,MAX_PATH);
 				}
@@ -208,6 +204,16 @@ void GetVirtualFolderParsingPath(UINT uFolderCSIDL,TCHAR *szParsingPath)
 
 		pDesktopFolder->Release();
 	}
+}
+
+bool CompareVirtualFolders(const TCHAR *pDir, const UINT uFolderCSIDL)
+{
+	TCHAR szParsingPath[MAX_PATH];
+	GetVirtualFolderParsingPath(uFolderCSIDL,szParsingPath);
+
+	if (StrCmp(pDir,szParsingPath)==0)
+		return true;
+	return false;
 }
 
 HRESULT GetVirtualParentPath(LPITEMIDLIST pidlDirectory,LPITEMIDLIST *pidlParent)

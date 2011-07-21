@@ -1,13 +1,9 @@
 #ifndef SHELLBROWSER_INTERNAL_INCLUDED
 #define SHELLBROWSER_INTERNAL_INCLUDED
 
-#include <windows.h>
-#include <commctrl.h>
-#include <gdiplus.h>
 #include <regex>
-#include "../Helper/Helper.h"
-#include "../Helper/FileOperations.h"
 #include "../Helper/DropHandler.h"
+#include "IShellView.h"
 
 #define KBYTE					1024
 #define MBYTE					1024 * 1024
@@ -125,27 +121,27 @@ typedef struct
 extern std::list<ListViewInfo_t>	g_pListViewInfoList;
 extern int					g_nItemsInInfoList;
 extern int					g_nInfoListAllocation;
-extern CRITICAL_SECTION	g_icon_cs;
-extern BOOL				g_bIconThreadSleeping;
+extern CRITICAL_SECTION		g_icon_cs;
+extern BOOL					g_bIconThreadSleeping;
 extern int					g_nAPCsRan;
 extern int					g_nAPCsQueued;
 
 /* Sort Modes. */
-static const UINT RealFolderSortModes[] =
+static const int RealFolderSortModes[] =
 {FSM_NAME,FSM_SIZE,FSM_TYPE,FSM_DATEMODIFIED,FSM_ATTRIBUTES,FSM_SHORTNAME,FSM_OWNER};
 
-static const UINT ControlPanelSortModes[] =
+static const int ControlPanelSortModes[] =
 {FSM_NAME,FSM_VIRTUALCOMMENTS};
 
-static const UINT MyComputerSortModes[] =
+static const int MyComputerSortModes[] =
 {FSM_NAME,FSM_VIRTUALTYPE,FSM_TOTALSIZE,FSM_FREESPACE,
 FSM_VIRTUALCOMMENTS,FSM_FILESYSTEM};
 
-static const UINT PrintersSortModes[] =
+static const int PrintersSortModes[] =
 {FSM_NAME,FSM_NUMPRINTERDOCUMENTS,FSM_PRINTERSTATUS,
 FSM_PRINTERCOMMENTS,FSM_PRINTERLOCATION};
 
-static const UINT NetworkConnectionsSortModes[] =
+static const int NetworkConnectionsSortModes[] =
 {FSM_NAME,FSM_VIRTUALTYPE,FSM_NETWORKADAPTER_STATUS,FSM_OWNER};
 
 extern CRITICAL_SECTION g_csThumbnails;
@@ -358,7 +354,6 @@ private:
 	void				SetColumnData(int ColumnId,int iItem,int iColumnIndex);
 	void				InsertColumn(int ColumnId,int iColumndIndex,int iWidth);
 	void				SetActiveColumnSet(void);
-	unsigned int		DetermineColumnSortMode(int iColumnId);
 	void				SaveColumnWidths(void);
 
 	/* Listview columns - set column data. */
@@ -453,7 +448,6 @@ private:
 	void				OnDropFile(const std::list<std::wstring> &PastedFileList,POINT *ppt);
 
 	/* Miscellaneous. */
-	BOOL				CompareVirtualFolders(UINT uFolderCSIDL);
 	int					LocateFileItemInternalIndex(const TCHAR *szFileName);
 	HRESULT				RetrieveItemInfoTip(int iItem,TCHAR *szInfoTip,size_t cchMax);
 	void				ApplyHeaderSortArrow(void);
@@ -501,7 +495,7 @@ private:
 	ULARGE_INTEGER		m_ulFileSelectionSize;
 	DWORD				m_EnumFlags;
 	DWORD				m_dwMajorVersion;
-	UINT				m_SortMode;
+	int					m_SortMode;
 	UINT				m_ViewMode;
 	BOOL				m_bVirtualFolder;
 	BOOL				m_bFolderVisited;

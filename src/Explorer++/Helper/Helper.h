@@ -12,19 +12,9 @@ Windows. */
 
 #define MAX_STRING_LENGTH	512
 
-/* DocumentSummaryInformation stream. */
-#define PROPERTY_ID_CATEGORY	0x02
-
-#define EXE_INVALID				0x4
-
 /* ShellHelper definitions. */
 #define DEFAULT_ICON_FOLDER		0
 #define DEFAULT_ICON_FILE		1
-
-/* CP_ACP is defined for ANSI, but there is no
-corresponding definition for Unicode. Therefore,
-add a definition here. */
-#define CP_UNICODE	1200
 
 #define FRIENDLY_NAME_DESKTOP	_T("Desktop")
 #define FRIENDLY_NAME_PICTURES	_T("Pictures")
@@ -41,8 +31,10 @@ struct Column_t
 	int  id;
 	BOOL bChecked;
 	int  iWidth;
-
-	bool operator==(const Column_t &o) const;
+/*	BYTE iSortMode;
+	BYTE iSortModeStringId;
+	BYTE iGroupMode;
+	BYTE iGroupModeStringId;*/
 };
 
 struct LANGANDCODEPAGE
@@ -162,7 +154,6 @@ void			FormatSizeString(ULARGE_INTEGER lFileSize,TCHAR *pszFileSize,size_t cchBu
 HINSTANCE		StartCommandPrompt(TCHAR *Directory);
 BOOL			SetProcessTokenPrivilege(DWORD ProcessId,TCHAR *PrivilegeName,BOOL bEnablePrivilege);
 void			ShowLastError(void);
-int				WriteTextToRichEdit(HWND hRichEdit,TCHAR *fmt,...);
 int				GetRectHeight(RECT *rc);
 int				GetRectWidth(RECT *rc);
 void			CheckItem(HWND hwnd,BOOL bCheck);
@@ -188,6 +179,8 @@ BOOL			lCheckDlgButton(HWND hDlg,int ButtonId,BOOL bCheck);
 void			TrimStringLeft(std::wstring &str,const std::wstring &strWhitespace);
 void			TrimStringRight(std::wstring &str,const std::wstring &strWhitespace);
 void			TrimString(std::wstring &str,const std::wstring &strWhitespace);
+
 Column_t*		GetColumnFromId(std::list<Column_t> &ColumnList,const int id);
+Column_t*		GetColumnFromLVPosition(std::list<Column_t> &ColumnList,const int columnPos);
 
 #endif
