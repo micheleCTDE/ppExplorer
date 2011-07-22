@@ -50,7 +50,7 @@ struct InitialSettings_t
 {
 	UINT	SortMode;
 	UINT	ViewMode;
-	BOOL	bSortAscending;
+	bool	bSortAscending;
 	BOOL	bShowInGroups;
 	BOOL	bAutoArrange;
 	BOOL	bGridlinesActive;
@@ -222,8 +222,8 @@ __interface IShellBrowser2 : IUnknown
 	virtual BOOL			ToggleAutoArrange(void);
 	virtual BOOL			QuerySortAscending(void);
 	virtual BOOL			QueryAutoArrange(void);
-	virtual BOOL			GetSortAscending(void);
-	virtual BOOL			SetSortAscending(BOOL bAscending);
+	virtual bool			GetSortAscending(void);
+	virtual void			SetSortAscending(const bool bAscending);
 	virtual void			SetUserOptions(InitialSettings_t *is);
 	virtual InitialSettings_t	*QueryUserOptions(void);
 	virtual BOOL			QueryDragging(void);

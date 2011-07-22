@@ -13,20 +13,10 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include <list>
-#include <shobjidl.h>
 #include "Explorer++.h"
-#include "../Helper/FileOperations.h"
-#include "../Helper/Helper.h"
-#include "../Helper/Controls.h"
 #include "../Helper/ShellHelper.h"
-#include "MainResource.h"
-#include "../Helper/Macros.h"
 
 
-/*
- * Updates the states of all windows.
- */
 void Explorerplusplus::UpdateWindowStates(void)
 {
 	m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(m_CurrentDirectory),m_CurrentDirectory);

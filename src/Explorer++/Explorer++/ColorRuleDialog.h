@@ -1,7 +1,6 @@
 #ifndef COLORRULEDIALOG_INCLUDED
 #define COLORRULEDIALOG_INCLUDED
 
-#include "CustomizeColorsDialog.h"
 #include "../Helper/BaseDialog.h"
 #include "../Helper/DialogSettings.h"
 

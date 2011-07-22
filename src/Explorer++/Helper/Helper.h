@@ -181,6 +181,6 @@ void			TrimStringRight(std::wstring &str,const std::wstring &strWhitespace);
 void			TrimString(std::wstring &str,const std::wstring &strWhitespace);
 
 Column_t*		GetColumnFromId(std::list<Column_t> &ColumnList,const int id);
-Column_t*		GetColumnFromLVPosition(std::list<Column_t> &ColumnList,const int columnPos);
+std::list<Column_t>::iterator GetColumnFromLVPosition(std::list<Column_t> &ColumnList,const int columnPos);
 
 #endif

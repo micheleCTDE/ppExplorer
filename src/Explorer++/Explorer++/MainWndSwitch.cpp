@@ -658,11 +658,11 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			break;
 
 		case IDM_ARRANGEICONSBY_ASCENDING:
-			OnSortByAscending(TRUE);
+			OnSortByAscending(true);
 			break;
 
 		case IDM_ARRANGEICONSBY_DESCENDING:
-			OnSortByAscending(FALSE);
+			OnSortByAscending(false);
 			break;
 			
 		case IDM_ARRANGEICONSBY_AUTOARRANGE:

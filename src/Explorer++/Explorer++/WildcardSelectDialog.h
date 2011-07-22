@@ -1,13 +1,10 @@
 #ifndef WILDCARDSELECT_INCLUDED
 #define WILDCARDSELECT_INCLUDED
 
-#include <list>
-#include <string>
 #include "../Helper/BaseDialog.h"
-#include "../Helper/ResizableDialog.h"
 #include "../Helper/DialogSettings.h"
+#include "Explorer++_internal.h"
 
-#import <msxml3.dll> raw_interfaces_only
 
 class CWildcardSelectDialog;
 

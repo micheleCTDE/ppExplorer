@@ -1382,7 +1382,7 @@ void Explorerplusplus::ShowToolbarViewsDropdown(void)
 	CreateViewsMenu(&ptOrigin);
 }
 
-void Explorerplusplus::OnSortByAscending(BOOL bSortAscending)
+void Explorerplusplus::OnSortByAscending(bool bSortAscending)
 {
 	if (bSortAscending!=m_pActiveShellBrowser->GetSortAscending())
 	{
@@ -1397,55 +1397,39 @@ void Explorerplusplus::OnSortByAscending(BOOL bSortAscending)
 
 void Explorerplusplus::OnPreviousWindow(void)
 {
-	if(m_bListViewRenaming)
+	if (m_bListViewRenaming)
 	{
 		SendMessage(ListView_GetEditControl(m_hActiveListView),
 			WM_USER_KEYDOWN,VK_TAB,VK_SHIFT);
 	}
 	else
 	{
-		HWND	hFocus;
+		HWND hFocus=GetFocus();
 
-		hFocus = GetFocus();
-
-		if(hFocus == m_hActiveListView)
+		if (hFocus==m_hActiveListView)
 		{
-						if(m_bShowFolders)
-		{
-			SetFocus(m_hTreeView);
-		}
-									else
-		{
-			if(m_bShowAddressBar)
+			if(m_bShowFolders)
+				SetFocus(m_hTreeView);
+			else
 			{
-				SetFocus(m_hAddressBar);
+				if(m_bShowAddressBar)
+					SetFocus(m_hAddressBar);
 			}
 		}
-		}
-		else if(hFocus == m_hTreeView)
+		else if (hFocus==m_hTreeView)
 		{
-						if(m_bShowAddressBar)
-		{
-			SetFocus(m_hAddressBar);
+			if(m_bShowAddressBar)
+				SetFocus(m_hAddressBar);
+			else
+				SetFocus(m_hActiveListView);
 		}
-							else
+		else if (hFocus==(HWND)SendMessage(m_hAddressBar,CBEM_GETEDITCONTROL,0,0))
 		{
-			/* Always shown. */
-			SetFocus(m_hActiveListView);
-		}
-		}
-		else if(hFocus == (HWND)SendMessage(m_hAddressBar,CBEM_GETEDITCONTROL,0,0))
-		{
-			/* Always shown. */
 			SetFocus(m_hActiveListView);
 		}
 	}
 }
 
-/*
- * Shifts focus to the next internal
- * window in the chain.
- */
 void Explorerplusplus::OnNextWindow(void)
 {
 	if(m_bListViewRenaming)
@@ -1493,30 +1477,6 @@ void Explorerplusplus::OnNextWindow(void)
 			}
 		}
 	}
-}
-
-BOOL Explorerplusplus::IsNextWindowVisible(HWND hNext)
-{
-	if(hNext == m_hActiveListView)
-		return TRUE;
-	else if(hNext == m_hTreeView)
-		return m_bShowFolders;
-	else if(hNext == m_hAddressBar || hNext == (HWND)SendMessage(m_hAddressBar,CBEM_GETEDITCONTROL,0,0))
-		return m_bShowAddressBar;
-
-	return TRUE;
-}
-
-HWND Explorerplusplus::MyGetNextWindow(HWND hwndCurrent)
-{
-	if(hwndCurrent == m_hActiveListView)
-		return m_hAddressBar;
-	else if(hwndCurrent == m_hTreeView)
-		return m_hActiveListView;
-	else if(hwndCurrent == (HWND)SendMessage(m_hAddressBar,CBEM_GETEDITCONTROL,0,0))
-		return m_hTreeView;
-
-	return NULL;
 }
 
 void Explorerplusplus::CreateStatusBar(void)

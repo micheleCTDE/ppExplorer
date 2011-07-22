@@ -242,54 +242,31 @@ UINT msg,WPARAM wParam,LPARAM lParam)
 			switch(((LPNMHDR)lParam)->code)
 			{
 			case HDN_BEGINDRAG:
-				return FALSE;
+				return false;
 				break;
 
 			case HDN_ENDDRAG:
 				{
-					std::list<Column_t>::iterator itr;
-					Column_t Column;
-
 					NMHEADER *pnmHeader=(NMHEADER*)lParam;
 
-					std::list<Column_t> ActiveColumnList;
-					m_pActiveShellBrowser->ExportCurrentColumns(ActiveColumnList);
-
-					int i=0;
-					itr = ActiveColumnList.begin();
-					while (i<(pnmHeader->iItem+1) && itr!=ActiveColumnList.end())
+					if (pnmHeader->iItem!=pnmHeader->pitem->iOrder)
 					{
-						if (itr->bChecked)
-							i++;
+						std::list<Column_t> ActiveColumnList;
+						m_pActiveShellBrowser->ExportCurrentColumns(ActiveColumnList);
 
-						itr++;
+						std::list<Column_t>::iterator itrStartCol=GetColumnFromLVPosition(ActiveColumnList,pnmHeader->iItem);
+						if (itrStartCol!=ActiveColumnList.end())
+						{
+							Column_t movedColumn=*itrStartCol;
+							ActiveColumnList.erase(itrStartCol);
+
+							std::list<Column_t>::iterator itrEndCol=GetColumnFromLVPosition(ActiveColumnList,pnmHeader->pitem->iOrder);
+							ActiveColumnList.insert(itrEndCol,movedColumn);
+							m_pActiveShellBrowser->ImportColumns(ActiveColumnList,true);
+							RefreshCurrentTab();
+							return true;
+						}
 					}
-
-					if (itr!=ActiveColumnList.begin())
-						itr--;
-
-					Column=*itr;
-					ActiveColumnList.erase(itr);
-
-					i=0;
-					itr=ActiveColumnList.begin();
-					while (i<(pnmHeader->pitem->iOrder+1) && itr != ActiveColumnList.end())
-					{
-						if(itr->bChecked)
-							i++;
-
-						itr++;
-					}
-
-					if (itr!=ActiveColumnList.begin())
-						itr--;
-
-					ActiveColumnList.insert(itr,Column);
-
-					m_pActiveShellBrowser->ImportColumns(ActiveColumnList,true);
-
-					RefreshCurrentTab();
-					return TRUE;
 				}
 				break;
 			}

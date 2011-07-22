@@ -7,21 +7,12 @@
  * Provides tab management as well as the
  * handling of messages associated with the tabs.
  *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
  *****************************************************************/
 
 #include "stdafx.h"
-#include <list>
 #include "Explorer++.h"
-#include "../Helper/FileOperations.h"
-#include "../Helper/Helper.h"
-#include "../Helper/Controls.h"
-#include "../Helper/ShellHelper.h"
 #include "../Helper/ListViewHelper.h"
-#include "../Helper/Macros.h"
-#include "MainResource.h"
+#include "../Helper/ShellHelper.h"
 
 
 DWORD ListViewStyles		=	WS_CHILD|WS_VISIBLE|WS_CLIPSIBLINGS|WS_CLIPCHILDREN|

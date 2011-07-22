@@ -6,17 +6,15 @@
  *
  * Handles the new/edit color rule dialog.
  *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
  *****************************************************************/
 
+// NOTA: heaader inclusion da rovedere
 #include "stdafx.h"
+#include "Explorer++_internal.h"    
 #include "ColorRuleDialog.h"
-#include "MainResource.h"
 #include "../Helper/Helper.h"
-#include "../Helper/XMLSettings.h"
 #include "../Helper/Macros.h"
+#include "../Helper/XMLSettings.h"
 
 
 namespace NColorRuleDialog

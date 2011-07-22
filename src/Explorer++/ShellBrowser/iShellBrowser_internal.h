@@ -201,8 +201,8 @@ public:
 	BOOL				IsSortAscending(void);
 	BOOL				IsGroupViewEnabled(void);
 	BOOL				ToggleSortAscending(void);
-	BOOL				GetSortAscending(void);
-	BOOL				SetSortAscending(BOOL bAscending);
+	bool				GetSortAscending(void);
+	void				SetSortAscending(const bool bAscending);
 	BOOL				ToggleAutoArrange(void);
 	BOOL				QuerySortAscending(void);
 	BOOL				QueryAutoArrange(void);
@@ -348,6 +348,7 @@ private:
 	void				CheckFolderLockState(TCHAR *szParsingPath);
 	void				ResetFolderMemoryAllocations(void);
 	void				SetCurrentViewModeInternal(DWORD ViewMode);
+	std::list<Column_t>* GetCurrentColumnsList();
 
 	/* Listview column support. */
 	void				PlaceColumns(void);
@@ -528,7 +529,7 @@ private:
 	BOOL				m_bUnlockFolders;
 	BOOL				m_bAutoArrange;
 	BOOL				m_bShowInGroups;
-	BOOL				m_bSortAscending;
+	bool				m_bSortAscending;
 	BOOL				m_bGridlinesActive;
 	BOOL				m_bHideRecycleBin;
 	BOOL				m_bHideSysVolInfo;

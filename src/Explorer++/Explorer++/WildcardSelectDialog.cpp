@@ -13,15 +13,12 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include "Explorer++_internal.h"
 #include "WildcardSelectDialog.h"
-#include "MainResource.h"
-#include "../Helper/BaseDialog.h"
 #include "../Helper/Helper.h"
-#include "../Helper/RegistrySettings.h"
 #include "../Helper/XMLSettings.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ListViewHelper.h"
+
 
 #define REG_WILDCARD_PATTERN_KEY	_T("Patterns")
 #define REG_WILDCARD_PATTERN_ENTRY	_T("Pattern_")

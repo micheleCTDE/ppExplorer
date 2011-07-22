@@ -1352,88 +1352,21 @@ void CFolderView::UnfilterAllItems(void)
 
 void CFolderView::VerifySortMode(void)
 {
-	BOOL	bValid = FALSE;
-	int		i = 0;
+	std::list<Column_t> *pActiveColumnList=GetCurrentColumnsList();
 
-	if(CompareVirtualFolders(m_CurDir,CSIDL_CONTROLS))
+	bool bValid=false;
+	for each (Column_t column in *pActiveColumnList)
 	{
-		/* Control panel. */
-
-		for(i = 0;i < sizeof(ControlPanelSortModes) / sizeof(int);i++)
+		if (column.bChecked && m_SortMode==column.id)
 		{
-			if (m_SortMode == ControlPanelSortModes[i])
-			{
-				bValid = TRUE;
-				break;
-			}
+			bValid=true;
+			break;
 		}
-
-		if(!bValid)
-			m_SortMode = FSM_NAME;
 	}
-	else if(CompareVirtualFolders(m_CurDir,CSIDL_DRIVES))
-	{
-		/* My Computer. */
 
-		for(i = 0;i < sizeof(MyComputerSortModes) / sizeof(int);i++)
-		{
-			if(m_SortMode == MyComputerSortModes[i])
-			{
-				bValid = TRUE;
-				break;
-			}
-		}
+	if (!bValid)
+		m_SortMode=FSM_NAME;
 
-		if(!bValid)
-			m_SortMode = FSM_NAME;
-	}
-	else if(CompareVirtualFolders(m_CurDir,CSIDL_PRINTERS))
-	{
-		/* Printers virtual folder. */
-
-		for(i = 0;i < sizeof(PrintersSortModes) / sizeof(int);i++)
-		{
-			if(m_SortMode == PrintersSortModes[i])
-			{
-				bValid = TRUE;
-				break;
-			}
-		}
-
-		if(!bValid)
-			m_SortMode = FSM_NAME;
-	}
-	else if(CompareVirtualFolders(m_CurDir,CSIDL_CONNECTIONS))
-	{
-		/* Network connections virtual folder. */
-
-		for(i = 0;i < sizeof(NetworkConnectionsSortModes) / sizeof(int);i++)
-		{
-			if(m_SortMode == NetworkConnectionsSortModes[i])
-			{
-				bValid = TRUE;
-				break;
-			}
-		}
-
-		if(!bValid)
-			m_SortMode = FSM_NAME;
-	}
-	else
-	{
-		/* Real folder. */
-		for(i = 0;i < sizeof(RealFolderSortModes) / sizeof(int);i++)
-		{
-			if(m_SortMode == RealFolderSortModes[i])
-			{
-				bValid = TRUE;
-				break;
-			}
-		}
-
-		if(!bValid)
-			m_SortMode = FSM_NAME;
-	}
 }
 
 BOOL CFolderView::ToggleSortAscending(void)
@@ -1442,13 +1375,12 @@ BOOL CFolderView::ToggleSortAscending(void)
 	return m_bSortAscending;
 }
 
-BOOL CFolderView::SetSortAscending(BOOL bAscending)
+void CFolderView::SetSortAscending(const bool bAscending)
 {
-	m_bSortAscending = bAscending;
-	return m_bSortAscending;
+	m_bSortAscending=bAscending;
 }
 
-BOOL CFolderView::GetSortAscending(void)
+bool CFolderView::GetSortAscending(void)
 {
 	return m_bSortAscending;
 }
@@ -1993,3 +1925,20 @@ int CFolderView::GetFolderIndex(void)
 {
 	return m_iUniqueFolderIndex;
 }
+
+std::list<Column_t>* CFolderView::GetCurrentColumnsList()
+{
+	if (CompareVirtualFolders(m_CurDir,CSIDL_DRIVES))
+		return &m_MyComputerColumnList;
+	else if (CompareVirtualFolders(m_CurDir,CSIDL_CONTROLS))
+		return &m_ControlPanelColumnList;
+	else if (CompareVirtualFolders(m_CurDir,CSIDL_CONNECTIONS))
+		return &m_NetworkConnectionsColumnList;
+	else if (CompareVirtualFolders(m_CurDir,CSIDL_NETWORK))
+		return &m_MyNetworkPlacesColumnList;
+	else if (CompareVirtualFolders(m_CurDir,CSIDL_PRINTERS))
+		return &m_PrintersColumnList;
+	else 
+		return &m_RealFolderColumnList;
+}
+

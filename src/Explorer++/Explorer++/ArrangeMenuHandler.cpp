@@ -6,19 +6,10 @@
  *
  * Handles arrange menu items.
  *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
  *****************************************************************/
 
 #include "stdafx.h"
-#include <list>
 #include "Explorer++.h"
-#include "../Helper/FileOperations.h"
-#include "../Helper/Helper.h"
-#include "../Helper/Controls.h"
-#include "../Helper/Macros.h"
-#include "MainResource.h"
 
 
 UINT Explorerplusplus::GetArrangeMenuItemStringIndex(UINT uItemId)

@@ -356,7 +356,7 @@ private:
 	void					OnApplicationToolbarRClick(void);
 	void					OnDrivesToolbarRClick(void);
 	void					OnAddressBarGo(void);
-	void					OnSortByAscending(BOOL bSortAscending);
+	void					OnSortByAscending(bool bSortAscending);
 	void					OnPreviousWindow(void);
 	void					OnNextWindow(void);
 	HRESULT					BrowseFolder(TCHAR *szPath,UINT wFlags);
@@ -724,8 +724,6 @@ private:
 	void					SetGoMenuName(HMENU hMenu,UINT uMenuID,UINT csidl);
 	int						CreateDriveFreeSpaceString(TCHAR *szPath,TCHAR *szBuffer,int nBuffer);
 	BOOL					CheckItemSelection(void);
-	HWND					MyGetNextWindow(HWND hwndCurrent);
-	BOOL					IsNextWindowVisible(HWND hNext);
 	void					ShowMainRebarBand(HWND hwnd,BOOL bShow);
 	BOOL					OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM wParam,LPARAM lParam);
 	void					CycleViewState(BOOL bCycleForward);
@@ -736,10 +734,7 @@ private:
 	CStatusBar				*GetStatusBar();
 
 
-
-
 	/* ------ Internal state. ------ */
-
 	HWND					m_hContainer;
 	HWND					m_hStatusBar;
 	HWND					m_hMainRebar;
@@ -944,11 +939,5 @@ private:
 
 	BOOL					m_bBlockNext;
 };
-
-typedef struct
-{
-	Explorerplusplus	*pContainer;
-	int			iTabId;
-} TabProxy_t;
 
 #endif

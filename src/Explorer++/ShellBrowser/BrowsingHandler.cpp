@@ -12,15 +12,10 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include <list>
-#include "IShellView.h"
 #include "iShellBrowser_internal.h"
-#include "../Helper/Controls.h"
-#include "../Helper/Helper.h"
-#include "../Helper/FileOperations.h"
-#include "../Helper/ShellHelper.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
+#include "../Helper/ShellHelper.h"
 
 
 HRESULT CFolderView::BrowseFolder(TCHAR *szPath,UINT wFlags)
@@ -52,13 +47,7 @@ HRESULT CFolderView::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 
 	pidl = ILClone(pidlDirectory);
 
-	if(m_bFolderVisited)
-	{
-		SaveColumnWidths();
-	}
-
-	/* The path may not be absolute, in which case it will
-	need to be completed. */
+	// The path may not be absolute, in which case it will need to be completed
 	hr = ParsePath(&pidl,wFlags,&StoreHistory);
 
 	if(hr != S_OK)
@@ -81,17 +70,13 @@ HRESULT CFolderView::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 	LeaveCriticalSection(&m_csDirectoryAltered);
 
 	GetDisplayName(pidl,szParsingPath,SHGDN_FORPARSING);
-
 	SendMessage(m_hOwner,WM_USER_STARTEDBROWSING,m_ID,(WPARAM)szParsingPath);
-
-	//CheckFolderLockState(szParsingPath);
-
 	StringCchCopy(m_CurDir,SIZEOF_ARRAY(m_CurDir),szParsingPath);
 
-	if(StoreHistory)
+	if (StoreHistory)
 		m_pPathManager->StoreIdl(pidl);
 
-	if(m_bFolderVisited)
+	if (m_bFolderVisited)
 	{
 		ResetFolderMemoryAllocations();
 	}
@@ -118,7 +103,6 @@ HRESULT CFolderView::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 
 	SetActiveColumnSet();
 	SetCurrentViewModeInternal(m_ViewMode);
-
 	InsertAwaitingItems(FALSE);
 
 	VerifySortMode();

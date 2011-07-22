@@ -15,14 +15,11 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include <list>
-#include "Explorer++_internal.h"
 #include "AboutDialog.h"
-#include "MainResource.h"
 #include "Version.h"
 #include "../Helper/Helper.h"
-#include "../Helper/BaseDialog.h"
 #include "../Helper/Macros.h"
+#include "MainResource.h"
 
 
 CAboutDialog::CAboutDialog(HINSTANCE hInstance,int iResource,HWND hParent) :

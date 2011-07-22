@@ -2005,7 +2005,7 @@ Column_t* GetColumnFromId(std::list<Column_t> &ColumnList,const int id)
 	return NULL;
 }
 
-Column_t* GetColumnFromLVPosition(std::list<Column_t> &ColumnList,const int columnPos)
+std::list<Column_t>::iterator GetColumnFromLVPosition(std::list<Column_t> &ColumnList,const int columnPos)
 {
 	int iCurrentPos=0;
 	for (auto itr=ColumnList.begin(); itr!=ColumnList.end(); itr++)
@@ -2013,11 +2013,11 @@ Column_t* GetColumnFromLVPosition(std::list<Column_t> &ColumnList,const int colu
 		if (itr->bChecked)
 		{
 			if (iCurrentPos==columnPos)
-				return &(*itr);
+				return itr;
 
 			iCurrentPos++;
 		}
 	}
-	return NULL;
+	return ColumnList.end();
 }
 

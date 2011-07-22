@@ -788,59 +788,12 @@ void CFolderView::SetNetworkAdapterStatusColumnData(int iItem,int iColumn)
 	ULONG ulOutBufLen = 0;
 
 	GetAdaptersAddresses(AF_UNSPEC,0,NULL,NULL,&ulOutBufLen);
-
 	pAdapterAddresses = (IP_ADAPTER_ADDRESSES *)malloc(ulOutBufLen);
-
 	GetAdaptersAddresses(AF_UNSPEC,0,NULL,pAdapterAddresses,&ulOutBufLen);
-
-	/* TODO: These strings need to be setup correctly. */
-	/*switch(pAdapterAddresses->OperStatus)
-	{
-		case IfOperStatusUp:
-			uStatusID = IDS_NETWORKADAPTER_CONNECTED;
-			break;
-
-		case IfOperStatusDown:
-			uStatusID = IDS_NETWORKADAPTER_DISCONNECTED;
-			break;
-
-		case IfOperStatusTesting:
-			uStatusID = IDS_NETWORKADAPTER_TESTING;
-			break;
-
-		case IfOperStatusUnknown:
-			uStatusID = IDS_NETWORKADAPTER_UNKNOWN;
-			break;
-
-		case IfOperStatusDormant:
-			uStatusID = IDS_NETWORKADAPTER_DORMANT;
-			break;
-
-		case IfOperStatusNotPresent:
-			uStatusID = IDS_NETWORKADAPTER_NOTPRESENT;
-			break;
-
-		case IfOperStatusLowerLayerDown:
-			uStatusID = IDS_NETWORKADAPTER_LOWLAYER;
-			break;
-	}*/
-
 	free(pAdapterAddresses);
 
 	LoadString(m_hResourceModule,uStatusID,
 		szStatus,SIZEOF_ARRAY(szStatus));
-
-	/* TODO: Fix. */
-	/*LVITEM	lvItem;
-	ULONG	uAdapterIndex;
-	DWORD	dwRet;
-
-	lvItem.mask		= LVIF_PARAM;
-	lvItem.iItem	= iItem;
-	lvItem.iSubItem	= 0;
-	ListView_GetItem(m_hListView,&lvItem);
-
-	dwRet = GetAdapterIndex(m_pwfdFiles[(int)lvItem.lParam].cFileName,&uAdapterIndex);*/
 
 	ListView_SetItemText(m_hListView,iItem,iColumn,szStatus);
 }
@@ -907,39 +860,8 @@ void CFolderView::InsertColumn(int ColumnId,int iColumnIndex,int iWidth)
 
 void CFolderView::SetActiveColumnSet(void)
 {
-	std::list<Column_t> *pActiveColumnList=NULL;
-
-	if(CompareVirtualFolders(m_CurDir,CSIDL_CONTROLS))
-	{
-		/* Control panel. */
-		pActiveColumnList = &m_ControlPanelColumnList;
-	}
-	else if(CompareVirtualFolders(m_CurDir,CSIDL_DRIVES))
-	{
-		/* My Computer. */
-		pActiveColumnList = &m_MyComputerColumnList;
-	}
-	else if(CompareVirtualFolders(m_CurDir,CSIDL_PRINTERS))
-	{
-		/* Printers virtual folder. */
-		pActiveColumnList = &m_PrintersColumnList;
-	}
-	else if(CompareVirtualFolders(m_CurDir,CSIDL_CONNECTIONS))
-	{
-		/* Network connections virtual folder. */
-		pActiveColumnList = &m_NetworkConnectionsColumnList;
-	}
-	else if(CompareVirtualFolders(m_CurDir,CSIDL_NETWORK))
-	{
-		/* My Network Places (Network on Vista) virtual folder. */
-		pActiveColumnList = &m_MyNetworkPlacesColumnList;
-	}
-	else
-	{
-		/* Real folder. */
-		pActiveColumnList = &m_RealFolderColumnList;
-	}
-
+	std::list<Column_t> *pActiveColumnList=GetCurrentColumnsList();
+	
 	if (m_pActiveColumnList!=pActiveColumnList)
 	{
 		m_pActiveColumnList=pActiveColumnList;
@@ -949,13 +871,13 @@ void CFolderView::SetActiveColumnSet(void)
 
 void CFolderView::ColumnClicked(int iClickedColumn)
 {
-	Column_t *pCol=GetColumnFromLVPosition(*m_pActiveColumnList,iClickedColumn);
-	if (m_iPreviousSortedColumnId==pCol->id)
+	std::list<Column_t>::iterator itr=GetColumnFromLVPosition(*m_pActiveColumnList,iClickedColumn);
+	if (m_iPreviousSortedColumnId==itr->id)
 	{
 		ToggleSortAscending();
 	}
 
-	SortFolder(pCol->id);
+	SortFolder(itr->id);
 }
 
 void CFolderView::ApplyHeaderSortArrow(void)
@@ -1034,62 +956,28 @@ void CFolderView::ExportAllColumns(ColumnExport_t *pce)
 {
 	SaveColumnWidths();
 
-	pce->ControlPanelColumnList			= m_ControlPanelColumnList;
-	pce->MyComputerColumnList			= m_MyComputerColumnList;
-	pce->MyNetworkPlacesColumnList		= m_MyNetworkPlacesColumnList;
-	pce->NetworkConnectionsColumnList	= m_NetworkConnectionsColumnList;
-	pce->PrintersColumnList				= m_PrintersColumnList;
-	pce->RealFolderColumnList			= m_RealFolderColumnList;
+	pce->ControlPanelColumnList		 =m_ControlPanelColumnList;
+	pce->MyComputerColumnList		 =m_MyComputerColumnList;
+	pce->MyNetworkPlacesColumnList	 =m_MyNetworkPlacesColumnList;
+	pce->NetworkConnectionsColumnList=m_NetworkConnectionsColumnList;
+	pce->PrintersColumnList			 =m_PrintersColumnList;
+	pce->RealFolderColumnList		 =m_RealFolderColumnList;
 }
 
 void CFolderView::SaveColumnWidths(void)
 {
-	std::list<Column_t> *pActiveColumnList = NULL;
-	std::list<Column_t>::iterator itr;
-	int iColumn = 0;
+	std::list<Column_t> *pActiveColumnList=GetCurrentColumnsList();
 
-	if(CompareVirtualFolders(m_CurDir,CSIDL_CONTROLS))
+	/* Only save column widths if the listview is currently in details view. If it's not
+	currently in details view, then column widths have already been saved when the view changed */
+	if (m_ViewMode==VM_DETAILS)
 	{
-		/* Control panel. */
-		pActiveColumnList = &m_ControlPanelColumnList;
-	}
-	else if(CompareVirtualFolders(m_CurDir,CSIDL_DRIVES))
-	{
-		/* My Computer. */
-		pActiveColumnList = &m_MyComputerColumnList;
-	}
-	else if(CompareVirtualFolders(m_CurDir,CSIDL_PRINTERS))
-	{
-		/* Printers virtual folder. */
-		pActiveColumnList = &m_PrintersColumnList;
-	}
-	else if(CompareVirtualFolders(m_CurDir,CSIDL_CONNECTIONS))
-	{
-		/* Network connections virtual folder. */
-		pActiveColumnList = &m_NetworkConnectionsColumnList;
-	}
-	else if(CompareVirtualFolders(m_CurDir,CSIDL_NETWORK))
-	{
-		/* My Network Places (Network on Vista) virtual folder. */
-		pActiveColumnList = &m_MyNetworkPlacesColumnList;
-	}
-	else
-	{
-		/* Real folder. */
-		pActiveColumnList = &m_RealFolderColumnList;
-	}
-
-	/* Only save column widths if the listview is currently in
-	details view. If it's not currently in details view, then
-	column widths have already been saved when the view changed. */
-	if(m_ViewMode == VM_DETAILS)
-	{
-		for(itr = pActiveColumnList->begin();itr != pActiveColumnList->end();itr++)
+		int iColumn = 0;
+		for (auto itr=pActiveColumnList->begin(); itr!=pActiveColumnList->end(); itr++)
 		{
 			if(itr->bChecked)
 			{
-				itr->iWidth = ListView_GetColumnWidth(m_hListView,iColumn);
-
+				itr->iWidth=ListView_GetColumnWidth(m_hListView,iColumn);
 				iColumn++;
 			}
 		}
