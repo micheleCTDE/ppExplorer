@@ -237,10 +237,10 @@ const WCHAR *szAttributeName)
 	AppendChildToParent(*pParentNode,pGrandparentNode);
 }
 
-WCHAR *NXMLSettings::EncodeBoolValue(bool bValue)
+WCHAR *NXMLSettings::EncodeBoolValue(BOOL bValue)
 {
-	static WCHAR yes[] = L"yes";
-	static WCHAR no[] = L"no";
+	static WCHAR	yes[] = L"yes";
+	static WCHAR	no[] = L"no";
 
 	if(bValue)
 		return yes;
@@ -248,12 +248,12 @@ WCHAR *NXMLSettings::EncodeBoolValue(bool bValue)
 	return no;
 }
 
-bool NXMLSettings::DecodeBoolValue(WCHAR *wszValue)
+BOOL NXMLSettings::DecodeBoolValue(WCHAR *wszValue)
 {
 	if(lstrcmp(wszValue,L"yes") == 0)
-		return true;
+		return TRUE;
 
-	return false;
+	return FALSE;
 }
 
 WCHAR *NXMLSettings::EncodeIntValue(int iValue)

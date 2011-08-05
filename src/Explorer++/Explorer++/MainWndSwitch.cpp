@@ -862,11 +862,11 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			break;
 
 		case IDM_TOOLS_MAPNETWORKDRIVE:
-			OnMapNetworkDrive();
+			WNetConnectionDialog(m_hContainer, RESOURCETYPE_DISK);
 			break;
 
 		case IDM_TOOLS_DISCONNECTNETWORKDRIVE:
-			OnDisconnectNetworkDrive();
+			WNetDisconnectDialog(m_hContainer, RESOURCETYPE_DISK);
 			break;
 
 		case TOOLBAR_SEARCH:

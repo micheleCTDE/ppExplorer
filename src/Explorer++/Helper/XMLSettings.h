@@ -15,8 +15,8 @@ namespace NXMLSettings
 		             BSTR szKeyName, BSTR szEntryName, const std::list<std::wstring> &strList,
 					 bool bAddTabbing = true);
 	void		CreateElementNode(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement **pParentNode,MSXML2::IXMLDOMElement *pGrandparentNode,const WCHAR *szElementName,const WCHAR *szAttributeName);
-	WCHAR		*EncodeBoolValue(bool bValue);
-	bool		DecodeBoolValue(WCHAR *wszValue);
+	WCHAR		*EncodeBoolValue(BOOL bValue);
+	BOOL		DecodeBoolValue(WCHAR *wszValue);
 	WCHAR		*EncodeIntValue(int iValue);
 	int			DecodeIntValue(WCHAR *wszValue);
 	COLORREF	ReadXMLColorData(MSXML2::IXMLDOMNode *pNode);

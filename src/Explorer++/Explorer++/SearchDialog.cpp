@@ -506,16 +506,16 @@ void CSearchDialog::OnSearch()
 			SIZEOF_ARRAY(szSearchPattern));
 		PathRemoveBlanks(szSearchPattern);
 
-		bool bSearchSubFolders = IsDlgButtonChecked(m_hDlg,IDC_CHECK_SEARCHSUBFOLDERS) ==
+		BOOL bSearchSubFolders = IsDlgButtonChecked(m_hDlg,IDC_CHECK_SEARCHSUBFOLDERS) ==
 			BST_CHECKED;
 
-		bool bUseRegularExpressions = IsDlgButtonChecked(m_hDlg,IDC_CHECK_USEREGULAREXPRESSIONS) ==
+		BOOL bUseRegularExpressions = IsDlgButtonChecked(m_hDlg,IDC_CHECK_USEREGULAREXPRESSIONS) ==
 			BST_CHECKED;
 
-		bool bCaseInsensitive = IsDlgButtonChecked(m_hDlg,IDC_CHECK_CASEINSENSITIVE) ==
+		BOOL bCaseInsensitive = IsDlgButtonChecked(m_hDlg,IDC_CHECK_CASEINSENSITIVE) ==
 			BST_CHECKED;
 
-		bool bUseStarFilenamePattern = IsDlgButtonChecked(m_hDlg,IDC_CHECK_USE_STAR_FILENAME_PATTERN) ==
+		BOOL bUseStarFilenamePattern = IsDlgButtonChecked(m_hDlg,IDC_CHECK_USE_STAR_FILENAME_PATTERN) ==
 			BST_CHECKED;
 
 		DWORD dwAttributes = 0;
@@ -1173,8 +1173,8 @@ DWORD WINAPI NSearchDialog::SearchThread(LPVOID pParam)
 }
 
 CSearch::CSearch(HWND hDlg,TCHAR *szBaseDirectory,
-	TCHAR *szPattern,DWORD dwAttributes,bool bUseRegularExpressions,
-	bool bCaseInsensitive,bool bSearchSubFolders, bool bUseStarFilenamePattern)
+	TCHAR *szPattern,DWORD dwAttributes,BOOL bUseRegularExpressions,
+	BOOL bCaseInsensitive,BOOL bSearchSubFolders, BOOL bUseStarFilenamePattern)
 {
 	m_hDlg = hDlg;
 	m_dwAttributes = dwAttributes;
@@ -1503,15 +1503,15 @@ void CSearchDialog::OnListRClick()
 CSearchDialogPersistentSettings::CSearchDialogPersistentSettings() :
 CDialogSettings(SETTINGS_KEY)
 {
-	m_bSearchSubFolders = true;
-	m_bUseRegularExpressions = false;
-	m_bCaseInsensitive = false;
-	m_bUseStarFilenamePattern = false;
-	m_bArchive = false;
-	m_bDirectory = false;
-	m_bHidden = false;
-	m_bReadOnly = false;
-	m_bSystem = false;
+	m_bSearchSubFolders = TRUE;
+	m_bUseRegularExpressions = FALSE;
+	m_bCaseInsensitive = FALSE;
+	m_bUseStarFilenamePattern = FALSE;
+	m_bArchive = FALSE;
+	m_bDirectory = FALSE;
+	m_bHidden = FALSE;
+	m_bReadOnly = FALSE;
+	m_bSystem = FALSE;
 	m_iColumnWidth0 = -1;
 	m_iColumnWidth1 = -1;
 	m_iColumnWidth2 = -1;

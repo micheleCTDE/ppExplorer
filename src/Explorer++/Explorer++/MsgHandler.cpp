@@ -2412,26 +2412,6 @@ void Explorerplusplus::OnNavigateUp(void)
 	m_pActiveShellBrowser->SelectFiles(szDirectory);
 }
 
-void Explorerplusplus::OnMapNetworkDrive()
-{
-	DWORD dwResult=WNetConnectionDialog(m_hContainer, RESOURCETYPE_DISK);
-	if (dwResult!=NO_ERROR) 
-	{
-		MessageBox(m_hContainer, _T("Unable to map the disk"),
-				NExplorerplusplus::WINDOW_NAME, MB_ICONERROR);
-	}
-}
-
-void Explorerplusplus::OnDisconnectNetworkDrive()
-{
-	DWORD dwResult=WNetDisconnectDialog(m_hContainer, RESOURCETYPE_DISK);
-	if (dwResult!=NO_ERROR) 
-	{
-		MessageBox(m_hContainer, _T("Unable to disconnect the disk"),
-				NExplorerplusplus::WINDOW_NAME, MB_ICONERROR);
-	}
-}
-
 void Explorerplusplus::SaveAllSettings(void)
 {
 	ILoadSave *pLoadSave = NULL;
