@@ -46,15 +46,15 @@ private:
 
 	std::list<std::wstring>	m_SearchDirectories;
 	std::list<std::wstring>	m_SearchPatterns;
-	BOOL			m_bSearchSubFolders;
-	BOOL			m_bUseRegularExpressions;
-	BOOL			m_bCaseInsensitive;
-	BOOL			m_bUseStarFilenamePattern;
-	BOOL			m_bArchive;
-	BOOL			m_bDirectory;
-	BOOL			m_bHidden;
-	BOOL			m_bReadOnly;
-	BOOL			m_bSystem;
+	bool			m_bSearchSubFolders;
+	bool			m_bUseRegularExpressions;
+	bool			m_bCaseInsensitive;
+	bool			m_bUseStarFilenamePattern;
+	bool			m_bArchive;
+	bool			m_bDirectory;
+	bool			m_bHidden;
+	bool			m_bReadOnly;
+	bool			m_bSystem;
 
 	/* Control size properties. */
 	int				m_iColumnWidth0;
@@ -67,8 +67,8 @@ class CSearch : public CReferenceCount
 {
 public:
 	
-	CSearch(HWND hDlg,TCHAR *szBaseDirectory,TCHAR *szPattern,DWORD dwAttributes,BOOL bUseRegularExpressions,
-		    BOOL bCaseInsensitive,BOOL bSearchSubFolders, BOOL bUseStarFilenamePattern);
+	CSearch(HWND hDlg,TCHAR *szBaseDirectory,TCHAR *szPattern,DWORD dwAttributes,bool bUseRegularExpressions,
+		    bool bCaseInsensitive,bool bSearchSubFolders, bool bUseStarFilenamePattern);
 	~CSearch();
 
 	void				StartSearching();
@@ -84,10 +84,10 @@ private:
 	TCHAR				m_szBaseDirectory[MAX_PATH*2];
 	TCHAR				m_szSearchPattern[MAX_PATH + 2];
 	DWORD				m_dwAttributes;
-	BOOL				m_bUseRegularExpressions;
-	BOOL				m_bCaseInsensitive;
-	BOOL				m_bSearchSubFolders;
-	BOOL				m_bUseStarFilenamePattern;
+	bool				m_bUseRegularExpressions;
+	bool				m_bCaseInsensitive;
+	bool				m_bSearchSubFolders;
+	bool				m_bUseStarFilenamePattern;
 
 	std::wregex			m_rxPattern;
 

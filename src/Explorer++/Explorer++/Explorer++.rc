@@ -15,6 +15,7 @@
 
 #if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENA)
 LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_AUS
+#pragma code_page(1252)
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -581,8 +582,8 @@ BEGIN
         MENUITEM "&Group By",                   IDM_VIEW_GROUPBY
         POPUP "&Columns"
         BEGIN
-            MENUITEM "Select &Default Columns", IDM_VIEW_SELECT_DEFAULT_COLUMNS
-            MENUITEM "Auto&size Columns",       IDM_VIEW_AUTOSIZECOLUMNS
+            MENUITEM "Select &Default Columns",     IDM_VIEW_SELECT_DEFAULT_COLUMNS
+            MENUITEM "Auto&size Columns",           IDM_VIEW_AUTOSIZECOLUMNS
             MENUITEM "Sa&ve Column Layout as Default", IDM_VIEW_SAVECOLUMNLAYOUTASDEFAULT
         END
         POPUP "&Filter"
@@ -623,6 +624,9 @@ BEGIN
     END
     POPUP "&Tools"
     BEGIN
+        MENUITEM "&Map network drive",          IDM_TOOLS_MAPNETWORKDRIVE
+        MENUITEM "&Disconnect network drive",   IDM_TOOLS_DISCONNECTNETWORKDRIVE
+        MENUITEM SEPARATOR
         MENUITEM "&Search...\tF3",              IDM_TOOLS_SEARCH
         MENUITEM "&Customize Colors...",        IDM_TOOLS_CUSTOMIZECOLORS
         MENUITEM SEPARATOR
@@ -922,10 +926,6 @@ BEGIN
     IDM_EDIT_WILDCARDSELECTION "Selects items based on a wildcard filter"
     IDM_BOOKMARKS_MANAGEBOOKMARKS "Allows bookmark properties to be edited"
     IDM_EDIT_WILDCARDDESELECT "Deselects items based on a wildcard filter"
-END
-
-STRINGTABLE
-BEGIN
     IDM_TOOLS_OPTIONS       "Configure program settings"
     IDM_HELP_ABOUT          "Displays program information, version number and copyright"
     IDM_VIEW_REFRESH        "Refreshes the contents of the current tab"
@@ -971,6 +971,10 @@ BEGIN
     IDM_GO_BACK             "Returns to the previous folder"
     IDM_GO_FORWARD          "Goes to the next folder"
     IDM_GO_UPONELEVEL       "Browses the folder above the current one"
+END
+
+STRINGTABLE
+BEGIN
     IDM_EDIT_PASTEHARDLINK  "Create a hard link to any files on the clipboard"
 END
 
@@ -985,6 +989,10 @@ BEGIN
     IDM_SORTBY_ATTRIBUTES   "Sorts items by attribute"
     IDM_SORTBY_SHORTNAME    "Sorts items by their short (8.3) name"
     IDM_SORTBY_OWNER        "Sorts items alphabetically by owner"
+END
+
+STRINGTABLE
+BEGIN
     IDM_SORTBY_VIRTUALCOMMENTS "Sorts items by comment"
     IDM_SORTBY_FILESYSTEM   "Sorts items by filesystem"
     IDM_SORTBY_VIRTUALTYPE  "Sorts items by type"
@@ -1001,9 +1009,17 @@ BEGIN
     IDM_FILTER_APPLYFILTER  "Activates/deactivates the filter"
     IDM_FILTER_FILTERRESULTS "Allows a wildcard filter to be specified"
     IDM_FILE_COPYCOLUMNTEXT "Copies the column text of the selected items to the clipboard"
+END
+
+STRINGTABLE
+BEGIN
     IDM_TAB_DUPLICATETAB    "Duplicates the specified tab"
     IDM_TAB_REFRESH         "Refreshes the contents of the specified tab"
     IDM_TAB_CLOSETAB        "Closes the specified tab"
+END
+
+STRINGTABLE
+BEGIN
     IDM_TAB_REFRESHALL      "Refreshes the contents of all tabs"
 END
 
@@ -1014,8 +1030,16 @@ BEGIN
     IDM_ACTIONS_DESTROYFILES 
                             "Permanently delete the selected files, such that they will not be recoverable."
     IDM_ACTIONS_NEWFOLDER   "Creates a new folder"
+END
+
+STRINGTABLE
+BEGIN
     IDM_TOOLBARS_ADDRESSBAR "Shows/Hides the address bar"
     IDM_TOOLBARS_CUSTOMIZE  "Customizes the main toolbar"
+END
+
+STRINGTABLE
+BEGIN
     IDM_TOOLBARS_MAINTOOLBAR "Shows/Hides the main toolbar"
     IDM_TOOLBARS_BOOKMARKSTOOLBAR "Shows/Hides the bookmarks toolbar"
 END
@@ -1026,6 +1050,10 @@ BEGIN
     IDS_SORTBY_SHORTNAME    "Short Name"
     IDS_SORTBY_OWNER        "Owner"
     IDS_SORTBY_TITLE        "Title"
+END
+
+STRINGTABLE
+BEGIN
     IDS_SORTBY_SUBJECT      "Subject"
     IDS_SORTBY_AUTHOR       "Author"
     IDS_SORTBY_KEYWORDS     "Keywords"
@@ -1046,7 +1074,15 @@ BEGIN
     IDS_TOOLBAR_BACK        "Back"
     IDS_TOOLBAR_FORWARD     "Forward"
     IDS_TOOLBAR_UP          "Up"
+END
+
+STRINGTABLE
+BEGIN
     IDS_TOOLBAR_FOLDERS     "Folders"
+END
+
+STRINGTABLE
+BEGIN
     IDS_TOOLBAR_NEWFOLDER   "New Folder"
     IDS_TOOLBAR_DELETE      "Delete"
     IDS_TOOLBAR_VIEWS       "Views"
@@ -1077,6 +1113,10 @@ BEGIN
     IDM_VIEW_SETDEFAULTCOLUMNS "Sets the default columns used for each tab"
     IDM_EDIT_UNDO           "Undo any previous file operation"
     IDM_TOOLBARS_DRIVES     "Shows/Hides the drives toolbar"
+END
+
+STRINGTABLE
+BEGIN
     IDS_NEWFOLDERERROR      "The folder could not be created. Please ensure you have sufficient privileges to create a new folder in this directory."
     IDS_BOOKMARKDLG_NAME    "Name"
     IDS_BOOKMARKDLG_LOCATION "Location"
@@ -1135,6 +1175,10 @@ BEGIN
     IDS_COLUMN_NAME_ATTRIBUTES "Attributes"
     IDS_COLUMN_NAME_SHORTNAME "8.3 Name"
     IDS_COLUMN_NAME_OWNER   "Owner"
+END
+
+STRINGTABLE
+BEGIN
     IDS_COLUMN_NAME_VIRTUALCOMMENTS "Comments"
     IDS_COLUMN_NAME_TOTALSIZE "Total Size"
     IDS_COLUMN_NAME_FREESPACE "Free Space"
@@ -1165,13 +1209,25 @@ BEGIN
     IDS_GENERAL_DATEMODIFIED "Date Modified"
     IDS_GENERAL_NEW         "Ne&w"
     IDS_TAB_CLOSE_TIP       "Close the current tab"
+END
+
+STRINGTABLE
+BEGIN
     IDM_FILE_CLONEWINDOW    "Clones the current window"
     IDM_GROUPBY_ASCENDING   "Sorts groups in increasing order"
     IDM_GROUPBY_DESCENDING  "Sorts groups in decreasing order"
+END
+
+STRINGTABLE
+BEGIN
     IDM_FILE_COPYUNIVERSALFILEPATHS 
                             "Copies the universal paths of all selected items"
     IDM_TOOLS_SEARCHFORFILES "Search for files"
     IDM_TOOLS_CUSTOMIZECOLORS "Customizes the colors used within the listview"
+END
+
+STRINGTABLE
+BEGIN
     IDM_TOOLS_ADJUSTCOLORFILTERING "Configures color filtering"
 END
 
@@ -1253,8 +1309,13 @@ BEGIN
     IDS_SPLITFILEDIALOG_SPLITTING "Splitting file..."
     IDS_SPLITFILEDIALOG_FINISHED "Finished"
     IDS_SPLITFILEDIALOG_CANCELLED "Cancelled"
-    IDS_SPLITFILEDIALOG_INPUTFILEINVALID "Error - the input file could not be opened"
+    IDS_SPLITFILEDIALOG_INPUTFILEINVALID 
+                            "Error - the input file could not be opened"
     IDS_MERGE_FILES_OUTPUTFILEINVALID "The output file could not be created"
+END
+
+STRINGTABLE
+BEGIN
     IDS_APPLICATIONBUTTON_NEW "New Application Button"
     IDS_BOOKMARKS_ALLBOOKMARKS "All Bookmarks"
     IDS_BOOKMARKS_BOOKMARKSTOOLBAR "Bookmarks Toolbar"

@@ -383,6 +383,8 @@ private:
 	void					OnNavigateUp(void);
 	void					OnSelectTab(int iTab);
 	void					OnSelectTab(int iTab,BOOL bSetFocus);
+	void					OnMapNetworkDrive();
+	void					OnDisconnectNetworkDrive();
 
 	/* ListView private message handlers. */
 	void					OnListViewMButtonDown(WPARAM wParam,LPARAM lParam);

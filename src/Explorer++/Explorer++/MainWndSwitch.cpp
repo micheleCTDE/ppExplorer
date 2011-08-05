@@ -861,6 +861,14 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			}
 			break;
 
+		case IDM_TOOLS_MAPNETWORKDRIVE:
+			OnMapNetworkDrive();
+			break;
+
+		case IDM_TOOLS_DISCONNECTNETWORKDRIVE:
+			OnDisconnectNetworkDrive();
+			break;
+
 		case TOOLBAR_SEARCH:
 		case IDM_TOOLS_SEARCH:
 			if(g_hwndSearch == NULL)

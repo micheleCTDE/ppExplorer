@@ -370,6 +370,8 @@
 #define IDM_GO_BACK                     40093
 #define IDM_GO_FORWARD                  40094
 #define IDM_GO_UPONELEVEL               40095
+#define IDM_TOOLS_MAPNETWORKDRIVE       40096
+#define IDM_TOOLS_DISCONNECTNETWORKDRIVE 40097
 #define IDM_TOOLS_OPTIONS               40101
 #define IDM_HELP_ABOUT                  40103
 #define IDM_VIEW_REFRESH                40105
