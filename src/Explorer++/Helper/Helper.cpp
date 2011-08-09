@@ -1925,11 +1925,8 @@ void UpdateToolbarBandSizing(HWND hRebar,HWND hToolbar)
 		SendMessage(hToolbar,TB_GETMAXSIZE,0,(LPARAM)&sz);
 
 		rbbi.cbSize		= sizeof(rbbi);
-		rbbi.fMask		= RBBIM_SIZE;
-		/* Toolbar size seems to be calculated slightly incorrectly. If is always 
-		slightly too small and this cause the chevrons to be displayed. Quite annoying.
-		Therefore increase the size of the toolbar by a little */
-		rbbi.cx			= sz.cx+15;
+		rbbi.fMask		= RBBIM_IDEALSIZE;
+		rbbi.cxIdeal	= sz.cx;
 		SendMessage(hRebar,RB_SETBANDINFO,iBand,(LPARAM)&rbbi);
 	}
 }

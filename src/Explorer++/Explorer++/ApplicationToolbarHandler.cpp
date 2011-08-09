@@ -365,45 +365,34 @@ void Explorerplusplus::ApplicationToolbarAddSeparator(void)
 
 void Explorerplusplus::ApplicationToolbarRefreshButton(int iItem)
 {
-	ApplicationButton_t	*pab = NULL;
-	TBBUTTON			tbButton;
-	TBBUTTONINFO		tbi;
-	SHFILEINFO			shfi;
-	TCHAR				szExpandedPath[MAX_PATH];
-	LRESULT				lResult;
+	if (iItem==-1)
+		return;
 
-	if(iItem != -1)
+	TBBUTTON tbButton;
+	if (SendMessage(m_hApplicationToolbar,TB_GETBUTTON,iItem,(LPARAM)&tbButton))
 	{
-		lResult = SendMessage(m_hApplicationToolbar,TB_GETBUTTON,
-			iItem,(LPARAM)&tbButton);
+		TBBUTTONINFO tbi;
+		SHFILEINFO shfi;
+		TCHAR szExpandedPath[MAX_PATH];
+		ApplicationButton_t	*pab = (ApplicationButton_t *)tbButton.dwData;
 
-		if(lResult)
+		MyExpandEnvironmentStrings(pab->szCommand, szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
+		SHGetFileInfo(szExpandedPath,0,&shfi,sizeof(shfi), SHGFI_SYSICONINDEX);
+
+		tbi.cbSize =sizeof(tbi);
+		tbi.dwMask =TBIF_IMAGE|TBIF_STYLE;
+		tbi.iImage =shfi.iIcon;
+		tbi.fsStyle=BTNS_AUTOSIZE;
+
+		if (pab->bShowNameOnToolbar)
 		{
-			pab = (ApplicationButton_t *)tbButton.dwData;
-
-			/* If old command and new command strings are the same,
-			do NOT update the buttons icon. */
-
-			MyExpandEnvironmentStrings(pab->szCommand,
-				szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
-			SHGetFileInfo(szExpandedPath,0,&shfi,sizeof(shfi),
-				SHGFI_SYSICONINDEX);
-
-			tbi.cbSize	= sizeof(tbi);
-			tbi.dwMask	= TBIF_IMAGE|TBIF_TEXT;
-			tbi.iImage	= shfi.iIcon;
-
-			if(pab->bShowNameOnToolbar)
-			{
-				tbi.pszText	= pab->szName;
-			}
-			else
-			{
-				tbi.pszText = EMPTY_STRING;
-			}
-
-			SendMessage(m_hApplicationToolbar,TB_SETBUTTONINFO,tbButton.idCommand,(LPARAM)&tbi);
+			tbi.dwMask |=TBIF_TEXT;
+			tbi.fsStyle|=BTNS_SHOWTEXT;
+			tbi.pszText =pab->szName;
 		}
+
+		SendMessage(m_hApplicationToolbar,TB_SETBUTTONINFO,tbButton.idCommand,(LPARAM)&tbi);
+		UpdateToolbarBandSizing(m_hMainRebar,m_hApplicationToolbar);
 	}
 }
 
@@ -562,10 +551,8 @@ void Explorerplusplus::OnApplicationButtonPropertiesOk(HWND hDlg)
 	hEditParameters = GetDlgItem(hDlg,IDC_APP_EDIT_PARAMETERS);
 
 	/* The name, command and parameters strings have a fixed length.
-	Therefore, do not query the length of the text in
-	the edit control, just get the text directly. If it
-	is longer than the storage space, it will be clipped
-	anyway. */
+	Therefore, do not query the length of the text in the edit control, just get the text directly. If it
+	is longer than the storage space, it will be clipped anyway. */
 	if (m_bAppTBNewButton)
 	{
 		ApplicationButton_t	*pab = NULL;

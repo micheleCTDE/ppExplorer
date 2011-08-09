@@ -241,7 +241,7 @@ LONG WINAPI MyUnhandledExceptionFilter(struct _EXCEPTION_POINTERS *pExceptionInf
 
 			StringCchPrintf(szFileName,SIZEOF_ARRAY(szFileName),
 				_T("%s\\%s%s-%02d%02d%04d-%02d%02d%02d.dmp"),
-				szPath,szAppName,VERSION_STRING,stLocalTime.wDay,stLocalTime.wMonth,
+				szPath,szAppName,VERSION_STRING_W,stLocalTime.wDay,stLocalTime.wMonth,
 				stLocalTime.wYear,stLocalTime.wHour,stLocalTime.wMinute,stLocalTime.wSecond);
 			hFile = CreateFile(szFileName,GENERIC_WRITE,0,NULL,CREATE_ALWAYS,
 				FILE_ATTRIBUTE_NORMAL,NULL);
@@ -269,11 +269,7 @@ A minidump has been saved to:\n%s\nPlease report this to the developer."),szFile
 	return ret;
 }
 
-/*
-* Program entry-point.
-*/
-int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,
-LPSTR lpCmdLine,int nCmdShow)
+int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,int nCmdShow)
 {
 	HMODULE			hRichEditLib;
 	HWND			hwnd;
@@ -288,8 +284,7 @@ LPSTR lpCmdLine,int nCmdShow)
 
 	if(GetVersionEx(&VersionInfo) != 0)
 	{
-		/* Are we running on at least Windows XP?
-		If not, show an error message and exit. */
+		/* Are we running on at least Windows XP? If not, show an error message and exit. */
 		if(VersionInfo.dwMajorVersion < WINDOWS_XP_MAJORVERSION)
 		{
 			MessageBox(NULL,
