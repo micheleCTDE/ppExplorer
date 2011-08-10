@@ -827,3 +827,14 @@ void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int 
 	szDestBuf[iCurrentPos++]=_T('\0');
 	return;	
 }
+
+void Explorerplusplus::OnApplicationToolbarCommand(WPARAM wParam,LPARAM lParam)
+{
+	int iIndex=(int)SendMessage(m_hApplicationToolbar,TB_COMMANDTOINDEX,LOWORD(wParam),0);
+	if (iIndex!=-1)
+	{
+		ApplicationToolbarOpenItem(iIndex,EMPTY_STRING);
+	}
+}
+
+

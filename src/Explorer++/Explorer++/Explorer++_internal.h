@@ -88,8 +88,7 @@ SelectAndEdit() method of INewClient. */
 #define WM_USER_ASSOCCHANGED	(WM_APP + 54)
 #define WM_USER_KEYDOWN			(WM_APP + 55)
 
-/* The number of toolbars that appear in the
-main rebar. */
+/* The number of toolbars that appear in the main rebar. */
 #define NUM_MAIN_TOOLBARS	5
 
 /* Main toolbar id's. */

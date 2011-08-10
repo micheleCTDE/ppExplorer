@@ -58,32 +58,14 @@
     <ClCompile Include="SplitFileDialog.cpp">
       <Filter>Source Files\Dialogs</Filter>
     </ClCompile>
-    <ClCompile Include="AddBookmarkDialog.cpp">
-      <Filter>Source Files\Bookmarks</Filter>
-    </ClCompile>
-    <ClCompile Include="BookmarkHandler.cpp">
-      <Filter>Source Files\Bookmarks</Filter>
-    </ClCompile>
-    <ClCompile Include="ApplicationToolbarDropHandler.cpp">
-      <Filter>Source Files\Toolbars</Filter>
-    </ClCompile>
-    <ClCompile Include="ApplicationToolbarHandler.cpp">
-      <Filter>Source Files\Toolbars</Filter>
-    </ClCompile>
     <ClCompile Include="AboutDialog.cpp">
       <Filter>Source Files\Dialogs</Filter>
-    </ClCompile>
-    <ClCompile Include="DrivesToolbarHandler.cpp">
-      <Filter>Source Files\Toolbars</Filter>
     </ClCompile>
     <ClCompile Include="FilterDialog.cpp">
       <Filter>Source Files\Dialogs</Filter>
     </ClCompile>
     <ClCompile Include="ColorRuleDialog.cpp">
       <Filter>Source Files\Dialogs</Filter>
-    </ClCompile>
-    <ClCompile Include="NewBookmarkFolderDialog.cpp">
-      <Filter>Source Files\Bookmarks</Filter>
     </ClCompile>
     <ClCompile Include="WildcardSelectDialog.cpp">
       <Filter>Source Files\Dialogs</Filter>
@@ -122,11 +104,29 @@
       <Filter>Source Files\Handlers</Filter>
     </ClCompile>
     <ClCompile Include="stdafx.cpp" />
-    <ClCompile Include="BookmarkHelper.cpp">
-      <Filter>Source Files\Bookmarks</Filter>
+    <ClCompile Include="BookmarkHandler.cpp">
+      <Filter>Source Files\Handlers</Filter>
+    </ClCompile>
+    <ClCompile Include="AddBookmarkDialog.cpp">
+      <Filter>Source Files\Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="NewBookmarkFolderDialog.cpp">
+      <Filter>Source Files\Dialogs</Filter>
     </ClCompile>
     <ClCompile Include="ManageBookmarksDialog.cpp">
-      <Filter>Source Files\Bookmarks</Filter>
+      <Filter>Source Files\Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="BookmarkHelper.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ApplicationToolbarHandler.cpp">
+      <Filter>Source Files\Handlers</Filter>
+    </ClCompile>
+    <ClCompile Include="ApplicationToolbarDropHandler.cpp">
+      <Filter>Source Files\Handlers</Filter>
+    </ClCompile>
+    <ClCompile Include="DrivesToolbarHandler.cpp">
+      <Filter>Source Files\Handlers</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -261,12 +261,6 @@
     </Filter>
     <Filter Include="Source Files\Dialogs">
       <UniqueIdentifier>{23fa3f13-3cf1-4b52-9518-2a19de721ce0}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source Files\Bookmarks">
-      <UniqueIdentifier>{0d5ce6a2-2e70-4f33-b7b0-011ca2414cca}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source Files\Toolbars">
-      <UniqueIdentifier>{e93e35fc-fdb6-466b-86ca-09ab50b765f9}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source Files\Handlers">
       <UniqueIdentifier>{6ba1d9d9-71c1-4209-9c57-f47b6a37d9ca}</UniqueIdentifier>

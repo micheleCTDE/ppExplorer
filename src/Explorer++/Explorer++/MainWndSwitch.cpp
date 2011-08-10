@@ -237,8 +237,7 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 
 LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam)
 {
-	if(!HIWORD(wParam) && LOWORD(wParam) >= MENU_BOOKMARK_STARTID &&
-	LOWORD(wParam) <= MENU_BOOKMARK_ENDID)
+	if (!HIWORD(wParam) && LOWORD(wParam)>=MENU_BOOKMARK_STARTID && LOWORD(wParam)<=MENU_BOOKMARK_ENDID)
 	{
 		/* TODO: [Bookmarks] Open bookmark. */
 	}
@@ -264,9 +263,8 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 	}
 
 	/* Was one of the items on the bookmarks toolbar clicked? */
-	if(LOWORD(wParam) >= TOOLBAR_BOOKMARK_START &&
-	LOWORD(wParam) <= (TOOLBAR_BOOKMARK_START +
-	(MENU_BOOKMARK_ENDID - MENU_BOOKMARK_STARTID - 1)))
+	if (LOWORD(wParam)>=TOOLBAR_BOOKMARK_START && 
+		LOWORD(wParam)<=TOOLBAR_BOOKMARK_START+MENU_BOOKMARK_ENDID-MENU_BOOKMARK_STARTID-1)
 	{
 		TBBUTTON	tbButton;
 		int			iIndex;
@@ -279,6 +277,14 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 			/* TODO: [Bookmarks] Handle message. */
 		}
+	}
+	else if(LOWORD(wParam)>=TOOLBAR_APPLICATIONS_ID_START && LOWORD(wParam)<TOOLBAR_APPLICATIONS_ID_START+255)
+	{
+		OnApplicationToolbarCommand(wParam,lParam);
+	}
+	else if(LOWORD(wParam)>=TOOLBAR_DRIVES_ID_START && LOWORD(wParam)<TOOLBAR_DRIVES_ID_START+255)
+	{
+		OnDrivesToolbarCommand(wParam,lParam);
 	}
 
 	switch(LOWORD(wParam))

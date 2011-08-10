@@ -353,7 +353,9 @@ private:
 	void					OnToolbarViews(void);
 	void					ShowToolbarViewsDropdown(void);
 	void					OnMainToolbarRClick(void);
+	void					OnApplicationToolbarCommand(WPARAM wParam,LPARAM lParam);
 	void					OnApplicationToolbarRClick(void);
+	void					OnDrivesToolbarCommand(WPARAM wParam,LPARAM lParam);
 	void					OnDrivesToolbarRClick(void);
 	void					OnAddressBarGo(void);
 	void					OnSortByAscending(bool bSortAscending);

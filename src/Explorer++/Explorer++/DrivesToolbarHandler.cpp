@@ -27,46 +27,22 @@ LRESULT CALLBACK Explorerplusplus::DrivesToolbarSubclass(HWND hwnd,UINT uMsg,WPA
 {
 	switch(uMsg)
 	{
-	case WM_LBUTTONUP:
 	case WM_MBUTTONUP:
 		{
-			TBBUTTON tbButton;
-			TCHAR *pszDrivePath = NULL;
 			POINT ptCursor;
-			DWORD dwPos;
-			LRESULT lResult;
-			int iIndex;
-
-			dwPos = GetMessagePos();
+			DWORD dwPos = GetMessagePos();
 			ptCursor.x = GET_X_LPARAM(dwPos);
 			ptCursor.y = GET_Y_LPARAM(dwPos);
 			MapWindowPoints(HWND_DESKTOP,m_hDrivesToolbar,&ptCursor,1);
 
-			iIndex = (int)SendMessage(m_hDrivesToolbar,TB_HITTEST,0,(LPARAM)&ptCursor);
-
-			if(iIndex >= 0)
+			int iIndex=(int)SendMessage(m_hDrivesToolbar,TB_HITTEST,0,(LPARAM)&ptCursor);
+			if (iIndex>=0)
 			{
-				lResult = SendMessage(m_hDrivesToolbar,TB_GETBUTTON,iIndex,(LPARAM)&tbButton);
-
-				if(lResult)
+				TBBUTTON tbButton;
+				if (SendMessage(m_hDrivesToolbar,TB_GETBUTTON,iIndex,(LPARAM)&tbButton))
 				{
-					pszDrivePath = (TCHAR *)tbButton.dwData;
-
-					if(uMsg == WM_LBUTTONUP)
-					{
-						if(GetKeyState(VK_CONTROL) & 0x80)
-						{
-							m_pMyTreeView->ToggleNode(pszDrivePath);
-						}
-						else
-						{
-							BrowseFolder(pszDrivePath,SBSP_ABSOLUTE);
-						}
-					}
-					else if(uMsg == WM_MBUTTONUP)
-					{
-						BrowseFolder(pszDrivePath,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
-					}
+					TCHAR *pszDrivePath=(TCHAR*)tbButton.dwData;
+					BrowseFolder(pszDrivePath,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
 				}
 			}
 		}
@@ -390,4 +366,26 @@ void Explorerplusplus::RefreshDrivesToolbar()
 	// and update toolbar size
 	UpdateToolbarBandSizing(m_hMainRebar,m_hDrivesToolbar);
 }
+
+void Explorerplusplus::OnDrivesToolbarCommand(WPARAM wParam,LPARAM lParam)
+{
+	int iIndex=(int)SendMessage(m_hDrivesToolbar,TB_COMMANDTOINDEX,LOWORD(wParam),0);
+	if (iIndex!=-1)
+	{
+		TBBUTTON tbButton;
+		if (SendMessage(m_hDrivesToolbar,TB_GETBUTTON,iIndex,(LPARAM)&tbButton))
+		{
+			TCHAR *pszDrivePath=(TCHAR *)tbButton.dwData;
+			if (GetKeyState(VK_CONTROL) & 0x80)
+			{
+				m_pMyTreeView->ToggleNode(pszDrivePath);
+			}
+			else
+			{
+				BrowseFolder(pszDrivePath,SBSP_ABSOLUTE);
+			}
+		}
+	}
+}
+
 
