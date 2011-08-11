@@ -55,34 +55,21 @@ LRESULT CALLBACK Explorerplusplus::DrivesToolbarSubclass(HWND hwnd,UINT uMsg,WPA
 void Explorerplusplus::InsertDrivesIntoDrivesToolbar(void)
 {
 	HIMAGELIST	SmallIcons;
-	TCHAR		*pszDriveStrings = NULL;
-	TCHAR		*ptrDrive = NULL;
-	DWORD		dwSize;
-
 	Shell_GetImageLists(NULL,&SmallIcons);
 	SendMessage(m_hDrivesToolbar,TB_SETIMAGELIST,0,(LPARAM)SmallIcons);
 
-	dwSize = GetLogicalDriveStrings(0,NULL);
-
-	pszDriveStrings = (TCHAR *)malloc((dwSize + 1) * sizeof(TCHAR));
-
-	if (!pszDriveStrings)
-		return;
-
-	dwSize = GetLogicalDriveStrings(dwSize,pszDriveStrings);
-
-	if (dwSize)
+	DWORD dwDrives=GetLogicalDrives();
+	int iBitIndex=-1;
+	TCHAR chDrive=GetFirstDriveNameFromMask(dwDrives,iBitIndex);
+	while (iBitIndex!=-1)
 	{
-		ptrDrive = pszDriveStrings;
+		TCHAR szDrive[4];
+		StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:"),chDrive);
+		InsertDriveIntoDrivesToolbar(szDrive);
 
-		while(*ptrDrive != '\0')
-		{
-			InsertDriveIntoDrivesToolbar(ptrDrive);
-			ptrDrive += lstrlen(ptrDrive) + 1;
-		}
+		chDrive=GetNextDriveNameFromMask(dwDrives,iBitIndex);
 	}
 
-	free(pszDriveStrings);
 }
 
 void Explorerplusplus::InsertDriveIntoDrivesToolbar(TCHAR *szDrive)

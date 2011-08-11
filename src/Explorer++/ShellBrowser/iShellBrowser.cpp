@@ -1763,12 +1763,12 @@ void CFolderView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 					{
 						DEV_BROADCAST_VOLUME *pdbv=(DEV_BROADCAST_VOLUME*)dbh;
 
-						TCHAR chDrive, szDrive[4];
+						TCHAR chDrive, szDrive[3];
 						int iBitIndex=-1;
 						chDrive=GetFirstDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 						while (iBitIndex!=-1)
 						{
-							StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
+							StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:"),chDrive);
 
 							if(pdbv->dbcv_flags & DBTF_MEDIA)
 							{	// Media changed (es. new CD)
@@ -1792,12 +1792,12 @@ void CFolderView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 					{
 						DEV_BROADCAST_VOLUME *pdbv=(DEV_BROADCAST_VOLUME*)dbh;
 
-						TCHAR chDrive, szDrive[4];
+						TCHAR chDrive, szDrive[3];
 						int iBitIndex=-1;
 						chDrive=GetFirstDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 						while (iBitIndex!=-1)
 						{
-							StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
+							StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:"),chDrive);
 
 							if(pdbv->dbcv_flags & DBTF_MEDIA)
 							{	// Media changed (es. new CD)
