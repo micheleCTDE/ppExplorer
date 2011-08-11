@@ -412,66 +412,7 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 		return 0;
 	}
 
-	BOOL bAllowMultipleInstances = TRUE;
-	BOOL bLoadSettingsFromXML;
-
-	bLoadSettingsFromXML = TestConfigFileInternal();
-
-	if(bLoadSettingsFromXML)
-	{
-		bAllowMultipleInstances = LoadAllowMultipleInstancesFromXML();
-	}
-	else
-	{
-		bAllowMultipleInstances = LoadAllowMultipleInstancesFromRegistry();
-	}
-
-	/* Create the mutex regardless of the actual setting. For example,
-	if the first instance is run, and multiple instances are allowed,
-	and then disallowed, still need to be able to load back to the
-	original instance. */
 	hMutex = CreateMutex(NULL,TRUE,_T("Explorer++"));
-
-	if(!bAllowMultipleInstances)
-	{
-		if(GetLastError() == ERROR_ALREADY_EXISTS)
-		{
-			HWND hPrev;
-
-			hPrev = FindWindow(NExplorerplusplus::CLASS_NAME,NULL);
-
-			if(hPrev != NULL)
-			{
-				if(!g_TabDirs.empty())
-				{
-					for each(auto strDirectory in g_TabDirs)
-					{
-						COPYDATASTRUCT cds;
-						TCHAR szDirectory[MAX_PATH];
-
-						StringCchCopy(szDirectory,SIZEOF_ARRAY(szDirectory),strDirectory.c_str());
-
-						cds.cbData	= static_cast<DWORD>((strDirectory.size() + 1) * sizeof(TCHAR));
-						cds.lpData	= szDirectory;
-						SendMessage(hPrev,WM_COPYDATA,NULL,reinterpret_cast<LPARAM>(&cds));
-					}
-				}
-				else
-				{
-					COPYDATASTRUCT cds;
-
-					cds.cbData	= 0;
-					cds.lpData	= NULL;
-					SendMessage(hPrev,WM_COPYDATA,NULL,reinterpret_cast<LPARAM>(&cds));
-				}
-
-				SetForegroundWindow(hPrev);
-				ShowWindow(hPrev,SW_RESTORE);
-				CloseHandle(hMutex);
-				return 0;
-			}
-		}
-	}
 
 	/* This dll is needed to create a richedit control. */
 	hRichEditLib = LoadLibrary(_T("Riched20.dll"));
@@ -505,8 +446,7 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 
 	SetUnhandledExceptionFilter(MyUnhandledExceptionFilter);
 
-	/* Create the main window. This window will act as a
-	container for all child windows created. */
+	// Create the main window
 	hwnd = CreateWindow(NExplorerplusplus::CLASS_NAME, NExplorerplusplus::WINDOW_NAME,
 						WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
 						CW_USEDEFAULT, NULL, NULL, hInstance, NULL);
@@ -524,18 +464,17 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 	WINDOWPLACEMENT	wndpl;
 	BOOL bWindowPosLoaded = FALSE;
 
-	if(bLoadSettingsFromXML)
+	if (TestXMLConfigFileExistance())
 	{
-		bWindowPosLoaded = LoadWindowPositionFromXML(&wndpl);
+		bWindowPosLoaded=LoadWindowPositionFromXML(&wndpl);
 	}
 	else
 	{
-		bWindowPosLoaded = LoadWindowPosition(&wndpl);
+		bWindowPosLoaded=LoadWindowPosition(&wndpl);
 	}
 
-	/* If no window position was loaded, use
-	the default position. */
-	if(!bWindowPosLoaded)
+	// If no window position was loaded, use the default position
+	if (!bWindowPosLoaded)
 	{
 		wndpl.length = sizeof(wndpl);
 		wndpl.showCmd = nCmdShow;
@@ -559,8 +498,7 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 	}
 
 	/* If the incoming state (nCmdShow) is minimized
-	or maximized, use that state, instead of the
-	saved state. */
+	or maximized, use that state, instead of the saved state. */
 	if(nCmdShow == SW_MINIMIZE || nCmdShow == SW_SHOWMINIMIZED || nCmdShow == SW_MAXIMIZE)
 	{
 		wndpl.showCmd = nCmdShow;

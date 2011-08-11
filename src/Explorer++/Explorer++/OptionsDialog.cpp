@@ -464,8 +464,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 
 				if(m_bForceSize)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_FORCESIZE,BST_CHECKED);
-				if(m_bHandleZipFiles)
-					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_ZIPFILES,BST_CHECKED);
 				if(m_bHideRecycleBinGlobal)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_RECYCLE_BIN,BST_CHECKED);
 				if(m_bHideSysVolInfoGlobal)
@@ -511,7 +509,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 
 			switch(LOWORD(wParam))
 			{
-			case IDC_SETTINGS_CHECK_ZIPFILES:
 			case IDC_SETTINGS_CHECK_RECYCLE_BIN:
 			case IDC_SETTINGS_CHECK_SYSVOL_INFO:
 			case IDC_OPTIONS_HOVER_TIME:
@@ -559,9 +556,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 						m_OneClickActivateHoverTime = GetDlgItemInt(hDlg,IDC_OPTIONS_HOVER_TIME,NULL,FALSE);
 
 						m_bForceSize = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_FORCESIZE)
-							== BST_CHECKED);
-
-						m_bHandleZipFiles = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_ZIPFILES)
 							== BST_CHECKED);
 
 						m_bHideRecycleBinGlobal = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_RECYCLE_BIN)
@@ -643,35 +637,20 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 	{
 	case WM_INITDIALOG:
 		{
-			if(m_bAllowMultipleInstances)
-				CheckDlgButton(hDlg,IDC_OPTION_MULTIPLEINSTANCES,BST_CHECKED);
 			if(m_bLargeToolbarIcons)
 				CheckDlgButton(hDlg,IDC_OPTION_LARGETOOLBARICONS,BST_CHECKED);
-			if(m_bAlwaysShowTabBar)
-				CheckDlgButton(hDlg,IDC_OPTION_ALWAYSSHOWTABBAR,BST_CHECKED);
-			if(m_bShowTabBarAtBottom)
-				CheckDlgButton(hDlg,IDC_OPTION_SHOWTABBARATBOTTOM,BST_CHECKED);
 			if(m_bSynchronizeTreeviewUNCPath)
 				CheckDlgButton(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH,BST_CHECKED);
 			if(m_bShowGridlinesGlobal)
 				CheckDlgButton(hDlg,IDC_OPTION_GRIDLINES,BST_CHECKED);
-			if(m_bCheckBoxSelection)
-				CheckDlgButton(hDlg,IDC_OPTION_CHECKBOXSELECTION,BST_CHECKED);
-			if(m_bUseFullRowSelect)
-				CheckDlgButton(hDlg,IDC_OPTION_FULLROWSELECT,BST_CHECKED);
 		}
 		break;
 
 	case WM_COMMAND:
 		switch(LOWORD(wParam))
 		{
-		case IDC_OPTION_MULTIPLEINSTANCES:
 		case IDC_OPTION_LARGETOOLBARICONS:
-		case IDC_OPTION_ALWAYSSHOWTABBAR:
-		case IDC_OPTION_SHOWTABBARATBOTTOM:
 		case IDC_OPTION_GRIDLINES:
-		case IDC_OPTION_CHECKBOXSELECTION:
-		case IDC_OPTION_FULLROWSELECT:
 		case IDC_OPTION_SYNCTREEVIEW_UNC_PATH:
 			PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 			break;
@@ -687,87 +666,15 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 			{
 			case PSN_APPLY:
 				{
-					BOOL bCheckBoxSelection;
-
-					m_bAllowMultipleInstances = (IsDlgButtonChecked(hDlg,IDC_OPTION_MULTIPLEINSTANCES)
-						== BST_CHECKED);
-
-					m_bAlwaysShowTabBar = (IsDlgButtonChecked(hDlg,IDC_OPTION_ALWAYSSHOWTABBAR)
-						== BST_CHECKED);
-
-					m_bShowTabBarAtBottom = (IsDlgButtonChecked(hDlg,IDC_OPTION_SHOWTABBARATBOTTOM)
-						== BST_CHECKED);
-
-					m_bSynchronizeTreeviewUNCPath = (IsDlgButtonChecked(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH)
-						== BST_CHECKED);
-
-					m_bShowGridlinesGlobal = (IsDlgButtonChecked(hDlg,IDC_OPTION_GRIDLINES)
-						== BST_CHECKED);
-
-					bCheckBoxSelection = (IsDlgButtonChecked(hDlg,IDC_OPTION_CHECKBOXSELECTION)
-						== BST_CHECKED);
-
-					if(m_bCheckBoxSelection != bCheckBoxSelection)
-					{
-						TCITEM tcItem;
-						DWORD dwExtendedStyle;
-						int nTabs;
-						int i = 0;
-
-						nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
-
-						for(i = 0;i < nTabs;i++)
-						{
-							tcItem.mask	= TCIF_PARAM;
-							TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
-
-							dwExtendedStyle = ListView_GetExtendedListViewStyle(m_hListView[(int)tcItem.lParam]);
-
-							if(bCheckBoxSelection)
-							{
-								dwExtendedStyle |= LVS_EX_CHECKBOXES;
-							}
-							else
-							{
-								dwExtendedStyle &= ~LVS_EX_CHECKBOXES;
-							}
-
-							ListView_SetExtendedListViewStyle(m_hListView[(int)tcItem.lParam],
-								dwExtendedStyle);
-						}
-
-						m_bCheckBoxSelection = (IsDlgButtonChecked(hDlg,IDC_OPTION_CHECKBOXSELECTION)
-							== BST_CHECKED);
-					}
-
-					m_bUseFullRowSelect = (IsDlgButtonChecked(hDlg,IDC_OPTION_FULLROWSELECT)
-						== BST_CHECKED);
-
-					BOOL bLargeToolbarIcons = (IsDlgButtonChecked(hDlg,IDC_OPTION_LARGETOOLBARICONS)
-						== BST_CHECKED);
-
+					m_bSynchronizeTreeviewUNCPath=(IsDlgButtonChecked(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH)==BST_CHECKED);
+					m_bShowGridlinesGlobal = (IsDlgButtonChecked(hDlg,IDC_OPTION_GRIDLINES)==BST_CHECKED);
+					BOOL bLargeToolbarIcons = (IsDlgButtonChecked(hDlg,IDC_OPTION_LARGETOOLBARICONS)==BST_CHECKED);
 					if(m_bLargeToolbarIcons != bLargeToolbarIcons)
 					{
 						m_bLargeToolbarIcons = (IsDlgButtonChecked(hDlg,IDC_OPTION_LARGETOOLBARICONS)
 							== BST_CHECKED);
 
 						AdjustMainToolbarSize();
-					}
-
-					/* Required if show full title path or show username/privilege level
-					in title bar options change. */
-					HandleMainWindowText();
-
-					if(!m_bAlwaysShowTabBar)
-					{
-						if(TabCtrl_GetItemCount(m_hTabCtrl) > 1)
-							m_bShowTabBar = TRUE;
-						else
-							m_bShowTabBar = FALSE;
-					}
-					else
-					{
-						m_bShowTabBar = TRUE;
 					}
 
 					RECT	rc;
@@ -791,9 +698,6 @@ INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,
 						{
 							m_pShellBrowser[(int)tcItem.lParam]->ToggleGridlines();
 						}
-
-						NListView::AddRemoveExtendedStyle(m_hListView[(int)tcItem.lParam],
-							LVS_EX_FULLROWSELECT,m_bUseFullRowSelect);
 					}
 
 					SaveAllSettings();

@@ -333,11 +333,9 @@ public:
 	virtual void	SaveState(void);
 };
 
-BOOL TestConfigFileInternal(void);
+bool TestXMLConfigFileExistance(void);
 BOOL LoadWindowPosition(WINDOWPLACEMENT *pwndpl);
 BOOL LoadWindowPositionFromXML(WINDOWPLACEMENT *pwndpl);
-BOOL LoadAllowMultipleInstancesFromRegistry(void);
-BOOL LoadAllowMultipleInstancesFromXML(void);
 
 LRESULT CALLBACK TreeViewHolderProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
 LRESULT CALLBACK RebarSubclassStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);

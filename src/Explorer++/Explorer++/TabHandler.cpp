@@ -427,21 +427,6 @@ HRESULT Explorerplusplus::CloseTab(int TabIndex)
 	m_pFolderView[ListViewIndex]->Release();
 	m_pFolderView[ListViewIndex] = NULL;
 
-	if(!m_bAlwaysShowTabBar)
-	{
-		if(TabCtrl_GetItemCount(m_hTabCtrl) == 1)
-		{
-			RECT rc;
-
-			m_bShowTabBar = FALSE;
-
-			GetClientRect(m_hContainer,&rc);
-
-			SendMessage(m_hContainer,WM_SIZE,SIZE_RESTORED,
-				(LPARAM)MAKELPARAM(rc.right,rc.bottom));
-		}
-	}
-
 	return S_OK;
 }
 
@@ -799,40 +784,18 @@ void Explorerplusplus::AddDefaultTabIcons(HIMAGELIST himlTab)
 
 void Explorerplusplus::InsertNewTab(LPITEMIDLIST pidlDirectory,int iNewTabIndex,int iTabId)
 {
-	TCITEM		tcItem;
-	TCHAR		szTabName[MAX_PATH];
-	TCHAR		szExpandedTabText[MAX_PATH];
+	TCHAR szTabName[MAX_PATH], szExpandedTabText[MAX_PATH];
 	
-	/* If no custom name is set, use the folders name. */
 	GetDisplayName(pidlDirectory,szTabName,SHGDN_INFOLDER);
+	ReplaceCharacterWithString(szTabName,szExpandedTabText,SIZEOF_ARRAY(szExpandedTabText),'&',_T("&&"));
 
-	ReplaceCharacterWithString(szTabName,szExpandedTabText,
-		SIZEOF_ARRAY(szExpandedTabText),'&',_T("&&"));
-
-	/* Tab control insertion information. The folders name will be used
-	as the tab text. */
-	tcItem.mask			= TCIF_TEXT|TCIF_PARAM;
-	tcItem.pszText		= szExpandedTabText;
-	tcItem.lParam		= iTabId;
-
+	TCITEM tcItem;
+	tcItem.mask   =TCIF_TEXT|TCIF_PARAM;
+	tcItem.pszText=szExpandedTabText;
+	tcItem.lParam =iTabId;
 	SendMessage(m_hTabCtrl,TCM_INSERTITEM,(WPARAM)iNewTabIndex,(LPARAM)&tcItem);
 
 	SetTabIcon(iNewTabIndex,iTabId,pidlDirectory);
-
-	if(!m_bAlwaysShowTabBar)
-	{
-		if(TabCtrl_GetItemCount(m_hTabCtrl) > 1)
-		{
-			RECT rc;
-
-			m_bShowTabBar = TRUE;
-
-			GetClientRect(m_hContainer,&rc);
-
-			SendMessage(m_hContainer,WM_SIZE,SIZE_RESTORED,
-				(LPARAM)MAKELPARAM(rc.right,rc.bottom));
-		}
-	}
 }
 
 void Explorerplusplus::OnDuplicateTab(const int iTab)

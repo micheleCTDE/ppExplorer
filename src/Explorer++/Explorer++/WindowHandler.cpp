@@ -203,19 +203,11 @@ void Explorerplusplus::CreateMainToolbar(void)
 	AddStringsToMainToolbar();
 	InsertToolbarButtons();
 
-	if(!m_bLoadSettingsFromXML)
-	{
-		if(m_bAttemptToolbarRestore)
-		{
-			TBSAVEPARAMS	tbSave;
-
-			tbSave.hkr			= HKEY_CURRENT_USER;
-			tbSave.pszSubKey	= REG_SETTINGS_KEY;
-			tbSave.pszValueName	= _T("ToolbarState");
-
-			SendMessage(m_hMainToolbar,TB_SAVERESTORE,FALSE,(LPARAM)&tbSave);
-		}
-	}
+	TBSAVEPARAMS	tbSave;
+	tbSave.hkr			= HKEY_CURRENT_USER;
+	tbSave.pszSubKey	= REG_SETTINGS_KEY;
+	tbSave.pszValueName	= _T("ToolbarState");
+	SendMessage(m_hMainToolbar,TB_SAVERESTORE,FALSE,(LPARAM)&tbSave);
 }
 
 void Explorerplusplus::CreateAddressBar(void)
@@ -488,7 +480,6 @@ void Explorerplusplus::ResizeWindows(void)
 	SIZE_RESTORED,(LPARAM)MAKELPARAM(rc.right,rc.bottom));
 }
 
-/* TODO: This should be linked to OnSize(). */
 void Explorerplusplus::SetListViewInitialPosition(HWND hListView)
 {
 	RECT			rc;
@@ -513,36 +504,16 @@ void Explorerplusplus::SetListViewInitialPosition(HWND hListView)
 	GetWindowRect(m_hStatusBar,&rc);
 	IndentBottom+=GetRectHeight(&rc);
 
-	if(m_bShowFolders)
+	if (m_bShowFolders)
 	{
 		GetClientRect(m_hHolder,&rc);
 		IndentLeft = GetRectWidth(&rc);
 	}
 
-	IndentTop = iIndentRebar;
+	IndentTop=iIndentRebar+TAB_WINDOW_HEIGHT;
 
-	if(m_bShowTabBar)
-	{
-		if(!m_bShowTabBarAtBottom)
-		{
-			IndentTop += TAB_WINDOW_HEIGHT;
-		}
-	}
-
-	if(!m_bShowTabBarAtBottom)
-	{
-		SetWindowPos(hListView,NULL,IndentLeft,IndentTop,
-			MainWindowWidth - IndentLeft,MainWindowHeight -
-			IndentBottom - IndentTop,
-			SWP_HIDEWINDOW|SWP_NOZORDER);
-	}
-	else
-	{
-		SetWindowPos(hListView,NULL,IndentLeft,IndentTop,
-			MainWindowWidth - IndentLeft,MainWindowHeight -
-			IndentBottom - IndentTop - TAB_WINDOW_HEIGHT,
-			SWP_HIDEWINDOW|SWP_NOZORDER);
-	}
+	SetWindowPos(hListView,NULL,IndentLeft,IndentTop,MainWindowWidth-IndentLeft,
+				 MainWindowHeight-IndentBottom-IndentTop,SWP_HIDEWINDOW|SWP_NOZORDER);
 }
 
 void Explorerplusplus::ToggleFolders(void)

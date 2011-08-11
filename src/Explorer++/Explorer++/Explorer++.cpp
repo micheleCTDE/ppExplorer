@@ -80,7 +80,6 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	m_bTreeViewRightClick			= FALSE;
 	m_bTabBeenDragged				= FALSE;
 	m_bSavePreferencesToXMLFile		= FALSE;
-	m_bAttemptToolbarRestore		= FALSE;
 	m_bLanguageLoaded				= FALSE;
 	m_bListViewRenaming				= FALSE;
 	m_bTreeViewRenaming				= FALSE;
@@ -254,9 +253,6 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_ReplaceExplorerMode			= NDefaultFileManager::REPLACEEXPLORER_NONE;
 	m_bOneClickActivate				= FALSE;
 	m_OneClickActivateHoverTime		= DEFAULT_LISTVIEW_HOVER_TIME;
-	m_bAllowMultipleInstances		= TRUE;
-	m_bHandleZipFiles				= FALSE;
-	m_bCheckBoxSelection			= FALSE;
 	m_bForceSize					= FALSE;
 	m_SizeDisplayFormat				= SIZE_FORMAT_BYTES;
 	m_DoubleClickTab				= TABACTION_NONE;
@@ -275,12 +271,8 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bShowBookmarksToolbar			= FALSE;
 	m_bShowDrivesToolbar			= TRUE;
 	m_bShowApplicationToolbar		= FALSE;
-	m_bAlwaysShowTabBar				= TRUE;
-	m_bShowTabBar					= TRUE;
 	m_bLockToolbars					= TRUE;
 	m_TreeViewWidth					= DEFAULT_TREEVIEW_WIDTH;
-	m_bUseFullRowSelect				= FALSE;
-	m_bShowTabBarAtBottom			= FALSE;
 
 	/* Global options. */
 	m_bShowGridlinesGlobal			= TRUE;

@@ -183,28 +183,6 @@ void NListView::ActivateOneClickSelect(HWND hListView,BOOL bActivate,UINT uHover
 	}
 }
 
-void NListView::AddRemoveExtendedStyle(HWND hListView,DWORD dwStyle,BOOL bAdd)
-{
-	DWORD dwExtendedStyle = ListView_GetExtendedListViewStyle(hListView);
-
-	if(bAdd)
-	{
-		if((dwExtendedStyle & dwStyle) != dwStyle)
-		{
-			dwExtendedStyle |= dwStyle;
-		}
-	}
-	else
-	{
-		if((dwExtendedStyle & dwStyle) == dwStyle)
-		{
-			dwExtendedStyle &= ~dwStyle;
-		}
-	}
-
-	ListView_SetExtendedListViewStyle(hListView,dwExtendedStyle);
-}
-
 void NListView::SetBackgroundImage(HWND hListView,UINT uImage)
 {
 	TCHAR szModuleName[MAX_PATH];

@@ -4,7 +4,6 @@
 namespace NListView
 {
 	void	ActivateOneClickSelect(HWND hListView,BOOL bActivate,UINT uHoverTime);
-	void	AddRemoveExtendedStyle(HWND hListView,DWORD dwStyle,BOOL bAdd);
 	void	FocusItem(HWND hListView,int iItem,BOOL bFocus);
 	int		GetColumnCount(HWND hListView);
 	void	HandleInsertionMark(HWND hListView,int iItemFocus,POINT *ppt);

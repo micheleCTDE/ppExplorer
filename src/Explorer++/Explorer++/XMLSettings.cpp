@@ -65,20 +65,14 @@ will need to be changed correspondingly. */
 #define HASH_LOCKTOOLBARS			3842965076
 #define HASH_NEWTABDIRECTORY		3570078203
 #define HASH_SHOWAPPLICATIONTOOLBAR	101571053
-#define HASH_USEFULLROWSELECT		3780943197
 #define HASH_REPLACEEXPLORERMODE	2422294263
 #define HASH_HIDERECYCLEBINGLOBAL	3329734032
 #define HASH_HIDESYSVOLINFOGLOBAL	3592382252
-#define HASH_ALLOWMULTIPLEINSTANCES	3463984536
 #define HASH_ONECLICKACTIVATE		1118178238
 #define HASH_ONECLICKACTIVATEHOVERTIME	3023373873
 #define HASH_DRIVESTBDISPLAYICON	3967396711
-#define HASH_HANDLEZIPFILES			1074212343
-#define HASH_ALWAYSSHOWTABBAR		148004675
-#define HASH_CHECKBOXSELECTION		456677010
 #define HASH_FORCESIZE				1918861263
 #define HASH_SIZEDISPLAYFOMRAT		3548127263
-#define HASH_SHOWTABBARATBOTTOM		4099029340
 #define HASH_SYNCHRONIZETREEVIEWUNCPATH	3000075327
 #define HASH_LARGETOOLBARICONS		10895007
 #define HASH_DOUBLECLICKTAB			2498028029
@@ -180,13 +174,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	bstr = NULL;
 
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("AllowMultipleInstances"),NXMLSettings::EncodeBoolValue(m_bAllowMultipleInstances));
-
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("AlwaysShowTabBar"),NXMLSettings::EncodeBoolValue(m_bAlwaysShowTabBar));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("CheckBoxSelection"),NXMLSettings::EncodeBoolValue(m_bCheckBoxSelection));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DoubleClickBar"),NXMLSettings::EncodeIntValue(m_DoubleClickBar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DoubleClickTab"),NXMLSettings::EncodeIntValue(m_DoubleClickTab));
@@ -194,8 +181,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DrivesTBDisplayIcon"),NXMLSettings::EncodeBoolValue(m_bDrivesTBDisplayIcon));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ForceSize"),NXMLSettings::EncodeBoolValue(m_bForceSize));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HandleZipFiles"),NXMLSettings::EncodeBoolValue(m_bHandleZipFiles));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideRecycleBinGlobal"),NXMLSettings::EncodeBoolValue(m_bHideRecycleBinGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -236,15 +221,11 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowGridlinesGlobal"),NXMLSettings::EncodeBoolValue(m_bShowGridlinesGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowTabBarAtBottom"),NXMLSettings::EncodeBoolValue(m_bShowTabBarAtBottom));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowToolbar"),NXMLSettings::EncodeBoolValue(m_bShowMainToolbar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("SizeDisplayFormat"),NXMLSettings::EncodeIntValue(m_SizeDisplayFormat));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("SynchronizeTreeviewUNCPath"),NXMLSettings::EncodeBoolValue(m_bSynchronizeTreeviewUNCPath));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("UseFullRowSelect"),NXMLSettings::EncodeBoolValue(m_bUseFullRowSelect));
 
 	TBBUTTON tbButton;
 	TCHAR szButtonAttributeName[32];
@@ -1489,28 +1470,12 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	switch(uNameHash)
 	{
-	case HASH_ALLOWMULTIPLEINSTANCES:
-		m_bAllowMultipleInstances = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_ALWAYSSHOWTABBAR:
-		m_bAlwaysShowTabBar = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_CHECKBOXSELECTION:
-		m_bCheckBoxSelection = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
 	case HASH_DRIVESTBDISPLAYICON:
 		m_bDrivesTBDisplayIcon = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_FORCESIZE:
 		m_bForceSize = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_HANDLEZIPFILES:
-		m_bHandleZipFiles = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_HIDERECYCLEBINGLOBAL:
@@ -1574,10 +1539,6 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_bShowGridlinesGlobal = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_SHOWTABBARATBOTTOM:
-		m_bShowTabBarAtBottom = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
 	case HASH_SHOWTOOLBAR:
 		m_bShowMainToolbar = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
@@ -1604,10 +1565,6 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	case HASH_SYNCHRONIZETREEVIEWUNCPATH:
 		m_bSynchronizeTreeviewUNCPath = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_USEFULLROWSELECT:
-		m_bUseFullRowSelect = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_TOOLBARSTATE:
@@ -2158,93 +2115,4 @@ clean:
 	if (pNode) pNode->Release();
 
 	return TRUE;
-}
-
-BOOL LoadAllowMultipleInstancesFromXML(void)
-{
-	MSXML2::IXMLDOMDocument *pXMLDom;
-	TCHAR szConfigFile[MAX_PATH];
-	VARIANT_BOOL status;
-	VARIANT var;
-	BOOL bAllowMultipleInstances = TRUE;
-
-	pXMLDom = NXMLSettings::DomFromCOM();
-
-	if(!pXMLDom)
-		goto clean;
-
-	GetCurrentProcessImageName(szConfigFile,SIZEOF_ARRAY(szConfigFile));
-	PathRemoveFileSpec(szConfigFile);
-	PathAppend(szConfigFile,NExplorerplusplus::XML_FILENAME);
-
-	var = NXMLSettings::VariantString(szConfigFile);
-	pXMLDom->load(var,&status);
-
-	if(status != VARIANT_TRUE)
-		goto clean;
-
-	BSTR						bstr = NULL;
-	MSXML2::IXMLDOMNodeList		*pNodes = NULL;
-	MSXML2::IXMLDOMNode			*pNode = NULL;
-	MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
-	MSXML2::IXMLDOMNode			*pNodeAttribute = NULL;
-	BSTR						bstrName;
-	BSTR						bstrValue;
-	HRESULT						hr;
-	BOOL						bFound = FALSE;
-	long						length;
-
-	bstr = SysAllocString(L"//Settings/*");
-	pXMLDom->selectNodes(bstr,&pNodes);
-
-	if(!pNodes)
-	{
-		goto clean;
-	}
-	else
-	{
-		pNodes->get_length(&length);
-
-		for(long i = 0;i < length;i++)
-		{
-			if(bFound)
-				break;
-
-			pNodes->get_item(i,&pNode);
-
-			hr = pNode->get_attributes(&am);
-
-			if(SUCCEEDED(hr))
-			{
-				hr = am->get_item(0,&pNodeAttribute);
-
-				if(SUCCEEDED(hr))
-				{
-					/* Element name. */
-					pNodeAttribute->get_text(&bstrName);
-
-					/* Element value. */
-					pNode->get_text(&bstrValue);
-
-					if(lstrcmp(bstrName,_T("AllowMultipleInstances")) == 0)
-					{
-						bAllowMultipleInstances = NXMLSettings::DecodeBoolValue(bstrValue);
-
-						bFound = TRUE;
-					}
-
-					pNodeAttribute->Release();
-					pNodeAttribute = NULL;
-				}
-			}
-
-			pNode->Release();
-			pNode = NULL;
-		}
-	}
-
-clean:
-	if(&var) VariantClear(&var);
-
-	return bAllowMultipleInstances;
 }

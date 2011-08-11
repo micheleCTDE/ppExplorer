@@ -166,61 +166,34 @@ void Explorerplusplus::OnWindowCreate(void)
 	SetFocus(m_hActiveListView);
 }
 
-void Explorerplusplus::TestConfigFile(void)
+bool TestXMLConfigFileExistance(void)
 {
-	m_bLoadSettingsFromXML = TestConfigFileInternal();
-}
-
-BOOL TestConfigFileInternal(void)
-{
-	HANDLE	hConfigFile;
-	TCHAR	szConfigFile[MAX_PATH];
-	BOOL	bLoadSettingsFromXML = FALSE;
-
-	/* To ensure the configuration file is loaded from the same directory
-	as the executable, determine the fully qualified path of the executable,
-	then save the configuration file in that directory. */
+	/* To ensure the configuration file is loaded from the same directory as the executable, determine the 
+	   fully qualified path of the executable, then save the configuration file in that directory. */
+	TCHAR szConfigFile[MAX_PATH];
 	GetCurrentProcessImageName(szConfigFile,SIZEOF_ARRAY(szConfigFile));
-
 	PathRemoveFileSpec(szConfigFile);
 	PathAppend(szConfigFile,NExplorerplusplus::XML_FILENAME);
-
-	hConfigFile = CreateFile(szConfigFile,GENERIC_READ,FILE_SHARE_READ,NULL,
-		OPEN_EXISTING,0,NULL);
-
-	if(hConfigFile != INVALID_HANDLE_VALUE)
+	HANDLE hConfigFile=CreateFile(szConfigFile,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
+	if (hConfigFile!=INVALID_HANDLE_VALUE)
 	{
-		bLoadSettingsFromXML = TRUE;
-
 		CloseHandle(hConfigFile);
+		return true;
 	}
 
-	return bLoadSettingsFromXML;
+	return false;
 }
 
 void Explorerplusplus::LoadAllSettings(ILoadSave **pLoadSave)
 {
-	/* Tests for the existence of the configuration
-	file. If the file is present, a flag is set
-	indicating that the config file should be used
-	to load settings. */
-	TestConfigFile();
-
-	/* Initialize the LoadSave interface. Note
-	that this interface must be regenerated when
-	saving, as it's possible for the save/load
-	methods to be different. */
-	if(m_bLoadSettingsFromXML)
+	if (TestXMLConfigFileExistance())
 	{
-		*pLoadSave = new CLoadSaveXML(this,TRUE);
-
-		/* When loading from the config file, also
-		set the option to save back to it on exit. */
-		m_bSavePreferencesToXMLFile = TRUE;
+		*pLoadSave=new CLoadSaveXML(this,TRUE);
+		m_bSavePreferencesToXMLFile=TRUE;
 	}
 	else
 	{
-		*pLoadSave = new CLoadSaveRegistry(this);
+		*pLoadSave=new CLoadSaveRegistry(this);
 	}
 
 	(*pLoadSave)->LoadBookmarks();
@@ -578,16 +551,9 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bO
 
 	if(SUCCEEDED(hr))
 	{
-		if((uAttributes & SFGAO_FOLDER) && (uAttributes & SFGAO_STREAM) &&
-			!m_bHandleZipFiles)
+		if ((uAttributes & SFGAO_FOLDER) && (uAttributes & SFGAO_STREAM))
 		{
-			/* Don't open zip file as folder. */
-			OpenFileItem(pidlItem,EMPTY_STRING);
-		}
-		else if(((uAttributes & SFGAO_FOLDER) && (uAttributes & SFGAO_STREAM)
-			&& m_bHandleZipFiles))
-		{
-			/* Open zip file as folder. */
+			// Open zip file as folder
 			OpenFolderItem(pidlItem,bOpenInNewTab,bOpenInNewWindow);
 		}
 		else if(((uAttributes & SFGAO_FOLDER) && !bControlPanelParent))
@@ -620,20 +586,12 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bO
 				without some way of stopping. */
 				if(SUCCEEDED(hr))
 				{
-					/* If the link points to a zip file, we need to check the 
-					   "m_bHandleZipFiles" property */
-					if(((uAttributes & SFGAO_FOLDER) && !(uAttributes & SFGAO_STREAM)) ||
-						((uAttributes & SFGAO_FOLDER) && (uAttributes & SFGAO_STREAM) &&
-					    m_bHandleZipFiles))
+					if (uAttributes & SFGAO_FOLDER)
 					{
-						LPITEMIDLIST	pidlTarget = NULL;
-
-						hr = GetIdlFromParsingName(szTargetPath,&pidlTarget);
-
-						if(SUCCEEDED(hr))
+						LPITEMIDLIST pidlTarget;
+						if (GetIdlFromParsingName(szTargetPath,&pidlTarget))
 						{
 							OpenFolderItem(pidlTarget,bOpenInNewTab,bOpenInNewWindow);
-
 							CoTaskMemFree(pidlTarget);
 						}
 					}
@@ -781,14 +739,12 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 {
 	RECT			rc;
 	TCITEM			tcItem;
-	UINT			uFlags;
 	int				IndentBottom = 0;
 	int				IndentTop = 0;
 	int				IndentLeft = 0;
 	int				iIndentRebar = 0;
 	int				iHolderWidth;
 	int				iHolderHeight;
-	int				iHolderTop;
 	int				iTabBackingWidth;
 	int				iTabBackingLeft;
 	int				nTabs;
@@ -806,56 +762,29 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 	if(m_bShowFolders)
 	{
 		GetClientRect(m_hHolder,&rc);
-		IndentLeft = GetRectWidth(&rc);
+		IndentLeft=GetRectWidth(&rc);
 	}
 
-	IndentTop = iIndentRebar;
-
-	if(m_bShowTabBar)
-	{
-		if(!m_bShowTabBarAtBottom)
-		{
-			IndentTop += TAB_WINDOW_HEIGHT;
-		}
-	}
+	IndentTop=iIndentRebar+TAB_WINDOW_HEIGHT;
 
 	/* <---- Tab control + backing ----> */
 	iTabBackingLeft = IndentLeft;
 	iTabBackingWidth = MainWindowWidth - IndentLeft;
 
-	uFlags = m_bShowTabBar?SWP_SHOWWINDOW:SWP_HIDEWINDOW;
+	UINT uFlags=SWP_SHOWWINDOW;
 
-	int iTabTop;
-
-	if(!m_bShowTabBarAtBottom)
-	{
-		iTabTop = iIndentRebar;
-	}
-	else
-	{
-		iTabTop = MainWindowHeight - IndentBottom - TAB_WINDOW_HEIGHT;
-	}
-
-	/* If we're showing the tab bar at the bottom of the listview,
-	the only thing that will change is the top coordinate. */
-	SetWindowPos(m_hTabBacking,NULL,iTabBackingLeft,
-		iTabTop,iTabBackingWidth,
-		TAB_WINDOW_HEIGHT,uFlags);
-
-	SetWindowPos(m_hTabCtrl,NULL,0,0,iTabBackingWidth,
-		TAB_WINDOW_HEIGHT,SWP_SHOWWINDOW|SWP_NOZORDER);
-
-	iHolderTop = iIndentRebar;
+	SetWindowPos(m_hTabBacking,NULL,iTabBackingLeft,iIndentRebar,iTabBackingWidth,TAB_WINDOW_HEIGHT,uFlags);
+	SetWindowPos(m_hTabCtrl,NULL,0,0,iTabBackingWidth,TAB_WINDOW_HEIGHT,SWP_SHOWWINDOW|SWP_NOZORDER);
 
 	/* <---- Holder window + child windows ----> */
-	iHolderHeight=MainWindowHeight - IndentBottom - iHolderTop;
+	iHolderHeight=MainWindowHeight-IndentBottom-iIndentRebar;
 	iHolderWidth =m_TreeViewWidth;
 
 	// Holder
-	SetWindowPos(m_hHolder,NULL,0,iHolderTop,iHolderWidth,iHolderHeight,SWP_NOZORDER);
+	SetWindowPos(m_hHolder,NULL,0,iIndentRebar,iHolderWidth,iHolderHeight,SWP_NOZORDER);
 
 	// Treeview label
-	HDC hdcTreeViewLabel = GetDC(m_hTreeViewLabel);
+	HDC hdcTreeViewLabel=GetDC(m_hTreeViewLabel);
 
     SelectObject(hdcTreeViewLabel,m_hTreeViewLabelFont);
 
@@ -895,32 +824,12 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 		tcItem.mask = TCIF_PARAM;
 		TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
 
-		uFlags = SWP_NOZORDER;
+		uFlags=SWP_NOZORDER;
+		if ((int)tcItem.lParam==m_iObjectIndex)
+			uFlags|=SWP_SHOWWINDOW;
 
-		if((int)tcItem.lParam == m_iObjectIndex)
-			uFlags |= SWP_SHOWWINDOW;
-
-		if(!m_bShowTabBarAtBottom)
-		{
-			SetWindowPos(m_hListView[(int)tcItem.lParam],NULL,IndentLeft,IndentTop,
-				MainWindowWidth - IndentLeft,MainWindowHeight - IndentBottom - IndentTop,
-				uFlags);
-		}
-		else
-		{
-			if(m_bShowTabBar)
-			{
-				SetWindowPos(m_hListView[(int)tcItem.lParam],NULL,IndentLeft,IndentTop,
-					MainWindowWidth - IndentLeft,MainWindowHeight - IndentBottom - IndentTop - TAB_WINDOW_HEIGHT,
-					uFlags);
-			}
-			else
-			{
-				SetWindowPos(m_hListView[(int)tcItem.lParam],NULL,IndentLeft,IndentTop,
-					MainWindowWidth - IndentLeft,MainWindowHeight - IndentBottom - IndentTop,
-					uFlags);
-			}
-		}
+		SetWindowPos(m_hListView[(int)tcItem.lParam],NULL,IndentLeft,IndentTop,MainWindowWidth-IndentLeft,
+					 MainWindowHeight-IndentBottom-IndentTop,uFlags);
 	}
 
 

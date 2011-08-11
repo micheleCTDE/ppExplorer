@@ -221,8 +221,7 @@ void Explorerplusplus::HandleMainWindowText(void)
 	TCHAR	szTitle[512];
 	TCHAR	szFolderDisplayName[MAX_PATH];
 
-	/* Don't show full paths for virtual folders (as only the folders
-	GUID will be shown). */
+	/* Don't show full paths for virtual folders (as only the foldersGUID will be shown). */
 	if (!m_pActiveShellBrowser->InVirtualFolder())
 	{
 		GetDisplayName(m_CurrentDirectory,szFolderDisplayName,SHGDN_FORPARSING);

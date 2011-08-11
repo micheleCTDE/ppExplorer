@@ -28,42 +28,18 @@ LRESULT	(CALLBACK *DefaultListViewProc)(HWND,UINT,WPARAM,LPARAM);
 
 HWND Explorerplusplus::CreateAndSubclassListView(HWND hParent,DWORD Style)
 {
-	HWND hListView;
-	DWORD dwExtendedStyle;
-	IImageList *pImageList = NULL;
+	HWND hListView = CreateListView(hParent,Style);
 
-	hListView = CreateListView(hParent,Style);
-
+	IImageList *pImageList;
 	SHGetImageList(SHIL_SMALL,IID_IImageList,(void **)&pImageList);
 	ListView_SetImageList(hListView,(HIMAGELIST)pImageList,LVSIL_SMALL);
 	pImageList->Release();
 
-	dwExtendedStyle = ListView_GetExtendedListViewStyle(hListView);
-
-	/* If the user has selected to turn on full row
-	select, add the style to the listview. */
-	if(m_bUseFullRowSelect)
-	{
-		dwExtendedStyle |= LVS_EX_FULLROWSELECT;
-	}
-
-	if(m_bCheckBoxSelection)
-	{
-		dwExtendedStyle |= LVS_EX_CHECKBOXES;
-	}
-
-	ListView_SetExtendedListViewStyle(hListView,
-		dwExtendedStyle);
-
-	/* Set the listview to the Windows Explorer theme
-	used in Windows Vista. */
 	SetWindowTheme(hListView,L"Explorer",NULL);
-
 	return hListView;
 }
 
-LRESULT CALLBACK ListViewSubclassProcStub(HWND ListView,
-UINT msg,WPARAM wParam,LPARAM lParam)
+LRESULT CALLBACK ListViewSubclassProcStub(HWND ListView,UINT msg,WPARAM wParam,LPARAM lParam)
 {
 	ListViewInfo_t	*plvi = NULL;
 	Explorerplusplus		*pContainer = NULL;
@@ -76,8 +52,7 @@ UINT msg,WPARAM wParam,LPARAM lParam)
 	return pContainer->ListViewSubclassProc(ListView,msg,wParam,lParam);
 }
 
-LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,
-UINT msg,WPARAM wParam,LPARAM lParam)
+LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,WPARAM wParam,LPARAM lParam)
 {
 	switch(msg)
 	{

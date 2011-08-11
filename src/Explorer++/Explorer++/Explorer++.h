@@ -548,7 +548,6 @@ private:
 	void					ApplyToolbarSettings(void);
 	void					AddStyleToToolbar(UINT *fStyle,UINT fStyleToAdd);
 	void					SetDefaultValues(void);
-	void					TestConfigFile(void);
 	void					SaveTabSettingsToRegistry(void);
 	int						LoadTabSettingsFromRegistry(void);
 	void					LoadColumnFromRegistry(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> *pColumns);
@@ -784,7 +783,6 @@ private:
 	BOOL					m_bSelectingTreeViewDirectory;
 	BOOL					m_bInVirtualFolder;
 	BOOL					m_bStickySelection;
-	BOOL					m_bAttemptToolbarRestore;
 	BOOL					m_bLanguageLoaded;
 	BOOL					m_bTreeViewOpenInNewTab;
 	unsigned int			m_TreeViewWidth;
@@ -794,9 +792,6 @@ private:
 	int						m_iTabSelectedItem;
 
 	std::list<ViewMode_t>	m_ViewModes;
-
-	/* Initialization. */
-	BOOL					m_bLoadSettingsFromXML;
 
 	/* Internal tab state. */
 	UINT					m_uTabMap[MAX_TABS];
@@ -809,20 +804,13 @@ private:
 	BOOL					m_bShowBookmarksToolbar;
 	BOOL					m_bShowDrivesToolbar;
 	BOOL					m_bShowApplicationToolbar;
-	BOOL					m_bAlwaysShowTabBar;
-	BOOL					m_bShowTabBar;
 	BOOL					m_bUnlockFolders;
 	BOOL					m_bTreeViewShowZipFolders;
 	BOOL					m_bSavePreferencesToXMLFile;
 	BOOL					m_bLockToolbars;
-	BOOL					m_bUseFullRowSelect;
 	BOOL					m_bOneClickActivate;
 	UINT					m_OneClickActivateHoverTime;
-	BOOL					m_bAllowMultipleInstances;
-	BOOL					m_bHandleZipFiles;
-	BOOL					m_bCheckBoxSelection;
 	BOOL					m_bForceSize;
-	BOOL					m_bShowTabBarAtBottom;
 	BOOL					m_bSynchronizeTreeviewUNCPath;
 	BOOL					m_bLargeToolbarIcons;
 	bool					m_bDrivesTBDisplayIcon;

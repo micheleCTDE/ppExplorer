@@ -142,22 +142,11 @@ HRESULT Explorerplusplus::RestoreTabs(ILoadSave *pLoadSave)
 		HandleDirectoryMonitoring((int)tcItem.lParam);
 	}
 
-	if(!m_bAlwaysShowTabBar)
-	{
-		if(nTabsCreated == 1)
-		{
-			m_bShowTabBar = FALSE;
-		}
-	}
+	// m_iLastSelectedTab is the tab that was selected when the	program was last closed
+	if (m_iLastSelectedTab>=TabCtrl_GetItemCount(m_hTabCtrl) || m_iLastSelectedTab<0)
+		m_iLastSelectedTab=0;
 
-	/* m_iLastSelectedTab is the tab that was selected when the
-	program was last closed. */
-	if(m_iLastSelectedTab >= TabCtrl_GetItemCount(m_hTabCtrl) ||
-		m_iLastSelectedTab < 0)
-		m_iLastSelectedTab = 0;
-
-	/* Set the focus back to the tab that had the focus when the program
-	was last closed. */
+	// Set the focus back to the tab that had the focus when the program was last closed
 	TabCtrl_SetCurSel(m_hTabCtrl,m_iLastSelectedTab);
 
 	m_iTabSelectedItem = m_iLastSelectedTab;
