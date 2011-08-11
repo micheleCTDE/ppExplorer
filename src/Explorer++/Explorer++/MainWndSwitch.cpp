@@ -1043,10 +1043,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		case IDM_APP_PROPERTIES:
 			ApplicationToolbarShowItemProperties(m_iSelectedRClick);
 			break;
-
-		case IDM_DRIVETB_REFRESH:
-			RefreshDrivesToolbar();
-			break;
 	}
 
 	switch(HIWORD(wParam))

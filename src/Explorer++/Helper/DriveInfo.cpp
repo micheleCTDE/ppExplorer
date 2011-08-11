@@ -227,34 +227,60 @@ RETRIEVAL_POINTERS_BUFFER *pRetrievalPointers,DWORD BufSize)
 
 LONG GetClusterSize(TCHAR *Drive)
 {
-	DWORD SectorsPerCluster;
-	DWORD BytesPerSector;
-
+	DWORD SectorsPerCluster, BytesPerSector;
 	GetDiskFreeSpace(Drive,&SectorsPerCluster,&BytesPerSector,NULL,NULL);
-
 	return BytesPerSector * SectorsPerCluster;
 }
 
 LONG GetSectorSize(TCHAR *Drive)
 {
 	DWORD BytesPerSector;
-
 	GetDiskFreeSpace(Drive,NULL,&BytesPerSector,NULL,NULL);
-
 	return BytesPerSector;
 }
 
-TCHAR GetDriveNameFromMask(ULONG unitmask)
+TCHAR GetFirstDriveNameFromMask(const ULONG ulUnitmask, int &iBitIndex)
 {
-	int BitNum = 0;
-
-	while(!(unitmask & 0x1))
+	if (!ulUnitmask)
 	{
-		unitmask >>= 1;
-		BitNum++;
+		iBitIndex=-1;
+		return '\0';
 	}
 
-	return (TCHAR)BitNum + 'A';
+	iBitIndex=0;
+	ULONG ulMask=ulUnitmask;
+	while (!(ulMask & 0x1))
+	{
+		ulMask>>=1;
+		iBitIndex++;
+	}
+	return (TCHAR)('A'+iBitIndex);
+}
+
+TCHAR GetNextDriveNameFromMask(const ULONG ulUnitmask, int &iBitIndex)
+{
+	if (!ulUnitmask || iBitIndex<0)
+	{
+		iBitIndex=-1;
+		return '\0';
+	}
+
+	iBitIndex++;
+	ULONG ulMask=ulUnitmask;
+	for (int i=0; i<iBitIndex; i++)
+		ulMask>>=1;
+	if (!ulMask)
+	{
+		iBitIndex=-1;
+		return '\0';
+	}
+
+	while (!(ulMask & 0x1))
+	{
+		ulMask>>=1;
+		iBitIndex++;
+	}
+	return (TCHAR)('A'+iBitIndex);
 }
 
 int GetNumberOfUsedPartitions(DRIVE_LAYOUT_INFORMATION_EX *pDriveLayout)

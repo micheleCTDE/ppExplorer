@@ -871,8 +871,8 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 				}
 
 				// Drives toolbar
-				if(m_bDrivesTBDisplayName)
-					CheckDlgButton(hDlg,IDC_DRIVES_DISPLAY_NAME,BST_CHECKED);
+				if(m_bDrivesTBDisplayIcon)
+					CheckDlgButton(hDlg,IDC_DRIVES_DISPLAY_ICON,BST_CHECKED);
 			}
 			break;
 
@@ -883,7 +883,7 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 			case IDC_TABS_COMBO_MIDDLECLICK_TAB:
 			case IDC_TABS_COMBO_DOUBLECLICK_BAR:
 			case IDC_TABS_COMBO_MIDDLECLICK_BAR:
-			case IDC_DRIVES_DISPLAY_NAME:
+			case IDC_DRIVES_DISPLAY_ICON:
 				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 				break;
 			}
@@ -921,11 +921,9 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 						iSel = (int)SendMessage(hCBMiddleClickBar,CB_GETCURSEL,0,0);
 						m_MiddleClickBar = (TabActionType_t)SendMessage(hCBMiddleClickBar,CB_GETITEMDATA,iSel,0);
 
-						m_bDrivesTBDisplayName = (IsDlgButtonChecked(hDlg,IDC_DRIVES_DISPLAY_NAME)
-							== BST_CHECKED);
+						m_bDrivesTBDisplayIcon=(IsDlgButtonChecked(hDlg,IDC_DRIVES_DISPLAY_ICON)==BST_CHECKED);
 						
-						// Refresh drives toolbar icon since the option for "displaying names"
-						// could have changed
+						// Refresh drives toolbar icon since the option for "displaying names" could have changed
 						DrivesToolbarRefreshAllIcons(); 
 
 						SaveAllSettings();

@@ -99,7 +99,6 @@ public:
 	LRESULT CALLBACK	RebarSubclass(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	BookmarksToolbarSubclass(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	DrivesToolbarSubclass(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam);
-	LRESULT CALLBACK	ApplicationToolbarSubclass(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	TabBackingProc(HWND hTabCtrl,UINT msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	TreeViewHolderProc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	TabSubclassProc(HWND hTab,UINT msg,WPARAM wParam,LPARAM lParam);
@@ -356,7 +355,6 @@ private:
 	void					OnApplicationToolbarCommand(WPARAM wParam,LPARAM lParam);
 	void					OnApplicationToolbarRClick(void);
 	void					OnDrivesToolbarCommand(WPARAM wParam,LPARAM lParam);
-	void					OnDrivesToolbarRClick(void);
 	void					OnAddressBarGo(void);
 	void					OnSortByAscending(bool bSortAscending);
 	void					OnPreviousWindow(void);
@@ -517,13 +515,10 @@ private:
 
 	/* Drives toolbar. */
 	void					InsertDrivesIntoDrivesToolbar(void);
-	LRESULT					InsertDriveIntoDrivesToolbar(TCHAR *szDrive);
-	LRESULT					RemoveDriveFromDrivesToolbar(TCHAR *szDrive);
+	void					InsertDriveIntoDrivesToolbar(TCHAR *szDrive);
+	void					RemoveDriveFromDrivesToolbar(TCHAR *szDrive);
 	void					UpdateDrivesToolbarIcon(TCHAR *szDrive);
 	void					DrivesToolbarRefreshAllIcons(void);
-	void					DrivesToolbarUpdateVolumeLabel(TBBUTTON tbButton,const TCHAR *szDrive);
-	BOOL					DrivesToolbarAddVolumeLabel(const TCHAR *szDrive,TCHAR *szDisplayName,const int iDisplayNameSize);
-	void					RefreshDrivesToolbar();
 
 	/* Control creation. */
 	HWND					CreateAndSubclassListView(HWND hParent,DWORD Style);
@@ -830,7 +825,7 @@ private:
 	BOOL					m_bShowTabBarAtBottom;
 	BOOL					m_bSynchronizeTreeviewUNCPath;
 	BOOL					m_bLargeToolbarIcons;
-	BOOL					m_bDrivesTBDisplayName;
+	bool					m_bDrivesTBDisplayIcon;
 	SizeDisplayFormat_t		m_SizeDisplayFormat;
 	TabActionType_t			m_DoubleClickTab;
 	TabActionType_t			m_MiddleClickTab;

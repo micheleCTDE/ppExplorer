@@ -500,88 +500,63 @@ HRESULT Explorerplusplus::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 
 	switch(wParam)
 	{
-		/* Device has being added/inserted into the system. Update the
-		drives toolbar as necessary. */
+		/* Device has being added/inserted into the system. Update the drives toolbar as necessary. */
 		case DBT_DEVICEARRIVAL:
 			{
-				DEV_BROADCAST_HDR *dbh = NULL;
-
-				dbh = (DEV_BROADCAST_HDR *)lParam;
-
-				if(dbh->dbch_devicetype == DBT_DEVTYP_VOLUME)
+				DEV_BROADCAST_HDR *dbh=(DEV_BROADCAST_HDR*)lParam;
+				if (dbh->dbch_devicetype==DBT_DEVTYP_VOLUME)
 				{
-					DEV_BROADCAST_VOLUME	*pdbv = NULL;
-					TCHAR					chDrive;
-					TCHAR					szDrive[4];
+					DEV_BROADCAST_VOLUME *pdbv=(DEV_BROADCAST_VOLUME*)dbh;
 
-					pdbv = (DEV_BROADCAST_VOLUME *)dbh;
-
-					/* Build a string that will form the drive name. */
-					chDrive = GetDriveNameFromMask(pdbv->dbcv_unitmask);
-					StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),
-						_T("%c:\\"),chDrive);
-
-					/* Is there a change in media, or a change
-					in the physical device?
-					If this is only a change in media, simply
-					update any icons that may need updating;
-					else if this is a change in the physical
-					device, add the device in the required
-					areas. */
-					if(pdbv->dbcv_flags & DBTF_MEDIA)
+					TCHAR chDrive, szDrive[4];
+					int iBitIndex=-1;
+					chDrive=GetFirstDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
+					while (iBitIndex!=-1)
 					{
-						UpdateDrivesToolbarIcon(szDrive);
-					}
-					else
-					{
-						/* Add the drive to the toolbar. The button
-						will automatically be inserted into its
-						correct, sorted position. */
-						InsertDriveIntoDrivesToolbar(szDrive);
+						StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
 
-						UpdateToolbarBandSizing(m_hMainRebar,m_hDrivesToolbar);
+						if(pdbv->dbcv_flags & DBTF_MEDIA)
+						{	// Media changed (es. new CD)
+							UpdateDrivesToolbarIcon(szDrive);
+						}
+						else
+						{	// Drive inserted
+							InsertDriveIntoDrivesToolbar(szDrive);
+						}
+
+						chDrive=GetNextDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 					}
 				}
+				return TRUE;
 			}
 			break;
 
 		case DBT_DEVICEREMOVECOMPLETE:
 			{
-				DEV_BROADCAST_HDR				*dbh = NULL;
-
-				dbh = (DEV_BROADCAST_HDR *)lParam;
-
-				switch(dbh->dbch_devicetype)
+				DEV_BROADCAST_HDR *dbh=(DEV_BROADCAST_HDR *)lParam;
+				if (dbh->dbch_devicetype==DBT_DEVTYP_VOLUME)
 				{
-					case DBT_DEVTYP_VOLUME:
-						{
-							DEV_BROADCAST_VOLUME	*pdbv = NULL;
-							TCHAR					chDrive;
-							TCHAR					szDrive[4];
+					DEV_BROADCAST_VOLUME *pdbv=(DEV_BROADCAST_VOLUME*)dbh;
 
-							pdbv = (DEV_BROADCAST_VOLUME *)dbh;
+					TCHAR chDrive, szDrive[4];
+					int iBitIndex=-1;
+					chDrive=GetFirstDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
+					while (iBitIndex!=-1)
+					{
+						StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
 
-							/* Build a string that will form the drive name. */
-							chDrive = GetDriveNameFromMask(pdbv->dbcv_unitmask);
-							StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
-
-							/* Media changed or drive removed? */
-							if(pdbv->dbcv_flags & DBTF_MEDIA)
-							{
-								UpdateDrivesToolbarIcon(szDrive);
-							}
-							else
-							{
-								/* The device was removed from the system.
-								Remove its button from the drive toolbar. */
-								RemoveDriveFromDrivesToolbar(szDrive);
-
-								UpdateToolbarBandSizing(m_hMainRebar,m_hDrivesToolbar);
-							}
+						if(pdbv->dbcv_flags & DBTF_MEDIA)
+						{	// Media changed (es. new CD)
+							UpdateDrivesToolbarIcon(szDrive);
 						}
-						break;
-				}
+						else
+						{	// Drive removed
+							RemoveDriveFromDrivesToolbar(szDrive);
+						}
 
+						chDrive=GetNextDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
+					}
+				}
 				return TRUE;
 			}
 			break;

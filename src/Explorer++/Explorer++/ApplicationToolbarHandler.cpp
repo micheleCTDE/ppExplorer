@@ -43,40 +43,6 @@ static enum AppTBSPSEnum
 
 static void CheckBufferAndCopy(TCHAR *&szDestBuf,int &iDestBufLgh,int &iCurrentPos,const TCHAR *szSrc);
 
-LRESULT CALLBACK ApplicationToolbarSubclassStub(HWND hwnd,UINT uMsg,
-			WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
-{
-	Explorerplusplus *pContainer = (Explorerplusplus *)dwRefData;
-
-	return pContainer->ApplicationToolbarSubclass(hwnd,uMsg,wParam,lParam);
-}
-
-LRESULT CALLBACK Explorerplusplus::ApplicationToolbarSubclass(HWND hwnd,
-			UINT uMsg,WPARAM wParam,LPARAM lParam)
-{
-	switch(uMsg)
-	{
-		case WM_LBUTTONUP:
-			{
-			DWORD dwPos;
-			POINT ptCursor;
-			int iIndex;
-
-			dwPos = GetMessagePos();
-			ptCursor.x = GET_X_LPARAM(dwPos);
-			ptCursor.y = GET_Y_LPARAM(dwPos);
-			MapWindowPoints(HWND_DESKTOP,m_hApplicationToolbar,&ptCursor,1);
-
-			iIndex = (int)SendMessage(m_hApplicationToolbar,TB_HITTEST,0,(LPARAM)&ptCursor);
-
-			ApplicationToolbarOpenItem(iIndex,EMPTY_STRING);
-			}
-			break;
-	}
-
-	return DefSubclassProc(hwnd,uMsg,wParam,lParam);
-}
-
 void Explorerplusplus::CreateApplicationToolbar(void)
 {
 	HIMAGELIST	himlSmall;
@@ -84,8 +50,6 @@ void Explorerplusplus::CreateApplicationToolbar(void)
 	m_hApplicationToolbar = CreateToolbar(m_hMainRebar,ApplicationToolbarStyles,
 		TBSTYLE_EX_MIXEDBUTTONS|TBSTYLE_EX_DRAWDDARROWS|
 		TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS);
-
-	SetWindowSubclass(m_hApplicationToolbar,ApplicationToolbarSubclassStub,0,(DWORD_PTR)this);
 
 	SendMessage(m_hApplicationToolbar,TB_SETBITMAPSIZE,0,MAKELONG(16,16));
 	SendMessage(m_hApplicationToolbar,TB_BUTTONSTRUCTSIZE,(WPARAM)sizeof(TBBUTTON),0);
@@ -371,7 +335,6 @@ void Explorerplusplus::ApplicationToolbarRefreshButton(int iItem)
 	TBBUTTON tbButton;
 	if (SendMessage(m_hApplicationToolbar,TB_GETBUTTON,iItem,(LPARAM)&tbButton))
 	{
-		TBBUTTONINFO tbi;
 		SHFILEINFO shfi;
 		TCHAR szExpandedPath[MAX_PATH];
 		ApplicationButton_t	*pab = (ApplicationButton_t *)tbButton.dwData;
@@ -379,6 +342,7 @@ void Explorerplusplus::ApplicationToolbarRefreshButton(int iItem)
 		MyExpandEnvironmentStrings(pab->szCommand, szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
 		SHGetFileInfo(szExpandedPath,0,&shfi,sizeof(shfi), SHGFI_SYSICONINDEX);
 
+		TBBUTTONINFO tbi;
 		tbi.cbSize =sizeof(tbi);
 		tbi.dwMask =TBIF_IMAGE|TBIF_STYLE;
 		tbi.iImage =shfi.iIcon;

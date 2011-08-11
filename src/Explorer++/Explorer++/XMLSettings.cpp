@@ -72,7 +72,7 @@ will need to be changed correspondingly. */
 #define HASH_ALLOWMULTIPLEINSTANCES	3463984536
 #define HASH_ONECLICKACTIVATE		1118178238
 #define HASH_ONECLICKACTIVATEHOVERTIME	3023373873
-#define HASH_DRIVESTBDISPLAYNAME    3967574143
+#define HASH_DRIVESTBDISPLAYICON	3967396711
 #define HASH_HANDLEZIPFILES			1074212343
 #define HASH_ALWAYSSHOWTABBAR		148004675
 #define HASH_CHECKBOXSELECTION		456677010
@@ -191,7 +191,7 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DoubleClickTab"),NXMLSettings::EncodeIntValue(m_DoubleClickTab));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DrivesTBDisplayName"),NXMLSettings::EncodeBoolValue(m_bDrivesTBDisplayName));
+	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DrivesTBDisplayIcon"),NXMLSettings::EncodeBoolValue(m_bDrivesTBDisplayIcon));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ForceSize"),NXMLSettings::EncodeBoolValue(m_bForceSize));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -1501,8 +1501,8 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_bCheckBoxSelection = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_DRIVESTBDISPLAYNAME:
-		m_bDrivesTBDisplayName = NXMLSettings::DecodeBoolValue(wszValue);
+	case HASH_DRIVESTBDISPLAYICON:
+		m_bDrivesTBDisplayIcon = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_FORCESIZE:

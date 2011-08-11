@@ -1755,78 +1755,64 @@ void CFolderView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 	{
 		switch(wParam)
 		{
-			/* Device has being added/inserted into the system. Update the
-			drives toolbar as necessary. */
-		case DBT_DEVICEARRIVAL:
-			{
-				DEV_BROADCAST_HDR *dbh = NULL;
-
-				dbh = (DEV_BROADCAST_HDR *)lParam;
-
-				if(dbh->dbch_devicetype == DBT_DEVTYP_VOLUME)
+			// Device has being added/inserted. Update the drives toolbar as necessary
+			case DBT_DEVICEARRIVAL:
 				{
-					DEV_BROADCAST_VOLUME	*pdbv = NULL;
-					TCHAR					chDrive;
-					TCHAR					szDrive[4];
-
-					pdbv = (DEV_BROADCAST_VOLUME *)dbh;
-
-					/* Build a string that will form the drive name. */
-					chDrive = GetDriveNameFromMask(pdbv->dbcv_unitmask);
-					StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),
-						_T("%c:\\"),chDrive);
-
-					if(pdbv->dbcv_flags & DBTF_MEDIA)
+					DEV_BROADCAST_HDR *dbh=(DEV_BROADCAST_HDR*)lParam;
+					if (dbh->dbch_devicetype==DBT_DEVTYP_VOLUME)
 					{
-						UpdateDriveIcon(szDrive);
-					}
-					else
-					{
-						OnFileActionAdded(szDrive);
+						DEV_BROADCAST_VOLUME *pdbv=(DEV_BROADCAST_VOLUME*)dbh;
+
+						TCHAR chDrive, szDrive[4];
+						int iBitIndex=-1;
+						chDrive=GetFirstDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
+						while (iBitIndex!=-1)
+						{
+							StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
+
+							if(pdbv->dbcv_flags & DBTF_MEDIA)
+							{	// Media changed (es. new CD)
+								UpdateDriveIcon(szDrive);
+							}
+							else
+							{	// Drive inserted
+								OnFileActionAdded(szDrive);
+							}
+
+							chDrive=GetNextDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
+						}
 					}
 				}
-			}
-			break;
+				break;
 
-		case DBT_DEVICEREMOVECOMPLETE:
-			{
-				DEV_BROADCAST_HDR				*dbh = NULL;
-
-				dbh = (DEV_BROADCAST_HDR *)lParam;
-
-				if(dbh->dbch_devicetype == DBT_DEVTYP_VOLUME)
+			case DBT_DEVICEREMOVECOMPLETE:
 				{
-					DEV_BROADCAST_VOLUME	*pdbv = NULL;
-					TCHAR					chDrive;
-					TCHAR					szDrive[4];
-
-					pdbv = (DEV_BROADCAST_VOLUME *)dbh;
-
-					/* Build a string that will form the drive name. */
-					chDrive = GetDriveNameFromMask(pdbv->dbcv_unitmask);
-					StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
-
-					/* The device was removed from the system.
-					Remove it from the listview (only if the drive
-					was actually removed - the drive may not have
-					been removed, for example, if a cd/dvd was
-					changed). */
-					if(pdbv->dbcv_flags & DBTF_MEDIA)
+					DEV_BROADCAST_HDR *dbh=(DEV_BROADCAST_HDR *)lParam;
+					if (dbh->dbch_devicetype==DBT_DEVTYP_VOLUME)
 					{
-						UpdateDriveIcon(szDrive);
-					}
-					else
-					{
-						/* At this point, the drive has been completely removed
-						from the system. Therefore, its display name cannot be
-						queried. Need to search for the drive using ONLY its
-						drive letter/name. Once its index in the listview has
-						been determined, it can simply be removed. */
-						RemoveDrive(szDrive);
+						DEV_BROADCAST_VOLUME *pdbv=(DEV_BROADCAST_VOLUME*)dbh;
+
+						TCHAR chDrive, szDrive[4];
+						int iBitIndex=-1;
+						chDrive=GetFirstDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
+						while (iBitIndex!=-1)
+						{
+							StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
+
+							if(pdbv->dbcv_flags & DBTF_MEDIA)
+							{	// Media changed (es. new CD)
+								UpdateDriveIcon(szDrive);
+							}
+							else
+							{	// Drive removed
+								RemoveDrive(szDrive);
+							}
+
+							chDrive=GetNextDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
+						}
 					}
 				}
-			}
-			break;
+				break;
 		}
 	}
 }

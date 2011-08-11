@@ -1546,56 +1546,52 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 {
 	switch(wParam)
 	{
-		/* Device has being added/inserted into the system. Update the
-		treeview as neccessary. */
+		// Device has being added/inserted into the system. Update thetreeview as neccessary
 		case DBT_DEVICEARRIVAL:
 			{
-				DEV_BROADCAST_HDR *dbh;
-
-				dbh = (DEV_BROADCAST_HDR *)lParam;
-
-				if(dbh->dbch_devicetype == DBT_DEVTYP_VOLUME)
+				DEV_BROADCAST_HDR *dbh=(DEV_BROADCAST_HDR*)lParam;
+				if (dbh->dbch_devicetype==DBT_DEVTYP_VOLUME)
 				{
-					DEV_BROADCAST_VOLUME	*pdbv = NULL;
-					SHFILEINFO				shfi;
-					HTREEITEM				hItem;
-					TVITEM					tvItem;
-					TCHAR					DriveLetter;
-					TCHAR					DriveName[4];
-					TCHAR					szDisplayName[MAX_PATH];
+					DEV_BROADCAST_VOLUME *pdbv=(DEV_BROADCAST_VOLUME*)dbh;
 
-					pdbv = (DEV_BROADCAST_VOLUME *)dbh;
-
-					/* Build a string that will form the drive name. */
-					DriveLetter = GetDriveNameFromMask(pdbv->dbcv_unitmask);
-					StringCchPrintf(DriveName,SIZEOF_ARRAY(DriveName),_T("%c:\\"),DriveLetter);
-
-					if(pdbv->dbcv_flags & DBTF_MEDIA)
+					TCHAR chDrive, szDrive[4];
+					int iBitIndex=-1;
+					chDrive=GetFirstDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
+					while (iBitIndex!=-1)
 					{
-						hItem = LocateItemByPath(DriveName,FALSE);
+						StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
 
-						if(hItem != NULL)
-						{
-							SHGetFileInfo(DriveName,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
-							GetDisplayName(DriveName,szDisplayName,SHGDN_INFOLDER);
+						if(pdbv->dbcv_flags & DBTF_MEDIA)
+						{	
+							// Media changed (es. new CD)
+							HTREEITEM hItem=LocateItemByPath(szDrive,FALSE);
+							if (hItem)
+							{
+								SHFILEINFO shfi;
+								TCHAR szDisplayName[MAX_PATH];
+								SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
+								GetDisplayName(szDrive,szDisplayName,SHGDN_INFOLDER);
 
-							/* Update the drives icon and display name. */
-							tvItem.mask				= TVIF_HANDLE|TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE;
-							tvItem.hItem			= hItem;
-							tvItem.iImage			= shfi.iIcon;
-							tvItem.iSelectedImage	= shfi.iIcon;
-							tvItem.pszText			= szDisplayName;
-							TreeView_SetItem(m_hTreeView,&tvItem);
+								/* Update the drives icon and display name. */
+								TVITEM tvItem;
+								tvItem.mask=TVIF_HANDLE|TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE;
+								tvItem.hItem=hItem;
+								tvItem.iImage=shfi.iIcon;
+								tvItem.iSelectedImage=shfi.iIcon;
+								tvItem.pszText=szDisplayName;
+								TreeView_SetItem(m_hTreeView,&tvItem);
+							}
 						}
-					}
-					else
-					{
-						/* Add the drive to the treeview. */
-						AddItem(DriveName);
+						else
+						{	
+							AddItem(szDrive);
+							MonitorDrive(szDrive);
+						}
 
-						MonitorDrive(DriveName);
+						chDrive=GetNextDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 					}
 				}
+				return TRUE;
 			}
 			break;
 
@@ -1666,62 +1662,56 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 
 		case DBT_DEVICEREMOVECOMPLETE:
 			{
-				DEV_BROADCAST_HDR				*dbh = NULL;
-				DEV_BROADCAST_HANDLE			*pdbHandle = NULL;
-				std::list<DriveEvent_t>::iterator	itr;
-
-				dbh = (DEV_BROADCAST_HDR *)lParam;
-
+				DEV_BROADCAST_HDR *dbh=(DEV_BROADCAST_HDR*)lParam;
 				switch(dbh->dbch_devicetype)
 				{
 					case DBT_DEVTYP_HANDLE:
 						{
-							pdbHandle = (DEV_BROADCAST_HANDLE *)dbh;
-
-							/* The device was removed from the system.
-							Unregister its notification handle. */
+							// The device was removed from the system. Unregister its notification handle
+							DEV_BROADCAST_HANDLE *pdbHandle=(DEV_BROADCAST_HANDLE*)dbh;
 							UnregisterDeviceNotification(pdbHandle->dbch_hdevnotify);
 						}
 						break;
 
 					case DBT_DEVTYP_VOLUME:
 						{
-							DEV_BROADCAST_VOLUME	*pdbv = NULL;
-							SHFILEINFO				shfi;
-							HTREEITEM				hItem;
-							TVITEM					tvItem;
-							TCHAR					DriveLetter;
-							TCHAR					DriveName[4];
-							TCHAR					szDisplayName[MAX_PATH];
+							DEV_BROADCAST_VOLUME *pdbv=(DEV_BROADCAST_VOLUME*)dbh;
 
-							pdbv = (DEV_BROADCAST_VOLUME *)dbh;
-
-							/* Build a string that will form the drive name. */
-							DriveLetter = GetDriveNameFromMask(pdbv->dbcv_unitmask);
-							StringCchPrintf(DriveName,SIZEOF_ARRAY(DriveName),_T("%c:\\"),DriveLetter);
-
-							if(pdbv->dbcv_flags & DBTF_MEDIA)
+							TCHAR chDrive, szDrive[4];
+							int iBitIndex=-1;
+							chDrive=GetFirstDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
+							while (iBitIndex!=-1)
 							{
-								hItem = LocateItemByPath(DriveName,FALSE);
+								StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
 
-								if(hItem != NULL)
-								{
-									SHGetFileInfo(DriveName,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
-									GetDisplayName(DriveName,szDisplayName,SHGDN_INFOLDER);
+								if(pdbv->dbcv_flags & DBTF_MEDIA)
+								{	
+									// Media changed (es. new CD)
+									HTREEITEM hItem=LocateItemByPath(szDrive,FALSE);
+									if (hItem)
+									{
+										SHFILEINFO shfi;
+										TCHAR szDisplayName[MAX_PATH];
+										SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
+										GetDisplayName(szDrive,szDisplayName,SHGDN_INFOLDER);
 
-									/* Update the drives icon and display name. */
-									tvItem.mask				= TVIF_HANDLE|TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE;
-									tvItem.hItem			= hItem;
-									tvItem.iImage			= shfi.iIcon;
-									tvItem.iSelectedImage	= shfi.iIcon;
-									tvItem.pszText			= szDisplayName;
-									TreeView_SetItem(m_hTreeView,&tvItem);
+										/* Update the drives icon and display name. */
+										TVITEM tvItem;
+										tvItem.mask=TVIF_HANDLE|TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE;
+										tvItem.hItem=hItem;
+										tvItem.iImage=shfi.iIcon;
+										tvItem.iSelectedImage=shfi.iIcon;
+										tvItem.pszText=szDisplayName;
+										TreeView_SetItem(m_hTreeView,&tvItem);
+									}
 								}
-							}
-							else
-							{
-								/* Remove the drive from the treeview. */
-								RemoveItem(DriveName);
+								else
+								{	
+									// Remove the drive from the treeview
+									RemoveItem(szDrive);
+								}
+
+								chDrive=GetNextDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 							}
 						}
 						break;

@@ -424,7 +424,7 @@ LRESULT CALLBACK Explorerplusplus::RebarSubclass(HWND hwnd,UINT msg,WPARAM wPara
 							}
 							else
 							{
-								OnDrivesToolbarRClick();
+								OnMainToolbarRClick();
 							}
 						}
 						else if(pnmh->hwndFrom == m_hApplicationToolbar)

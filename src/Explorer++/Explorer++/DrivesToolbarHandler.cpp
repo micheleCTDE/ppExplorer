@@ -58,7 +58,6 @@ void Explorerplusplus::InsertDrivesIntoDrivesToolbar(void)
 	TCHAR		*pszDriveStrings = NULL;
 	TCHAR		*ptrDrive = NULL;
 	DWORD		dwSize;
-	LRESULT		lResult;
 
 	Shell_GetImageLists(NULL,&SmallIcons);
 	SendMessage(m_hDrivesToolbar,TB_SETIMAGELIST,0,(LPARAM)SmallIcons);
@@ -67,19 +66,18 @@ void Explorerplusplus::InsertDrivesIntoDrivesToolbar(void)
 
 	pszDriveStrings = (TCHAR *)malloc((dwSize + 1) * sizeof(TCHAR));
 
-	if(pszDriveStrings == NULL)
+	if (!pszDriveStrings)
 		return;
 
 	dwSize = GetLogicalDriveStrings(dwSize,pszDriveStrings);
 
-	if(dwSize != 0)
+	if (dwSize)
 	{
 		ptrDrive = pszDriveStrings;
 
 		while(*ptrDrive != '\0')
 		{
-			lResult = InsertDriveIntoDrivesToolbar(ptrDrive);
-
+			InsertDriveIntoDrivesToolbar(ptrDrive);
 			ptrDrive += lstrlen(ptrDrive) + 1;
 		}
 	}
@@ -87,283 +85,128 @@ void Explorerplusplus::InsertDrivesIntoDrivesToolbar(void)
 	free(pszDriveStrings);
 }
 
-LRESULT Explorerplusplus::InsertDriveIntoDrivesToolbar(TCHAR *szDrive)
+void Explorerplusplus::InsertDriveIntoDrivesToolbar(TCHAR *szDrive)
 {
 	TBBUTTON	tbButton;
 	SHFILEINFO	shfi;
-	LRESULT		lResult;
-	TCHAR		szDisplayName[MAX_PATH];
 	TCHAR		*szItemData = NULL;
 	TCHAR		*pszDrivePath = NULL;
 	int			iPos = 0;
-	int			nButtons = 0;
 	int			i = 0;
-
-	// Update volume label.
-	StringCchCopy(szDisplayName,SIZEOF_ARRAY(szDisplayName),szDrive);
-
-	/* If the last character is a backslash (\), remove it, by
-	replacing it with a NULL character. */
-	if(szDisplayName[lstrlen(szDisplayName) - 1] == '\\')
-		szDisplayName[lstrlen(szDisplayName) - 1] = '\0';
-
-	// Add volume label to button text.
-	DrivesToolbarAddVolumeLabel(szDrive,szDisplayName,SIZEOF_ARRAY(szDisplayName));
 
 	/* Get the drives icon. */
 	SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX|SHGFI_USEFILEATTRIBUTES);
 
-	/* The drives path will be stored with the inserted item
-	as item data. */
+	// The drives path will be stored with the inserted item as item data
 	szItemData = (TCHAR *)malloc((lstrlen(szDrive) + 1) * sizeof(TCHAR));
-	StringCchCopy(szItemData,lstrlen(szDrive) + 1,szDrive);
+	StringCchCopy(szItemData,lstrlen(szDrive)+1,szDrive);
 
-	/* Find the correct position in which to insert the button.
-	All drive buttons are sorted alphabetically by drive letter. */
-	nButtons = (int)SendMessage(m_hDrivesToolbar,TB_BUTTONCOUNT,0,0);
-
-	for(i = 0;i < nButtons;i++)
+	int nButtons=(int)SendMessage(m_hDrivesToolbar,TB_BUTTONCOUNT,0,0);
+	for (i = 0;i < nButtons;i++)
 	{
-		lResult = SendMessage(m_hDrivesToolbar,TB_GETBUTTON,i,(LPARAM)&tbButton);
-
-		if(lResult)
+		if (SendMessage(m_hDrivesToolbar,TB_GETBUTTON,i,(LPARAM)&tbButton))
 		{
-			pszDrivePath = (TCHAR *)tbButton.dwData;
-
-			if(lstrcmp(szDrive,pszDrivePath) < 0)
+			pszDrivePath=(TCHAR *)tbButton.dwData;
+			if(lstrcmp(szDrive,pszDrivePath)<0)
 				break;
-
 			iPos++;
 		}
 	}
 
-	tbButton.iBitmap	= shfi.iIcon;
 	tbButton.idCommand	= TOOLBAR_DRIVES_ID_START + m_nDrivesInToolbar;
 	tbButton.fsState	= TBSTATE_ENABLED;
-	tbButton.fsStyle	= BTNS_BUTTON|BTNS_AUTOSIZE|BTNS_SHOWTEXT;
+	tbButton.fsStyle	= BTNS_AUTOSIZE|BTNS_SHOWTEXT;
 	tbButton.dwData		= (DWORD_PTR)szItemData;
-	tbButton.iString	= (INT_PTR)szDisplayName;
-
-	lResult = SendMessage(m_hDrivesToolbar,TB_INSERTBUTTON,(WPARAM)iPos,(LPARAM)&tbButton);
-
-	if(lResult)
+	tbButton.iString	= (INT_PTR)szDrive;
+	if (m_bDrivesTBDisplayIcon)
+		tbButton.iBitmap=shfi.iIcon;
+	else
+		tbButton.iBitmap=I_IMAGENONE;
+	
+	if (SendMessage(m_hDrivesToolbar,TB_INSERTBUTTON,(WPARAM)iPos,(LPARAM)&tbButton))
 		m_nDrivesInToolbar++;
-
-	return lResult;
 }
 
-/* Remove the specified drive from the toolbar.
-A drive may need to be removed if it was
-disconnected from the system (i.e. a removable
-device may have been ejected).
-Returns TRUE if the drive was found and removed;
-FALSE otherwise. */
-LRESULT Explorerplusplus::RemoveDriveFromDrivesToolbar(TCHAR *szDrive)
+void Explorerplusplus::RemoveDriveFromDrivesToolbar(TCHAR *szDrive)
 {
-	TBBUTTON	tbButton;
-	TCHAR		*pszDrivePath = NULL;
-	LRESULT		lResult = FALSE;
-	int			nButtons = 0;
-	int			i = 0;
-
-	nButtons = (int)SendMessage(m_hDrivesToolbar,TB_BUTTONCOUNT,0,0);
-
-	/* Loop through each of the drives, and attempt to
-	find the specified one. If the drive is found, remove
-	it; otherwise just return FALSE without doing anything
-	further. */
-	for(i = 0;i < nButtons;i++)
+	int nButtons=(int)SendMessage(m_hDrivesToolbar,TB_BUTTONCOUNT,0,0);
+	for (int i=0; i<nButtons; i++)
 	{
-		lResult = SendMessage(m_hDrivesToolbar,TB_GETBUTTON,i,(LPARAM)&tbButton);
-
-		if(lResult)
+		TBBUTTON tbButton;
+		if (SendMessage(m_hDrivesToolbar,TB_GETBUTTON,i,(LPARAM)&tbButton))
 		{
-			pszDrivePath = (TCHAR *)tbButton.dwData;
-
-			if(lstrcmp(szDrive,pszDrivePath) == 0)
+			TCHAR *pszDrivePath=(TCHAR *)tbButton.dwData;
+			if(lstrcmp(szDrive,pszDrivePath)==0)
 			{
-				lResult = SendMessage(m_hDrivesToolbar,TB_DELETEBUTTON,i,0);
+				SendMessage(m_hDrivesToolbar,TB_DELETEBUTTON,i,0);
 				break;
 			}
 		}
 	}
 
-	return lResult;
+	UpdateToolbarBandSizing(m_hMainRebar,m_hDrivesToolbar);
 }
 
-/* Updates an items icon. This may be necessary,
-for example, if a cd/dvd is inserted/removed. */
 void Explorerplusplus::UpdateDrivesToolbarIcon(TCHAR *szDrive)
 {
-	TBBUTTON tbButton;
-	SHFILEINFO shfi;
-	TCHAR *pszDrivePath = NULL;
-	LRESULT lResult;
-	int nButtons = 0;
-	int i = 0;
-
-	nButtons = (int)SendMessage(m_hDrivesToolbar,TB_BUTTONCOUNT,0,0);
-
-	/* Search through the drives toolbar to find the
-	correct item. */
-	for(i = 0;i < nButtons;i++)
+	int nButtons=(int)SendMessage(m_hDrivesToolbar,TB_BUTTONCOUNT,0,0);
+	for (int i=0; i<nButtons; i++)
 	{
-		lResult = SendMessage(m_hDrivesToolbar,TB_GETBUTTON,
-			i,(LPARAM)&tbButton);
-
-		if(lResult)
+		TBBUTTON tbButton;
+		if (SendMessage(m_hDrivesToolbar,TB_GETBUTTON,i,(LPARAM)&tbButton))
 		{
-			pszDrivePath = (TCHAR *)tbButton.dwData;
-
-			if(lstrcmpi(szDrive,pszDrivePath) == 0)
+			TCHAR *pszDrive=(TCHAR *)tbButton.dwData;
+			if (lstrcmpi(szDrive,pszDrive)==0)
 			{
-				/* Get the drives icon. */
+				SHFILEINFO shfi;
 				SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
+				int iIcon=I_IMAGENONE;
+				if (m_bDrivesTBDisplayIcon)
+					iIcon=shfi.iIcon;
 
-				/* Update the drives icon. */
-				SendMessage(m_hDrivesToolbar,TB_CHANGEBITMAP,
-					(WPARAM)tbButton.idCommand,(LPARAM)shfi.iIcon);
+				TBBUTTONINFO tbi;
+				tbi.cbSize =sizeof(tbi);
+				tbi.dwMask =TBIF_IMAGE|TBIF_STYLE|TBIF_TEXT;
+				tbi.iImage =iIcon;
+				tbi.fsStyle=BTNS_AUTOSIZE|BTNS_SHOWTEXT;
+				tbi.pszText=pszDrive;
 
-				/* Update volume label. */ 
-				DrivesToolbarUpdateVolumeLabel(tbButton, szDrive);
-
+				SendMessage(m_hDrivesToolbar,TB_SETBUTTONINFO,tbButton.idCommand,(LPARAM)&tbi);
 				break;
 			}
 		}
 	}
+
+	UpdateToolbarBandSizing(m_hMainRebar,m_hDrivesToolbar);
 }
 
 void Explorerplusplus::DrivesToolbarRefreshAllIcons(void)
 {
-	TBBUTTON tbButton;
-	SHFILEINFO shfi;
-	TCHAR *pszDrive = NULL;
-	LRESULT lResult;
-	int nButtons;
-	int i = 0;
-
-	nButtons = (int)SendMessage(m_hDrivesToolbar,TB_BUTTONCOUNT,0,0);
-
-	/* Search through the drives toolbar to find the
-	correct item. */
-	for(i = 0;i < nButtons;i++)
+	int nButtons=(int)SendMessage(m_hDrivesToolbar,TB_BUTTONCOUNT,0,0);
+	for (int i=0; i<nButtons; i++)
 	{
-		lResult = SendMessage(m_hDrivesToolbar,TB_GETBUTTON,
-			i,(LPARAM)&tbButton);
-
-		if(lResult)
+		TBBUTTON tbButton;
+		if (SendMessage(m_hDrivesToolbar,TB_GETBUTTON,i,(LPARAM)&tbButton))
 		{
-			pszDrive = (TCHAR *)tbButton.dwData;
-
-			/* Get the drives icon. */
+			TCHAR *pszDrive=(TCHAR *)tbButton.dwData;
+			SHFILEINFO shfi;
 			SHGetFileInfo(pszDrive,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
 
-			/* Update the drives icon. */
-			SendMessage(m_hDrivesToolbar,TB_CHANGEBITMAP,
-				(WPARAM)tbButton.idCommand,(LPARAM)shfi.iIcon);
+			int iIcon=I_IMAGENONE;
+			if (m_bDrivesTBDisplayIcon)
+				iIcon=shfi.iIcon;
 
-			/* Update volume label. */ 
-			DrivesToolbarUpdateVolumeLabel(tbButton, pszDrive);
+			TBBUTTONINFO tbi;
+			tbi.cbSize =sizeof(tbi);
+			tbi.dwMask =TBIF_IMAGE|TBIF_STYLE|TBIF_TEXT;
+			tbi.iImage =iIcon;
+			tbi.fsStyle=BTNS_AUTOSIZE|BTNS_SHOWTEXT;
+			tbi.pszText=pszDrive;
+
+			SendMessage(m_hDrivesToolbar,TB_SETBUTTONINFO,tbButton.idCommand,(LPARAM)&tbi);
 		}
 	}
 
-	/* Update toolbar size */
-	UpdateToolbarBandSizing(m_hMainRebar,m_hDrivesToolbar);
-}
-
-void Explorerplusplus::DrivesToolbarUpdateVolumeLabel(TBBUTTON tbButton,const TCHAR *szDrive)
-{
-	// Update volume label.
-	TCHAR szDisplayName[MAX_PATH];
-	StringCchCopy(szDisplayName,SIZEOF_ARRAY(szDisplayName),szDrive);
-
-	PathRemoveBackslash(szDisplayName);
-
-	// Add volume label to button text.
-	DrivesToolbarAddVolumeLabel(szDrive,szDisplayName,SIZEOF_ARRAY(szDisplayName));
-	
-	// Relabel existing button
-	TBBUTTONINFO tbInfo;
-	tbInfo.cbSize = sizeof(TBBUTTONINFO);
-	tbInfo.dwMask = TBIF_TEXT;
-	tbInfo.pszText = szDisplayName;
-	SendMessage(m_hDrivesToolbar, TB_SETBUTTONINFO, 
-		(WPARAM)tbButton.idCommand, (LPARAM)&tbInfo);
-}
-
-BOOL Explorerplusplus::DrivesToolbarAddVolumeLabel(const TCHAR *szDrive,TCHAR *szDisplayName,const int iDisplayNameSize)
-{
-	// Add volume label to button text.
-	if(m_bDrivesTBDisplayName)
-	{
-		TCHAR		szVolume[MAX_PATH];
-		SHFILEINFO	shfi;
-
-		szVolume[0]='\0'; // To avoid random names for (i.e.) empty CD-rom drives
-		
-		// GetVolumeInformation is slow for floppy drives (and makes a loud sound)
-		// so ignore drives of type: *-Inch Floppy Disk.
-		SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_TYPENAME);
-
-		if(StrStrI(shfi.szTypeName,_T("Inch Floppy Disk")) == NULL)
-		{
-			GetVolumeInformation(szDrive, szVolume, SIZEOF_ARRAY(szVolume), NULL,NULL,NULL,NULL,NULL);
-			if(lstrcmpi(szVolume,_T(""))!=0)
-			{
-				StringCchPrintf(szDisplayName,iDisplayNameSize,_T("%s (%s)"),
-								szDisplayName,szVolume);
-				return TRUE;
-			}
-		}
-	}
-	return FALSE;
-}
-
-void Explorerplusplus::OnDrivesToolbarRClick(void)
-{
-	MENUITEMINFO mii;
-
-	mii.cbSize		= sizeof(mii);
-	mii.fMask		= MIIM_ID|MIIM_STRING;
-	mii.dwTypeData	= _T("Refresh drives toolbar");
-	mii.wID			= IDM_DRIVETB_REFRESH;
-
-	/* Add the item to the menu. */
-	InsertMenuItem(m_hToolbarRightClickMenu,7,TRUE,&mii);
-
-	/* Set it to be owner drawn. */
-	SetMenuItemOwnerDrawn(m_hToolbarRightClickMenu,7);
-
-	OnMainToolbarRClick();
-
-	mii.cbSize	= sizeof(mii);
-	mii.fMask	= MIIM_DATA;
-	GetMenuItemInfo(m_hToolbarRightClickMenu,7,TRUE,&mii);
-
-	/* Free the owner drawn data. */
-	free((void *)mii.dwItemData);
-
-	/* Now, remove the item from the menu. */
-	DeleteMenu(m_hToolbarRightClickMenu,7,MF_BYPOSITION);
-}
-
-void Explorerplusplus::RefreshDrivesToolbar()
-{
-	// Removes all drive toolbar buttons...
-	int	nButtons = 0;
-	int	i = 0;
-
-	nButtons = (int)SendMessage(m_hDrivesToolbar,TB_BUTTONCOUNT,0,0);
-
-	for(i = nButtons-1; i >= 0; i--)
-	{
-		SendMessage(m_hDrivesToolbar,TB_DELETEBUTTON,i,0);
-	}
-
-	// reinsert all available drives...
-	InsertDrivesIntoDrivesToolbar();
-
-	// and update toolbar size
 	UpdateToolbarBandSizing(m_hMainRebar,m_hDrivesToolbar);
 }
 

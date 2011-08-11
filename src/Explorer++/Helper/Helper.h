@@ -83,7 +83,8 @@ LONG			GetSectorSize(TCHAR *Drive);
 LONG			GetClusterSize(TCHAR *Drive);
 int				GetNumberOfUsedPartitions(DRIVE_LAYOUT_INFORMATION_EX *pDriveLayout);
 LONG			GetFileSectorSize(TCHAR *FileName);
-TCHAR			GetDriveNameFromMask(ULONG unitmask);
+TCHAR			GetFirstDriveNameFromMask(const ULONG ulUnitmask, int &iBitIndex);
+TCHAR			GetNextDriveNameFromMask(const ULONG ulUnitmask, int &iBitIndex);
 
 /* Drag and drop helpers. */
 DWORD			DetermineCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,BOOL bDataAccept,BOOL bOnSameDrive);
