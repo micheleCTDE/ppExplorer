@@ -114,11 +114,6 @@ void Explorerplusplus::OnWindowCreate(void)
 	ImageList_Add(m_himlToolbarSmall,hb,NULL);
 	DeleteObject(hb);
 
-	m_himlToolbarLarge = ImageList_Create(TOOLBAR_IMAGE_SIZE_LARGE_X,TOOLBAR_IMAGE_SIZE_LARGE_Y,ILC_COLOR32|ILC_MASK,0,47);
-	hb = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES_LARGE));
-	ImageList_Add(m_himlToolbarLarge,hb,NULL);
-	DeleteObject(hb);
-
 	CreateDirectoryMonitor(&m_pDirMon);
 
 	CreateStatusBar();
@@ -126,18 +121,9 @@ void Explorerplusplus::OnWindowCreate(void)
 	InitializeTabs();
 	CreateFolderControls();
 
-	/* All child windows MUST be resized before
-	any listview changes take place. If auto arrange
-	is turned off in the listview, when it is
-	initially sized, all current items will lock
-	to the current width. The only was to unlock
-	them from this width is to turn auto arrange back on.
-	Therefore, the listview MUST be set to the correct
-	size initially. */
 	ResizeWindows();
 
-	/* Settings cannot be applied until
-	all child windows have been created. */
+	// Settings cannot be applied until all child windows have been created
 	ApplyLoadedSettings();
 
 	RestoreTabs(pLoadSave);
@@ -865,7 +851,6 @@ int Explorerplusplus::OnDestroy(void)
 	QueueUserAPC(QuitIconAPC,m_hIconThread,NULL);
 
 	ImageList_Destroy(m_himlToolbarSmall);
-	ImageList_Destroy(m_himlToolbarLarge);
 
 	DeleteObject(m_hTreeViewLabelFont);
 	delete m_pStatusBar;

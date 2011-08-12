@@ -43,22 +43,16 @@ BOOL CAboutDialog::OnInitDialog()
 
 	TCHAR szVersion[64];
 	TCHAR szBuild[64];
-	TCHAR szBuildDate[64];
+	TCHAR szBuildTime[64];
 	TCHAR szTemp[64];
 
-	/* Indicate which architecture (32-bit or
-	64-bit) we are building for in the version
-	string.*/
 #ifdef WIN64
-	LoadString(GetInstance(),IDS_ABOUT_64BIT_BUILD,
-		szBuild,SIZEOF_ARRAY(szBuild));
+	LoadString(GetInstance(),IDS_ABOUT_64BIT_BUILD,szBuild,SIZEOF_ARRAY(szBuild));
 #else
-	LoadString(GetInstance(),IDS_ABOUT_32BIT_BUILD,
-		szBuild,SIZEOF_ARRAY(szBuild));
+	LoadString(GetInstance(),IDS_ABOUT_32BIT_BUILD,szBuild,SIZEOF_ARRAY(szBuild));
 #endif
 
-	LoadString(GetInstance(),IDS_ABOUT_UNICODE_BUILD,
-		szTemp,SIZEOF_ARRAY(szTemp));
+	LoadString(GetInstance(),IDS_ABOUT_UNICODE_BUILD,szTemp,SIZEOF_ARRAY(szTemp));
 	StringCchCat(szBuild,SIZEOF_ARRAY(szBuild),_T(" "));
 	StringCchCat(szBuild,SIZEOF_ARRAY(szBuild),szTemp);
 
@@ -66,10 +60,10 @@ BOOL CAboutDialog::OnInitDialog()
 	StringCchPrintf(szVersion,SIZEOF_ARRAY(szVersion),szTemp,VERSION_STRING_W,szBuild);
 	SetDlgItemText(m_hDlg,IDC_STATIC_VERSIONNUMBER,szVersion);
 
-	GetDlgItemText(m_hDlg,IDC_STATIC_BUILDDATE,szTemp,SIZEOF_ARRAY(szTemp));
-	StringCchPrintf(szBuildDate,SIZEOF_ARRAY(szBuildDate),szTemp,BUILD_DATE_STRING);
+	GetDlgItemText(m_hDlg,IDC_STATIC_BUILDTIME,szTemp,SIZEOF_ARRAY(szTemp));
+	StringCchPrintf(szBuildTime,SIZEOF_ARRAY(szBuildTime),szTemp,BUILD_TIME_STRING);
 
-	SetDlgItemText(m_hDlg,IDC_STATIC_BUILDDATE,szBuildDate);
+	SetDlgItemText(m_hDlg,IDC_STATIC_BUILDTIME,szBuildTime);
 
 	CenterWindow(GetParent(m_hDlg),m_hDlg);
 

@@ -26,10 +26,9 @@
 #include "../Helper/Macros.h"
 
 
-#define NUM_DIALOG_OPTIONS_PAGES	4
+#define NUM_DIALOG_OPTIONS_PAGES	3
 
 INT_PTR CALLBACK	FilesFoldersProcStub(HWND,UINT,WPARAM,LPARAM);
-INT_PTR CALLBACK	WindowProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 INT_PTR CALLBACK	GeneralSettingsProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 INT_PTR CALLBACK	TabSettingsProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 
@@ -95,17 +94,6 @@ void Explorerplusplus::OnShowOptions(void)
 	psp[nSheet].pszTemplate	= MAKEINTRESOURCE(IDD_OPTIONS_FILESFOLDERS);
 	psp[nSheet].lParam		= (LPARAM)this;
 	psp[nSheet].pfnDlgProc	= FilesFoldersProcStub;
-
-	hpsp[nSheet] = CreatePropertySheetPage(&psp[nSheet]);
-	nSheet++;
-
-	/* Window options page. */
-	psp[nSheet].dwSize		= sizeof(PROPSHEETPAGE);
-	psp[nSheet].dwFlags		= PSP_DEFAULT;
-	psp[nSheet].hInstance	= g_hLanguageModule;
-	psp[nSheet].pszTemplate	= MAKEINTRESOURCE(IDD_OPTIONS_WINDOW);
-	psp[nSheet].lParam		= (LPARAM)this;
-	psp[nSheet].pfnDlgProc	= WindowProcStub;
 
 	hpsp[nSheet] = CreatePropertySheetPage(&psp[nSheet]);
 	nSheet++;
@@ -612,109 +600,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 	return 0;
 }
 
-INT_PTR CALLBACK WindowProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
-{
-	static Explorerplusplus *pContainer;
-
-	switch(uMsg)
-	{
-		case WM_INITDIALOG:
-			{
-				PROPSHEETPAGE *ppsp;
-
-				ppsp = (PROPSHEETPAGE *)lParam;
-				pContainer = (Explorerplusplus *)ppsp->lParam;
-			}
-			break;
-	}
-
-	return pContainer->WindowProc(hDlg,uMsg,wParam,lParam);
-}
-
-INT_PTR CALLBACK Explorerplusplus::WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
-{
-	switch(uMsg)
-	{
-	case WM_INITDIALOG:
-		{
-			if(m_bLargeToolbarIcons)
-				CheckDlgButton(hDlg,IDC_OPTION_LARGETOOLBARICONS,BST_CHECKED);
-			if(m_bSynchronizeTreeviewUNCPath)
-				CheckDlgButton(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH,BST_CHECKED);
-			if(m_bShowGridlinesGlobal)
-				CheckDlgButton(hDlg,IDC_OPTION_GRIDLINES,BST_CHECKED);
-		}
-		break;
-
-	case WM_COMMAND:
-		switch(LOWORD(wParam))
-		{
-		case IDC_OPTION_LARGETOOLBARICONS:
-		case IDC_OPTION_GRIDLINES:
-		case IDC_OPTION_SYNCTREEVIEW_UNC_PATH:
-			PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
-			break;
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			NMHDR	*nmhdr = NULL;
-			nmhdr = (NMHDR *)lParam;
-
-			switch(nmhdr->code)
-			{
-			case PSN_APPLY:
-				{
-					m_bSynchronizeTreeviewUNCPath=(IsDlgButtonChecked(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH)==BST_CHECKED);
-					m_bShowGridlinesGlobal = (IsDlgButtonChecked(hDlg,IDC_OPTION_GRIDLINES)==BST_CHECKED);
-					BOOL bLargeToolbarIcons = (IsDlgButtonChecked(hDlg,IDC_OPTION_LARGETOOLBARICONS)==BST_CHECKED);
-					if(m_bLargeToolbarIcons != bLargeToolbarIcons)
-					{
-						m_bLargeToolbarIcons = (IsDlgButtonChecked(hDlg,IDC_OPTION_LARGETOOLBARICONS)
-							== BST_CHECKED);
-
-						AdjustMainToolbarSize();
-					}
-
-					RECT	rc;
-					TCITEM tcItem;
-					int nTabs;
-					int i = 0;
-
-					GetClientRect(m_hContainer,&rc);
-
-					SendMessage(m_hContainer,WM_SIZE,SIZE_RESTORED,
-						(LPARAM)MAKELPARAM(rc.right,rc.bottom));
-
-					nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
-
-					for(i = 0;i < nTabs;i++)
-					{
-						tcItem.mask	= TCIF_PARAM;
-						TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
-
-						if(m_pShellBrowser[(int)tcItem.lParam]->QueryGridlinesActive() != m_bShowGridlinesGlobal)
-						{
-							m_pShellBrowser[(int)tcItem.lParam]->ToggleGridlines();
-						}
-					}
-
-					SaveAllSettings();
-				}
-				break;
-			}
-		}
-		break;
-
-	case WM_CLOSE:
-		EndDialog(hDlg,0);
-		break;
-	}
-
-	return 0;
-}
-
 INT_PTR CALLBACK TabSettingsProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
 	static Explorerplusplus *pContainer;
@@ -774,9 +659,12 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 						SendMessage(hCBMiddleClickBar,CB_SETCURSEL,i,0);
 				}
 
-				// Drives toolbar
 				if(m_bDrivesTBDisplayIcon)
 					CheckDlgButton(hDlg,IDC_DRIVES_DISPLAY_ICON,BST_CHECKED);
+				if(m_bSynchronizeTreeviewUNCPath)
+					CheckDlgButton(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH,BST_CHECKED);
+				if(m_bShowGridlinesGlobal)
+					CheckDlgButton(hDlg,IDC_OPTION_GRIDLINES,BST_CHECKED);
 			}
 			break;
 
@@ -788,6 +676,8 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 			case IDC_TABS_COMBO_DOUBLECLICK_BAR:
 			case IDC_TABS_COMBO_MIDDLECLICK_BAR:
 			case IDC_DRIVES_DISPLAY_ICON:
+			case IDC_OPTION_GRIDLINES:
+			case IDC_OPTION_SYNCTREEVIEW_UNC_PATH:
 				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 				break;
 			}
@@ -802,33 +692,36 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 				{
 				case PSN_APPLY:
 					{
-						HWND hCBDoubleClickTab;
-						HWND hCBMiddleClickTab;
-						HWND hCBDoubleClickBar;
-						HWND hCBMiddleClickBar;
-						int iSel;
+						HWND hCBDoubleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_TAB);
+						HWND hCBMiddleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_TAB);
+						HWND hCBDoubleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_BAR);
+						HWND hCBMiddleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_BAR);
 
-						hCBDoubleClickTab = GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_TAB);
-						hCBMiddleClickTab = GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_TAB);
-						hCBDoubleClickBar = GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_BAR);
-						hCBMiddleClickBar = GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_BAR);
-
-						iSel = (int)SendMessage(hCBDoubleClickTab,CB_GETCURSEL,0,0);
-						m_DoubleClickTab = (TabActionType_t)SendMessage(hCBDoubleClickTab,CB_GETITEMDATA,iSel,0);
-
-						iSel = (int)SendMessage(hCBMiddleClickTab,CB_GETCURSEL,0,0);
-						m_MiddleClickTab = (TabActionType_t)SendMessage(hCBMiddleClickTab,CB_GETITEMDATA,iSel,0);
-
-						iSel = (int)SendMessage(hCBDoubleClickBar,CB_GETCURSEL,0,0);
-						m_DoubleClickBar = (TabActionType_t)SendMessage(hCBDoubleClickBar,CB_GETITEMDATA,iSel,0);
-
-						iSel = (int)SendMessage(hCBMiddleClickBar,CB_GETCURSEL,0,0);
-						m_MiddleClickBar = (TabActionType_t)SendMessage(hCBMiddleClickBar,CB_GETITEMDATA,iSel,0);
+						int iSel=(int)SendMessage(hCBDoubleClickTab,CB_GETCURSEL,0,0);
+						m_DoubleClickTab=(TabActionType_t)SendMessage(hCBDoubleClickTab,CB_GETITEMDATA,iSel,0);
+						iSel=(int)SendMessage(hCBMiddleClickTab,CB_GETCURSEL,0,0);
+						m_MiddleClickTab=(TabActionType_t)SendMessage(hCBMiddleClickTab,CB_GETITEMDATA,iSel,0);
+						iSel=(int)SendMessage(hCBDoubleClickBar,CB_GETCURSEL,0,0);
+						m_DoubleClickBar=(TabActionType_t)SendMessage(hCBDoubleClickBar,CB_GETITEMDATA,iSel,0);
+						iSel=(int)SendMessage(hCBMiddleClickBar,CB_GETCURSEL,0,0);
+						m_MiddleClickBar=(TabActionType_t)SendMessage(hCBMiddleClickBar,CB_GETITEMDATA,iSel,0);
 
 						m_bDrivesTBDisplayIcon=(IsDlgButtonChecked(hDlg,IDC_DRIVES_DISPLAY_ICON)==BST_CHECKED);
-						
-						// Refresh drives toolbar icon since the option for "displaying names" could have changed
 						DrivesToolbarRefreshAllIcons(); 
+
+						m_bSynchronizeTreeviewUNCPath=(IsDlgButtonChecked(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH)==BST_CHECKED);
+						m_bShowGridlinesGlobal=(IsDlgButtonChecked(hDlg,IDC_OPTION_GRIDLINES)==BST_CHECKED);
+						int nTabs=TabCtrl_GetItemCount(m_hTabCtrl);
+						for (int i=0; i<nTabs; i++)
+						{
+							TCITEM tcItem;
+							tcItem.mask	= TCIF_PARAM;
+							TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
+							if (m_pShellBrowser[(int)tcItem.lParam]->QueryGridlinesActive()!=m_bShowGridlinesGlobal)
+							{
+								m_pShellBrowser[(int)tcItem.lParam]->ToggleGridlines();
+							}
+						}
 
 						SaveAllSettings();
 					}

@@ -338,7 +338,6 @@
     <None Include="res\Filtering Applied.bmp" />
     <None Include="res\Folder Empty.bmp" />
     <None Include="res\Folder Locked.bmp" />
-    <None Include="res\Shell Images Large.bmp" />
     <None Include="res\Shell Images.bmp" />
     <None Include="res\Tab Close.bmp" />
     <None Include="Version.h.tmpl" />

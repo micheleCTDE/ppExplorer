@@ -525,8 +525,7 @@ void CFolderView::AllocateInitialItemMemory(void)
 
 void CFolderView::ToggleGridlines(void)
 {
-	m_bGridlinesActive = !m_bGridlinesActive;
-
+	m_bGridlinesActive=!m_bGridlinesActive;
 	NListView::SetGridlines(m_hListView,m_bGridlinesActive);
 }
 

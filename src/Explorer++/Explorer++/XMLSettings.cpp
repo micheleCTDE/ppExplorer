@@ -74,7 +74,6 @@ will need to be changed correspondingly. */
 #define HASH_FORCESIZE				1918861263
 #define HASH_SIZEDISPLAYFOMRAT		3548127263
 #define HASH_SYNCHRONIZETREEVIEWUNCPATH	3000075327
-#define HASH_LARGETOOLBARICONS		10895007
 #define HASH_DOUBLECLICKTAB			2498028029
 #define HASH_MIDDLECLICKTAB			2558322353
 #define HASH_DOUBLECLICKBAR			2498008443
@@ -188,8 +187,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	_itow_s(m_Language,szValue,SIZEOF_ARRAY(szValue),10);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("Language"),szValue);
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("LargeToolbarIcons"),NXMLSettings::EncodeBoolValue(m_bLargeToolbarIcons));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	_itow_s(m_iLastSelectedTab,szValue,SIZEOF_ARRAY(szValue),10);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("LastSelectedTab"),szValue);
@@ -1489,10 +1486,6 @@ WCHAR *wszName,WCHAR *wszValue)
 	case HASH_LANGUAGE:
 		m_Language = NXMLSettings::DecodeIntValue(wszValue);
 		m_bLanguageLoaded = TRUE;
-		break;
-
-	case HASH_LARGETOOLBARICONS:
-		m_bLargeToolbarIcons = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_LASTSELECTEDTAB:

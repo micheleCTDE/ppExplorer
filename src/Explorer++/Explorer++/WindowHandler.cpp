@@ -173,40 +173,24 @@ void Explorerplusplus::CreateMainControls(void)
 
 void Explorerplusplus::CreateMainToolbar(void)
 {
-	m_hMainToolbar = CreateToolbar(m_hMainRebar,MainToolbarStyles,
-		TBSTYLE_EX_MIXEDBUTTONS|TBSTYLE_EX_DRAWDDARROWS|
-		TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS);
+	m_hMainToolbar=CreateToolbar(m_hMainRebar,MainToolbarStyles,
+								 TBSTYLE_EX_MIXEDBUTTONS|TBSTYLE_EX_DRAWDDARROWS|
+								 TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS);
 
-	HIMAGELIST *phiml = NULL;
-	int cx;
-	int cy;
-
-	if(m_bLargeToolbarIcons)
-	{
-		cx = TOOLBAR_IMAGE_SIZE_LARGE_X;
-		cy = TOOLBAR_IMAGE_SIZE_LARGE_Y;
-		phiml = &m_himlToolbarLarge;
-	}
-	else
-	{
-		cx = TOOLBAR_IMAGE_SIZE_SMALL_X;
-		cy = TOOLBAR_IMAGE_SIZE_SMALL_Y;
-		phiml = &m_himlToolbarSmall;
-	}
+	int cx=TOOLBAR_IMAGE_SIZE_SMALL_X;
+	int cy=TOOLBAR_IMAGE_SIZE_SMALL_Y;
 
 	SendMessage(m_hMainToolbar,TB_SETBITMAPSIZE,0,MAKELONG(cx,cy));	
 	SendMessage(m_hMainToolbar,TB_BUTTONSTRUCTSIZE,(WPARAM)sizeof(TBBUTTON),0);
-
-	/* Add the custom buttons to the toolbars image list. */
-	SendMessage(m_hMainToolbar,TB_SETIMAGELIST,0,(LPARAM)*phiml);
+	SendMessage(m_hMainToolbar,TB_SETIMAGELIST,0,(LPARAM)m_himlToolbarSmall);
 
 	AddStringsToMainToolbar();
 	InsertToolbarButtons();
 
 	TBSAVEPARAMS	tbSave;
-	tbSave.hkr			= HKEY_CURRENT_USER;
-	tbSave.pszSubKey	= REG_SETTINGS_KEY;
-	tbSave.pszValueName	= _T("ToolbarState");
+	tbSave.hkr=HKEY_CURRENT_USER;
+	tbSave.pszSubKey=REG_SETTINGS_KEY;
+	tbSave.pszValueName=_T("ToolbarState");
 	SendMessage(m_hMainToolbar,TB_SAVERESTORE,FALSE,(LPARAM)&tbSave);
 }
 
@@ -572,17 +556,6 @@ void Explorerplusplus::InsertToolbarButtons(void)
 	free(ptbButton);
 }
 
-BOOL Explorerplusplus::OnTBQueryInsert(LPARAM lParam)
-{
-	return TRUE;
-}
-
-BOOL Explorerplusplus::OnTBQueryDelete(LPARAM lParam)
-{
-	/* All buttons can be deleted. */
-	return TRUE;
-}
-
 BOOL Explorerplusplus::OnTBGetButtonInfo(LPARAM lParam)
 {
 	NMTOOLBAR		*pnmtb = NULL;
@@ -613,24 +586,10 @@ BOOL Explorerplusplus::OnTBGetButtonInfo(LPARAM lParam)
 	}
 }
 
-void Explorerplusplus::OnTBSave(LPARAM lParam)
-{
-	/* Can add custom information here. */
-}
-
-BOOL Explorerplusplus::OnTBRestore(LPARAM lParam)
-{
-	return 0;
-}
-
 void Explorerplusplus::OnTBReset(void)
 {
-	int nButtons;
-	int i = 0;
-
-	nButtons = (int)SendMessage(m_hMainToolbar,TB_BUTTONCOUNT,0,0);
-
-	for(i = nButtons - 1;i >= 0;i--)
+	int nButtons=(int)SendMessage(m_hMainToolbar,TB_BUTTONCOUNT,0,0);
+	for (int i=nButtons-1; i>=0; i--)
 		SendMessage(m_hMainToolbar,TB_DELETEBUTTON,i,0);
 
 	InsertToolbarButtons();
@@ -846,43 +805,4 @@ void Explorerplusplus::OnAddressBarBeginDrag(void)
 
 		pDragSourceHelper->Release();
 	}
-}
-
-void Explorerplusplus::AdjustMainToolbarSize(void)
-{
-	HIMAGELIST *phiml = NULL;
-	int cx;
-	int cy;
-
-	if(m_bLargeToolbarIcons)
-	{
-		cx = TOOLBAR_IMAGE_SIZE_LARGE_X;
-		cy = TOOLBAR_IMAGE_SIZE_LARGE_Y;
-		phiml = &m_himlToolbarLarge;
-	}
-	else
-	{
-		cx = TOOLBAR_IMAGE_SIZE_SMALL_X;
-		cy = TOOLBAR_IMAGE_SIZE_SMALL_Y;
-		phiml = &m_himlToolbarSmall;
-	}
-
-	/* Switch the image list. */
-	SendMessage(m_hMainToolbar,TB_SETIMAGELIST,0,(LPARAM)*phiml);
-	SendMessage(m_hMainToolbar,TB_SETBUTTONSIZE,0,MAKELPARAM(cx,cy));
-	SendMessage(m_hMainToolbar,TB_AUTOSIZE,0,0);
-
-	REBARBANDINFO rbi;
-	DWORD dwSize;
-
-	dwSize = (DWORD)SendMessage(m_hMainToolbar,TB_GETBUTTONSIZE,0,0);
-
-	rbi.cbSize		= sizeof(rbi);
-	rbi.fMask		= RBBIM_CHILDSIZE;
-	rbi.cxMinChild	= 0;
-	rbi.cyMinChild	= HIWORD(dwSize);
-	rbi.cyChild		= HIWORD(dwSize);
-	rbi.cyMaxChild	= HIWORD(dwSize);
-
-	SendMessage(m_hMainRebar,RB_SETBANDINFO,0,(LPARAM)&rbi);
 }

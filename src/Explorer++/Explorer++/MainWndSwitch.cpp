@@ -1055,9 +1055,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 	return 1;
 }
 
-/*
- * WM_NOTIFY handler for the main window.
- */
+// WM_NOTIFY handler for the main window.
 LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam)
 {
 	NMHDR *nmhdr;
@@ -1162,19 +1160,15 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 			break;
 
 		case TBN_QUERYINSERT:
-			return OnTBQueryInsert(lParam);
+			return TRUE;
 			break;
 
 		case TBN_QUERYDELETE:
-			return OnTBQueryDelete(lParam);
+			return TRUE;
 			break;
 
 		case TBN_GETBUTTONINFO:
 			return OnTBGetButtonInfo(lParam);
-			break;
-
-		case TBN_RESTORE:
-			return OnTBRestore(lParam);
 			break;
 
 		case TBN_GETINFOTIP:

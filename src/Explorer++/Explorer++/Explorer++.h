@@ -106,7 +106,6 @@ public:
 	LRESULT CALLBACK	TreeViewEditProc(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
 	INT_PTR CALLBACK	GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 	INT_PTR CALLBACK	FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
-	INT_PTR CALLBACK	WindowProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 	INT_PTR CALLBACK	TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 	INT_PTR CALLBACK	ApplicationButtonPropertiesProc(HWND hDlg,UINT Msg,WPARAM wParam,LPARAM lParam);
 
@@ -426,11 +425,7 @@ private:
 	void					OnTreeViewPaste(void);
 
 	/* Main toolbar private message handlers. */
-	BOOL					OnTBQueryInsert(LPARAM lParam);
-	BOOL					OnTBQueryDelete(LPARAM lParam);
 	BOOL					OnTBGetButtonInfo(LPARAM lParam);
-	BOOL					OnTBRestore(LPARAM lParam);
-	void					OnTBSave(LPARAM lParam);
 	void					OnTBReset(void);
 	void					OnTBGetInfoTip(LPARAM lParam);
 
@@ -534,7 +529,6 @@ private:
 
 	/* Main toolbars. */
 	void					InitializeMainToolbars(void);
-	void					AdjustMainToolbarSize(void);
 
 	/* Settings. */
 	void					SaveAllSettings(void);
@@ -812,7 +806,6 @@ private:
 	UINT					m_OneClickActivateHoverTime;
 	BOOL					m_bForceSize;
 	BOOL					m_bSynchronizeTreeviewUNCPath;
-	BOOL					m_bLargeToolbarIcons;
 	bool					m_bDrivesTBDisplayIcon;
 	SizeDisplayFormat_t		m_SizeDisplayFormat;
 	TabActionType_t			m_DoubleClickTab;
@@ -834,10 +827,7 @@ private:
 
 	/* Main toolbars. */
 	REBARBANDINFO			m_ToolbarInformation[NUM_MAIN_TOOLBARS];
-
-	/* Main toolbar. */
 	HIMAGELIST				m_himlToolbarSmall;
-	HIMAGELIST				m_himlToolbarLarge;
 
 	/* Toolbar buttons. */
 	std::list<ToolbarButton_t>	m_tbInitial;

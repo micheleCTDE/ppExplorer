@@ -58,17 +58,9 @@ ULONG __stdcall Explorerplusplus::Release(void)
 Explorerplusplus::Explorerplusplus(HWND hwnd)
 {
 	m_iRefCount = 1;
-
 	m_hContainer					= hwnd;
 
-	/* When the 'open new tabs next to
-	current' option is activated, the
-	first tab will open at the index
-	m_iTabSelectedItem + 1 - therefore
-	this variable must be initialized. */
 	m_iTabSelectedItem				= 0;
-
-	/* Initial state. */
 	m_nSelected						= 0;
 	m_iObjectIndex					= 0;
 	m_iMaxArrangeMenuItem			= 0;
@@ -188,9 +180,6 @@ Explorerplusplus::~Explorerplusplus()
 
 void Explorerplusplus::InitializeMainToolbars(void)
 {
-	/* Initialize the main toolbar styles and settings here. The visibility and gripper
-	styles will be set after the settings have been loaded (needed to keep compatibility
-	with versions older than 0.9.5.4). */
 	m_ToolbarInformation[0].wID			= ID_MAINTOOLBAR;
 	m_ToolbarInformation[0].fMask		= RBBIM_ID|RBBIM_CHILD|RBBIM_CHILDSIZE|RBBIM_SIZE|RBBIM_IDEALSIZE|RBBIM_STYLE;
 	m_ToolbarInformation[0].fStyle		= RBBS_BREAK|RBBS_USECHEVRON;
@@ -242,9 +231,6 @@ void Explorerplusplus::InitializeMainToolbars(void)
 	m_ToolbarInformation[4].lpText		= NULL;
 }
 
-/*
- * Sets the default values used within the program.
- */
 void Explorerplusplus::SetDefaultValues(void)
 {
 	/* User options. */
@@ -260,7 +246,6 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_DoubleClickBar				= TABACTION_NONE;
 	m_MiddleClickBar				= TABACTION_NONE;
 	m_bSynchronizeTreeviewUNCPath	= FALSE;
-	m_bLargeToolbarIcons			= FALSE;
 	m_bDrivesTBDisplayIcon			= false;
 	m_bTreeViewShowZipFolders		= TRUE;
 

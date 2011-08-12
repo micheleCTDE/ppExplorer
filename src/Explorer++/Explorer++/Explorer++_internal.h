@@ -132,12 +132,9 @@ a resizing operation. */
 
 #define FOLDERS_TOOLBAR_WIDTH		20
 
-
-/* Small/large toolbar image sizes. */
+// Small toolbar image sizes
 #define TOOLBAR_IMAGE_SIZE_SMALL_X	16
 #define TOOLBAR_IMAGE_SIZE_SMALL_Y	16
-#define TOOLBAR_IMAGE_SIZE_LARGE_X	24
-#define TOOLBAR_IMAGE_SIZE_LARGE_Y	24
 
 #define DEFAULT_COLUMN_WIDTH	150
 
