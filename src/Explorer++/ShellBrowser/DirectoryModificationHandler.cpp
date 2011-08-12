@@ -506,9 +506,7 @@ void CFolderView::RenameItem(int iItemInternal,TCHAR *szNewFileName)
 
 		if(SUCCEEDED(hr))
 		{
-			hr = GetDisplayName(szFullFileName,szDisplayName,SHGDN_INFOLDER|SHGDN_FORPARSING);
-
-			if(SUCCEEDED(hr))
+			if (GetDisplayName(szFullFileName,szDisplayName,SHGDN_INFOLDER|SHGDN_FORPARSING))
 			{
 				m_pExtraItemInfo[iItemInternal].pridl = ILClone(pidlRelative);
 				StringCchCopy(m_pExtraItemInfo[iItemInternal].szDisplayName,

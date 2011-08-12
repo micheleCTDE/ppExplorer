@@ -624,36 +624,28 @@ LRESULT CALLBACK Explorerplusplus::TreeViewHolderWindowCommandHandler(WPARAM wPa
 
 void Explorerplusplus::OnTreeViewSetFileAttributes(void)
 {
-	HTREEITEM hItem = TreeView_GetSelection(m_hTreeView);
-
-	if(hItem == NULL)
-	{
+	HTREEITEM hItem=TreeView_GetSelection(m_hTreeView);
+	if (!hItem)
 		return;
-	}
 
-	std::list<NSetFileAttributesDialogExternal::SetFileAttributesInfo_t> sfaiList;
-	NSetFileAttributesDialogExternal::SetFileAttributesInfo_t sfai;
+	std::list<SetFileAttributesInfo_t> sfaiList;
+	SetFileAttributesInfo_t sfai;
 
-	LPITEMIDLIST pidlItem = m_pMyTreeView->BuildPath(hItem);
-	HRESULT hr = GetDisplayName(pidlItem,sfai.szFullFileName,SHGDN_FORPARSING);
-	CoTaskMemFree(pidlItem);
-
-	if(hr == S_OK)
+	LPITEMIDLIST pidlItem=m_pMyTreeView->BuildPath(hItem);
+	if (GetDisplayName(pidlItem,sfai.szFullFileName,SHGDN_FORPARSING))
 	{
-		HANDLE hFindFile = FindFirstFile(sfai.szFullFileName,&sfai.wfd);
-
-		if(hFindFile != INVALID_HANDLE_VALUE)
+		HANDLE hFindFile=FindFirstFile(sfai.szFullFileName,&sfai.wfd);
+		if (hFindFile!=INVALID_HANDLE_VALUE)
 		{
 			FindClose(hFindFile);
-
 			sfaiList.push_back(sfai);
-
 			CSetFileAttributesDialog SetFileAttributesDialog(g_hLanguageModule,
-				IDD_SETFILEATTRIBUTES,m_hContainer,sfaiList);
-
+							IDD_SETFILEATTRIBUTES,m_hContainer,sfaiList);
 			SetFileAttributesDialog.ShowModalDialog();
 		}
 	}
+
+	CoTaskMemFree(pidlItem);
 }
 
 void Explorerplusplus::OnTreeViewPaste(void)

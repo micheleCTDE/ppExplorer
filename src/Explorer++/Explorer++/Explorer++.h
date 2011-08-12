@@ -799,7 +799,6 @@ private:
 	BOOL					m_bShowDrivesToolbar;
 	BOOL					m_bShowApplicationToolbar;
 	BOOL					m_bUnlockFolders;
-	BOOL					m_bTreeViewShowZipFolders;
 	BOOL					m_bSavePreferencesToXMLFile;
 	BOOL					m_bLockToolbars;
 	BOOL					m_bOneClickActivate;
@@ -819,9 +818,6 @@ private:
 	BOOL					m_bHideRecycleBinGlobal;
 	BOOL					m_bHideSysVolInfoGlobal;
 	
-	/* TODO: Win+E keyboard hook DLL. */
-	HHOOK					m_hKeyboardHook;
-
 	/* Undo support. */
 	CFileActionHandler		m_FileActionHandler;
 

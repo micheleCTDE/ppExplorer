@@ -243,7 +243,6 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_MiddleClickBar				= TABACTION_NONE;
 	m_bSynchronizeTreeviewUNCPath	= FALSE;
 	m_bDrivesTBDisplayIcon			= false;
-	m_bTreeViewShowZipFolders		= TRUE;
 
 	/* Window states. */
 	m_bShowFolders					= TRUE;

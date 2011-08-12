@@ -456,8 +456,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_RECYCLE_BIN,BST_CHECKED);
 				if(m_bHideSysVolInfoGlobal)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_SYSVOL_INFO,BST_CHECKED);
-				if(m_bTreeViewShowZipFolders)
-					CheckDlgButton(hDlg,IDC_OPTION_TREEVIEWZIPFOLDERS,BST_CHECKED);
 
 				hCBSize = GetDlgItem(hDlg,IDC_COMBO_FILESIZES);
 
@@ -500,7 +498,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 			case IDC_SETTINGS_CHECK_RECYCLE_BIN:
 			case IDC_SETTINGS_CHECK_SYSVOL_INFO:
 			case IDC_OPTIONS_HOVER_TIME:
-			case IDC_OPTION_TREEVIEWZIPFOLDERS:
 				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 				break;
 
@@ -552,9 +549,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 						m_bHideSysVolInfoGlobal = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_SYSVOL_INFO)
 							== BST_CHECKED);
 
-						m_bTreeViewShowZipFolders = (IsDlgButtonChecked(hDlg,IDC_OPTION_TREEVIEWZIPFOLDERS)
-							== BST_CHECKED);
-
 						hCBSize = GetDlgItem(hDlg,IDC_COMBO_FILESIZES);
 
 						iCBSizeCurSel = (int)SendMessage(hCBSize,CB_GETCURSEL,0,0);
@@ -583,7 +577,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 						// Now, push each of the required settings to the treeview
 						m_pMyTreeView->SetHideRecycleBin(m_bHideRecycleBinGlobal);
 						m_pMyTreeView->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
-						m_pMyTreeView->SetShowZipFolders(m_bTreeViewShowZipFolders);
 
 						SaveAllSettings();
 					}

@@ -52,7 +52,6 @@ public:
 	void				SelectItemRelativePos(const int iPosition);
 	void				SetHideRecycleBin(BOOL bHideRecycleBin);
 	void				SetHideSysVolInfo(BOOL bHideSysVolInfo);
-	void				SetShowZipFolders(BOOL bShowZipFolders);
 	DWORD WINAPI		Thread_AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
 	DWORD WINAPI		Thread_SubFolders(LPVOID pParam);
 	void				ToggleNode(HTREEITEM hItem);
@@ -170,7 +169,6 @@ LPITEMIDLIST	UpdateItemInfo(LPITEMIDLIST pidlParent,int iItemId);
 	BOOL				m_bRightClick;
 	BOOL				m_bHideRecycleBin;
 	BOOL				m_bHideSysVolInfo;
-	BOOL				m_bShowZipFolders;
 
 	/* Subfolder thread. */
 	CRITICAL_SECTION	m_csSubFolders;

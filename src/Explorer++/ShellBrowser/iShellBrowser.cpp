@@ -51,30 +51,6 @@ WIN32_FIND_DATA *CFolderView::QueryItemInfo(int iItem)
 	return pwfd;
 }
 
-HRESULT CFolderView::GetAttributesOf(TCHAR *Object,UINT *Attributes)
-{
-	int i = 0;
-
-	while(StrCmp(Object,m_pwfdFiles[i].cFileName) != 0)
-	{
-		i++;
-	}
-
-	if((m_pwfdFiles[i].dwFileAttributes & FILE_ATTRIBUTE_HIDDEN) == FILE_ATTRIBUTE_HIDDEN)
-	{
-		*Attributes &= SFGAO_GHOSTED;
-	}
-
-	return S_OK;
-}
-
-HRESULT CFolderView::SetEnumFlags(DWORD pgrfFlags)
-{
-	m_EnumFlags	= pgrfFlags;
-
-	return S_OK;
-}
-
 void CFolderView::UpdateFileSelectionInfo(int iCacheIndex,BOOL Selected)
 {
 	ULARGE_INTEGER	ulFileSize;
@@ -298,11 +274,6 @@ LPITEMIDLIST CFolderView::RetrieveHistoryItem(int iItem)
 BOOL CFolderView::CanBrowseUp(void)
 {
 	return !IsNamespaceRoot(m_pidlDirectory);
-}
-
-HRESULT CFolderView::CreateViewObject(HWND hOwner,REFIID iid,void **ppv)
-{
-	return S_OK;
 }
 
 BOOL CFolderView::IsSortAscending(void)

@@ -20,20 +20,14 @@
 
 HRESULT GetIdlFromParsingName(const TCHAR *szParsingName,LPITEMIDLIST *pidl)
 {
-	if(szParsingName == NULL ||
-		pidl == NULL)
-	{
+	if (!szParsingName || !pidl)
 		return E_FAIL;
-	}
 
 	IShellFolder *pDesktopFolder = NULL;
-	WCHAR szParsingNameW[MAX_PATH];
-	HRESULT hr;
-
-	hr = SHGetDesktopFolder(&pDesktopFolder);
-
-	if(SUCCEEDED(hr))
+	HRESULT hr=SHGetDesktopFolder(&pDesktopFolder);
+	if (SUCCEEDED(hr))
 	{
+		WCHAR szParsingNameW[MAX_PATH];
 		#ifndef UNICODE
 		MultiByteToWideChar(CP_ACP,0,szParsingName,
 		-1,szParsingNameW,SIZEOF_ARRAY(szParsingNameW));
@@ -41,67 +35,52 @@ HRESULT GetIdlFromParsingName(const TCHAR *szParsingName,LPITEMIDLIST *pidl)
 		StringCchCopy(szParsingNameW,SIZEOF_ARRAY(szParsingNameW),szParsingName);
 		#endif
 
-		hr = pDesktopFolder->ParseDisplayName(NULL,NULL,
+		hr=pDesktopFolder->ParseDisplayName(NULL,NULL,
 		szParsingNameW,NULL,pidl,NULL);
-
 		pDesktopFolder->Release();
 	}
-
 	return hr;
 }
 
-HRESULT GetDisplayName(TCHAR *szParsingPath,TCHAR *szDisplayName,DWORD uFlags)
+bool GetDisplayName(TCHAR *szParsingPath,TCHAR *szDisplayName,DWORD uFlags)
 {
-	if(szParsingPath == NULL ||
-		szDisplayName == NULL)
+	if (!szParsingPath || !szDisplayName)
+		return false;
+
+	LPITEMIDLIST pidl;
+	HRESULT hr=GetIdlFromParsingName(szParsingPath,&pidl);
+	if (SUCCEEDED(hr))
 	{
-		return E_FAIL;
+		bool bRes=GetDisplayName(pidl,szDisplayName,uFlags);
+		CoTaskMemFree(pidl);
+		return bRes;
 	}
 
-	LPITEMIDLIST pidl = NULL;
-	HRESULT hr;
-
-	hr = GetIdlFromParsingName(szParsingPath,&pidl);
-
-	if(SUCCEEDED(hr))
-	{
-		hr = GetDisplayName(pidl,szDisplayName,uFlags);
-	}
-
-	CoTaskMemFree(pidl);
-
-	return hr;
+	return false;
 }
 
-HRESULT GetDisplayName(LPITEMIDLIST pidlDirectory,TCHAR *szDisplayName,DWORD uFlags)
+bool GetDisplayName(LPITEMIDLIST pidlDirectory,TCHAR *szDisplayName,DWORD uFlags)
 {
-	if(pidlDirectory == NULL ||
-		szDisplayName == NULL)
+	if (!pidlDirectory || !szDisplayName)
+		return false;
+
+	IShellFolder *pShellFolder;
+	LPITEMIDLIST pidlRelative;
+	HRESULT hr=SHBindToParent(pidlDirectory,IID_IShellFolder,(void **)&pShellFolder,
+							  (LPCITEMIDLIST *)&pidlRelative);
+	if (SUCCEEDED(hr))
 	{
-		return E_FAIL;
-	}
-
-	IShellFolder *pShellFolder = NULL;
-	LPITEMIDLIST pidlRelative = NULL;
-	STRRET str;
-	HRESULT hr;
-
-	hr = SHBindToParent(pidlDirectory,IID_IShellFolder,(void **)&pShellFolder,
-	(LPCITEMIDLIST *)&pidlRelative);
-
-	if(SUCCEEDED(hr))
-	{
-		hr = pShellFolder->GetDisplayNameOf(pidlRelative,uFlags,&str);
-
-		if(SUCCEEDED(hr))
+		STRRET str;
+		hr=pShellFolder->GetDisplayNameOf(pidlRelative,uFlags,&str);
+		if (SUCCEEDED(hr))
 		{
 			StrRetToBuf(&str,pidlDirectory,szDisplayName,MAX_PATH);
 		}
-
 		pShellFolder->Release();
+		return true;
 	}
 
-	return hr;
+	return false;
 }
 
 HRESULT GetItemAttributes(TCHAR *szItemParsingPath,SFGAOF *pItemAttributes)
@@ -249,34 +228,29 @@ BOOL IsNamespaceRoot(LPCITEMIDLIST pidl)
 	return bNamespaceRoot;
 }
 
-BOOL CheckIdl(LPITEMIDLIST pidl)
+bool CheckIdl(LPITEMIDLIST pidl)
 {
-	LPITEMIDLIST	pidlCheck = NULL;
-	TCHAR			szTabText[MAX_PATH];
+	TCHAR szTabText[MAX_PATH];
+	if (!GetDisplayName(pidl,szTabText,SHGDN_FORPARSING))
+		return false;
 
-	if(!SUCCEEDED(GetDisplayName(pidl,szTabText,SHGDN_FORPARSING)))
-		return FALSE;
-
-	if(!SUCCEEDED(GetIdlFromParsingName(szTabText,&pidlCheck)))
-		return FALSE;
+	LPITEMIDLIST pidlCheck;
+	if (!SUCCEEDED(GetIdlFromParsingName(szTabText,&pidlCheck)))
+		return false;
 
 	CoTaskMemFree(pidlCheck);
-
-	return TRUE;
+	return true;
 }
 
-BOOL IsIdlDirectory(LPITEMIDLIST pidl)
+bool IsIdlDirectory(LPITEMIDLIST pidl)
 {
-	SFGAOF Attributes;
-
-	Attributes = SFGAO_FOLDER;
-
+	SFGAOF Attributes=SFGAO_FOLDER;
 	GetItemAttributes(pidl,&Attributes);
 
-	if(Attributes & SFGAO_FOLDER)
-		return TRUE;
+	if (Attributes & SFGAO_FOLDER)
+		return true;
 
-	return FALSE;
+	return false;
 }
 
 HRESULT DecodeFriendlyPath(TCHAR *szFriendlyPath,TCHAR *szParsingPath)
@@ -582,27 +556,19 @@ TCHAR *szInfoTip,UINT cchMax)
 	return hr;
 }
 
-HRESULT GetCsidlFolderName(UINT csidl,TCHAR *szFolderName,DWORD uParsingFlags)
+bool GetCsidlFolderName(UINT csidl,TCHAR *szFolderName,DWORD uParsingFlags)
 {
-	if(szFolderName == NULL)
+	if (!szFolderName)
+		return false;
+
+	LPITEMIDLIST pidl;
+	if (SHGetFolderLocation(NULL,csidl,NULL,0,&pidl)==S_OK)
 	{
-		return E_FAIL;
-	}
-
-	LPITEMIDLIST pidl = NULL;
-	HRESULT hr;
-
-	hr = SHGetFolderLocation(NULL,csidl,NULL,0,&pidl);
-
-	/* Don't use SUCCEEDED(hr). */
-	if(hr == S_OK)
-	{
-		hr = GetDisplayName(pidl,szFolderName,uParsingFlags);
-
+		bool bRes=GetDisplayName(pidl,szFolderName,uParsingFlags);
 		CoTaskMemFree(pidl);
+		return bRes;
 	}
-
-	return hr;
+	return false;
 }
 
 BOOL MyExpandEnvironmentStrings(TCHAR *szSrc,TCHAR *szExpandedPath,DWORD nSize)
@@ -1124,8 +1090,7 @@ will attempted to be loaded.
 Regardless of whether or not a DLL was actually
 loaded, the object will be initialized with a call
 to CoCreateInstance. */
-BOOL LoadIUnknownFromCLSID(IN TCHAR *szCLSID,
-OUT ContextMenuHandler_t *pContextMenuHandler)
+BOOL LoadIUnknownFromCLSID(IN TCHAR *szCLSID, OUT ContextMenuHandler_t *pContextMenuHandler)
 {
 	HKEY hCLSIDKey;
 	HKEY hDllKey;
@@ -1195,20 +1160,16 @@ OUT ContextMenuHandler_t *pContextMenuHandler)
 	return bSuccess;
 }
 
-BOOL IsDesktop(TCHAR *szPath)
+bool IsDesktop(TCHAR *szPath)
 {
 	TCHAR szDesktop[MAX_PATH];
-
 	SHGetFolderPath(NULL,CSIDL_DESKTOP,NULL,SHGFP_TYPE_CURRENT,szDesktop);
-
-	return (lstrcmp(szPath,szDesktop) == 0);
+	return (lstrcmp(szPath,szDesktop)==0);
 }
 
-BOOL IsDesktopSubChild(TCHAR *szFullFileName)
+bool IsDesktopSubChild(TCHAR *szFullFileName)
 {
 	TCHAR szDesktop[MAX_PATH];
-
 	SHGetFolderPath(NULL,CSIDL_DESKTOP,NULL,SHGFP_TYPE_CURRENT,szDesktop);
-
-	return (wcsncmp(szFullFileName,szDesktop,lstrlen(szDesktop)) == 0);
+	return (wcsncmp(szFullFileName,szDesktop,lstrlen(szDesktop))==0);
 }

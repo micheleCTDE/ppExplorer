@@ -85,13 +85,9 @@ LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,W
 
 				/* NM_DBLCLK for the listview is sent both on double clicks
 				(by default), as well as in the situation when LVS_EX_ONECLICKACTIVATE
-				is active (in which case it is sent on a single mouse click).
-				Therefore, because we only want to navigate up one folder on
-				a DOUBLE click, we'll handle the event here. */
-				if(ht.flags == LVHT_NOWHERE)
+				is active (in which case it is sent on a single mouse click) */
+				if (ht.flags==LVHT_NOWHERE)
 				{
-					/* The user has double clicked in the whitepsace
-					area for this tab, so go up one folder... */
 					OnNavigateUp();
 					return 0;
 				}
@@ -348,10 +344,8 @@ void Explorerplusplus::OnListViewMButtonUp(WPARAM wParam,LPARAM lParam)
 					{
 						if(uAttributes & SFGAO_FOLDER)
 						{
-							/* Folder item or zip file */
 							pShellFolder->GetDisplayNameOf(ridl,SHGDN_FORPARSING,&str);
 							StrRetToBuf(&str,ridl,szParsingPath,MAX_PATH);
-
 							BrowseFolder(szParsingPath,SBSP_ABSOLUTE,TRUE,FALSE,FALSE);
 						}
 						else if(uAttributes & SFGAO_LINK)
@@ -1336,43 +1330,30 @@ void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)
 {
 	if(nmhdr->hwndFrom == m_hActiveListView)
 	{
+		DWORD dwPos=GetMessagePos();
+
 		LV_HITTESTINFO	ht;
-		DWORD			dwPos;
-		POINT			MousePos;
-
-		dwPos = GetMessagePos();
-		MousePos.x = GET_X_LPARAM(dwPos);
-		MousePos.y = GET_Y_LPARAM(dwPos);
-		ScreenToClient(m_hActiveListView,&MousePos);
-
-		ht.pt = MousePos;
+		ht.pt.x=GET_X_LPARAM(dwPos);
+		ht.pt.y=GET_Y_LPARAM(dwPos);
+		ScreenToClient(m_hActiveListView,&ht.pt);
 		ListView_HitTest(m_hActiveListView,&ht);
 
-		if(ht.flags != LVHT_NOWHERE && ht.iItem != -1)
+		if (ht.flags!=LVHT_NOWHERE && ht.iItem!=-1)
 		{
-			short AltKey = GetKeyState(VK_MENU);
-			short ControlKey = GetKeyState(VK_CONTROL);
-			short ShiftKey = GetKeyState(VK_SHIFT);
-
-			if(AltKey & 0x8000)
+			if (GetKeyState(VK_MENU) & 0x8000)
 			{
-				LPITEMIDLIST pidlDirectory = NULL;
-				LPITEMIDLIST pidl = NULL;
-
-				pidlDirectory = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-				pidl = m_pActiveShellBrowser->QueryItemRelativeIdl(ht.iItem);
-
+				LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+				LPITEMIDLIST pidl=m_pActiveShellBrowser->QueryItemRelativeIdl(ht.iItem);
 				ShowMultipleFileProperties(pidlDirectory,(LPCITEMIDLIST *)&pidl,1);
-
 				CoTaskMemFree(pidl);
 				CoTaskMemFree(pidlDirectory);
 			}
-			else if(ControlKey & 0x8000)
+			else if(GetKeyState(VK_CONTROL) & 0x8000)
 			{
 				/* Open the item in a new tab. */
 				OpenListViewItem(ht.iItem,TRUE,FALSE);
 			}
-			else if(ShiftKey & 0x8000)
+			else if(GetKeyState(VK_SHIFT) & 0x8000)
 			{
 				/* Open the item in a new window. */
 				OpenListViewItem(ht.iItem,FALSE,TRUE);
@@ -1604,13 +1585,12 @@ void Explorerplusplus::OnListViewSetFileAttributes(void)
 	{
 		int iSel = -1;
 
-		std::list<NSetFileAttributesDialogExternal::SetFileAttributesInfo_t> sfaiList;
+		std::list<SetFileAttributesInfo_t> sfaiList;
 
 		while((iSel = ListView_GetNextItem(m_hActiveListView,
 			iSel,LVNI_SELECTED)) != -1)
 		{
-			NSetFileAttributesDialogExternal::SetFileAttributesInfo_t sfai;
-
+			SetFileAttributesInfo_t sfai;
 			m_pActiveShellBrowser->QueryFullItemName(iSel,sfai.szFullFileName);
 
 			WIN32_FIND_DATA *pwfd = m_pActiveShellBrowser->QueryFileFindData(iSel);

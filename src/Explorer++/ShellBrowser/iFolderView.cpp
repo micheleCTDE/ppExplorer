@@ -36,17 +36,9 @@ HRESULT __stdcall CFolderView::QueryInterface(REFIID iid, void **ppvObject)
 	{
 		*ppvObject = static_cast<MyIFolderView2 *>(this);
 	}
-	else if(iid == IID_IShellView)
-	{
-		*ppvObject=static_cast<MyIShellView3 *>(this);
-	}
 	else if(iid == IID_IShellBrowser)
 	{
 		*ppvObject = static_cast<IShellBrowser2 *>(this);
-	}
-	else if(iid == IID_IShellFolder)
-	{
-		*ppvObject = static_cast <IShellFolder3 *> (this);
 	}
 
 	if(*ppvObject)
@@ -558,13 +550,6 @@ void CFolderView::IncrementNumAPCsRan(void)
 {
 	m_nAPCsRan++;
 	g_nAPCsRan++;
-}
-
-HRESULT CFolderView::Refresh()
-{
-	BrowseFolder(m_pidlDirectory,SBSP_SAMEBROWSER|SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
-
-	return S_OK;
 }
 
 void CFolderView::SetHideRecycleBin(BOOL bHideRecycleBin)

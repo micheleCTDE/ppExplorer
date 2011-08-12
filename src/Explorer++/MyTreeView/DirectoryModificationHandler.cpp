@@ -383,72 +383,34 @@ void CMyTreeView::AddItem(TCHAR *szFullFileName)
 
 void CMyTreeView::AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName)
 {
-	IShellFolder	*pShellFolder = NULL;
-	LPITEMIDLIST	pidlComplete = NULL;
-	LPITEMIDLIST	pidlRelative = NULL;
-	HTREEITEM		hItem;
-	TVITEMEX		tvItem;
-	TVINSERTSTRUCT	tvis;
-	SHFILEINFO		shfi;
-	SFGAOF			Attributes;
-	TCHAR			szDisplayName[MAX_PATH];
-	HRESULT			hr;
-	BOOL			res;
-	BOOL			bSkipItem;
-	int				iItemId;
-	int				nChildren = 0;
-
-	hr = GetIdlFromParsingName(szFullFileName,&pidlComplete);
-
-	if(!SUCCEEDED(hr))
+	LPITEMIDLIST pidlComplete;
+	HRESULT hr=GetIdlFromParsingName(szFullFileName,&pidlComplete);
+	if (!SUCCEEDED(hr))
 		return;
 
-	tvItem.mask		= TVIF_CHILDREN | TVIF_STATE;
-	tvItem.hItem	= hParent;
-	res = TreeView_GetItem(m_hTreeView,&tvItem);
-
-	if(res)
+	TVITEMEX tvItem;
+	tvItem.mask	=TVIF_CHILDREN|TVIF_STATE;
+	tvItem.hItem=hParent;
+	if (TreeView_GetItem(m_hTreeView,&tvItem))
 	{
-		SHGetFileInfo(szFullFileName,NULL,&shfi,
-			sizeof(shfi),SHGFI_SYSICONINDEX);
-
-		hr = SHBindToParent(pidlComplete,IID_IShellFolder,
-			(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
-
-		if(SUCCEEDED(hr))
+		SHFILEINFO shfi;
+		IShellFolder *pShellFolder;
+		LPITEMIDLIST pidlRelative;
+		SHGetFileInfo(szFullFileName,NULL,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
+		hr=SHBindToParent(pidlComplete,IID_IShellFolder,(void **)&pShellFolder,
+						  (LPCITEMIDLIST *)&pidlRelative);
+		if (SUCCEEDED(hr))
 		{
-			Attributes = SFGAO_HASSUBFOLDER|SFGAO_FOLDER|SFGAO_STREAM;
-
-			/* Only retrieve the attributes for this item. */
-			hr = pShellFolder->GetAttributesOf(1,
-				(LPCITEMIDLIST *)&pidlRelative,&Attributes);
-
-			if(SUCCEEDED(hr))
+			SFGAOF Attributes=SFGAO_HASSUBFOLDER|SFGAO_FOLDER|SFGAO_STREAM;
+			hr=pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&pidlRelative,&Attributes);
+			if (SUCCEEDED(hr))
 			{
-				bSkipItem = FALSE;
-
-				// Check if zip files are hidden from the treeview
-				if((Attributes & SFGAO_FOLDER) && (Attributes & SFGAO_STREAM) &&
-					!m_bShowZipFolders)
-				{
-					// Skip zip file
-					bSkipItem = TRUE;
-				}
-
-				// If it is not a folder, ignore the item
-				if(!(Attributes & SFGAO_FOLDER))
-				{
-					// Skip non folder items
-					bSkipItem = TRUE;
-				}
-
-				if (!bSkipItem)
+				if ((Attributes & SFGAO_FOLDER) && !(Attributes & SFGAO_STREAM))
 				{
 					/* If the parent node is currently collapsed,
 					simply indicate that it has children (i.e. a
 					plus sign will be shown next to the parent node). */
-					if((tvItem.cChildren == 0) ||
-					   ((tvItem.state & TVIS_EXPANDED) != TVIS_EXPANDED))
+					if (tvItem.cChildren==0 || !(tvItem.state & TVIS_EXPANDED))
 					{
 						tvItem.mask			= TVIF_CHILDREN;
 						tvItem.hItem		= hParent;
@@ -457,16 +419,15 @@ void CMyTreeView::AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName)
 					}
 					else
 					{
-						if((Attributes & SFGAO_HASSUBFOLDER) != SFGAO_HASSUBFOLDER)
-							nChildren = 0;
-						else
-							nChildren = 1;
+						int nChildren=0;
+						if (Attributes & SFGAO_HASSUBFOLDER)
+							nChildren=1;
 
-						iItemId = GenerateUniqueItemId();
+						int iItemId=GenerateUniqueItemId();
+						m_pItemInfo[iItemId].pidl=ILClone(pidlComplete);
+						m_pItemInfo[iItemId].pridl=ILClone(pidlRelative);
 
-						m_pItemInfo[iItemId].pidl = ILClone(pidlComplete);
-						m_pItemInfo[iItemId].pridl = ILClone(pidlRelative);
-
+						TCHAR szDisplayName[MAX_PATH];
 						GetDisplayName(szFullFileName,szDisplayName,SHGDN_NORMAL);
 
 						tvItem.mask				= TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM|TVIF_CHILDREN;
@@ -476,22 +437,20 @@ void CMyTreeView::AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName)
 						tvItem.lParam			= (LPARAM)iItemId;
 						tvItem.cChildren		= nChildren;
 
-						if(hParent != NULL)
+						if (hParent)
 						{
-							tvis.hParent			= hParent;
-							tvis.hInsertAfter		= DetermineItemSortedPosition(hParent,szFullFileName);
-							tvis.itemex				= tvItem;
-
-							hItem = TreeView_InsertItem(m_hTreeView,&tvis);
+							TVINSERTSTRUCT	tvis;
+							tvis.hParent=hParent;
+							tvis.hInsertAfter=DetermineItemSortedPosition(hParent,szFullFileName);
+							tvis.itemex=tvItem;
+							TreeView_InsertItem(m_hTreeView,&tvis);
 						}
 					}
 				}
 			}
-
 			pShellFolder->Release();
 		}
 	}
-
 	CoTaskMemFree(pidlComplete);
 }
 

@@ -75,12 +75,10 @@ BEGIN
     CONTROL         "Show all &file sizes in:",IDC_SETTINGS_CHECK_FORCESIZE,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,31,81,10
     COMBOBOX        IDC_COMBO_FILESIZES,89,29,48,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    CONTROL         "Show &zip files as folders",IDC_OPTION_TREEVIEWZIPFOLDERS,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,44,105,10
     CONTROL         "Hide ""&RECYCLE BIN"" folders",IDC_SETTINGS_CHECK_RECYCLE_BIN,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,57,105,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,44,105,10
     CONTROL         "Hide ""System &Volume Information"" folder",IDC_SETTINGS_CHECK_SYSVOL_INFO,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,70,150,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,57,150,10
 END
 
 IDD_OPTIONS_TABS DIALOGEX 0, 0, 223, 108

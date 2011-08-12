@@ -675,8 +675,7 @@ void Explorerplusplus::OnTBGetInfoTip(LPARAM lParam)
 			{
 				pszDrivePath = (TCHAR *)tbButton.dwData;
 
-				/* Get the infotip for the drive, and use it as
-				the items tooltip. */
+				// Get the infotip for the drive, and use it as the items tooltip
 				hr = GetItemInfoTip(pszDrivePath,szInfoTip,SIZEOF_ARRAY(szInfoTip));
 
 				if(SUCCEEDED(hr))

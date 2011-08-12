@@ -435,19 +435,13 @@ void Explorerplusplus::GotoFolder(int FolderCSIDL)
 
 void Explorerplusplus::OpenListViewItem(int iItem,BOOL bOpenInNewTab,BOOL bOpenInNewWindow)
 {
-	LPITEMIDLIST	pidlComplete = NULL;
-	LPITEMIDLIST	pidl = NULL;
-	LPITEMIDLIST	ridl = NULL;
+	LPITEMIDLIST pidl=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+	LPITEMIDLIST ridl=m_pActiveShellBrowser->QueryItemRelativeIdl(iItem);
 
-	pidl = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-	ridl = m_pActiveShellBrowser->QueryItemRelativeIdl(iItem);
-
-	if(ridl != NULL)
+	if (ridl)
 	{
-		pidlComplete = ILCombine(pidl,ridl);
-
+		LPITEMIDLIST pidlComplete=ILCombine(pidl,ridl);
 		OpenItem(pidlComplete,bOpenInNewTab,bOpenInNewWindow);
-
 		CoTaskMemFree(pidlComplete);
 		CoTaskMemFree(ridl);
 	}
@@ -457,38 +451,26 @@ void Explorerplusplus::OpenListViewItem(int iItem,BOOL bOpenInNewTab,BOOL bOpenI
 
 void Explorerplusplus::OpenItem(TCHAR *szItem,BOOL bOpenInNewTab,BOOL bOpenInNewWindow)
 {
-	LPITEMIDLIST	pidlItem = NULL;
-	HRESULT			hr;
-
-	hr = GetIdlFromParsingName(szItem,&pidlItem);
-
-	if(SUCCEEDED(hr))
+	LPITEMIDLIST pidlItem;
+	HRESULT hr=GetIdlFromParsingName(szItem,&pidlItem);
+	if (SUCCEEDED(hr))
 	{
 		OpenItem(pidlItem,bOpenInNewTab,bOpenInNewWindow);
-
 		CoTaskMemFree(pidlItem);
 	}
 }
 
 void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bOpenInNewWindow)
 {
-	SFGAOF uAttributes = SFGAO_FOLDER|SFGAO_STREAM|SFGAO_LINK;
-	LPITEMIDLIST pidlControlPanel = NULL;
-	HRESULT	hr;
-	BOOL bControlPanelParent = FALSE;
-
-	hr = SHGetFolderLocation(NULL,CSIDL_CONTROLS,NULL,0,&pidlControlPanel);
-
+	bool bControlPanelParent=false;
+	LPITEMIDLIST pidlControlPanel;
+	HRESULT hr=SHGetFolderLocation(NULL,CSIDL_CONTROLS,NULL,0,&pidlControlPanel);
 	if(SUCCEEDED(hr))
 	{
-		/* Check if the parent of the item is the control panel.
-		If it is, pass it to the shell to open, rather than
-		opening it in-place. */
-		if(ILIsParent(pidlControlPanel,pidlItem,FALSE) &&
-			!CompareIdls(pidlControlPanel,pidlItem))
-		{
-			bControlPanelParent = TRUE;
-		}
+		/* Check if the parent of the item is the control panel. If it is, pass it to the shell
+		to open, rather than opening it in-place. */
+		if(ILIsParent(pidlControlPanel,pidlItem,FALSE) && !CompareIdls(pidlControlPanel,pidlItem))
+			bControlPanelParent=true;
 
 		CoTaskMemFree(pidlControlPanel);
 	}
@@ -511,40 +493,30 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bO
 	 - Category View:
 	   ::{26EE0668-A00A-44D7-9371-BEB064C98683} (Vista and Win 7)
 	*/
-	if(m_dwMajorVersion >= WINDOWS_VISTA_SEVEN_MAJORVERSION)
+	if (m_dwMajorVersion>=WINDOWS_VISTA_SEVEN_MAJORVERSION)
 	{
-		if(!bControlPanelParent)
+		if (!bControlPanelParent)
 		{
-			hr = GetIdlFromParsingName(CONTROL_PANEL_CATEGORY_VIEW,&pidlControlPanel);
-
-			if(SUCCEEDED(hr))
+			hr=GetIdlFromParsingName(CONTROL_PANEL_CATEGORY_VIEW,&pidlControlPanel);
+			if (SUCCEEDED(hr))
 			{
 				/* Check if the parent of the item is the control panel.
-				If it is, pass it to the shell to open, rather than
-				opening it in-place. */
-				if(ILIsParent(pidlControlPanel,pidlItem,FALSE) &&
-					!CompareIdls(pidlControlPanel,pidlItem))
-				{
-					bControlPanelParent = TRUE;
-				}
+				If it is, pass it to the shell to open, rather than opening it in-place. */
+				if(ILIsParent(pidlControlPanel,pidlItem,FALSE) && !CompareIdls(pidlControlPanel,pidlItem))
+					bControlPanelParent =true;
 
 				CoTaskMemFree(pidlControlPanel);
 			}
 		}
 	}
 
-	hr = GetItemAttributes(pidlItem,&uAttributes);
+	SFGAOF uAttributes=SFGAO_FOLDER|SFGAO_STREAM|SFGAO_LINK;
+	hr=GetItemAttributes(pidlItem,&uAttributes);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		if ((uAttributes & SFGAO_FOLDER) && (uAttributes & SFGAO_STREAM))
+		if ((uAttributes & SFGAO_FOLDER) && !(uAttributes & SFGAO_STREAM) && !bControlPanelParent)
 		{
-			// Open zip file as folder
-			OpenFolderItem(pidlItem,bOpenInNewTab,bOpenInNewWindow);
-		}
-		else if(((uAttributes & SFGAO_FOLDER) && !bControlPanelParent))
-		{
-			/* Open folders. */
 			OpenFolderItem(pidlItem,bOpenInNewTab,bOpenInNewWindow);
 		}
 		else if(uAttributes & SFGAO_LINK && !bControlPanelParent)
@@ -620,8 +592,7 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bO
 		}
 		else
 		{
-			/* File item. */
-			OpenFileItem(pidlItem,EMPTY_STRING);
+			OpenFileItem(pidlItem,EMPTY_STRING); 
 		}
 	}
 }

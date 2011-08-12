@@ -5,14 +5,11 @@
 #include "../Helper/BaseDialog.h"
 #include "../Helper/DialogSettings.h"
 
-namespace NSetFileAttributesDialogExternal
+struct SetFileAttributesInfo_t
 {
-	struct SetFileAttributesInfo_t
-	{
-		TCHAR			szFullFileName[MAX_PATH];
-		WIN32_FIND_DATA	wfd;
-	};
-}
+	TCHAR szFullFileName[MAX_PATH];
+	WIN32_FIND_DATA	wfd;
+};
 
 class CSetFileAttributesDialog;
 
@@ -40,7 +37,7 @@ class CSetFileAttributesDialog : public CBaseDialog
 {
 public:
 
-	CSetFileAttributesDialog(HINSTANCE hInstance,int iResource,HWND hParent,std::list<NSetFileAttributesDialogExternal::SetFileAttributesInfo_t> sfaiList);
+	CSetFileAttributesDialog(HINSTANCE hInstance,int iResource,HWND hParent,std::list<SetFileAttributesInfo_t> sfaiList);
 	~CSetFileAttributesDialog();
 
 protected:
@@ -83,7 +80,7 @@ private:
 	void	OnOk();
 	void	OnCancel();
 
-	std::list<NSetFileAttributesDialogExternal::SetFileAttributesInfo_t>	m_FileList;
+	std::list<SetFileAttributesInfo_t> m_FileList;
 	std::list<Attribute_t>	m_AttributeList;
 
 	CSetFileAttributesDialogPersistentSettings	*m_psfadps;

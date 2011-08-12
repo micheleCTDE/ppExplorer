@@ -151,11 +151,6 @@ __interface MyIFolderView2 : IUnknown
 	virtual void	SetResourceModule(HINSTANCE hResourceModule);
 };
 
-__interface MyIShellView3 : IUnknown
-{
-	virtual HRESULT Refresh(void);
-};
-
 [
 	  uuid(62F890DA-C361-11d1-A54D-0000F8751BA8)
 ]
@@ -186,7 +181,6 @@ __interface IShellBrowser2 : IUnknown
 	virtual void			ToggleGrouping(void);
 	virtual void			SetGrouping(BOOL bShowInGroups);
 	virtual void			SetGroupingFlag(BOOL bShowInGroups);
-	virtual HRESULT			SetEnumFlags(DWORD);
 	virtual int				SelectFiles(TCHAR *FileNamePattern);
 	virtual void			SelectItems(const std::list<std::wstring> &PastedFileList);
 	virtual DWORD			QueryFileAttributes(int iItem);
@@ -245,14 +239,7 @@ __interface IShellBrowser2 : IUnknown
 	virtual void			SetSizeDisplayFormat(SizeDisplayFormat_t sdf);
 };
 
-__interface IShellFolder3 : IUnknown
-{
-	virtual HRESULT GetAttributesOf(TCHAR *,UINT *);
-	virtual HRESULT CreateViewObject(HWND hOwner,REFIID iid,void **ppv);
-};
-
-void InitializeFolderView(HWND hOwner,HWND hListView,
-MyIFolderView2 **pFolderView,InitialSettings_t *pSettings,
-HANDLE hIconThread);
+void InitializeFolderView(HWND hOwner,HWND hListView, MyIFolderView2 **pFolderView,
+						  InitialSettings_t *pSettings,HANDLE hIconThread);
 
 #endif

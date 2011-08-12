@@ -132,25 +132,19 @@ LPITEMIDLIST CPathManager::RetrievePathWithoutUpdate(int iIndex)
 
 LPITEMIDLIST CPathManager::RetrieveAndValidateIdl(int iIndex)
 {
-	if((m_iCurrent + iIndex) < 0 ||
-	(m_iCurrent + iIndex) > m_nTotal)
+	if ((m_iCurrent+iIndex)<0 || (m_iCurrent+iIndex)>m_nTotal)
+		return NULL;
+
+	if (!CheckIdl(ppidlList[m_iCurrent+iIndex-1]))
 	{
+		CoTaskMemFree(ppidlList[m_iCurrent+iIndex-1]);
+		ShiftIdlArray(m_iCurrent+iIndex-1);
 		return NULL;
 	}
 
-	if(!CheckIdl(ppidlList[m_iCurrent + iIndex - 1]))
-	{
-		CoTaskMemFree(ppidlList[m_iCurrent + iIndex - 1]);
-		ShiftIdlArray(m_iCurrent + iIndex - 1);
-
-		return NULL;
-	}
-
-	/* Update the current folder pointer to point to the
-	folder that was selected. */
-	m_iCurrent += iIndex;
-
-	return ILClone(ppidlList[m_iCurrent - 1]);
+	// Update the current folder pointer to point to the folder that was selected
+	m_iCurrent+=iIndex;
+	return ILClone(ppidlList[m_iCurrent-1]);
 }
 
 int CPathManager::GetNumBackPathsStored(void)

@@ -282,7 +282,6 @@ void Explorerplusplus::ApplyLoadedSettings(void)
 {
 	m_pMyTreeView->SetHideRecycleBin(m_bHideRecycleBinGlobal);
 	m_pMyTreeView->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
-	m_pMyTreeView->SetShowZipFolders(m_bTreeViewShowZipFolders);
 	// Clear and repopulate the tree to be sure all the correct settings have been applied
 	m_pMyTreeView->RefreshTree();
 }

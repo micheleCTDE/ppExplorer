@@ -8,22 +8,13 @@
  * adding directories to it and selecting directories.
  * Each non-network drive in the system is also
  * monitored for changes.
- *
- * Notes:
- *  - All items are sorted alphabetically, except for:
- *     - Items on the desktop
- *     - Items in My Computer
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
+*****************************************************************/
 
 #include "stdafx.h"
 #include "MyTreeView.h"
 #include "MyTreeViewInternal.h"
-#include "../Helper/ShellHelper.h"
 #include "../Helper/Macros.h"
+#include "../Helper/ShellHelper.h"
 
 
 typedef struct
@@ -45,9 +36,7 @@ std::unordered_map<HWND,CMyTreeView*> g_Trees;
 
 DWORD	g_ThreadId;
 WNDPROC	OldTreeViewProc;
-// Added FILE_NOTIFY_CHANGE_FILE_NAME to monitor .zip files as well,
-// since they may need to be shown in the treeview
-UINT	DirWatchFlags = FILE_NOTIFY_CHANGE_DIR_NAME|FILE_NOTIFY_CHANGE_FILE_NAME;
+UINT	DirWatchFlags=FILE_NOTIFY_CHANGE_DIR_NAME;
 
 CRITICAL_SECTION g_tv_icon_cs;
 int g_ntvAPCsRan = 0;
@@ -84,7 +73,6 @@ HANDLE hIconsThread)
 	m_bDragAllowed		= FALSE;
 	m_bHideRecycleBin	= FALSE;
 	m_bHideSysVolInfo	= FALSE;
-	m_bShowZipFolders	= TRUE;
 
 	InitializeDragDropHelpers();
 
@@ -598,64 +586,40 @@ HTREEITEM hParent)
 		uFetched = 1;
 		while(pEnumIDList->Next(1,&rgelt,&uFetched) == S_OK && (uFetched == 1))
 		{
-			ULONG Attributes = SFGAO_FOLDER|SFGAO_FILESYSTEM|SFGAO_STREAM;
-
-			/* Only retrieve the attributes for this item. */
-			hr = pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&rgelt,&Attributes);
-
-			if(SUCCEEDED(hr))
+			ULONG Attributes = SFGAO_FOLDER|SFGAO_STREAM;
+			hr=pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&rgelt,&Attributes);
+			if (SUCCEEDED(hr))
 			{
-				/* Is the item a folder? (SFGAO_STREAM is set on .zip files, along with
-				SFGAO_FOLDER). */
-				if((Attributes & SFGAO_FOLDER))
+				if ((Attributes & SFGAO_FOLDER) && !(Attributes & SFGAO_STREAM))
 				{
-					LPITEMIDLIST	pidlComplete = NULL;
-					STRRET			str;
-					TCHAR			ItemName[MAX_PATH];
-					int				iItemId;
-
-					hr = pShellFolder->GetDisplayNameOf(rgelt,SHGDN_NORMAL,&str);
-
+					STRRET str;
+					hr=pShellFolder->GetDisplayNameOf(rgelt,SHGDN_NORMAL,&str);
 					if(SUCCEEDED(hr))
 					{
-						BOOL bSkipItem = FALSE;
-
+						TCHAR ItemName[MAX_PATH];
 						StrRetToBuf(&str,rgelt,ItemName,SIZEOF_ARRAY(ItemName));
 
+						bool bSkipItem=false;
 						// Hides $RECYCLE.BIN folder
 						if (m_bHideRecycleBin &&
 							(lstrcmpi(ItemName,_T("$RECYCLE.BIN"))==0 ||
 							 lstrcmpi(ItemName,_T("RECYCLER"))==0 ||
 							 lstrcmpi(ItemName,_T("RECYCLE BIN"))==0) )
 						{
-							bSkipItem = TRUE;
+							bSkipItem=true;
 						}
 
 						// Hides "System Volume Information" folder
-						if (m_bHideSysVolInfo && 
-							lstrcmpi(ItemName,_T("System Volume Information"))==0)
-						{
-							bSkipItem = TRUE;
-						}
-
-						/* Hides zip files. If the CTRL key is pressed when expanding
-						   the node, zip files are not skipped and so they are added 
-						   to the treeview visualization */
-						if(!m_bShowZipFolders && (Attributes & SFGAO_STREAM) &&
-						   !(GetKeyState(VK_CONTROL) & 0x80))
-						{
-							bSkipItem = TRUE;
-						}
+						if (m_bHideSysVolInfo && lstrcmpi(ItemName,_T("System Volume Information"))==0)
+							bSkipItem=true;
 
 						if (!bSkipItem)
 						{ 
-							pidlComplete = ILCombine(pidlDirectory,rgelt);
-
-							iItemId = GenerateUniqueItemId();
+							LPITEMIDLIST pidlComplete=ILCombine(pidlDirectory,rgelt);
+							int iItemId=GenerateUniqueItemId();
 							m_pItemInfo[iItemId].pidl = ILClone(pidlComplete);
 							m_pItemInfo[iItemId].pridl = ILClone(rgelt);
-
-							ItemStore.iItemId = iItemId;
+							ItemStore.iItemId=iItemId;
 							StringCchCopy(ItemStore.ItemName,SIZEOF_ARRAY(ItemStore.ItemName),ItemName);
 
 							/* If this is a virtual directory, we'll post sort the items,
@@ -666,33 +630,23 @@ HTREEITEM hParent)
 							}
 							else
 							{
-								itr = vItems.end();
-
-								/* Compare to the last item in the array and work
-								backwards. */
+								itr=vItems.end();
 								if(vItems.size() > 0)
 								{
 									itr--;
-
-									while(StrCmpLogicalW(ItemName,itr->ItemName) < 0 && itr != vItems.begin())
+									while (StrCmpLogicalW(ItemName,itr->ItemName)<0 && itr!=vItems.begin())
 									{
 										itr--;
 									}
-									/* itr in this case is the item AFTER
-									which the current item should be inserted.
-									The only exception to this is when we are
-									inserting an item at the start of the list,
-									in which case we need to insert BEFORE the
-									first item. */
-									if(itr != vItems.begin() || StrCmpLogicalW(ItemName,itr->ItemName) > 0)
+									if (itr!=vItems.begin() || StrCmpLogicalW(ItemName,itr->ItemName)>0)
 										itr++;
 								}
 
 								vItems.insert(itr,ItemStore);
 							}
-						}
 
-						CoTaskMemFree(pidlComplete);
+							CoTaskMemFree(pidlComplete);
+						}
 					}
 				}
 			}
@@ -702,7 +656,7 @@ HTREEITEM hParent)
 
 		pEnumIDList->Release();
 
-		if (vItems.size() > 0)
+		if (vItems.size()>0)
 		{
 			for(itr = vItems.begin();itr != vItems.end();itr++)
 			{
@@ -735,14 +689,11 @@ HTREEITEM hParent)
 		}
 		else
 		{
-			/* Reset the number of children of the current node to remove the '+'
-			   sign if present (this situation could happen if the "show zip files as 
-			   folder" option is disabled and a leaf folder contains a zip file */
+			// Reset the number of children of the node to remove the '+' sign if present
 			TVITEM	tvParent;
-
-			tvParent.mask		= TVIF_HANDLE|TVIF_CHILDREN;
-			tvParent.hItem		= hParent;
-			tvParent.cChildren	= 0;
+			tvParent.mask=TVIF_HANDLE|TVIF_CHILDREN;
+			tvParent.hItem=hParent;
+			tvParent.cChildren=0;
 			TreeView_SetItem(m_hTreeView,&tvParent);
 		}
 	}
@@ -837,100 +788,69 @@ farther up the tree. If it is the direct parent, the item will simply be
 selected. If it isn't the direct parent, this procedure will repeat, except that
 the nearest ancestor is now the ancestor that was just expanded. */
 DWORD WINAPI CMyTreeView::Thread_AddDirectoryInternal(IShellFolder *pShellFolder,
-LPITEMIDLIST pidlDirectory,HTREEITEM hParent)
+									LPITEMIDLIST pidlDirectory,HTREEITEM hParent)
 {
-	IEnumIDList		*pEnumIDList = NULL;
-	LPITEMIDLIST	rgelt = NULL;
-	ItemInfo_t		*pItemInfo = NULL;
-	SHCONTF			EnumFlags;
-	TCHAR			szDirectory[MAX_PATH];
-	ULONG			uFetched;
-	HTREEITEM		hItem;
-	TVINSERTSTRUCT	tvis;
 	TVITEMEX		tvItem;
-	HRESULT			hr;
-	int				iMonitorId = -1;
-
+	TCHAR szDirectory[MAX_PATH];
 	GetDisplayName(pidlDirectory,szDirectory,SHGDN_FORPARSING);
 
-	EnumFlags = SHCONTF_FOLDERS|SHCONTF_INCLUDEHIDDEN;
-	hr = pShellFolder->EnumObjects(NULL,EnumFlags,&pEnumIDList);
-
-	if(SUCCEEDED(hr))
+	IEnumIDList	*pEnumIDList;
+	SHCONTF EnumFlags=SHCONTF_FOLDERS|SHCONTF_INCLUDEHIDDEN;
+	HRESULT hr=pShellFolder->EnumObjects(NULL,EnumFlags,&pEnumIDList);
+	if (SUCCEEDED(hr))
 	{
 		/* Iterate over the subfolders items, and place them in the tree. */
-		uFetched = 1;
-		while(pEnumIDList->Next(1,&rgelt,&uFetched) == S_OK && (uFetched == 1))
+		LPITEMIDLIST rgelt;
+		ULONG uFetched=1;
+		while (pEnumIDList->Next(1,&rgelt,&uFetched)==S_OK && (uFetched==1))
 		{
 			SHFILEINFO shfi;
-			ULONG Attributes = SFGAO_FOLDER|SFGAO_STREAM|SFGAO_FILESYSTEM;
-
-			/* Only retrieve the attributes for this item. */
-			hr = pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&rgelt,&Attributes);
-
-			if(SUCCEEDED(hr))
+			ULONG Attributes=SFGAO_FOLDER|SFGAO_STREAM|SFGAO_FILESYSTEM;
+			hr=pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&rgelt,&Attributes);
+			if (SUCCEEDED(hr))
 			{
-				/* Is the item a folder? (SFGAO_STREAM is set on .zip files, along with
-				SFGAO_FOLDER). */
-				if((Attributes & SFGAO_FOLDER) && !(Attributes & SFGAO_STREAM))
+				if ((Attributes & SFGAO_FOLDER) && !(Attributes & SFGAO_STREAM))
 				{
-					LPITEMIDLIST	pidlComplete = NULL;
-					STRRET			str;
-					TCHAR			ItemName[MAX_PATH];
-					UINT			ItemMask;
-
-					hr = pShellFolder->GetDisplayNameOf(rgelt,SHGDN_NORMAL,&str);
-
-					if(SUCCEEDED(hr))
+					STRRET str;
+					hr=pShellFolder->GetDisplayNameOf(rgelt,SHGDN_NORMAL,&str);
+					if (SUCCEEDED(hr))
 					{
+						TCHAR ItemName[MAX_PATH];
 						StrRetToBuf(&str,rgelt,ItemName,SIZEOF_ARRAY(ItemName));
+						LPITEMIDLIST pidlComplete=ILCombine(pidlDirectory,rgelt);
+						SHGetFileInfo((LPTSTR)pidlComplete,NULL,&shfi,sizeof(shfi),
+									  SHGFI_PIDL|SHGFI_SYSICONINDEX|SHGFI_ATTRIBUTES);
+						GetDisplayName(pidlComplete,szDirectory,SHGDN_FORPARSING);
 
-						pidlComplete = ILCombine(pidlDirectory,rgelt);
+						ItemInfo_t *pItemInfo=(ItemInfo_t *)malloc(sizeof(ItemInfo_t));
+						pItemInfo->pidl=ILCombine(pidlDirectory,rgelt);
 
-						SHGetFileInfo((LPTSTR)pidlComplete,NULL,
-						&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_SYSICONINDEX|SHGFI_ATTRIBUTES);
+						tvItem.mask=TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM|TVIF_CHILDREN;
+						tvItem.pszText=ItemName;
+						tvItem.cchTextMax=lstrlen(ItemName);
+						tvItem.iImage=shfi.iIcon;
+						tvItem.iSelectedImage=shfi.iIcon;
+						tvItem.lParam=(LPARAM)pItemInfo;
+						tvItem.cChildren=(shfi.dwAttributes & SFGAO_HASSUBFOLDER) ? 1:0;
 
-						iMonitorId = -1;
-
-						hr = GetDisplayName(pidlComplete,szDirectory,SHGDN_FORPARSING);
-
-						pItemInfo = (ItemInfo_t *)malloc(sizeof(ItemInfo_t));
-
-						pItemInfo->pidl			= ILCombine(pidlDirectory,rgelt);
-
-						ItemMask = TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM|TVIF_CHILDREN;
-
-						tvItem.mask				= ItemMask;
-						tvItem.pszText			= ItemName;
-						tvItem.cchTextMax		= lstrlen(ItemName);
-						tvItem.iImage			= shfi.iIcon;
-						tvItem.iSelectedImage	= shfi.iIcon;
-						tvItem.lParam			= (LPARAM)pItemInfo;
-						tvItem.cChildren		= ((shfi.dwAttributes & SFGAO_HASSUBFOLDER) == SFGAO_HASSUBFOLDER) ? 1:0;
-
-						tvis.hInsertAfter		= DetermineItemSortedPosition(hParent,szDirectory);
-						tvis.hParent			= hParent;
-						tvis.itemex				= tvItem;
-
-						hItem = TreeView_InsertItem(m_hTreeView,&tvis);
+						TVINSERTSTRUCT tvis;
+						tvis.hInsertAfter=DetermineItemSortedPosition(hParent,szDirectory);
+						tvis.hParent=hParent;
+						tvis.itemex=tvItem;
+						TreeView_InsertItem(m_hTreeView,&tvis);
 
 						CoTaskMemFree(pidlComplete);
 					}
 				}
 			}
-
 			CoTaskMemFree(rgelt);
 		}
-
 		pEnumIDList->Release();
 	}
 
-	tvItem.mask		= TVIF_HANDLE|TVIF_PARAM;
-	tvItem.hItem	= hParent;
+	tvItem.mask=TVIF_HANDLE|TVIF_PARAM;
+	tvItem.hItem=hParent;
 	TreeView_GetItem(m_hTreeView,&tvItem);
-
-	pItemInfo = (ItemInfo_t *)tvItem.lParam;
-
 	TreeView_Expand(m_hTreeView,hParent,TVE_EXPAND);
 
 	return 0;
@@ -1002,13 +922,6 @@ DWORD WINAPI CMyTreeView::Thread_SubFolders(LPVOID pParam)
 							tvItem.cChildren	= 0;
 							TreeView_SetItem(pThreadInfo->hTreeView,&tvItem);
 						}
-
-						/* TODO: if "show zip files as folder" option is disabled, we may
-						   need to set the number of children to 0 if the item has only zip
-						   folder children (no real folders). At the moment a '+' sign is 
-						   incorrectly displayed in such situation, but a click on it will
-						   remove that */
-
 						pShellFolder->Release();
 					}
 				}
@@ -1885,11 +1798,6 @@ void CMyTreeView::SetHideRecycleBin(BOOL bHideRecycleBin)
 void CMyTreeView::SetHideSysVolInfo(BOOL bHideSysVolInfo)
 {
 	m_bHideSysVolInfo = bHideSysVolInfo;
-}
-
-void CMyTreeView::SetShowZipFolders(BOOL bShowZipFolders)
-{
-	m_bShowZipFolders = bShowZipFolders;
 }
 
 void CMyTreeView::RefreshAllIcons(void)

@@ -441,10 +441,10 @@ BOOL *bStoreHistory)
 	{
 		/* Client has requested that the folder to be browsed to will have
 		no history item associated with it. */
-		*bStoreHistory		= FALSE;
+		*bStoreHistory=FALSE;
 	}
 
-	if(!CheckIdl(*pidlDirectory))
+	if (!CheckIdl(*pidlDirectory))
 		return E_FAIL;
 
 	return S_OK;

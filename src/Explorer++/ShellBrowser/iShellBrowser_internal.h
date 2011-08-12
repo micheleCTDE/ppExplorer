@@ -161,8 +161,7 @@ int CALLBACK SortByShortNameStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort
 int CALLBACK SortByOwnerStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByVirtualTypeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 
-class CFolderView :  public MyIFolderView2, public MyIShellView3, public IShellBrowser2,
-public IShellFolder3, public IDropTarget, public IDropFilesCallback
+class CFolderView : public MyIFolderView2,public IShellBrowser2,public IDropTarget,public IDropFilesCallback
 {
 public:
 
@@ -178,7 +177,6 @@ public:
 	/* Navigation. */
 	HRESULT				BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags);
 	HRESULT				BrowseFolder(TCHAR *szPath,UINT wFlags);
-	HRESULT				Refresh(void);
 
 	/* Drag and Drop. */
 	void				DragStarted(int iFirstItem,POINT *ptCursor);
@@ -197,7 +195,6 @@ public:
 	HRESULT				GetCurrentViewMode(UINT *pViewMode);
 	const int			GetSortMode() const;
 	HRESULT				SetSortMode(UINT SortMode);
-	HRESULT				SetEnumFlags(DWORD pgrfFlags);
 	BOOL				IsSortAscending(void);
 	BOOL				IsGroupViewEnabled(void);
 	BOOL				ToggleSortAscending(void);
@@ -281,8 +278,6 @@ public:
 	BOOL				InVirtualFolder(void);
 	BOOL				CanDeleteItem(int iItem);
 	BOOL				CanCreate(void);
-	HRESULT				GetAttributesOf(TCHAR *Object,UINT *Attributes);
-	HRESULT				CreateViewObject(HWND hOwner,REFIID iid,void **ppv);
 
 	/* Column queueing. */
 	void				EmptyColumnQueue(void);
@@ -494,7 +489,6 @@ private:
 	TCHAR				m_CurDir[MAX_PATH];
 	ULARGE_INTEGER		m_ulTotalDirSize;
 	ULARGE_INTEGER		m_ulFileSelectionSize;
-	DWORD				m_EnumFlags;
 	DWORD				m_dwMajorVersion;
 	int					m_SortMode;
 	UINT				m_ViewMode;
