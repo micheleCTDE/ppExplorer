@@ -617,6 +617,11 @@ IDR_MAINMENU_RCLICK MENU
 BEGIN
     POPUP "Popup"
     BEGIN
+        MENUITEM "Pr&operties",                 IDM_RCLICK_PROPERTIES
+        MENUITEM "&Paste",                      IDM_EDIT_PASTE
+        MENUITEM "Paste S&hortcut",             IDM_EDIT_PASTESHORTCUT
+        MENUITEM "&Copy Folder Path",           IDM_FILE_COPYFOLDERPATH
+        MENUITEM SEPARATOR
         POPUP "&View by"
         BEGIN
             MENUITEM "Placeholder",                 IDM_RCLICK_VIEW_PLACEHOLDER
@@ -626,14 +631,6 @@ BEGIN
         MENUITEM "&Sort By",                    IDM_POPUP_SORTBY
         MENUITEM "Group &By",                   IDM_POPUP_GROUPBY
         MENUITEM "&Refresh",                    IDM_VIEW_REFRESH
-        MENUITEM SEPARATOR
-        MENUITEM "&Paste",                      IDM_EDIT_PASTE
-        MENUITEM "Paste S&hortcut",             IDM_EDIT_PASTESHORTCUT
-        MENUITEM SEPARATOR
-        MENUITEM "Bookmark &Folder...",         IDM_BOOKMARKS_BOOKMARKTHISTAB
-        MENUITEM "&Copy Folder Path",           IDM_FILE_COPYFOLDERPATH
-        MENUITEM SEPARATOR
-        MENUITEM "Pr&operties",                 IDM_RCLICK_PROPERTIES
     END
 END
 

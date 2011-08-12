@@ -1075,51 +1075,32 @@ void SetFORMATETC(FORMATETC *pftc,CLIPFORMAT cfFormat,
 
 
 
-/* Returns a list of DLL's/IUnknown interfaces. Note that
-is up to the caller to free both the DLL's and objects
-returned.
-http://www.ureader.com/msg/16601280.aspx */
-BOOL LoadContextMenuHandlers(IN TCHAR *szRegKey,
-	OUT std::list<ContextMenuHandler_t> *pContextMenuHandlers)
+/* Returns a list of DLL's/IUnknown interfaces. Note that is up to the caller to free both
+the DLL's and objects returned (http://www.ureader.com/msg/16601280.aspx) */
+void LoadContextMenuHandlers(IN TCHAR *szRegKey,OUT std::list<ContextMenuHandler_t> *pContextMenuHandlers)
 {
 	HKEY hKey = NULL;
-	BOOL bSuccess = FALSE;
-
-	LONG lRes = RegOpenKeyEx(HKEY_CLASSES_ROOT,szRegKey,
-		0,KEY_READ,&hKey);
-
-	if(lRes == ERROR_SUCCESS)
+	if (RegOpenKeyEx(HKEY_CLASSES_ROOT,szRegKey,0,KEY_READ,&hKey)==ERROR_SUCCESS)
 	{
 		TCHAR szKeyName[512];
-		int iIndex = 0;
+		int iIndex=0;
+		DWORD dwLen=SIZEOF_ARRAY(szKeyName);
 
-		DWORD dwLen = SIZEOF_ARRAY(szKeyName);
-
-		while((lRes = RegEnumKeyEx(hKey,iIndex,szKeyName,
-			&dwLen,NULL,NULL,NULL,NULL)) == ERROR_SUCCESS)
+		while (RegEnumKeyEx(hKey,iIndex,szKeyName,&dwLen,NULL,NULL,NULL,NULL)==ERROR_SUCCESS)
 		{
 			HKEY hSubKey;
 			TCHAR szSubKey[512];
 			TCHAR szCLSID[256];
-			LONG lSubKeyRes;
 
-			StringCchPrintf(szSubKey,SIZEOF_ARRAY(szSubKey),
-				_T("%s\\%s"),szRegKey,szKeyName);
+			StringCchPrintf(szSubKey,SIZEOF_ARRAY(szSubKey),_T("%s\\%s"),szRegKey,szKeyName);
 
-			lSubKeyRes = RegOpenKeyEx(HKEY_CLASSES_ROOT,szSubKey,0,KEY_READ,&hSubKey);
-
-			if(lSubKeyRes == ERROR_SUCCESS)
+			if (RegOpenKeyEx(HKEY_CLASSES_ROOT,szSubKey,0,KEY_READ,&hSubKey)==ERROR_SUCCESS)
 			{
-				lSubKeyRes = NRegistrySettings::ReadStringFromRegistry(hSubKey,NULL,szCLSID,
-					SIZEOF_ARRAY(szCLSID));
-
-				if(lSubKeyRes == ERROR_SUCCESS)
+				if (NRegistrySettings::ReadStringFromRegistry(hSubKey,NULL,szCLSID,
+					SIZEOF_ARRAY(szCLSID))==ERROR_SUCCESS)
 				{
 					ContextMenuHandler_t ContextMenuHandler;
-
-					BOOL bRes = LoadIUnknownFromCLSID(szCLSID,&ContextMenuHandler);
-
-					if(bRes)
+					if (LoadIUnknownFromCLSID(szCLSID,&ContextMenuHandler))
 					{
 						pContextMenuHandlers->push_back(ContextMenuHandler);
 					}
@@ -1128,16 +1109,12 @@ BOOL LoadContextMenuHandlers(IN TCHAR *szRegKey,
 				RegCloseKey(hSubKey);
 			}
 
-			dwLen = SIZEOF_ARRAY(szKeyName);
+			dwLen=SIZEOF_ARRAY(szKeyName);
 			iIndex++;
 		}
 
 		RegCloseKey(hKey);
-
-		bSuccess = TRUE;
 	}
-
-	return bSuccess;
 }
 
 /* Extracts an IUnknown interface from a class object,

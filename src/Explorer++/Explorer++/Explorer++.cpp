@@ -5,11 +5,7 @@
  * License: GPL - See COPYING in the top level directory
  *
  * Main file for the Explorerplusplus class.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
+*****************************************************************/
 
 #include "stdafx.h"
 #include "Explorer++.h"
