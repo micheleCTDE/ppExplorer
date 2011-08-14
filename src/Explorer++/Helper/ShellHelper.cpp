@@ -1043,7 +1043,7 @@ void SetFORMATETC(FORMATETC *pftc,CLIPFORMAT cfFormat,
 
 /* Returns a list of DLL's/IUnknown interfaces. Note that is up to the caller to free both
 the DLL's and objects returned (http://www.ureader.com/msg/16601280.aspx) */
-void LoadContextMenuHandlers(IN TCHAR *szRegKey,OUT std::list<ContextMenuHandler_t> *pContextMenuHandlers)
+void LoadContextMenuHandlers(IN const TCHAR *szRegKey,OUT std::list<ContextMenuHandler_t> *pContextMenuHandlers)
 {
 	HKEY hKey = NULL;
 	if (RegOpenKeyEx(HKEY_CLASSES_ROOT,szRegKey,0,KEY_READ,&hKey)==ERROR_SUCCESS)

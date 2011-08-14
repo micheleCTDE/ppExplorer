@@ -28,8 +28,10 @@
 #define X_SCROLL_AMOUNT	10
 #define Y_SCROLL_AMOUNT	10
 
-HRESULT _stdcall CFolderView::DragEnter(IDataObject *pDataObject,
-DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect)
+int CALLBACK SortTemporaryStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
+
+HRESULT _stdcall CFolderView::DragEnter(IDataObject *pDataObject,DWORD grfKeyState,
+										POINTL ptl,DWORD *pdwEffect)
 {
 	HRESULT hReturn;
 	POINT pt;
@@ -475,54 +477,38 @@ DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect)
 		if(!bHandled)
 		{
 			CDropHandler *pDropHandler = CDropHandler::CreateNew();
+			pDropHandler->Drop(pDataObject,grfKeyState,ptl,pdwEffect,m_hListView,
+							   m_DragType,szDestDirectory,this);
 
-			pDropHandler->Drop(pDataObject,
-				grfKeyState,ptl,pdwEffect,m_hListView,
-				m_DragType,szDestDirectory,this);
-
-			/* When dragging and dropping, any dropped items
-			will be selected, while any previously selected
-			items will be deselected. */
+			/* When dragging and dropping, any dropped items will be selected, while any
+			previously selected items will be deselected. */
 			/* TODO: May need to modify this in case there
 			was an error with the drop (i.e. don't deselect current
 			files if nothing was actually copied/moved). */
 			if(!m_bOverFolder)
 			{
-				NListView::SelectAllItems(m_hListView,FALSE);
+				NListView::SelectAllItems(m_hListView,false);
 			}
 
 			pDropHandler->Release();
 		}
 	}
 
-	/*if(m_bDeselectDropFolder)
-	{
-		ListView_SetItemState(m_hListView,
-			m_iDropFolder,0,LVIS_SELECTED);
-	}*/
-
 	/* Remove the insertion mark from the listview. */
 	NListView::HandleInsertionMark(m_hListView,0,NULL);
-
-	//m_bPerformingDrag = FALSE;
-
 	return S_OK;
 }
 
 /* TODO: This isn't declared. */
 int CALLBACK SortTemporaryStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 {
-	CFolderView	*pFolderView = NULL;
-
-	pFolderView = (CFolderView *)lParamSort;
-
+	CFolderView	*pFolderView=(CFolderView *)lParamSort;
 	return pFolderView->SortTemporary(lParam1,lParam2);
 }
 
 int CALLBACK CFolderView::SortTemporary(LPARAM lParam1,LPARAM lParam2)
 {
-	return m_pExtraItemInfo[lParam1].iRelativeSort -
-		m_pExtraItemInfo[lParam2].iRelativeSort;
+	return m_pExtraItemInfo[lParam1].iRelativeSort-m_pExtraItemInfo[lParam2].iRelativeSort;
 }
 
 void CFolderView::RepositionLocalFiles(POINT *ppt)

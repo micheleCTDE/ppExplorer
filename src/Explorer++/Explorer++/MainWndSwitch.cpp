@@ -374,7 +374,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDM_EDIT_SELECTALL:
 			m_bCountingUp = TRUE;
-			NListView::SelectAllItems(m_hActiveListView,TRUE);
+			NListView::SelectAllItems(m_hActiveListView,true);
 			SetFocus(m_hActiveListView);
 			break;
 
@@ -392,7 +392,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDM_EDIT_SELECTNONE:
 			m_bCountingDown = TRUE;
-			NListView::SelectAllItems(m_hActiveListView,FALSE);
+			NListView::SelectAllItems(m_hActiveListView,false);
 			SetFocus(m_hActiveListView);
 			break;
 
@@ -1064,7 +1064,7 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 	switch(nmhdr->code)
 	{
 		case NM_CLICK:
-			if(m_bOneClickActivate && !m_bSelectionFromNowhere)
+			if (m_bOneClickActivate && !m_bSelectionFromNowhere)
 			{
 				OnListViewDoubleClick(&((NMITEMACTIVATE *)lParam)->hdr);
 			}

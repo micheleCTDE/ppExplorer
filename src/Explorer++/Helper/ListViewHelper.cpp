@@ -32,18 +32,13 @@ void NListView::SelectItem(HWND hListView,int iItem,BOOL bSelect)
 	ListView_SetItemState(hListView,iItem,uNewState,LVIS_SELECTED);
 }
 
-void NListView::SelectAllItems(HWND hListView,BOOL bSelect)
+void NListView::SelectAllItems(HWND hListView,const bool bSelect)
 {
 	UINT uNewState;
-
-	if(bSelect)
-	{
-		uNewState = LVIS_SELECTED;
-	}
+	if (bSelect)
+		uNewState=LVIS_SELECTED;
 	else
-	{
-		uNewState = 0;
-	}
+		uNewState=0;
 
 	SendMessage(hListView,WM_SETREDRAW,FALSE,0);
 	ListView_SetItemState(hListView,-1,uNewState,LVIS_SELECTED);

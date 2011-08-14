@@ -1616,7 +1616,7 @@ void Explorerplusplus::OnCreateNewFolder(void)
 	if(SUCCEEDED(hr))
 	{
 		m_bCountingDown = TRUE;
-		NListView::SelectAllItems(m_hActiveListView,FALSE);
+		NListView::SelectAllItems(m_hActiveListView,false);
 		SetFocus(m_hActiveListView);
 
 		GetIdlFromParsingName(szNewFolderName,&pidlItem);

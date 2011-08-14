@@ -8,17 +8,21 @@
  * has been modified to also show menu items inserted
  * by shell extensions.
  *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
+ * References:
+ * http://windowsxp.mvps.org/context_folders.htm
  *****************************************************************/
 
 #include "stdafx.h"
 #include <vector>
 #include "ContextMenuManager.h"
+#include "Helper.h"
 #include "ShellHelper.h"
 #include "Macros.h"
 
+
+const TCHAR CContextMenuManager::CMH_FOLDER_DRAG_AND_DROP[] = _T("Folder\\ShellEx\\DragDropHandlers");
+const TCHAR CContextMenuManager::CMH_DIRECTORY_BACKGROUND[] = _T("Directory\\Background\\shellex\\ContextMenuHandlers");
+const TCHAR CContextMenuManager::CMH_DIRECTORY_DRAG_AND_DROP[] = _T("Directory\\shellex\\DragDropHandlers");
 
 /* The following steps are taken when showing shell
 extensions on an existing menu:
@@ -26,75 +30,90 @@ extensions on an existing menu:
 2. Build and show menu.
 3. Pass selection to shell extension (if necessary).
 4. Release shell extensions (also free the DLL's they reside in). */
-CContextMenuManager::CContextMenuManager(ContextMenuTypes ContextMenuType,
-	LPCITEMIDLIST pidlDirectory,IDataObject *pDataObject,IUnknown *pUnkSite)
+CContextMenuManager::CContextMenuManager(ContextMenuType_t ContextMenuType,
+					LPCITEMIDLIST pidlDirectory,IDataObject *pDataObject,IUnknown *pUnkSite)
 {
-	TCHAR *pszRegContext = NULL;
+	ItemType_t ItemType=GetItemType(pidlDirectory);
 
-	switch(ContextMenuType)
+	const TCHAR *pszRegContext=NULL;
+
+	switch(ItemType)
 	{
-	case CMT_DIRECTORY_BACKGROUND_HANDLERS:
-		pszRegContext = CMH_DIRECTORY_BACKGROUND;
+	case ITEM_TYPE_FOLDER:
+		if (ContextMenuType==CONTEXT_MENU_TYPE_DRAG_AND_DROP)
+		{
+			pszRegContext=CMH_FOLDER_DRAG_AND_DROP;
+		}
 		break;
 
-	case CMT_DRAGDROP_HANDLERS:
-		pszRegContext = CMH_DRAGDROP_HANDLERS;
+	case ITEM_TYPE_DIRECTORY:
+		if (ContextMenuType==CONTEXT_MENU_TYPE_BACKGROUND)
+		{
+			pszRegContext=CMH_DIRECTORY_BACKGROUND;
+		}
+		else if(ContextMenuType==CONTEXT_MENU_TYPE_DRAG_AND_DROP)
+		{
+			pszRegContext=CMH_DIRECTORY_DRAG_AND_DROP;
+		}
 		break;
 	}
 
-	LoadContextMenuHandlers(pszRegContext,&m_ContextMenuHandlers);
-
-	// Initialize the shell extensions, and extract an IContextMenu interface
-	for each(auto ContextMenuHandler in m_ContextMenuHandlers)
+	if (pszRegContext)
 	{
-		IShellExtInit *pShellExtInit;
-		IUnknown *pUnknown=ContextMenuHandler.pUnknown;
-		HRESULT hr=pUnknown->QueryInterface(IID_IShellExtInit,(void**)(&pShellExtInit));
+		LoadContextMenuHandlers(pszRegContext,&m_ContextMenuHandlers);
 
-		if (SUCCEEDED(hr))
+		// Initialize the shell extensions, and extract an IContextMenu interface
+		for each(auto ContextMenuHandler in m_ContextMenuHandlers)
 		{
-			MenuHandler_t MenuHandler;
-			IContextMenu  *pContextMenu =NULL;
-			IContextMenu2 *pContextMenu2=NULL;
-			IContextMenu3 *pContextMenu3=NULL;
+			IShellExtInit *pShellExtInit;
+			IUnknown *pUnknown=ContextMenuHandler.pUnknown;
+			HRESULT hr=pUnknown->QueryInterface(IID_IShellExtInit,(void**)(&pShellExtInit));
 
-			pShellExtInit->Initialize(pidlDirectory,pDataObject,NULL);
-			pShellExtInit->Release();
-
-			if (pUnkSite)
+			if (SUCCEEDED(hr))
 			{
-				IObjectWithSite *pObjectSite;
-				hr=pUnknown->QueryInterface(IID_IObjectWithSite,reinterpret_cast<void **>(&pObjectSite));
-				if(SUCCEEDED(hr))
+				MenuHandler_t MenuHandler;
+				IContextMenu  *pContextMenu =NULL;
+				IContextMenu2 *pContextMenu2=NULL;
+				IContextMenu3 *pContextMenu3=NULL;
+
+				pShellExtInit->Initialize(pidlDirectory,pDataObject,NULL);
+				pShellExtInit->Release();
+
+				if (pUnkSite)
 				{
-					pObjectSite->SetSite(pUnkSite);
-					pObjectSite->Release();
+					IObjectWithSite *pObjectSite;
+					hr=pUnknown->QueryInterface(IID_IObjectWithSite,reinterpret_cast<void **>(&pObjectSite));
+					if(SUCCEEDED(hr))
+					{
+						pObjectSite->SetSite(pUnkSite);
+						pObjectSite->Release();
+					}
 				}
-			}
 
-			hr=pUnknown->QueryInterface(IID_IContextMenu3,(void**)(&pContextMenu3));
-			MenuHandler.pContextMenuActual=pContextMenu3;
+				hr=pUnknown->QueryInterface(IID_IContextMenu3,(void**)(&pContextMenu3));
+				MenuHandler.pContextMenuActual=pContextMenu3;
 
-			if (FAILED(hr) || !pContextMenu3)
-			{
-				hr=pUnknown->QueryInterface(IID_IContextMenu2,(void**)(&pContextMenu2));
-				MenuHandler.pContextMenuActual=pContextMenu2;
-
-				if (FAILED(hr) || !pContextMenu2)
+				if (FAILED(hr) || !pContextMenu3)
 				{
-					hr=pUnknown->QueryInterface(IID_IContextMenu,(void**)(&pContextMenu));
-					MenuHandler.pContextMenuActual=pContextMenu;
+					hr=pUnknown->QueryInterface(IID_IContextMenu2,(void**)(&pContextMenu2));
+					MenuHandler.pContextMenuActual=pContextMenu2;
+
+					if (FAILED(hr) || !pContextMenu2)
+					{
+						hr=pUnknown->QueryInterface(IID_IContextMenu,(void**)(&pContextMenu));
+						MenuHandler.pContextMenuActual=pContextMenu;
+					}
 				}
+
+				MenuHandler.pContextMenu =pContextMenu;
+				MenuHandler.pContextMenu2=pContextMenu2;
+				MenuHandler.pContextMenu3=pContextMenu3;
+
+				MenuHandler.uStartID=0;
+				MenuHandler.uEndID=0;
+
+				m_MenuHandlers.push_back(MenuHandler);
 			}
-
-			MenuHandler.pContextMenu =pContextMenu;
-			MenuHandler.pContextMenu2=pContextMenu2;
-			MenuHandler.pContextMenu3=pContextMenu3;
-
-			MenuHandler.uStartID=0;
-			MenuHandler.uEndID=0;
-
-			m_MenuHandlers.push_back(MenuHandler);
 		}
 	}
 }
@@ -366,4 +385,17 @@ void CContextMenuManager::InvokeMenuEntry(HWND hwnd,UINT uCmd)
 			break;
 		}
 	}
+}
+
+CContextMenuManager::ItemType_t CContextMenuManager::GetItemType(LPCITEMIDLIST pidl)
+{
+	SFGAOF Attributes=SFGAO_FOLDER|SFGAO_FILESYSTEM;
+	GetItemAttributes(pidl,&Attributes);
+
+	if ((Attributes & SFGAO_FOLDER) && (Attributes & SFGAO_FILESYSTEM))
+		return ITEM_TYPE_DIRECTORY;
+	else if((Attributes & SFGAO_FOLDER) && !(Attributes & SFGAO_FILESYSTEM))
+		return ITEM_TYPE_FOLDER;
+	else
+		return ITEM_TYPE_FILE;
 }

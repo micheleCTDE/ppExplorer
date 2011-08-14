@@ -345,7 +345,7 @@ int Explorerplusplus::SelectAllFolders(HWND ListView)
 	int		nFolders = 0;
 	int		i = 0;
 
-	NListView::SelectAllItems(ListView,FALSE);
+	NListView::SelectAllItems(ListView,false);
 
 	nItems = ListView_GetItemCount(ListView);
 

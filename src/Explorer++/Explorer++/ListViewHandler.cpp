@@ -69,31 +69,6 @@ LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,W
 			return OnListViewLButtonDown(wParam,lParam);
 			break;
 
-		case WM_LBUTTONDBLCLK:
-			{
-				LV_HITTESTINFO	ht;
-				DWORD			dwPos;
-				POINT			MousePos;
-
-				dwPos = GetMessagePos();
-				MousePos.x = GET_X_LPARAM(dwPos);
-				MousePos.y = GET_Y_LPARAM(dwPos);
-				ScreenToClient(m_hActiveListView,&MousePos);
-
-				ht.pt = MousePos;
-				ListView_HitTest(ListView,&ht);
-
-				/* NM_DBLCLK for the listview is sent both on double clicks
-				(by default), as well as in the situation when LVS_EX_ONECLICKACTIVATE
-				is active (in which case it is sent on a single mouse click) */
-				if (ht.flags==LVHT_NOWHERE)
-				{
-					OnNavigateUp();
-					return 0;
-				}
-			}
-			break;
-
 		case WM_RBUTTONDOWN:
 			if((wParam & MK_RBUTTON) && !(wParam & MK_LBUTTON)
 				&& !(wParam & MK_MBUTTON))
@@ -462,7 +437,7 @@ LRESULT Explorerplusplus::OnListViewKeyDown(LPARAM lParam)
 			!(GetKeyState(VK_MENU) & 0x80))
 			{
 				m_bCountingUp = TRUE;
-				NListView::SelectAllItems(m_hActiveListView,TRUE);
+				NListView::SelectAllItems(m_hActiveListView,true);
 				SetFocus(m_hActiveListView);
 			}
 			break;
@@ -1016,7 +991,7 @@ void Explorerplusplus::OnListViewRClick(HWND hParent,POINT *pCursorPos)
 			if(ListView_GetItemState(m_hActiveListView,lvhti.iItem,LVIS_SELECTED) !=
 				LVIS_SELECTED)
 			{
-				NListView::SelectAllItems(m_hActiveListView,FALSE);
+				NListView::SelectAllItems(m_hActiveListView,false);
 				NListView::SelectItem(m_hActiveListView,lvhti.iItem,TRUE);
 			}
 		}
@@ -1066,7 +1041,7 @@ void Explorerplusplus::OnListViewBackgroundRClick(POINT *pCursorPos)
 
 		if(SUCCEEDED(hr))
 		{
-			CContextMenuManager cmm(CMT_DIRECTORY_BACKGROUND_HANDLERS,pidlDirectory,
+			CContextMenuManager cmm(CContextMenuManager::CONTEXT_MENU_TYPE_BACKGROUND,pidlDirectory,
 				pDataObject,reinterpret_cast<IUnknown *>(this));
 
 			cmm.ShowMenu(m_hContainer,hMenu,IDM_RCLICK_PROPERTIES,MIN_SHELL_MENU_ID,
@@ -1361,6 +1336,17 @@ void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)
 			else
 			{
 				OpenListViewItem(ht.iItem,FALSE,FALSE);
+			}
+		}
+		else if (ht.flags==LVHT_NOWHERE)
+		{
+			if(GetKeyState(VK_CONTROL) & 0x8000)
+			{	// CTRL+DBLCLK on empty area selects all items
+				NListView::SelectAllItems(m_hActiveListView,true);
+			}
+			else
+			{
+				OnNavigateUp();
 			}
 		}
 	}

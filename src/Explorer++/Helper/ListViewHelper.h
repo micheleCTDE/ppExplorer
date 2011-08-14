@@ -8,7 +8,7 @@ namespace NListView
 	int		GetColumnCount(HWND hListView);
 	void	HandleInsertionMark(HWND hListView,int iItemFocus,POINT *ppt);
 	int		InvertSelection(HWND hListView);
-	void	SelectAllItems(HWND hListView,BOOL bSelect);
+	void	SelectAllItems(HWND hListView,const bool bSelect);
 	void	SelectItem(HWND hListView,int iItem,BOOL bSelect);
 	void	SetAutoArrange(HWND hListView,BOOL bAutoArrange);
 	void	SetBackgroundImage(HWND hListView,UINT uImage);
