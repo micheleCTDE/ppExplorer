@@ -13,6 +13,15 @@
 
 #import <msxml3.dll> raw_interfaces_only
 
+static enum SortMode_t
+{
+	SORT_NONE=0,
+	SORT_NAME,
+	SORT_TYPE,
+	SORT_PATH,
+	SORT_DATE_MODIFIED
+};
+
 class CSearchDialog;
 
 /* Manages settings for the search dialog. */
@@ -39,6 +48,13 @@ private:
 
 	static const TCHAR SETTINGS_KEY[];
 
+	struct ColumnInfo_t
+	{
+		SortMode_t SortMode;
+		UINT uStringID;
+		int iWidth;
+	};
+
 	CSearchDialogPersistentSettings();
 
 	CSearchDialogPersistentSettings(const CSearchDialogPersistentSettings &);
@@ -46,21 +62,16 @@ private:
 
 	std::list<std::wstring>	m_SearchDirectories;
 	std::list<std::wstring>	m_SearchPatterns;
-	BOOL			m_bSearchSubFolders;
-	BOOL			m_bUseRegularExpressions;
-	BOOL			m_bCaseInsensitive;
-	BOOL			m_bUseStarFilenamePattern;
-	BOOL			m_bArchive;
-	BOOL			m_bDirectory;
-	BOOL			m_bHidden;
-	BOOL			m_bReadOnly;
-	BOOL			m_bSystem;
-
-	/* Control size properties. */
-	int				m_iColumnWidth0;
-	int				m_iColumnWidth1;
-	int				m_iColumnWidth2;
-	int				m_iColumnWidth3;
+	std::vector<ColumnInfo_t> m_Columns;
+	BOOL m_bSearchSubFolders;
+	BOOL m_bUseRegularExpressions;
+	BOOL m_bCaseInsensitive;
+	BOOL m_bUseStarFilenamePattern;
+	BOOL m_bArchive;
+	BOOL m_bDirectory;
+	BOOL m_bHidden;
+	BOOL m_bReadOnly;
+	BOOL m_bSystem;
 };
 
 class CSearch : public CReferenceCount
@@ -142,20 +153,6 @@ private:
 
 	static const int MENU_ID_OPEN_FILE_LOCATION = (MAX_SHELL_MENU_ID + 1);
 
-	/* Available search modes. */
-	enum SortMode_t
-	{
-		SORT_NAME,
-		SORT_TYPE,
-		SORT_PATH,
-		SORT_DATE_MODIFIED
-	};
-
-	struct ColumnInfo_t
-	{
-		SortMode_t	SearchMode;
-	};
-
 	struct SearchedFileInfo_t
 	{
 		std::wstring FullFilename;  // including extension
@@ -163,7 +160,8 @@ private:
 		WIN32_FILE_ATTRIBUTE_DATA FileAttributeData;
 	};
 
-	void	OnSearch();
+	void OnSearch();
+	void UpdateListViewHeader();
 
 	TCHAR						m_szSearchDirectory[MAX_PATH];
 	HICON						m_hDialogIcon;
@@ -174,22 +172,18 @@ private:
 	TCHAR						m_szSearchButton[32];
 	BOOL						m_bExit;
 
-	/* Search data. */
 	CSearch						*m_pSearch;
 
 	/* Listview item information. */
-	/* TODO: These are AWAITING search items. */
 	std::list<LPITEMIDLIST>		m_SearchItems;
 	std::unordered_map<int,SearchedFileInfo_t> m_SearchFilesMap;
-	int							m_iInternalIndex;
-	std::vector<ColumnInfo_t>	m_Columns;
-	SortMode_t					m_SortMode;
-	BOOL						m_bSortAscending;
+	int	m_iInternalIndex;
+	int	m_iPreviousSelectedColumn;
+	BOOL m_bSetSearchTimer;
+	bool m_bSortAscending;
+	SortMode_t m_SortMode;
 
-	BOOL						m_bSetSearchTimer;
-
-	IExplorerplusplus			*m_pexpp;
-
+	IExplorerplusplus	*m_pexpp;
 	CSearchDialogPersistentSettings	*m_sdps;
 };
 

@@ -375,7 +375,7 @@ private:
 	void					OnDirectoryModified(int iTabId);
 	void					OnIdaRClick(void);
 	void					OnAssocChanged(void);
-	LRESULT					OnCustomDraw(LPARAM lParam);
+	LRESULT				OnCustomDraw(LPARAM lParam);
 	void					OnSortBy(const int iSortMode);
 	void					OnGroupBy(const int iSortMode);
 	void					OnHome(void);
@@ -386,13 +386,13 @@ private:
 	/* ListView private message handlers. */
 	void					OnListViewMButtonDown(WPARAM wParam,LPARAM lParam);
 	void					OnListViewMButtonUp(WPARAM wParam,LPARAM lParam);
-	LRESULT					OnListViewLButtonDown(WPARAM wParam,LPARAM lParam);
+	LRESULT				OnListViewLButtonDown(WPARAM wParam,LPARAM lParam);
 	void					OnListViewDoubleClick(NMHDR *nmhdr);
 	void					OnListViewFileRename(void);
 	void					OnListViewColumnClick(LPARAM lParam);
-	LRESULT					OnListViewKeyDown(LPARAM lParam);
+	LRESULT				OnListViewKeyDown(LPARAM lParam);
 	void					OnListViewItemChanged(LPARAM lParam);
-	HRESULT					OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType);
+	HRESULT				OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType);
 	BOOL					OnListViewBeginLabelEdit(LPARAM lParam);
 	BOOL					OnListViewEndLabelEdit(LPARAM lParam);
 	void					OnListViewGetDisplayInfo(LPARAM lParam);

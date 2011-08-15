@@ -399,10 +399,6 @@ void Explorerplusplus::SetMenuItemBitmap(HMENU hMenu,UINT ItemID,int iBitmap)
 	}
 }
 
-/*
- * Called when a key is pressed in the main combobox
- * (i.e. the address bar).
- */
 void Explorerplusplus::OnComboBoxKeyDown(WPARAM wParam)
 {
 	switch(wParam)
@@ -413,22 +409,14 @@ void Explorerplusplus::OnComboBoxKeyDown(WPARAM wParam)
 	}
 }
 
-/*
- * Navigates to the folder specified by the incoming
- * csidl.
- */
 void Explorerplusplus::GotoFolder(int FolderCSIDL)
 {
-	LPITEMIDLIST	pidl = NULL;
-	HRESULT			hr;
+	LPITEMIDLIST pidl;
+	HRESULT hr=SHGetFolderLocation(NULL,FolderCSIDL,NULL,0,&pidl);
 
-	hr = SHGetFolderLocation(NULL,FolderCSIDL,NULL,0,&pidl);
-
-	/* Don't use SUCCEEDED(hr). */
-	if(hr == S_OK)
+	if (hr==S_OK)
 	{
 		BrowseFolder(pidl,SBSP_SAMEBROWSER|SBSP_ABSOLUTE);
-
 		CoTaskMemFree(pidl);
 	}
 }
@@ -529,45 +517,46 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bO
 
 			hr = NFileOperations::ResolveLink(m_hContainer,0,szItemPath,szTargetPath,SIZEOF_ARRAY(szTargetPath));
 
-			if(hr == S_OK)
+			if (hr==S_OK)
 			{
-				/* The target of the shortcut was found
-				successfully. Query it to determine whether
+				/* The target of the shortcut was found successfully. Query it to determine whether
 				it is a folder or not. */
-				hr = GetItemAttributes(szTargetPath,&uAttributes);
+				hr=GetItemAttributes(szTargetPath,&uAttributes);
 
-				/* Note this is functionally equivalent to
-				recursively calling this function again.
-				However, the link may be arbitrarily deep
-				(or point to itself). Therefore, DO NOT
-				call this function recursively with itself
-				without some way of stopping. */
-				if(SUCCEEDED(hr))
+				/* Note this is functionally equivalent to recursively calling this function again.
+				However, the link may be arbitrarily deep (or point to itself). Therefore, DO NOT
+				call this function recursively with itself without some way of stopping. */
+				if (SUCCEEDED(hr))
 				{
-					if (uAttributes & SFGAO_FOLDER)
+					if ((uAttributes & SFGAO_FOLDER))
 					{
 						LPITEMIDLIST pidlTarget;
-						if (GetIdlFromParsingName(szTargetPath,&pidlTarget))
+						hr=GetIdlFromParsingName(szTargetPath,&pidlTarget);
+						if (SUCCEEDED(hr))
 						{
-							OpenFolderItem(pidlTarget,bOpenInNewTab,bOpenInNewWindow);
+							if (!(uAttributes & SFGAO_STREAM))
+							{
+								// Link to folder
+								OpenFolderItem(pidlTarget,bOpenInNewTab,bOpenInNewWindow);
+							}
+							else
+							{
+								// Link to zip file
+								OpenFileItem(pidlTarget,EMPTY_STRING);
+							}
 							CoTaskMemFree(pidlTarget);
 						}
 					}
 					else
-					{
-						hr = E_FAIL;
-					}
+						hr=E_FAIL;
 				}
 			}
 
-			if(FAILED(hr))
+			if (FAILED(hr))
 			{
-				/* It is possible the target may not resolve,
-				yet the shortcut is still valid. This is the
-				case with shortcut URL's for example.
-				Also, even if the shortcut points to a dead
-				folder, it should still attempted to be
-				opened. */
+				/* It is possible the target may not resolve, yet the shortcut is still valid. This is
+				the case with shortcut URL's for example. Also, even if the shortcut points to a dead
+				folder, it should still attempted to be opened. */
 				OpenFileItem(pidlItem,EMPTY_STRING);
 			}
 		}

@@ -452,15 +452,10 @@ BOOL *bStoreHistory)
 
 int CFolderView::BrowseVirtualFolder(TCHAR *szParsingName)
 {
-	LPITEMIDLIST pidl				= NULL;
-	int nItems = 0;
-
+	LPITEMIDLIST pidl;
 	GetIdlFromParsingName(szParsingName,&pidl);
-
-	nItems = BrowseVirtualFolder(pidl);
-
+	int nItems=BrowseVirtualFolder(pidl);
 	CoTaskMemFree(pidl);
-
 	return nItems;
 }
 

@@ -275,79 +275,62 @@ void Explorerplusplus::OnListViewMButtonDown(WPARAM wParam,LPARAM lParam)
 void Explorerplusplus::OnListViewMButtonUp(WPARAM wParam,LPARAM lParam)
 {
 	LV_HITTESTINFO	ht;
-
-	ht.pt.x = LOWORD(lParam);
-	ht.pt.y = HIWORD(lParam);
-
+	ht.pt.x=LOWORD(lParam);
+	ht.pt.y=HIWORD(lParam);
 	ListView_HitTest(m_hActiveListView,&ht);
 
-	if(ht.flags != LVHT_NOWHERE && ht.iItem != -1)
+	if (ht.flags!=LVHT_NOWHERE && ht.iItem!=-1)
 	{
-		/* Only open an item if it was the one
-		on which the middle mouse button was
+		/* Only open an item if it was the one on which the middle mouse button was
 		initially clicked on. */
-		if(ht.iItem == m_ListViewMButtonItem)
+		if (ht.iItem==m_ListViewMButtonItem)
 		{
-			IShellFolder *pDesktopFolder	= NULL;
-			IShellFolder *pShellFolder		= NULL;
-			LPITEMIDLIST pidl				= NULL;
-			LPITEMIDLIST ridl				= NULL;
-			SFGAOF uAttributes				= SFGAO_FOLDER | SFGAO_STREAM | SFGAO_LINK;
-			TCHAR szParsingPath[MAX_PATH];
-			STRRET str;
-			HRESULT hr;
-
-			hr = SHGetDesktopFolder(&pDesktopFolder);
-
-			if(SUCCEEDED(hr))
+			IShellFolder *pDesktopFolder;
+			HRESULT hr=SHGetDesktopFolder(&pDesktopFolder);
+			if (SUCCEEDED(hr))
 			{
-				pidl = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-				hr = pDesktopFolder->BindToObject(pidl,NULL,IID_IShellFolder,(LPVOID *)&pShellFolder);
+				LPITEMIDLIST pidl=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+				IShellFolder *pShellFolder;
+				hr=pDesktopFolder->BindToObject(pidl,NULL,IID_IShellFolder,(LPVOID *)&pShellFolder);
+				if (!SUCCEEDED(hr))
+					hr=SHGetDesktopFolder(&pShellFolder);
 
-				if(!SUCCEEDED(hr))
+				if (SUCCEEDED(hr))
 				{
-					hr = SHGetDesktopFolder(&pShellFolder);
-				}
-
-				if(SUCCEEDED(hr))
-				{
-					ridl = m_pActiveShellBrowser->QueryItemRelativeIdl(ht.iItem);
-					
-					hr = pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&ridl,&uAttributes);
-
-					if(SUCCEEDED(hr))
+					LPITEMIDLIST ridl=m_pActiveShellBrowser->QueryItemRelativeIdl(ht.iItem);
+					SFGAOF uAttributes=SFGAO_FOLDER|SFGAO_STREAM|SFGAO_LINK;
+					hr=pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&ridl,&uAttributes);
+					if (SUCCEEDED(hr))
 					{
-						if(uAttributes & SFGAO_FOLDER)
+						if ((uAttributes & SFGAO_FOLDER) && !(uAttributes & SFGAO_STREAM))
 						{
+							// Folder, no zip file
+							STRRET str;
+							TCHAR szParsingPath[MAX_PATH];
 							pShellFolder->GetDisplayNameOf(ridl,SHGDN_FORPARSING,&str);
 							StrRetToBuf(&str,ridl,szParsingPath,MAX_PATH);
 							BrowseFolder(szParsingPath,SBSP_ABSOLUTE,TRUE,FALSE,FALSE);
 						}
-						else if(uAttributes & SFGAO_LINK)
+						else if (uAttributes & SFGAO_LINK)
 						{
 							/* This item is a shortcut. */
 							TCHAR	szItemPath[MAX_PATH];
 							TCHAR	szTargetPath[MAX_PATH];
-
-							LPITEMIDLIST pidlComplete = NULL;
-							pidlComplete = ILCombine(pidl,ridl);
-
+							LPITEMIDLIST pidlComplete=ILCombine(pidl,ridl);
 							GetDisplayName(pidlComplete,szItemPath,SHGDN_FORPARSING);
 
-							hr = NFileOperations::ResolveLink(m_hContainer,0,szItemPath,szTargetPath,SIZEOF_ARRAY(szTargetPath));
-
-							if(hr == S_OK)
+							hr=NFileOperations::ResolveLink(m_hContainer,0,szItemPath,szTargetPath,SIZEOF_ARRAY(szTargetPath));
+							if (hr==S_OK)
 							{
-								/* The target of the shortcut was found. Now try 
-								to open the parent */
-								if(PathRemoveFileSpec(szTargetPath))
+								// Link resolved. Now try to open the parent folder of the destination
+								if (PathRemoveFileSpec(szTargetPath))
 								{
-									if(GetKeyState(VK_CONTROL) & 0x80)
+									if (GetKeyState(VK_CONTROL) & 0x80)
 									{
 										// Open in new tab 
 										OpenItem(szTargetPath,TRUE,FALSE);
 									}
-									else if(GetKeyState(VK_SHIFT) & 0x80)
+									else if (GetKeyState(VK_SHIFT) & 0x80)
 									{
 										// Open in new window
 										OpenItem(szTargetPath,FALSE,TRUE);
@@ -359,11 +342,9 @@ void Explorerplusplus::OnListViewMButtonUp(WPARAM wParam,LPARAM lParam)
 									}
 								}
 							}
-
 							CoTaskMemFree(pidlComplete);
 						}
 					}
-
 					CoTaskMemFree(ridl);
 					pShellFolder->Release();
 				}
@@ -374,7 +355,7 @@ void Explorerplusplus::OnListViewMButtonUp(WPARAM wParam,LPARAM lParam)
 	}
 	else
 	{
-		if(GetKeyState(VK_MENU) & 0x8000)
+		if (GetKeyState(VK_MENU) & 0x8000)
 			m_pMyTreeView->ToggleSelectedNode();
 	}
 }
@@ -1362,7 +1343,7 @@ void Explorerplusplus::OnListViewFileRename(void)
 	int nSelected=ListView_GetSelectedCount(m_hActiveListView);
 
 	// Can only rename one drive at a time
-	if (bIsMyComputer && nSelected > 1)
+	if (bIsMyComputer && nSelected>1)
 		return;
 
 	/* If there is only item selected, start editing

@@ -17,12 +17,11 @@
 
 CReferenceCount::CReferenceCount()
 {
-	m_lRefCount = 1;
+	m_lRefCount=1;
 }
 
 CReferenceCount::~CReferenceCount()
 {
-
 }
 
 ULONG CReferenceCount::AddRef()
@@ -32,11 +31,12 @@ ULONG CReferenceCount::AddRef()
 
 ULONG CReferenceCount::Release()
 {
-	LONG lCount = InterlockedDecrement(&m_lRefCount);
+	LONG lCount=InterlockedDecrement(&m_lRefCount);
 
-	assert(lCount >= 0);
+	if (lCount<0)
+		return 0;
 
-	if(lCount == 0)
+	if (lCount==0)
 	{
 		delete this;
 		return 0;
