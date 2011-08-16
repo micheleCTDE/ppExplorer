@@ -35,24 +35,7 @@ INT_PTR CALLBACK	TabSettingsProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lP
 int CALLBACK PropSheetProcStub(HWND hDlg,UINT msg,LPARAM lParam);
 int CALLBACK NewTabDirectoryBrowseCallbackProc(HWND hwnd,UINT uMsg,LPARAM lParam,LPARAM lpData);
 
-/* TODO: Define in class. */
-struct FileSize_t
-{
-	SizeDisplayFormat_t	sdf;
-	TCHAR				szDisplayName[64];
-};
-
-static const FileSize_t g_FileSizes[] =
-{{SIZE_FORMAT_BYTES,_T("Bytes")},
-{SIZE_FORMAT_KBYTES,_T("KB")},
-{SIZE_FORMAT_MBYTES,_T("MB")},
-{SIZE_FORMAT_GBYTES,_T("GB")},
-{SIZE_FORMAT_TBYTES,_T("TB")},
-{SIZE_FORMAT_PBYTES,_T("PB")}};
-
-BOOL bRefreshAllTabs;
-
-static HWND g_hOptionsPropertyDialog	= NULL;
+static HWND g_hOptionsPropertyDialog=NULL;
 
 HICON g_hNewTabDirIcon;
 TCHAR g_szNewTabDirectory[MAX_PATH];
@@ -60,11 +43,11 @@ TCHAR g_szNewTabDirectory[MAX_PATH];
 void Explorerplusplus::OnShowOptions(void)
 {
 	PROPSHEETPAGE	psp[NUM_DIALOG_OPTIONS_PAGES];
-	HPROPSHEETPAGE	hpsp[NUM_DIALOG_OPTIONS_PAGES];
+	HPROPSHEETPAGE hpsp[NUM_DIALOG_OPTIONS_PAGES];
 	PROPSHEETHEADER	psh;
-	HIMAGELIST		himl;
-	HBITMAP			hBitmap;
-	TCHAR			szTitle[64];
+	HIMAGELIST himl;
+	HBITMAP	hBitmap;
+	TCHAR	szTitle[64];
 	unsigned int	nSheet = 0;
 
 	himl = ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
@@ -224,27 +207,32 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 			break;
 
 		case WM_COMMAND:
-			switch(HIWORD(wParam))
+			if (HIWORD(wParam))
 			{
-			case EN_CHANGE:
-			case CBN_SELCHANGE:
-				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
-				break;
+				switch(HIWORD(wParam))
+				{
+					case EN_CHANGE:
+					case CBN_SELCHANGE:
+						PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
+						break;
+				}
 			}
-
-			switch(LOWORD(wParam))
+			else
 			{
-			case IDC_OPTION_REPLACEEXPLORER_NONE:
-			case IDC_OPTION_REPLACEEXPLORER_FILESYSTEM:
-			case IDC_OPTION_REPLACEEXPLORER_ALL:
-			case IDC_OPTION_XML:
-				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
-				break;
+				switch(LOWORD(wParam))
+				{
+					case IDC_OPTION_REPLACEEXPLORER_NONE:
+					case IDC_OPTION_REPLACEEXPLORER_FILESYSTEM:
+					case IDC_OPTION_REPLACEEXPLORER_ALL:
+					case IDC_OPTION_XML:
+						PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
+						break;
 
-			case IDC_DEFAULT_NEWTABDIR_BUTTON:
-				OnDefaultSettingsNewTabDir(hDlg);
-				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
-				break;
+					case IDC_DEFAULT_NEWTABDIR_BUTTON:
+						OnDefaultSettingsNewTabDir(hDlg);
+						PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
+						break;
+				}
 			}
 			break;
 
@@ -433,91 +421,37 @@ INT_PTR CALLBACK FilesFoldersProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM l
 
 INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
-	static int iCBSizePrevSel = 0;
-	static int iCBSizeCurSel  = 0;
-
 	switch(uMsg)
 	{
 		case WM_INITDIALOG:
 			{
-				HWND hCBSize;
-				int i = 0;
-
 				if(m_bOneClickActivate)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_SINGLECLICK,BST_CHECKED);
-				
 				SetDlgItemInt(hDlg,IDC_OPTIONS_HOVER_TIME,m_OneClickActivateHoverTime,FALSE);
 				EnableWindow(GetDlgItem(hDlg,IDC_OPTIONS_HOVER_TIME),m_bOneClickActivate);
 				EnableWindow(GetDlgItem(hDlg,IDC_LABEL_HOVER_TIME),m_bOneClickActivate);
 
-				if(m_bForceSize)
-					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_FORCESIZE,BST_CHECKED);
 				if(m_bHideRecycleBinGlobal)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_RECYCLE_BIN,BST_CHECKED);
 				if(m_bHideSysVolInfoGlobal)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_SYSVOL_INFO,BST_CHECKED);
-
-				hCBSize = GetDlgItem(hDlg,IDC_COMBO_FILESIZES);
-
-				for(i = 0;i < SIZEOF_ARRAY(g_FileSizes);i++)
-				{
-					SendMessage(hCBSize,CB_ADDSTRING,0,(LPARAM)g_FileSizes[i].szDisplayName);
-					SendMessage(hCBSize,CB_SETITEMDATA,i,g_FileSizes[i].sdf);
-
-					if(g_FileSizes[i].sdf == m_SizeDisplayFormat)
-						SendMessage(hCBSize,CB_SETCURSEL,i,0);
-				}
-
-				EnableWindow(hCBSize,m_bForceSize);
-				if(m_bForceSize)
-				{
-					iCBSizePrevSel = (int)SendMessage(hCBSize,CB_GETCURSEL,0,0);
-				}
 			}
 			break;
 
 		case WM_COMMAND:
-			switch(HIWORD(wParam))
-			{
-				case CBN_SELCHANGE:
-					if (LOWORD(wParam) == IDC_COMBO_FILESIZES)
-					{
-						iCBSizeCurSel = (int)SendMessage((HWND)lParam,CB_GETCURSEL,0,0);
-						if(iCBSizeCurSel != iCBSizePrevSel)
-						{
-							iCBSizePrevSel = iCBSizeCurSel;  // In case we click apply and then change the selection again
-							PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
-						}
-					}
-					break;
-
-			}
-
 			switch(LOWORD(wParam))
 			{
-			case IDC_SETTINGS_CHECK_RECYCLE_BIN:
-			case IDC_SETTINGS_CHECK_SYSVOL_INFO:
-			case IDC_OPTIONS_HOVER_TIME:
-				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
-				break;
+				case IDC_SETTINGS_CHECK_RECYCLE_BIN:
+				case IDC_SETTINGS_CHECK_SYSVOL_INFO:
+				case IDC_OPTIONS_HOVER_TIME:
+					PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
+					break;
 
-			case IDC_SETTINGS_CHECK_SINGLECLICK:
-				EnableWindow(GetDlgItem(hDlg,IDC_OPTIONS_HOVER_TIME),IsDlgButtonChecked(hDlg,LOWORD(wParam)) == BST_CHECKED);
-				EnableWindow(GetDlgItem(hDlg,IDC_LABEL_HOVER_TIME),IsDlgButtonChecked(hDlg,LOWORD(wParam)) == BST_CHECKED);
-				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
-				break;
-
-			case IDC_SETTINGS_CHECK_FORCESIZE:
-				EnableWindow(GetDlgItem(hDlg,IDC_COMBO_FILESIZES),
-					         IsDlgButtonChecked(hDlg,LOWORD(wParam)) == BST_CHECKED);
-
-				if(IsDlgButtonChecked(hDlg,LOWORD(wParam)) == BST_CHECKED)
-				{
-					iCBSizePrevSel = (int)SendMessage(GetDlgItem(hDlg,IDC_COMBO_FILESIZES),CB_GETCURSEL,0,0);
-				}
-
-				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
-				break;
+				case IDC_SETTINGS_CHECK_SINGLECLICK:
+					EnableWindow(GetDlgItem(hDlg,IDC_OPTIONS_HOVER_TIME),IsDlgButtonChecked(hDlg,LOWORD(wParam)) == BST_CHECKED);
+					EnableWindow(GetDlgItem(hDlg,IDC_LABEL_HOVER_TIME),IsDlgButtonChecked(hDlg,LOWORD(wParam)) == BST_CHECKED);
+					PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
+					break;
 			}
 			break;
 
@@ -530,47 +464,21 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 				{
 				case PSN_APPLY:
 					{
-						HWND hCBSize;
-						TCITEM tcItem;
-						int nTabs;
-						int i = 0;
+						m_bOneClickActivate=(IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_SINGLECLICK)==BST_CHECKED);
+						m_OneClickActivateHoverTime=GetDlgItemInt(hDlg,IDC_OPTIONS_HOVER_TIME,NULL,FALSE);
+						m_bHideRecycleBinGlobal=(IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_RECYCLE_BIN)==BST_CHECKED);
+						m_bHideSysVolInfoGlobal=(IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_SYSVOL_INFO)==BST_CHECKED);
 
-						m_bOneClickActivate = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_SINGLECLICK)
-							== BST_CHECKED);
-
-						m_OneClickActivateHoverTime = GetDlgItemInt(hDlg,IDC_OPTIONS_HOVER_TIME,NULL,FALSE);
-
-						m_bForceSize = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_FORCESIZE)
-							== BST_CHECKED);
-
-						m_bHideRecycleBinGlobal = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_RECYCLE_BIN)
-							== BST_CHECKED);
-						
-						m_bHideSysVolInfoGlobal = (IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_SYSVOL_INFO)
-							== BST_CHECKED);
-
-						hCBSize = GetDlgItem(hDlg,IDC_COMBO_FILESIZES);
-
-						iCBSizeCurSel = (int)SendMessage(hCBSize,CB_GETCURSEL,0,0);
-						m_SizeDisplayFormat = (SizeDisplayFormat_t)SendMessage(hCBSize,CB_GETITEMDATA,iCBSizeCurSel,0);
-
-						nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
-
-						/* Now, push each of the required settings to the
-						individual tabs...*/
-						for(i = 0;i < nTabs;i++)
+						// Now, push each of the required settings to the individual tabs...
+						int nTabs=TabCtrl_GetItemCount(m_hTabCtrl);
+						for (int i=0; i<nTabs; i++)
 						{
+							TCITEM tcItem;
 							tcItem.mask	= TCIF_PARAM;
 							TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
-
-							/* Each one of the options should also be pushed to new tabs when they are created. */
-							m_pShellBrowser[(int)tcItem.lParam]->SetForceSize(m_bForceSize);
-							m_pShellBrowser[(int)tcItem.lParam]->SetSizeDisplayFormat(m_SizeDisplayFormat);
 							m_pShellBrowser[(int)tcItem.lParam]->SetHideRecycleBin(m_bHideRecycleBinGlobal);
 							m_pShellBrowser[(int)tcItem.lParam]->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
-
 							RefreshTab((int)tcItem.lParam);
-
 							NListView::ActivateOneClickSelect(m_hListView[(int)tcItem.lParam],m_bOneClickActivate,m_OneClickActivateHoverTime);
 						}
 

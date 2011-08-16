@@ -475,8 +475,6 @@ void CFolderView::SetUserOptions(InitialSettings_t *is)
 	m_bApplyFilter			= is->bApplyFilter;
 	m_bFilterCaseSensitive	= is->bFilterCaseSensitive;
 	m_bFilterUseRegex		= is->bFilterUseRegex;
-	m_bForceSize			= is->bForceSize;
-	m_SizeDisplayFormat		= is->sdf;
 	m_bHideRecycleBin		= is->bHideRecycleBin;
 	m_bHideSysVolInfo		= is->bHideSysVolInfo;
 
@@ -560,16 +558,6 @@ void CFolderView::SetHideRecycleBin(BOOL bHideRecycleBin)
 void CFolderView::SetHideSysVolInfo(BOOL bHideSysVolInfo)
 {
 	m_bHideSysVolInfo = bHideSysVolInfo;
-}
-
-void CFolderView::SetForceSize(BOOL bForceSize)
-{
-	m_bForceSize = bForceSize;
-}
-
-void CFolderView::SetSizeDisplayFormat(SizeDisplayFormat_t sdf)
-{
-	m_SizeDisplayFormat = sdf;
 }
 
 void CFolderView::InsertTileViewColumns(void)
@@ -659,8 +647,7 @@ void CFolderView::SetTileViewItemInfo(int iItem,int iItemInternal)
 		lFileSize.LowPart = m_pwfdFiles[iItemInternal].nFileSizeLow;
 		lFileSize.HighPart = m_pwfdFiles[iItemInternal].nFileSizeHigh;
 
-		FormatSizeString(lFileSize,lpszFileSize,SIZEOF_ARRAY(lpszFileSize),
-			m_bForceSize,m_SizeDisplayFormat);
+		FormatSizeString(lFileSize,lpszFileSize,SIZEOF_ARRAY(lpszFileSize));
 
 		ListView_SetItemText(m_hListView,iItem,2,lpszFileSize);
 	}

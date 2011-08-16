@@ -224,28 +224,23 @@ int CFolderView::SetNameColumnData(HWND hListView,int iItem,int iColumn)
 
 int CFolderView::SetSizeColumnData(HWND hListView,int iItem,int iColumn)
 {
-	LVITEM			lvItem;
-	TCHAR			lpszFileSize[32];
-	ULARGE_INTEGER	lFileSize;
-	BOOL			bItem;
+	LVITEM lvItem;
+	TCHAR	lpszFileSize[32];
+	ULARGE_INTEGER lFileSize;
 
 	lvItem.mask		= LVIF_PARAM;
 	lvItem.iSubItem	= 0;
 	lvItem.iItem	= iItem;
-	bItem = ListView_GetItem(hListView,&lvItem);
+	BOOL bItem=ListView_GetItem(hListView,&lvItem);
 
-	if(bItem)
+	if (bItem)
 	{
 		/* Is this item a file or a folder? */
-		if((m_pwfdFiles[(int)lvItem.lParam].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) !=
-			FILE_ATTRIBUTE_DIRECTORY)
+		if (!(m_pwfdFiles[(int)lvItem.lParam].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
 		{
-			lFileSize.LowPart = m_pwfdFiles[(int)lvItem.lParam].nFileSizeLow;
-			lFileSize.HighPart = m_pwfdFiles[(int)lvItem.lParam].nFileSizeHigh;
-
-			FormatSizeString(lFileSize,lpszFileSize,SIZEOF_ARRAY(lpszFileSize),
-				m_bForceSize,m_SizeDisplayFormat);
-
+			lFileSize.LowPart=m_pwfdFiles[(int)lvItem.lParam].nFileSizeLow;
+			lFileSize.HighPart=m_pwfdFiles[(int)lvItem.lParam].nFileSizeHigh;
+			FormatSizeString(lFileSize,lpszFileSize,SIZEOF_ARRAY(lpszFileSize));
 			ListView_SetItemText(hListView,iItem,iColumn,lpszFileSize);
 		}
 	}
@@ -334,21 +329,15 @@ void CFolderView::SetTotalSizeColumnData(int iItem,int iColumn,BOOL bTotalSize)
 			{
 				// GetDiskFreeSpaceEx is slow for floppy drives (and makes a loud sound).
 				// so ignore drives of type: *-Inch Floppy Disk.
-				bRes = GetDiskFreeSpaceEx(szItem,NULL,&nTotalBytes,&nFreeBytes);
+				bRes=GetDiskFreeSpaceEx(szItem,NULL,&nTotalBytes,&nFreeBytes);
 			}
 
-			if(bRes)
+			if (bRes)
 			{
-				if(bTotalSize)
-				{
-					FormatSizeString(nTotalBytes,szSizeBuf,
-						SIZEOF_ARRAY(szSizeBuf),m_bForceSize,m_SizeDisplayFormat);
-				}
+				if (bTotalSize)
+					FormatSizeString(nTotalBytes,szSizeBuf,SIZEOF_ARRAY(szSizeBuf));
 				else
-				{
-					FormatSizeString(nFreeBytes,szSizeBuf,
-						SIZEOF_ARRAY(szSizeBuf),m_bForceSize,m_SizeDisplayFormat);
-				}
+					FormatSizeString(nFreeBytes,szSizeBuf,SIZEOF_ARRAY(szSizeBuf));
 			}
 			else
 			{

@@ -138,9 +138,6 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 		pSettings = &is;
 	}
 
-	pSettings->bForceSize	= m_bForceSize;
-	pSettings->sdf			= m_SizeDisplayFormat;
-
 	InitializeFolderView(m_hContainer,m_hListView[iTabId],
 						 &m_pFolderView[iTabId],pSettings,m_hIconThread);
 

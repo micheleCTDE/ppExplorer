@@ -31,27 +31,12 @@ struct Column_t
 	int  id;
 	BOOL bChecked;
 	int  iWidth;
-/*	BYTE iSortMode;
-	BYTE iSortModeStringId;
-	BYTE iGroupMode;
-	BYTE iGroupModeStringId;*/
 };
 
 struct LANGANDCODEPAGE
 {
 	WORD wLanguage;
 	WORD wCodePage;
-};
-
-enum SizeDisplayFormat_t
-{
-	SIZE_FORMAT_NONE,
-	SIZE_FORMAT_BYTES,
-	SIZE_FORMAT_KBYTES,
-	SIZE_FORMAT_MBYTES,
-	SIZE_FORMAT_GBYTES,
-	SIZE_FORMAT_TBYTES,
-	SIZE_FORMAT_PBYTES
 };
 
 enum TabActionType_t
@@ -151,7 +136,6 @@ void			GetCPUBrandString(char *pszCPUBrand,UINT cchBuf);
 
 /* General helper functions. */
 void			FormatSizeString(ULARGE_INTEGER lFileSize,TCHAR *pszFileSize,size_t cchBuf);
-void			FormatSizeString(ULARGE_INTEGER lFileSize,TCHAR *pszFileSize,size_t cchBuf,BOOL bForceSize,SizeDisplayFormat_t sdf);
 HINSTANCE		StartCommandPrompt(TCHAR *Directory);
 BOOL			SetProcessTokenPrivilege(DWORD ProcessId,TCHAR *PrivilegeName,BOOL bEnablePrivilege);
 void			ShowLastError(void);

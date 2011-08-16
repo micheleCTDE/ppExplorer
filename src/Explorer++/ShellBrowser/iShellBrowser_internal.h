@@ -434,7 +434,7 @@ private:
 	void				SetTileViewItemInfo(int iItem,int iItemInternal);
 
 	/* Drag and Drop support. */
-	HRESULT				InitializeDragDropHelpers(void);
+	HRESULT			InitializeDragDropHelpers(void);
 	DWORD				CheckItemLocations(IDataObject *pDataObject,int iDroppedItem);
 	void				HandleDragSelection(POINT *ppt);
 	void				RepositionLocalFiles(POINT *ppt);
@@ -445,13 +445,11 @@ private:
 
 	/* Miscellaneous. */
 	int					LocateFileItemInternalIndex(const TCHAR *szFileName);
-	HRESULT				RetrieveItemInfoTip(int iItem,TCHAR *szInfoTip,size_t cchMax);
+	HRESULT			RetrieveItemInfoTip(int iItem,TCHAR *szInfoTip,size_t cchMax);
 	void				ApplyHeaderSortArrow(void);
 	void				QueryFullItemNameInternal(int iItemInternal,TCHAR *szFullFileName);
 	void				SetHideRecycleBin(BOOL bHideRecycleBin);
 	void				SetHideSysVolInfo(BOOL bHideSysVolInfo);
-	void				SetForceSize(BOOL bForceSize);
-	void				SetSizeDisplayFormat(SizeDisplayFormat_t sdf);
 
 
 
@@ -498,8 +496,6 @@ private:
 	BOOL				m_bShowGridlines;
 	BOOL				m_bFolderChanging;
 	BOOL				m_bViewSet;
-	BOOL				m_bForceSize;
-	SizeDisplayFormat_t	m_SizeDisplayFormat;
 	int					m_nTotalItems;
 	int					m_PreviousNumSelected;
 	int					m_NumFilesSelected;

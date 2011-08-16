@@ -803,10 +803,8 @@ private:
 	BOOL					m_bLockToolbars;
 	BOOL					m_bOneClickActivate;
 	UINT					m_OneClickActivateHoverTime;
-	BOOL					m_bForceSize;
 	BOOL					m_bSynchronizeTreeviewUNCPath;
 	bool					m_bDrivesTBDisplayIcon;
-	SizeDisplayFormat_t		m_SizeDisplayFormat;
 	TabActionType_t			m_DoubleClickTab;
 	TabActionType_t			m_MiddleClickTab;
 	TabActionType_t			m_DoubleClickBar;

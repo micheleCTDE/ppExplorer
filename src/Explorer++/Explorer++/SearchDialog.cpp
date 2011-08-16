@@ -461,7 +461,7 @@ void CSearchDialog::OnSearch()
 		ShowWindow(GetDlgItem(m_hDlg,IDC_LINK_STATUS),SW_HIDE);
 		ShowWindow(GetDlgItem(m_hDlg,IDC_STATIC_STATUS),SW_SHOW);
 
-		m_SearchItems.clear();
+		m_AwaitingSearchItems.clear();
 		m_SearchFilesMap.clear();
 		m_iInternalIndex=0;
 		m_SortMode=SORT_NONE;
@@ -958,7 +958,7 @@ void CSearchDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 		main GUI (also see http://www.flounder.com/iocompletion.htm). */
 		case NSearchDialog::WM_APP_SEARCHITEMFOUND:
 		{
-			m_SearchItems.push_back(reinterpret_cast<LPITEMIDLIST>(wParam));
+			m_AwaitingSearchItems.push_back(reinterpret_cast<LPITEMIDLIST>(wParam));
 
 			if(m_bSetSearchTimer)
 			{
@@ -1056,9 +1056,9 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 	HWND hListView=GetDlgItem(m_hDlg,IDC_LISTVIEW_SEARCHRESULTS);
 	int nListViewItems=ListView_GetItemCount(hListView);
 
-	int nItems=min(static_cast<int>(m_SearchItems.size()),SEARCH_MAX_ITEMS_BATCH_PROCESS);
+	int nItems=min(static_cast<int>(m_AwaitingSearchItems.size()),SEARCH_MAX_ITEMS_BATCH_PROCESS);
 
-	auto itr=m_SearchItems.begin();
+	auto itr=m_AwaitingSearchItems.begin();
 
 	int i=0;
 	while (i<nItems)
@@ -1135,7 +1135,7 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 		m_SearchFilesMap.insert(std::unordered_map<int,SearchedFileInfo_t>::value_type(m_iInternalIndex,sfi));
 		m_iInternalIndex++;
 
-		itr = m_SearchItems.erase(itr);
+		itr = m_AwaitingSearchItems.erase(itr);
 		i++;
 
 		CoTaskMemFree(pidl);
@@ -1298,19 +1298,16 @@ void CSearch::SearchDirectory(const TCHAR *szDirectory)
 
 /* Can't recurse, as it would overflow the stack. */
 void CSearch::SearchDirectoryInternal(const TCHAR *szSearchDirectory,
-	std::list<std::wstring> *pSubFolderList)
+																			std::list<std::wstring> *pSubFolderList)
 {
 	if (!szSearchDirectory || !pSubFolderList)
 		return;
 
-	WIN32_FIND_DATA wfd;
 	TCHAR szSearchTerm[MAX_PATH];
-
 	PathCombine(szSearchTerm,szSearchDirectory,_T("*"));
-
-	HANDLE hFindFile = FindFirstFile(szSearchTerm,&wfd);
-
-	if (hFindFile != INVALID_HANDLE_VALUE)
+	WIN32_FIND_DATA wfd;
+	HANDLE hFindFile=FindFirstFile(szSearchTerm,&wfd);
+	if (hFindFile!=INVALID_HANDLE_VALUE)
 	{
 		while (FindNextFile(hFindFile,&wfd))
 		{
@@ -1320,83 +1317,66 @@ void CSearch::SearchDirectoryInternal(const TCHAR *szSearchDirectory,
 				break;
 			LeaveCriticalSection(&m_csStop);
 
-			if (lstrcmpi(wfd.cFileName,_T(".")) != 0 &&
-				lstrcmpi(wfd.cFileName,_T("..")) != 0)
+			if (lstrcmpi(wfd.cFileName,_T("."))!=0 && lstrcmpi(wfd.cFileName,_T(".."))!=0)
 			{
-				BOOL bMatchFileName = FALSE;
-				BOOL bMatchAttributes = FALSE;
+				bool bMatchFileName=false;
+				bool bMatchAttributes=false;
 
-				/* Only match against the filename if it's not empty. */
-				if(lstrcmp(m_szSearchPattern,EMPTY_STRING) != 0)
+				if (lstrcmp(m_szSearchPattern,EMPTY_STRING)!=0)
 				{
-					if(m_bUseRegularExpressions)
+					if (m_bUseRegularExpressions)
 					{
 						if(std::tr1::regex_match(wfd.cFileName,m_rxPattern))
-						{
-							bMatchFileName = TRUE;
-						}
+							bMatchFileName=true;
 					}
 					else
 					{
 						if(CheckWildcardMatch(m_szSearchPattern,wfd.cFileName,!m_bCaseInsensitive))
-						{
-							bMatchFileName = TRUE;
-						}
+							bMatchFileName=true;
 					}
 				}
 				else
 				{
 					/* No filename constraint, so all filenames match. */
-					bMatchFileName = TRUE;
+					bMatchFileName=true;
 				}
 
-				if(m_dwAttributes != 0)
+				if (m_dwAttributes)
 				{
-					if(wfd.dwFileAttributes & m_dwAttributes)
-					{
-						bMatchAttributes = TRUE;
-					}
+					if ((wfd.dwFileAttributes & m_dwAttributes)==m_dwAttributes)
+						bMatchAttributes=true;
 				}
 				else
 				{
-					bMatchAttributes = TRUE;
+					bMatchAttributes=true;
 				}
 
-				BOOL bItemMatch = bMatchFileName && bMatchAttributes;
+				bool bItemMatch=bMatchFileName && bMatchAttributes;
 
-				if(bItemMatch)
+				if (bItemMatch)
 				{
-					if((wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ==
-						FILE_ATTRIBUTE_DIRECTORY)
+					if ((wfd.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY)
 						m_iFoldersFound++;
 					else
 						m_iFilesFound++;
 
-					LPITEMIDLIST pidl = NULL;
 					TCHAR szFullFileName[MAX_PATH];
-
 					PathCombine(szFullFileName,szSearchDirectory,wfd.cFileName);
+					LPITEMIDLIST pidl;
 					GetIdlFromParsingName(szFullFileName,&pidl);
-
 					PostMessage(m_hDlg,NSearchDialog::WM_APP_SEARCHITEMFOUND,
-						reinterpret_cast<WPARAM>(ILClone(pidl)),0);
-
+											reinterpret_cast<WPARAM>(ILClone(pidl)),0);
 					CoTaskMemFree(pidl);
 				}
 
-				if((wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ==
-					FILE_ATTRIBUTE_DIRECTORY)
+				if ((wfd.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY)
 				{
 					TCHAR szSubFolder[MAX_PATH];
-
-					PathCombine(szSubFolder,szSearchDirectory,
-						wfd.cFileName);
-
+					PathCombine(szSubFolder,szSearchDirectory,wfd.cFileName);
 					pSubFolderList->push_back(szSubFolder);
 				}
 			}
 		}
-
 		FindClose(hFindFile);
 	}
 }

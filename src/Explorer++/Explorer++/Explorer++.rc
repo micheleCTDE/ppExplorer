@@ -72,13 +72,10 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,5,163,10
     LTEXT           "Hover time (ms):",IDC_LABEL_HOVER_TIME,19,18,54,8
     EDITTEXT        IDC_OPTIONS_HOVER_TIME,70,16,46,12,ES_RIGHT | ES_AUTOHSCROLL | ES_NUMBER
-    CONTROL         "Show all &file sizes in:",IDC_SETTINGS_CHECK_FORCESIZE,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,31,81,10
-    COMBOBOX        IDC_COMBO_FILESIZES,89,29,48,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     CONTROL         "Hide ""&RECYCLE BIN"" folders",IDC_SETTINGS_CHECK_RECYCLE_BIN,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,44,105,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,31,105,10
     CONTROL         "Hide ""System &Volume Information"" folder",IDC_SETTINGS_CHECK_SYSVOL_INFO,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,57,150,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,44,150,10
 END
 
 IDD_OPTIONS_TABS DIALOGEX 0, 0, 223, 108

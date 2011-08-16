@@ -890,8 +890,7 @@ HRESULT Explorerplusplus::HandleStatusText(void)
 		if(nFilesSelected != 0)
 		{
 			/* Show size of currently selected files. */
-			FormatSizeString(FolderInfo.TotalSelectionSize,lpszSizeBuffer,
-				SIZEOF_ARRAY(lpszSizeBuffer),m_bForceSize,m_SizeDisplayFormat);
+			FormatSizeString(FolderInfo.TotalSelectionSize,lpszSizeBuffer,SIZEOF_ARRAY(lpszSizeBuffer));
 		}
 		else
 		{

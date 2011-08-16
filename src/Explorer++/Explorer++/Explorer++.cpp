@@ -230,19 +230,17 @@ void Explorerplusplus::InitializeMainToolbars(void)
 void Explorerplusplus::SetDefaultValues(void)
 {
 	/* User options. */
-	m_bStickySelection				= TRUE;
-	m_bUnlockFolders				= TRUE;
-	m_ReplaceExplorerMode			= NDefaultFileManager::REPLACEEXPLORER_NONE;
-	m_bOneClickActivate				= FALSE;
-	m_OneClickActivateHoverTime		= DEFAULT_LISTVIEW_HOVER_TIME;
-	m_bForceSize					= FALSE;
-	m_SizeDisplayFormat				= SIZE_FORMAT_BYTES;
-	m_DoubleClickTab				= TABACTION_NONE;
-	m_MiddleClickTab				= TABACTION_NONE;
-	m_DoubleClickBar				= TABACTION_NONE;
-	m_MiddleClickBar				= TABACTION_NONE;
-	m_bSynchronizeTreeviewUNCPath	= FALSE;
-	m_bDrivesTBDisplayIcon			= false;
+	m_bStickySelection=TRUE;
+	m_bUnlockFolders=TRUE;
+	m_ReplaceExplorerMode=NDefaultFileManager::REPLACEEXPLORER_NONE;
+	m_bOneClickActivate=FALSE;
+	m_OneClickActivateHoverTime=DEFAULT_LISTVIEW_HOVER_TIME;
+	m_DoubleClickTab=TABACTION_NONE;
+	m_MiddleClickTab=TABACTION_NONE;
+	m_DoubleClickBar=TABACTION_NONE;
+	m_MiddleClickBar=TABACTION_NONE;
+	m_bSynchronizeTreeviewUNCPath=FALSE;
+	m_bDrivesTBDisplayIcon=false;
 
 	/* Window states. */
 	m_bShowFolders					= TRUE;

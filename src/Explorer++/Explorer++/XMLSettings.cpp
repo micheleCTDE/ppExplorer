@@ -70,8 +70,6 @@ will need to be changed correspondingly. */
 #define HASH_ONECLICKACTIVATE		1118178238
 #define HASH_ONECLICKACTIVATEHOVERTIME	3023373873
 #define HASH_DRIVESTBDISPLAYICON	3967396711
-#define HASH_FORCESIZE				1918861263
-#define HASH_SIZEDISPLAYFOMRAT		3548127263
 #define HASH_SYNCHRONIZETREEVIEWUNCPATH	3000075327
 #define HASH_DOUBLECLICKTAB			2498028029
 #define HASH_MIDDLECLICKTAB			2558322353
@@ -178,8 +176,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DrivesTBDisplayIcon"),NXMLSettings::EncodeBoolValue(m_bDrivesTBDisplayIcon));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ForceSize"),NXMLSettings::EncodeBoolValue(m_bForceSize));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideRecycleBinGlobal"),NXMLSettings::EncodeBoolValue(m_bHideRecycleBinGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideSysVolInfoGlobal"),NXMLSettings::EncodeBoolValue(m_bHideSysVolInfoGlobal));
@@ -218,8 +214,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowGridlinesGlobal"),NXMLSettings::EncodeBoolValue(m_bShowGridlinesGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowToolbar"),NXMLSettings::EncodeBoolValue(m_bShowMainToolbar));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("SizeDisplayFormat"),NXMLSettings::EncodeIntValue(m_SizeDisplayFormat));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("SynchronizeTreeviewUNCPath"),NXMLSettings::EncodeBoolValue(m_bSynchronizeTreeviewUNCPath));
 
@@ -1468,10 +1462,6 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_bDrivesTBDisplayIcon = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_FORCESIZE:
-		m_bForceSize = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
 	case HASH_HIDERECYCLEBINGLOBAL:
 		m_bHideRecycleBinGlobal = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
@@ -1531,10 +1521,6 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	case HASH_SHOWTOOLBAR:
 		m_bShowMainToolbar = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_SIZEDISPLAYFOMRAT:
-		m_SizeDisplayFormat = (SizeDisplayFormat_t)NXMLSettings::DecodeIntValue(wszValue);
 		break;
 
 	case HASH_DOUBLECLICKTAB:

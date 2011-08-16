@@ -60,7 +60,6 @@ struct InitialSettings_t
 	BOOL	bHideRecycleBin;
 	BOOL	bHideSysVolInfo;
 	BOOL	bForceSize;
-	SizeDisplayFormat_t	sdf;
 	TCHAR	szFilterPattern[512];
 
 	/* Initial columns. */
@@ -235,8 +234,6 @@ __interface IShellBrowser2 : IUnknown
 	virtual void			OnDeviceChange(WPARAM wParam,LPARAM lParam);
 	virtual void			SetHideRecycleBin(BOOL bHideRecycleBin);
 	virtual void			SetHideSysVolInfo(BOOL bHideSysVolInfo);
-	virtual void			SetForceSize(BOOL bForceSize);
-	virtual void			SetSizeDisplayFormat(SizeDisplayFormat_t sdf);
 };
 
 void InitializeFolderView(HWND hOwner,HWND hListView, MyIFolderView2 **pFolderView,

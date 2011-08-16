@@ -25,113 +25,58 @@ BOOL	GetFileAllocationInfo(TCHAR *lpszFileName,STARTING_VCN_INPUT_BUFFER *pStart
 BOOL	GetNtfsVolumeInfo(TCHAR *lpszDrive,NTFS_VOLUME_DATA_BUFFER *pNtfsVolumeInfo,DWORD BufSize);
 TCHAR	*GetPartitionName(LARGE_INTEGER StartingOffset);
 
-void FormatSizeString(ULARGE_INTEGER lFileSize,TCHAR *pszFileSize,
-size_t cchBuf)
-{
-	FormatSizeString(lFileSize,pszFileSize,cchBuf,FALSE,SIZE_FORMAT_NONE);
-}
-
-void FormatSizeString(ULARGE_INTEGER lFileSize,TCHAR *pszFileSize,
-size_t cchBuf,BOOL bForceSize,SizeDisplayFormat_t sdf)
+void FormatSizeString(ULARGE_INTEGER lFileSize,TCHAR *pszFileSize,size_t cchBuf)
 {
 	TCHAR *pszSizeTypes[] = {_T("bytes"),_T("KB"),_T("MB"),_T("GB"),_T("TB"),_T("PB")};
 
-	double fFileSize = static_cast<double>(lFileSize.QuadPart);
-	int iSizeIndex = 0;
+	double fFileSize=static_cast<double>(lFileSize.QuadPart);
+	int iSizeIndex=0;
 	ULONGLONG ulSizeBase=1;
 
-	if(bForceSize)
+	// fFileSize>=1000 is used to avoid displaying sizes just below 1024 as 4 digits
+	// (es: 1006 KB has to be displayed as 0.98 MB)
+	while (fFileSize/1024>1 || fFileSize>=1000)
 	{
-		switch(sdf)
-		{
-		case SIZE_FORMAT_BYTES:
-			iSizeIndex = 0;
-			break;
-
-		case SIZE_FORMAT_KBYTES:
-			iSizeIndex = 1;
-			break;
-
-		case SIZE_FORMAT_MBYTES:
-			iSizeIndex = 2;
-			break;
-
-		case SIZE_FORMAT_GBYTES:
-			iSizeIndex = 3;
-			break;
-
-		case SIZE_FORMAT_TBYTES:
-			iSizeIndex = 4;
-			break;
-
-		case SIZE_FORMAT_PBYTES:
-			iSizeIndex = 5;
-			break;
-		}
-
-		for(int i = 0;i < iSizeIndex;i++)
-		{
-			fFileSize /= 1024;
-		}
+		fFileSize/=1024;
+		ulSizeBase*=1024;
+		iSizeIndex++;
 	}
-	else
+	if (iSizeIndex>=SIZEOF_ARRAY(pszSizeTypes))
 	{
-		// fFileSize>=1000 is used to avoid displaying sizes just below 1024 as 4 digits
-		// (es: 1006 KB has to be displayed as 0.98 MB)
-		while(fFileSize/1024>1 || fFileSize>=1000)
-		{
-			fFileSize/=1024;
-			ulSizeBase*=1024;
-			iSizeIndex++;
-		}
-
-		if(iSizeIndex >= SIZEOF_ARRAY(pszSizeTypes))
-		{
-			StringCchCopy(pszFileSize,cchBuf,EMPTY_STRING);
-			return;
-		}
+		StringCchCopy(pszFileSize,cchBuf,EMPTY_STRING);
+		return;
 	}
 
 	int iPrecision;
-
-	if(iSizeIndex == 0 ||
-		lFileSize.QuadPart % ulSizeBase == 0)
+	if (iSizeIndex==0 || lFileSize.QuadPart%ulSizeBase==0)
 	{
-		iPrecision = 0;
+		iPrecision=0;
 	}
 	else
 	{
-		if(fFileSize < 10)
-		{
-			iPrecision = 2;
-		}
-		else if(fFileSize < 100)
-		{
-			iPrecision = 1;
-		}
+		if (fFileSize<10)
+			iPrecision=2;
+		else if(fFileSize<100)
+			iPrecision=1;
 		else
-		{
-			iPrecision = 0;
-		}
+			iPrecision=0;
 	}
 
-	int iLeast = static_cast<int>((fFileSize - static_cast<int>(fFileSize)) *
-		pow(10.0,iPrecision + 1));
+	int iLeast=(int)((fFileSize-(int)(fFileSize))*pow(10.0,iPrecision+1));
 
 	/* Setting the precision will cause automatic rounding. Therefore,
 	if the least significant digit to be dropped is greater than 0.5,
 	reduce it to below 0.5. */
-	if(iLeast >= 5)
+	if (iLeast>=5)
 	{
-		fFileSize -= 5.0 * pow(10.0,-(iPrecision + 1));
+		fFileSize-=5.0*pow(10.0,-(iPrecision+1));
 	}
 
 	std::wstringstream ss;
 	ss.imbue(std::locale(""));
 	ss.precision(iPrecision);
-
-	ss << std::fixed << fFileSize << _T(" ") << pszSizeTypes[iSizeIndex];
-	std::wstring str = ss.str();
+	ss<<std::fixed<<fFileSize<<_T(" ")<<pszSizeTypes[iSizeIndex];
+	std::wstring str=ss.str();
 	StringCchCopy(pszFileSize,cchBuf,str.c_str());
 }
 
