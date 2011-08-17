@@ -4,13 +4,8 @@
  * File: TabBackingHandler.cpp
  * License: GPL - See COPYING in the top level directory
  *
- * Manages the 'tab backing' panel, which sits
- * behind the tab control.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
+ * Manages the 'tab backing' panel, which sits behind the tab control.
+*****************************************************************/
 
 #include "stdafx.h"
 #include "Explorer++.h"
@@ -20,23 +15,19 @@
 
 void Explorerplusplus::CreateTabBacking(void)
 {
-	m_hTabBacking = CreateWindow(WC_STATIC,EMPTY_STRING,
-	WS_VISIBLE|WS_CHILD|WS_CLIPSIBLINGS|SS_NOTIFY,
-	0,0,0,0,m_hContainer,NULL,GetModuleHandle(0),NULL);
-
+	m_hTabBacking=CreateWindow(WC_STATIC,EMPTY_STRING,WS_VISIBLE|WS_CHILD|WS_CLIPSIBLINGS|SS_NOTIFY,
+														 0,0,0,0,m_hContainer,NULL,GetModuleHandle(0),NULL);
 	SetWindowSubclass(m_hTabBacking,TabBackingProcStub,0,(DWORD_PTR)this);
 }
 
-LRESULT CALLBACK TabBackingProcStub(HWND hwnd,UINT uMsg,
-WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
+LRESULT CALLBACK TabBackingProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,
+																		UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
-	Explorerplusplus *pContainer = (Explorerplusplus *)dwRefData;
-
+	Explorerplusplus *pContainer=(Explorerplusplus *)dwRefData;
 	return pContainer->TabBackingProc(hwnd,uMsg,wParam,lParam);
 }
 
-LRESULT CALLBACK Explorerplusplus::TabBackingProc(HWND hTabCtrl,
-UINT msg,WPARAM wParam,LPARAM lParam)
+LRESULT CALLBACK Explorerplusplus::TabBackingProc(HWND hTabCtrl,UINT msg,WPARAM wParam,LPARAM lParam)
 {
 	switch(msg)
 	{
@@ -46,25 +37,21 @@ UINT msg,WPARAM wParam,LPARAM lParam)
 
 		case WM_MEASUREITEM:
 			{
-				MEASUREITEMSTRUCT	*pMeasureItem = NULL;
-
-				pMeasureItem = (MEASUREITEMSTRUCT *)lParam;
-
-				pMeasureItem->itemWidth = 20;
-				pMeasureItem->itemHeight = 10;
-
+				MEASUREITEMSTRUCT	*pMeasureItem=(MEASUREITEMSTRUCT*)lParam;
+				pMeasureItem->itemWidth=20;
+				pMeasureItem->itemHeight=10;
 			}
 			break;
 
 		case WM_LBUTTONDBLCLK:
 			{
-				HandleTabAction(m_iTabSelectedItem, m_DoubleClickBar);
+				ProcessTabCommand(m_DoubleClickBar,m_iTabSelectedItem);
 			}
 			break;
 
 		case WM_MBUTTONUP:
 			{
-				HandleTabAction(m_iTabSelectedItem, m_MiddleClickBar);
+				ProcessTabCommand(m_MiddleClickBar,m_iTabSelectedItem);
 			}
 			break;
 
@@ -78,7 +65,7 @@ UINT msg,WPARAM wParam,LPARAM lParam)
 			break;
 
 		case WM_NOTIFY:
-			switch(((LPNMHDR)lParam)->code)
+			switch (((LPNMHDR)lParam)->code)
 			{
 				case TCN_SELCHANGE:
 					OnTabSelectionChange();

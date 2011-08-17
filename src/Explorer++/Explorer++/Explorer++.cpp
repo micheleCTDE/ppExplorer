@@ -53,38 +53,88 @@ ULONG __stdcall Explorerplusplus::Release(void)
 
 Explorerplusplus::Explorerplusplus(HWND hwnd)
 {
-	m_iRefCount = 1;
-	m_hContainer					= hwnd;
+/******************************************************************
+ *
+ * Project: Explorer++
+ * File: Explorer++.cpp
+ * License: GPL - See COPYING in the top level directory
+ *
+ * Main file for the Explorerplusplus class.
+*****************************************************************/
 
-	m_iTabSelectedItem				= 0;
-	m_nSelected						= 0;
-	m_iObjectIndex					= 0;
-	m_iMaxArrangeMenuItem			= 0;
-	m_bCountingUp					= FALSE;
-	m_bCountingDown					= FALSE;
-	m_bInverted						= FALSE;
-	m_bSelectionFromNowhere			= FALSE;
-	m_bSelectingTreeViewDirectory	= FALSE;
-	m_bTreeViewRightClick			= FALSE;
-	m_bTabBeenDragged				= FALSE;
-	m_bSavePreferencesToXMLFile		= FALSE;
-	m_bLanguageLoaded				= FALSE;
-	m_bListViewRenaming				= FALSE;
-	m_bTreeViewRenaming				= FALSE;
-	m_bDragging						= FALSE;
-	m_bDragCancelled				= FALSE;
-	m_bDragAllowed					= FALSE;
-	m_pActiveShellBrowser			= NULL;
-	g_hwndSearch					= NULL;
-	g_hwndOptions					= NULL;
-	g_hwndManageBookmarks			= NULL;
-	m_ListViewMButtonItem			= -1;
-	m_nDrivesInToolbar				= 0;
-	m_zDeltaTotal					= 0;
+#include "stdafx.h"
+#include "Explorer++.h"
+#include "../Helper/ShellHelper.h"
 
-	/* Dialog states. */
 
-	m_bBlockNext = FALSE;
+CRITICAL_SECTION	g_csDirMonCallback;
+
+/* IUnknown interface members. */
+HRESULT __stdcall Explorerplusplus::QueryInterface(REFIID iid, void **ppvObject)
+{
+	*ppvObject = NULL;
+
+	if(iid == IID_IServiceProvider)
+	{
+		*ppvObject = static_cast<IServiceProvider *>(this);
+	}
+
+	if(*ppvObject)
+	{
+		AddRef();
+		return S_OK;
+	}
+
+	return E_NOINTERFACE;
+}
+
+ULONG __stdcall Explorerplusplus::AddRef(void)
+{
+	return ++m_iRefCount;
+}
+
+ULONG __stdcall Explorerplusplus::Release(void)
+{
+	m_iRefCount--;
+	
+	if(m_iRefCount == 0)
+	{
+		delete this;
+		return 0;
+	}
+
+	return m_iRefCount;
+}
+
+Explorerplusplus::Explorerplusplus(HWND hwnd)
+{
+	m_iRefCount						=1;
+	m_hContainer					=hwnd;
+	m_iTabSelectedItem		=0;
+	m_nSelected						=0;
+	m_iObjectIndex				=0;
+	m_iMaxArrangeMenuItem	=0;
+	m_bCountingUp					=FALSE;
+	m_bCountingDown				=FALSE;
+	m_bInverted						=FALSE;
+	m_bSelectionFromNowhere=FALSE;
+	m_bSelectingTreeViewDirectory=FALSE;
+	m_bTreeViewRightClick	=FALSE;
+	m_bTabBeenDragged			=FALSE;
+	m_bSavePreferencesToXMLFile=FALSE;
+	m_bLanguageLoaded			=FALSE;
+	m_bListViewRenaming		=FALSE;
+	m_bTreeViewRenaming		=FALSE;
+	m_bDragging						=FALSE;
+	m_bDragCancelled			=FALSE;
+	m_bDragAllowed				=FALSE;
+	m_pActiveShellBrowser	=NULL;
+	g_hwndSearch					=NULL;
+	g_hwndOptions					=NULL;
+	m_ListViewMButtonItem	=-1;
+	m_nDrivesInToolbar		=0;
+	m_zDeltaTotal					=0;
+	m_bBlockNext=FALSE;
 
 	InitializeColorRules();
 
@@ -94,7 +144,7 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	InitializeTabMap();
 
 	/* Default folder (i.e. My Computer). */
-	GetVirtualFolderParsingPath(CSIDL_DRIVES,m_DefaultTabDirectoryStatic);
+	GetVirtualFolderParsingPath(CSIDL_DESKTOP,m_DefaultTabDirectoryStatic);
 	GetVirtualFolderParsingPath(CSIDL_DRIVES,m_DefaultTabDirectory);
 
 	InitializeMainToolbars();
@@ -235,10 +285,10 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_ReplaceExplorerMode=NDefaultFileManager::REPLACEEXPLORER_NONE;
 	m_bOneClickActivate=FALSE;
 	m_OneClickActivateHoverTime=DEFAULT_LISTVIEW_HOVER_TIME;
-	m_DoubleClickTab=TABACTION_NONE;
-	m_MiddleClickTab=TABACTION_NONE;
-	m_DoubleClickBar=TABACTION_NONE;
-	m_MiddleClickBar=TABACTION_NONE;
+	m_DoubleClickTab=0;
+	m_MiddleClickTab=0;
+	m_DoubleClickBar=0;
+	m_MiddleClickBar=0;
 	m_bSynchronizeTreeviewUNCPath=FALSE;
 	m_bDrivesTBDisplayIcon=false;
 

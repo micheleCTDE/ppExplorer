@@ -938,7 +938,7 @@ void *pData)
 	pContainer = (Explorerplusplus *)pDirectoryAltered->pData;
 
 	/* Does this tab still exist? */
-	if(pContainer->m_uTabMap[pDirectoryAltered->iIndex] == 1)
+	if (pContainer->m_bTabsMap[pDirectoryAltered->iIndex])
 	{
 		pContainer->m_pShellBrowser[pDirectoryAltered->iIndex]->FilesModified(dwAction,
 			szFileName,pDirectoryAltered->iIndex,pDirectoryAltered->iFolderIndex);

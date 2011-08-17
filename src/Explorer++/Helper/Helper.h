@@ -39,18 +39,6 @@ struct LANGANDCODEPAGE
 	WORD wCodePage;
 };
 
-enum TabActionType_t
-{
-	TABACTION_NONE,					// No action
-	TABACTION_NEWTAB,				// Open new tab
-	TABACTION_DUPLICATETAB,			// Duplicate tab
-	TABACTION_REOPENCLOSEDTAB,		// Reopen closed tab
-	TABACTION_DUPLICATETONEWWINDOW,	// Duplicate tab to new window
-	TABACTION_MOVETONEWWINDOW,		// Move tab to new window
-	TABACTION_OPENPARENT,			// Open parent in new tab
-	TABACTION_CLOSETAB				// Close tab
-};
-
 /* Tab control helper functions. */
 void			TabCtrl_SwapItems(HWND hTabCtrl,int iItem1,int iItem2);
 void			TabCtrl_SetItemText(HWND,int,TCHAR *);

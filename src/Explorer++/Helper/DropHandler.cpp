@@ -720,8 +720,7 @@ HRESULT CDropHandler::CopyAnsiTextData(IDataObject *pDataObject,
 		{
 			WCHAR *pszUnicodeText = new WCHAR[strlen(pText) + 1];
 
-			MultiByteToWideChar(CP_ACP,0,pText,-1,pszUnicodeText,
-				static_cast<int>(strlen(pText) + 1));
+			MultiByteToWideChar(CP_ACP,0,pText,-1,pszUnicodeText,(int)(strlen(pText)+1));
 
 			TCHAR szFullFileName[MAX_PATH];
 

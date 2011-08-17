@@ -309,7 +309,8 @@ void Explorerplusplus::OnListViewMButtonUp(WPARAM wParam,LPARAM lParam)
 							TCHAR szParsingPath[MAX_PATH];
 							pShellFolder->GetDisplayNameOf(ridl,SHGDN_FORPARSING,&str);
 							StrRetToBuf(&str,ridl,szParsingPath,MAX_PATH);
-							BrowseFolder(szParsingPath,SBSP_ABSOLUTE,TRUE,FALSE,FALSE);
+							bool bSwitch=(GetKeyState(VK_CONTROL) & 0x80)? true : false;
+							BrowseFolder(szParsingPath,SBSP_ABSOLUTE,TRUE,bSwitch,FALSE);
 						}
 						else if (uAttributes & SFGAO_LINK)
 						{
@@ -355,7 +356,7 @@ void Explorerplusplus::OnListViewMButtonUp(WPARAM wParam,LPARAM lParam)
 	}
 	else
 	{
-		if (GetKeyState(VK_MENU) & 0x8000)
+		if (GetKeyState(VK_MENU) & 0x80)
 			m_pMyTreeView->ToggleSelectedNode();
 	}
 }
@@ -551,14 +552,9 @@ void Explorerplusplus::OnListViewItemChanged(LPARAM lParam)
 
 int Explorerplusplus::DetermineListViewObjectIndex(HWND hListView)
 {
-	ListViewInfo_t	*plvi = NULL;
-
-	plvi = (ListViewInfo_t *)GetWindowLongPtr(hListView,GWLP_USERDATA);
-
-	if(plvi->iObjectIndex < MAX_TABS &&
-		m_uTabMap[plvi->iObjectIndex] == 1)
+	ListViewInfo_t *plvi=(ListViewInfo_t*)GetWindowLongPtr(hListView,GWLP_USERDATA);
+	if (plvi->iObjectIndex<MAX_TABS && m_bTabsMap[plvi->iObjectIndex])
 		return plvi->iObjectIndex;
-
 	return -1;
 }
 
@@ -1083,32 +1079,22 @@ HMENU Explorerplusplus::InitializeRightClickMenu(void)
 
 void Explorerplusplus::OnListViewItemRClick(POINT *pCursorPos)
 {
-	int nSelected = ListView_GetSelectedCount(m_hActiveListView);
-
-	if(nSelected > 0)
+	int nSelected=ListView_GetSelectedCount(m_hActiveListView);
+	if (nSelected>0)
 	{
 		std::list<LPITEMIDLIST> pidlList;
-		int iItem = -1;
-
-		while((iItem = ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED)) != -1)
-		{
+		int iItem=-1;
+		while ((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
 			pidlList.push_back(m_pActiveShellBrowser->QueryItemRelativeIdl(iItem));
-		}
 
-		LPITEMIDLIST pidlDirectory = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-
+		LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 		CFileContextMenuManager fcmm(m_hActiveListView,pidlDirectory,pidlList);
-
-		FileContextMenuInfo_t fcmi;
-		fcmi.uFrom = FROM_LISTVIEW;
-
+		DWORD dwFrom=FROM_LISTVIEW;
 		CStatusBar StatusBar(m_hStatusBar);
-
 		fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,pCursorPos,&StatusBar,
-			reinterpret_cast<DWORD_PTR>(&fcmi),TRUE,GetKeyState(VK_SHIFT) & 0x80);
+									(DWORD_PTR)(&dwFrom),TRUE,GetKeyState(VK_SHIFT)&0x80);
 
 		CoTaskMemFree(pidlDirectory);
-
 		for each(auto pidl in pidlList)
 		{
 			CoTaskMemFree(pidl);
@@ -1296,7 +1282,7 @@ void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)
 
 		if (ht.flags!=LVHT_NOWHERE && ht.iItem!=-1)
 		{
-			if (GetKeyState(VK_MENU) & 0x8000)
+			if (GetKeyState(VK_MENU) & 0x80)
 			{
 				LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 				LPITEMIDLIST pidl=m_pActiveShellBrowser->QueryItemRelativeIdl(ht.iItem);
@@ -1304,12 +1290,12 @@ void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)
 				CoTaskMemFree(pidl);
 				CoTaskMemFree(pidlDirectory);
 			}
-			else if(GetKeyState(VK_CONTROL) & 0x8000)
+			else if(GetKeyState(VK_CONTROL) & 0x80)
 			{
 				/* Open the item in a new tab. */
 				OpenListViewItem(ht.iItem,TRUE,FALSE);
 			}
-			else if(GetKeyState(VK_SHIFT) & 0x8000)
+			else if(GetKeyState(VK_SHIFT) & 0x80)
 			{
 				/* Open the item in a new window. */
 				OpenListViewItem(ht.iItem,FALSE,TRUE);
@@ -1321,7 +1307,7 @@ void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)
 		}
 		else if (ht.flags==LVHT_NOWHERE)
 		{
-			if(GetKeyState(VK_CONTROL) & 0x8000)
+			if(GetKeyState(VK_CONTROL) & 0x80)
 			{	// CTRL+DBLCLK on empty area selects all items
 				NListView::SelectAllItems(m_hActiveListView,true);
 			}

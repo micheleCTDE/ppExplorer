@@ -446,16 +446,15 @@ private:
 
 	/* Tabs. */
 	void					SelectAdjacentTab(BOOL bNextTab);
-	HRESULT					CreateNewTab(TCHAR *TabDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex);
-	HRESULT					CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex);
+	HRESULT				CreateNewTab(TCHAR *TabDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex);
+	HRESULT				CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex);
 	void					InsertNewTab(LPITEMIDLIST pidlDirectory,int iNewTabIndex,int iTabId);
-	HRESULT					CloseTab(int TabIndex);
-	HRESULT					OnCloseTab(void);
-	HRESULT					RestoreTabs(ILoadSave *pLoadSave);
+	void					CloseTab(const int TabIndex);
+	void					OnCloseTab(void);
+	HRESULT				RestoreTabs(ILoadSave *pLoadSave);
 	void					RefreshTab(int iTabId);
 	void					RefreshCurrentTab();
 	void					RefreshAllTabs(void);
-	void					HandleTabAction(const int iTab, const TabActionType_t tabAction);
 	void					OpenParentInNewTab(const int iTab);
 	void					ReopenClosedTab(void);
 	void					CreateNewTab(void);
@@ -585,9 +584,8 @@ private:
 
 	/* Tab ID's. */
 	void					InitializeTabMap(void);
-	void					ReleaseTabId(int iTabId);
+	void					ReleaseTabId(const int iTabId);
 	int						GenerateUniqueTabId(void);
-	BOOL					CheckTabIdStatus(int iTabId);
 
 	/* Languages. */
 	void					SetLanguageModule(void);
@@ -742,22 +740,22 @@ private:
 	HWND					m_hDrivesToolbar;
 	HWND					m_hApplicationToolbar;
 
-	MyIFolderView2 *		m_pFolderView[MAX_TABS];
-	IShellBrowser2 *		m_pShellBrowser[MAX_TABS];
-	IShellBrowser2 *		m_pActiveShellBrowser;
-	IDirectoryMonitor *		m_pDirMon;
-	CMyTreeView *			m_pMyTreeView;
-	CBookmarkFolder *		m_bfAllBookmarks;
-	CCustomMenu *			m_pCustomMenu;
-	CStatusBar *			m_pStatusBar;
-	HANDLE					m_hIconThread;
-	HANDLE					m_hTreeViewIconThread;
+	MyIFolderView2 *m_pFolderView[MAX_TABS];
+	IShellBrowser2 *m_pShellBrowser[MAX_TABS];
+	IShellBrowser2 *m_pActiveShellBrowser;
+	IDirectoryMonitor *m_pDirMon;
+	CMyTreeView  *m_pMyTreeView;
+	CBookmark			m_Bookmark;
+	CCustomMenu  *m_pCustomMenu;
+	CStatusBar	 *m_pStatusBar;
+	HANDLE				m_hIconThread;
+	HANDLE				m_hTreeViewIconThread;
 
 	/** Internal state. **/
 	HWND					m_hActiveListView;
 	HWND					m_hLastActiveWindow;
 	HWND					m_hNextClipboardViewer;
-	LPITEMIDLIST			m_pidlDirectory;
+	LPITEMIDLIST	m_pidlDirectory;
 	HMENU					m_hSortBySubMenu;
 	HMENU					m_hGroupBySubMenu;
 	HMENU					m_hRClickSortBySubMenu;
@@ -779,7 +777,7 @@ private:
 	BOOL					m_bStickySelection;
 	BOOL					m_bLanguageLoaded;
 	BOOL					m_bTreeViewOpenInNewTab;
-	unsigned int			m_TreeViewWidth;
+	unsigned int	m_TreeViewWidth;
 	int						m_iObjectIndex;
 	int						m_iMaxArrangeMenuItem;
 	int						m_iLastSelectedTab;
@@ -788,7 +786,7 @@ private:
 	std::list<ViewMode_t>	m_ViewModes;
 
 	/* Internal tab state. */
-	UINT					m_uTabMap[MAX_TABS];
+	bool					m_bTabsMap[MAX_TABS];
 	std::stack<ClosedTabInfo_t>	m_closedTabs; // Data for "Reopen Closed Tab"
 
 	/* User options variables. */
@@ -805,10 +803,10 @@ private:
 	UINT					m_OneClickActivateHoverTime;
 	BOOL					m_bSynchronizeTreeviewUNCPath;
 	bool					m_bDrivesTBDisplayIcon;
-	TabActionType_t			m_DoubleClickTab;
-	TabActionType_t			m_MiddleClickTab;
-	TabActionType_t			m_DoubleClickBar;
-	TabActionType_t			m_MiddleClickBar;
+	UINT					m_DoubleClickTab;
+	UINT					m_MiddleClickTab;
+	UINT					m_DoubleClickBar;
+	UINT					m_MiddleClickBar;
 	NDefaultFileManager::ReplaceExplorerModes_t	m_ReplaceExplorerMode;
 
 	/* Global options. */

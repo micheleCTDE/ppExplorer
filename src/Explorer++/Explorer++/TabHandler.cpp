@@ -27,51 +27,30 @@ extern LRESULT	(CALLBACK *DefaultListViewProc)(HWND,UINT,WPARAM,LPARAM);
 
 void Explorerplusplus::InitializeTabMap(void)
 {
-	int i = 0;
-
-	for(i = 0;i < MAX_TABS;i++)
-	{
-		m_uTabMap[i] = 0;
-	}
+	for (int i=0; i<MAX_TABS; i++)
+		m_bTabsMap[i]=false;
 }
 
-void Explorerplusplus::ReleaseTabId(int iTabId)
+void Explorerplusplus::ReleaseTabId(const int iTabId)
 {
-	m_uTabMap[iTabId] = 0;
-}
-
-BOOL Explorerplusplus::CheckTabIdStatus(int iTabId)
-{
-	if(m_uTabMap[iTabId] == 0)
-		return FALSE;
-
-	return TRUE;
+	m_bTabsMap[iTabId]=false;
 }
 
 int Explorerplusplus::GenerateUniqueTabId(void)
 {
-	BOOL	bFound = FALSE;
-	int		i = 0;
-
-	for(i = 0;i < MAX_TABS;i++)
+	for (int i=0; i<MAX_TABS; i++)
 	{
-		if(m_uTabMap[i] == 0)
+		if (!m_bTabsMap[i])
 		{
-			m_uTabMap[i] = 1;
-			bFound = TRUE;
-			break;
+			m_bTabsMap[i]=true;
+			return i;
 		}
 	}
-
-	if(bFound)
-		return i;
-	else
-		return -1;
+	return -1;
 }
 
 HRESULT Explorerplusplus::CreateNewTab(TCHAR *TabDirectory,
-InitialSettings_t *pSettings,BOOL bSwitchToNewTab,
-int *pTabObjectIndex)
+								InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex)
 {
 	// Expand the path (in the event that it contains embedded environment variables)
 	TCHAR szExpandedPath[MAX_PATH];
@@ -324,49 +303,31 @@ void Explorerplusplus::OnSelectTab(int iTab,BOOL bSetFocus)
 	OnTabChangeInternal(bSetFocus);
 }
 
-HRESULT Explorerplusplus::OnCloseTab(void)
+void Explorerplusplus::OnCloseTab(void)
 {
-	int iCurrentTab;
-
-	iCurrentTab = TabCtrl_GetCurSel(m_hTabCtrl);
-
-	return CloseTab(iCurrentTab);
+	CloseTab(TabCtrl_GetCurSel(m_hTabCtrl));
 }
 
-HRESULT Explorerplusplus::CloseTab(int TabIndex)
+void Explorerplusplus::CloseTab(const int TabIndex)
 {
-	TCITEM	tcItem;
-	int		NumTabs;
-	int		m_iLastSelectedTab;
-	int		ListViewIndex;
-	int		iRemoveImage;
+	int NumTabs=TabCtrl_GetItemCount(m_hTabCtrl);
+	if (NumTabs==1)
+		return;
 
-	m_iLastSelectedTab = TabIndex;
-
-	NumTabs = TabCtrl_GetItemCount(m_hTabCtrl);
-
-	if ((NumTabs == 1))
-	{
-		// Do nothing if there is only one tab open
-		return S_OK;
-	}
-
-	tcItem.mask = TCIF_IMAGE|TCIF_PARAM;
+	TCITEM tcItem;
+	tcItem.mask=TCIF_IMAGE|TCIF_PARAM;
 	TabCtrl_GetItem(m_hTabCtrl,TabIndex,&tcItem);
-	iRemoveImage = tcItem.iImage;
-
-	ListViewIndex = (int)tcItem.lParam;
+	int iRemoveImage=tcItem.iImage;
+	int iInternalIndex=(int)tcItem.lParam;
 
 	ClosedTabInfo_t closedTabInfo;
-	m_pShellBrowser[ListViewIndex]->QueryCurrentDirectory(MAX_PATH,closedTabInfo.szDirectory);
+	m_pShellBrowser[iInternalIndex]->QueryCurrentDirectory(MAX_PATH,closedTabInfo.szDirectory);
 	m_closedTabs.push(closedTabInfo);
-
 	lEnableMenuItem(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,TRUE);
 
 	EnterCriticalSection(&g_csDirMonCallback);
-	ReleaseTabId(ListViewIndex);
+	ReleaseTabId(iInternalIndex);
 	LeaveCriticalSection(&g_csDirMonCallback);
-
 	NumTabs--;
 
 	/*
@@ -385,7 +346,7 @@ HRESULT Explorerplusplus::CloseTab(int TabIndex)
 	   decrease by one (as all higher tabs are pushed down
 	   one space).
 	*/
-	if(TabIndex == m_iTabSelectedItem)
+	if (TabIndex == m_iTabSelectedItem)
 	{
 		if(TabIndex == NumTabs)
 		{
@@ -414,17 +375,17 @@ HRESULT Explorerplusplus::CloseTab(int TabIndex)
 	/* Remove the tabs image from the image list. */
 	TabCtrl_RemoveImage(m_hTabCtrl,iRemoveImage);
 
-	m_pDirMon->StopDirectoryMonitor(m_pShellBrowser[ListViewIndex]->GetDirMonitorId());
+	m_pDirMon->StopDirectoryMonitor(m_pShellBrowser[iInternalIndex]->GetDirMonitorId());
 
-	m_pFolderView[ListViewIndex]->SetTerminationStatus();
-	DestroyWindow(m_hListView[ListViewIndex]);
+	m_pFolderView[iInternalIndex]->SetTerminationStatus();
+	DestroyWindow(m_hListView[iInternalIndex]);
 
-	m_pShellBrowser[ListViewIndex]->Release();
-	m_pShellBrowser[ListViewIndex] = NULL;
-	m_pFolderView[ListViewIndex]->Release();
-	m_pFolderView[ListViewIndex] = NULL;
+	m_pShellBrowser[iInternalIndex]->Release();
+	m_pShellBrowser[iInternalIndex]=NULL;
+	m_pFolderView[iInternalIndex]->Release();
+	m_pFolderView[iInternalIndex]=NULL;
 
-	return S_OK;
+	return;
 }
 
 void Explorerplusplus::RefreshTab(int iTabId)
@@ -514,26 +475,13 @@ LRESULT CALLBACK Explorerplusplus::TabSubclassProc(HWND hTab,UINT msg,WPARAM wPa
 
 		case WM_LBUTTONDBLCLK:
 			{
-				TCHITTESTINFO info;
-				int iTabHit;
-				DWORD dwPos;
-				POINT MousePos;
-
-				dwPos = GetMessagePos();
-				MousePos.x = GET_X_LPARAM(dwPos);
-				MousePos.y = GET_Y_LPARAM(dwPos);
-				ScreenToClient(hTab,&MousePos);
-
-				/* The cursor position will be tested to see if
-				there is a tab beneath it. */
-				info.pt.x	= LOWORD(lParam);
-				info.pt.y	= HIWORD(lParam);
-
-				iTabHit = TabCtrl_HitTest(m_hTabCtrl,&info);
-
-				if(info.flags != TCHT_NOWHERE)
+				TCHITTESTINFO	htInfo;
+				htInfo.pt.x=LOWORD(lParam);
+				htInfo.pt.y=HIWORD(lParam);
+				int iTabHit=TabCtrl_HitTest(m_hTabCtrl,&htInfo);
+				if (iTabHit!=-1)
 				{
-					HandleTabAction(iTabHit, m_DoubleClickTab);
+					ProcessTabCommand(m_DoubleClickTab,iTabHit);
 				}
 			}
 			break;
@@ -1032,45 +980,11 @@ void Explorerplusplus::ReopenClosedTab(void)
 		lEnableMenuItem(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,FALSE);
 }
 
-/*
- * Creates a new tab. If a folder is selected,
- * that folder is opened in a new tab, else
- * the default directory is opened.
- */
 void Explorerplusplus::CreateNewTab(void)
 {
-	int		iSelected;
-	HRESULT	hr;
-	BOOL	bFolderSelected = FALSE;
-
-	iSelected = ListView_GetNextItem(m_hActiveListView,
-	-1,LVNI_FOCUSED|LVNI_SELECTED);
-
-	if(iSelected != -1)
-	{
-		TCHAR FullItemPath[MAX_PATH];
-
-		/* An item is selected, so get its full pathname. */
-		m_pActiveShellBrowser->QueryFullItemName(iSelected,FullItemPath);
-
-		/* If the selected item is a folder, open that folder
-		in a new tab, else just use the default new tab directory. */
-		if(PathIsDirectory(FullItemPath))
-		{
-			bFolderSelected = TRUE;
-			BrowseFolder(FullItemPath,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
-		}
-	}
-
-	/* Either no items are selected, or the focused + selected
-	item was not a folder; open the default tab directory. */
-	if(!bFolderSelected)
-	{
-		hr = BrowseFolder(m_DefaultTabDirectory,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
-
-		if(FAILED(hr))
-			BrowseFolder(m_DefaultTabDirectoryStatic,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
-	}
+	HRESULT hr=BrowseFolder(m_DefaultTabDirectory,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
+	if (FAILED(hr))
+		BrowseFolder(m_DefaultTabDirectoryStatic,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
 }
 
 void Explorerplusplus::DuplicateTabToNewWindow(const int iTab)
@@ -1095,40 +1009,6 @@ void Explorerplusplus::MoveTabToNewWindow(const int iTab)
 	BrowseFolder(pidlDirectory,SBSP_ABSOLUTE,TRUE,TRUE,TRUE);
 
 	CloseTab(iTab);
-}
-
-void Explorerplusplus::HandleTabAction(const int iTab, const TabActionType_t tabAction)
-{
-	switch (tabAction)
-	{
-		case TABACTION_NEWTAB:				// Open new tab
-			CreateNewTab();
-			break;
-
-		case TABACTION_DUPLICATETAB:		// Duplicate tab
-			OnDuplicateTab(iTab);
-			break;
-
-		case TABACTION_REOPENCLOSEDTAB:		// Reopen closed tab
-			ReopenClosedTab();
-			break;
-
-		case TABACTION_DUPLICATETONEWWINDOW: // Duplicate tab to new window
-			DuplicateTabToNewWindow(iTab);
-			break;
-
-		case TABACTION_MOVETONEWWINDOW:		// Move tab to new window
-			MoveTabToNewWindow(iTab);
-			break;
-
-		case TABACTION_OPENPARENT:			// Open parent in new tab
-			OpenParentInNewTab(iTab);
-			break;
-
-		case TABACTION_CLOSETAB:			// Close tab
-			CloseTab(iTab);
-			break;
-	}
 }
 
 int Explorerplusplus::GetCurrentTabId()

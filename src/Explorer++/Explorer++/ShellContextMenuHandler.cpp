@@ -7,9 +7,6 @@
  * Handles shell context menus (such as file
  * context menus, and the new menu).
  *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
  *****************************************************************/
 
 #include "stdafx.h"
@@ -21,33 +18,30 @@
 #define MENU_OPEN_IN_NEW_TAB	(MAX_SHELL_MENU_ID + 1)
 
 void Explorerplusplus::AddMenuEntries(LPITEMIDLIST pidlParent,
-	const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,HMENU hMenu)
+						const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,HMENU hMenu)
 {
-	assert(dwData != NULL);
+	if (!dwData)
+		return;
 
-	FileContextMenuInfo_t *pfcmi = reinterpret_cast<FileContextMenuInfo_t *>(dwData);
+	DWORD dwFrom=*((DWORD*)(dwData));
 
-	if(pfcmi->uFrom == FROM_LISTVIEW || pfcmi->uFrom == FROM_TREEVIEW ||
-		pfcmi->uFrom == FROM_DRIVEBAR)
+	if (dwFrom==FROM_LISTVIEW || dwFrom==FROM_TREEVIEW || dwFrom==FROM_DRIVEBAR)
 	{
-		if(pidlItemList.size() == 1)
+		if (pidlItemList.size()==1)
 		{
-			SFGAOF FileAttributes = SFGAO_FOLDER;
-
+			SFGAOF FileAttributes=SFGAO_FOLDER;
 			std::vector<LPITEMIDLIST> pidlItemVector(pidlItemList.begin(),pidlItemList.end());
-
 			GetItemAttributes(pidlItemVector[0],&FileAttributes);
 
-			if(FileAttributes & SFGAO_FOLDER)
+			if (FileAttributes & SFGAO_FOLDER)
 			{
-				MENUITEMINFO mii;
 				TCHAR szTemp[64];
-
 				LoadString(g_hLanguageModule,IDS_GENERAL_OPEN_IN_NEW_TAB,szTemp,SIZEOF_ARRAY(szTemp));
-				mii.cbSize		= sizeof(MENUITEMINFO);
-				mii.fMask		= MIIM_STRING|MIIM_ID;
-				mii.wID			= MENU_OPEN_IN_NEW_TAB;
-				mii.dwTypeData	= szTemp;
+				MENUITEMINFO mii;
+				mii.cbSize=sizeof(MENUITEMINFO);
+				mii.fMask=MIIM_STRING|MIIM_ID;
+				mii.wID=MENU_OPEN_IN_NEW_TAB;
+				mii.dwTypeData=szTemp;
 				InsertMenuItem(hMenu,1,TRUE,&mii);
 			}
 		}
@@ -57,80 +51,69 @@ void Explorerplusplus::AddMenuEntries(LPITEMIDLIST pidlParent,
 BOOL Explorerplusplus::HandleShellMenuItem(LPITEMIDLIST pidlParent,
 	const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,TCHAR *szCmd)
 {
-	FileContextMenuInfo_t *pfcmi = reinterpret_cast<FileContextMenuInfo_t *>(dwData);
+	DWORD dwFrom=*((DWORD*)(dwData));
 
-	if(StrCmpI(szCmd,_T("open")) == 0)
+	if (StrCmpI(szCmd,_T("open"))==0)
 	{
-		/* If ppidl is NULL, open the item specified by pidlParent
-		in the current listview. If ppidl is not NULL, open each
-		of the items specified in ppidl. */
-		if(pidlItemList.size() == 0)
+		/* If ppidl is NULL, open the item specified by pidlParent in the current listview. 
+		If ppidl is not NULL, open each of the items specified in ppidl. */
+		if (pidlItemList.size()==0)
 		{
 			OpenItem(pidlParent,FALSE,FALSE);
 		}
 		else
 		{
-			LPITEMIDLIST pidlComplete = NULL;
-
-			for each(auto pidl in pidlItemList)
+			for each (auto pidl in pidlItemList)
 			{
-				pidlComplete = ILCombine(pidlParent,pidl);
-
+				LPITEMIDLIST pidlComplete=ILCombine(pidlParent,pidl);
 				OpenItem(pidlComplete,FALSE,FALSE);
-
 				CoTaskMemFree(pidlComplete);
 			}
 		}
-
-		m_bTreeViewOpenInNewTab = TRUE;
-
+		m_bTreeViewOpenInNewTab=TRUE;
 		return TRUE;
 	}
-	else if(StrCmpI(szCmd,_T("rename")) == 0)
+	else if (StrCmpI(szCmd,_T("rename"))==0)
 	{
-		if(pfcmi->uFrom == FROM_LISTVIEW)
+		if (dwFrom==FROM_LISTVIEW)
 		{
 			OnFileRename(IDM_FILE_RENAME);
 		}
-		else if(pfcmi->uFrom == FROM_TREEVIEW)
+		else if (dwFrom==FROM_TREEVIEW)
 		{
 			OnTreeViewFileRename();
 		}
-
 		return TRUE;
 	}
-	else if(StrCmpI(szCmd,_T("copy")) == 0)
+	else if (StrCmpI(szCmd,_T("copy"))==0)
 	{
-		if(pfcmi->uFrom == FROM_LISTVIEW)
+		if (dwFrom==FROM_LISTVIEW)
 		{
 			OnListViewCopy(TRUE);
 		}
-		else if(pfcmi->uFrom == FROM_TREEVIEW)
+		else if (dwFrom==FROM_TREEVIEW)
 		{
 			OnTreeViewCopy(TRUE);
 		}
-
 		return TRUE;
 	}
-	else if(StrCmpI(szCmd,_T("cut")) == 0)
+	else if (StrCmpI(szCmd,_T("cut"))==0)
 	{
-		if(pfcmi->uFrom == FROM_LISTVIEW)
+		if (dwFrom==FROM_LISTVIEW)
 		{
 			OnListViewCopy(FALSE);
 		}
-		else if(pfcmi->uFrom == FROM_TREEVIEW)
+		else if (dwFrom==FROM_TREEVIEW)
 		{
 			OnTreeViewCopy(FALSE);
 		}
-
 		return TRUE;
 	}
-
 	return FALSE;
 }
 
 void Explorerplusplus::HandleCustomMenuItem(LPITEMIDLIST pidlParent,
-	const std::list<LPITEMIDLIST> &pidlItemList,int iCmd)
+					const std::list<LPITEMIDLIST> &pidlItemList,int iCmd)
 {
 	switch(iCmd)
 	{
@@ -235,13 +218,7 @@ LPCITEMIDLIST *ppidl,int nFiles,TCHAR *szAction,DWORD fMask)
 	if(pContext != NULL)
 	{
 		/* Action string MUST be ANSI. */
-		#ifdef UNICODE
-		WideCharToMultiByte(CP_ACP,0,szAction,-1,szActionA,
-		SIZEOF_ARRAY(szActionA),NULL,NULL);
-		#else
-		StringCchCopy(szActionA,SIZEOF_ARRAY(szActionA),szAction);
-		#endif
-
+		WideCharToMultiByte(CP_ACP,0,szAction,-1,szActionA,SIZEOF_ARRAY(szActionA),NULL,NULL);
 		cmici.cbSize		= sizeof(CMINVOKECOMMANDINFO);
 		cmici.fMask			= fMask;
 		cmici.hwnd			= m_hContainer;

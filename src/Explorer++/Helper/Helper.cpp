@@ -768,9 +768,6 @@ int ReadFileProperty(TCHAR *lpszFileName,DWORD dwPropertyType,TCHAR *lpszPropert
 	(1E indicates a NULL terminated string prepended by dword string length). */
 	ReadFile(hFile,(LPBYTE)&dwPropertyMarker,sizeof(dwPropertyMarker),&dwNumBytesRead,NULL);
 
-	//if(dwPropertyMarker != 0x1E)
-		//return -1;
-
 	/* Read the length of the property (if the property is a string, this length includes the
 	NULL byte). */
 	ReadFile(hFile,(LPBYTE)&dwPropertyLength,sizeof(dwPropertyLength),&dwNumBytesRead,NULL);
@@ -787,15 +784,11 @@ int ReadFileProperty(TCHAR *lpszFileName,DWORD dwPropertyType,TCHAR *lpszPropert
 		return -1;
 	}
 
-	#ifdef UNICODE
 	/* Convert the property string from its current codepage to UTF-16, as expected by our caller. */
 	MultiByteToWideChar(uCodepage,MB_PRECOMPOSED,
 		lpszProperty,dwPropertyLength,
 		lpszPropertyBuf,dwBufLen);
 	dwPropertyLength = lstrlen(lpszPropertyBuf) + 1;
-	#else
-	StringCchCopy(lpszPropertyBuf,dwBufLen,lpszProperty);
-	#endif
 
 	free((LPVOID)lpszProperty);
 	CloseHandle(hFile);
@@ -1591,16 +1584,8 @@ HRESULT GetItemInfoTip(LPITEMIDLIST pidlComplete,TCHAR *szInfoTip,int cchMax)
 		if(SUCCEEDED(hr))
 		{
 			hr = pQueryInfo->GetInfoTip(QITIPF_USENAME,(WCHAR **)&ppwszTip);
-
 			if(SUCCEEDED(hr))
-			{
-				#ifndef UNICODE
-				WideCharToMultiByte(CP_ACP,0,ppwszTip,-1,szInfoTip,
-					cchMax,NULL,NULL);
-				#else
 				StringCchCopy(szInfoTip,cchMax,ppwszTip);
-				#endif
-			}
 
 			pQueryInfo->Release();
 		}

@@ -942,20 +942,17 @@ void Explorerplusplus::OnDrawClipboard(void)
 		if(OleIsCurrentClipboard(m_pClipboardDataObject) == S_FALSE)
 		{
 			/* Deghost all items that have been 'cut'. */
-			for each(auto strFile in m_CutFileNameList)
+			for each (auto strFile in m_CutFileNameList)
 			{
-				/* Only deghost the items if the tab they
-				are/were in still exists. */
-				if(CheckTabIdStatus(m_iCutTabInternal))
+				// Only deghost the items if the tab they are/were in still exists
+				if (m_bTabsMap[m_iCutTabInternal])
 				{
-					int iItem = m_pShellBrowser[m_iCutTabInternal]->LocateFileItemIndex(strFile.c_str());
+					int iItem=m_pShellBrowser[m_iCutTabInternal]->LocateFileItemIndex(strFile.c_str());
 
-					/* It is possible that the ghosted file
-					does NOT exist within the current folder.
-					This is the case when (for example), a file
-					is cut, and the folder is changed, in which
-					case the item is no longer available. */
-					if(iItem != -1)
+					/* It is possible that the ghosted file does NOT exist within the current folder.
+					This is the case when (for example), a file is cut, and the folder is changed, 
+					in which case the item is no longer available. */
+					if (iItem!=-1)
 						m_pShellBrowser[m_iCutTabInternal]->DeghostItem(iItem);
 				}
 			}
@@ -1085,30 +1082,15 @@ void Explorerplusplus::OnTbnDropDown(LPARAM lParam)
 
 void Explorerplusplus::OnTabMClick(WPARAM wParam,LPARAM lParam)
 {
-	TCHITTESTINFO	htInfo;
-	int				iTabHit;
-	int				x;
-	int				y;
-
-	/* Only close a tab if the tab control
-	actually has focused (i.e. if the middle mouse
-	button was clicked on the control, then the
-	tab control will have focus; if it was clicked
-	somewhere else, it won't). */
-	if(GetFocus() == m_hTabCtrl)
+	if (GetFocus()==m_hTabCtrl)
 	{
-		x = LOWORD(lParam);
-		y = HIWORD(lParam);
-
-		htInfo.pt.x = x;
-		htInfo.pt.y = y;
-
-		/* Find the tab that the click occurred over. */
-		iTabHit = TabCtrl_HitTest(m_hTabCtrl,&htInfo);
-
-		if(iTabHit != -1)
+		TCHITTESTINFO	htInfo;
+		htInfo.pt.x=LOWORD(lParam);
+		htInfo.pt.y=HIWORD(lParam);
+		int iTabHit=TabCtrl_HitTest(m_hTabCtrl,&htInfo);
+		if (iTabHit!=-1)
 		{
-			HandleTabAction(iTabHit, m_MiddleClickTab);
+			ProcessTabCommand(m_MiddleClickTab,iTabHit);
 		}
 	}
 }
@@ -2257,12 +2239,9 @@ void Explorerplusplus::OnHome(void)
 void Explorerplusplus::OnNavigateUp(void)
 {
 	TCHAR szDirectory[MAX_PATH];
-	m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(szDirectory),
-		szDirectory);
+	m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(szDirectory),szDirectory);
 	PathStripPath(szDirectory);
-
 	BrowseFolder(EMPTY_STRING,SBSP_PARENT|SBSP_SAMEBROWSER);
-
 	m_pActiveShellBrowser->SelectFiles(szDirectory);
 }
 

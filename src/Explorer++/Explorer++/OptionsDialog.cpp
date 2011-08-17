@@ -526,45 +526,39 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 	{
 		case WM_INITDIALOG:
 			{
-				HWND hCBDoubleClickTab;
-				HWND hCBMiddleClickTab;
-				HWND hCBDoubleClickBar;
-				HWND hCBMiddleClickBar;
-				int i = 0;
+				HWND hCBDoubleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_TAB);
+				HWND hCBMiddleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_TAB);
+				HWND hCBDoubleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_BAR);
+				HWND hCBMiddleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_BAR);
 
-				hCBDoubleClickTab = GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_TAB);
-				hCBMiddleClickTab = GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_TAB);
-				hCBDoubleClickBar = GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_BAR);
-				hCBMiddleClickBar = GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_BAR);
-
-				for(i = 0;i < SIZEOF_ARRAY(g_TabActions);i++)
+				for (int i=0; i<SIZEOF_ARRAY(g_TabActions); i++)
 				{
 					SendMessage(hCBDoubleClickTab,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
-					SendMessage(hCBDoubleClickTab,CB_SETITEMDATA,i,g_TabActions[i].tat);
-					if(g_TabActions[i].tat == m_DoubleClickTab)
+					SendMessage(hCBDoubleClickTab,CB_SETITEMDATA,i,g_TabActions[i].uType);
+					if (g_TabActions[i].uType==m_DoubleClickTab)
 						SendMessage(hCBDoubleClickTab,CB_SETCURSEL,i,0);
 
 					SendMessage(hCBMiddleClickTab,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
-					SendMessage(hCBMiddleClickTab,CB_SETITEMDATA,i,g_TabActions[i].tat);
-					if(g_TabActions[i].tat == m_MiddleClickTab)
+					SendMessage(hCBMiddleClickTab,CB_SETITEMDATA,i,g_TabActions[i].uType);
+					if(g_TabActions[i].uType==m_MiddleClickTab)
 						SendMessage(hCBMiddleClickTab,CB_SETCURSEL,i,0);
 
 					SendMessage(hCBDoubleClickBar,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
-					SendMessage(hCBDoubleClickBar,CB_SETITEMDATA,i,g_TabActions[i].tat);
-					if(g_TabActions[i].tat == m_DoubleClickBar)
+					SendMessage(hCBDoubleClickBar,CB_SETITEMDATA,i,g_TabActions[i].uType);
+					if(g_TabActions[i].uType==m_DoubleClickBar)
 						SendMessage(hCBDoubleClickBar,CB_SETCURSEL,i,0);
 
 					SendMessage(hCBMiddleClickBar,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
-					SendMessage(hCBMiddleClickBar,CB_SETITEMDATA,i,g_TabActions[i].tat);
-					if(g_TabActions[i].tat == m_MiddleClickBar)
+					SendMessage(hCBMiddleClickBar,CB_SETITEMDATA,i,g_TabActions[i].uType);
+					if(g_TabActions[i].uType==m_MiddleClickBar)
 						SendMessage(hCBMiddleClickBar,CB_SETCURSEL,i,0);
 				}
 
-				if(m_bDrivesTBDisplayIcon)
+				if (m_bDrivesTBDisplayIcon)
 					CheckDlgButton(hDlg,IDC_DRIVES_DISPLAY_ICON,BST_CHECKED);
-				if(m_bSynchronizeTreeviewUNCPath)
+				if (m_bSynchronizeTreeviewUNCPath)
 					CheckDlgButton(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH,BST_CHECKED);
-				if(m_bShowGridlinesGlobal)
+				if (m_bShowGridlinesGlobal)
 					CheckDlgButton(hDlg,IDC_OPTION_GRIDLINES,BST_CHECKED);
 			}
 			break;
@@ -599,13 +593,13 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 						HWND hCBMiddleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_BAR);
 
 						int iSel=(int)SendMessage(hCBDoubleClickTab,CB_GETCURSEL,0,0);
-						m_DoubleClickTab=(TabActionType_t)SendMessage(hCBDoubleClickTab,CB_GETITEMDATA,iSel,0);
+						m_DoubleClickTab=(UINT)SendMessage(hCBDoubleClickTab,CB_GETITEMDATA,iSel,0);
 						iSel=(int)SendMessage(hCBMiddleClickTab,CB_GETCURSEL,0,0);
-						m_MiddleClickTab=(TabActionType_t)SendMessage(hCBMiddleClickTab,CB_GETITEMDATA,iSel,0);
+						m_MiddleClickTab=(UINT)SendMessage(hCBMiddleClickTab,CB_GETITEMDATA,iSel,0);
 						iSel=(int)SendMessage(hCBDoubleClickBar,CB_GETCURSEL,0,0);
-						m_DoubleClickBar=(TabActionType_t)SendMessage(hCBDoubleClickBar,CB_GETITEMDATA,iSel,0);
+						m_DoubleClickBar=(UINT)SendMessage(hCBDoubleClickBar,CB_GETITEMDATA,iSel,0);
 						iSel=(int)SendMessage(hCBMiddleClickBar,CB_GETCURSEL,0,0);
-						m_MiddleClickBar=(TabActionType_t)SendMessage(hCBMiddleClickBar,CB_GETITEMDATA,iSel,0);
+						m_MiddleClickBar=(UINT)SendMessage(hCBMiddleClickBar,CB_GETITEMDATA,iSel,0);
 
 						m_bDrivesTBDisplayIcon=(IsDlgButtonChecked(hDlg,IDC_DRIVES_DISPLAY_ICON)==BST_CHECKED);
 						DrivesToolbarRefreshAllIcons(); 

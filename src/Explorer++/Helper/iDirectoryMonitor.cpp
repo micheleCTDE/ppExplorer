@@ -440,17 +440,8 @@ void CALLBACK CDirectoryMonitor::StopDirectoryWatch(ULONG_PTR dwParam)
 }
 
 void CDirectoryMonitor::CopyDirectoryChangeFileName(FILE_NOTIFY_INFORMATION *pfni,
-TCHAR *szFileName,size_t iBufLen)
+				TCHAR *szFileName,size_t iBufLen)
 {
-	#ifndef UNICODE
-	nConverted = WideCharToMultiByte(CP_ACP,0,pfni->FileName,
-		(pfni->FileNameLength / sizeof(pfni->FileName[0])) + 1,
-		szFileName,iBufLen,NULL,NULL);
-
-	szFileName[nConverted - 1] = '\0';
-	#else
-	/* FileNameLength is size in bytes NOT characters. */
-	StringCchCopyN(szFileName,iBufLen,
-		pfni->FileName,pfni->FileNameLength / sizeof(TCHAR));
-	#endif
+	// FileNameLength is size in bytes NOT characters
+	StringCchCopyN(szFileName,iBufLen,pfni->FileName,pfni->FileNameLength/sizeof(TCHAR));
 }

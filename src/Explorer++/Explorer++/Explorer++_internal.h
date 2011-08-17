@@ -272,26 +272,21 @@ struct ApplicationButton_t
 
 struct TabAction_t
 {
-	TabActionType_t tat;			
-	TCHAR			szDisplayName[64];
+	UINT uType;			
+	TCHAR	szDisplayName[64];
 };
 
-struct FileContextMenuInfo_t
+const TabAction_t g_TabActions[]=
 {
-	UINT	uFrom;
-};
-
-
-const TabAction_t g_TabActions[] =
-{
-{TABACTION_NONE,				_T("No action")},
-{TABACTION_NEWTAB,				_T("Open new tab")},
-{TABACTION_DUPLICATETAB,		_T("Duplicate tab")},
-{TABACTION_REOPENCLOSEDTAB,		_T("Reopen closed tab")},
-{TABACTION_DUPLICATETONEWWINDOW,_T("Duplicate tab to new window")},
-{TABACTION_MOVETONEWWINDOW,		_T("Move tab to new window")},
-{TABACTION_OPENPARENT,			_T("Open parent in new tab")},
-{TABACTION_CLOSETAB,			_T("Close tab")}
+	{IDM_TAB_NEWTAB,							_T("Open new tab")},
+	{IDM_TAB_DUPLICATETAB,				_T("Duplicate tab")},
+	{IDM_TAB_REOPENTAB,						_T("Reopen closed tab")},
+	{IDM_TAB_DUPLICATETONEWWINDOW,_T("Duplicate tab to new window")},
+	{IDM_TAB_MOVETONEWWINDOW,			_T("Move tab to new window")},
+	{IDM_TAB_OPENPARENTINNEWTAB,	_T("Open parent in new tab")},
+	{IDM_TAB_REFRESH,							_T("Refresh tab")},
+	{IDM_TAB_REFRESHALL,					_T("Refresh all tabs")},
+	{IDM_TAB_CLOSETAB,						_T("Close tab")}
 };
 
 extern CRITICAL_SECTION g_csDirMonCallback;

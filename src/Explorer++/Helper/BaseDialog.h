@@ -52,8 +52,7 @@ protected:
 
 	virtual void	SaveState();
 
-	/* For private application messages in
-	the range WM_APP (0x8000) - 0xBFFF. */
+	// For private application messages in the range WM_APP (0x8000) - 0xBFFF
 	virtual void	OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam);
 
 	virtual void	GetResizableControlInformation(DialogSizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);

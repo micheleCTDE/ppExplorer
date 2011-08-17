@@ -1516,27 +1516,27 @@ WCHAR *wszName,WCHAR *wszValue)
 		break;
 
 	case HASH_SHOWGRIDLINESGLOBAL:
-		m_bShowGridlinesGlobal = NXMLSettings::DecodeBoolValue(wszValue);
+		m_bShowGridlinesGlobal=NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_SHOWTOOLBAR:
-		m_bShowMainToolbar = NXMLSettings::DecodeBoolValue(wszValue);
+		m_bShowMainToolbar=NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
 	case HASH_DOUBLECLICKTAB:
-		m_DoubleClickTab = (TabActionType_t)NXMLSettings::DecodeIntValue(wszValue);
+		m_DoubleClickTab=NXMLSettings::DecodeIntValue(wszValue);
 		break;
 
 	case HASH_MIDDLECLICKTAB:
-		m_MiddleClickTab = (TabActionType_t)NXMLSettings::DecodeIntValue(wszValue);
+		m_MiddleClickTab=NXMLSettings::DecodeIntValue(wszValue);
 		break;
 
 	case HASH_DOUBLECLICKBAR:
-		m_DoubleClickBar = (TabActionType_t)NXMLSettings::DecodeIntValue(wszValue);
+		m_DoubleClickBar=NXMLSettings::DecodeIntValue(wszValue);
 		break;
 
 	case HASH_MIDDLECLICKBAR:
-		m_MiddleClickBar = (TabActionType_t)NXMLSettings::DecodeIntValue(wszValue);
+		m_MiddleClickBar=NXMLSettings::DecodeIntValue(wszValue);
 		break;
 
 	case HASH_SYNCHRONIZETREEVIEWUNCPATH:

@@ -23,20 +23,13 @@ HRESULT GetIdlFromParsingName(const TCHAR *szParsingName,LPITEMIDLIST *pidl)
 	if (!szParsingName || !pidl)
 		return E_FAIL;
 
-	IShellFolder *pDesktopFolder = NULL;
+	IShellFolder *pDesktopFolder;
 	HRESULT hr=SHGetDesktopFolder(&pDesktopFolder);
 	if (SUCCEEDED(hr))
 	{
 		WCHAR szParsingNameW[MAX_PATH];
-		#ifndef UNICODE
-		MultiByteToWideChar(CP_ACP,0,szParsingName,
-		-1,szParsingNameW,SIZEOF_ARRAY(szParsingNameW));
-		#else
 		StringCchCopy(szParsingNameW,SIZEOF_ARRAY(szParsingNameW),szParsingName);
-		#endif
-
-		hr=pDesktopFolder->ParseDisplayName(NULL,NULL,
-		szParsingNameW,NULL,pidl,NULL);
+		hr=pDesktopFolder->ParseDisplayName(NULL,NULL,szParsingNameW,NULL,pidl,NULL);
 		pDesktopFolder->Release();
 	}
 	return hr;
@@ -526,21 +519,14 @@ TCHAR *szInfoTip,UINT cchMax)
 
 				if(SUCCEEDED(hr) && ppwszTip != NULL)
 				{
-					#ifndef UNICODE
-					WideCharToMultiByte(CP_ACP,0,ppwszTip,-1,szInfoTip,
-					cchMax,NULL,NULL);
-					#else
 					StringCchCopy(szInfoTip,cchMax,ppwszTip);
-					#endif
-
 					CoTaskMemFree((LPVOID)ppwszTip);
 				}
 				else
 				{
 					/* On Windows XP, seem to be able to disable folder infotips...
 					If this is done, hr will return success, but ppwszTip will be
-					NULL. Just copy in the empty string, which will cause nothing to
-					be shown. */
+					NULL. Just copy in the empty string, which will cause nothing to be shown. */
 					StringCchCopy(szInfoTip,cchMax,EMPTY_STRING);
 				}
 

@@ -56,7 +56,7 @@ WPARAM wParam,LPARAM lParam)
 			}
 			else
 			{
-				if(GetKeyState(VK_MENU) & 0x8000)
+				if(GetKeyState(VK_MENU) & 0x80)
 					m_pMyTreeView->ToggleSelectedNode();
 			}
 		}
@@ -121,7 +121,7 @@ void Explorerplusplus::OnTreeViewFileDelete(void)
 void Explorerplusplus::OnTreeViewClick()
 {
 	TVHITTESTINFO tvht=m_pMyTreeView->GetHitItem();
-	if (tvht.hItem && (GetKeyState(VK_MENU) & 0x8000) )
+	if (tvht.hItem && (GetKeyState(VK_MENU) & 0x80) )
 	{
 		// Alt key pressed
 		LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(tvht.hItem);
@@ -154,56 +154,37 @@ void Explorerplusplus::OnTreeViewRightClick(WPARAM wParam,LPARAM lParam)
 
 	if(SUCCEEDED(hr))
 	{
-		HTREEITEM hParent;
-		LPITEMIDLIST pidlParent	= NULL;
-
-		hParent = TreeView_GetParent(m_hTreeView,hItem);
-
-		/* If we right-click on the "Desktop" item in the treeview, there is no parent.
-		   In such case, use "Desktop" as parent item as well, to allow the context menu
-		   to be shown. */
+		HTREEITEM hParent=TreeView_GetParent(m_hTreeView,hItem);
+		/* If we right-click on the "Desktop" item in the treeview, there is no parent. In such case,
+		   use "Desktop" as parent item as well, to allow the context menu to be shown. */
 		if (!hParent)
 			hParent=hItem;
 
 		if (hParent)
 		{
-			pidlParent = m_pMyTreeView->BuildPath(hParent);
-
-			if(pidlParent != NULL)
+			LPITEMIDLIST pidlParent=m_pMyTreeView->BuildPath(hParent);
+			if (pidlParent)
 			{
-				m_bTreeViewOpenInNewTab = FALSE;
-
+				m_bTreeViewOpenInNewTab=FALSE;
 				std::list<LPITEMIDLIST> pidlList;
-
 				pidlList.push_back(pidlRelative);
-
-				CFileContextMenuManager fcmm(m_hContainer,pidlParent,
-					pidlList);
-
-				FileContextMenuInfo_t fcmi;
-				fcmi.uFrom = FROM_TREEVIEW;
-
+				CFileContextMenuManager fcmm(m_hContainer,pidlParent,pidlList);
+				DWORD dwFrom=FROM_TREEVIEW;
 				CStatusBar StatusBar(m_hStatusBar);
-
 				fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,ppt,&StatusBar,
-					reinterpret_cast<DWORD_PTR>(&fcmi),TRUE,GetKeyState(VK_SHIFT) & 0x80);
-
+											(DWORD_PTR)(&dwFrom),TRUE,GetKeyState(VK_SHIFT) & 0x80);
 				CoTaskMemFree(pidlParent);
 			}
 		}
-
 		pShellParentFolder->Release();
 	}
 
-	/* Don't switch back to the previous folder if
-	the folder that was right-clicked was opened in
-	a new tab (i.e. can just keep the selection the
-	same). */
+	/* Don't switch back to the previous folder if the folder that was right-clicked was opened in
+	a new tab (i.e. can just keep the selection the same). */
 	if(!m_bTreeViewOpenInNewTab)
 		TreeView_SelectItem(m_hTreeView,hPrevItem);
 
-	m_bTreeViewRightClick = FALSE;
-
+	m_bTreeViewRightClick=FALSE;
 	CoTaskMemFree(pidl);
 }
 

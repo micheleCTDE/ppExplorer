@@ -32,36 +32,36 @@ public:
 	LRESULT CALLBACK	TreeViewProc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam);
 	HRESULT				AddDirectory(HTREEITEM hParent,TCHAR *szParsingPath);
 	HRESULT				AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory);
-	void				AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
-	LPITEMIDLIST		BuildPath(HTREEITEM hTreeItem);
-	void				EraseItems(HTREEITEM hParent);
-	TVHITTESTINFO		GetHitItem();
+	void					AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
+	LPITEMIDLIST	BuildPath(HTREEITEM hTreeItem);
+	void					EraseItems(HTREEITEM hParent);
+	TVHITTESTINFO	GetHitItem();
 	HTREEITEM			LocateDeletedItem(IN TCHAR *szFullFileName);
 	HTREEITEM			LocateItem(const TCHAR *szParsingPath);
 	HTREEITEM			LocateItem(LPITEMIDLIST pidlDirectory);
 	HTREEITEM			LocateItemByPath(TCHAR *szItemPath,BOOL bExpand);
 	HTREEITEM			LocateItemOnDesktopTree(TCHAR *szFullFileName);
-	BOOL				QueryDragging(void);
-	void				RefreshAllIcons(void);
-	void				RefreshNode(HTREEITEM hItem);
-	void				RefreshNode(const TCHAR *pszParsingPath);
-	void				RefreshSelectedNode(void);
-	void				RefreshTree(void);
-	void				SelectPreviousItem(void);
-	void				SelectNextItem(void);
-	void				SelectItemRelativePos(const int iPosition);
-	void				SetHideRecycleBin(BOOL bHideRecycleBin);
-	void				SetHideSysVolInfo(BOOL bHideSysVolInfo);
-	DWORD WINAPI		Thread_AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
-	DWORD WINAPI		Thread_SubFolders(LPVOID pParam);
-	void				ToggleNode(HTREEITEM hItem);
-	void				ToggleNode(const TCHAR *pszParsingPath);
-	void				ToggleSelectedNode(void);
+	BOOL					QueryDragging(void);
+	void					RefreshAllIcons(void);
+	void					RefreshNode(HTREEITEM hItem);
+	void					RefreshNode(const TCHAR *pszParsingPath);
+	void					RefreshSelectedNode(void);
+	void					RefreshTree(void);
+	void					SelectPreviousItem(void);
+	void					SelectNextItem(void);
+	void					SelectItemRelativePos(const int iPosition);
+	void					SetHideRecycleBin(BOOL bHideRecycleBin);
+	void					SetHideSysVolInfo(BOOL bHideSysVolInfo);
+	DWORD WINAPI	Thread_AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
+	DWORD WINAPI	Thread_SubFolders(LPVOID pParam);
+	void					ToggleNode(HTREEITEM hItem);
+	void					ToggleNode(const TCHAR *pszParsingPath);
+	void					ToggleSelectedNode(void);
 
 	/* Sorting. */
-	int CALLBACK		CompareItems(LPARAM lParam1,LPARAM lParam2);
+	int CALLBACK	CompareItems(LPARAM lParam1,LPARAM lParam2);
 
-	static void			DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,void *pData);
+	static void		DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,void *pData);
 
 	/* Drag and Drop. */
 	HRESULT _stdcall	DragEnter(IDataObject *pDataObject,DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);

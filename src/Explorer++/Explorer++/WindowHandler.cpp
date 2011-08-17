@@ -357,42 +357,25 @@ LRESULT CALLBACK Explorerplusplus::RebarSubclass(HWND hwnd,UINT msg,WPARAM wPara
 						{
 							if(pnmm->dwItemSpec != -1)
 							{
-								TBBUTTON	tbButton;
-								TCHAR		*pszDrivePath;
-								LONG		lResult;
-								int			iIndex;
-
-								iIndex = (int)SendMessage(m_hDrivesToolbar,TB_COMMANDTOINDEX,pnmm->dwItemSpec,0);
-
-								if(iIndex != -1)
+								int iIndex=(int)SendMessage(m_hDrivesToolbar,TB_COMMANDTOINDEX,pnmm->dwItemSpec,0);
+								if (iIndex!=-1)
 								{
-									lResult = (int)SendMessage(m_hDrivesToolbar,TB_GETBUTTON,iIndex,(LPARAM)&tbButton);
-
-									if(lResult)
+									TBBUTTON tbButton;
+									LONG lResult=(int)SendMessage(m_hDrivesToolbar,TB_GETBUTTON,iIndex,(LPARAM)&tbButton);
+									if (lResult)
 									{
-										pszDrivePath = (TCHAR *)tbButton.dwData;
-
-										LPITEMIDLIST pidlItem = NULL;
-
-										HRESULT hr = GetIdlFromParsingName(pszDrivePath,&pidlItem);
-
-										if(SUCCEEDED(hr))
+										TCHAR	*pszDrivePath=(TCHAR *)tbButton.dwData;
+										LPITEMIDLIST pidlItem;
+										HRESULT hr=GetIdlFromParsingName(pszDrivePath,&pidlItem);
+										if (SUCCEEDED(hr))
 										{
 											ClientToScreen(m_hDrivesToolbar,&pnmm->pt);
-
 											std::list<LPITEMIDLIST> pidlItemList;
-
-											CFileContextMenuManager fcmm(m_hDrivesToolbar,pidlItem,
-												pidlItemList);
-
-											FileContextMenuInfo_t fcmi;
-											fcmi.uFrom = FROM_DRIVEBAR;
-
+											CFileContextMenuManager fcmm(m_hDrivesToolbar,pidlItem,pidlItemList);
+											DWORD dwFrom=FROM_DRIVEBAR;
 											CStatusBar StatusBar(m_hStatusBar);
-
 											fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,&pnmm->pt,&StatusBar,
-												reinterpret_cast<DWORD_PTR>(&fcmi),FALSE,GetKeyState(VK_SHIFT) & 0x80);
-
+																		(DWORD_PTR)(&dwFrom),FALSE,GetKeyState(VK_SHIFT) & 0x80);
 											CoTaskMemFree(pidlItem);
 										}
 									}
