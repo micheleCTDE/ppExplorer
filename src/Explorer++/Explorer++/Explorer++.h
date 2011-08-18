@@ -740,16 +740,16 @@ private:
 	HWND					m_hDrivesToolbar;
 	HWND					m_hApplicationToolbar;
 
-	MyIFolderView2 *m_pFolderView[MAX_TABS];
-	IShellBrowser2 *m_pShellBrowser[MAX_TABS];
-	IShellBrowser2 *m_pActiveShellBrowser;
+	MyIFolderView2		*m_pFolderView[MAX_TABS];
+	IShellBrowser2		*m_pShellBrowser[MAX_TABS];
+	IShellBrowser2		*m_pActiveShellBrowser;
 	IDirectoryMonitor *m_pDirMon;
-	CMyTreeView  *m_pMyTreeView;
-	CBookmark			m_Bookmark;
-	CCustomMenu  *m_pCustomMenu;
-	CStatusBar	 *m_pStatusBar;
-	HANDLE				m_hIconThread;
-	HANDLE				m_hTreeViewIconThread;
+	CMyTreeView				*m_pMyTreeView;
+	CBookmarkFolder		*m_bfAllBookmarks;
+	CCustomMenu				*m_pCustomMenu;
+	CStatusBar				*m_pStatusBar;
+	HANDLE						 m_hIconThread;
+	HANDLE						 m_hTreeViewIconThread;
 
 	/** Internal state. **/
 	HWND					m_hActiveListView;

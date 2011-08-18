@@ -53,61 +53,6 @@ ULONG __stdcall Explorerplusplus::Release(void)
 
 Explorerplusplus::Explorerplusplus(HWND hwnd)
 {
-/******************************************************************
- *
- * Project: Explorer++
- * File: Explorer++.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Main file for the Explorerplusplus class.
-*****************************************************************/
-
-#include "stdafx.h"
-#include "Explorer++.h"
-#include "../Helper/ShellHelper.h"
-
-
-CRITICAL_SECTION	g_csDirMonCallback;
-
-/* IUnknown interface members. */
-HRESULT __stdcall Explorerplusplus::QueryInterface(REFIID iid, void **ppvObject)
-{
-	*ppvObject = NULL;
-
-	if(iid == IID_IServiceProvider)
-	{
-		*ppvObject = static_cast<IServiceProvider *>(this);
-	}
-
-	if(*ppvObject)
-	{
-		AddRef();
-		return S_OK;
-	}
-
-	return E_NOINTERFACE;
-}
-
-ULONG __stdcall Explorerplusplus::AddRef(void)
-{
-	return ++m_iRefCount;
-}
-
-ULONG __stdcall Explorerplusplus::Release(void)
-{
-	m_iRefCount--;
-	
-	if(m_iRefCount == 0)
-	{
-		delete this;
-		return 0;
-	}
-
-	return m_iRefCount;
-}
-
-Explorerplusplus::Explorerplusplus(HWND hwnd)
-{
 	m_iRefCount						=1;
 	m_hContainer					=hwnd;
 	m_iTabSelectedItem		=0;
@@ -152,17 +97,17 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 
 	InitializeCriticalSection(&g_csDirMonCallback);
 
-	m_pClipboardDataObject	= NULL;
-	m_iCutTabInternal		= 0;
-	m_hCutTreeViewItem		= NULL;
+	m_pClipboardDataObject=NULL;
+	m_iCutTabInternal=0;
+	m_hCutTreeViewItem=NULL;
 
 	/* View modes. */
 	OSVERSIONINFO VersionInfo;
 	ViewMode_t ViewMode;
 
-	VersionInfo.dwOSVersionInfoSize	= sizeof(OSVERSIONINFO);
+	VersionInfo.dwOSVersionInfoSize=sizeof(OSVERSIONINFO);
 
-	if(GetVersionEx(&VersionInfo) != 0)
+	if (GetVersionEx(&VersionInfo)!=0)
 	{
 		m_dwMajorVersion = VersionInfo.dwMajorVersion;
 		m_dwMinorVersion = VersionInfo.dwMinorVersion;
