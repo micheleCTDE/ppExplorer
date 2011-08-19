@@ -1,0 +1,1174 @@
+/******************************************************************
+ *
+ * Project: Explorer++
+ * File: Misc.cpp
+ * License: GPL - See COPYING in the top level directory
+ *
+ * Includes miscellaneous functions related to
+ * the top-level GUI component.
+ *
+ * Written by David Erceg
+ * www.explorerplusplus.com
+ *
+ *****************************************************************/
+
+#include "stdafx.h"
+#include "Explorer++.h"
+#include "SetDefaultColumnsDialog.h"
+#include "../Helper/Helper.h"
+#include "../Helper/ListViewHelper.h"
+#include "../Helper/ShellHelper.h"
+
+
+extern std::list<std::wstring> g_TabDirs;
+
+void Explorerplusplus::HandleTreeViewSelection(void)
+{
+	HTREEITEM		hItem;
+	LPITEMIDLIST	pidlDirectory = NULL;
+	TCHAR			szDirectory[MAX_PATH];
+	TCHAR			szRoot[MAX_PATH];
+	UINT			uDriveType;
+	BOOL			bNetworkPath = FALSE;
+
+	pidlDirectory = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+
+	GetDisplayName(pidlDirectory,szDirectory,SHGDN_FORPARSING);
+
+	if(PathIsUNC(szDirectory))
+	{
+		bNetworkPath = TRUE;
+	}
+	else
+	{
+		PathStripToRoot(szRoot);
+		uDriveType = GetDriveType(szRoot);
+
+		bNetworkPath = (uDriveType == DRIVE_REMOTE);
+	}
+
+	/* To improve performance, do not automatically sync the
+	treeview with network or UNC paths, unless the user has specifically
+	chosen to do so */
+	if(!bNetworkPath || m_bSynchronizeTreeviewUNCPath)
+	{
+		hItem = m_pMyTreeView->LocateItem(pidlDirectory);
+
+		if(hItem != NULL)
+		{
+			/* TVN_SELCHANGED is NOT sent when the new selected
+			item is the same as the old selected item. It is only
+			sent when the two are different.
+			Therefore, the only case to handle is when the treeview
+			selection is changed by browsing using the listview. */
+			if(TreeView_GetSelection(m_hTreeView) != hItem)
+				m_bSelectingTreeViewDirectory = TRUE;
+
+			SendMessage(m_hTreeView,TVM_SELECTITEM,(WPARAM)TVGN_CARET,(LPARAM)hItem);
+		}
+	}
+
+	CoTaskMemFree(pidlDirectory);
+}
+
+HRESULT Explorerplusplus::RestoreTabs(ILoadSave *pLoadSave)
+{
+	TCHAR							szDirectory[MAX_PATH];
+	HRESULT							hr;
+	int								nTabsCreated = 0;
+	int								i = 0;
+
+	if(!g_TabDirs.empty())
+	{
+		for each(auto strDirectory in g_TabDirs)
+		{
+			StringCchCopy(szDirectory,SIZEOF_ARRAY(szDirectory),strDirectory.c_str());
+
+			if(lstrcmp(strDirectory.c_str(),_T("..")) == 0)
+			{
+				/* Get the parent of the current directory,
+				and browse to it. */
+				GetCurrentDirectory(SIZEOF_ARRAY(szDirectory),szDirectory);
+				PathRemoveFileSpec(szDirectory);
+			}
+			else if(lstrcmp(strDirectory.c_str(),_T(".")) == 0)
+			{
+				GetCurrentDirectory(SIZEOF_ARRAY(szDirectory),szDirectory);
+			}
+
+			hr = CreateNewTab(szDirectory,NULL,TRUE,NULL);
+
+			if(hr == S_OK)
+				nTabsCreated++;
+		}
+	}
+	else
+	{
+		nTabsCreated = pLoadSave->LoadPreviousTabs();
+	}
+
+	if(nTabsCreated == 0)
+	{
+		hr = CreateNewTab(m_DefaultTabDirectory,NULL,TRUE,NULL);
+
+		if(FAILED(hr))
+			hr = CreateNewTab(m_DefaultTabDirectoryStatic,NULL,TRUE,NULL);
+
+		if(hr == S_OK)
+		{
+			nTabsCreated++;
+		}
+	}
+
+	if(nTabsCreated == 0)
+	{
+		/* Should never end up here. */
+		return E_FAIL;
+	}
+
+	/* Tabs created on startup will NOT have
+	any automatic updates. The only thing that
+	needs to be done is to monitor each
+	directory. The tab that is finally switched
+	to will have an associated update of window
+	states. */
+	for(i = 0;i < nTabsCreated;i++)
+	{
+		TC_ITEM tcItem;
+
+		tcItem.mask	= TCIF_PARAM;
+		TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
+
+		HandleDirectoryMonitoring((int)tcItem.lParam);
+	}
+
+	// m_iLastSelectedTab is the tab that was selected when the	program was last closed
+	if (m_iLastSelectedTab>=TabCtrl_GetItemCount(m_hTabCtrl) || m_iLastSelectedTab<0)
+		m_iLastSelectedTab=0;
+
+	// Set the focus back to the tab that had the focus when the program was last closed
+	TabCtrl_SetCurSel(m_hTabCtrl,m_iLastSelectedTab);
+
+	m_iTabSelectedItem = m_iLastSelectedTab;
+
+	OnTabChangeInternal(TRUE);
+
+	return S_OK;
+}
+
+void Explorerplusplus::ValidateLoadedSettings(void)
+{
+	if(m_TreeViewWidth <= 0)
+		m_TreeViewWidth = DEFAULT_TREEVIEW_WIDTH;
+
+	ValidateColumns();
+	ValidateToolbarSettings();
+}
+
+void Explorerplusplus::ValidateToolbarSettings(void)
+{
+	std::list<ToolbarButton_t>::iterator	itr;
+	BOOL							bCorrupted = FALSE;
+	int								*ButtonMap;
+	int								nButtons;
+	int								i = 0;
+
+	nButtons = sizeof(ToolbarButtonSet) / sizeof(ToolbarButtonSet[0]);
+
+	ButtonMap = (int *)malloc(sizeof(int) * nButtons);
+
+	for(i = 0;i < nButtons;i++)
+	{
+		ButtonMap[i] = 0;
+	}
+
+	/* Two things to check:
+	- Firstly, that all items id's are within range,
+	- and secondly, that no item is duplicated (except for
+	separators).
+	An empty set of items (i.e. no buttons on the toolbar) is
+	allowed. */
+	for(itr = m_tbInitial.begin();itr != m_tbInitial.end();itr++)
+	{
+		if(itr->iItemID < TOOLBAR_ID_START)
+		{
+			bCorrupted = TRUE;
+			break;
+		}
+	}
+
+	if(!bCorrupted)
+	{
+		for(i = 0;i < nButtons;i++)
+		{
+			if(ButtonMap[i] > 1)
+			{
+				bCorrupted = TRUE;
+				break;
+			}
+		}
+	}
+
+	if(bCorrupted)
+		SetInitialToolbarButtons();
+
+	free(ButtonMap);
+}
+
+void Explorerplusplus::ValidateColumns(void)
+{
+	ValidateSingleColumnSet(VALIDATE_REALFOLDER_COLUMNS,m_RealFolderColumnList);
+	ValidateSingleColumnSet(VALIDATE_CONTROLPANEL_COLUMNS,m_ControlPanelColumnList);
+	ValidateSingleColumnSet(VALIDATE_MYCOMPUTER_COLUMNS,m_MyComputerColumnList);
+	ValidateSingleColumnSet(VALIDATE_PRINTERS_COLUMNS,m_PrintersColumnList);
+	ValidateSingleColumnSet(VALIDATE_NETWORKCONNECTIONS_COLUMNS,m_NetworkConnectionsColumnList);
+	ValidateSingleColumnSet(VALIDATE_MYNETWORKPLACES_COLUMNS,m_MyNetworkPlacesColumnList);
+}
+
+void Explorerplusplus::ValidateSingleColumnSet(int iColumnSet,std::list<Column_t> &ColumnList)
+{
+	const std::list<Column_t> *pColumns=GetColumnsList(iColumnSet);
+	if (!pColumns)
+		return;
+
+	// First check that the column list doesn't contain illegal columns
+	bool bFound;
+	auto itr=ColumnList.begin();
+	while (itr!=ColumnList.end())
+	{
+		bFound=false;
+		for each (Column_t allowedColumn in *pColumns)
+		{
+			if (allowedColumn.id==itr->id)
+			{
+				bFound=true;
+				break;
+			}
+		}
+
+		if (!bFound)
+			itr=ColumnList.erase(itr);
+		else
+			itr++;
+	}
+
+	// Check that all columns are in the list
+	for each (Column_t allowedColumn in *pColumns)
+	{
+		bFound=false;
+		for each (Column_t column in ColumnList)
+		{
+			if (column.id==allowedColumn.id)
+			{
+				bFound=true;
+				break;
+			}
+		}
+
+		// The column is not currently in the set. Add it in
+		if (!bFound)
+			ColumnList.push_back(allowedColumn);
+	}
+
+	// Finally check column width
+	for (itr=ColumnList.begin(); itr!=ColumnList.end(); itr++)
+	{
+		if (itr->iWidth<=0)
+			itr->iWidth=DEFAULT_COLUMN_WIDTH;
+	}
+}
+
+void Explorerplusplus::ApplyLoadedSettings(void)
+{
+	m_pMyTreeView->SetHideRecycleBin(m_bHideRecycleBinGlobal);
+	m_pMyTreeView->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
+	// Clear and repopulate the tree to be sure all the correct settings have been applied
+	m_pMyTreeView->RefreshTree();
+}
+
+void Explorerplusplus::ApplyToolbarSettings(void)
+{
+	BOOL bVisible = FALSE;
+	int i = 0;
+
+	/* Set the state of the toolbars contained within
+	the main rebar. */
+	for(i = 0;i < NUM_MAIN_TOOLBARS;i++)
+	{
+		switch(m_ToolbarInformation[i].wID)
+		{
+		case ID_MAINTOOLBAR:
+			bVisible = m_bShowMainToolbar;
+			break;
+
+		case ID_ADDRESSTOOLBAR:
+			bVisible = m_bShowAddressBar;
+			break;
+
+		case ID_BOOKMARKSTOOLBAR:
+			bVisible = m_bShowBookmarksToolbar;
+			break;
+
+		case ID_DRIVESTOOLBAR:
+			bVisible = m_bShowDrivesToolbar;
+			break;
+
+		case ID_APPLICATIONSTOOLBAR:
+			bVisible = m_bShowApplicationToolbar;
+			break;
+		}
+
+		if(!bVisible)
+			AddStyleToToolbar(&m_ToolbarInformation[i].fStyle,RBBS_HIDDEN);
+	}
+
+	if(m_bLockToolbars)
+	{
+		for(i = 0;i < NUM_MAIN_TOOLBARS;i++)
+		{
+			AddStyleToToolbar(&m_ToolbarInformation[i].fStyle,RBBS_NOGRIPPER);
+		}
+	}
+}
+
+void Explorerplusplus::AddStyleToToolbar(UINT *fStyle,UINT fStyleToAdd)
+{
+	if((*fStyle & fStyleToAdd) != fStyleToAdd)
+		*fStyle |= fStyleToAdd;
+}
+
+int Explorerplusplus::SelectAllFolders(HWND ListView)
+{
+	TCHAR	FullItemPath[MAX_PATH];
+	HRESULT	hr;
+	int		nItems;
+	int		nFolders = 0;
+	int		i = 0;
+
+	NListView::SelectAllItems(ListView,false);
+
+	nItems = ListView_GetItemCount(ListView);
+
+	while(i < nItems)
+	{
+		hr = m_pActiveShellBrowser->QueryFullItemName(i,FullItemPath);
+
+		if(SUCCEEDED(hr))
+		{
+			if(PathIsDirectory(FullItemPath))
+			{
+				ListView_SetItemState(ListView,i,LVIS_SELECTED,LVIS_SELECTED);
+				nFolders++;
+			}
+		}
+
+		i++;
+	}
+
+	return nFolders;
+}
+
+int Explorerplusplus::HighlightSimilarFiles(HWND ListView)
+{
+	TCHAR	FullFileName[MAX_PATH];
+	TCHAR	TestFile[MAX_PATH];
+	HRESULT	hr;
+	BOOL	bSimilarTypes;
+	int		iSelected;
+	int		nItems;
+	int		nSimilar = 0;
+	int		i = 0;
+
+	iSelected = ListView_GetNextItem(ListView,
+	-1,LVNI_SELECTED);
+
+	if(iSelected == -1)
+		return -1;
+
+	hr = m_pActiveShellBrowser->QueryFullItemName(iSelected,TestFile);
+
+	if(SUCCEEDED(hr))
+	{
+		nItems = ListView_GetItemCount(ListView);
+
+		for(i = 0;i < nItems;i++)
+		{
+			m_pActiveShellBrowser->QueryFullItemName(i,FullFileName);
+
+			bSimilarTypes = CompareFileTypes(FullFileName,TestFile);
+
+			if(bSimilarTypes)
+			{
+				NListView::SelectItem(ListView,i,TRUE);
+				nSimilar++;
+			}
+			else
+			{
+				NListView::SelectItem(ListView,i,FALSE);
+			}
+		}
+	}
+
+	return nSimilar;
+}
+
+void Explorerplusplus::AdjustFolderPanePosition(void)
+{
+	RECT rc;
+	int IndentTop		= 0;
+	int IndentBottom	= 0;
+	int height;
+
+	GetClientRect(m_hContainer,&rc);
+	height = GetRectHeight(&rc);
+
+	if(m_hMainRebar)
+	{
+		RECT RebarRect;
+		GetWindowRect(m_hMainRebar,&RebarRect);
+		IndentTop += RebarRect.bottom - RebarRect.top;
+	}
+
+	RECT m_hStatusBarRect;
+	GetWindowRect(m_hStatusBar,&m_hStatusBarRect);
+	IndentBottom+=m_hStatusBarRect.bottom-m_hStatusBarRect.top;
+
+	if(m_bShowFolders)
+	{
+		RECT rc;
+		GetClientRect(m_hHolder,&rc);
+
+		SetWindowPos(m_hHolder,NULL,0,IndentTop,rc.right,
+		height-IndentBottom-IndentTop,SWP_SHOWWINDOW|SWP_NOZORDER);
+	}
+}
+
+LRESULT Explorerplusplus::StatusBarMenuSelect(WPARAM wParam,LPARAM lParam)
+{
+	/* Is the menu been closed? .*/
+	if(HIWORD(wParam) == 0xFFFF && lParam == 0)
+	{
+		m_pStatusBar->HandleStatusBarMenuClose();
+	}
+	else
+	{
+		m_pStatusBar->HandleStatusBarMenuOpen();
+
+		TCHAR szBuffer[512];
+		LoadString(g_hLanguageModule,LOWORD(wParam),
+			szBuffer,SIZEOF_ARRAY(szBuffer));
+		SetWindowText(m_hStatusBar,szBuffer);
+	}
+
+	return 0;
+}
+
+HRESULT Explorerplusplus::OnDeviceChange(WPARAM wParam,LPARAM lParam)
+{
+	// Forward this notification out to all tabs
+	int nTabs=TabCtrl_GetItemCount(m_hTabCtrl);
+	for (int i=0; i<nTabs; i++)
+	{
+		TCITEM tcItem;
+		tcItem.mask=TCIF_PARAM;
+		TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
+		m_pFolderView[(int)tcItem.lParam]->OnDeviceChange(wParam,lParam);
+	}
+
+	// Forward the message to the treeview, so that it can handle the message as well
+	SendMessage(m_hTreeView,WM_DEVICECHANGE,wParam,lParam);
+
+	switch(wParam)
+	{
+		/* Device has being added/inserted into the system. Update the drives toolbar as necessary. */
+		case DBT_DEVICEARRIVAL:
+			{
+				DEV_BROADCAST_HDR *dbh=(DEV_BROADCAST_HDR*)lParam;
+				if (dbh->dbch_devicetype==DBT_DEVTYP_VOLUME)
+				{
+					DEV_BROADCAST_VOLUME *pdbv=(DEV_BROADCAST_VOLUME*)dbh;
+
+					TCHAR chDrive, szDrive[3];
+					int iBitIndex=-1;
+					chDrive=GetFirstDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
+					while (iBitIndex!=-1)
+					{
+						StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:"),chDrive);
+
+						if(pdbv->dbcv_flags & DBTF_MEDIA)
+						{	// Media changed (es. new CD)
+							UpdateDrivesToolbarIcon(szDrive);
+						}
+						else
+						{	// Drive inserted
+							InsertDriveIntoDrivesToolbar(szDrive);
+						}
+
+						chDrive=GetNextDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
+					}
+				}
+				return TRUE;
+			}
+			break;
+
+		case DBT_DEVICEREMOVECOMPLETE:
+			{
+				DEV_BROADCAST_HDR *dbh=(DEV_BROADCAST_HDR *)lParam;
+				if (dbh->dbch_devicetype==DBT_DEVTYP_VOLUME)
+				{
+					DEV_BROADCAST_VOLUME *pdbv=(DEV_BROADCAST_VOLUME*)dbh;
+
+					TCHAR chDrive, szDrive[3];
+					int iBitIndex=-1;
+					chDrive=GetFirstDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
+					while (iBitIndex!=-1)
+					{
+						StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:"),chDrive);
+
+						if(pdbv->dbcv_flags & DBTF_MEDIA)
+						{	// Media changed (es. new CD)
+							UpdateDrivesToolbarIcon(szDrive);
+						}
+						else
+						{	// Drive removed
+							RemoveDriveFromDrivesToolbar(szDrive);
+						}
+
+						chDrive=GetNextDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
+					}
+				}
+				return TRUE;
+			}
+			break;
+	}
+
+	return E_NOTIMPL;
+}
+
+void Explorerplusplus::OpenAllSelectedItems(BOOL bOpenInNewTab)
+{
+	BOOL	m_bSeenDirectory = FALSE;
+	DWORD	dwAttributes;
+	int		iItem = -1;
+	int		iFolderItem = -1;
+
+	while((iItem = ListView_GetNextItem(m_hActiveListView,iItem,LVIS_SELECTED)) != -1)
+	{
+		dwAttributes = m_pActiveShellBrowser->QueryFileAttributes(iItem);
+
+		if((dwAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY)
+		{
+			m_bSeenDirectory = TRUE;
+			iFolderItem = iItem;
+		}
+		else
+		{
+			OpenListViewItem(iItem,FALSE,FALSE);
+		}
+	}
+
+	if(m_bSeenDirectory)
+		OpenListViewItem(iFolderItem,bOpenInNewTab,FALSE);
+}
+
+void Explorerplusplus::SetComboBoxExTitleString(HWND CbEx,LPITEMIDLIST pidl,TCHAR *szDisplayText)
+{
+	COMBOBOXEXITEM	cbItem;
+	SHFILEINFO		shfi;
+
+	SHGetFileInfo((LPTSTR)pidl,NULL,&shfi,NULL,SHGFI_PIDL|SHGFI_SYSICONINDEX);
+
+	SendMessage(CbEx,CB_RESETCONTENT,0,0);
+
+	cbItem.mask				= CBEIF_TEXT|CBEIF_IMAGE|CBEIF_INDENT|CBEIF_SELECTEDIMAGE;
+	cbItem.iItem			= -1;
+	cbItem.iImage			= shfi.iIcon;
+	cbItem.iSelectedImage	= shfi.iIcon;
+	cbItem.iIndent			= 1;
+	cbItem.iOverlay			= 1;
+	cbItem.pszText			= szDisplayText;
+
+	SendMessage(CbEx,CBEM_SETITEM,(WPARAM)0,(LPARAM)&cbItem);
+}
+
+HRESULT Explorerplusplus::TestListViewSelectionAttributes(SFGAOF *pItemAttributes)
+{
+	LPITEMIDLIST	pidlDirectory = NULL;
+	LPITEMIDLIST	ridl = NULL;
+	LPITEMIDLIST	pidlComplete = NULL;
+	HRESULT			hr = E_FAIL;
+	int				iSelected;
+
+	iSelected = ListView_GetNextItem(m_hActiveListView,-1,LVNI_SELECTED);
+
+	if(iSelected != -1)
+	{
+		pidlDirectory = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+
+		ridl = m_pActiveShellBrowser->QueryItemRelativeIdl(iSelected);
+
+		pidlComplete = ILCombine(pidlDirectory,ridl);
+
+		hr = GetItemAttributes(pidlComplete,pItemAttributes);
+
+		CoTaskMemFree(pidlComplete);
+		CoTaskMemFree(ridl);
+		CoTaskMemFree(pidlDirectory);
+	}
+
+	return hr;
+}
+
+HRESULT Explorerplusplus::TestTreeViewSelectionAttributes(SFGAOF *pItemAttributes)
+{
+	HTREEITEM		hItem;
+	LPITEMIDLIST	pidl = NULL;
+	HRESULT			hr = E_FAIL;
+
+	hItem = TreeView_GetSelection(m_hTreeView);
+
+	if(hItem != NULL)
+	{
+		pidl = m_pMyTreeView->BuildPath(hItem);
+
+		hr = GetItemAttributes(pidl,pItemAttributes);
+
+		CoTaskMemFree(pidl);
+	}
+
+	return hr;
+}
+
+BOOL Explorerplusplus::IsRenamePossible(void)
+{
+	SFGAOF	ItemAttributes;
+	HRESULT	hr;
+
+	ItemAttributes = SFGAO_CANRENAME;
+
+	hr = GetSelectionAttributes(&ItemAttributes);
+
+	if(SUCCEEDED(hr))
+		return (ItemAttributes & SFGAO_CANRENAME) == SFGAO_CANRENAME;
+
+	return FALSE;
+}
+
+BOOL Explorerplusplus::IsDeletionPossible(void)
+{
+	SFGAOF	ItemAttributes;
+	HRESULT	hr;
+
+	ItemAttributes = SFGAO_CANDELETE;
+
+	hr = GetSelectionAttributes(&ItemAttributes);
+
+	if(SUCCEEDED(hr))
+		return (ItemAttributes & SFGAO_CANDELETE) == SFGAO_CANDELETE;
+
+	return FALSE;
+}
+
+HRESULT Explorerplusplus::GetSelectionAttributes(SFGAOF *pItemAttributes)
+{
+	HWND	hFocus;
+	HRESULT	hr = E_FAIL;
+
+	hFocus = GetFocus();
+
+	if(hFocus == m_hActiveListView)
+		hr = TestListViewSelectionAttributes(pItemAttributes);
+	else if(hFocus == m_hTreeView)
+		hr = TestTreeViewSelectionAttributes(pItemAttributes);
+
+	return hr;
+}
+
+BOOL Explorerplusplus::CanShowFileProperties(void)
+{
+	SFGAOF	ItemAttributes;
+	HRESULT	hr;
+
+	ItemAttributes = SFGAO_HASPROPSHEET;
+
+	hr = GetSelectionAttributes(&ItemAttributes);
+
+	if(SUCCEEDED(hr))
+		return (ItemAttributes & SFGAO_HASPROPSHEET) == SFGAO_HASPROPSHEET;
+
+	return FALSE;
+}
+
+BOOL Explorerplusplus::CanCutOrCopySelection(void)
+{
+	HWND hFocus = GetFocus();
+	if(hFocus == m_hActiveListView)
+	{
+		return m_nSelected && AreAllSelectedFilesReal();
+	}
+	else if(hFocus == m_hTreeView)
+	{
+		HTREEITEM		hItem;
+		LPITEMIDLIST	pidl = NULL;
+		SFGAOF			Attributes;
+		HRESULT			hr;
+
+		hItem = TreeView_GetSelection(m_hTreeView);
+
+		if(hItem != NULL)
+		{
+			pidl = m_pMyTreeView->BuildPath(hItem);
+
+			Attributes = SFGAO_CANCOPY;// | SFGAO_CANMOVE;
+
+			hr = GetItemAttributes(pidl,&Attributes);
+
+			CoTaskMemFree(pidl);
+
+			if(hr == S_OK)
+				return TRUE;
+		}
+
+		return FALSE;
+	}
+
+	return FALSE;
+}
+
+BOOL Explorerplusplus::CanPaste(void)
+{
+	HWND hFocus = GetFocus();
+
+	std::list<FORMATETC> ftcList;
+	CDropHandler::GetDropFormats(ftcList);
+
+	BOOL bDataAvailable = FALSE;
+
+	/* Check whether the drop source has the type of data
+	that is needed for this drag operation. */
+	for each(auto ftc in ftcList)
+	{
+		if(IsClipboardFormatAvailable(ftc.cfFormat))
+		{
+			bDataAvailable = TRUE;
+			break;
+		}
+	}
+
+	if(hFocus == m_hActiveListView)
+	{
+		return bDataAvailable && m_pActiveShellBrowser->CanCreate();
+	}
+	else if(hFocus == m_hTreeView)
+	{
+		HTREEITEM		hItem;
+		LPITEMIDLIST	pidl = NULL;
+		SFGAOF			Attributes;
+		HRESULT			hr;
+
+		hItem = TreeView_GetSelection(m_hTreeView);
+
+		if(hItem != NULL)
+		{
+			pidl = m_pMyTreeView->BuildPath(hItem);
+
+			Attributes = SFGAO_FILESYSTEM;
+
+			hr = GetItemAttributes(pidl,&Attributes);
+
+			CoTaskMemFree(pidl);
+
+			if(hr == S_OK)
+				return bDataAvailable;
+		}
+	}
+
+	return FALSE;
+}
+
+BOOL Explorerplusplus::AreAllSelectedFilesReal(void)
+{
+	int iItem = -1;
+
+	if(m_nSelected == 0)
+		return FALSE;
+
+	while((iItem = ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED)) != -1)
+	{
+		if(!m_pActiveShellBrowser->IsFileReal(iItem))
+			return FALSE;
+	}
+
+	return TRUE;
+}
+
+HRESULT Explorerplusplus::HandleStatusText(void)
+{
+	FolderInfo_t	FolderInfo;
+	int				nTotal;
+	int				nFilesSelected;
+	int				nFoldersSelected;
+	TCHAR			szItemsSelected[64];
+	TCHAR			lpszSizeBuffer[32];
+	TCHAR			szBuffer[64];
+	TCHAR			szTemp[64];
+	TCHAR			*szNumSelected = NULL;
+	int				res;
+
+	nTotal				= m_pActiveShellBrowser->QueryNumItems();
+	nFilesSelected		= m_pActiveShellBrowser->QueryNumSelectedFiles();
+	nFoldersSelected	= m_pActiveShellBrowser->QueryNumSelectedFolders();
+
+	if((nFilesSelected + nFoldersSelected) != 0)
+	{
+		szNumSelected = PrintComma(nFilesSelected + nFoldersSelected);
+
+		if((nFilesSelected + nFoldersSelected) == 1)
+		{
+			LoadString(g_hLanguageModule,IDS_GENERAL_SELECTED_ONEITEM,szTemp,
+				SIZEOF_ARRAY(szTemp));
+
+			/* One item selected. Form:
+			1 item selected */
+			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),
+			_T("%s %s"),szNumSelected,szTemp);
+		}
+		else
+		{
+			LoadString(g_hLanguageModule,IDS_GENERAL_SELECTED_MOREITEMS,szTemp,
+				SIZEOF_ARRAY(szTemp));
+
+			/* More than one item selected. Form:
+			n items selected */
+			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),
+			_T("%s %s"),szNumSelected,szTemp);
+		}
+	}
+	else
+	{
+		szNumSelected = PrintComma(nTotal);
+
+		if(nTotal == 1)
+		{
+			LoadString(g_hLanguageModule,IDS_GENERAL_ONEITEM,szTemp,
+				SIZEOF_ARRAY(szTemp));
+
+			/* Text: '1 item' */
+			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),
+			_T("%s %s"),szNumSelected,szTemp);
+		}
+		else
+		{
+			LoadString(g_hLanguageModule,IDS_GENERAL_MOREITEMS,szTemp,
+				SIZEOF_ARRAY(szTemp));
+
+			/* Text: 'n Items' */
+			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),
+			_T("%s %s"),szNumSelected,szTemp);
+		}
+	}
+
+	SendMessage(m_hStatusBar,SB_SETTEXT,(WPARAM)0|0,(LPARAM)szItemsSelected);
+
+	if(m_pActiveShellBrowser->InVirtualFolder())
+	{
+		LoadString(g_hLanguageModule,IDS_GENERAL_VIRTUALFOLDER,lpszSizeBuffer,
+			SIZEOF_ARRAY(lpszSizeBuffer));
+	}
+	else
+	{
+		m_pActiveShellBrowser->QueryFolderInfo(&FolderInfo);
+
+		if(nFilesSelected != 0)
+		{
+			/* Show size of currently selected files. */
+			FormatSizeString(FolderInfo.TotalSelectionSize,lpszSizeBuffer,SIZEOF_ARRAY(lpszSizeBuffer));
+		}
+		else
+		{
+			/* No files or only folders selected. Don't show any size in the status bar. */
+			StringCchCopy(lpszSizeBuffer,SIZEOF_ARRAY(lpszSizeBuffer),EMPTY_STRING);
+		}
+	}
+
+	SendMessage(m_hStatusBar,SB_SETTEXT,(WPARAM)1|0,(LPARAM)lpszSizeBuffer);
+
+	res = CreateDriveFreeSpaceString(m_CurrentDirectory,szBuffer,SIZEOF_ARRAY(szBuffer));
+
+	if(res == -1)
+		StringCchCopy(szBuffer,SIZEOF_ARRAY(szBuffer),EMPTY_STRING);
+
+	SendMessage(m_hStatusBar,SB_SETTEXT,(WPARAM)2|0,(LPARAM)szBuffer);
+
+	return S_OK;
+}
+
+/*
+RUNS IN CONTEXT OF DIRECTORY MOINTORING WORKER THREAD.
+Possible bugs:
+ - The tab may exist at the point of call that checks
+   whether or not the tab index has been freed. However,
+   it's possible it may not exist directly after.
+   Therefore, use a critical section to ensure a tab cannot
+   be freed until at least this call completes.
+
+   If this runs before the tab is freed, the tab existence
+   check will succeed, the shell browser function will be called
+   and this function will exit.
+   If this runs after the tab is freed, the tab existence
+   check will fail, and the shell browser function won't be called.
+*/
+void Explorerplusplus::DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,
+void *pData)
+{
+	DirectoryAltered_t	*pDirectoryAltered = NULL;
+	Explorerplusplus			*pContainer = NULL;
+
+	EnterCriticalSection(&g_csDirMonCallback);
+
+	pDirectoryAltered = (DirectoryAltered_t *)pData;
+	pContainer = (Explorerplusplus *)pDirectoryAltered->pData;
+
+	/* Does this tab still exist? */
+	if (pContainer->m_bTabsMap[pDirectoryAltered->iIndex])
+	{
+		pContainer->m_pFolderView[pDirectoryAltered->iIndex]->FilesModified(dwAction,
+			szFileName,pDirectoryAltered->iIndex,pDirectoryAltered->iFolderIndex);
+	}
+
+	LeaveCriticalSection(&g_csDirMonCallback);
+}
+
+void Explorerplusplus::CreateViewsMenu(POINT *ptOrigin)
+{
+	UINT	uViewMode;
+	int		ItemToCheck;
+
+	m_pFolderView[m_iObjectIndex]->GetCurrentViewMode(&uViewMode);
+
+	ItemToCheck = GetViewModeMenuId(uViewMode);
+	CheckMenuRadioItem(m_hViewsMenu,IDM_VIEW_THUMBNAILS,IDM_VIEW_EXTRALARGEICONS,
+		ItemToCheck,MF_BYCOMMAND);
+
+	TrackPopupMenu(m_hViewsMenu,TPM_LEFTALIGN,ptOrigin->x,ptOrigin->y,
+		0,m_hContainer,NULL);
+}
+
+int Explorerplusplus::CreateDriveFreeSpaceString(TCHAR *szPath,TCHAR *szBuffer,int nBuffer)
+{
+	ULARGE_INTEGER	TotalNumberOfBytes;
+	ULARGE_INTEGER	TotalNumberOfFreeBytes;
+	ULARGE_INTEGER	BytesAvailableToCaller;
+	TCHAR			szFreeSpace[32];
+	TCHAR			szFree[16];
+	TCHAR			szFreeSpaceString[512];
+
+	if(GetDiskFreeSpaceEx(szPath,&BytesAvailableToCaller,
+	&TotalNumberOfBytes,&TotalNumberOfFreeBytes) == 0)
+	{
+		szBuffer = NULL;
+		return -1;
+	}
+
+	FormatSizeString(TotalNumberOfFreeBytes,szFreeSpace,
+		SIZEOF_ARRAY(szFreeSpace));
+
+	LoadString(g_hLanguageModule,IDS_GENERAL_FREE,szFree,SIZEOF_ARRAY(szFree));
+
+	StringCchPrintf(szFreeSpaceString,SIZEOF_ARRAY(szFreeSpace),
+	_T("%s %s (%.0f%%)"),szFreeSpace,szFree,TotalNumberOfFreeBytes.QuadPart * 100.0 / TotalNumberOfBytes.QuadPart);
+
+	if(nBuffer > lstrlen(szFreeSpaceString))
+		StringCchCopy(szBuffer,nBuffer,szFreeSpaceString);
+	else
+		szBuffer = NULL;
+
+	return lstrlen(szFreeSpaceString);
+}
+
+/*
+ * Returns TRUE if there are any selected items
+ * in the window that currently has focus; FALSE
+ * otherwise.
+ */
+BOOL Explorerplusplus::CheckItemSelection(void)
+{
+	HWND hFocus;
+
+	hFocus = GetFocus();
+
+	if(hFocus == m_hActiveListView)
+	{
+		if(ListView_GetSelectedCount(m_hActiveListView) > 0)
+			return TRUE;
+	}
+	else if(hFocus == m_hTreeView)
+	{
+		if(TreeView_GetSelection(m_hTreeView) != NULL)
+			return TRUE;
+	}
+
+	return FALSE;
+}
+
+/* Checks the version of the specified
+language DLL against the version of the
+main executable and returns TRUE if they
+match. */
+BOOL Explorerplusplus::VerifyLanguageVersion(TCHAR *szLanguageModule)
+{
+	TCHAR szImageName[MAX_PATH];
+	DWORD dwpvProcessLS;
+	DWORD dwpvProcessMS;
+	DWORD dwpvLanguageLS;
+	DWORD dwpvLanguageMS;
+	DWORD dwRet;
+	BOOL bSuccess1;
+	BOOL bSuccess2;
+
+	dwRet = GetCurrentProcessImageName(szImageName,SIZEOF_ARRAY(szImageName));
+
+	if(dwRet != 0)
+	{
+		bSuccess1 = GetFileProductVersion(szImageName,&dwpvProcessLS,&dwpvProcessMS);
+		bSuccess2 = GetFileProductVersion(szLanguageModule,&dwpvLanguageLS,&dwpvLanguageMS);
+
+		if(bSuccess1 && bSuccess2)
+		{
+			if((dwpvProcessLS == dwpvLanguageLS) &&
+				(dwpvProcessMS == dwpvLanguageMS))
+				return TRUE;
+		}
+	}
+
+	return FALSE;
+}
+
+int Explorerplusplus::LookupColumnNameStringIndex(int iColumnId)
+{
+	switch(iColumnId)
+	{
+	case CM_NAME:
+		return IDS_COLUMN_NAME_NAME;
+		break;
+
+	case CM_TYPE:
+		return IDS_COLUMN_NAME_TYPE;
+		break;
+
+	case CM_SIZE:
+		return IDS_COLUMN_NAME_SIZE;
+		break;
+
+	case CM_DATEMODIFIED:
+		return IDS_COLUMN_NAME_DATEMODIFIED;
+		break;
+
+	case CM_ATTRIBUTES:
+		return IDS_COLUMN_NAME_ATTRIBUTES;
+		break;
+
+	case CM_SHORTNAME:
+		return IDS_COLUMN_NAME_SHORTNAME;
+		break;
+
+	case CM_OWNER:
+		return IDS_COLUMN_NAME_OWNER;
+		break;
+
+	case CM_VIRTUALCOMMENTS:
+		return IDS_COLUMN_NAME_VIRTUALCOMMENTS;
+		break;
+
+	case CM_TOTALSIZE:
+		return IDS_COLUMN_NAME_TOTALSIZE;
+		break;
+
+	case CM_FREESPACE:
+		return IDS_COLUMN_NAME_FREESPACE;
+		break;
+
+	case CM_FILESYSTEM:
+		return IDS_COLUMN_NAME_FILESYSTEM;
+		break;
+
+	case CM_VIRTUALTYPE:
+		return IDS_COLUMN_NAME_VIRTUALTYPE;
+		break;
+
+	case CM_NUMPRINTERDOCUMENTS:
+		return IDS_COLUMN_NAME_NUMPRINTERDOCUMENTS;
+		break;
+
+	case CM_PRINTERSTATUS:
+		return IDS_COLUMN_NAME_PRINTERSTATUS;
+		break;
+
+	case CM_PRINTERCOMMENTS:
+		return IDS_COLUMN_NAME_PRINTERCOMMENTS;
+		break;
+
+	case CM_PRINTERLOCATION:
+		return IDS_COLUMN_NAME_PRINTERLOCATION;
+		break;
+
+	case CM_PRINTERMODEL:
+		return IDS_COLUMN_NAME_PRINTERMODEL;
+		break;
+
+	case CM_NETWORKADAPTER_STATUS:
+		return IDS_COLUMN_NAME_NETWORKADAPTER_STATUS;
+		break;
+	}
+
+	return 0;
+}
+
+void Explorerplusplus::OnSelectDefaultColumns()
+{
+	CSetDefaultColumnsDialog SetDefaultColumnsDialog(g_hLanguageModule,IDD_SETDEFAULTCOLUMNS,
+		m_hContainer,this,&m_RealFolderColumnList,&m_MyComputerColumnList,
+		&m_ControlPanelColumnList,&m_PrintersColumnList,
+		&m_NetworkConnectionsColumnList,&m_MyNetworkPlacesColumnList);
+	SetDefaultColumnsDialog.ShowModalDialog();
+}
+
+CStatusBar *Explorerplusplus::GetStatusBar()
+{
+	return m_pStatusBar;
+}
+
+const std::list<Column_t>* Explorerplusplus::GetColumnsList(const int index) const
+{
+	if (index==VALIDATE_CONTROLPANEL_COLUMNS)
+		return &m_ControlPanelColumnList;
+	else if (index==VALIDATE_MYCOMPUTER_COLUMNS)
+		return &m_MyComputerColumnList;
+	else if (index==VALIDATE_PRINTERS_COLUMNS)
+		return &m_PrintersColumnList;
+	else if (index==VALIDATE_NETWORKCONNECTIONS_COLUMNS)
+		return &m_NetworkConnectionsColumnList;
+	else if (index==VALIDATE_MYNETWORKPLACES_COLUMNS)
+		return &m_MyNetworkPlacesColumnList;
+	else if (index==VALIDATE_REALFOLDER_COLUMNS) 
+		return &m_RealFolderColumnList;
+	else
+		return NULL;
+}
+
+const std::list<Column_t>& Explorerplusplus::GetCurrentColumnsList() const
+{
+	if (CompareVirtualFolders(m_CurrentDirectory,CSIDL_DRIVES))
+		return m_MyComputerColumnList;
+	else if (CompareVirtualFolders(m_CurrentDirectory,CSIDL_CONTROLS))
+		return m_ControlPanelColumnList;
+	else if (CompareVirtualFolders(m_CurrentDirectory,CSIDL_CONNECTIONS))
+		return m_NetworkConnectionsColumnList;
+	else if (CompareVirtualFolders(m_CurrentDirectory,CSIDL_NETWORK))
+		return m_MyNetworkPlacesColumnList;
+	else if (CompareVirtualFolders(m_CurrentDirectory,CSIDL_PRINTERS))
+		return m_PrintersColumnList;
+	else 
+		return m_RealFolderColumnList;
+}
+
