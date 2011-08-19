@@ -474,7 +474,7 @@ void Explorerplusplus::OnListViewItemChanged(LPARAM lParam)
 	if(iObjectIndex == -1)
 		return;
 
-	if(m_pShellBrowser[iObjectIndex]->QueryDragging())
+	if(m_pFolderView[iObjectIndex]->QueryDragging())
 		return;
 
 	if(ItemChanged->uChanged == LVIF_STATE &&
@@ -537,7 +537,7 @@ void Explorerplusplus::OnListViewItemChanged(LPARAM lParam)
 		}
 	}
 
-	m_pShellBrowser[iObjectIndex]->UpdateFileSelectionInfo(
+	m_pFolderView[iObjectIndex]->UpdateFileSelectionInfo(
 	(int)ItemChanged->lParam,Selected);
 
 	if((ListView_GetItemCount(m_hActiveListView) - m_nSelected) == m_nSelectedOnInvert)
@@ -914,7 +914,7 @@ void Explorerplusplus::OnListViewGetDisplayInfo(LPARAM lParam)
 		nTabsProcessed++;
 	}
 
-	m_pShellBrowser[iIndex]->OnListViewGetDisplayInfo(lParam);
+	m_pFolderView[iIndex]->OnListViewGetDisplayInfo(lParam);
 
 	return;
 }
@@ -1223,7 +1223,7 @@ HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType
 		object that stops it (i.e. when a file is dragged
 		between tabs). Therefore, need to tell the object
 		that STARTED dragging that dragging has stopped. */
-		m_pShellBrowser[iDragStartObjectIndex]->DragStopped();
+		m_pFolderView[iDragStartObjectIndex]->DragStopped();
 
 		BOOL bInAsyncOp;
 

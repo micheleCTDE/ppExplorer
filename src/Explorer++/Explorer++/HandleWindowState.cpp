@@ -290,7 +290,7 @@ void Explorerplusplus::HandleTabText(int iTab,int iTabId)
 	TCHAR szTabText[MAX_PATH];
 	TCHAR szExpandedTabText[MAX_PATH];
 
-	pidlDirectory = m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
+	pidlDirectory = m_pFolderView[iTabId]->QueryCurrentDirectoryIdl();
 	GetDisplayName(pidlDirectory,szTabText,SHGDN_INFOLDER);
 
 	ReplaceCharacterWithString(szTabText,szExpandedTabText,
@@ -319,7 +319,7 @@ void Explorerplusplus::SetTabIcon(int iTabId)
 	int nTabs;
 	int i = 0;
 
-	pidl = m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
+	pidl = m_pFolderView[iTabId]->QueryCurrentDirectoryIdl();
 
 	nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
 
@@ -342,7 +342,7 @@ void Explorerplusplus::SetTabIcon(int iIndex,int iTabId)
 {
 	LPITEMIDLIST pidl = NULL;
 
-	pidl = m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
+	pidl = m_pFolderView[iTabId]->QueryCurrentDirectoryIdl();
 
 	SetTabIcon(iIndex,iTabId,pidl);
 

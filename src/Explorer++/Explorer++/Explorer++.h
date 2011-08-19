@@ -6,7 +6,7 @@
 #include "Explorer++_internal.h"
 #include "BookmarkHelper.h"
 #include <stack>
-#include "../ShellBrowser/iShellView.h"
+#include "../ShellBrowser/FolderView.h"
 #include "../Helper/FileContextMenuManager.h"
 #include "../Helper/BaseDialog.h"
 #include "../Helper/SetDefaultFileManager.h"
@@ -110,11 +110,11 @@ public:
 	INT_PTR CALLBACK	ApplicationButtonPropertiesProc(HWND hDlg,UINT Msg,WPARAM wParam,LPARAM lParam);
 
 	/* IExplorerplusplus methods. */
-	HWND				GetActiveListView();
-	IShellBrowser2		*GetActiveShellBrowser();
+	HWND							GetActiveListView();
+	CFolderView			 *GetActiveShellBrowser();
 
 	/* Directory modification. */
-	static void			DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,void *pData);
+	static void				DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,void *pData);
 
 	/* IUnknown methods. */
 	HRESULT __stdcall	QueryInterface(REFIID iid,void **ppvObject);
@@ -740,9 +740,8 @@ private:
 	HWND					m_hDrivesToolbar;
 	HWND					m_hApplicationToolbar;
 
-	MyIFolderView2		*m_pFolderView[MAX_TABS];
-	IShellBrowser2		*m_pShellBrowser[MAX_TABS];
-	IShellBrowser2		*m_pActiveShellBrowser;
+	CFolderView				*m_pFolderView[MAX_TABS];
+	CFolderView				*m_pActiveShellBrowser;
 	IDirectoryMonitor *m_pDirMon;
 	CMyTreeView				*m_pMyTreeView;
 	CBookmarkFolder		*m_bfAllBookmarks;

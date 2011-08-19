@@ -13,8 +13,7 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include "IShellView.h"
-#include "iShellBrowser_internal.h"
+#include "FolderView.h"
 #include "../Helper/Helper.h"
 #include "../Helper/FileOperations.h"
 #include "../Helper/DropHandler.h"

@@ -14,8 +14,7 @@
 
 #include "stdafx.h"
 #include <list>
-#include "IShellView.h"
-#include "iShellBrowser_internal.h"
+#include "FolderView.h"
 #include "../Helper/Helper.h"
 #include "../Helper/ShellHelper.h"
 #include "../Helper/Macros.h"

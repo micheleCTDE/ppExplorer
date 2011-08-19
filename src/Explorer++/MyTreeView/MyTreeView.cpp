@@ -76,7 +76,6 @@ HANDLE hIconsThread)
 
 	InitializeDragDropHelpers();
 
-	m_bQueryRemoveCompleted = FALSE;
 	HANDLE hThread = CreateThread(NULL,0,Thread_MonitorAllDrives,this,0,NULL);
 	CloseHandle(hThread);
 
@@ -91,15 +90,13 @@ CMyTreeView::~CMyTreeView()
 }
 
 LRESULT CALLBACK TreeViewProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,
-UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
+																	UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
-	CMyTreeView *pMyTreeView = (CMyTreeView *)dwRefData;
-
+	CMyTreeView *pMyTreeView=(CMyTreeView*)dwRefData;
 	return pMyTreeView->TreeViewProc(hwnd,uMsg,wParam,lParam);
 }
 
-LRESULT CALLBACK CMyTreeView::TreeViewProc(HWND hwnd,
-UINT msg,WPARAM wParam,LPARAM lParam)
+LRESULT CALLBACK CMyTreeView::TreeViewProc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam)
 {
 	switch(msg)
 	{
@@ -1467,12 +1464,13 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 				{
 					DEV_BROADCAST_VOLUME *pdbv=(DEV_BROADCAST_VOLUME*)dbh;
 
-					TCHAR chDrive, szDrive[3];
+					TCHAR chDrive, szDrive[4];
 					int iBitIndex=-1;
 					chDrive=GetFirstDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 					while (iBitIndex!=-1)
 					{
-						StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:"),chDrive);
+						// MUST use "\" in the drive name to allow AddItem() to recognized the path as a disk
+						StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
 
 						if(pdbv->dbcv_flags & DBTF_MEDIA)
 						{	
@@ -1524,52 +1522,21 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 						{
 							pdbHandle = (DEV_BROADCAST_HANDLE *)dbh;
 
-							/* Loop through each of the registered drives to
-							find the one that requested removal. Once it is
-							found, stop monitoring it, close its handle,
-							and allow the operating system to release the drive.
-							Don't remove the drive from the treeview (until it
-							has actually been removed). */
-							for(itr = m_pDriveList.begin();itr != m_pDriveList.end();itr++)
+							/* Loop through each of the registered drives to find the one that requested removal. Once it is
+							found, stop monitoring it, close its handle, and allow the operating system to release the drive.
+							Don't remove the drive from the treeview (until it has actually been removed). */
+							for (itr=m_pDriveList.begin();itr != m_pDriveList.end();itr++)
 							{
-								if(itr->hDrive == pdbHandle->dbch_handle)
+								if (itr->hDrive==pdbHandle->dbch_handle)
 								{
 									m_pDirMon->StopDirectoryMonitor(itr->iMonitorId);
-
-									/* Log the removal. If a device removal failure message
-									is later received, the last entry logged here will be
-									restored. */
-									m_bQueryRemoveCompleted = TRUE;
-									StringCchCopy(m_szQueryRemove,SIZEOF_ARRAY(m_szQueryRemove),itr->szDrive);
 									break;
 								}
 							}
 						}
 						break;
 				}
-
 				return TRUE;
-			}
-			break;
-
-		case DBT_DEVICEQUERYREMOVEFAILED:
-			{
-				/* The device was not removed from the system. */
-				DEV_BROADCAST_HDR				*dbh = NULL;
-				DEV_BROADCAST_HANDLE			*pdbHandle = NULL;
-
-				dbh = (DEV_BROADCAST_HDR *)lParam;
-
-				switch(dbh->dbch_devicetype)
-				{
-					case DBT_DEVTYP_HANDLE:
-						pdbHandle = (DEV_BROADCAST_HANDLE *)dbh;
-
-						if(m_bQueryRemoveCompleted)
-						{
-						}
-						break;
-				}
 			}
 			break;
 
@@ -1590,12 +1557,12 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 						{
 							DEV_BROADCAST_VOLUME *pdbv=(DEV_BROADCAST_VOLUME*)dbh;
 
-							TCHAR chDrive, szDrive[3];
+							TCHAR chDrive, szDrive[4];
 							int iBitIndex=-1;
 							chDrive=GetFirstDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 							while (iBitIndex!=-1)
 							{
-								StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:"),chDrive);
+								StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
 
 								if(pdbv->dbcv_flags & DBTF_MEDIA)
 								{	

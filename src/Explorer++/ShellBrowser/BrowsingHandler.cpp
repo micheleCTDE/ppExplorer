@@ -12,7 +12,7 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include "iShellBrowser_internal.h"
+#include "FolderView.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"

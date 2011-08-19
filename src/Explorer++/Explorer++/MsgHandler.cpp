@@ -919,7 +919,7 @@ void Explorerplusplus::OnTabCtrlGetDispInfo(LPARAM lParam)
 		tcItem.mask = TCIF_PARAM;
 		TabCtrl_GetItem(m_hTabCtrl,nmhdr->idFrom,&tcItem);
 
-		m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectory(SIZEOF_ARRAY(szTabToolTip),
+		m_pFolderView[(int)tcItem.lParam]->QueryCurrentDirectory(SIZEOF_ARRAY(szTabToolTip),
 			szTabToolTip);
 		lpnmtdi->lpszText = szTabToolTip;
 	}
@@ -947,13 +947,13 @@ void Explorerplusplus::OnDrawClipboard(void)
 				// Only deghost the items if the tab they are/were in still exists
 				if (m_bTabsMap[m_iCutTabInternal])
 				{
-					int iItem=m_pShellBrowser[m_iCutTabInternal]->LocateFileItemIndex(strFile.c_str());
+					int iItem=m_pFolderView[m_iCutTabInternal]->LocateFileItemIndex(strFile.c_str());
 
 					/* It is possible that the ghosted file does NOT exist within the current folder.
 					This is the case when (for example), a file is cut, and the folder is changed, 
 					in which case the item is no longer available. */
 					if (iItem!=-1)
-						m_pShellBrowser[m_iCutTabInternal]->DeghostItem(iItem);
+						m_pFolderView[m_iCutTabInternal]->DeghostItem(iItem);
 				}
 			}
 
@@ -1001,19 +1001,19 @@ void Explorerplusplus::HandleDirectoryMonitoring(int iTabId)
 	TCHAR				szRecycleBin[MAX_PATH];
 	int					iDirMonitorId;
 
-	iDirMonitorId		= m_pShellBrowser[iTabId]->GetDirMonitorId();
+	iDirMonitorId		= m_pFolderView[iTabId]->GetDirMonitorId();
 			
 	/* Stop monitoring the directory that was browsed from. */
 	m_pDirMon->StopDirectoryMonitor(iDirMonitorId);
 
-	m_pShellBrowser[iTabId]->QueryCurrentDirectory(SIZEOF_ARRAY(szDirectoryToWatch),
+	m_pFolderView[iTabId]->QueryCurrentDirectory(SIZEOF_ARRAY(szDirectoryToWatch),
 		szDirectoryToWatch);
 
 	GetVirtualFolderParsingPath(CSIDL_BITBUCKET,szRecycleBin);
 
 	/* Don't watch virtual folders (the 'recycle bin' may be an
 	exception to this). */
-	if(m_pShellBrowser[iTabId]->InVirtualFolder())
+	if(m_pFolderView[iTabId]->InVirtualFolder())
 	{
 		iDirMonitorId = -1;
 	}
@@ -1022,7 +1022,7 @@ void Explorerplusplus::HandleDirectoryMonitoring(int iTabId)
 		pDirectoryAltered = (DirectoryAltered_t *)malloc(sizeof(DirectoryAltered_t));
 
 		pDirectoryAltered->iIndex		= iTabId;
-		pDirectoryAltered->iFolderIndex	= m_pShellBrowser[iTabId]->GetFolderIndex();
+		pDirectoryAltered->iFolderIndex	= m_pFolderView[iTabId]->GetFolderIndex();
 		pDirectoryAltered->pData		= this;
 
 		/* Start monitoring the directory that was opened. */
@@ -1030,7 +1030,7 @@ void Explorerplusplus::HandleDirectoryMonitoring(int iTabId)
 		DirectoryAlteredCallback,FALSE,(void *)pDirectoryAltered);
 	}
 
-	m_pShellBrowser[iTabId]->SetDirMonitorId(iDirMonitorId);
+	m_pFolderView[iTabId]->SetDirMonitorId(iDirMonitorId);
 }
 
 void Explorerplusplus::OnTbnDropDown(LPARAM lParam)
@@ -1965,7 +1965,7 @@ void Explorerplusplus::OnAssocChanged(void)
 
 		iIndex = (int)tcItem.lParam;
 
-		m_pShellBrowser[iIndex]->RefreshAllIcons();
+		m_pFolderView[iIndex]->RefreshAllIcons();
 	}
 
 	/* Now, refresh the treeview. */
@@ -2285,7 +2285,7 @@ HWND Explorerplusplus::GetActiveListView()
 	return m_hActiveListView;
 }
 
-IShellBrowser2 *Explorerplusplus::GetActiveShellBrowser()
+CFolderView *Explorerplusplus::GetActiveShellBrowser()
 {
 	return m_pActiveShellBrowser;
 }

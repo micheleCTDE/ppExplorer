@@ -173,9 +173,8 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="FolderView.h" />
     <ClInclude Include="iPathManager.h" />
-    <ClInclude Include="iShellBrowser_internal.h" />
-    <ClInclude Include="iShellView.h" />
     <ClInclude Include="stdafx.h" />
   </ItemGroup>
   <ItemGroup>

@@ -39,13 +39,10 @@
     <ClInclude Include="iPathManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="iShellBrowser_internal.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="iShellView.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="stdafx.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="FolderView.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

@@ -15,8 +15,7 @@
 
 #include "stdafx.h"
 #include <string>
-#include "IShellView.h"
-#include "iShellBrowser_internal.h"
+#include "FolderView.h"
 #include "../Helper/Helper.h"
 #include "../Helper/Controls.h"
 #include "../Helper/RegistrySettings.h"
@@ -30,24 +29,9 @@ BOOL g_bInitialized = FALSE;
 /* IUnknown interface members. */
 HRESULT __stdcall CFolderView::QueryInterface(REFIID iid, void **ppvObject)
 {
-	*ppvObject = NULL;
-
-	if(iid == IID_IFolderView)
-	{
-		*ppvObject = static_cast<MyIFolderView2 *>(this);
-	}
-	else if(iid == IID_IShellBrowser)
-	{
-		*ppvObject = static_cast<IShellBrowser2 *>(this);
-	}
-
-	if(*ppvObject)
-	{
-		AddRef();
-		return S_OK;
-	}
-
-	return E_NOINTERFACE;
+	*ppvObject=this;
+	AddRef();
+	return S_OK;
 }
 
 ULONG __stdcall CFolderView::AddRef(void)
@@ -69,7 +53,7 @@ ULONG __stdcall CFolderView::Release(void)
 }
 
 void InitializeFolderView(HWND hOwner,HWND hListView,
-			MyIFolderView2 **pFolderView,InitialSettings_t *pSettings,
+			CFolderView **pFolderView,InitialSettings_t *pSettings,
 HANDLE hIconThread)
 {
 	*pFolderView = new CFolderView(hOwner,hListView,pSettings,hIconThread);
@@ -88,8 +72,6 @@ CFolderView::CFolderView(HWND hOwner,HWND hListView,
 
 	hr = InitializeDragDropHelpers();
 
-	//if(!SUCCEEDED(hr));
-
 	AllocateInitialItemMemory();
 
 	OSVERSIONINFO VersionInfo;
@@ -104,38 +86,38 @@ CFolderView::CFolderView(HWND hOwner,HWND hListView,
 
 	m_pPathManager			= new CPathManager();
 
-	m_SortMode				= FSM_NAME;
-	m_ViewMode				= VM_ICONS;
-	m_bSortAscending		= TRUE;
-	m_bAutoArrange			= TRUE;
-	m_bShowInGroups			= FALSE;
-	m_bFolderVisited		= FALSE;
-	m_bApplyFilter			= FALSE;
-	m_bFilterCaseSensitive	= FALSE;
-	m_bFilterUseRegex		= FALSE;
-	m_bGridlinesActive		= TRUE;
-	m_bHideRecycleBin		= FALSE;
-	m_bHideSysVolInfo		= FALSE;
+	m_SortMode					=FSM_NAME;
+	m_ViewMode					=VM_ICONS;
+	m_bSortAscending		=TRUE;
+	m_bAutoArrange			=TRUE;
+	m_bShowInGroups			=FALSE;
+	m_bFolderVisited		=FALSE;
+	m_bApplyFilter			=FALSE;
+	m_bFilterCaseSensitive=FALSE;
+	m_bFilterUseRegex		=FALSE;
+	m_bGridlinesActive	=TRUE;
+	m_bHideRecycleBin		=FALSE;
+	m_bHideSysVolInfo		=FALSE;
 
 	/* Internal state. */
-	m_bColumnsPlaced		= false;
-	m_bOverFolder			= FALSE;
-	m_bDragging				= FALSE;
-	m_bVirtualFolder		= FALSE;
-	m_bThumbnailsSetup		= FALSE;
-	m_iDirMonitorId			= -1;
-	m_iParentDirMonitorId	= -1;
-	m_nItemsInInfoList		= 0;
-	m_nInfoListAllocation	= 0;
-	m_bFolderChanging		= FALSE;
-	m_pActiveColumnList		= NULL;
-	m_bPerformingDrag		= FALSE;
-	m_bNotifiedOfTermination	= FALSE;
-	m_bViewSet				= FALSE;
-	m_bNewItemCreated		= FALSE;
-	m_iDropped				= -1;
-	m_iUniqueFolderIndex	= 0;
-	m_pidlDirectory			= NULL;
+	m_bColumnsPlaced		=false;
+	m_bOverFolder				=FALSE;
+	m_bDragging					=FALSE;
+	m_bVirtualFolder		=FALSE;
+	m_bThumbnailsSetup	=FALSE;
+	m_iDirMonitorId			=-1;
+	m_iParentDirMonitorId=-1;
+	m_nItemsInInfoList	=0;
+	m_nInfoListAllocation=0;
+	m_bFolderChanging		=FALSE;
+	m_pActiveColumnList	=NULL;
+	m_bPerformingDrag		=FALSE;
+	m_bNotifiedOfTermination=FALSE;
+	m_bViewSet					=FALSE;
+	m_bNewItemCreated		=FALSE;
+	m_iDropped					=-1;
+	m_iUniqueFolderIndex=0;
+	m_pidlDirectory			=NULL;
 
 	SetUserOptions(pSettings);
 

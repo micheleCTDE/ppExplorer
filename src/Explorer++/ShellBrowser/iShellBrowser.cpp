@@ -9,8 +9,7 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include "IShellView.h"
-#include "iShellBrowser_internal.h"
+#include "FolderView.h"
 #include "../Helper/Helper.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
@@ -19,11 +18,11 @@
 
 void CALLBACK	TimerProc(HWND hwnd,UINT uMsg,UINT_PTR idEvent,DWORD dwTime);
 void CALLBACK	FindIconAPC(ULONG_PTR dwParam);
-BOOL			RemoveFromIconFinderQueue(ListViewInfo_t *pListViewInfo,HANDLE hStopEvent);
+BOOL			RemoveFromIconFinderQueue(FolderListViewInfo_t *pListViewInfo,HANDLE hStopEvent);
 int				GetIconThreadStatus(void);
 void			SetIconThreadStatus(void);
 
-std::list<ListViewInfo_t>	g_pListViewInfoList;
+std::list<FolderListViewInfo_t>	g_pListViewInfoList;
 int					g_nItemsInInfoList;
 int					g_nInfoListAllocation;
 CRITICAL_SECTION	g_icon_cs;
@@ -457,7 +456,7 @@ void CFolderView::AddToIconFinderQueue(LVITEM *plvItem)
 {
 	EnterCriticalSection(&g_icon_cs);
 
-	ListViewInfo_t lvil;
+	FolderListViewInfo_t lvil;
 
 	lvil.hListView	= m_hListView;
 	lvil.iItem		= plvItem->iItem;
@@ -491,8 +490,8 @@ void CFolderView::EmptyIconFinderQueue(void)
 {
 	EnterCriticalSection(&g_icon_cs);
 
-	std::list<ListViewInfo_t>::iterator last;
-	std::list<ListViewInfo_t>::iterator first;
+	std::list<FolderListViewInfo_t>::iterator last;
+	std::list<FolderListViewInfo_t>::iterator first;
 
 	last = g_pListViewInfoList.end();
 
@@ -512,7 +511,7 @@ void CFolderView::EmptyIconFinderQueue(void)
 	LeaveCriticalSection(&g_icon_cs);
 }
 
-BOOL RemoveFromIconFinderQueue(ListViewInfo_t *pListViewInfo,HANDLE hStopEvent)
+BOOL RemoveFromIconFinderQueue(FolderListViewInfo_t *pListViewInfo,HANDLE hStopEvent)
 {
 	BOOL bQueueNotEmpty;
 
@@ -534,7 +533,7 @@ BOOL RemoveFromIconFinderQueue(ListViewInfo_t *pListViewInfo,HANDLE hStopEvent)
 	}
 	else
 	{
-		std::list<ListViewInfo_t>::iterator itr;
+		std::list<FolderListViewInfo_t>::iterator itr;
 
 		itr = g_pListViewInfoList.end();
 
@@ -573,10 +572,10 @@ void SetIconThreadStatus(void)
 /* What happens when a FolderView is destroyed in
 the middle of this procedure:
 As this code only relies on the iItem, pidlFull
-and hListView members of the ListViewInfo_t
+and hListView members of the FolderListViewInfo_t
 structure, there is no inherent danger in deleting
 a FolderView in the middle of this code.
-Since the ListViewInfo_t structure in use CANNOT be
+Since the FolderListViewInfo_t structure in use CANNOT be
 freed or destroyed outside of this code, there is
 no danger in the pidlFull member becoming corrupted
 whilst this code is running.
@@ -588,7 +587,7 @@ is invalid, and so this is not expected to be a
 problem. */
 void CALLBACK FindIconAPC(ULONG_PTR dwParam)
 {
-	ListViewInfo_t	pListViewInfo;
+	FolderListViewInfo_t	pListViewInfo;
 	LVITEM			lvItem;
 	SHFILEINFO		shfi;
 	DWORD_PTR		res = FALSE;
@@ -1714,15 +1713,7 @@ void CFolderView::RefreshAllIcons(void)
 
 void CFolderView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 {
-	/* Note changes made here may have no effect. Since
-	the icon for the cd/dvd/etc. may not have been
-	updated by the time this function is called, it's
-	possible this may not change anything. */
-
-	/* If we are currently not in my computer, this
-	message can be safely ignored (drives are only
-	shown in my computer). */
-	if(CompareVirtualFolders(m_CurDir,CSIDL_DRIVES))
+	if (CompareVirtualFolders(m_CurDir,CSIDL_DRIVES))
 	{
 		switch(wParam)
 		{
@@ -1734,12 +1725,12 @@ void CFolderView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 					{
 						DEV_BROADCAST_VOLUME *pdbv=(DEV_BROADCAST_VOLUME*)dbh;
 
-						TCHAR chDrive, szDrive[3];
+						TCHAR chDrive, szDrive[4];
 						int iBitIndex=-1;
 						chDrive=GetFirstDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 						while (iBitIndex!=-1)
 						{
-							StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:"),chDrive);
+							StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
 
 							if(pdbv->dbcv_flags & DBTF_MEDIA)
 							{	// Media changed (es. new CD)
@@ -1763,12 +1754,12 @@ void CFolderView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 					{
 						DEV_BROADCAST_VOLUME *pdbv=(DEV_BROADCAST_VOLUME*)dbh;
 
-						TCHAR chDrive, szDrive[3];
+						TCHAR chDrive, szDrive[4];
 						int iBitIndex=-1;
 						chDrive=GetFirstDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 						while (iBitIndex!=-1)
 						{
-							StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:"),chDrive);
+							StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
 
 							if(pdbv->dbcv_flags & DBTF_MEDIA)
 							{	// Media changed (es. new CD)

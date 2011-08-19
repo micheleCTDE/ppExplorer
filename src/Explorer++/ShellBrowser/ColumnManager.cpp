@@ -13,7 +13,7 @@
 #include "../Helper/Macros.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/ShellHelper.h"
-#include "iShellBrowser_internal.h"
+#include "FolderView.h"
 
 
 void CFolderView::SetColumnData(int ColumnId,int iItem,int iColumnIndex)

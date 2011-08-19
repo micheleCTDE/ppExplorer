@@ -465,25 +465,17 @@ LRESULT Explorerplusplus::StatusBarMenuSelect(WPARAM wParam,LPARAM lParam)
 
 HRESULT Explorerplusplus::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 {
-	TCITEM tcItem;
-	int nTabs;
-	int i = 0;
-
-	/* Forward this notification out to all tabs (if a
-	tab is currently in my computer, it will need to
-	update its contents). */
-	nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
-
-	for(i = 0;i < nTabs;i++)
+	// Forward this notification out to all tabs
+	int nTabs=TabCtrl_GetItemCount(m_hTabCtrl);
+	for (int i=0; i<nTabs; i++)
 	{
-		tcItem.mask = TCIF_PARAM;
+		TCITEM tcItem;
+		tcItem.mask=TCIF_PARAM;
 		TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
-
-		m_pShellBrowser[(int)tcItem.lParam]->OnDeviceChange(wParam,lParam);
+		m_pFolderView[(int)tcItem.lParam]->OnDeviceChange(wParam,lParam);
 	}
 
-	/* Forward the message to the treeview, so that
-	it can handle the message as well. */
+	// Forward the message to the treeview, so that it can handle the message as well
 	SendMessage(m_hTreeView,WM_DEVICECHANGE,wParam,lParam);
 
 	switch(wParam)
@@ -940,7 +932,7 @@ void *pData)
 	/* Does this tab still exist? */
 	if (pContainer->m_bTabsMap[pDirectoryAltered->iIndex])
 	{
-		pContainer->m_pShellBrowser[pDirectoryAltered->iIndex]->FilesModified(dwAction,
+		pContainer->m_pFolderView[pDirectoryAltered->iIndex]->FilesModified(dwAction,
 			szFileName,pDirectoryAltered->iIndex,pDirectoryAltered->iFolderIndex);
 	}
 

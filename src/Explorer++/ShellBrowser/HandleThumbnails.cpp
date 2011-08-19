@@ -15,16 +15,15 @@
 
 #include "stdafx.h"
 #include <list>
-#include "IShellView.h"
-#include "iShellBrowser_internal.h"
+#include "FolderView.h"
 #include "../Helper/Controls.h"
 #include "../Helper/Helper.h"
 #include "../Helper/FileOperations.h"
 
 
-BOOL RemoveFromThumbnailsFinderQueue(ListViewInfo_t *pListViewInfo,HANDLE hStopEvent);
+BOOL RemoveFromThumbnailsFinderQueue(FolderListViewInfo_t *pListViewInfo,HANDLE hStopEvent);
 
-std::list<ListViewInfo_t>	g_ThumbnailQueue;
+std::list<FolderListViewInfo_t>	g_ThumbnailQueue;
 CRITICAL_SECTION		g_csThumbnails;
 BOOL					g_bcsThumbnailInitialized = FALSE;
 
@@ -116,7 +115,7 @@ void CFolderView::AddToThumbnailFinderQueue(LPARAM lParam)
 {
 	EnterCriticalSection(&g_csThumbnails);
 
-	ListViewInfo_t lvil;
+	FolderListViewInfo_t lvil;
 
 	lvil.hListView	= m_hListView;
 	lvil.iItem		= (int)lParam;
@@ -143,7 +142,7 @@ void CFolderView::SetThumbnailFlag(CItemObject *m_pExtraItemInfo)
 	LeaveCriticalSection(&g_csThumbnails);
 }
 
-BOOL RemoveFromThumbnailsFinderQueue(ListViewInfo_t *pListViewInfo,HANDLE hStopEvent)
+BOOL RemoveFromThumbnailsFinderQueue(FolderListViewInfo_t *pListViewInfo,HANDLE hStopEvent)
 {
 	BOOL bQueueNotEmpty;
 
@@ -157,7 +156,7 @@ BOOL RemoveFromThumbnailsFinderQueue(ListViewInfo_t *pListViewInfo,HANDLE hStopE
 	}
 	else
 	{
-		std::list<ListViewInfo_t>::iterator itr;
+		std::list<FolderListViewInfo_t>::iterator itr;
 
 		itr = g_ThumbnailQueue.end();
 
@@ -210,7 +209,7 @@ void CALLBACK FindThumbnailAPC(ULONG_PTR dwParam)
 	DWORD dwFlags;
 	HRESULT hr;
 	BOOL bQueueNotEmpty;
-	ListViewInfo_t	pListViewInfo;
+	FolderListViewInfo_t	pListViewInfo;
 	CFolderView *pFolderView = NULL;
 
 	pFolderView = reinterpret_cast<CFolderView *>(dwParam);

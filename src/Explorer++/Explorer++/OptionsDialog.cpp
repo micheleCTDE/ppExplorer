@@ -476,8 +476,8 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 							TCITEM tcItem;
 							tcItem.mask	= TCIF_PARAM;
 							TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
-							m_pShellBrowser[(int)tcItem.lParam]->SetHideRecycleBin(m_bHideRecycleBinGlobal);
-							m_pShellBrowser[(int)tcItem.lParam]->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
+							m_pFolderView[(int)tcItem.lParam]->SetHideRecycleBin(m_bHideRecycleBinGlobal);
+							m_pFolderView[(int)tcItem.lParam]->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
 							RefreshTab((int)tcItem.lParam);
 							NListView::ActivateOneClickSelect(m_hListView[(int)tcItem.lParam],m_bOneClickActivate,m_OneClickActivateHoverTime);
 						}
@@ -612,9 +612,9 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 							TCITEM tcItem;
 							tcItem.mask	= TCIF_PARAM;
 							TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
-							if (m_pShellBrowser[(int)tcItem.lParam]->QueryGridlinesActive()!=m_bShowGridlinesGlobal)
+							if (m_pFolderView[(int)tcItem.lParam]->QueryGridlinesActive()!=m_bShowGridlinesGlobal)
 							{
-								m_pShellBrowser[(int)tcItem.lParam]->ToggleGridlines();
+								m_pFolderView[(int)tcItem.lParam]->ToggleGridlines();
 							}
 						}
 

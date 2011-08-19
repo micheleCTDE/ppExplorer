@@ -14,7 +14,7 @@
 #include "../MyTreeView/MyTreeView.h"
 #include "HolderWindow.h"
 #include "MainResource.h"
-#include "../ShellBrowser/iShellView.h"
+#include "../ShellBrowser/FolderView.h"
 
 
 // Used to share global data across the classes within the Explorer++ project
@@ -216,7 +216,7 @@ specific and fixed location within the bitmap). */
 __interface IExplorerplusplus
 {
 	virtual HWND			GetActiveListView();
-	virtual IShellBrowser2	*GetActiveShellBrowser();
+	virtual CFolderView	*GetActiveShellBrowser();
 
 	virtual void			RefreshTab(int iTabId);
 	virtual int				GetCurrentTabId();
@@ -248,8 +248,7 @@ struct BookmarkPropertiesInfo_t
 	void	*pBookmarkHandle;
 };
 
-/* This structure is stored with
-every listview. */
+/* This structure is stored with every listview. */
 struct ListViewInfo_t
 {
 	void	*pContainer;

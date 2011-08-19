@@ -345,11 +345,8 @@ void CMyTreeView::AddItem(TCHAR *szFullFileName)
 	HTREEITEM		hParent;
 	HTREEITEM		hDeskParent;
 
-	/* If the specified item is a drive, it
-	will need to be handled differently,
-	as it is a child of my computer (and
-	as such is not a regular file). */
-	if(PathIsRoot(szFullFileName))
+	// If the specified item is a drive, it will need to be handled differently,
+	if (PathIsRoot(szFullFileName))
 	{
 		AddDrive(szFullFileName);
 	}

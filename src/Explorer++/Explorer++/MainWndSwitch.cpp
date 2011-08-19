@@ -114,12 +114,10 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 			/* Runs in the context of the main thread. Either occurs after the specified tab index
 			has been freed (in which case nothing happens), or before. */
 			if (m_bTabsMap[(int)wParam])
-				m_pShellBrowser[wParam]->DirectoryAltered();
+				m_pFolderView[wParam]->DirectoryAltered();
 			break;
 
 		case WM_USER_RELEASEBROWSER:
-			m_pShellBrowser[(int)wParam]->Release();
-			m_pShellBrowser[(int)wParam] = NULL;
 			m_pFolderView[(int)wParam]->Release();
 			m_pFolderView[(int)wParam] = NULL;
 			break;
