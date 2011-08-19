@@ -22,11 +22,11 @@
 #define WM_USER_GETCOLUMNNAMEINDEX	(WM_APP + 203)
 #define WM_USER_DIRECTORYMODIFIED	(WM_APP + 204)
 
-#define KBYTE					1024
-#define MBYTE					1024 * 1024
-#define GBYTE					1024 * 1024 *1024
+#define KBYTE		1024
+#define MBYTE		1024*1024
+#define GBYTE		1024*1024*1024
 
-#define DEFAULT_MEM_ALLOC			 250
+#define DEFAULT_MEM_ALLOC		 250
 
 #define MEM_ALLOCATION_LEVEL_LOW	1000
 #define MEM_ALLOCATION_LEVEL_MEDIUM	5000
@@ -84,11 +84,6 @@ struct InitialSettings_t
 	std::list<Column_t>	*pPrintersColumnList;
 	std::list<Column_t>	*pNetworkConnectionsColumnList;
 	std::list<Column_t>	*pMyNetworkPlacesColumnList;
-};
-
-struct FolderInfo_t
-{
-	ULARGE_INTEGER TotalSelectionSize;
 };
 
 enum VIEW_MODES
@@ -386,7 +381,7 @@ public:
 	void				UpdateFileSelectionInfo(int,BOOL);
 	HRESULT			CreateHistoryPopup(IN HWND hParent,OUT LPITEMIDLIST *pidl,IN POINT *pt,IN BOOL bBackOrForward);
 	int					SelectFiles(TCHAR *FileNamePattern);
-	void				QueryFolderInfo(FolderInfo_t *pFolderInfo);
+	ULARGE_INTEGER QuerySelectionSize();
 	int					LocateFileItemIndex(const TCHAR *szFileName);
 	BOOL				DeghostItem(int iItem);
 	BOOL				GhostItem(int iItem);
@@ -610,8 +605,8 @@ private:
 	HINSTANCE			m_hResourceModule;
 	HANDLE				m_hIconEvent;
 	TCHAR				m_CurDir[MAX_PATH];
-	ULARGE_INTEGER		m_ulTotalDirSize;
-	ULARGE_INTEGER		m_ulFileSelectionSize;
+	ULARGE_INTEGER	m_ulTotalDirSize;
+	ULARGE_INTEGER	m_ulFileSelectionSize;
 	DWORD				m_dwMajorVersion;
 	int					m_SortMode;
 	UINT				m_ViewMode;
@@ -733,7 +728,6 @@ private:
 	BOOL volatile		m_bBrowsing;
 };
 
-//------------
 
 void InitializeFolderView(HWND hOwner,HWND hListView, CFolderView **pFolderView,
 						  InitialSettings_t *pSettings,HANDLE hIconThread);

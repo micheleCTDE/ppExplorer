@@ -804,100 +804,67 @@ BOOL Explorerplusplus::AreAllSelectedFilesReal(void)
 
 HRESULT Explorerplusplus::HandleStatusText(void)
 {
-	FolderInfo_t	FolderInfo;
-	int				nTotal;
-	int				nFilesSelected;
-	int				nFoldersSelected;
-	TCHAR			szItemsSelected[64];
-	TCHAR			lpszSizeBuffer[32];
-	TCHAR			szBuffer[64];
-	TCHAR			szTemp[64];
-	TCHAR			*szNumSelected = NULL;
-	int				res;
+	TCHAR	szItemsSelected[64];
+	TCHAR	lpszSizeBuffer[32];
+	TCHAR	szBuffer[64];
+	TCHAR	szTemp[64];
+	TCHAR	*szNumSelected=NULL;
+	
+	int nTotal=m_pActiveShellBrowser->QueryNumItems();
+	int nFilesSelected=m_pActiveShellBrowser->QueryNumSelectedFiles();
+	int nFoldersSelected=m_pActiveShellBrowser->QueryNumSelectedFolders();
 
-	nTotal				= m_pActiveShellBrowser->QueryNumItems();
-	nFilesSelected		= m_pActiveShellBrowser->QueryNumSelectedFiles();
-	nFoldersSelected	= m_pActiveShellBrowser->QueryNumSelectedFolders();
-
-	if((nFilesSelected + nFoldersSelected) != 0)
+	if (nFilesSelected+nFoldersSelected)
 	{
-		szNumSelected = PrintComma(nFilesSelected + nFoldersSelected);
-
-		if((nFilesSelected + nFoldersSelected) == 1)
+		szNumSelected=PrintComma(nFilesSelected + nFoldersSelected);
+		if ((nFilesSelected+nFoldersSelected)==1)
 		{
-			LoadString(g_hLanguageModule,IDS_GENERAL_SELECTED_ONEITEM,szTemp,
-				SIZEOF_ARRAY(szTemp));
-
-			/* One item selected. Form:
-			1 item selected */
-			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),
-			_T("%s %s"),szNumSelected,szTemp);
+			LoadString(g_hLanguageModule,IDS_GENERAL_SELECTED_ONEITEM,szTemp,SIZEOF_ARRAY(szTemp));
+			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),_T("%s %s"),szNumSelected,szTemp);
 		}
 		else
 		{
-			LoadString(g_hLanguageModule,IDS_GENERAL_SELECTED_MOREITEMS,szTemp,
-				SIZEOF_ARRAY(szTemp));
-
-			/* More than one item selected. Form:
-			n items selected */
-			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),
-			_T("%s %s"),szNumSelected,szTemp);
+			LoadString(g_hLanguageModule,IDS_GENERAL_SELECTED_MOREITEMS,szTemp,SIZEOF_ARRAY(szTemp));
+			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),_T("%s %s"),szNumSelected,szTemp);
 		}
 	}
 	else
 	{
-		szNumSelected = PrintComma(nTotal);
-
-		if(nTotal == 1)
+		szNumSelected=PrintComma(nTotal);
+		if (nTotal==1)
 		{
-			LoadString(g_hLanguageModule,IDS_GENERAL_ONEITEM,szTemp,
-				SIZEOF_ARRAY(szTemp));
-
-			/* Text: '1 item' */
-			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),
-			_T("%s %s"),szNumSelected,szTemp);
+			LoadString(g_hLanguageModule,IDS_GENERAL_ONEITEM,szTemp,SIZEOF_ARRAY(szTemp));
+			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),_T("%s %s"),szNumSelected,szTemp);
 		}
 		else
 		{
-			LoadString(g_hLanguageModule,IDS_GENERAL_MOREITEMS,szTemp,
-				SIZEOF_ARRAY(szTemp));
-
-			/* Text: 'n Items' */
-			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),
-			_T("%s %s"),szNumSelected,szTemp);
+			LoadString(g_hLanguageModule,IDS_GENERAL_MOREITEMS,szTemp,SIZEOF_ARRAY(szTemp));
+			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),_T("%s %s"),szNumSelected,szTemp);
 		}
 	}
-
 	SendMessage(m_hStatusBar,SB_SETTEXT,(WPARAM)0|0,(LPARAM)szItemsSelected);
 
-	if(m_pActiveShellBrowser->InVirtualFolder())
+	if (m_pActiveShellBrowser->InVirtualFolder())
 	{
-		LoadString(g_hLanguageModule,IDS_GENERAL_VIRTUALFOLDER,lpszSizeBuffer,
-			SIZEOF_ARRAY(lpszSizeBuffer));
+		LoadString(g_hLanguageModule,IDS_GENERAL_VIRTUALFOLDER,lpszSizeBuffer,SIZEOF_ARRAY(lpszSizeBuffer));
 	}
 	else
 	{
-		m_pActiveShellBrowser->QueryFolderInfo(&FolderInfo);
-
-		if(nFilesSelected != 0)
+		if (nFilesSelected)
 		{
-			/* Show size of currently selected files. */
-			FormatSizeString(FolderInfo.TotalSelectionSize,lpszSizeBuffer,SIZEOF_ARRAY(lpszSizeBuffer));
+			// Show size of currently selected files
+			FormatSizeString(m_pActiveShellBrowser->QuerySelectionSize(),lpszSizeBuffer,SIZEOF_ARRAY(lpszSizeBuffer));
 		}
 		else
 		{
-			/* No files or only folders selected. Don't show any size in the status bar. */
+			// No files or only folders selected. Don't show any size in the status bar
 			StringCchCopy(lpszSizeBuffer,SIZEOF_ARRAY(lpszSizeBuffer),EMPTY_STRING);
 		}
 	}
-
 	SendMessage(m_hStatusBar,SB_SETTEXT,(WPARAM)1|0,(LPARAM)lpszSizeBuffer);
 
-	res = CreateDriveFreeSpaceString(m_CurrentDirectory,szBuffer,SIZEOF_ARRAY(szBuffer));
-
-	if(res == -1)
+	if (CreateDriveFreeSpaceString(m_CurrentDirectory,szBuffer,SIZEOF_ARRAY(szBuffer))==-1)
 		StringCchCopy(szBuffer,SIZEOF_ARRAY(szBuffer),EMPTY_STRING);
-
 	SendMessage(m_hStatusBar,SB_SETTEXT,(WPARAM)2|0,(LPARAM)szBuffer);
 
 	return S_OK;

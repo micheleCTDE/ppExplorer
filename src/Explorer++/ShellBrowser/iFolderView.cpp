@@ -52,9 +52,8 @@ ULONG __stdcall CFolderView::Release(void)
 	return m_iRefCount;
 }
 
-void InitializeFolderView(HWND hOwner,HWND hListView,
-			CFolderView **pFolderView,InitialSettings_t *pSettings,
-HANDLE hIconThread)
+void InitializeFolderView(HWND hOwner,HWND hListView,CFolderView **pFolderView,
+			InitialSettings_t *pSettings, HANDLE hIconThread)
 {
 	*pFolderView = new CFolderView(hOwner,hListView,pSettings,hIconThread);
 }
