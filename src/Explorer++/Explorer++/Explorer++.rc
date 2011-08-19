@@ -23,19 +23,20 @@ LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_AUS
 // Dialog
 //
 
-IDD_ABOUT DIALOGEX 0, 0, 230, 160
+IDD_ABOUT DIALOGEX 0, 0, 231, 161
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About Explorer++"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
     DEFPUSHBUTTON   "OK",IDOK,90,141,50,14
     CONTROL         231,IDC_ABOUT_STATIC_IMAGE,"Static",SS_BITMAP,0,0,16,14,WS_EX_STATICEDGE
-    LTEXT           "Explorer++ Version %s [bp158] - %s",IDC_STATIC_VERSIONNUMBER,5,63,221,8
+    LTEXT           "Explorer++ Version %s - %s",IDC_STATIC_VERSIONNUMBER,5,63,221,8
     LTEXT           "Build Time: %s",IDC_STATIC_BUILDTIME,5,75,221,8
     LTEXT           "Copyright © 2010-2011 Michele Calgaro",IDC_STATIC,5,88,150,8
-    LTEXT           "Original Explorer++ code by David Erceg (© 2005-2011)",IDC_STATIC,5,97,189,8
+    CONTROL         "",IDC_STATIC_ETCHEDHORZ,"Static",SS_ETCHEDHORZ,5,99,220,1
+    LTEXT           "Original Explorer++ code by David Erceg (© 2005-2011)",IDC_STATIC,5,102,189,8
     CONTROL         "<a href=""http://www.explorerplusplus.com"">www.explorerplusplus.com</a>",IDC_SITELINK,
-                    "SysLink",WS_TABSTOP,5,110,91,12
+                    "SysLink",WS_TABSTOP,5,111,91,12
     LTEXT           "This program is freeware and released under the GNU General Public License",IDC_STATIC,5,122,181,17
 END
 
@@ -434,8 +435,8 @@ GUIDELINES DESIGNINFO
 BEGIN
     IDD_ABOUT, DIALOG
     BEGIN
-        RIGHTMARGIN, 227
-        BOTTOMMARGIN, 159
+        RIGHTMARGIN, 228
+        BOTTOMMARGIN, 160
     END
 
     IDD_OPTIONS_GENERAL, DIALOG
