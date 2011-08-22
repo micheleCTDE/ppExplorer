@@ -309,7 +309,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case TABTOOLBAR_CLOSE:
 		case IDM_FILE_CLOSETAB:
-			OnCloseTab();
+			CloseTab(TabCtrl_GetCurSel(m_hTabCtrl));
 			break;
 
 		case IDM_FILE_CLONEWINDOW:
@@ -941,11 +941,11 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			break;
 
 		case IDA_NEXTTAB:
-			SelectAdjacentTab(TRUE);
+			SelectAdjacentTab(true);
 			break;
 
 		case IDA_PREVIOUSTAB:
-			SelectAdjacentTab(FALSE);
+			SelectAdjacentTab(false);
 			break;
 
 		case IDA_ADDRESSBAR:
@@ -975,42 +975,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDA_HOME:
 			OnHome();
-			break;
-
-		case IDA_TAB1:
-			OnSelectTab(0);
-			break;
-
-		case IDA_TAB2:
-			OnSelectTab(1);
-			break;
-
-		case IDA_TAB3:
-			OnSelectTab(2);
-			break;
-
-		case IDA_TAB4:
-			OnSelectTab(3);
-			break;
-
-		case IDA_TAB5:
-			OnSelectTab(4);
-			break;
-
-		case IDA_TAB6:
-			OnSelectTab(5);
-			break;
-
-		case IDA_TAB7:
-			OnSelectTab(6);
-			break;
-
-		case IDA_TAB8:
-			OnSelectTab(7);
-			break;
-
-		case IDA_LASTTAB:
-			OnSelectTab(-1);
 			break;
 
 		case TOOLBAR_VIEWS:

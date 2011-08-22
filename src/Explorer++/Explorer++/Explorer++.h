@@ -343,7 +343,7 @@ private:
 	int						m_iRefCount;
 
 	/* Internal private functions. */
-	void					OnTabChangeInternal(BOOL bSetFocus);
+	void					OnTabChangeInternal();
 	void					UpdateArrangeMenuItems(void);
 
 	/* <----Private message handlers.----> */
@@ -423,8 +423,6 @@ private:
 	void					OnGroupBy(const int iSortMode);
 	void					OnHome(void);
 	void					OnNavigateUp(void);
-	void					OnSelectTab(int iTab);
-	void					OnSelectTab(int iTab,BOOL bSetFocus);
 
 	/* ListView private message handlers. */
 	void					OnListViewMButtonDown(WPARAM wParam,LPARAM lParam);
@@ -488,12 +486,11 @@ private:
 	void					OnTreeViewHolderWindowTimer(void);
 
 	/* Tabs. */
-	void					SelectAdjacentTab(BOOL bNextTab);
+	void					SelectAdjacentTab(const bool bNextTab);
 	HRESULT				CreateNewTab(TCHAR *TabDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex);
 	HRESULT				CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex);
 	void					InsertNewTab(LPITEMIDLIST pidlDirectory,int iNewTabIndex,int iTabId);
 	void					CloseTab(const int TabIndex);
-	void					OnCloseTab(void);
 	HRESULT				RestoreTabs(ILoadSave *pLoadSave);
 	void					RefreshTab(int iTabId);
 	void					RefreshCurrentTab();
@@ -895,10 +892,6 @@ private:
 
 	std::list<ViewMode_t>	m_ViewModes;
 
-	/* Internal tab state. */
-	bool					m_bTabsMap[MAX_TABS];
-	std::stack<ClosedTabInfo_t>	m_closedTabs; // Data for "Reopen Closed Tab"
-
 	/* User options variables. */
 	BOOL					m_bShowFolders;
 	BOOL					m_bShowAddressBar;
@@ -989,7 +982,10 @@ private:
 	int						m_RenamingEditingStage;
 	BOOL					m_bRenamingDrive;
 
-	/* Tab handler data. */
+	/* Internal tab state. */
+	bool					m_bTabsMap[MAX_TABS];
+	std::stack<ClosedTabInfo_t>	m_ClosedTabs; 
+	std::stack<int>	m_TabHistory; 
 	BOOL					m_bTabBeenDragged;
 	RECT					m_rcDraggedTab;
 	int						m_iTabMenuItem;

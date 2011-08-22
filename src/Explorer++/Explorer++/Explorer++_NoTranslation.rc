@@ -55,15 +55,6 @@ IDB_ABOUT               BITMAP                  "res\\About Image.bmp"
 
 IDR_MAINACCELERATORS ACCELERATORS
 BEGIN
-    "1",            IDA_TAB1,               VIRTKEY, CONTROL, NOINVERT
-    "2",            IDA_TAB2,               VIRTKEY, CONTROL, NOINVERT
-    "3",            IDA_TAB3,               VIRTKEY, CONTROL, NOINVERT
-    "4",            IDA_TAB4,               VIRTKEY, CONTROL, NOINVERT
-    "5",            IDA_TAB5,               VIRTKEY, CONTROL, NOINVERT
-    "6",            IDA_TAB6,               VIRTKEY, CONTROL, NOINVERT
-    "7",            IDA_TAB7,               VIRTKEY, CONTROL, NOINVERT
-    "8",            IDA_TAB8,               VIRTKEY, CONTROL, NOINVERT
-    "9",            IDA_LASTTAB,            VIRTKEY, CONTROL, NOINVERT
     "B",            IDM_BOOKMARKS_ORGANIZEBOOKMARKS, VIRTKEY, CONTROL, NOINVERT
     "D",            IDM_BOOKMARKS_BOOKMARKTHISTAB, VIRTKEY, CONTROL, NOINVERT
     "D",            IDA_ADDRESSBAR,         VIRTKEY, ALT, NOINVERT

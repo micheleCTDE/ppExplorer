@@ -148,10 +148,8 @@ HRESULT Explorerplusplus::RestoreTabs(ILoadSave *pLoadSave)
 
 	// Set the focus back to the tab that had the focus when the program was last closed
 	TabCtrl_SetCurSel(m_hTabCtrl,m_iLastSelectedTab);
-
-	m_iTabSelectedItem = m_iLastSelectedTab;
-
-	OnTabChangeInternal(TRUE);
+	m_iTabSelectedItem=m_iLastSelectedTab;
+	OnTabChangeInternal();
 
 	return S_OK;
 }

@@ -218,13 +218,10 @@ HINSTANCE CBaseDialog::GetInstance() const
 
 INT_PTR CBaseDialog::ShowModalDialog()
 {
-	/* Explicitly disallow the creation of another
-	dialog from this object while a modeless dialog
-	is been shown. */
-	if(m_bShowingModelessDialog)
-	{
+	/* Explicitly disallow the creation of another dialog from this object while a modeless
+	dialog is been shown. */
+	if (m_bShowingModelessDialog)
 		return -1;
-	}
 
 	return DialogBoxParam(m_hInstance,MAKEINTRESOURCE(m_iResource),
 		m_hParent,BaseDialogProcStub,reinterpret_cast<LPARAM>(this));

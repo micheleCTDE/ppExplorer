@@ -1658,7 +1658,7 @@ void Explorerplusplus::OnAppCommand(WPARAM wParam,LPARAM lParam)
 
 	case APPCOMMAND_CLOSE:
 		SendMessage(m_hContainer,WM_CANCELMODE,0,0);
-		OnCloseTab();
+		CloseTab(TabCtrl_GetCurSel(m_hTabCtrl));
 		break;
 
 	case APPCOMMAND_COPY:

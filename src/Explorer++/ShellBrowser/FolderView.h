@@ -88,62 +88,57 @@ struct InitialSettings_t
 
 enum VIEW_MODES
 {
-	VM_ICONS				= 1,
-	VM_SMALLICONS			= 2,
-	VM_LIST					= 3,
-	VM_DETAILS				= 4,
-	VM_TILES				= 5,
-	VM_THUMBNAILS			= 6,
-	VM_EXTRALARGEICONS		= 7,
-	VM_LARGEICONS			= 8,
+	VM_ICONS					=1,
+	VM_SMALLICONS			=2,
+	VM_LIST						=3,
+	VM_DETAILS				=4,
+	VM_TILES					=5,
+	VM_THUMBNAILS			=6,
+	VM_EXTRALARGEICONS=7,
+	VM_LARGEICONS			=8,
 };
 
 enum ColumnsNames
 {
-	CM_NAME					= 1,
-	CM_SIZE					= 2,
-	CM_TYPE					= 3,
-	CM_DATEMODIFIED			= 4,
-	CM_ATTRIBUTES			= 5,
-	CM_SHORTNAME			= 6,   //8.3 name
-	CM_OWNER				= 7,
-	CM_TOTALSIZE			= 8,
-	CM_FREESPACE			= 9,
-	CM_FILESYSTEM			= 10,
-	CM_VIRTUALTYPE			= 11,
-	CM_VIRTUALCOMMENTS		= 12,
-	CM_NUMPRINTERDOCUMENTS	= 13,
-	CM_PRINTERSTATUS		= 14,
-	CM_PRINTERCOMMENTS		= 15,
-	CM_PRINTERLOCATION		= 16,
-	CM_PRINTERMODEL			= 17,
-	CM_NETWORKADAPTER_STATUS= 18
+	CM_NAME									=1,
+	CM_SIZE									=2,
+	CM_TYPE									=3,
+	CM_DATEMODIFIED					=4,
+	CM_ATTRIBUTES						=5,
+	CM_SHORTNAME						=6,   //8.3 name
+	CM_OWNER								=7,
+	CM_TOTALSIZE						=8,
+	CM_FREESPACE						=9,
+	CM_FILESYSTEM						=10,
+	CM_VIRTUALTYPE					=11,
+	CM_VIRTUALCOMMENTS			=12,
+	CM_NUMPRINTERDOCUMENTS	=13,
+	CM_PRINTERSTATUS				=14,
+	CM_PRINTERCOMMENTS			=15,
+	CM_PRINTERLOCATION			=16,
+	CM_PRINTERMODEL					=17,
+	CM_NETWORKADAPTER_STATUS=18
 };
 
 enum SORT_MODES
 {
-	FSM_NAME				= 1,
-	FSM_SIZE				= 2,
-	FSM_TYPE				= 3,
-	FSM_DATEMODIFIED		= 4,
-	FSM_ATTRIBUTES			= 5,
-	FSM_SHORTNAME			= 6,
-	FSM_OWNER				= 7,
-	FSM_TOTALSIZE			= 8,
-	FSM_FREESPACE			= 9,
-	FSM_FILESYSTEM			= 10,
-	FSM_VIRTUALTYPE			= 11,
-	FSM_VIRTUALCOMMENTS		= 12,
-	FSM_NUMPRINTERDOCUMENTS	= 13,
-	FSM_PRINTERSTATUS		= 14,
-	FSM_PRINTERCOMMENTS		= 15,
-	FSM_PRINTERLOCATION		= 16,
-	FSM_NETWORKADAPTER_STATUS	= 18
-};
-
-struct Filter_t
-{
-	TCHAR *pszFilter;
+	FSM_NAME								 =1,
+	FSM_SIZE								 =2,
+	FSM_TYPE								 =3,
+	FSM_DATEMODIFIED				 =4,
+	FSM_ATTRIBUTES					 =5,
+	FSM_SHORTNAME						 =6,
+	FSM_OWNER								 =7,
+	FSM_TOTALSIZE						 =8,
+	FSM_FREESPACE						 =9,
+	FSM_FILESYSTEM					 =10,
+	FSM_VIRTUALTYPE					 =11,
+	FSM_VIRTUALCOMMENTS			 =12,
+	FSM_NUMPRINTERDOCUMENTS	 =13,
+	FSM_PRINTERSTATUS				 =14,
+	FSM_PRINTERCOMMENTS			 =15,
+	FSM_PRINTERLOCATION			 =16,
+	FSM_NETWORKADAPTER_STATUS=18
 };
 
 struct DroppedFile_t
@@ -163,9 +158,6 @@ struct TypeGroup_t
 {
 	TCHAR szHeader[512];
 	int iGroupId;
-
-	/* Used to record the number of items in this group.
-	Mimics the feature available in Windows Vista and later. */
 	int nItems;
 };
 
@@ -173,15 +165,8 @@ struct AwaitingAdd_t
 {
 	int		iItem;
 	int		iItemInternal;
-
 	BOOL	bPosition;
 	int		iAfter;
-};
-
-struct AwaitingRename_t
-{
-	int		iItemInternal;
-	TCHAR	szNewFileName[MAX_PATH];
 };
 
 struct DraggedFile_t
@@ -189,12 +174,6 @@ struct DraggedFile_t
 	TCHAR szFileName[MAX_PATH];
 };
 
-struct Columns_t
-{
-	int iColumnId;
-	TCHAR ColumnText[256];
-	BOOL bActive;
-};
 
 class CItemObject
 {
@@ -207,15 +186,12 @@ public:
 	BOOL			bThumbnailRetreived;
 	int				iIcon;
 
-	/* These are only used for drives. They are
-	needed for when a drive is removed from the
-	system, in which case the drive name is needed
-	so that the removed drive can be found. */
+	/* These are only used for drives. They are needed for when a drive is removed from the
+	system, in which case the drive name is needed so that the removed drive can be found. */
 	BOOL			bDrive;
 	TCHAR			szDrive[4];
 
-	/* Used for temporary sorting in details mode (i.e.
-	when items need to be rearranged). */
+	// Used for temporary sorting in details mode (i.e. when items need to be rearranged)
 	int				iRelativeSort;
 };
 
@@ -572,8 +548,6 @@ private:
 	void				QueryFullItemNameInternal(int iItemInternal,TCHAR *szFullFileName);
 
 
-
-
 	/* ------ Internal state. ------ */
 
 	int					m_iRefCount;
@@ -654,15 +628,14 @@ private:
 	std::list<AlteredFile_t>	m_AlteredList;
 	std::list<Added_t>	m_FilesAdded;
 
-	/* Stores information on files that have
-	been created and are awaiting insertion
+	/* Stores information on files that have been created and are awaiting insertion
 	into the listview. */
 	std::list<AwaitingAdd_t>	m_AwaitingAddList;
 	int					m_nAwaitingAdd;
 
 	/* Shell new. */
 	BOOL				m_bNewItemCreated;
-	LPITEMIDLIST		m_pidlNewItem;
+	LPITEMIDLIST	m_pidlNewItem;
 	int					m_iIndexNewItem;
 
 	/* File selection. */
@@ -719,13 +692,13 @@ private:
 	int					m_iGroupId;
 
 	/* Filtering related data. */
-	std::list<int>		m_FilteredItemsList;
+	std::list<int>m_FilteredItemsList;
 	TCHAR				m_szFilterPattern[512];
-	std::wregex			m_rxFilterPattern;
+	std::wregex	m_rxFilterPattern;
 	BOOL				m_bApplyFilter;
 	BOOL				m_bFilterCaseSensitive;
 	BOOL				m_bFilterUseRegex;
-	BOOL volatile		m_bBrowsing;
+	BOOL 				m_bBrowsing;
 };
 
 

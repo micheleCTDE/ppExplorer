@@ -30,20 +30,17 @@
 
 const TCHAR CMassRenameDialogPersistentSettings::SETTINGS_KEY[] = _T("MassRename");
 
-CMassRenameDialog::CMassRenameDialog(HINSTANCE hInstance,
-	int iResource,HWND hParent,std::list<std::wstring> FullFilenameList,
-	CFileActionHandler *pFileActionHandler) :
+CMassRenameDialog::CMassRenameDialog(HINSTANCE hInstance,int iResource,HWND hParent,
+					std::list<std::wstring> FullFilenameList,CFileActionHandler *pFileActionHandler) :
 CBaseDialog(hInstance,iResource,hParent,true)
 {
-	m_FullFilenameList = FullFilenameList;
-	m_pFileActionHandler = pFileActionHandler;
-
-	m_pmrdps = &CMassRenameDialogPersistentSettings::GetInstance();
+	m_FullFilenameList=FullFilenameList;
+	m_pFileActionHandler=pFileActionHandler;
+	m_pmrdps=&CMassRenameDialogPersistentSettings::GetInstance();
 }
 
 CMassRenameDialog::~CMassRenameDialog()
 {
-
 }
 
 BOOL CMassRenameDialog::OnInitDialog()
@@ -63,6 +60,10 @@ BOOL CMassRenameDialog::OnInitDialog()
 	ImageList_Destroy(himl);
 
 	HWND hListView = GetDlgItem(m_hDlg,IDC_MASSRENAME_FILELISTVIEW);
+
+	LONG Style;
+	Style = GetWindowLong(hListView,GWL_STYLE);
+	SetWindowLongPtr(hListView,GWL_STYLE,Style|LVS_SHAREIMAGELISTS);
 
 	SetWindowTheme(hListView,L"Explorer",NULL);
 	ListView_SetExtendedListViewStyleEx(hListView,

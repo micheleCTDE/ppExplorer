@@ -1355,26 +1355,23 @@ void Explorerplusplus::OnListViewFileRename(void)
 			ListView_EditLabel(m_hActiveListView,iSelected);
 		}
 	}
-	else if(nSelected > 1)
+	else if (nSelected>1)
 	{
 		std::list<std::wstring>	FullFilenameList;
 		TCHAR szFullFilename[MAX_PATH];
-		int iIndex = -1;
 
-		for(int i = 0;i < nSelected;i++)
+		for (int i=0; i<nSelected; i++)
 		{
-			iIndex = ListView_GetNextItem(m_hActiveListView,
-				iIndex,LVNI_SELECTED);
-
-			if(iIndex != -1)
+			int iIndex=ListView_GetNextItem(m_hActiveListView,-1,LVNI_SELECTED);
+			if (iIndex!=-1)
 			{
 				m_pActiveShellBrowser->QueryFullItemName(iIndex,szFullFilename);
 				FullFilenameList.push_back(szFullFilename);
 			}
 		}
 
-		CMassRenameDialog CMassRenameDialog(g_hLanguageModule,IDD_MASSRENAME,
-			m_hContainer,FullFilenameList,&m_FileActionHandler);
+		CMassRenameDialog CMassRenameDialog(g_hLanguageModule,IDD_MASSRENAME,m_hContainer,
+																				FullFilenameList,&m_FileActionHandler);
 		CMassRenameDialog.ShowModalDialog();
 	}
 }

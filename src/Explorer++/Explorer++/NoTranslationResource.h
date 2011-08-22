@@ -42,15 +42,6 @@
 #define IDA_FILE_RENAME                 40377
 #define IDM_TOOLS_SEARCH                40417
 #define IDA_HOME                        40420
-#define IDA_TAB1                        40423
-#define IDA_TAB2                        40424
-#define IDA_TAB3                        40425
-#define IDA_TAB4                        40426
-#define IDA_TAB5                        40427
-#define IDA_TAB6                        40428
-#define IDA_TAB7                        40429
-#define IDA_TAB8                        40430
-#define IDA_LASTTAB                     40431
 
 // Next default values for new objects
 // 

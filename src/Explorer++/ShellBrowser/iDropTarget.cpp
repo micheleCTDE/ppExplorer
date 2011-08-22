@@ -498,7 +498,6 @@ DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect)
 	return S_OK;
 }
 
-/* TODO: This isn't declared. */
 int CALLBACK SortTemporaryStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 {
 	CFolderView	*pFolderView=(CFolderView *)lParamSort;

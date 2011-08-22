@@ -133,13 +133,10 @@ HRESULT _stdcall Explorerplusplus::DragOver(DWORD grfKeyState,POINTL pt,DWORD *p
 			}
 			else if(g_bTabDragTimerElapsed)
 			{
-				m_iTabSelectedItem = iTab;
-
+				m_iTabSelectedItem=iTab;
 				TabCtrl_SetCurSel(m_hTabCtrl,m_iTabSelectedItem);
-
-				OnTabChangeInternal(TRUE);
-
-				g_bTabDragTimerElapsed = FALSE;
+				OnTabChangeInternal();
+				g_bTabDragTimerElapsed=FALSE;
 			}
 		}
 		else

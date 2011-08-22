@@ -49,8 +49,8 @@ int Explorerplusplus::GenerateUniqueTabId(void)
 	return -1;
 }
 
-HRESULT Explorerplusplus::CreateNewTab(TCHAR *TabDirectory,
-								InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex)
+HRESULT Explorerplusplus::CreateNewTab(TCHAR *TabDirectory,InitialSettings_t *pSettings,
+											BOOL bSwitchToNewTab,int *pTabObjectIndex)
 {
 	// Expand the path (in the event that it contains embedded environment variables)
 	TCHAR szExpandedPath[MAX_PATH];
@@ -70,7 +70,7 @@ HRESULT Explorerplusplus::CreateNewTab(TCHAR *TabDirectory,
 }
 
 HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSettings_t *pSettings,
-									   BOOL bSwitchToNewTab,int *pTabObjectIndex)
+											BOOL bSwitchToNewTab,int *pTabObjectIndex)
 {
 	if(!CheckIdl(pidlDirectory) || !IsIdlDirectory(pidlDirectory))
 		return E_FAIL;
@@ -185,123 +185,59 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 	return S_OK;
 }
 
-void Explorerplusplus::OnTabChangeInternal(BOOL bSetFocus)
+void Explorerplusplus::OnTabChangeInternal()
 {
-	TCITEM tcItem;
+	ShowWindow(m_hActiveListView,SW_HIDE);   // Hide the old listview
 
-	tcItem.mask = TCIF_PARAM;
+	TCITEM tcItem;
+	tcItem.mask=TCIF_PARAM;
 	TabCtrl_GetItem(m_hTabCtrl,m_iTabSelectedItem,&tcItem);
 
-	/* Hide the old listview. */
-	ShowWindow(m_hActiveListView,SW_HIDE);
+	m_iObjectIndex=(int)tcItem.lParam;
+	m_hActiveListView=m_hListView[m_iObjectIndex];
+	m_pActiveShellBrowser=m_pFolderView[m_iObjectIndex];
+	m_nSelected=m_pActiveShellBrowser->QueryNumSelected();
 
-	m_iObjectIndex = (int)tcItem.lParam;
-
-	m_hActiveListView		= m_hListView[m_iObjectIndex];
-	m_pActiveShellBrowser	= m_pFolderView[m_iObjectIndex];
-
-	/* The selected tab has changed, so update the current
-	directory. Although this is not needed internally, context
-	menu extensions may need the current directory to be
-	set correctly. */
-	m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(m_CurrentDirectory),
-		m_CurrentDirectory);
+	/* The selected tab has changed, so update the current directory. Although this is not needed
+	internally, context menu extensions may need the current directory to be set correctly. */
+	m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(m_CurrentDirectory),m_CurrentDirectory);
 	SetCurrentDirectory(m_CurrentDirectory);
-
-	m_nSelected = m_pActiveShellBrowser->QueryNumSelected();
 
 	UpdateArrangeMenuItems();
 	UpdateWindowStates();
-
-	/* Show the new listview. */
-	ShowWindow(m_hActiveListView,SW_SHOW);
-
-	if(bSetFocus)
-	{
-		SetFocus(m_hActiveListView);
-	}
+	ShowWindow(m_hActiveListView,SW_SHOW);		// Show the new listview
+	SetFocus(m_hActiveListView);
 }
 
 void Explorerplusplus::RefreshAllTabs(void)
 {
-	int i = 0;
-	int NumTabs;
-	TCITEM tcItem;
-	int iIndex;
-
-	NumTabs = TabCtrl_GetItemCount(m_hTabCtrl);
-
-	for(i = 0;i < NumTabs;i++)
+	int NumTabs=TabCtrl_GetItemCount(m_hTabCtrl);
+	for (int i=0; i<NumTabs; i++)
 	{
-		tcItem.mask = TCIF_PARAM;
+		TCITEM tcItem;
+		tcItem.mask=TCIF_PARAM;
 		TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
-		iIndex = (int)tcItem.lParam;
-
-		RefreshTab(iIndex);
+		RefreshTab((int)tcItem.lParam);
 	}
 }
 
-void Explorerplusplus::SelectAdjacentTab(BOOL bNextTab)
+void Explorerplusplus::SelectAdjacentTab(const bool bNextTab)
 {
-	int nTabs;
-
-	nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
-
-	if(bNextTab)
-	{
-		/* If this is the last tab in the order,
-		wrap the selection back to the start. */
-		if(m_iTabSelectedItem == (nTabs - 1))
-			m_iTabSelectedItem = 0;
-		else
-			m_iTabSelectedItem++;
+	int nTabs=TabCtrl_GetItemCount(m_hTabCtrl);
+	if (bNextTab)
+	{ // Forward
+		m_iTabSelectedItem++;
+		if (m_iTabSelectedItem>=nTabs)
+			m_iTabSelectedItem=0;
 	}
 	else
-	{
-		/* If this is the first tab in the order,
-		wrap the selection back to the end. */
-		if(m_iTabSelectedItem == 0)
-			m_iTabSelectedItem = nTabs - 1;
-		else
-			m_iTabSelectedItem--;
+	{ // Back
+		m_iTabSelectedItem--;
+		if (m_iTabSelectedItem<0)
+			m_iTabSelectedItem=nTabs-1;
 	}
-
 	TabCtrl_SetCurSel(m_hTabCtrl,m_iTabSelectedItem);
-
-	OnTabChangeInternal(TRUE);
-}
-
-void Explorerplusplus::OnSelectTab(int iTab)
-{
-	return OnSelectTab(iTab,TRUE);
-}
-
-void Explorerplusplus::OnSelectTab(int iTab,BOOL bSetFocus)
-{
-	int nTabs;
-
-	nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
-
-	if(iTab == -1)
-	{
-		m_iTabSelectedItem = nTabs - 1;
-	}
-	else
-	{
-		if(iTab < nTabs)
-			m_iTabSelectedItem = iTab;
-		else
-			m_iTabSelectedItem = nTabs - 1;
-	}
-
-	TabCtrl_SetCurSel(m_hTabCtrl,m_iTabSelectedItem);
-
-	OnTabChangeInternal(bSetFocus);
-}
-
-void Explorerplusplus::OnCloseTab(void)
-{
-	CloseTab(TabCtrl_GetCurSel(m_hTabCtrl));
+	OnTabChangeInternal();
 }
 
 void Explorerplusplus::CloseTab(const int TabIndex)
@@ -318,7 +254,7 @@ void Explorerplusplus::CloseTab(const int TabIndex)
 
 	ClosedTabInfo_t closedTabInfo;
 	m_pFolderView[iInternalIndex]->QueryCurrentDirectory(MAX_PATH,closedTabInfo.szDirectory);
-	m_closedTabs.push(closedTabInfo);
+	m_ClosedTabs.push(closedTabInfo);
 	lEnableMenuItem(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,TRUE);
 
 	EnterCriticalSection(&g_csDirMonCallback);
@@ -356,7 +292,7 @@ void Explorerplusplus::CloseTab(const int TabIndex)
 			TabCtrl_SetCurSel(m_hTabCtrl,m_iTabSelectedItem);
 		}
 
-		OnTabChangeInternal(TRUE);
+		OnTabChangeInternal();
 	}
 	else
 	{
@@ -405,9 +341,8 @@ void Explorerplusplus::RefreshCurrentTab()
 
 void Explorerplusplus::OnTabSelectionChange(void)
 {
-	m_iTabSelectedItem = TabCtrl_GetCurSel(m_hTabCtrl);
-
-	OnTabChangeInternal(TRUE);
+	m_iTabSelectedItem=TabCtrl_GetCurSel(m_hTabCtrl);
+	OnTabChangeInternal();
 }
 
 LRESULT CALLBACK TabSubclassProcStub(HWND hwnd,UINT uMsg,
@@ -604,7 +539,7 @@ void Explorerplusplus::OnTabCtrlRButtonUp(WPARAM wParam,LPARAM lParam)
 
 		m_iTabMenuItem = iTabHit;
 
-		if (m_closedTabs.size() == 0)
+		if (m_ClosedTabs.size() == 0)
 			lEnableMenuItem(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,FALSE);
 
 		Command = TrackPopupMenu(m_hTabRightClickMenu,
@@ -842,42 +777,10 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 		if (GetKeyState(VK_CONTROL) & 0x80)
 		{
 			// If CTRL is pressed, switch to next/previous tab
-			TCITEM tcItem;
-			int iNumTabs;
-			int iTabIdx;
-
-			iNumTabs = TabCtrl_GetItemCount(m_hTabCtrl);
-
-			for(iTabIdx = 0;iTabIdx < iNumTabs;iTabIdx++)
-			{
-				tcItem.mask = TCIF_PARAM;
-				TabCtrl_GetItem(m_hTabCtrl,iTabIdx,&tcItem);
-
-				if((int)tcItem.lParam == m_iObjectIndex)
-				{
-					break;
-				}
-			}
-
-			if(iTabIdx < iNumTabs)
-			{
-				if(zDelta < 0)
-				{
-					if((--iTabIdx) < 0)
-					{
-						iTabIdx = iNumTabs - 1;
-					}
-				}
-				else
-				{
-					if((++iTabIdx) >= iNumTabs)
-					{
-						iTabIdx = 0;
-					}
-				}
-
-				OnSelectTab(iTabIdx,TRUE);
-			}
+			if (zDelta<0)
+				SelectAdjacentTab(true);
+			else
+				SelectAdjacentTab(false);
 		}
 		else
 		{
@@ -964,13 +867,13 @@ void Explorerplusplus::OpenParentInNewTab(const int iTab)
 
 void Explorerplusplus::ReopenClosedTab(void)
 {
-	if (m_closedTabs.size() > 0)
+	if (m_ClosedTabs.size() > 0)
 	{
-		ClosedTabInfo_t closedTab = m_closedTabs.top();
+		ClosedTabInfo_t closedTab = m_ClosedTabs.top();
 		BrowseFolder(closedTab.szDirectory,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
-		m_closedTabs.pop();
+		m_ClosedTabs.pop();
 	}
-	if (m_closedTabs.size() == 0)
+	if (m_ClosedTabs.size() == 0)
 		lEnableMenuItem(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,FALSE);
 }
 
