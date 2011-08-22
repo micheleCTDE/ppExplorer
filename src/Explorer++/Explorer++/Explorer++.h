@@ -343,14 +343,13 @@ private:
 	int						m_iRefCount;
 
 	/* Internal private functions. */
-	void					OnTabChangeInternal();
 	void					UpdateArrangeMenuItems(void);
 
 	/* <----Private message handlers.----> */
 
 	/* Main window private message handlers. */
-	LRESULT CALLBACK		CommandHandler(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
-	LRESULT CALLBACK		NotifyHandler(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
+	LRESULT CALLBACK	CommandHandler(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
+	LRESULT CALLBACK	NotifyHandler(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
 	void					OnMenuCommand(WPARAM wParam,LPARAM lParam);
 	BOOL					OnSize(int MainWindowWidth,int MainWindowHeight);
 	int						OnClose(void);
@@ -360,7 +359,6 @@ private:
 	void					OnCopyUniversalPaths(void);
 	void					OnCopy(BOOL bCopy);
 	void					OnRightClick(NMHDR *nmhdr);
-	void					OnTabSelectionChange(void);
 	void					OnSetFileAttributes(void);
 	void					OnShowFileProperties(void);
 	void					OnWindowCreate(void);
@@ -378,8 +376,8 @@ private:
 	void					ItemChangedHandler(TCHAR *ItemName,BOOL Selected);
 	int						SelectAllFolders(HWND ListView);
 	int						HighlightSimilarFiles(HWND ListView);
-	HRESULT					OnDeviceChange(WPARAM wParam,LPARAM lParam);
-	LRESULT					StatusBarMenuSelect(WPARAM wParam,LPARAM lParam);
+	HRESULT				OnDeviceChange(WPARAM wParam,LPARAM lParam);
+	LRESULT				StatusBarMenuSelect(WPARAM wParam,LPARAM lParam);
 	void					HandleDirectoryMonitoring(int iTabId);
 	void					OnTbnDropDown(LPARAM lParam);
 	void					OnTabMClick(WPARAM wParam,LPARAM lParam);
@@ -401,10 +399,10 @@ private:
 	void					OnSortByAscending(bool bSortAscending);
 	void					OnPreviousWindow(void);
 	void					OnNextWindow(void);
-	HRESULT					BrowseFolder(TCHAR *szPath,UINT wFlags);
-	HRESULT					BrowseFolder(TCHAR *szPath,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow);
-	HRESULT					BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags);
-	HRESULT					BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow);
+	HRESULT				BrowseFolder(TCHAR *szPath,UINT wFlags);
+	HRESULT				BrowseFolder(TCHAR *szPath,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow);
+	HRESULT				BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags);
+	HRESULT				BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow);
 	int						DetermineListViewObjectIndex(HWND hListView);
 	void					OnLockToolbars(void);
 	void					LoadAllSettings(ILoadSave **pLoadSave);
@@ -458,7 +456,7 @@ private:
 	void					OnTreeViewSelChanged(LPARAM lParam);
 	int						OnTreeViewBeginLabelEdit(LPARAM lParam);
 	int						OnTreeViewEndLabelEdit(LPARAM lParam);
-	LRESULT					OnTreeViewKeyDown(LPARAM lParam);
+	LRESULT				OnTreeViewKeyDown(LPARAM lParam);
 	void					OnTreeViewCopyItemPath(void);
 	void					OnTreeViewCopy(BOOL bCopy);
 	void					OnTreeViewSetFileAttributes(void);
@@ -481,11 +479,12 @@ private:
 	void					OnAddressBarBeginDrag(void);
 
 	/* Holder window private message handlers. */
-	LRESULT CALLBACK		TreeViewHolderWindowCommandHandler(WPARAM wParam);
-	LRESULT CALLBACK		TreeViewHolderWindowNotifyHandler(LPARAM lParam);
+	LRESULT CALLBACK	TreeViewHolderWindowCommandHandler(WPARAM wParam);
+	LRESULT CALLBACK	TreeViewHolderWindowNotifyHandler(LPARAM lParam);
 	void					OnTreeViewHolderWindowTimer(void);
 
 	/* Tabs. */
+	void					SelectTab(const int iTabNum);
 	void					SelectAdjacentTab(const bool bNextTab);
 	HRESULT				CreateNewTab(TCHAR *TabDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex);
 	HRESULT				CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex);

@@ -117,25 +117,18 @@ HRESULT _stdcall Explorerplusplus::DragOver(DWORD grfKeyState,POINTL pt,DWORD *p
 
 		if(iTab != m_iTabSelectedItem)
 		{
-			/* Set a timer. If the mouse does not move
-			outside this tab before the timer expires,
-			and the item is still been dragged, switch
-			focus to this tab.
-			The timer will be set if the tab the item
-			is currently above does not match the
-			tab it was above initially (when the timer
-			was previously set). */
+			/* Set a timer. If the mouse does not move outside this tab before the timer expires,
+			and the item is still been dragged, switch focus to this tab.
+			The timer will be set if the tab the item is currently above does not match the
+			tab it was above initially (when the timer was previously set). */
 			if(iTab != m_iTabDragTab)
 			{
 				SetTimer(m_hTabCtrl,TABDRAG_TIMER_ID,TABDRAG_TIMER_ELAPSED,TabDragTimerProc);
-
 				m_iTabDragTab = iTab;
 			}
 			else if(g_bTabDragTimerElapsed)
 			{
-				m_iTabSelectedItem=iTab;
-				TabCtrl_SetCurSel(m_hTabCtrl,m_iTabSelectedItem);
-				OnTabChangeInternal();
+				SelectTab(m_iTabSelectedItem);
 				g_bTabDragTimerElapsed=FALSE;
 			}
 		}

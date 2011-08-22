@@ -59,16 +59,15 @@ BOOL CMassRenameDialog::OnInitDialog()
 	DeleteObject(hBitmap);
 	ImageList_Destroy(himl);
 
-	HWND hListView = GetDlgItem(m_hDlg,IDC_MASSRENAME_FILELISTVIEW);
+	HWND hListView=GetDlgItem(m_hDlg,IDC_MASSRENAME_FILELISTVIEW);
 
-	LONG Style;
-	Style = GetWindowLong(hListView,GWL_STYLE);
+	LONG Style=GetWindowLong(hListView,GWL_STYLE);
 	SetWindowLongPtr(hListView,GWL_STYLE,Style|LVS_SHAREIMAGELISTS);
 
 	SetWindowTheme(hListView,L"Explorer",NULL);
 	ListView_SetExtendedListViewStyleEx(hListView,
-		LVS_EX_DOUBLEBUFFER|LVS_EX_SUBITEMIMAGES|LVS_EX_FULLROWSELECT|LVS_EX_GRIDLINES,
-		LVS_EX_DOUBLEBUFFER|LVS_EX_SUBITEMIMAGES|LVS_EX_FULLROWSELECT|LVS_EX_GRIDLINES);
+						LVS_EX_DOUBLEBUFFER|LVS_EX_SUBITEMIMAGES|LVS_EX_FULLROWSELECT|LVS_EX_GRIDLINES,
+						LVS_EX_DOUBLEBUFFER|LVS_EX_SUBITEMIMAGES|LVS_EX_FULLROWSELECT|LVS_EX_GRIDLINES);
 
 	HIMAGELIST himlSmall;
 	Shell_GetImageLists(NULL,&himlSmall);
@@ -77,14 +76,12 @@ BOOL CMassRenameDialog::OnInitDialog()
 	LVCOLUMN lvCol;
 	TCHAR szTemp[64];
 
-	LoadString(GetInstance(),IDS_MASS_RENAME_CURRENT_NAME,
-		szTemp,SIZEOF_ARRAY(szTemp));
+	LoadString(GetInstance(),IDS_MASS_RENAME_CURRENT_NAME,szTemp,SIZEOF_ARRAY(szTemp));
 	lvCol.mask		= LVCF_TEXT;
 	lvCol.pszText	= szTemp;
 	ListView_InsertColumn(hListView,1,&lvCol);
 
-	LoadString(GetInstance(),IDS_MASS_RENAME_PREVIEW_NAME,
-		szTemp,SIZEOF_ARRAY(szTemp));
+	LoadString(GetInstance(),IDS_MASS_RENAME_PREVIEW_NAME,szTemp,SIZEOF_ARRAY(szTemp));
 	lvCol.mask		= LVCF_TEXT;
 	lvCol.pszText	= szTemp;
 	ListView_InsertColumn(hListView,2,&lvCol);
@@ -97,39 +94,33 @@ BOOL CMassRenameDialog::OnInitDialog()
 	TCHAR szFilename[MAX_PATH];
 	int iItem = 0;
 
-	/* Add each file to the listview, along with its icon. */
+	// Add each file to the listview, along with its icon
 	for each(auto strFilename in m_FullFilenameList)
 	{
-		SHGetFileInfo(strFilename.c_str(),0,&shfi,
-			sizeof(SHFILEINFO),SHGFI_SYSICONINDEX);
-
-		StringCchCopy(szFilename,SIZEOF_ARRAY(szFilename),
-			strFilename.c_str());
+		SHGetFileInfo(strFilename.c_str(),0,&shfi,sizeof(SHFILEINFO),SHGFI_SYSICONINDEX);
+		StringCchCopy(szFilename,SIZEOF_ARRAY(szFilename),strFilename.c_str());
 		PathStripPath(szFilename);
 
-		lvItem.mask		= LVIF_TEXT|LVIF_IMAGE;
-		lvItem.iItem	= iItem;
-		lvItem.iSubItem	= 0;
-		lvItem.iImage	= shfi.iIcon;
-		lvItem.pszText	= szFilename;
+		lvItem.mask=LVIF_TEXT|LVIF_IMAGE;
+		lvItem.iItem=iItem;
+		lvItem.iSubItem=0;
+		lvItem.iImage=shfi.iIcon;
+		lvItem.pszText=szFilename;
 		ListView_InsertItem(hListView,&lvItem);
 
-		lvItem.mask		= LVIF_TEXT;
-		lvItem.iItem	= iItem;
-		lvItem.iSubItem	= 1;
-		lvItem.pszText	= szFilename;
+		lvItem.mask=LVIF_TEXT;
+		lvItem.iItem=iItem;
+		lvItem.iSubItem=1;
+		lvItem.pszText=szFilename;
 		ListView_SetItem(hListView,&lvItem);
 
 		iItem++;
 	}
 
 	SetDlgItemText(m_hDlg,IDC_MASSRENAME_EDIT,_T("/F"));
-	SendMessage(GetDlgItem(m_hDlg,IDC_MASSRENAME_EDIT),
-		EM_SETSEL,0,-1);
+	SendMessage(GetDlgItem(m_hDlg,IDC_MASSRENAME_EDIT),EM_SETSEL,0,-1);
 	SetFocus(GetDlgItem(m_hDlg,IDC_MASSRENAME_EDIT));
-
 	m_pmrdps->RestoreDialogPosition(m_hDlg,true);
-
 	return 0;
 }
 

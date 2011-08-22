@@ -73,84 +73,63 @@ void Explorerplusplus::HandleTreeViewSelection(void)
 
 HRESULT Explorerplusplus::RestoreTabs(ILoadSave *pLoadSave)
 {
-	TCHAR							szDirectory[MAX_PATH];
-	HRESULT							hr;
-	int								nTabsCreated = 0;
-	int								i = 0;
-
-	if(!g_TabDirs.empty())
+	HRESULT hr;
+	int	nTabsCreated=0;
+	if (!g_TabDirs.empty())
 	{
-		for each(auto strDirectory in g_TabDirs)
+		for each (auto strDirectory in g_TabDirs)
 		{
+			TCHAR	szDirectory[MAX_PATH];
 			StringCchCopy(szDirectory,SIZEOF_ARRAY(szDirectory),strDirectory.c_str());
 
-			if(lstrcmp(strDirectory.c_str(),_T("..")) == 0)
+			if (lstrcmp(strDirectory.c_str(),_T(".."))==0)
 			{
-				/* Get the parent of the current directory,
-				and browse to it. */
+				// Get the parent of the current directory, and browse to it
 				GetCurrentDirectory(SIZEOF_ARRAY(szDirectory),szDirectory);
 				PathRemoveFileSpec(szDirectory);
 			}
-			else if(lstrcmp(strDirectory.c_str(),_T(".")) == 0)
+			else if (lstrcmp(strDirectory.c_str(),_T("."))==0)
 			{
 				GetCurrentDirectory(SIZEOF_ARRAY(szDirectory),szDirectory);
 			}
 
-			hr = CreateNewTab(szDirectory,NULL,TRUE,NULL);
-
-			if(hr == S_OK)
+			hr=CreateNewTab(szDirectory,NULL,TRUE,NULL);
+			if (hr==S_OK)
 				nTabsCreated++;
 		}
 	}
 	else
 	{
-		nTabsCreated = pLoadSave->LoadPreviousTabs();
+		nTabsCreated=pLoadSave->LoadPreviousTabs();
 	}
 
-	if(nTabsCreated == 0)
+	if (nTabsCreated==0)
 	{
-		hr = CreateNewTab(m_DefaultTabDirectory,NULL,TRUE,NULL);
-
-		if(FAILED(hr))
-			hr = CreateNewTab(m_DefaultTabDirectoryStatic,NULL,TRUE,NULL);
-
-		if(hr == S_OK)
-		{
+		hr=CreateNewTab(m_DefaultTabDirectory,NULL,TRUE,NULL);
+		if (FAILED(hr))
+			hr=CreateNewTab(m_DefaultTabDirectoryStatic,NULL,TRUE,NULL);
+		if (hr==S_OK)
 			nTabsCreated++;
-		}
+		else
+			return E_FAIL;
 	}
 
-	if(nTabsCreated == 0)
-	{
-		/* Should never end up here. */
-		return E_FAIL;
-	}
-
-	/* Tabs created on startup will NOT have
-	any automatic updates. The only thing that
-	needs to be done is to monitor each
-	directory. The tab that is finally switched
-	to will have an associated update of window
-	states. */
-	for(i = 0;i < nTabsCreated;i++)
+	/* Tabs created on startup will NOT have any automatic updates. The only thing that
+	needs to be done is to monitor each directory. The tab that is finally switched
+	to will have an associated update of window states. */
+	for (int i=0; i< nTabsCreated; i++)
 	{
 		TC_ITEM tcItem;
-
-		tcItem.mask	= TCIF_PARAM;
+		tcItem.mask=TCIF_PARAM;
 		TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
-
 		HandleDirectoryMonitoring((int)tcItem.lParam);
 	}
 
 	// m_iLastSelectedTab is the tab that was selected when the	program was last closed
-	if (m_iLastSelectedTab>=TabCtrl_GetItemCount(m_hTabCtrl) || m_iLastSelectedTab<0)
+	if (m_iLastSelectedTab<0 || m_iLastSelectedTab>=TabCtrl_GetItemCount(m_hTabCtrl))
 		m_iLastSelectedTab=0;
 
-	// Set the focus back to the tab that had the focus when the program was last closed
-	TabCtrl_SetCurSel(m_hTabCtrl,m_iLastSelectedTab);
-	m_iTabSelectedItem=m_iLastSelectedTab;
-	OnTabChangeInternal();
-
+	SelectTab(m_iLastSelectedTab);
 	return S_OK;
 }
 

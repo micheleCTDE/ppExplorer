@@ -218,21 +218,18 @@ void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
 // Sets the title text for the main window.
 void Explorerplusplus::HandleMainWindowText(void)
 {
-	TCHAR	szTitle[512];
 	TCHAR	szFolderDisplayName[MAX_PATH];
-
-	/* Don't show full paths for virtual folders (as only the foldersGUID will be shown). */
 	if (!m_pActiveShellBrowser->InVirtualFolder())
 	{
 		GetDisplayName(m_CurrentDirectory,szFolderDisplayName,SHGDN_FORPARSING);
 	}
 	else
 	{
+		// Don't show full paths for virtual folders (as only the foldersGUID will be shown)
 		GetDisplayName(m_CurrentDirectory,szFolderDisplayName,SHGDN_NORMAL);
 	}
 
-	StringCchPrintf(szTitle,SIZEOF_ARRAY(szTitle),_T("%s - Explorer++"),szFolderDisplayName);
-	SetWindowText(m_hContainer,szTitle);
+	SetWindowText(m_hContainer,szFolderDisplayName);
 }
 
 void Explorerplusplus::HandleComboBoxText(void)

@@ -1359,10 +1359,10 @@ void Explorerplusplus::OnListViewFileRename(void)
 	{
 		std::list<std::wstring>	FullFilenameList;
 		TCHAR szFullFilename[MAX_PATH];
-
+		int iIndex=-1;
 		for (int i=0; i<nSelected; i++)
 		{
-			int iIndex=ListView_GetNextItem(m_hActiveListView,-1,LVNI_SELECTED);
+			iIndex=ListView_GetNextItem(m_hActiveListView,iIndex,LVNI_SELECTED);
 			if (iIndex!=-1)
 			{
 				m_pActiveShellBrowser->QueryFullItemName(iIndex,szFullFilename);

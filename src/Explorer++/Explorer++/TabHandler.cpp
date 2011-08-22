@@ -15,12 +15,12 @@
 #include "../Helper/ShellHelper.h"
 
 
-DWORD ListViewStyles		=	WS_CHILD|WS_VISIBLE|WS_CLIPSIBLINGS|WS_CLIPCHILDREN|
-								LVS_ICON|LVS_EDITLABELS|LVS_SHOWSELALWAYS|LVS_SHAREIMAGELISTS|
-								LVS_AUTOARRANGE|WS_TABSTOP|LVS_ALIGNTOP;
+DWORD ListViewStyles=WS_CHILD|WS_VISIBLE|WS_CLIPSIBLINGS|WS_CLIPCHILDREN|
+										 LVS_ICON|LVS_EDITLABELS|LVS_SHOWSELALWAYS|LVS_SHAREIMAGELISTS|
+										 LVS_AUTOARRANGE|WS_TABSTOP|LVS_ALIGNTOP;
 
-UINT TabCtrlStyles			=	WS_VISIBLE|WS_CHILD|TCS_FOCUSNEVER|TCS_SINGLELINE|
-								TCS_TOOLTIPS|WS_CLIPSIBLINGS|WS_CLIPCHILDREN;
+UINT TabCtrlStyles=WS_VISIBLE|WS_CHILD|TCS_FOCUSNEVER|TCS_SINGLELINE|
+									 TCS_TOOLTIPS|WS_CLIPSIBLINGS|WS_CLIPCHILDREN;
 
 extern LRESULT CALLBACK	ListViewSubclassProcStub(HWND ListView,UINT msg,WPARAM wParam,LPARAM lParam);
 extern LRESULT	(CALLBACK *DefaultListViewProc)(HWND,UINT,WPARAM,LPARAM);
@@ -185,8 +185,10 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 	return S_OK;
 }
 
-void Explorerplusplus::OnTabChangeInternal()
+void Explorerplusplus::SelectTab(const int iTabNum)
 {
+	m_iTabSelectedItem=iTabNum;
+	TabCtrl_SetCurSel(m_hTabCtrl,iTabNum);
 	ShowWindow(m_hActiveListView,SW_HIDE);   // Hide the old listview
 
 	TCITEM tcItem;
@@ -236,8 +238,7 @@ void Explorerplusplus::SelectAdjacentTab(const bool bNextTab)
 		if (m_iTabSelectedItem<0)
 			m_iTabSelectedItem=nTabs-1;
 	}
-	TabCtrl_SetCurSel(m_hTabCtrl,m_iTabSelectedItem);
-	OnTabChangeInternal();
+	SelectTab(m_iTabSelectedItem);
 }
 
 void Explorerplusplus::CloseTab(const int TabIndex)
@@ -262,43 +263,32 @@ void Explorerplusplus::CloseTab(const int TabIndex)
 	LeaveCriticalSection(&g_csDirMonCallback);
 	NumTabs--;
 
-	/*
-	Cases:
+	/* Cases:
 	If the tab been closed is the active tab:
-	 - If the first tab is been closed, then the selected
-	   tab will still be the first tab.
-	 - If the last tab is closed, then the selected tab
-	   will be one less then the index of the previously
-	   selected tab.
-	 - Otherwise, the index of the selected tab will remain
-	   unchanged (as a tab will be pushed down).
-   If the tab been closed is not the active tab:
-	 - If the index of the closed tab is less than the index
-	   of the active tab, the index of the active tab will
-	   decrease by one (as all higher tabs are pushed down
-	   one space).
-	*/
-	if (TabIndex == m_iTabSelectedItem)
+	 - If the first tab is been closed, then the selected tab will still be the first tab.
+	 - If the last tab is closed, then the selected tab will be one less then the index of the
+	   previously selected tab.
+	 - Otherwise, the index of the selected tab will remain  unchanged
+	If the tab been closed is not the active tab:
+	 - If the index of the closed tab is less than the index of the active tab, the index of the
+	   active tab will decrease by one (as all higher tabs are pushed down one space). */
+	if (TabIndex==m_iTabSelectedItem)
 	{
-		if(TabIndex == NumTabs)
+		if (TabIndex==NumTabs)
 		{
 			m_iTabSelectedItem--;
-			TabCtrl_SetCurSel(m_hTabCtrl,m_iTabSelectedItem);
 			TabCtrl_DeleteItem(m_hTabCtrl,TabIndex);
 		}
 		else
 		{
 			TabCtrl_DeleteItem(m_hTabCtrl,TabIndex);
-			TabCtrl_SetCurSel(m_hTabCtrl,m_iTabSelectedItem);
 		}
-
-		OnTabChangeInternal();
+		SelectTab(m_iTabSelectedItem);
 	}
 	else
 	{
 		TabCtrl_DeleteItem(m_hTabCtrl,TabIndex);
-
-		if(TabIndex < m_iTabSelectedItem)
+		if (TabIndex<m_iTabSelectedItem)
 			m_iTabSelectedItem--;
 
 		HandleTabCtrlRange();
@@ -337,12 +327,6 @@ void Explorerplusplus::RefreshTab(int iTabId)
 void Explorerplusplus::RefreshCurrentTab()
 {
 	RefreshTab(m_iObjectIndex);
-}
-
-void Explorerplusplus::OnTabSelectionChange(void)
-{
-	m_iTabSelectedItem=TabCtrl_GetCurSel(m_hTabCtrl);
-	OnTabChangeInternal();
 }
 
 LRESULT CALLBACK TabSubclassProcStub(HWND hwnd,UINT uMsg,
