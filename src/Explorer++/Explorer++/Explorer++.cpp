@@ -55,9 +55,9 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 {
 	m_iRefCount						=1;
 	m_hContainer					=hwnd;
-	m_iTabSelectedItem		=0;
+	m_iCurrTabNum		=0;
 	m_nSelected						=0;
-	m_iObjectIndex				=0;
+	m_iCurrTabId				=0;
 	m_iMaxArrangeMenuItem	=0;
 	m_bCountingUp					=FALSE;
 	m_bCountingDown				=FALSE;

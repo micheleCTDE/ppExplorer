@@ -141,8 +141,7 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 	m_pFolderView[iTabId]->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
 
 	/* Browse folder sends a message back to the main window, which
-	attempts to contact the new tab (needs to be created before browsing
-	the folder). */
+	attempts to contact the new tab (needs to be created before browsing the folder). */
 	InsertNewTab(pidlDirectory,iNewTabIndex,iTabId);
 
 	if(bSwitchToNewTab)
@@ -155,11 +154,11 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 		ShowWindow(m_hActiveListView,SW_HIDE);
 		ShowWindow(m_hListView[iTabId],SW_SHOW);
 
-		m_iObjectIndex			= iTabId;
-		m_iTabSelectedItem		= iNewTabIndex;
+		m_iCurrTabId			= iTabId;
+		m_iCurrTabNum		= iNewTabIndex;
 
-		m_hActiveListView		= m_hListView[m_iObjectIndex];
-		m_pActiveShellBrowser	= m_pFolderView[m_iObjectIndex];
+		m_hActiveListView		= m_hListView[m_iCurrTabId];
+		m_pActiveShellBrowser	= m_pFolderView[m_iCurrTabId];
 
 		SetFocus(m_hListView[iTabId]);
 	}
@@ -187,17 +186,22 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 
 void Explorerplusplus::SelectTab(const int iTabNum)
 {
-	m_iTabSelectedItem=iTabNum;
-	TabCtrl_SetCurSel(m_hTabCtrl,iTabNum);
-	ShowWindow(m_hActiveListView,SW_HIDE);   // Hide the old listview
-
+	// If the current tab is closed, m_iCurrTabId is set to -1 and than "SelectTab" is called
+	if (m_iCurrTabId>=0)
+	{
+		ShowWindow(m_hActiveListView,SW_HIDE);		// Hide old listview
+		m_TabIdHistory.remove(m_iCurrTabId);			// Bring previous selected tab id to the
+		m_TabIdHistory.push_front(m_iCurrTabId);	// front of the list
+	}
+	// Select new tab
+	m_iCurrTabNum=iTabNum;
+	TabCtrl_SetCurSel(m_hTabCtrl,m_iCurrTabNum);
 	TCITEM tcItem;
 	tcItem.mask=TCIF_PARAM;
-	TabCtrl_GetItem(m_hTabCtrl,m_iTabSelectedItem,&tcItem);
-
-	m_iObjectIndex=(int)tcItem.lParam;
-	m_hActiveListView=m_hListView[m_iObjectIndex];
-	m_pActiveShellBrowser=m_pFolderView[m_iObjectIndex];
+	TabCtrl_GetItem(m_hTabCtrl,m_iCurrTabNum,&tcItem);
+	m_iCurrTabId=(int)tcItem.lParam;
+	m_hActiveListView=m_hListView[m_iCurrTabId];
+	m_pActiveShellBrowser=m_pFolderView[m_iCurrTabId];
 	m_nSelected=m_pActiveShellBrowser->QueryNumSelected();
 
 	/* The selected tab has changed, so update the current directory. Although this is not needed
@@ -228,83 +232,76 @@ void Explorerplusplus::SelectAdjacentTab(const bool bNextTab)
 	int nTabs=TabCtrl_GetItemCount(m_hTabCtrl);
 	if (bNextTab)
 	{ // Forward
-		m_iTabSelectedItem++;
-		if (m_iTabSelectedItem>=nTabs)
-			m_iTabSelectedItem=0;
+		m_iCurrTabNum++;
+		if (m_iCurrTabNum>=nTabs)
+			m_iCurrTabNum=0;
 	}
 	else
 	{ // Back
-		m_iTabSelectedItem--;
-		if (m_iTabSelectedItem<0)
-			m_iTabSelectedItem=nTabs-1;
+		m_iCurrTabNum--;
+		if (m_iCurrTabNum<0)
+			m_iCurrTabNum=nTabs-1;
 	}
-	SelectTab(m_iTabSelectedItem);
+	SelectTab(m_iCurrTabNum);
 }
 
-void Explorerplusplus::CloseTab(const int TabIndex)
+void Explorerplusplus::CloseTab(const int TabNum)
 {
-	int NumTabs=TabCtrl_GetItemCount(m_hTabCtrl);
-	if (NumTabs==1)
+	int nTabs=TabCtrl_GetItemCount(m_hTabCtrl);
+	if (nTabs==1)
 		return;
 
 	TCITEM tcItem;
 	tcItem.mask=TCIF_IMAGE|TCIF_PARAM;
-	TabCtrl_GetItem(m_hTabCtrl,TabIndex,&tcItem);
+	TabCtrl_GetItem(m_hTabCtrl,TabNum,&tcItem);
 	int iRemoveImage=tcItem.iImage;
-	int iInternalIndex=(int)tcItem.lParam;
+	int iTabId=(int)tcItem.lParam;
 
+	// Closed tab stack history
 	ClosedTabInfo_t closedTabInfo;
-	m_pFolderView[iInternalIndex]->QueryCurrentDirectory(MAX_PATH,closedTabInfo.szDirectory);
+	m_pFolderView[iTabId]->QueryCurrentDirectory(MAX_PATH,closedTabInfo.szDirectory);
 	m_ClosedTabs.push(closedTabInfo);
 	lEnableMenuItem(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,TRUE);
 
+	m_pDirMon->StopDirectoryMonitor(m_pFolderView[iTabId]->GetDirMonitorId());
+	m_pFolderView[iTabId]->SetTerminationStatus();
+	DestroyWindow(m_hListView[iTabId]);
+	m_pFolderView[iTabId]->Release();
+	m_pFolderView[iTabId]=NULL;
+
+	TabCtrl_DeleteItem(m_hTabCtrl,TabNum);
+	TabCtrl_RemoveImage(m_hTabCtrl,iRemoveImage);	
+	nTabs--;
+
 	EnterCriticalSection(&g_csDirMonCallback);
-	ReleaseTabId(iInternalIndex);
+	ReleaseTabId(iTabId);
 	LeaveCriticalSection(&g_csDirMonCallback);
-	NumTabs--;
 
-	/* Cases:
-	If the tab been closed is the active tab:
-	 - If the first tab is been closed, then the selected tab will still be the first tab.
-	 - If the last tab is closed, then the selected tab will be one less then the index of the
-	   previously selected tab.
-	 - Otherwise, the index of the selected tab will remain  unchanged
-	If the tab been closed is not the active tab:
-	 - If the index of the closed tab is less than the index of the active tab, the index of the
-	   active tab will decrease by one (as all higher tabs are pushed down one space). */
-	if (TabIndex==m_iTabSelectedItem)
+	// Remove the tab being closed from history list, if present
+	m_TabIdHistory.remove(iTabId);		
+	if (TabNum==m_iCurrTabNum)
 	{
-		if (TabIndex==NumTabs)
+		// Active tab being close
+		int iPrevTabNum=0;
+		if (m_TabIdHistory.size()>=1)
 		{
-			m_iTabSelectedItem--;
-			TabCtrl_DeleteItem(m_hTabCtrl,TabIndex);
+			int iPrevTabId=m_TabIdHistory.front();
+			m_TabIdHistory.pop_front();
+
+			for (int i=0; i<nTabs; i++)
+			{
+				tcItem.mask=TCIF_PARAM;
+				TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
+				if ((int)tcItem.lParam==iPrevTabId)
+				{
+					iPrevTabNum=i;
+					break;
+				}
+			}
 		}
-		else
-		{
-			TabCtrl_DeleteItem(m_hTabCtrl,TabIndex);
-		}
-		SelectTab(m_iTabSelectedItem);
+		m_iCurrTabId=-1;  // Invalidate current tab id before calling "SelectTab"
+		SelectTab(iPrevTabNum);
 	}
-	else
-	{
-		TabCtrl_DeleteItem(m_hTabCtrl,TabIndex);
-		if (TabIndex<m_iTabSelectedItem)
-			m_iTabSelectedItem--;
-
-		HandleTabCtrlRange();
-	}
-
-	/* Remove the tabs image from the image list. */
-	TabCtrl_RemoveImage(m_hTabCtrl,iRemoveImage);
-
-	m_pDirMon->StopDirectoryMonitor(m_pFolderView[iInternalIndex]->GetDirMonitorId());
-
-	m_pFolderView[iInternalIndex]->SetTerminationStatus();
-	DestroyWindow(m_hListView[iInternalIndex]);
-
-	m_pFolderView[iInternalIndex]->Release();
-	m_pFolderView[iInternalIndex]=NULL;
-
 	return;
 }
 
@@ -326,7 +323,7 @@ void Explorerplusplus::RefreshTab(int iTabId)
 
 void Explorerplusplus::RefreshCurrentTab()
 {
-	RefreshTab(m_iObjectIndex);
+	RefreshTab(m_iCurrTabId);
 }
 
 LRESULT CALLBACK TabSubclassProcStub(HWND hwnd,UINT uMsg,
@@ -496,7 +493,7 @@ void Explorerplusplus::OnTabCtrlMouseMove(WPARAM wParam,LPARAM lParam)
 			/* The index of the selected tab has now changed
 			(but the actual tab/browser selected remains the
 			same). */
-			m_iTabSelectedItem = iSwap;
+			m_iCurrTabNum = iSwap;
 			TabCtrl_SetCurFocus(m_hTabCtrl,iSwap);
 		}
 	}
@@ -894,5 +891,5 @@ void Explorerplusplus::MoveTabToNewWindow(const int iTab)
 
 int Explorerplusplus::GetCurrentTabId()
 {
-	return m_iObjectIndex;
+	return m_iCurrTabId;
 }

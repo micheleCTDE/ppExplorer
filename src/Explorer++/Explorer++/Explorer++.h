@@ -489,7 +489,7 @@ private:
 	HRESULT				CreateNewTab(TCHAR *TabDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex);
 	HRESULT				CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex);
 	void					InsertNewTab(LPITEMIDLIST pidlDirectory,int iNewTabIndex,int iTabId);
-	void					CloseTab(const int TabIndex);
+	void					CloseTab(const int TabNum);
 	HRESULT				RestoreTabs(ILoadSave *pLoadSave);
 	void					RefreshTab(int iTabId);
 	void					RefreshCurrentTab();
@@ -825,10 +825,10 @@ private:
 	int						GetViewModeMenuStringId(UINT uViewMode);
 	BOOL					VerifyLanguageVersion(TCHAR *szLanguageModule);
 	HMENU					CreateRebarHistoryMenu(BOOL bBack);
-	CStatusBar				*GetStatusBar();
+	CStatusBar*   GetStatusBar();
 
 
-	/* ------ Internal state. ------ */
+	//       Internal state
 	HWND					m_hContainer;
 	HWND					m_hStatusBar;
 	HWND					m_hMainRebar;
@@ -856,7 +856,6 @@ private:
 	HANDLE						 m_hIconThread;
 	HANDLE						 m_hTreeViewIconThread;
 
-	/** Internal state. **/
 	HWND					m_hActiveListView;
 	HWND					m_hLastActiveWindow;
 	HWND					m_hNextClipboardViewer;
@@ -884,10 +883,13 @@ private:
 	BOOL					m_bLanguageLoaded;
 	BOOL					m_bTreeViewOpenInNewTab;
 	unsigned int	m_TreeViewWidth;
-	int						m_iObjectIndex;
 	int						m_iMaxArrangeMenuItem;
+	bool					m_bTabsMap[MAX_TABS];
+	int						m_iCurrTabNum;								// Tab number within backing control
+	int						m_iCurrTabId;									// Internal tab id (for memory structures)
+	std::list<int>	m_TabIdHistory;							// Use tab id
+	std::stack<ClosedTabInfo_t>	m_ClosedTabs; 
 	int						m_iLastSelectedTab;
-	int						m_iTabSelectedItem;
 
 	std::list<ViewMode_t>	m_ViewModes;
 
@@ -981,10 +983,7 @@ private:
 	int						m_RenamingEditingStage;
 	BOOL					m_bRenamingDrive;
 
-	/* Internal tab state. */
-	bool					m_bTabsMap[MAX_TABS];
-	std::stack<ClosedTabInfo_t>	m_ClosedTabs; 
-	std::stack<int>	m_TabHistory; 
+	// Tab drag support
 	BOOL					m_bTabBeenDragged;
 	RECT					m_rcDraggedTab;
 	int						m_iTabMenuItem;

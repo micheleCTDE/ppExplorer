@@ -25,7 +25,7 @@ BOOL	g_bTabDragTimerElapsed;
 HRESULT _stdcall Explorerplusplus::DragEnter(IDataObject *pDataObject,
 DWORD grfKeyState,POINTL pt,DWORD *pdwEffect)
 {
-	m_iTabDragTab = m_iTabSelectedItem;
+	m_iTabDragTab = m_iCurrTabNum;
 	g_bTabDragTimerElapsed = FALSE;
 
 	std::list<FORMATETC> ftcList;
@@ -115,7 +115,7 @@ HRESULT _stdcall Explorerplusplus::DragOver(DWORD grfKeyState,POINTL pt,DWORD *p
 		tcItem.mask	= TCIF_PARAM;
 		TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
 
-		if(iTab != m_iTabSelectedItem)
+		if(iTab != m_iCurrTabNum)
 		{
 			/* Set a timer. If the mouse does not move outside this tab before the timer expires,
 			and the item is still been dragged, switch focus to this tab.
@@ -128,7 +128,7 @@ HRESULT _stdcall Explorerplusplus::DragOver(DWORD grfKeyState,POINTL pt,DWORD *p
 			}
 			else if(g_bTabDragTimerElapsed)
 			{
-				SelectTab(m_iTabSelectedItem);
+				SelectTab(m_iCurrTabNum);
 				g_bTabDragTimerElapsed=FALSE;
 			}
 		}

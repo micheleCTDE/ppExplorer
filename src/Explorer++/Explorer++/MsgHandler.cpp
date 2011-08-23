@@ -788,7 +788,7 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 		TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
 
 		uFlags=SWP_NOZORDER;
-		if ((int)tcItem.lParam==m_iObjectIndex)
+		if ((int)tcItem.lParam==m_iCurrTabId)
 			uFlags|=SWP_SHOWWINDOW;
 
 		SetWindowPos(m_hListView[(int)tcItem.lParam],NULL,IndentLeft,IndentTop,MainWindowWidth-IndentLeft,
@@ -840,7 +840,7 @@ int Explorerplusplus::OnDestroy(void)
 
 int Explorerplusplus::OnClose(void)
 {
-	m_iLastSelectedTab = m_iTabSelectedItem;
+	m_iLastSelectedTab = m_iCurrTabNum;
 	SaveAllSettings();
 	RevokeDragDrop(m_hTabCtrl);
 	DestroyWindow(m_hContainer);
@@ -1116,7 +1116,7 @@ void Explorerplusplus::OnStartedBrowsing(int iTabId,TCHAR *szFolderPath)
 {
 	TCHAR	szLoadingText[512];
 
-	if(iTabId == m_iObjectIndex)
+	if(iTabId == m_iCurrTabId)
 	{
 		StringCchPrintf(szLoadingText,SIZEOF_ARRAY(szLoadingText),
 			_T("Loading %s..."),szFolderPath);
@@ -1180,7 +1180,7 @@ void Explorerplusplus::CycleViewState(BOOL bCycleForward)
 	UINT	uViewMode;
 	UINT	uNewViewMode;
 
-	m_pFolderView[m_iObjectIndex]->GetCurrentViewMode(&uViewMode);
+	m_pFolderView[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
 
 	std::list<ViewMode_t>::iterator itr;
 
@@ -1217,7 +1217,7 @@ void Explorerplusplus::CycleViewState(BOOL bCycleForward)
 
 	uNewViewMode = itr->uViewMode;
 
-	m_pFolderView[m_iObjectIndex]->SetCurrentViewMode(uNewViewMode);
+	m_pFolderView[m_iCurrTabId]->SetCurrentViewMode(uNewViewMode);
 }
 
 void Explorerplusplus::ShowToolbarViewsDropdown(void)
@@ -1241,10 +1241,10 @@ void Explorerplusplus::OnSortByAscending(bool bSortAscending)
 	{
 		m_pActiveShellBrowser->SetSortAscending(bSortAscending);
 
-		int SortMode=m_pFolderView[m_iObjectIndex]->GetSortMode();
+		int SortMode=m_pFolderView[m_iCurrTabId]->GetSortMode();
 
 		/* It is quicker to re-sort the folder than refresh it. */
-		m_pFolderView[m_iObjectIndex]->SortFolder(SortMode);
+		m_pFolderView[m_iCurrTabId]->SortFolder(SortMode);
 	}
 }
 
@@ -1424,7 +1424,7 @@ HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 
 	if (SUCCEEDED(hr))
 	{
-		OnDirChanged(m_iObjectIndex);
+		OnDirChanged(m_iCurrTabId);
 	}
 
 	return hr;
@@ -1464,7 +1464,7 @@ BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow)
 		if (!bOpenInNewTab)
 		{
 			hr = m_pActiveShellBrowser->BrowseFolder(pidlDirectory,wFlags);
-			iTabObjectIndex = m_iObjectIndex;
+			iTabObjectIndex = m_iCurrTabId;
 		}
 		else
 		{
@@ -1804,7 +1804,7 @@ void Explorerplusplus::OnDirectoryModified(int iTabId)
 	   the display window)
 	*/
 
-	if(iTabId == m_iObjectIndex)
+	if(iTabId == m_iCurrTabId)
 	{
 		HandleStatusText();
 	}
@@ -1857,7 +1857,7 @@ void Explorerplusplus::OnIdaRClick(void)
 
 				ClientToScreen(m_hActiveListView,&ptItem);
 
-				m_pFolderView[m_iObjectIndex]->GetCurrentViewMode(&uViewMode);
+				m_pFolderView[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
 
 				if(uViewMode == VM_SMALLICONS || uViewMode == VM_LIST ||
 					uViewMode == VM_DETAILS)
@@ -2207,38 +2207,38 @@ int Explorerplusplus::GetViewModeMenuStringId(UINT uViewMode)
 
 void Explorerplusplus::OnSortBy(const int iSortMode)
 {
-	int iCurrentSortMode=m_pFolderView[m_iObjectIndex]->GetSortMode();
+	int iCurrentSortMode=m_pFolderView[m_iCurrTabId]->GetSortMode();
 
-	if(!m_pFolderView[m_iObjectIndex]->IsGroupViewEnabled() &&
+	if(!m_pFolderView[m_iCurrTabId]->IsGroupViewEnabled() &&
 		iSortMode == iCurrentSortMode)
 	{
 		m_pActiveShellBrowser->ToggleSortAscending();
 	}
-	else if(m_pFolderView[m_iObjectIndex]->IsGroupViewEnabled())
+	else if(m_pFolderView[m_iCurrTabId]->IsGroupViewEnabled())
 	{
 		m_pActiveShellBrowser->SetGrouping(FALSE);
 	}
 
-	m_pFolderView[m_iObjectIndex]->SortFolder(iSortMode);
+	m_pFolderView[m_iCurrTabId]->SortFolder(iSortMode);
 }
 
 void Explorerplusplus::OnGroupBy(const int iSortMode)
 {
-	int iCurrentSortMode=m_pFolderView[m_iObjectIndex]->GetSortMode();
+	int iCurrentSortMode=m_pFolderView[m_iCurrTabId]->GetSortMode();
 
 	/* If group view is already enabled, and the current sort
 	mode matches the supplied sort mode, toggle the ascending/descending flag. */
-	if(m_pFolderView[m_iObjectIndex]->IsGroupViewEnabled() &&
+	if(m_pFolderView[m_iCurrTabId]->IsGroupViewEnabled() &&
 		iSortMode==iCurrentSortMode)
 	{
 		m_pActiveShellBrowser->ToggleSortAscending();
 	}
-	else if(!m_pFolderView[m_iObjectIndex]->IsGroupViewEnabled())
+	else if(!m_pFolderView[m_iCurrTabId]->IsGroupViewEnabled())
 	{
 		m_pActiveShellBrowser->SetGroupingFlag(TRUE);
 	}
 
-	m_pFolderView[m_iObjectIndex]->SortFolder(iSortMode);
+	m_pFolderView[m_iCurrTabId]->SortFolder(iSortMode);
 }
 
 void Explorerplusplus::OnHome(void)

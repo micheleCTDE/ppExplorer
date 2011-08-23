@@ -45,13 +45,13 @@ LRESULT CALLBACK Explorerplusplus::TabBackingProc(HWND hTabCtrl,UINT msg,WPARAM 
 
 		case WM_LBUTTONDBLCLK:
 			{
-				ProcessTabCommand(m_DoubleClickBar,m_iTabSelectedItem);
+				ProcessTabCommand(m_DoubleClickBar,m_iCurrTabNum);
 			}
 			break;
 
 		case WM_MBUTTONUP:
 			{
-				ProcessTabCommand(m_MiddleClickBar,m_iTabSelectedItem);
+				ProcessTabCommand(m_MiddleClickBar,m_iCurrTabNum);
 			}
 			break;
 

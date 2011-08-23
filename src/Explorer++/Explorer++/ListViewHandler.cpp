@@ -87,7 +87,7 @@ LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,W
 				RECT rc;
 				SIZE sz;
 				UINT uViewMode;
-				m_pFolderView[m_iObjectIndex]->GetCurrentViewMode(&uViewMode);
+				m_pFolderView[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
 				if(uViewMode == VM_LIST)
 				{
 					if(!(lvhti.flags & LVHT_NOWHERE) && lvhti.iItem != -1)
@@ -519,7 +519,7 @@ void Explorerplusplus::OnListViewItemChanged(LPARAM lParam)
 	/* Only update internal selection info
 	if the listview that sent the change
 	notification is active. */
-	if(iObjectIndex == m_iObjectIndex)
+	if(iObjectIndex == m_iCurrTabId)
 	{
 		if(Selected)
 		{
@@ -1067,7 +1067,7 @@ HMENU Explorerplusplus::InitializeRightClickMenu(void)
 	SetMenuItemInfo(hMenu,IDM_POPUP_GROUPBY,FALSE,&mii);
 
 	UINT uViewMode;
-	m_pFolderView[m_iObjectIndex]->GetCurrentViewMode(&uViewMode);
+	m_pFolderView[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
 
 	if(uViewMode==VM_LIST)
 		lEnableMenuItem(hMenu,IDM_POPUP_GROUPBY,FALSE);
@@ -1210,7 +1210,7 @@ HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType
 		/* Need to remember which tab started the drag (as
 		it may be different from the tab in which the drag
 		finishes). */
-		iDragStartObjectIndex = m_iObjectIndex;
+		iDragStartObjectIndex = m_iCurrTabId;
 
 		DWORD dwEffect;
 
@@ -1507,7 +1507,7 @@ HRESULT Explorerplusplus::OnListViewCopy(BOOL bCopy)
 		if(SUCCEEDED(hr))
 		{
 			m_pClipboardDataObject = pClipboardDataObject;
-			m_iCutTabInternal = m_iObjectIndex;
+			m_iCutTabInternal = m_iCurrTabId;
 
 			TCHAR szFilename[MAX_PATH];
 

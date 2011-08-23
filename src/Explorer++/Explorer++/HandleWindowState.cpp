@@ -42,7 +42,7 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	BOOL bVirtualFolder;
 	UINT uViewMode;
 
-	m_pFolderView[m_iObjectIndex]->GetCurrentViewMode(&uViewMode);
+	m_pFolderView[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
 
 	bVirtualFolder = m_pActiveShellBrowser->InVirtualFolder();
 
@@ -133,8 +133,8 @@ void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
 	int nItems;
 	int i = 0;
 
-	int SortMode=m_pFolderView[m_iObjectIndex]->GetSortMode();
-	BOOL bShowInGroups=m_pFolderView[m_iObjectIndex]->IsGroupViewEnabled();
+	int SortMode=m_pFolderView[m_iCurrTabId]->GetSortMode();
+	BOOL bShowInGroups=m_pFolderView[m_iCurrTabId]->IsGroupViewEnabled();
 
 	/* Go through both the sort by and group by menus and
 	remove all the checkmarks. Alternatively, could remember
@@ -204,7 +204,7 @@ void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
 	CheckMenuRadioItem(hMenu,uFirst,uLast,ItemToCheck,MF_BYCOMMAND);
 	CheckMenuRadioItem(hMenuRClick,uFirst,uLast,ItemToCheck,MF_BYCOMMAND);
 
-	if(m_pFolderView[m_iObjectIndex]->IsSortAscending())
+	if(m_pFolderView[m_iCurrTabId]->IsSortAscending())
 		ItemToCheck=IDM_ARRANGEICONSBY_ASCENDING;
 	else
 		ItemToCheck=IDM_ARRANGEICONSBY_DESCENDING;
@@ -278,7 +278,7 @@ void Explorerplusplus::HandleTabCtrlRange(void)
 
 void Explorerplusplus::HandleTabText(void)
 {
-	HandleTabText(m_iTabSelectedItem,m_iObjectIndex);
+	HandleTabText(m_iCurrTabNum,m_iCurrTabId);
 }
 
 void Explorerplusplus::HandleTabText(int iTab,int iTabId)
@@ -304,7 +304,7 @@ void Explorerplusplus::SetTabIcon(void)
 
 	pidl = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 
-	SetTabIcon(m_iTabSelectedItem,m_iObjectIndex,pidl);
+	SetTabIcon(m_iCurrTabNum,m_iCurrTabId,pidl);
 
 	CoTaskMemFree(pidl);
 }
