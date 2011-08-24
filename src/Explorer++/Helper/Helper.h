@@ -5,16 +5,15 @@
 #include <winioctl.h>
 #include <list>
 
-/* Major version numbers for various versions of
-Windows. */
+// Major version numbers for various versions of Windows
 #define WINDOWS_VISTA_SEVEN_MAJORVERSION	6
-#define WINDOWS_XP_MAJORVERSION				5
+#define WINDOWS_XP_MAJORVERSION						5
 
 #define MAX_STRING_LENGTH	512
 
 /* ShellHelper definitions. */
 #define DEFAULT_ICON_FOLDER		0
-#define DEFAULT_ICON_FILE		1
+#define DEFAULT_ICON_FILE			1
 
 #define FRIENDLY_NAME_DESKTOP	_T("Desktop")
 #define FRIENDLY_NAME_PICTURES	_T("Pictures")
@@ -44,17 +43,8 @@ void			TabCtrl_SwapItems(HWND hTabCtrl,int iItem1,int iItem2);
 void			TabCtrl_SetItemText(HWND,int,TCHAR *);
 
 /* Drive information. */
-BOOL			GetDriveGeometryEx(TCHAR *lpszDrive,DISK_GEOMETRY_EX *pDiskGeometry,DWORD dwSize);
-BOOL			GetDriveLayoutEx(TCHAR *lpszDrive,DRIVE_LAYOUT_INFORMATION_EX **pDriveLayout,DWORD BufSize);
-BOOL			GetDrivePerformanceInfo(TCHAR *lpszDrive,DISK_PERFORMANCE *pDiskPerformance);
-BOOL			GetFileSystemInfo(TCHAR *lpszDrive,FILESYSTEM_STATISTICS *pStatistics,DWORD BufSize);
-BOOL			GetNtfsVolumeInfo(TCHAR *lpszDrive,NTFS_VOLUME_DATA_BUFFER *pNtfsVolumeInfo,DWORD BufSize);
-TCHAR *			GetPartitionName(LARGE_INTEGER StartingOffset);
-LARGE_INTEGER	GetDriveLength(TCHAR *lpszDrive);
-BOOL			GetFileAllocationInfo(TCHAR *lpszFileName,STARTING_VCN_INPUT_BUFFER *pStartingVcn,RETRIEVAL_POINTERS_BUFFER *pRetrievalPointers,DWORD BufSize);
 LONG			GetSectorSize(TCHAR *Drive);
 LONG			GetClusterSize(TCHAR *Drive);
-int				GetNumberOfUsedPartitions(DRIVE_LAYOUT_INFORMATION_EX *pDriveLayout);
 LONG			GetFileSectorSize(TCHAR *FileName);
 TCHAR			GetFirstDriveNameFromMask(const ULONG ulUnitmask, int &iBitIndex);
 TCHAR			GetNextDriveNameFromMask(const ULONG ulUnitmask, int &iBitIndex);
@@ -66,17 +56,13 @@ DWORD			DetermineCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,BOOL 
 int				CreateFileTimeString(FILETIME *FileTime,TCHAR *Buffer,int MaxCharacters);
 BOOL			GetRealFileSize(const std::wstring &strFilename,PLARGE_INTEGER lpRealFileSize);
 BOOL			CompareFileTypes(TCHAR *pszFile1,TCHAR *pszFile2);
-BOOL			SetFileSparse(TCHAR *szFileName);
 DWORD			BuildFileAttributeString(TCHAR *lpszFileName,TCHAR *Buffer,DWORD BufSize);
 void			BuildFileAttributeStringInternal(DWORD dwFileAttributes,TCHAR *szOutput,DWORD cchMax);
-size_t			GetFileOwner(TCHAR *szFile,TCHAR *szOwner,DWORD BufSize);
+size_t		GetFileOwner(TCHAR *szFile,TCHAR *szOwner,DWORD BufSize);
 int				ReadFileProperty(TCHAR *lpszFileName,DWORD dwPropertyId,TCHAR *lpszPropertyBuf,DWORD dwBufLen);
-int				SetFileProperty(TCHAR *lpszFileName,DWORD dwPropertyType,TCHAR *szNewValue);
-HRESULT			GetItemAttributes(TCHAR *szItemParsingPath,SFGAOF *pItemAttributes);
-HRESULT			GetItemAttributes(LPCITEMIDLIST pidl,SFGAOF *pItemAttributes);
+HRESULT		GetItemAttributes(TCHAR *szItemParsingPath,SFGAOF *pItemAttributes);
+HRESULT		GetItemAttributes(LPCITEMIDLIST pidl,SFGAOF *pItemAttributes);
 BOOL			ExecuteFileAction(HWND hwnd,TCHAR *szVerb,TCHAR *szParameters,TCHAR *szStartDirectory,LPCITEMIDLIST pidl);
-BOOL			GetVersionInfoString(TCHAR *szFileName,TCHAR *szVersionInfo,TCHAR *szBuffer,UINT cbBufLen);
-BOOL			IsImage(TCHAR *FileName);
 WORD			GetFileLanguage(TCHAR *szFullFileName);
 BOOL			GetFileProductVersion(TCHAR *szFullFileName,DWORD *pdwProductVersionLS,DWORD *pdwProductVersionMS);
 
@@ -88,63 +74,43 @@ BOOL			lEnableMenuItem(HMENU hMenu,UINT ItemID,BOOL bEnable);
 BOOL			LocalSystemTimeToFileTime(LPSYSTEMTIME lpLocalTime,LPFILETIME lpFileTime);
 BOOL			FileTimeToLocalSystemTime(LPFILETIME lpFileTime,LPSYSTEMTIME lpLocalTime);
 
-/* File streams. */
-int				DumpSummaryInformationStream(TCHAR *lpszInputFile,TCHAR *lpszOutputFile);
-int				EnumFileStreams(TCHAR *lpszFileName);
-void			ReadFileStreams(TCHAR *lpszFile);
-
-/* Bitmap helper functions. */
-HRESULT			GetBitmapDimensions(TCHAR *FileName,SIZE *BitmapSize);
-
 /* File slack. */
 void			WriteFileSlack(TCHAR *szFileName,void *pData,int iDataSize);
 int				ReadFileSlack(TCHAR *FileName,TCHAR *pszSlack,int iBufferLen);
 
 /* Default icon indices. */
 int				GetDefaultIcon(int iIconType);
-int				GetDefaultFolderIconIndex(void);
-int				GetDefaultFileIconIndex(void);
 
 /* Infotips. */
-HRESULT			GetFileInfoTip(HWND hwnd,LPCITEMIDLIST pidlDirectory,LPCITEMIDLIST *pridl,TCHAR *szInfoTip,UINT cchMax);
+HRESULT		GetFileInfoTip(HWND hwnd,LPCITEMIDLIST pidlDirectory,LPCITEMIDLIST *pridl,TCHAR *szInfoTip,UINT cchMax);
 
 /* User interaction. */
 BOOL			GetFileNameFromUser(HWND hwnd,TCHAR *FullFileName,TCHAR *InitialDirectory);
 
 /* Device related. */
-BOOL			GetMonitorDeviceName(TCHAR *lpszMonitorName,DWORD BufSize);
 TCHAR			*DecodePrinterStatus(DWORD dwStatus);
-void			RetrieveAdapterInfo(void);
 
 /* Process helpers. */
 DWORD			GetCurrentProcessImageName(TCHAR *szImageName,DWORD nSize);
 
-/* Computer information. */
-void			GetCPUBrandString(char *pszCPUBrand,UINT cchBuf);
-
 /* General helper functions. */
 void			FormatSizeString(ULARGE_INTEGER lFileSize,TCHAR *pszFileSize,size_t cchBuf);
-HINSTANCE		StartCommandPrompt(TCHAR *Directory);
+HINSTANCE	StartCommandPrompt(TCHAR *Directory);
 BOOL			SetProcessTokenPrivilege(DWORD ProcessId,TCHAR *PrivilegeName,BOOL bEnablePrivilege);
-void			ShowLastError(void);
 int				GetRectHeight(RECT *rc);
 int				GetRectWidth(RECT *rc);
-void			CheckItem(HWND hwnd,BOOL bCheck);
-BOOL			IsItemChecked(HWND hwnd);
 BOOL			lShowWindow(HWND hwnd,BOOL bShowWindow);
-void			EnumLoggedOnUsers(void);
-TCHAR			*PrintComma(unsigned long nPrint);
-TCHAR			*PrintCommaLargeNum(LARGE_INTEGER lPrint);
+TCHAR*		PrintComma(unsigned long nPrint);
+TCHAR*		PrintCommaLargeNum(LARGE_INTEGER lPrint);
 BOOL			CheckWildcardMatch(const TCHAR *szWildcard,const TCHAR *szString,BOOL bCaseSensitive);
 BOOL			CheckWildcardMatchInternal(const TCHAR *szWildcard,const TCHAR *szString,BOOL bCaseSensitive);
 void			ReplaceCharacters(TCHAR *str,char ch,char replacement);
-TCHAR			*GetToken(TCHAR *ptr,TCHAR *Buffer,TCHAR *BufferLength);
-HRESULT			DecodeFriendlyPath(TCHAR *szFriendlyPath,TCHAR *szParsingPath);
+TCHAR*		GetToken(TCHAR *ptr,TCHAR *Buffer,TCHAR *BufferLength);
+HRESULT		DecodeFriendlyPath(TCHAR *szFriendlyPath,TCHAR *szParsingPath);
 void			AddGripperStyle(UINT *fStyle,BOOL bAddGripper);
 void			AddWindowStyle(HWND hwnd,UINT fStyle,BOOL bAdd);
 void			ReplaceCharacterWithString(TCHAR *szBaseString,TCHAR *szOutput,UINT cchMax,TCHAR chToReplace,TCHAR *szReplacement);
 void			CenterWindow(HWND hParent,HWND hChild);
-TCHAR			*ReplaceSubString(TCHAR *szString,TCHAR *szSubString,TCHAR *szReplacement);
 void			UpdateToolbarBandSizing(HWND hRebar,HWND hToolbar);
 void			MergeDateTime(SYSTEMTIME *pstOutput,SYSTEMTIME *pstDate,SYSTEMTIME *pstTime);
 void			GetWindowString(HWND hwnd,std::wstring &str);

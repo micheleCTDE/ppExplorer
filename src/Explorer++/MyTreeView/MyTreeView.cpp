@@ -64,7 +64,7 @@ HANDLE hIconsThread)
 	m_iCurrentItemAllocation = DEFAULT_ITEM_ALLOCATION;
 	memset(m_uItemMap, 0, (DEFAULT_ITEM_ALLOCATION * sizeof(int)));
 
-	m_iFolderIcon = GetDefaultFolderIconIndex();
+	m_iFolderIcon=GetDefaultIcon(DEFAULT_ICON_FOLDER);
 
 	AddRoot();
 

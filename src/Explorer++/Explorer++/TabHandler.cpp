@@ -460,8 +460,7 @@ void Explorerplusplus::OnTabCtrlMouseMove(WPARAM wParam,LPARAM lParam)
 				m_rcDraggedTab.left		= rcSwap.left;
 			}
 
-			/* Swap the dragged tab with the tab the cursor
-			finished up on. */
+			// Swap the dragged tab with the tab the cursor finished up on
 			TabCtrl_SwapItems(m_hTabCtrl,iSelected,iSwap);
 
 			/* The index of the selected tab has now changed

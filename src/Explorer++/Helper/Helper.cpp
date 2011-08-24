@@ -19,11 +19,7 @@
 
 
 /* Local helpers. */
-void	EnterAttributeIntoString(BOOL bEnter,TCHAR *String,int Pos,TCHAR chAttribute);
-BOOL	GetFileAllocationInfo(TCHAR *lpszFileName,STARTING_VCN_INPUT_BUFFER *pStartingVcn,
-							  RETRIEVAL_POINTERS_BUFFER *pRetrievalPointers,DWORD BufSize);
-BOOL	GetNtfsVolumeInfo(TCHAR *lpszDrive,NTFS_VOLUME_DATA_BUFFER *pNtfsVolumeInfo,DWORD BufSize);
-TCHAR	*GetPartitionName(LARGE_INTEGER StartingOffset);
+static void	EnterAttributeIntoString(BOOL bEnter,TCHAR *String,int Pos,TCHAR chAttribute);
 
 void FormatSizeString(ULARGE_INTEGER lFileSize,TCHAR *pszFileSize,size_t cchBuf)
 {
@@ -130,53 +126,6 @@ int CreateFileTimeString(FILETIME *FileTime,TCHAR *Buffer,int MaxCharacters)
 	Buffer = NULL;
 
 	return -1;
-}
-
-HRESULT GetBitmapDimensions(TCHAR *FileName,SIZE *BitmapSize)
-{
-	HANDLE hFile;
-	HANDLE hMappedFile;
-	BITMAPFILEHEADER *BitmapFileHeader;
-	BITMAPINFOHEADER *BitmapInfoHeader;
-	LPVOID Address;
-
-	if((FileName == NULL) || (BitmapSize == NULL))
-		return E_INVALIDARG;
-
-	hFile = CreateFile(FileName,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
-
-	if(hFile == INVALID_HANDLE_VALUE)
-		return E_FAIL;
-
-	hMappedFile = CreateFileMapping(hFile,NULL,PAGE_READONLY,0,0,_T("MappedFile"));
-
-	if(hMappedFile == NULL)
-	{
-		CloseHandle(hFile);
-		return E_FAIL;
-	}
-
-	Address = MapViewOfFile(hMappedFile,FILE_MAP_READ,0,0,0);
-
-	if(Address == NULL)
-	{
-		CloseHandle(hFile);
-		CloseHandle(hMappedFile);
-		return E_FAIL;
-	}
-
-	BitmapInfoHeader = (BITMAPINFOHEADER *)(LPBYTE)((TCHAR *)Address + sizeof(BITMAPFILEHEADER));
-
-	BitmapFileHeader = (BITMAPFILEHEADER *)(LPBYTE)Address;
-
-	BitmapSize->cx = BitmapInfoHeader->biWidth;
-	BitmapSize->cy = BitmapInfoHeader->biHeight;
-
-	CloseHandle(hFile);
-	UnmapViewOfFile(Address);
-	CloseHandle(hMappedFile);
-
-	return S_OK;
 }
 
 HINSTANCE StartCommandPrompt(TCHAR *Directory)
@@ -371,47 +320,6 @@ BOOL CompareFileTypes(TCHAR *pszFile1,TCHAR *pszFile2)
 	return FALSE;
 }
 
-BOOL SetFileSparse(TCHAR *szFileName)
-{
-	HANDLE hFile;
-	DWORD NumBytesReturned;
-	BOOL res;
-
-	hFile = CreateFile(szFileName,FILE_WRITE_DATA,0,
-	NULL,OPEN_EXISTING,NULL,NULL);
-
-	if(hFile == INVALID_HANDLE_VALUE)
-		return FALSE;
-
-	res = DeviceIoControl(hFile,FSCTL_SET_SPARSE,NULL,0,
-	NULL,0,&NumBytesReturned,NULL);
-
-	CloseHandle(hFile);
-
-	return res;
-}
-
-void CheckItem(HWND hwnd,BOOL bCheck)
-{
-	DWORD CheckState;
-
-	if(bCheck)
-		CheckState = BST_CHECKED;
-	else
-		CheckState = BST_UNCHECKED;
-
-	SendMessage(hwnd,BM_SETCHECK,(WPARAM)CheckState,(LPARAM)0);
-}
-
-BOOL IsItemChecked(HWND hwnd)
-{
-	LRESULT CheckState;
-
-	CheckState = SendMessage(hwnd,BM_GETCHECK,0,0);
-
-	return (CheckState == BST_CHECKED) ? TRUE : FALSE;
-}
-
 TCHAR *PrintComma(unsigned long nPrint)
 {
 	LARGE_INTEGER lPrint;
@@ -467,29 +375,12 @@ BOOL lShowWindow(HWND hwnd,BOOL bShowWindow)
 
 int GetRectHeight(RECT *rc)
 {
-	return rc->bottom - rc->top;
+	return rc->bottom-rc->top;
 }
 
 int GetRectWidth(RECT *rc)
 {
-	return rc->right - rc->left;
-}
-
-BOOL GetMonitorDeviceName(TCHAR *lpszMonitorName,DWORD BufSize)
-{
-	HMONITOR hMonitor;
-	MONITORINFOEX mfex;
-	POINT pt = {0,0};
-	BOOL bRes;
-
-	hMonitor = MonitorFromPoint(pt,MONITOR_DEFAULTTOPRIMARY);
-
-	mfex.cbSize	= sizeof(mfex);
-	bRes = GetMonitorInfo(hMonitor,&mfex);
-
-	StringCchCopy(lpszMonitorName,BufSize,mfex.szDevice);
-
-	return bRes;
+	return rc->right-rc->left;
 }
 
 DWORD BuildFileAttributeString(TCHAR *lpszFileName,TCHAR *Buffer,DWORD BufSize)
@@ -617,74 +508,6 @@ size_t GetFileOwner(TCHAR *szFile,TCHAR *szOwner,DWORD BufSize)
 	return ReturnLength;
 }
 
-struct LANGCODEPAGE
-{
-	WORD wLanguage;
-	WORD wCodePage;
-} *lpTranslate;
-
-BOOL GetVersionInfoString(TCHAR *szFileName,TCHAR *szVersionInfo,TCHAR *szBuffer,UINT cbBufLen)
-{
-	LPVOID lpData;
-	TCHAR szSubBlock[64];
-	TCHAR *lpszLocalBuf = NULL;
-	LANGID UserLangId;
-	DWORD dwLen;
-	DWORD dwHandle = NULL;
-	UINT cbTranslate;
-	UINT cbLen;
-	BOOL bRet = FALSE;
-	unsigned int i = 0;
-
-	dwLen = GetFileVersionInfoSize(szFileName,&dwHandle);
-
-	if(dwLen > 0)
-	{
-		lpData = malloc(dwLen);
-
-		if(lpData != NULL)
-		{
-			if(GetFileVersionInfo(szFileName,0,dwLen,lpData) != 0)
-			{
-				UserLangId = GetUserDefaultLangID();
-
-				VerQueryValue(lpData,_T("\\VarFileInfo\\Translation"),(LPVOID *)&lpTranslate,&cbTranslate);
-
-				for(i = 0;i < (cbTranslate / sizeof(LANGCODEPAGE));i++)
-				{
-					/* If the bottom eight bits of the language id's match, use this
-					version information (since this means that the version information
-					and the users default language are the same). Also use this version
-					information if the language is not specified (i.e. wLanguage is 0). */
-					if((lpTranslate[i].wLanguage & 0xFF) == (UserLangId & 0xFF) ||
-						lpTranslate[i].wLanguage == 0)
-					{
-						StringCchPrintf(szSubBlock,SIZEOF_ARRAY(szSubBlock),
-							_T("\\StringFileInfo\\%04X%04X\\%s"),lpTranslate[i].wLanguage,
-							lpTranslate[i].wCodePage,szVersionInfo);
-
-						if(VerQueryValue(lpData,szSubBlock,(LPVOID *)&lpszLocalBuf,&cbLen) != 0)
-						{
-							/* The buffer may be NULL if the specified data was not found
-							within the file. */
-							if(lpszLocalBuf != NULL)
-							{
-								StringCchCopy(szBuffer,cbBufLen,lpszLocalBuf);
-
-								bRet = TRUE;
-								break;
-							}
-						}
-					}
-				}
-			}
-			free(lpData);
-		}
-	}
-
-	return bRet;
-}
-
 int ReadFileProperty(TCHAR *lpszFileName,DWORD dwPropertyType,TCHAR *lpszPropertyBuf,DWORD dwBufLen)
 {
 	HANDLE hFile;
@@ -796,204 +619,6 @@ int ReadFileProperty(TCHAR *lpszFileName,DWORD dwPropertyType,TCHAR *lpszPropert
 	return dwPropertyLength;
 }
 
-typedef struct
-{
-	DWORD Id;
-	DWORD Offset;
-} PropertyDeclarations_t;
-
-int SetFileProperty(TCHAR *lpszFileName,DWORD dwPropertyType,TCHAR *szNewValue)
-{
-	HANDLE hFile;
-	PropertyDeclarations_t *pPropertyDeclarations = NULL;
-	TCHAR szCommentStreamName[512];
-	DWORD dwNumBytesRead;
-	DWORD dwSectionLength;
-	DWORD dwPropertyCount;
-	DWORD dwPropertyMarker;
-	DWORD dwSectionOffset;
-	DWORD dwNumBytesWritten;
-	BOOL bFound = FALSE;
-	unsigned int i = 0;
-	TCHAR szBuf[512];
-	int iPropertyNumber;
-
-	StringCchPrintf(szCommentStreamName,SIZEOF_ARRAY(szCommentStreamName),
-	_T("%s:%cSummaryInformation"),lpszFileName,0x5);
-	hFile = CreateFile(szCommentStreamName,GENERIC_READ,FILE_SHARE_READ,NULL,
-	OPEN_EXISTING,NULL,NULL);
-
-	if(hFile == INVALID_HANDLE_VALUE)
-		return -1;
-
-	/*Constant offset.*/
-	SetFilePointer(hFile,0x2C,0,FILE_CURRENT);
-
-	/*Read out the section offset (the SummaryInformation stream only has one offset anyway...).*/
-	ReadFile(hFile,(LPBYTE)&dwSectionOffset,sizeof(dwSectionOffset),&dwNumBytesRead,NULL);
-
-	/*The secion offset is from the start of the stream. Go back to the start of the stream,
-	and then go to the start of the section.*/
-	SetFilePointer(hFile,0,0,FILE_BEGIN);
-
-	/* Read header and section declarations. */
-	ReadFile(hFile,(LPBYTE)szBuf,512,&dwNumBytesRead,NULL);
-
-	SetFilePointer(hFile,dwSectionOffset,0,FILE_BEGIN);
-
-	/*Since this is the only section, the section length gives the length from the
-	start of the section to the end of the stream. The property count gives the
-	number of properties assocciated with this file (author, comments, etc).*/
-	ReadFile(hFile,(LPBYTE)&dwSectionLength,sizeof(DWORD),&dwNumBytesRead,NULL);
-	ReadFile(hFile,(LPBYTE)&dwPropertyCount,sizeof(DWORD),&dwNumBytesRead,NULL);
-
-	pPropertyDeclarations = (PropertyDeclarations_t *)malloc(dwPropertyCount * sizeof(PropertyDeclarations_t));
-
-	/*Go through each property, try to find the one that was asked for.
-	This is in the property declarations part.*/
-	for(i = 0;i < dwPropertyCount;i++)
-	{
-		ReadFile(hFile,(LPBYTE)&pPropertyDeclarations[i],sizeof(PropertyDeclarations_t),&dwNumBytesRead,NULL);
-
-		if(pPropertyDeclarations[i].Id == dwPropertyType)
-		{
-			bFound = TRUE;
-			iPropertyNumber = i;
-		}
-	}
-
-	if(!bFound)
-	{
-		free(pPropertyDeclarations);
-		CloseHandle(hFile);
-		return -1;
-	}
-
-	TCHAR szPropertyBuf[512];
-	int iCurrentSize;
-	int iSizeDifferential;
-	ReadFileProperty(lpszFileName,dwPropertyType,szPropertyBuf,512);
-	iCurrentSize = lstrlen(szPropertyBuf);
-
-	iSizeDifferential = lstrlen(szNewValue) - iCurrentSize;
-
-	dwSectionLength += iSizeDifferential;
-
-	/* New section length (offset 0x30). */
-	SetFilePointer(hFile,dwSectionOffset,0,FILE_BEGIN);
-	WriteFile(hFile,(LPCVOID)&dwSectionLength,sizeof(dwSectionLength),&dwNumBytesWritten,NULL);
-
-	/* Beginning of the property declarations table. */
-	SetFilePointer(hFile,0x38,0,FILE_BEGIN);
-
-	/* Property declarations after specfied one. */
-	SetFilePointer(hFile,(iPropertyNumber + 1) * sizeof(PropertyDeclarations_t),0,FILE_CURRENT);
-
-	for(i = iPropertyNumber + 1;i < dwPropertyCount;i++)
-	{
-		WriteFile(hFile,(LPCVOID)&pPropertyDeclarations[i],sizeof(PropertyDeclarations_t),&dwNumBytesWritten,NULL);
-		pPropertyDeclarations[i].Offset += iSizeDifferential; 
-	}
-
-	/*Go back to the start of the offset, then to the property that is desired (property offsets
-	are given from the start of the section).*/
-	/*SetFilePointer(hFile,0,0,FILE_BEGIN);
-	SetFilePointer(hFile,dwSectionOffset,0,FILE_BEGIN);
-	SetFilePointer(hFile,dwPropertyOffset,0,FILE_CURRENT);*/
-
-	/*Read the property marker. If this is not equal to 0x1E, then this is not a valid property
-	(1E indicates a NULL terminated string prepended by dword string length).*/
-	ReadFile(hFile,(LPBYTE)&dwPropertyMarker,sizeof(dwPropertyMarker),&dwNumBytesRead,NULL);
-	
-	free(pPropertyDeclarations);
-	CloseHandle(hFile);
-
-	return 0;
-}
-
-int DumpSummaryInformationStream(TCHAR *lpszInputFile,TCHAR *lpszOutputFile)
-{
-	HANDLE hInputFile;
-	HANDLE hOutputFile;
-	TCHAR szCommentStreamName[512];
-	DWORD dwNumBytesRead;
-	DWORD NumBytesWritten;
-	LPVOID Buffer[512];
-	DWORD FileSize;
-
-	StringCchPrintf(szCommentStreamName,SIZEOF_ARRAY(szCommentStreamName),
-	_T("%s:%cDocumentSummaryInformation"),lpszInputFile,0x5);
-
-	hInputFile = CreateFile(szCommentStreamName,GENERIC_READ,FILE_SHARE_READ,NULL,
-	OPEN_EXISTING,NULL,NULL);
-
-	if(hInputFile == INVALID_HANDLE_VALUE)
-		return -1;
-
-	FileSize = GetFileSize(hInputFile,NULL);
-
-	ReadFile(hInputFile,Buffer,FileSize,&dwNumBytesRead,NULL);
-
-	hOutputFile = CreateFile(lpszOutputFile,GENERIC_WRITE,0,NULL,OPEN_EXISTING,
-	NULL,NULL);
-
-	WriteFile(hOutputFile,Buffer,dwNumBytesRead,&NumBytesWritten,NULL);
-
-	CloseHandle(hInputFile);
-	CloseHandle(hOutputFile);
-
-	return NumBytesWritten;
-}
-
-int EnumFileStreams(TCHAR *lpszFileName)
-{
-	HANDLE hFile;
-	WIN32_STREAM_ID sid;
-	WCHAR wszStreamName[MAX_PATH];
-	LPVOID lpContext = NULL;
-	DWORD dwNumBytesRead;
-	DWORD dwNumBytesSeekedLow;
-	DWORD dwNumBytesSeekedHigh;
-	int iNumStreams = 0;
-
-	hFile = CreateFile(lpszFileName,GENERIC_READ,FILE_SHARE_READ,NULL,
-	OPEN_EXISTING,NULL,NULL);
-
-	if(hFile == INVALID_HANDLE_VALUE)
-		return -1;
-
-	BackupRead(hFile,(LPBYTE)&sid,20,&dwNumBytesRead,FALSE,FALSE,&lpContext);
-
-	BackupRead(hFile,(LPBYTE)wszStreamName,sid.dwStreamNameSize,
-	&dwNumBytesRead,FALSE,FALSE,&lpContext);
-
-	/*Seek to the end of this stream (this is the default data
-	stream for the file).*/
-	BackupSeek(hFile,sid.Size.LowPart,sid.Size.HighPart,
-	&dwNumBytesSeekedLow,&dwNumBytesSeekedHigh,&lpContext);
-
-	BackupRead(hFile,(LPBYTE)&sid,20,&dwNumBytesRead,FALSE,FALSE,&lpContext);
-	while(dwNumBytesRead != 0)
-	{
-		BackupRead(hFile,(LPBYTE)wszStreamName,sid.dwStreamNameSize,
-		&dwNumBytesRead,FALSE,FALSE,&lpContext);
-
-		BackupSeek(hFile,sid.Size.LowPart,sid.Size.HighPart,
-		&dwNumBytesSeekedLow,&dwNumBytesSeekedHigh,&lpContext);
-
-		if(sid.dwStreamId == BACKUP_ALTERNATE_DATA)
-			iNumStreams++;
-
-		BackupRead(hFile,(LPBYTE)&sid,20,&dwNumBytesRead,FALSE,FALSE,&lpContext);
-	}
-	
-	BackupRead(hFile,NULL,0,NULL,TRUE,FALSE,&lpContext);
-
-	CloseHandle(hFile);
-
-	return 1;
-}
-
 void WriteFileSlack(TCHAR *szFileName,void *pData,int iDataSize)
 {
 	HANDLE hFile;
@@ -1076,7 +701,7 @@ void WriteFileSlack(TCHAR *szFileName,void *pData,int iDataSize)
 
 int ReadFileSlack(TCHAR *FileName,TCHAR *pszSlack,int iBufferLen)
 {
-	HANDLE			hFile;
+	HANDLE		hFile;
 	DWORD			FileSize;
 	DWORD			nBytesRead = 0;
 	DWORD			FileSectorSize;
@@ -1155,45 +780,6 @@ int ReadFileSlack(TCHAR *FileName,TCHAR *pszSlack,int iBufferLen)
 	CloseHandle(hFile);
 
 	return nBytesRead;
-}
-
-HRESULT SetComboBoxExPath(HWND CbEx,ITEMIDLIST *PathIdl)
-{
-	IShellFolder *pDesktop		= NULL;
-	COMBOBOXEXITEM cbItem;
-	SHFILEINFO shfi;
-	STRRET str;
-	HRESULT hr;
-	TCHAR PathDisplayName[MAX_PATH];
-
-	hr = SHGetDesktopFolder(&pDesktop);
-
-	if(SUCCEEDED(hr))
-	{
-		SHGetFileInfo((LPTSTR)PathIdl,NULL,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_SYSICONINDEX);
-
-		hr = pDesktop->GetDisplayNameOf(PathIdl,SHGDN_NORMAL,&str);
-
-		if(SUCCEEDED(hr))
-		{
-			StrRetToBuf(&str,PathIdl,PathDisplayName,SIZEOF_ARRAY(PathDisplayName));
-
-			cbItem.mask				= CBEIF_TEXT|CBEIF_IMAGE|CBEIF_INDENT|CBEIF_SELECTEDIMAGE;
-			cbItem.iItem			= -1;
-			cbItem.iImage			= shfi.iIcon;
-			cbItem.iSelectedImage	= shfi.iIcon;
-			cbItem.iIndent			= 1;
-			cbItem.iOverlay			= 1;
-			cbItem.pszText			= PathDisplayName;
-			cbItem.cchTextMax		= lstrlen(PathDisplayName);
-
-			SendMessage(CbEx,CBEM_SETITEM,(WPARAM)-1,(LPARAM)&cbItem);
-		}
-
-		pDesktop->Release();
-	}
-
-	return hr;
 }
 
 BOOL GetFileNameFromUser(HWND hwnd,TCHAR *FullFileName,TCHAR *InitialDirectory)
@@ -1440,49 +1026,6 @@ TCHAR *DecodePrinterStatus(DWORD dwStatus)
 	return NULL;
 }
 
-void RetrieveAdapterInfo(void)
-{
-	IP_ADAPTER_ADDRESSES *pAdapterAddresses	= NULL;
-	ULONG ulOutBufLen						= 0;
-
-	GetAdaptersAddresses(AF_UNSPEC,0,NULL,NULL,&ulOutBufLen);
-
-	pAdapterAddresses = (IP_ADAPTER_ADDRESSES *)malloc(ulOutBufLen);
-
-	if(pAdapterAddresses != NULL)
-	{
-		GetAdaptersAddresses(AF_UNSPEC,0,NULL,pAdapterAddresses,&ulOutBufLen);
-
-		free(pAdapterAddresses);
-	}
-}
-
-BOOL IsImage(TCHAR *szFileName)
-{
-	static TCHAR *ImageExts[10] = {_T("bmp"),_T("ico"),
-	_T("gif"),_T("jpg"),_T("exf"),_T("png"),_T("tif"),_T("wmf"),_T("emf"),_T("tiff")};
-	TCHAR *ext;
-	int i = 0;
-
-	if(szFileName != NULL)
-	{
-		ext = PathFindExtension(szFileName);
-
-		if(ext == NULL || (ext + 1) == NULL)
-			return FALSE;
-
-		ext++;
-
-		for(i = 0;i < 10;i++)
-		{
-			if(lstrcmpi(ext,ImageExts[i]) == 0)
-				return TRUE;
-		}
-	}
-
-	return FALSE;
-}
-
 void ReplaceCharacters(TCHAR *str,char ch,char replacement)
 {
 	int  i = 0;
@@ -1492,18 +1035,6 @@ void ReplaceCharacters(TCHAR *str,char ch,char replacement)
 		if(str[i] == ch)
 			str[i] = replacement;
 	}
-}
-
-void ShowLastError(void)
-{
-	LPVOID ErrorMessage;
-
-	FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER|
-	FORMAT_MESSAGE_FROM_SYSTEM,NULL,GetLastError(),
-	MAKELANGID(LANG_NEUTRAL,SUBLANG_DEFAULT),(LPTSTR)&ErrorMessage,
-	0,NULL);
-
-	MessageBox(NULL,(LPTSTR)ErrorMessage,EMPTY_STRING,MB_OK|MB_ICONQUESTION);
 }
 
 TCHAR *GetToken(TCHAR *ptr,TCHAR *Buffer,TCHAR *BufferLength)
@@ -1737,25 +1268,8 @@ DWORD *pdwProductVersionLS,DWORD *pdwProductVersionMS)
 	return bSuccess;
 }
 
-void GetCPUBrandString(char *pszCPUBrand,UINT cchBuf)
-{
-	int CPUInfo[4] = {-1};
-	char szCPUBrand[64];
-
-	/* Refer to cpuid documentation at:
-	ms-help://MS.VSCC.v90/MS.MSDNQTR.v90.en/dv_vclang/html/f8c344d3-91bf-405f-8622-cb0e337a6bdc.htm */
-	__cpuid(CPUInfo,0x80000002);
-	memcpy(szCPUBrand,CPUInfo,sizeof(CPUInfo));
-	__cpuid(CPUInfo,0x80000003);
-	memcpy(szCPUBrand + 16,CPUInfo,sizeof(CPUInfo));
-	__cpuid(CPUInfo,0x80000004);
-	memcpy(szCPUBrand + 32,CPUInfo,sizeof(CPUInfo));
-
-	StringCchCopyA(pszCPUBrand,cchBuf,szCPUBrand);
-}
-
-void ReplaceCharacterWithString(TCHAR *szBaseString,TCHAR *szOutput,
-UINT cchMax,TCHAR chToReplace,TCHAR *szReplacement)
+void ReplaceCharacterWithString(TCHAR *szBaseString,TCHAR *szOutput,UINT cchMax,
+																TCHAR chToReplace,TCHAR *szReplacement)
 {
 	TCHAR szNewString[1024];
 	int iBase = 0;
@@ -1804,27 +1318,6 @@ void CenterWindow(HWND hParent,HWND hChild)
 
 	SetWindowPos(hChild,NULL,ptOrigin.x,ptOrigin.y,
 		0,0,SWP_NOSIZE|SWP_SHOWWINDOW|SWP_NOZORDER);
-}
-
-TCHAR *ReplaceSubString(TCHAR *szString,TCHAR *szSubString,TCHAR *szReplacement)
-{
-	static TCHAR szDest[1024];
-	TCHAR szTemp[1024];
-	TCHAR *pSub = NULL;
-
-	StringCchCopy(szDest,SIZEOF_ARRAY(szDest),szString);
-
-	while((pSub = StrStr(szDest,szSubString)) != NULL)
-	{
-		StringCchCopy(szTemp,SIZEOF_ARRAY(szTemp),szDest);
-
-		StringCchCopyN(szDest,SIZEOF_ARRAY(szDest),szTemp,
-			pSub - szDest);
-		StringCchCat(szDest,SIZEOF_ARRAY(szDest),szReplacement);
-		StringCchCat(szDest,SIZEOF_ARRAY(szDest),&szTemp[pSub - szDest + lstrlen(szSubString)]);
-	}
-
-	return szDest;
 }
 
 void UpdateToolbarBandSizing(HWND hRebar,HWND hToolbar)

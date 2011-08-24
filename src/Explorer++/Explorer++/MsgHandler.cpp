@@ -1562,8 +1562,7 @@ void Explorerplusplus::OnLockToolbars(void)
 		SendMessage(m_hMainRebar,RB_SETBANDINFO,i,(LPARAM)&rbbi);
 	}
 
-	/* If the rebar is locked, prevent items from
-	been rearranged. */
+	// If the rebar is locked, prevent items from been rearranged
 	AddWindowStyle(m_hMainRebar,RBS_FIXEDORDER,m_bLockToolbars);
 }
 

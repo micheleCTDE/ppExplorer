@@ -143,8 +143,8 @@ CFolderView::CFolderView(HWND hOwner,HWND hListView,
 	m_bIconThreadSleeping = TRUE;
 	m_hThread = hIconThread;
 
-	m_iFolderIcon = GetDefaultFolderIconIndex();
-	m_iFileIcon = GetDefaultFileIconIndex();
+	m_iFolderIcon=GetDefaultIcon(DEFAULT_ICON_FOLDER);
+	m_iFileIcon=GetDefaultIcon(DEFAULT_ICON_FILE);
 
 	m_nAPCsRan = 0;
 	m_nAPCsQueued = 0;

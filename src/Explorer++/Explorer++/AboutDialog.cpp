@@ -35,9 +35,8 @@ CAboutDialog::~CAboutDialog()
 
 BOOL CAboutDialog::OnInitDialog()
 {
-	m_hIcon = reinterpret_cast<HICON>(LoadImage(GetInstance(),
-		MAKEINTRESOURCE(IDI_MAIN),IMAGE_ICON,
-		32,32,LR_VGACOLOR));
+	m_hIcon = reinterpret_cast<HICON>(LoadImage(GetModuleHandle(0),MAKEINTRESOURCE(IDI_MAIN),
+																		IMAGE_ICON,32,32,LR_VGACOLOR));
 
 	SendMessage(m_hDlg,WM_SETICON,ICON_SMALL,reinterpret_cast<LPARAM>(m_hIcon));
 
