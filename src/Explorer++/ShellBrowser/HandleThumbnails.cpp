@@ -72,36 +72,28 @@ void CFolderView::SetupThumbnailsView(void)
 
 void CFolderView::RemoveThumbnailsView(void)
 {
-	LVITEM		lvItem;
-	HIMAGELIST	himl;
-	int			nItems;
-	int			i = 0;
-
 	/* Remove item borders. */
 	ListView_SetExtendedListViewStyleEx(m_hListView,LVS_EX_BORDERSELECT,0);
-
 	/* Reset to the default icon spacing. */
 	ListView_SetIconSpacing(m_hListView,-1,-1);
 
-	/* Destroy the thumbnails imagelist. */
-	himl = ListView_GetImageList(m_hListView,LVSIL_NORMAL);
-
-	ImageList_Destroy(himl);
-
-	nItems = ListView_GetItemCount(m_hListView);
-
 	EmptyThumbnailsQueue();
-
-	for(i = 0;i < nItems;i++)
+	int nItems=ListView_GetItemCount(m_hListView);
+	for (int i=0; i<nItems; i++)
 	{
-		lvItem.mask		= LVIF_IMAGE;
-		lvItem.iItem	= i;
-		lvItem.iSubItem	= 0;
-		lvItem.iImage	= I_IMAGECALLBACK;
+		LVITEM lvItem;
+		lvItem.mask=LVIF_IMAGE;
+		lvItem.iItem=i;
+		lvItem.iSubItem=0;
+		lvItem.iImage=I_IMAGECALLBACK;
 		ListView_SetItem(m_hListView,&lvItem);
 	}
 
-	m_bThumbnailsSetup = FALSE;
+	/* Destroy the thumbnails imagelist. */
+	HIMAGELIST himl = ListView_GetImageList(m_hListView,LVSIL_NORMAL);
+	ImageList_Destroy(himl);
+
+	m_bThumbnailsSetup=FALSE;
 }
 
 void CFolderView::EmptyThumbnailsQueue(void)
