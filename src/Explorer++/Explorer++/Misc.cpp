@@ -129,7 +129,7 @@ HRESULT Explorerplusplus::RestoreTabs(ILoadSave *pLoadSave)
 	if (m_iLastSelectedTab<0 || m_iLastSelectedTab>=TabCtrl_GetItemCount(m_hTabCtrl))
 		m_iLastSelectedTab=0;
 
-	SelectTab(m_iLastSelectedTab);
+	SelectTab(m_iLastSelectedTab,true);
 	return S_OK;
 }
 

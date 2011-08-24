@@ -1375,34 +1375,22 @@ void Explorerplusplus::SetGoMenuName(HMENU hMenu,UINT uMenuID,UINT csidl)
 	}
 }
 
-/*
-Browses to the specified folder within the _current_
+/* Browses to the specified folder within the _current_
 tab. Also performs path expansion, meaning paths with
-embedded environment variables will be handled automatically.
-
-NOTE: All user-facing functions MUST send their paths
-through here, rather than converting them to an idl
-themselves (so that path expansion and any other required
-processing can occur here).
-
-The ONLY times an idl should be sent are:
- - When loading directories on startup
- - When navigating to a folder on the 'Go' menu
-*/
+embedded environment variables will be handled automatically */
 HRESULT Explorerplusplus::BrowseFolder(TCHAR *szPath,UINT wFlags)
 {
 	return BrowseFolder(szPath,wFlags,FALSE,FALSE,FALSE);
 }
 
-HRESULT Explorerplusplus::BrowseFolder(TCHAR *szPath,UINT wFlags,
-BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow)
+HRESULT Explorerplusplus::BrowseFolder(TCHAR *szPath,UINT wFlags,BOOL bOpenInNewTab,
+																			 BOOL bSwitchToNewTab,BOOL bOpenInNewWindow)
 {
 	LPITEMIDLIST	pidl = NULL;
 	HRESULT			hr = S_FALSE;
 
-	/* Doesn't matter if we can't get the pidl here,
-	as some paths will be relative, or will be filled
-	by the shellbrowser (e.g. when browsing back/forward). */
+	/* Doesn't matter if we can't get the pidl here, as some paths will be relative, 
+	or will be filled by the shellbrowser (e.g. when browsing back/forward) */
 	hr = GetIdlFromParsingName(szPath,&pidl);
 
 	BrowseFolder(pidl,wFlags,bOpenInNewTab,bSwitchToNewTab,bOpenInNewWindow);
@@ -1430,8 +1418,8 @@ HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 	return hr;
 }
 
-HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,
-BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow)
+HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,BOOL bOpenInNewTab,
+																			 BOOL bSwitchToNewTab,BOOL bOpenInNewWindow)
 {
 	HRESULT hr = E_FAIL;
 	int iTabObjectIndex = -1;
@@ -1463,12 +1451,12 @@ BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow)
 	{
 		if (!bOpenInNewTab)
 		{
-			hr = m_pActiveShellBrowser->BrowseFolder(pidlDirectory,wFlags);
-			iTabObjectIndex = m_iCurrTabId;
+			hr=m_pActiveShellBrowser->BrowseFolder(pidlDirectory,wFlags);
+			iTabObjectIndex=m_iCurrTabId;
 		}
 		else
 		{
-			hr = CreateNewTab(pidlDirectory,NULL,bSwitchToNewTab,&iTabObjectIndex);
+			hr=CreateNewTab(pidlDirectory,NULL,bSwitchToNewTab,&iTabObjectIndex);
 		}
 
 		if(SUCCEEDED(hr))

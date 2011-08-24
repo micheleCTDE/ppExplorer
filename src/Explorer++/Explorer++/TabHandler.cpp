@@ -72,17 +72,15 @@ HRESULT Explorerplusplus::CreateNewTab(TCHAR *TabDirectory,InitialSettings_t *pS
 HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSettings_t *pSettings,
 											BOOL bSwitchToNewTab,int *pTabObjectIndex)
 {
-	if(!CheckIdl(pidlDirectory) || !IsIdlDirectory(pidlDirectory))
+	if (!CheckIdl(pidlDirectory) || !IsIdlDirectory(pidlDirectory))
 		return E_FAIL;
 
-	int iNewTabIndex=TabCtrl_GetItemCount(m_hTabCtrl);
+	int iNewTabNum=TabCtrl_GetItemCount(m_hTabCtrl);
 	int iTabId=GenerateUniqueTabId();
-
-	if (iTabId == -1)
+	if (iTabId==-1)
 		return E_FAIL;
 
 	m_hListView[iTabId]=CreateAndSubclassListView(m_hContainer,ListViewStyles);
-
 	if (!m_hListView[iTabId])
 		return E_FAIL;
 
@@ -93,47 +91,43 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 	InitialSettings_t is;
 	if (!pSettings)
 	{
-		/* These settings are program-wide. */
-		is.bGridlinesActive		= m_bShowGridlinesGlobal;
-		is.bShowInGroups		= FALSE;
-		is.bSortAscending		= TRUE;
-		is.bAutoArrange			= TRUE;
-		is.SortMode				= FSM_NAME;
-		is.ViewMode				= VM_DETAILS;
-		is.bHideRecycleBin		= m_bHideRecycleBinGlobal;
-		is.bHideSysVolInfo		= m_bHideSysVolInfoGlobal;
-		is.bApplyFilter			= FALSE;
-		is.bFilterCaseSensitive	= FALSE;
-		is.bFilterUseRegex		= FALSE;
+		// These settings are program-wide
+		is.bGridlinesActive		=m_bShowGridlinesGlobal;
+		is.bShowInGroups			=FALSE;
+		is.bSortAscending			=TRUE;
+		is.bAutoArrange				=TRUE;
+		is.SortMode						=FSM_NAME;
+		is.ViewMode						=VM_DETAILS;
+		is.bHideRecycleBin		=m_bHideRecycleBinGlobal;
+		is.bHideSysVolInfo		=m_bHideSysVolInfoGlobal;
+		is.bApplyFilter				=FALSE;
+		is.bFilterCaseSensitive=FALSE;
+		is.bFilterUseRegex		=FALSE;
 		StringCchCopy(is.szFilterPattern,SIZEOF_ARRAY(is.szFilterPattern),EMPTY_STRING);
 
-		is.pControlPanelColumnList			= &m_ControlPanelColumnList;
-		is.pMyComputerColumnList			= &m_MyComputerColumnList;
-		is.pMyNetworkPlacesColumnList		= &m_MyNetworkPlacesColumnList;
-		is.pNetworkConnectionsColumnList	= &m_NetworkConnectionsColumnList;
-		is.pPrintersColumnList				= &m_PrintersColumnList;
-		is.pRealFolderColumnList			= &m_RealFolderColumnList;
+		is.pControlPanelColumnList			=&m_ControlPanelColumnList;
+		is.pMyComputerColumnList				=&m_MyComputerColumnList;
+		is.pMyNetworkPlacesColumnList		=&m_MyNetworkPlacesColumnList;
+		is.pNetworkConnectionsColumnList=&m_NetworkConnectionsColumnList;
+		is.pPrintersColumnList					=&m_PrintersColumnList;
+		is.pRealFolderColumnList				=&m_RealFolderColumnList;
 
-		pSettings = &is;
+		pSettings=&is;
 	}
 
-	InitializeFolderView(m_hContainer,m_hListView[iTabId],
-						 &m_pFolderView[iTabId],pSettings,m_hIconThread);
+	InitializeFolderView(m_hContainer,m_hListView[iTabId],&m_pFolderView[iTabId],
+											 pSettings,m_hIconThread);
 
 	if(pSettings->bApplyFilter)
 		NListView::SetBackgroundImage(m_hListView[iTabId],IDB_FILTERINGAPPLIED);
 
-	ListViewInfo_t	*plvi = NULL;
-
-	plvi = (ListViewInfo_t *)malloc(sizeof(ListViewInfo_t));
-
-	plvi->pContainer	= this;
-	plvi->iObjectIndex	= iTabId;
-
+	ListViewInfo_t *plvi=(ListViewInfo_t *)malloc(sizeof(ListViewInfo_t));
+	plvi->pContainer=this;
+	plvi->iObjectIndex=iTabId;
 	SetWindowLongPtr(m_hListView[iTabId],GWLP_USERDATA,(LONG_PTR)plvi);
 
 	/* Subclass the window. */
-	DefaultListViewProc = (WNDPROC)SetWindowLongPtr(m_hListView[iTabId],GWLP_WNDPROC,(LONG_PTR)ListViewSubclassProcStub);
+	DefaultListViewProc=(WNDPROC)SetWindowLongPtr(m_hListView[iTabId],GWLP_WNDPROC,(LONG_PTR)ListViewSubclassProcStub);
 
 	m_pFolderView[iTabId]->SetId(iTabId);
 	m_pFolderView[iTabId]->SetResourceModule(g_hLanguageModule);
@@ -142,51 +136,30 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 
 	/* Browse folder sends a message back to the main window, which
 	attempts to contact the new tab (needs to be created before browsing the folder). */
-	InsertNewTab(pidlDirectory,iNewTabIndex,iTabId);
+	InsertNewTab(pidlDirectory,iNewTabNum,iTabId);
+	if (bSwitchToNewTab)
+		SelectTab(iNewTabNum,false);
 
-	if(bSwitchToNewTab)
-	{
-		/* Select the newly created tab. */
-		TabCtrl_SetCurSel(m_hTabCtrl,iNewTabIndex);
-
-		/* Hide the previously active tab, and show the
-		newly created one. */
-		ShowWindow(m_hActiveListView,SW_HIDE);
-		ShowWindow(m_hListView[iTabId],SW_SHOW);
-
-		m_iCurrTabId			= iTabId;
-		m_iCurrTabNum		= iNewTabIndex;
-
-		m_hActiveListView		= m_hListView[m_iCurrTabId];
-		m_pActiveShellBrowser	= m_pFolderView[m_iCurrTabId];
-
-		SetFocus(m_hListView[iTabId]);
-	}
-
-	// SBSP_SAMEBROWSER is used internally. Ignored by the shellbrowser
-	UINT uFlags = SBSP_ABSOLUTE;
-
-	HRESULT hr = m_pFolderView[iTabId]->BrowseFolder(pidlDirectory,uFlags);
-
-	if(bSwitchToNewTab)
-		m_pFolderView[iTabId]->QueryCurrentDirectory(MAX_PATH,m_CurrentDirectory);
-
+	UINT uFlags=SBSP_ABSOLUTE;
+	HRESULT hr=m_pFolderView[iTabId]->BrowseFolder(pidlDirectory,uFlags);
 	if (hr!=S_OK)
-	{
-		/* Folder was not browsed. Likely that the path does not exist
-		(or is locked, cannot be found, etc). */
 		return E_FAIL;
+
+	if (bSwitchToNewTab)
+	{
+		m_pFolderView[iTabId]->QueryCurrentDirectory(MAX_PATH,m_CurrentDirectory);
+		UpdateArrangeMenuItems();
+		UpdateWindowStates();
 	}
 
-	if(pTabObjectIndex != NULL)
-		*pTabObjectIndex = iTabId;
+	if (pTabObjectIndex)
+		*pTabObjectIndex=iTabId;
 
 	return S_OK;
 }
 
-void Explorerplusplus::SelectTab(const int iTabNum)
+void Explorerplusplus::SelectTab(const int iTabNum, const bool bUpdateState)
 {
-	// If the current tab is closed, m_iCurrTabId is set to -1 and than "SelectTab" is called
 	if (m_iCurrTabId>=0)
 	{
 		ShowWindow(m_hActiveListView,SW_HIDE);		// Hide old listview
@@ -204,13 +177,14 @@ void Explorerplusplus::SelectTab(const int iTabNum)
 	m_pActiveShellBrowser=m_pFolderView[m_iCurrTabId];
 	m_nSelected=m_pActiveShellBrowser->QueryNumSelected();
 
-	/* The selected tab has changed, so update the current directory. Although this is not needed
-	internally, context menu extensions may need the current directory to be set correctly. */
-	m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(m_CurrentDirectory),m_CurrentDirectory);
-	SetCurrentDirectory(m_CurrentDirectory);
+	if (bUpdateState)
+	{
+		m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(m_CurrentDirectory),m_CurrentDirectory);
+		SetCurrentDirectory(m_CurrentDirectory);
+		UpdateArrangeMenuItems();
+		UpdateWindowStates();
+	}
 
-	UpdateArrangeMenuItems();
-	UpdateWindowStates();
 	ShowWindow(m_hActiveListView,SW_SHOW);		// Show the new listview
 	SetFocus(m_hActiveListView);
 }
@@ -242,7 +216,7 @@ void Explorerplusplus::SelectAdjacentTab(const bool bNextTab)
 		if (m_iCurrTabNum<0)
 			m_iCurrTabNum=nTabs-1;
 	}
-	SelectTab(m_iCurrTabNum);
+	SelectTab(m_iCurrTabNum,true);
 }
 
 void Explorerplusplus::CloseTab(const int TabNum)
@@ -300,7 +274,7 @@ void Explorerplusplus::CloseTab(const int TabNum)
 			}
 		}
 		m_iCurrTabId=-1;  // Invalidate current tab id before calling "SelectTab"
-		SelectTab(iPrevTabNum);
+		SelectTab(iPrevTabNum,true);
 	}
 	return;
 }
@@ -848,13 +822,13 @@ void Explorerplusplus::OpenParentInNewTab(const int iTab)
 
 void Explorerplusplus::ReopenClosedTab(void)
 {
-	if (m_ClosedTabs.size() > 0)
+	if (m_ClosedTabs.size()>0)
 	{
-		ClosedTabInfo_t closedTab = m_ClosedTabs.top();
-		BrowseFolder(closedTab.szDirectory,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
+		ClosedTabInfo_t closedTab=m_ClosedTabs.top();
 		m_ClosedTabs.pop();
+		BrowseFolder(closedTab.szDirectory,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
 	}
-	if (m_ClosedTabs.size() == 0)
+	if (m_ClosedTabs.size()==0)
 		lEnableMenuItem(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,FALSE);
 }
 

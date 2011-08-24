@@ -68,7 +68,7 @@ LRESULT CALLBACK Explorerplusplus::TabBackingProc(HWND hTabCtrl,UINT msg,WPARAM 
 			switch (((LPNMHDR)lParam)->code)
 			{
 				case TCN_SELCHANGE:
-					SelectTab(TabCtrl_GetCurSel(m_hTabCtrl));
+					SelectTab(TabCtrl_GetCurSel(m_hTabCtrl),true);
 					break;
 
 				case TTN_GETDISPINFO:

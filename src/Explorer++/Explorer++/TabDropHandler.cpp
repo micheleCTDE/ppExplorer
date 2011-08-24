@@ -128,7 +128,7 @@ HRESULT _stdcall Explorerplusplus::DragOver(DWORD grfKeyState,POINTL pt,DWORD *p
 			}
 			else if(g_bTabDragTimerElapsed)
 			{
-				SelectTab(m_iCurrTabNum);
+				SelectTab(m_iCurrTabNum,true);
 				g_bTabDragTimerElapsed=FALSE;
 			}
 		}

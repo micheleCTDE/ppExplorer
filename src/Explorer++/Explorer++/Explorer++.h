@@ -484,7 +484,7 @@ private:
 	void					OnTreeViewHolderWindowTimer(void);
 
 	/* Tabs. */
-	void					SelectTab(const int iTabNum);
+	void					SelectTab(const int iTabNum, const bool bUpdateState);
 	void					SelectAdjacentTab(const bool bNextTab);
 	HRESULT				CreateNewTab(TCHAR *TabDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex);
 	HRESULT				CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex);

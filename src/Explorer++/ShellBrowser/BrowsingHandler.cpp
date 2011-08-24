@@ -37,25 +37,17 @@ HRESULT CFolderView::BrowseFolder(TCHAR *szPath,UINT wFlags)
 
 HRESULT CFolderView::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 {
-	LPITEMIDLIST	pidl = NULL;
 	TCHAR			szParsingPath[MAX_PATH];
 	BOOL			StoreHistory = TRUE;
-	HRESULT			hr;
 	int				nItems = 0;
 
-	SetCursor(LoadCursor(NULL,IDC_WAIT));
-
-	pidl = ILClone(pidlDirectory);
-
+	LPITEMIDLIST pidl=ILClone(pidlDirectory);
 	// The path may not be absolute, in which case it will need to be completed
-	hr = ParsePath(&pidl,wFlags,&StoreHistory);
-
-	if(hr != S_OK)
-	{
-		/* Parsing error. */
-		SetCursor(LoadCursor(NULL,IDC_ARROW));
+	HRESULT hr=ParsePath(&pidl,wFlags,&StoreHistory);
+	if (hr!=S_OK)
 		return E_FAIL;
-	}
+
+	SetCursor(LoadCursor(NULL,IDC_WAIT));
 
 	m_bBrowsing = TRUE;
 	EmptyIconFinderQueue();
