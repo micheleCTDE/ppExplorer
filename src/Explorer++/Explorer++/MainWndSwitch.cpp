@@ -6,10 +6,6 @@
  *
  * Processes and forwards incoming messages for the main
  * window.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
  *****************************************************************/
 
 #include "stdafx.h"
@@ -28,14 +24,9 @@
 
 LRESULT CALLBACK WndProcStub(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
 
-/* TODO: Remove once custom menu image lists
-have been corrected. */
+/* TODO: Remove once custom menu image lists have been corrected. */
 extern HIMAGELIST himlMenu;
 
-/*
-* Dummy window procedure. Simply transfers control
-* to the 'real' window procedure.
-*/
 LRESULT CALLBACK WndProcStub(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam)
 {
 	Explorerplusplus *pContainer = (Explorerplusplus *)GetWindowLongPtr(hwnd,GWLP_USERDATA);
@@ -971,10 +962,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDA_TAB_DUPLICATETAB:
 			OnDuplicateTab(m_iCurrTabNum);
-			break;
-
-		case IDA_HOME:
-			OnHome();
 			break;
 
 		case TOOLBAR_VIEWS:

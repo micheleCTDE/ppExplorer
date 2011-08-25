@@ -422,7 +422,7 @@ void Explorerplusplus::GotoFolder(int FolderCSIDL)
 	}
 }
 
-void Explorerplusplus::OpenListViewItem(int iItem,BOOL bOpenInNewTab,BOOL bOpenInNewWindow)
+void Explorerplusplus::OpenListViewItem(int iItem,bool bOpenInNewTab,bool bOpenInNewWindow)
 {
 	LPITEMIDLIST pidl=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 	LPITEMIDLIST ridl=m_pActiveShellBrowser->QueryItemRelativeIdl(iItem);
@@ -592,7 +592,7 @@ void Explorerplusplus::OpenFolderItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,B
 	if(bOpenInNewWindow)
 		BrowseFolder(pidlItem,SBSP_SAMEBROWSER,FALSE,FALSE,TRUE);
 	else if(bOpenInNewTab)
-		BrowseFolder(pidlItem,SBSP_SAMEBROWSER,TRUE,TRUE,FALSE);
+		BrowseFolder(pidlItem,SBSP_SAMEBROWSER,TRUE,FALSE,FALSE);
 	else
 		BrowseFolder(pidlItem,SBSP_SAMEBROWSER);
 }
@@ -2226,18 +2226,6 @@ void Explorerplusplus::OnGroupBy(const int iSortMode)
 	}
 
 	m_pFolderView[m_iCurrTabId]->SortFolder(iSortMode);
-}
-
-void Explorerplusplus::OnHome(void)
-{
-	HRESULT hr;
-
-	hr = BrowseFolder(m_DefaultTabDirectory,SBSP_ABSOLUTE);
-
-	if(FAILED(hr))
-	{
-		BrowseFolder(m_DefaultTabDirectoryStatic,SBSP_ABSOLUTE);
-	}
 }
 
 void Explorerplusplus::OnNavigateUp(void)

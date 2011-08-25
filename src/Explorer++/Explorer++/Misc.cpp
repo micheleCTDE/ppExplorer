@@ -522,30 +522,26 @@ HRESULT Explorerplusplus::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 	return E_NOTIMPL;
 }
 
-void Explorerplusplus::OpenAllSelectedItems(BOOL bOpenInNewTab)
+void Explorerplusplus::OpenAllSelectedItems()
 {
-	BOOL	m_bSeenDirectory = FALSE;
-	DWORD	dwAttributes;
-	int		iItem = -1;
-	int		iFolderItem = -1;
-
-	while((iItem = ListView_GetNextItem(m_hActiveListView,iItem,LVIS_SELECTED)) != -1)
+	// Need to store current listview and CFolderView items since they would change when
+	// a folder is open into a new tab
+	HWND hCurrListView=m_hActiveListView;
+	CFolderView *pCurrShellBrowser=m_pActiveShellBrowser;
+	int iItem=ListView_GetNextItem(hCurrListView,-1,LVIS_SELECTED);
+	while (iItem!=-1)
 	{
-		dwAttributes = m_pActiveShellBrowser->QueryFileAttributes(iItem);
-
-		if((dwAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY)
+		DWORD dwAttributes=pCurrShellBrowser->QueryFileAttributes(iItem);
+		if (dwAttributes & FILE_ATTRIBUTE_DIRECTORY)
 		{
-			m_bSeenDirectory = TRUE;
-			iFolderItem = iItem;
+			OpenListViewItem(iItem,true,false);
 		}
 		else
 		{
-			OpenListViewItem(iItem,FALSE,FALSE);
+			OpenListViewItem(iItem,false,false);
 		}
+		iItem=ListView_GetNextItem(hCurrListView,iItem,LVIS_SELECTED);
 	}
-
-	if(m_bSeenDirectory)
-		OpenListViewItem(iFolderItem,bOpenInNewTab,FALSE);
 }
 
 void Explorerplusplus::SetComboBoxExTitleString(HWND CbEx,LPITEMIDLIST pidl,TCHAR *szDisplayText)

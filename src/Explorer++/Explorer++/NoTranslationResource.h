@@ -41,7 +41,6 @@
 #define IDA_RCLICK                      40352
 #define IDA_FILE_RENAME                 40377
 #define IDM_TOOLS_SEARCH                40417
-#define IDA_HOME                        40420
 
 // Next default values for new objects
 // 

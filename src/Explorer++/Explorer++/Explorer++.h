@@ -419,7 +419,6 @@ private:
 	LRESULT				OnCustomDraw(LPARAM lParam);
 	void					OnSortBy(const int iSortMode);
 	void					OnGroupBy(const int iSortMode);
-	void					OnHome(void);
 	void					OnNavigateUp(void);
 
 	/* ListView private message handlers. */
@@ -647,8 +646,8 @@ private:
 
 	/* File operations. */
 	void					GotoFolder(int FolderCSIDL);
-	void					OpenAllSelectedItems(BOOL bOpenInNewTab);
-	void					OpenListViewItem(int iItem,BOOL bOpenInNewTab,BOOL bOpenInNewWindow);
+	void					OpenAllSelectedItems();
+	void					OpenListViewItem(int iItem,bool bOpenInNewTab,bool bOpenInNewWindow);
 	void					OpenItem(TCHAR *szItem,BOOL bOpenInNewTab,BOOL bOpenInNewWindow);
 	void					OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bOpenInNewWindow);
 	void					OpenFolderItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bOpenInNewWindow);

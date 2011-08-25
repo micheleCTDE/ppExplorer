@@ -370,18 +370,7 @@ LRESULT Explorerplusplus::OnListViewKeyDown(LPARAM lParam)
 	switch(lv_key->wVKey)
 	{
 		case VK_RETURN:
-			if((GetKeyState(VK_CONTROL) & 0x80) &&
-			!(GetKeyState(VK_SHIFT) & 0x80) &&
-			!(GetKeyState(VK_MENU) & 0x80))
-			{
-				/* Key press: Ctrl+Enter
-				Action: Open item in background tab. */
-				OpenAllSelectedItems(TRUE);
-			}
-			else
-			{
-				OpenAllSelectedItems(FALSE);
-			}
+			OpenAllSelectedItems();
 			break;
 
 		case VK_DELETE:
@@ -389,9 +378,8 @@ LRESULT Explorerplusplus::OnListViewKeyDown(LPARAM lParam)
 			break;
 
 		case VK_BACK:
-			if((GetKeyState(VK_CONTROL) & 0x80) &&
-			!(GetKeyState(VK_SHIFT) & 0x80) &&
-			!(GetKeyState(VK_MENU) & 0x80))
+			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) &&
+					!(GetKeyState(VK_MENU) & 0x80))
 			{
 				LPITEMIDLIST pidl = NULL;
 				TCHAR szRoot[MAX_PATH];
@@ -1293,16 +1281,16 @@ void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)
 			else if(GetKeyState(VK_CONTROL) & 0x80)
 			{
 				/* Open the item in a new tab. */
-				OpenListViewItem(ht.iItem,TRUE,FALSE);
+				OpenListViewItem(ht.iItem,true,false);
 			}
 			else if(GetKeyState(VK_SHIFT) & 0x80)
 			{
 				/* Open the item in a new window. */
-				OpenListViewItem(ht.iItem,FALSE,TRUE);
+				OpenListViewItem(ht.iItem,false,true);
 			}
 			else
 			{
-				OpenListViewItem(ht.iItem,FALSE,FALSE);
+				OpenListViewItem(ht.iItem,false,false);
 			}
 		}
 		else if (ht.flags==LVHT_NOWHERE)
