@@ -13,6 +13,8 @@
 
 #import <msxml3.dll> raw_interfaces_only
 
+class CSearchDialog;
+
 static enum SortMode_t
 {
 	SORT_NONE=0,
@@ -21,8 +23,6 @@ static enum SortMode_t
 	SORT_PATH,
 	SORT_DATE_MODIFIED
 };
-
-class CSearchDialog;
 
 /* Manages settings for the search dialog. */
 class CSearchDialogPersistentSettings : public CDialogSettings

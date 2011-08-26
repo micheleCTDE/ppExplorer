@@ -36,13 +36,20 @@ private:
 	CMassRenameDialogPersistentSettings(const CMassRenameDialogPersistentSettings &);
 	CMassRenameDialogPersistentSettings & operator=(const CMassRenameDialogPersistentSettings &);
 
+	int m_iPatternType;
+	int	m_iColumnWidth0;
 	int	m_iColumnWidth1;
-	int	m_iColumnWidth2;
 };
 
 class CMassRenameDialog : public CBaseDialog
 {
 public:
+
+	enum E_MRDPatternType
+	{
+		MRD_STANDARD,
+		MRD_REGEX
+	};
 
 	CMassRenameDialog(HINSTANCE hInstance,int iResource,HWND hParent,std::list<std::wstring> FullFilenameList,CFileActionHandler *pFileActionHandler);
 	~CMassRenameDialog();
@@ -64,11 +71,12 @@ private:
 	void	OnCancel();
 
 	void	ProcessFileName(const std::wstring &strTarget,const std::wstring &strFilename,int iFileIndex,std::wstring &strOutput);
+	void  SetPatternType() const;
 
 	std::list<std::wstring>	m_FullFilenameList;
-	HICON					m_hDialogIcon;
-	HICON					m_hMoreIcon;
-	CFileActionHandler		*m_pFileActionHandler;
+	HICON	m_hDialogIcon;
+	HICON	m_hMoreIcon;
+	CFileActionHandler *m_pFileActionHandler;
 
 	CMassRenameDialogPersistentSettings	*m_pmrdps;
 };

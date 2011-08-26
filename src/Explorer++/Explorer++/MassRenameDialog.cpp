@@ -27,6 +27,10 @@
 #include "../Helper/XMLSettings.h"
 #include "../Helper/Macros.h"
 
+#define REG_MRD_COLUMN_WIDTH_0			_T("ColumnWidth0")
+#define REG_MRD_COLUMN_WIDTH_1			_T("ColumnWidth1")
+#define REG_MRD_PATTERN_TYPE				_T("PatternType")
+
 
 const TCHAR CMassRenameDialogPersistentSettings::SETTINGS_KEY[] = _T("MassRename");
 
@@ -53,14 +57,19 @@ BOOL CMassRenameDialog::OnInitDialog()
 	SetClassLongPtr(m_hDlg,GCLP_HICONSM,reinterpret_cast<LONG_PTR>(m_hDialogIcon));
 
 	m_hMoreIcon = ImageList_GetIcon(himl,SHELLIMAGES_RIGHTARROW,ILD_NORMAL);
-	SendDlgItemMessage(m_hDlg,IDC_MASSRENAME_MORE,BM_SETIMAGE,IMAGE_ICON,
+	SendDlgItemMessage(m_hDlg,IDC_MRD_STANDARD_MORE,BM_SETIMAGE,IMAGE_ICON,
 		reinterpret_cast<LPARAM>(m_hMoreIcon));
 
 	DeleteObject(hBitmap);
 	ImageList_Destroy(himl);
 
+	if (m_pmrdps->m_iPatternType==MRD_STANDARD)
+		CheckDlgButton(m_hDlg,IDC_MRD_RB_STANDARD,BST_CHECKED);
+	else
+		CheckDlgButton(m_hDlg,IDC_MRD_RB_REGEX,BST_CHECKED);
+	SetPatternType();
+	
 	HWND hListView=GetDlgItem(m_hDlg,IDC_MASSRENAME_FILELISTVIEW);
-
 	LONG Style=GetWindowLong(hListView,GWL_STYLE);
 	SetWindowLongPtr(hListView,GWL_STYLE,Style|LVS_SHAREIMAGELISTS);
 
@@ -86,8 +95,8 @@ BOOL CMassRenameDialog::OnInitDialog()
 	lvCol.pszText	= szTemp;
 	ListView_InsertColumn(hListView,2,&lvCol);
 
-	SendMessage(hListView,LVM_SETCOLUMNWIDTH,0,m_pmrdps->m_iColumnWidth1);
-	SendMessage(hListView,LVM_SETCOLUMNWIDTH,1,m_pmrdps->m_iColumnWidth2);
+	SendMessage(hListView,LVM_SETCOLUMNWIDTH,0,m_pmrdps->m_iColumnWidth0);
+	SendMessage(hListView,LVM_SETCOLUMNWIDTH,1,m_pmrdps->m_iColumnWidth1);
 
 	LVITEM lvItem;
 	SHFILEINFO shfi;
@@ -117,9 +126,9 @@ BOOL CMassRenameDialog::OnInitDialog()
 		iItem++;
 	}
 
-	SetDlgItemText(m_hDlg,IDC_MASSRENAME_EDIT,_T("/F"));
-	SendMessage(GetDlgItem(m_hDlg,IDC_MASSRENAME_EDIT),EM_SETSEL,0,-1);
-	SetFocus(GetDlgItem(m_hDlg,IDC_MASSRENAME_EDIT));
+	SetDlgItemText(m_hDlg,IDC_MRD_STANDARD_TARGET,_T("/F"));
+	SendMessage(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_TARGET),EM_SETSEL,0,-1);
+	SetFocus(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_TARGET));
 	m_pmrdps->RestoreDialogPosition(m_hDlg,true);
 	return 0;
 }
@@ -131,126 +140,146 @@ void CMassRenameDialog::GetResizableControlInformation(CBaseDialog::DialogSizeCo
 
 	CResizableDialog::Control_t Control;
 
-	Control.iID = IDC_MASSRENAME_EDIT;
-	Control.Type = CResizableDialog::TYPE_RESIZE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_X;
+	Control.iID=IDC_MRD_GROUPBOX;
+	Control.Type=CResizableDialog::TYPE_RESIZE;
+	Control.Constraint=CResizableDialog::CONSTRAINT_X;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_MASSRENAME_MORE;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_X;
+	Control.iID=IDC_MRD_STANDARD_TARGET;
+	Control.Type=CResizableDialog::TYPE_RESIZE;
+	Control.Constraint=CResizableDialog::CONSTRAINT_X;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_MASSRENAME_FILELISTVIEW;
-	Control.Type = CResizableDialog::TYPE_RESIZE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_NONE;
+	Control.iID=IDC_MRD_STANDARD_MORE;
+	Control.Type=CResizableDialog::TYPE_MOVE;
+	Control.Constraint=CResizableDialog::CONSTRAINT_X;
 	ControlList.push_back(Control);
 
-	Control.iID = IDOK;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_NONE;
+	Control.iID=IDC_MRD_REGEX_MATCH;
+	Control.Type=CResizableDialog::TYPE_RESIZE;
+	Control.Constraint=CResizableDialog::CONSTRAINT_X;
 	ControlList.push_back(Control);
 
-	Control.iID = IDCANCEL;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_NONE;
+	Control.iID=IDC_MRD_REGEX_REPLACE;
+	Control.Type=CResizableDialog::TYPE_RESIZE;
+	Control.Constraint=CResizableDialog::CONSTRAINT_X;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_GRIPPER;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_NONE;
+	Control.iID=IDC_MASSRENAME_FILELISTVIEW;
+	Control.Type=CResizableDialog::TYPE_RESIZE;
+	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
+	ControlList.push_back(Control);
+
+	Control.iID=IDOK;
+	Control.Type=CResizableDialog::TYPE_MOVE;
+	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
+	ControlList.push_back(Control);
+
+	Control.iID=IDCANCEL;
+	Control.Type=CResizableDialog::TYPE_MOVE;
+	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
+	ControlList.push_back(Control);
+
+	Control.iID=IDC_GRIPPER;
+	Control.Type=CResizableDialog::TYPE_MOVE;
+	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
 	ControlList.push_back(Control);
 }
 
 BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 {
-	if(HIWORD(wParam) != 0)
+	if (HIWORD(wParam))
 	{
-		switch(HIWORD(wParam))
+		switch (HIWORD(wParam))
 		{
-		case EN_CHANGE:
-			{
-				TCHAR szNamePattern[MAX_PATH];
-				GetDlgItemText(m_hDlg,IDC_MASSRENAME_EDIT,
-					szNamePattern,SIZEOF_ARRAY(szNamePattern));
-
-				HWND hListView = GetDlgItem(m_hDlg,IDC_MASSRENAME_FILELISTVIEW);
-
-				LVITEM lvItem;
-				std::wstring strNewFilename;
-				TCHAR szFilename[MAX_PATH];
-				TCHAR szNewFilename[MAX_PATH];
-				int iItem = 0;
-
-				for each(auto strFilename in m_FullFilenameList)
+			case EN_CHANGE:
 				{
-					StringCchCopy(szFilename,SIZEOF_ARRAY(szFilename),
-						strFilename.c_str());
-					PathStripPath(szFilename);
+					TCHAR szNamePattern[MAX_PATH];
+					GetDlgItemText(m_hDlg,IDC_MRD_STANDARD_TARGET,
+						szNamePattern,SIZEOF_ARRAY(szNamePattern));
 
-					ProcessFileName(szNamePattern,szFilename,iItem,strNewFilename);
+					HWND hListView = GetDlgItem(m_hDlg,IDC_MASSRENAME_FILELISTVIEW);
 
-					StringCchCopy(szNewFilename,SIZEOF_ARRAY(szNewFilename),
-						strNewFilename.c_str());
+					LVITEM lvItem;
+					std::wstring strNewFilename;
+					TCHAR szFilename[MAX_PATH];
+					TCHAR szNewFilename[MAX_PATH];
+					int iItem = 0;
 
-					lvItem.mask		= LVIF_TEXT;
-					lvItem.iItem	= iItem;
-					lvItem.iSubItem	= 1;
-					lvItem.pszText	= szNewFilename;
-					ListView_SetItem(hListView,&lvItem);
+					for each(auto strFilename in m_FullFilenameList)
+					{
+						StringCchCopy(szFilename,SIZEOF_ARRAY(szFilename),
+							strFilename.c_str());
+						PathStripPath(szFilename);
 
-					iItem++;
+						ProcessFileName(szNamePattern,szFilename,iItem,strNewFilename);
+
+						StringCchCopy(szNewFilename,SIZEOF_ARRAY(szNewFilename),
+							strNewFilename.c_str());
+
+						lvItem.mask		= LVIF_TEXT;
+						lvItem.iItem	= iItem;
+						lvItem.iSubItem	= 1;
+						lvItem.pszText	= szNewFilename;
+						ListView_SetItem(hListView,&lvItem);
+
+						iItem++;
+					}
 				}
-			}
-			break;
+				break;
 		}
 	}
 	else
 	{
-		switch(LOWORD(wParam))
+		switch (LOWORD(wParam))
 		{
-		case IDC_MASSRENAME_MORE:
-			{
-				HMENU hMenu = GetSubMenu(LoadMenu(GetInstance(),MAKEINTRESOURCE(IDR_MASSRENAME_MENU)),0);
-
-				RECT rc;
-				GetWindowRect(GetDlgItem(m_hDlg,IDC_MASSRENAME_MORE),&rc);
-
-				UINT uCmd = TrackPopupMenu(hMenu,TPM_LEFTALIGN|TPM_VERTICAL|TPM_RETURNCMD,
-					rc.right,rc.top,0,m_hDlg,NULL);
-
-				switch(uCmd)
+			case IDC_MRD_STANDARD_MORE:
 				{
-				case IDM_MASSRENAME_FILENAME:
-					SendDlgItemMessage(m_hDlg,IDC_MASSRENAME_EDIT,EM_REPLACESEL,TRUE,
-						reinterpret_cast<LPARAM>(_T("/F")));
-					break;
+					HMENU hMenu = GetSubMenu(LoadMenu(GetInstance(),MAKEINTRESOURCE(IDR_MASSRENAME_MENU)),0);
 
-				case IDM_MASSRENAME_BASENAME:
-					SendDlgItemMessage(m_hDlg,IDC_MASSRENAME_EDIT,EM_REPLACESEL,TRUE,
-						reinterpret_cast<LPARAM>(_T("/B")));
-					break;
+					RECT rc;
+					GetWindowRect(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_MORE),&rc);
 
-				case IDM_MASSRENAME_EXTENSION:
-					SendDlgItemMessage(m_hDlg,IDC_MASSRENAME_EDIT,EM_REPLACESEL,TRUE,
-						reinterpret_cast<LPARAM>(_T("/E")));
-					break;
+					UINT uCmd = TrackPopupMenu(hMenu,TPM_LEFTALIGN|TPM_VERTICAL|TPM_RETURNCMD,
+						rc.right,rc.top,0,m_hDlg,NULL);
 
-				case IDM_MASSRENAME_COUNTER:
-					SendDlgItemMessage(m_hDlg,IDC_MASSRENAME_EDIT,EM_REPLACESEL,TRUE,
-						reinterpret_cast<LPARAM>(_T("/N")));
-					break;
+					switch(uCmd)
+					{
+					case IDM_MASSRENAME_FILENAME:
+						SendDlgItemMessage(m_hDlg,IDC_MRD_STANDARD_TARGET,EM_REPLACESEL,TRUE,
+							reinterpret_cast<LPARAM>(_T("/F")));
+						break;
+
+					case IDM_MASSRENAME_BASENAME:
+						SendDlgItemMessage(m_hDlg,IDC_MRD_STANDARD_TARGET,EM_REPLACESEL,TRUE,
+							reinterpret_cast<LPARAM>(_T("/B")));
+						break;
+
+					case IDM_MASSRENAME_EXTENSION:
+						SendDlgItemMessage(m_hDlg,IDC_MRD_STANDARD_TARGET,EM_REPLACESEL,TRUE,
+							reinterpret_cast<LPARAM>(_T("/E")));
+						break;
+
+					case IDM_MASSRENAME_COUNTER:
+						SendDlgItemMessage(m_hDlg,IDC_MRD_STANDARD_TARGET,EM_REPLACESEL,TRUE,
+							reinterpret_cast<LPARAM>(_T("/N")));
+						break;
+					}
 				}
-			}
-			break;
+				break;
 
-		case IDOK:
-			OnOk();
-			break;
+			case IDC_MRD_RB_STANDARD:
+			case IDC_MRD_RB_REGEX:
+				SetPatternType();
+				break;
 
-		case IDCANCEL:
-			OnCancel();
-			break;
+			case IDOK:
+				OnOk();
+				break;
+
+			case IDCANCEL:
+				OnCancel();
+				break;
 		}
 	}
 
@@ -275,7 +304,7 @@ void CMassRenameDialog::OnOk()
 {
 	TCHAR szNamePattern[MAX_PATH];
 
-	GetDlgItemText(m_hDlg,IDC_MASSRENAME_EDIT,
+	GetDlgItemText(m_hDlg,IDC_MRD_STANDARD_TARGET,
 		szNamePattern,SIZEOF_ARRAY(szNamePattern));
 
 	if(lstrlen(szNamePattern) == 0)
@@ -324,11 +353,15 @@ void CMassRenameDialog::SaveState()
 {
 	m_pmrdps->SaveDialogPosition(m_hDlg);
 
-	HWND hListView = GetDlgItem(m_hDlg,IDC_MASSRENAME_FILELISTVIEW);
-	m_pmrdps->m_iColumnWidth1 = ListView_GetColumnWidth(hListView,0);
-	m_pmrdps->m_iColumnWidth2 = ListView_GetColumnWidth(hListView,1);
+	if(IsDlgButtonChecked(m_hDlg,IDC_MRD_RB_STANDARD)==BST_CHECKED)
+		m_pmrdps->m_iPatternType=MRD_STANDARD;
+	else
+		m_pmrdps->m_iPatternType=MRD_REGEX;
+	HWND hListView=GetDlgItem(m_hDlg,IDC_MASSRENAME_FILELISTVIEW);
+	m_pmrdps->m_iColumnWidth0=ListView_GetColumnWidth(hListView,0);
+	m_pmrdps->m_iColumnWidth1=ListView_GetColumnWidth(hListView,1);
 
-	m_pmrdps->m_bStateSaved = TRUE;
+	m_pmrdps->m_bStateSaved=TRUE;
 }
 
 void CMassRenameDialog::ProcessFileName(const std::wstring &strTarget,
@@ -387,15 +420,15 @@ void CMassRenameDialog::ProcessFileName(const std::wstring &strTarget,
 }
 
 CMassRenameDialogPersistentSettings::CMassRenameDialogPersistentSettings() :
-CDialogSettings(SETTINGS_KEY)
+						CDialogSettings(SETTINGS_KEY)
 {
-	m_iColumnWidth1 = DEFAULT_MASS_RENAME_COLUMN_WIDTH;
-	m_iColumnWidth2 = DEFAULT_MASS_RENAME_COLUMN_WIDTH;
+	m_iColumnWidth0=DEFAULT_MASS_RENAME_COLUMN_WIDTH;
+	m_iColumnWidth1=DEFAULT_MASS_RENAME_COLUMN_WIDTH;
+	m_iPatternType=CMassRenameDialog::MRD_STANDARD;
 }
 
 CMassRenameDialogPersistentSettings::~CMassRenameDialogPersistentSettings()
 {
-	
 }
 
 CMassRenameDialogPersistentSettings& CMassRenameDialogPersistentSettings::GetInstance()
@@ -406,31 +439,58 @@ CMassRenameDialogPersistentSettings& CMassRenameDialogPersistentSettings::GetIns
 
 void CMassRenameDialogPersistentSettings::SaveExtraRegistrySettings(HKEY hKey)
 {
-	NRegistrySettings::SaveDwordToRegistry(hKey,_T("ColumnWidth1"),m_iColumnWidth1);
-	NRegistrySettings::SaveDwordToRegistry(hKey,_T("ColumnWidth2"),m_iColumnWidth2);
+	NRegistrySettings::SaveDwordToRegistry(hKey,REG_MRD_PATTERN_TYPE,m_iPatternType);
+	NRegistrySettings::SaveDwordToRegistry(hKey,REG_MRD_COLUMN_WIDTH_0,m_iColumnWidth0);
+	NRegistrySettings::SaveDwordToRegistry(hKey,REG_MRD_COLUMN_WIDTH_1,m_iColumnWidth1);
 }
 
 void CMassRenameDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
 {
-	NRegistrySettings::ReadDwordFromRegistry(hKey,_T("ColumnWidth1"),reinterpret_cast<DWORD *>(&m_iColumnWidth1));
-	NRegistrySettings::ReadDwordFromRegistry(hKey,_T("ColumnWidth2"),reinterpret_cast<DWORD *>(&m_iColumnWidth2));
+	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_MRD_PATTERN_TYPE,(DWORD*)(&m_iPatternType));
+	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_MRD_COLUMN_WIDTH_0,(DWORD*)(&m_iColumnWidth0));
+	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_MRD_COLUMN_WIDTH_1,(DWORD*)(&m_iColumnWidth1));
 }
 
 void CMassRenameDialogPersistentSettings::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,
 	MSXML2::IXMLDOMElement *pParentNode)
 {
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ColumnWidth1"),NXMLSettings::EncodeIntValue(m_iColumnWidth1));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ColumnWidth2"),NXMLSettings::EncodeIntValue(m_iColumnWidth2));
+	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_MRD_PATTERN_TYPE,NXMLSettings::EncodeIntValue(m_iPatternType));
+	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_MRD_COLUMN_WIDTH_0,NXMLSettings::EncodeIntValue(m_iColumnWidth0));
+	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_MRD_COLUMN_WIDTH_1,NXMLSettings::EncodeIntValue(m_iColumnWidth1));
 }
 
 void CMassRenameDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
-	if(lstrcmpi(bstrName,_T("ColumnWidth1")) == 0)
+	if (lstrcmpi(bstrName,REG_MRD_PATTERN_TYPE)==0)
+		m_iPatternType=NXMLSettings::DecodeIntValue(bstrValue);
+	else if (lstrcmpi(bstrName,REG_MRD_COLUMN_WIDTH_0)==0)
+		m_iColumnWidth0=NXMLSettings::DecodeIntValue(bstrValue);
+	else if (lstrcmpi(bstrName,REG_MRD_COLUMN_WIDTH_1)==0)
+		m_iColumnWidth1=NXMLSettings::DecodeIntValue(bstrValue);
+}
+ 
+void CMassRenameDialog::SetPatternType() const
+{
+	if(IsDlgButtonChecked(m_hDlg,IDC_MRD_RB_STANDARD)==BST_CHECKED)
 	{
-		m_iColumnWidth1 = NXMLSettings::DecodeIntValue(bstrValue);
+		m_pmrdps->m_iPatternType=MRD_STANDARD;
+		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_STANDARD_TARGET),true);
+		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_TARGET),true);
+		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_MORE),true);
+		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_REGEX_MATCH),false);
+		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_REGEX_MATCH),false);
+		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_REGEX_REPLACE),false);
+		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_REGEX_REPLACE),false);
 	}
-	else if(lstrcmpi(bstrName,_T("ColumnWidth2")) == 0)
+	else
 	{
-		m_iColumnWidth2 = NXMLSettings::DecodeIntValue(bstrValue);
+		m_pmrdps->m_iPatternType=MRD_REGEX;
+		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_STANDARD_TARGET),false);
+		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_TARGET),false);
+		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_MORE),false);
+		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_REGEX_MATCH),true);
+		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_REGEX_MATCH),true);
+		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_REGEX_REPLACE),true);
+		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_REGEX_REPLACE),true);
 	}
 }
