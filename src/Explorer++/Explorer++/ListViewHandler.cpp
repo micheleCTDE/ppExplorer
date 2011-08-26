@@ -1236,24 +1236,19 @@ HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType
 
 void Explorerplusplus::OnListViewFileDelete(void)
 {
-	int nSelected = ListView_GetSelectedCount(m_hActiveListView);
-
-	if(nSelected == 0)
-	{
+	int nSelected=ListView_GetSelectedCount(m_hActiveListView);
+	if (nSelected==0)
 		return;
-	}
 
 	std::list<std::wstring> FullFilenameList;
-	int iItem = -1;
-
-	while((iItem = ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED)) != -1)
+	int iItem=-1;
+	while ((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
 	{
 		TCHAR szFullFilename[MAX_PATH];
 		m_pActiveShellBrowser->QueryFullItemName(iItem,szFullFilename);
 		FullFilenameList.push_back(szFullFilename);
 	}
-
-	m_FileActionHandler.DeleteFiles(m_hContainer,FullFilenameList);
+	NFileOperations::DeleteFiles(m_hContainer,FullFilenameList);
 }
 
 void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)

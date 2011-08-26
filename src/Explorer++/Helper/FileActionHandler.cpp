@@ -51,8 +51,7 @@ BOOL CFileActionHandler::RenameFiles(const std::list<RenamedItem_t> &ItemList)
 		}
 	}
 
-	/* Only store an undo operation if at least one
-	file was actually renamed. */
+	// Only store an undo operation if at least one file was actually renamed
 	if(pRenamedItemList->size() > 0)
 	{
 		UndoItem_t UndoItem;
@@ -68,50 +67,31 @@ BOOL CFileActionHandler::RenameFiles(const std::list<RenamedItem_t> &ItemList)
 	return FALSE;
 }
 
-BOOL CFileActionHandler::DeleteFiles(HWND hwnd,const std::list<std::wstring> &FullFilenameList)
-{
-	BOOL bRes = NFileOperations::DeleteFiles(hwnd,FullFilenameList);
-
-	if(bRes)
-	{
-		std::list<std::wstring> *pDeletedItemList = new std::list<std::wstring>(FullFilenameList);
-
-		UndoItem_t UndoItem;
-		UndoItem.Type = FILE_ACTION_DELETED;
-		UndoItem.pInfo = reinterpret_cast<void *>(pDeletedItemList);
-		stackFileActions.push(UndoItem);
-	}
-
-	return bRes;
-}
-
 void CFileActionHandler::Undo()
 {
-	if(!stackFileActions.empty())
+	if (!stackFileActions.empty())
 	{
-		UndoItem_t UndoItem = stackFileActions.top();
+		UndoItem_t UndoItem=stackFileActions.top();
 		stackFileActions.pop();
-
-		assert(UndoItem.pInfo != NULL);
-
-		switch(UndoItem.Type)
+		if (UndoItem.pInfo)
 		{
-		case FILE_ACTION_RENAMED:
-			UndoRenameOperation(*(reinterpret_cast<std::list<RenamedItem_t> *>(UndoItem.pInfo)));
-			break;
+			switch(UndoItem.Type)
+			{
+				case FILE_ACTION_RENAMED:
+					UndoRenameOperation(*(reinterpret_cast<std::list<RenamedItem_t> *>(UndoItem.pInfo)));
+					break;
 
-		case FILE_ACTION_COPIED:
-			break;
+				case FILE_ACTION_COPIED:
+					// TODO
+					break;
 
-		case FILE_ACTION_MOVED:
-			break;
+				case FILE_ACTION_MOVED:
+					// TODO
+					break;
+			}
 
-		case FILE_ACTION_DELETED:
-			UndoDeleteOperation(*(reinterpret_cast<std::list<std::wstring> *>(UndoItem.pInfo)));
-			break;
+			delete UndoItem.pInfo;
 		}
-
-		delete UndoItem.pInfo;
 	}
 }
 
@@ -130,16 +110,6 @@ void CFileActionHandler::UndoRenameOperation(const std::list<RenamedItem_t> &Ren
 	}
 
 	RenameFiles(UndoList);
-}
-
-void CFileActionHandler::UndoDeleteOperation(const std::list<std::wstring> &DeletedItemList)
-{
-	/* Move the file back out of the recycle bin,
-	and push a delete action back onto the stack.
-	Steps:
-	 - Find the item in the recycle bin (probably need to read INFO2 file).
-	 - Restore it (context menu command).
-	 - Push delete action onto stack. */
 }
 
 BOOL CFileActionHandler::CanUndo()

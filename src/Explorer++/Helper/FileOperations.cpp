@@ -53,21 +53,20 @@ BOOL NFileOperations::RenameFile(const std::wstring &strOldFilename,
 
 BOOL NFileOperations::DeleteFiles(HWND hwnd,const std::list<std::wstring> &FullFilenameList)
 {
-	TCHAR *pszFullFilenames = NFileOperations::BuildFilenameList(FullFilenameList);
+	TCHAR *pszFullFilenames=NFileOperations::BuildFilenameList(FullFilenameList);
 
 	SHFILEOPSTRUCT shfo;
-	shfo.hwnd					= hwnd;
-	shfo.wFunc					= FO_DELETE;
-	shfo.pFrom					= pszFullFilenames;
-	shfo.pTo					= NULL;
-	shfo.fFlags					= 0;
-	shfo.fAnyOperationsAborted	= NULL;
-	shfo.hNameMappings			= NULL;
-	shfo.lpszProgressTitle		= NULL;
-	BOOL bRes = (!SHFileOperation(&shfo) && !shfo.fAnyOperationsAborted);
-
+	shfo.hwnd=hwnd;
+	shfo.wFunc=FO_DELETE;
+	shfo.pFrom=pszFullFilenames;
+	shfo.pTo=NULL;
+	shfo.fFlags=0;
+	shfo.fAnyOperationsAborted=NULL;
+	shfo.hNameMappings=NULL;
+	shfo.lpszProgressTitle=NULL;
+	BOOL bRes=(!SHFileOperation(&shfo) && !shfo.fAnyOperationsAborted);
+	
 	free(pszFullFilenames);
-
 	return bRes;
 }
 

@@ -528,13 +528,16 @@ void Explorerplusplus::OpenAllSelectedItems()
 	// a folder is open into a new tab
 	HWND hCurrListView=m_hActiveListView;
 	CFolderView *pCurrShellBrowser=m_pActiveShellBrowser;
+	bool bOpenInNewTab=true;
+	if (ListView_GetSelectedCount(hCurrListView)==1)
+		bOpenInNewTab=false;
 	int iItem=ListView_GetNextItem(hCurrListView,-1,LVIS_SELECTED);
 	while (iItem!=-1)
 	{
 		DWORD dwAttributes=pCurrShellBrowser->QueryFileAttributes(iItem);
 		if (dwAttributes & FILE_ATTRIBUTE_DIRECTORY)
 		{
-			OpenListViewItem(iItem,true,false);
+			OpenListViewItem(iItem,bOpenInNewTab,false);
 		}
 		else
 		{

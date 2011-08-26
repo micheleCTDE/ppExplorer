@@ -582,7 +582,7 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bO
 		}
 		else
 		{
-			OpenFileItem(pidlItem,EMPTY_STRING); 
+			OpenFileItem(pidlItem,EMPTY_STRING);
 		}
 	}
 }

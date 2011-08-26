@@ -17,7 +17,6 @@ public:
 	~CFileActionHandler();
 
 	BOOL	RenameFiles(const std::list<RenamedItem_t> &ItemList);
-	BOOL	DeleteFiles(HWND hwnd,const std::list<std::wstring> &FullFilenameList);
 
 	void	Undo();
 	BOOL	CanUndo();
@@ -28,22 +27,16 @@ private:
 	{
 		FILE_ACTION_RENAMED,
 		FILE_ACTION_COPIED,
-		FILE_ACTION_MOVED,
-		FILE_ACTION_DELETED
+		FILE_ACTION_MOVED
 	};
 
 	struct UndoItem_t
 	{
-		UndoType_t	Type;
-
-		/* Pointer to a structure containing
-		more detailed information about this
-		operation. */
-		void		*pInfo;
+		UndoType_t Type;
+		void *pInfo;
 	};
 
-	void	UndoRenameOperation(const std::list<RenamedItem_t> &RenamedItemList);
-	void	UndoDeleteOperation(const std::list<std::wstring> &DeletedItemList);
+	void UndoRenameOperation(const std::list<RenamedItem_t> &RenamedItemList);
 
 	std::stack<UndoItem_t>	stackFileActions;
 };
