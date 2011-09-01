@@ -266,7 +266,7 @@
     <ClCompile Include="DestroyFilesDialog.cpp" />
     <ClCompile Include="DrivesToolbarHandler.cpp" />
     <ClCompile Include="EventSwitcher.cpp" />
-    <ClCompile Include="Explorer++.cpp" />
+    <ClCompile Include="++Explorer.cpp" />
     <ClCompile Include="FilterDialog.cpp" />
     <ClCompile Include="HandleWindowState.cpp" />
     <ClCompile Include="HolderWindow.cpp" />
@@ -312,9 +312,9 @@
     <ClInclude Include="ColorRuleDialog.h" />
     <ClInclude Include="CustomizeColorsDialog.h" />
     <ClInclude Include="DestroyFilesDialog.h" />
-    <ClInclude Include="Explorer++.h" />
-    <ClInclude Include="Explorer++VersionInfo.h" />
-    <ClInclude Include="Explorer++_internal.h" />
+    <ClInclude Include="++Explorer.h" />
+    <ClInclude Include="++ExplorerVersionInfo.h" />
+    <ClInclude Include="++Explorer_internal.h" />
     <ClInclude Include="FilterDialog.h" />
     <ClInclude Include="HolderWindow.h" />
     <ClInclude Include="MainResource.h" />
@@ -330,9 +330,8 @@
     <ClInclude Include="WildcardSelectDialog.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="res\About Image.bmp" />
-    <None Include="res\Explorer++ Small.ico" />
-    <None Include="res\Explorer++.ico" />
+    <None Include="res\++Explorer Small.ico" />
+    <None Include="res\++Explorer.ico" />
     <None Include="res\Filtering Applied.bmp" />
     <None Include="res\Folder Empty.bmp" />
     <None Include="res\Folder Locked.bmp" />
@@ -341,28 +340,28 @@
     <None Include="Version.h.tmpl" />
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="Explorer++.rc">
+    <ResourceCompile Include="++Explorer.rc">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ResourceCompile>
-    <ResourceCompile Include="Explorer++VersionInfo.rc">
+    <ResourceCompile Include="++ExplorerVersionInfo.rc">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
     </ResourceCompile>
-    <ResourceCompile Include="Explorer++_NoTranslation.rc">
+    <ResourceCompile Include="++Explorer_NoTranslation.rc">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ResourceCompile>
-    <ResourceCompile Include="Explorer++Main.rc" />
+    <ResourceCompile Include="++ExplorerMain.rc" />
   </ItemGroup>
   <ItemGroup>
-    <Manifest Include="Explorer++.exe.manifest" />
+    <Manifest Include="++Explorer.exe.manifest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Helper\Helper.vcxproj">

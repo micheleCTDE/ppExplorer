@@ -1,0 +1,3 @@
+#include "++Explorer.rc"
+#include "++ExplorerVersionInfo.rc"
+#include "++Explorer_NoTranslation.rc"

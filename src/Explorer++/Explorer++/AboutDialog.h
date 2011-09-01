@@ -14,7 +14,6 @@ protected:
 
 	BOOL	OnInitDialog();
 	BOOL	OnCommand(WPARAM wParam,LPARAM lParam);
-	BOOL	OnNotify(NMHDR *pnmhdr);
 	BOOL	OnClose();
 
 private:

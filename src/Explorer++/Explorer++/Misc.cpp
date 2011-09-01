@@ -1,6 +1,6 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: Misc.cpp
  * License: GPL - See COPYING in the top level directory
  *
@@ -13,7 +13,7 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include "Explorer++.h"
+#include "++Explorer.h"
 #include "SetDefaultColumnsDialog.h"
 #include "../Helper/Helper.h"
 #include "../Helper/ListViewHelper.h"

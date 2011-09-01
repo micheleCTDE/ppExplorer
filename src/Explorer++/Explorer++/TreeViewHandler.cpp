@@ -1,6 +1,6 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: TreeViewHandler.cpp
  * License: GPL - See COPYING in the top level directory
  *
@@ -13,7 +13,7 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include "Explorer++.h"
+#include "++Explorer.h"
 #include "SetFileAttributesDialog.h"
 #include "../Helper/ShellHelper.h"
 #include "../Helper/FileContextMenuManager.h"

@@ -1,6 +1,6 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: TabBackingHandler.cpp
  * License: GPL - See COPYING in the top level directory
  *
@@ -8,8 +8,8 @@
 *****************************************************************/
 
 #include "stdafx.h"
-#include "Explorer++.h"
-#include "Explorer++_internal.h"
+#include "++Explorer.h"
+#include "++Explorer_internal.h"
 #include "../Helper/Macros.h"
 
 

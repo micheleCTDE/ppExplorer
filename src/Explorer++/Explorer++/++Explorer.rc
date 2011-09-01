@@ -23,21 +23,19 @@ LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_AUS
 // Dialog
 //
 
-IDD_ABOUT DIALOGEX 0, 0, 231, 161
+IDD_ABOUT DIALOGEX 0, 0, 231, 103
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
-CAPTION "About Explorer++"
+CAPTION "About ++Explorer"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
-    DEFPUSHBUTTON   "OK",IDOK,90,141,50,14
-    CONTROL         231,IDC_ABOUT_STATIC_IMAGE,"Static",SS_BITMAP,0,0,16,14,WS_EX_STATICEDGE
-    LTEXT           "Explorer++ Version %s - %s",IDC_STATIC_VERSIONNUMBER,5,63,221,8
-    LTEXT           "Build Time: %s",IDC_STATIC_BUILDTIME,5,75,221,8
-    LTEXT           "Copyright © 2010-2011 Michele Calgaro",IDC_STATIC,5,88,150,8
-    CONTROL         "",IDC_STATIC_ETCHEDHORZ,"Static",SS_ETCHEDHORZ,5,99,220,1
-    LTEXT           "Original Explorer++ code by David Erceg (© 2005-2011)",IDC_STATIC,5,102,189,8
-    CONTROL         "<a href=""http://www.explorerplusplus.com"">www.explorerplusplus.com</a>",IDC_SITELINK,
-                    "SysLink",WS_TABSTOP,5,111,91,12
-    LTEXT           "This program is freeware and released under the GNU General Public License",IDC_STATIC,5,122,181,17
+    LTEXT           "++Explorer Version %s - %s",IDC_STATIC_VERSIONNUMBER,5,5,221,8
+    LTEXT           "Build Time: %s",IDC_STATIC_BUILDTIME,5,17,221,8
+    LTEXT           "Copyright © 2010-2011 Michele Calgaro",IDC_STATIC,5,30,150,8
+    CONTROL         "",IDC_STATIC_ETCHEDHORZ,"Static",SS_ETCHEDHORZ,5,41,220,1
+    LTEXT           "Original Explorer++ code by David Erceg (© 2005-2011)",IDC_STATIC,5,44,189,8
+    LTEXT						"www.explorerplusplus.com",IDC_STATIC,5,53,91,12
+    LTEXT           "This program is freeware and released under the GNU General Public License",IDC_STATIC,5,64,181,17
+    DEFPUSHBUTTON   "OK",IDOK,170,83,50,14
 END
 
 IDD_OPTIONS_GENERAL DIALOGEX 0, 0, 231, 188
@@ -52,7 +50,7 @@ BEGIN
     CONTROL         "Replace &Explorer for filesystem folders",IDC_OPTION_REPLACEEXPLORER_FILESYSTEM,
                     "Button",BS_AUTORADIOBUTTON | WS_TABSTOP,13,26,139,10
     CONTROL         "Replace Explorer for &all folders (Vista and later)",IDC_OPTION_REPLACEEXPLORER_ALL,
-                    "Button",BS_AUTORADIOBUTTON | WS_TABSTOP,13,39,167,10
+                    "Button",BS_AUTORADIOBUTTON | WS_TABSTOP,13,39,180,10
     GROUPBOX        "General settings",IDC_STATIC,6,53,220,66
     CONTROL         "Run in &portable mode (save preferences to XML file)",IDC_OPTION_XML,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,13,66,182,10
@@ -437,7 +435,7 @@ BEGIN
     IDD_ABOUT, DIALOG
     BEGIN
         RIGHTMARGIN, 228
-        BOTTOMMARGIN, 160
+        BOTTOMMARGIN, 102
     END
 
     IDD_OPTIONS_GENERAL, DIALOG
@@ -652,7 +650,7 @@ BEGIN
     END
     POPUP "&Help"
     BEGIN
-        MENUITEM "&About Explorer++...",        IDM_HELP_ABOUT
+        MENUITEM "&About ++Explorer...",        IDM_HELP_ABOUT
     END
 END
 
@@ -1251,9 +1249,6 @@ BEGIN
     IDS_MERGE_FILES_COLUMN_TYPE "Type"
     IDS_MERGE_FILES_COLUMN_SIZE "Size"
     IDS_MERGE_FILES_COLUMN_DATE_MODIFIED "Date Modified"
-    IDS_ABOUT_64BIT_BUILD   "64-bit"
-    IDS_ABOUT_32BIT_BUILD   "32-bit"
-    IDS_ABOUT_UNICODE_BUILD "Unicode build"
     IDS_SEARCH_OPEN_FILE_LOCATION "Open file location"
     IDS_SEARCH_OPEN_FOLDER_LOCATION "Open folder location"
     IDS_GENERAL_COLOR_RULE_COMPRESSED "Compressed files"

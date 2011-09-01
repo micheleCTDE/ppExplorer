@@ -1,6 +1,6 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: SetFileAttributesDialog.cpp
  * License: GPL - See COPYING in the top level directory
  *

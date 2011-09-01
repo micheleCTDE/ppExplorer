@@ -3,7 +3,7 @@
 
 #include "../Helper/BaseDialog.h"
 #include "../Helper/DialogSettings.h"
-#include "Explorer++_internal.h"
+#include "++Explorer_internal.h"
 
 
 class CWildcardSelectDialog;

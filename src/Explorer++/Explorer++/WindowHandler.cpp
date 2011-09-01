@@ -1,6 +1,6 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: WindowHandler.cpp
  * License: GPL - See COPYING in the top level directory
  *
@@ -13,8 +13,8 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include "Explorer++.h"
-#include "Explorer++_internal.h"
+#include "++Explorer.h"
+#include "++Explorer_internal.h"
 #include "../Helper/ShellHelper.h"
 #include "../Helper/FileContextMenuManager.h"
 #include "../Helper/Macros.h"

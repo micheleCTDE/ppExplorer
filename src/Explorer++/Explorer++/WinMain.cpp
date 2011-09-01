@@ -1,13 +1,13 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: Settings.cpp
  * License: GPL - See COPYING in the top level directory
  *
- * Explorer++ is an Explorer-like file manager for
+ * ++Explorer is an Explorer-like file manager for
  * Windows XP, Vista and 7.
  *
- * This is the main module for Explorer++. Handles startup.
+ * This is the main module for ++Explorer. Handles startup.
  *
  * Written by David Erceg
  * www.explorerplusplus.com
@@ -15,7 +15,7 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include "Explorer++.h"
+#include "++Explorer.h"
 #include "Version.h"
 #include "../Helper/ShellHelper.h"
 #include "../Helper/SetDefaultFileManager.h"
@@ -51,7 +51,7 @@ HINSTANCE g_hLanguageModule;
  * Processes the specified command line.
  *
  * Command line options:
- * /?	Causes Explorer++ to show a small help message and exit.
+ * /?	Causes ++Explorer to show a small help message and exit.
  *
  * Directories can also be passed at any point (no preceding
  * arguments needed).
@@ -97,12 +97,12 @@ BOOL ProcessCommandLine(TCHAR *pCommandLine)
 			a hardcoded success/error message. */
 			if(bSuccess)
 			{
-				MessageBox(NULL,_T("Explorer++ successfully removed as default file manager."),
+				MessageBox(NULL,_T("++Explorer successfully removed as default file manager."),
 					NExplorerplusplus::WINDOW_NAME,MB_OK);
 			}
 			else
 			{
-				MessageBox(NULL,_T("Could not remove Explorer++ as default file manager. Please \
+				MessageBox(NULL,_T("Could not remove ++Explorer as default file manager. Please \
 ensure you have administrator privileges."),NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING|MB_OK);
 			}
 		}
@@ -115,12 +115,12 @@ ensure you have administrator privileges."),NExplorerplusplus::WINDOW_NAME,MB_IC
 
 			if(bSuccess)
 			{
-				MessageBox(NULL,_T("Explorer++ successfully set as default file manager."),
+				MessageBox(NULL,_T("++Explorer successfully set as default file manager."),
 					NExplorerplusplus::WINDOW_NAME,MB_OK);
 			}
 			else
 			{
-				MessageBox(NULL,_T("Could not set Explorer++ as default file manager. Please \
+				MessageBox(NULL,_T("Could not set ++Explorer as default file manager. Please \
 ensure you have administrator privileges."),NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING|MB_OK);
 			}
 		}
@@ -171,7 +171,7 @@ ensure you have administrator privileges."),NExplorerplusplus::WINDOW_NAME,MB_IC
 
 /*
  * Shows a brief message explaining the
- * command line paramters Explorer++
+ * command line paramters ++Explorer
  * uses.
  */
 void ShowUsage(void)
@@ -209,7 +209,7 @@ LONG WINAPI MyUnhandledExceptionFilter(struct _EXCEPTION_POINTERS *pExceptionInf
 	SYSTEMTIME stLocalTime;
 	TCHAR szFileName[MAX_PATH];
 	TCHAR szPath[MAX_PATH];
-	TCHAR szAppName[] = _T("Explorer++");
+	TCHAR szAppName[] = _T("++Explorer");
 	LONG ret = EXCEPTION_CONTINUE_SEARCH;
 
 	hDbgHelp = LoadLibrary(_T("Dbghelp.dll"));
@@ -242,7 +242,7 @@ LONG WINAPI MyUnhandledExceptionFilter(struct _EXCEPTION_POINTERS *pExceptionInf
 
 				/* If this is enabled, it needs to have a proper error message, and block
 				access to the main window. */
-				/*StringCchPrintf(szMsg,SIZEOF_ARRAY(szMsg),_T("Explorer++ has encountered an error and needs to close. \
+				/*StringCchPrintf(szMsg,SIZEOF_ARRAY(szMsg),_T("++Explorer has encountered an error and needs to close. \
 A minidump has been saved to:\n%s\nPlease report this to the developer."),szFileName);
 				MessageBox(NULL,szMsg,szAppName,MB_OK);
 
@@ -274,7 +274,7 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 		{
 			MessageBox(NULL,
 				_T("This application needs at least Windows XP or above to run properly."),
-				_T("Explorer++"),MB_ICONERROR | MB_OK);
+				_T("++Explorer"),MB_ICONERROR | MB_OK);
 
 			return 0;
 		}
@@ -397,7 +397,7 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 		return 0;
 	}
 
-	hMutex = CreateMutex(NULL,TRUE,_T("Explorer++"));
+	hMutex = CreateMutex(NULL,TRUE,_T("++Explorer"));
 
 	/* This dll is needed to create a richedit control. */
 	hRichEditLib = LoadLibrary(_T("Riched20.dll"));

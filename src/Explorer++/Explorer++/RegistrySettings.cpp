@@ -1,6 +1,6 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: Settings.cpp
  * License: GPL - See COPYING in the top level directory
  *
@@ -12,7 +12,7 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include "Explorer++.h"
+#include "++Explorer.h"
 #include "SearchDialog.h"
 #include "WildcardSelectDialog.h"
 #include "SetFileAttributesDialog.h"
@@ -28,13 +28,13 @@
 #include "../Helper/Macros.h"
 
 
-#define REG_BOOKMARKS_KEY			_T("Software\\Explorer++\\Bookmarks")
-#define REG_TABS_KEY				_T("Software\\Explorer++\\Tabs")
-#define REG_TOOLBARS_KEY			_T("Software\\Explorer++\\Toolbars")
-#define REG_COLUMNS_KEY				_T("Software\\Explorer++\\DefaultColumns")
-#define REG_APPLICATIONS_KEY		_T("Software\\Explorer++\\ApplicationToolbar")
-#define REG_DIALOGS_KEY				_T("Software\\Explorer++\\Dialogs")
-#define REG_COLORS_KEY				_T("Software\\Explorer++\\ColorRules")
+#define REG_BOOKMARKS_KEY			_T("Software\\++Explorer\\Bookmarks")
+#define REG_TABS_KEY				_T("Software\\++Explorer\\Tabs")
+#define REG_TOOLBARS_KEY			_T("Software\\++Explorer\\Toolbars")
+#define REG_COLUMNS_KEY				_T("Software\\++Explorer\\DefaultColumns")
+#define REG_APPLICATIONS_KEY		_T("Software\\++Explorer\\ApplicationToolbar")
+#define REG_DIALOGS_KEY				_T("Software\\++Explorer\\Dialogs")
+#define REG_COLORS_KEY				_T("Software\\++Explorer\\ColorRules")
 
 TCHAR pszDirectoriesKey[]	= _T("Directories");
 TCHAR pszCustomDirsKey[]	= _T("Custom Directories");

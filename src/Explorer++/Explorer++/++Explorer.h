@@ -10,7 +10,7 @@
 #include "../Helper/SetDefaultFileManager.h"
 #include "../Helper/FileActionHandler.h"
 #include "../Helper/Bookmark.h"
-#include "Explorer++_internal.h"
+#include "++Explorer_internal.h"
 #import <msxml3.dll> raw_interfaces_only
 
 void InsertFolderItemsIntoComboBoxInternal(HWND hCreateIn,Bookmark_t *pBookmark);
@@ -39,8 +39,8 @@ lParam not currently used. */
 #define MAX_BOOKMARKTOOLBAR_ITEMS	100
 
 /* Registry keys used to store program settings. */
-#define REG_MAIN_KEY				_T("Software\\Explorer++")
-#define REG_SETTINGS_KEY			_T("Software\\Explorer++\\Settings")
+#define REG_MAIN_KEY				_T("Software\\++Explorer")
+#define REG_SETTINGS_KEY			_T("Software\\++Explorer\\Settings")
 
 /* Dialog keys (relative to REG_DIALOGS_KEY). */
 #define REG_ADDBOOKMARK_KEY			_T("AddBookmark")

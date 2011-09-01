@@ -1,6 +1,6 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: MergeFiles.cpp
  * License: GPL - See COPYING in the top level directory
  *
@@ -13,7 +13,7 @@
 
 #include "stdafx.h"
 #include <regex>
-#include "Explorer++_internal.h"
+#include "++Explorer_internal.h"
 #include "MergeFilesDialog.h"
 #include "../Helper/Helper.h"
 #include "../Helper/ListViewHelper.h"

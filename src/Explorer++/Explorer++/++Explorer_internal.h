@@ -17,11 +17,11 @@
 #include "../ShellBrowser/FolderView.h"
 
 
-// Used to share global data across the classes within the Explorer++ project
+// Used to share global data across the classes within the ++Explorer project
 namespace NExplorerplusplus
 {
-	const TCHAR WINDOW_NAME[]=_T("Explorer++");
-	const TCHAR CLASS_NAME[]=_T("Explorer++");
+	const TCHAR WINDOW_NAME[]=_T("++Explorer");
+	const TCHAR CLASS_NAME[]=_T("++Explorer");
 
 	// The name of the XML file that preferences are saved to/loaded from
 	const TCHAR XML_FILENAME[]=_T("config.xml");
@@ -29,9 +29,9 @@ namespace NExplorerplusplus
 
 extern HINSTANCE g_hLanguageModule;
 
-/* Used when setting Explorer++ as the default file manager. */
+/* Used when setting ++Explorer as the default file manager. */
 #define SHELL_DEFAULT_INTERNAL_COMMAND_NAME _T("openinexplorer++")
-#define SHELL_DEFAULT_MENU_TEXT _T("Open In Explorer++")
+#define SHELL_DEFAULT_MENU_TEXT _T("Open In ++Explorer")
 
 /* These are used with the IncludeItems()
 method of INewMenuClient. INewMenuClient

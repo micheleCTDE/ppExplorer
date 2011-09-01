@@ -238,7 +238,7 @@ BOOL CCustomMenu::OnDrawItem(WPARAM wParam,LPARAM lParam)
 			if(MenuState & MF_CHECKED)
 			{
 				/* Draw a check mark next to the menu. */
-				/* SHELLIMAGES_MENUCHECKMARK - Defined within Explorer++ project. */
+				/* SHELLIMAGES_MENUCHECKMARK - Defined within ++Explorer project. */
 				ImageList_Draw(himlMenu,21,pDrawItem->hDC,
 					pDrawItem->rcItem.left + MENU_ICON_INDENT_LEFT,
 					pDrawItem->rcItem.top + MENU_ICON_INDENT_TOP,ILD_NORMAL);

@@ -1,6 +1,6 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: MassRenameDialog.cpp
  * License: GPL - See COPYING in the top level directory
  *
@@ -17,7 +17,7 @@
 #include <regex>
 #include <boost/regex.hpp>
 #include <iomanip>
-#include "Explorer++_internal.h"
+#include "++Explorer_internal.h"
 #include "MassRenameDialog.h"
 #include "MainResource.h"
 #include "../Helper/RegistrySettings.h"

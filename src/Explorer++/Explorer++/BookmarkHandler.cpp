@@ -1,6 +1,6 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: BookmarkHandler.cpp
  * License: GPL - See COPYING in the top level directory
  *
@@ -14,7 +14,7 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include "Explorer++.h"
+#include "++Explorer.h"
 #include "../Helper/ShellHelper.h"
 #include "../Helper/Macros.h"
 

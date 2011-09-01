@@ -1,6 +1,6 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: ListViewHandler.cpp
  * License: GPL - See COPYING in the top level directory
  *
@@ -13,7 +13,7 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include "Explorer++.h"
+#include "++Explorer.h"
 #include "MassRenameDialog.h"
 #include "SetFileAttributesDialog.h"
 #include "../Helper/ContextMenuManager.h"

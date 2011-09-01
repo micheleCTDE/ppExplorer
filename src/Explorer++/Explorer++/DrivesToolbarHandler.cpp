@@ -1,6 +1,6 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: DrivesToolbarHandler.cpp
  * License: GPL - See COPYING in the top level directory
  *
@@ -8,7 +8,7 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include "Explorer++.h"
+#include "++Explorer.h"
 #include "../Helper/Macros.h"
 
 LRESULT CALLBACK DrivesToolbarSubclassStub(HWND hwnd,UINT uMsg,

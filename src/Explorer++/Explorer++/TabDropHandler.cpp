@@ -1,6 +1,6 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: TabDropHandler.cpp
  * License: GPL - See COPYING in the top level directory
  *
@@ -13,7 +13,7 @@
 
 #include "stdafx.h"
 #include <list>
-#include "Explorer++.h"
+#include "++Explorer.h"
 #include "../Helper/Macros.h"
 
 

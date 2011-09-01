@@ -1,6 +1,6 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: ColorRuleDialog.cpp
  * License: GPL - See COPYING in the top level directory
  *
@@ -10,7 +10,7 @@
 
 // NOTA: heaader inclusion da rovedere
 #include "stdafx.h"
-#include "Explorer++_internal.h"    
+#include "++Explorer_internal.h"    
 #include "ColorRuleDialog.h"
 #include "../Helper/Helper.h"
 #include "../Helper/Macros.h"

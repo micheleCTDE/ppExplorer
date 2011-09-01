@@ -1,6 +1,6 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: SearchDialog.cpp
  * License: GPL - See COPYING in the top level directory
  *
@@ -13,7 +13,7 @@
 
 #include "stdafx.h"
 #include <regex>
-#include "Explorer++_internal.h"
+#include "++Explorer_internal.h"
 #include "SearchDialog.h"
 #include "MainResource.h"
 #include "../Helper/Helper.h"

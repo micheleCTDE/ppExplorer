@@ -24,7 +24,7 @@ LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_AUS
 // RT_MANIFEST
 //
 
-1                       RT_MANIFEST             "Explorer++.exe.manifest"
+1                       RT_MANIFEST             "++Explorer.exe.manifest"
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -33,8 +33,8 @@ LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_AUS
 
 // Icon with lowest ID value placed first to ensure application icon
 // remains consistent on all systems.
-IDI_MAIN                ICON                    "res\\Explorer++.ico"
-IDI_MAIN_SMALL          ICON                    "res\\Explorer++ Small.ico"
+IDI_MAIN                ICON                    "res\\++Explorer.ico"
+IDI_MAIN_SMALL          ICON                    "res\\++Explorer Small.ico"
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -46,7 +46,6 @@ IDB_SHELLIMAGES         BITMAP                  "res\\Shell Images.bmp"
 IDB_FILTERINGAPPLIED    BITMAP                  "res\\Filtering Applied.bmp"
 IDB_FOLDEREMPTY         BITMAP                  "res\\Folder Empty.bmp"
 IDB_FOLDERLOCKED        BITMAP                  "res\\Folder Locked.bmp"
-IDB_ABOUT               BITMAP                  "res\\About Image.bmp"
 
 /////////////////////////////////////////////////////////////////////////////
 //

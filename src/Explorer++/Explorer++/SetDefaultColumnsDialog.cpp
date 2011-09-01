@@ -1,6 +1,6 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: SelectDefaultColumnsDialog.cpp
  * License: GPL - See COPYING in the top level directory
  *
@@ -13,7 +13,7 @@
 
 #include "stdafx.h"
 #include <algorithm>
-#include "Explorer++_internal.h"
+#include "++Explorer_internal.h"
 #include "SetDefaultColumnsDialog.h"
 #include "MainResource.h"
 #include "../Helper/Helper.h"

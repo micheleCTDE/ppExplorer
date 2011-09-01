@@ -1,6 +1,6 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: SplitFileDialog.cpp
  * License: GPL - See COPYING in the top level directory
  *
@@ -14,7 +14,7 @@
 
 #include "stdafx.h"
 #include <unordered_map>
-#include "Explorer++_internal.h"
+#include "++Explorer_internal.h"
 #include "SplitFileDialog.h"
 #include "MainResource.h"
 #include "../Helper/Helper.h"

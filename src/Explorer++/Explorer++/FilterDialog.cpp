@@ -1,6 +1,6 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: FilterDialog.cpp
  * License: GPL - See COPYING in the top level directory
  *
@@ -13,7 +13,7 @@
 
 #include "stdafx.h"
 #include <list>
-#include "Explorer++_internal.h"
+#include "++Explorer_internal.h"
 #include "FilterDialog.h"
 #include "MainResource.h"
 #include "../Helper/Helper.h"

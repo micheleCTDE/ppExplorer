@@ -1,6 +1,6 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: NewBookmarkFolderDialog.cpp
  * License: GPL - See COPYING in the top level directory
  *
@@ -12,7 +12,7 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include "Explorer++.h"
+#include "++Explorer.h"
 
 
 extern int g_iFolderSelected;

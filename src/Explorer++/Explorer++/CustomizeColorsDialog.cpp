@@ -1,6 +1,6 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: CustomizeColorsDialog.cpp
  * License: GPL - See COPYING in the top level directory
  *
@@ -12,7 +12,7 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include "Explorer++_internal.h"
+#include "++Explorer_internal.h"
 #include "CustomizeColorsDialog.h"
 #include "ColorRuleDialog.h"
 #include "MainResource.h"

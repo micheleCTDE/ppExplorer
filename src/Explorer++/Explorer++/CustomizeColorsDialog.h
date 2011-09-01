@@ -2,7 +2,7 @@
 #define CUSTOMIZECOLORSDIALOG_INCLUDED
 
 #include <vector>
-#include "Explorer++_internal.h"
+#include "++Explorer_internal.h"
 #include "../Helper/BaseDialog.h"
 #include "../Helper/ResizableDialog.h"
 #include "../Helper/DialogSettings.h"

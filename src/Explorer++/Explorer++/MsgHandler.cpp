@@ -1,6 +1,6 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: MsgHandler.cpp
  * License: GPL - See COPYING in the top level directory
  *
@@ -9,7 +9,7 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include "Explorer++.h"
+#include "++Explorer.h"
 #include "WildcardSelectDialog.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/ShellHelper.h"

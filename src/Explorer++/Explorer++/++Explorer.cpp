@@ -1,14 +1,14 @@
 /******************************************************************
  *
- * Project: Explorer++
- * File: Explorer++.cpp
+ * Project: ++Explorer
+ * File: ++Explorer.cpp
  * License: GPL - See COPYING in the top level directory
  *
  * Main file for the Explorerplusplus class.
 *****************************************************************/
 
 #include "stdafx.h"
-#include "Explorer++.h"
+#include "++Explorer.h"
 #include "../Helper/ShellHelper.h"
 
 

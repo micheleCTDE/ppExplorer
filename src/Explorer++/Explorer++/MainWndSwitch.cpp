@@ -1,6 +1,6 @@
 /******************************************************************
  *
- * Project: Explorer++
+ * Project: ++Explorer
  * File: Settings.cpp
  * License: GPL - See COPYING in the top level directory
  *
@@ -9,7 +9,7 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include "Explorer++.h"
+#include "++Explorer.h"
 #include "SearchDialog.h"
 #include "AboutDialog.h"
 #include "FilterDialog.h"

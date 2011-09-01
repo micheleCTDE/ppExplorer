@@ -4,9 +4,6 @@
     <ClCompile Include="EventSwitcher.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Explorer++.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="HandleWindowState.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -131,14 +128,11 @@
     <ClCompile Include="OptionsDialog.cpp">
       <Filter>Source Files\Dialogs</Filter>
     </ClCompile>
+    <ClCompile Include="++Explorer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Explorer++.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Explorer++_internal.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="NoTranslationResource.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -187,37 +181,34 @@
     <ClInclude Include="SetDefaultColumnsDialog.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Explorer++VersionInfo.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="HolderWindow.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="++Explorer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="++Explorer_internal.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="++ExplorerVersionInfo.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="Explorer++.rc">
+    <ResourceCompile Include="++Explorer.rc">
       <Filter>Resource Files</Filter>
     </ResourceCompile>
-    <ResourceCompile Include="Explorer++_NoTranslation.rc">
+    <ResourceCompile Include="++Explorer_NoTranslation.rc">
       <Filter>Resource Files</Filter>
     </ResourceCompile>
-    <ResourceCompile Include="Explorer++Main.rc">
+    <ResourceCompile Include="++ExplorerMain.rc">
       <Filter>Resource Files</Filter>
     </ResourceCompile>
-    <ResourceCompile Include="Explorer++VersionInfo.rc">
+    <ResourceCompile Include="++ExplorerVersionInfo.rc">
       <Filter>Resource Files</Filter>
     </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="res\About Image.bmp">
-      <Filter>Resource Files</Filter>
-    </None>
-    <None Include="res\Explorer++ Small.ico">
-      <Filter>Resource Files</Filter>
-    </None>
-    <None Include="res\Explorer++.ico">
-      <Filter>Resource Files</Filter>
-    </None>
     <None Include="res\Filtering Applied.bmp">
       <Filter>Resource Files</Filter>
     </None>
@@ -235,6 +226,12 @@
     </None>
     <None Include="Version.h.tmpl">
       <Filter>Header Files</Filter>
+    </None>
+    <None Include="res\++Explorer Small.ico">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="res\++Explorer.ico">
+      <Filter>Resource Files</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
@@ -255,7 +252,7 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <Manifest Include="Explorer++.exe.manifest">
+    <Manifest Include="++Explorer.exe.manifest">
       <Filter>Resource Files</Filter>
     </Manifest>
   </ItemGroup>
