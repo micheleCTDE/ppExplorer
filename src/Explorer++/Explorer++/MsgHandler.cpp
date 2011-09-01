@@ -83,7 +83,7 @@ void Explorerplusplus::OnWindowCreate(void)
 	LoadAllSettings(&pLoadSave);
 	ApplyToolbarSettings();
 
-	SetLanguageModule();
+	g_hLanguageModule=GetModuleHandle(NULL);
 
 	m_hIconThread = CreateThread(NULL,0,Thread_IconFinder,NULL,0,NULL);
 	SetThreadPriority(m_hIconThread,THREAD_PRIORITY_BELOW_NORMAL);
@@ -192,139 +192,6 @@ void Explorerplusplus::LoadAllSettings(ILoadSave **pLoadSave)
 	(*pLoadSave)->LoadState();
 
 	ValidateLoadedSettings();
-}
-
-/*
- * Selects which language resource DLL based
- * on user preferences and system language.
- * The default language is English.
- */
-void Explorerplusplus::SetLanguageModule(void)
-{
-	HANDLE			hFindFile;
-	WIN32_FIND_DATA	wfd;
-	LANGID			LanguageID;
-	TCHAR			szLanguageModule[MAX_PATH];
-	TCHAR			szNamePattern[MAX_PATH];
-	TCHAR			szFullFileName[MAX_PATH];
-	TCHAR			szName[MAX_PATH];
-	WORD			wLanguage;
-
-	if(g_bForceLanguageLoad)
-	{
-		/* Language has been forced on the command
-		line by the user. Attempt to find the
-		corresponding DLL. */
-		GetCurrentProcessImageName(szLanguageModule,SIZEOF_ARRAY(szLanguageModule));
-		PathRemoveFileSpec(szLanguageModule);
-		StringCchPrintf(szName,SIZEOF_ARRAY(szName),_T("Explorer++%2s.dll"),g_szLang);
-		PathAppend(szLanguageModule,szName);
-
-		wLanguage = GetFileLanguage(szLanguageModule);
-
-		m_Language = wLanguage;
-	}
-	else
-	{
-		if(!m_bLanguageLoaded)
-		{
-			/* No previous language loaded. Try and use the system
-			default language. */
-			LanguageID = GetUserDefaultUILanguage();
-
-			m_Language = PRIMARYLANGID(LanguageID);
-		}
-	}
-
-	if(m_Language == LANG_ENGLISH)
-	{
-		g_hLanguageModule = GetModuleHandle(NULL);
-	}
-	else
-	{
-		GetCurrentProcessImageName(szLanguageModule,SIZEOF_ARRAY(szLanguageModule));
-		PathRemoveFileSpec(szLanguageModule);
-
-		StringCchCopy(szNamePattern,SIZEOF_ARRAY(szNamePattern),szLanguageModule);
-		PathAppend(szNamePattern,_T("Explorer++??.dll"));
-
-		hFindFile = FindFirstFile(szNamePattern,&wfd);
-
-		/* Loop through the current translation DLL's to
-		try and find one that matches the specified
-		language. */
-		if(hFindFile != INVALID_HANDLE_VALUE)
-		{
-			StringCchCopy(szFullFileName,SIZEOF_ARRAY(szFullFileName),szLanguageModule);
-			PathAppend(szFullFileName,wfd.cFileName);
-			wLanguage = GetFileLanguage(szFullFileName);
-
-			BOOL bLanguageMismatch = FALSE;
-
-			if(wLanguage == m_Language)
-			{
-				/* Using translation DLL's built for other versions of
-				the executable will most likely crash the program due
-				to incorrect/missing resources.
-				Therefore, only load the specified translation DLL
-				if it matches the current internal version. */
-				if(VerifyLanguageVersion(szFullFileName))
-				{
-					g_hLanguageModule = LoadLibrary(szFullFileName);
-				}
-				else
-				{
-					bLanguageMismatch = TRUE;
-				}
-			}
-			else
-			{
-				while(FindNextFile(hFindFile,&wfd) != 0)
-				{
-					StringCchCopy(szFullFileName,SIZEOF_ARRAY(szFullFileName),szLanguageModule);
-					PathAppend(szFullFileName,wfd.cFileName);
-					wLanguage = GetFileLanguage(szFullFileName);
-
-					if(wLanguage == m_Language)
-					{
-						if(VerifyLanguageVersion(szFullFileName))
-						{
-							g_hLanguageModule = LoadLibrary(szFullFileName);
-						}
-						else
-						{
-							bLanguageMismatch = TRUE;
-						}
-
-						break;
-					}
-				}
-			}
-
-			FindClose(hFindFile);
-
-			if(bLanguageMismatch)
-			{
-				TCHAR szTemp[256];
-
-				LoadString(GetModuleHandle(NULL),IDS_GENERAL_TRANSLATION_DLL_VERSION_MISMATCH,
-					szTemp,SIZEOF_ARRAY(szTemp));
-
-				/* Main window hasn't been constructed yet, so this
-				message box doesn't have any owner window. */
-				MessageBox(NULL,szTemp,NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING);
-			}
-		}
-	}
-
-	/* The language DLL was not found/could not be loaded.
-	Use the default internal resource set. */
-	if(g_hLanguageModule == NULL)
-	{
-		g_hLanguageModule = GetModuleHandle(NULL);
-
-		m_Language = LANG_ENGLISH;
-	}
 }
 
 void Explorerplusplus::SetMenuOwnerDraw(HMENU hMenu)

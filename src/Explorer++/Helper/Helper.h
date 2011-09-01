@@ -32,12 +32,6 @@ struct Column_t
 	int  iWidth;
 };
 
-struct LANGANDCODEPAGE
-{
-	WORD wLanguage;
-	WORD wCodePage;
-};
-
 /* Tab control helper functions. */
 void			TabCtrl_SwapItems(HWND hTabCtrl,int iItem1,int iItem2);
 void			TabCtrl_SetItemText(HWND,int,TCHAR *);
@@ -63,8 +57,6 @@ int				ReadFileProperty(TCHAR *lpszFileName,DWORD dwPropertyId,TCHAR *lpszProper
 HRESULT		GetItemAttributes(TCHAR *szItemParsingPath,SFGAOF *pItemAttributes);
 HRESULT		GetItemAttributes(LPCITEMIDLIST pidl,SFGAOF *pItemAttributes);
 BOOL			ExecuteFileAction(HWND hwnd,TCHAR *szVerb,TCHAR *szParameters,TCHAR *szStartDirectory,LPCITEMIDLIST pidl);
-WORD			GetFileLanguage(TCHAR *szFullFileName);
-BOOL			GetFileProductVersion(TCHAR *szFullFileName,DWORD *pdwProductVersionLS,DWORD *pdwProductVersionMS);
 
 /* Menu helpers. */
 BOOL			lCheckMenuItem(HMENU hMenu,UINT ItemID,BOOL bCheck);

@@ -59,10 +59,6 @@ BEGIN
     LTEXT           "Default &new tab folder:",IDC_STATIC,13,81,76,8
     EDITTEXT        IDC_DEFAULT_NEWTABDIR_EDIT,19,95,173,14,ES_AUTOHSCROLL
     PUSHBUTTON      "",IDC_DEFAULT_NEWTABDIR_BUTTON,197,96,21,14,BS_ICON
-    GROUPBOX        "Language",IDC_STATIC,6,119,220,67
-    LTEXT           "To change the language Explorer++ uses, simply select one from the list below. Any language change will not take effect until Explorer++ is restarted.",IDC_STATIC,13,132,204,30
-    LTEXT           "&Language:",IDC_STATIC,13,168,35,8
-    COMBOBOX        IDC_OPTIONS_LANGUAGE,53,166,101,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
 END
 
 IDD_OPTIONS_FILESFOLDERS DIALOGEX 0, 0, 178, 114
@@ -1123,8 +1119,6 @@ STRINGTABLE
 BEGIN
     IDS_SPLIT_FILE_SIZE_MB  "MB"
     IDS_SPLIT_FILE_SIZE_GB  "GB"
-    IDS_GENERAL_TRANSLATION_DLL_VERSION_MISMATCH 
-                            "The version of the specified translation DLL does not match the version of the executable."
     IDS_SEARCH_COLUMN_TYPE  "Type"
     IDS_SEARCH_COLUMN_DATE_MODIFIED "Date modified"
     IDS_BOOKMARK_DELETE_SELECTITEM 

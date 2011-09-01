@@ -284,8 +284,6 @@ const TabAction_t g_TabActions[]=
 };
 
 extern CRITICAL_SECTION g_csDirMonCallback;
-extern BOOL g_bForceLanguageLoad;
-extern TCHAR g_szLang[32];
 
 extern HWND g_hwndSearch;
 extern HWND g_hwndOptions;

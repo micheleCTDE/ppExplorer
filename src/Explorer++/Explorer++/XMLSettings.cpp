@@ -50,7 +50,6 @@ on each attribute. If the hash function or any of
 the attribute names change in any way, these values
 will need to be changed correspondingly. */
 #define HASH_ALWAYSSHOWSIZESINBYTES	1986148483
-#define HASH_LANGUAGE				3526403497
 #define HASH_LASTSELECTEDTAB		1712438393
 #define HASH_SHOWADDRESSBAR			3302864385
 #define HASH_SHOWBOOKMARKSTOOLBAR	1216493954
@@ -158,11 +157,11 @@ clean:
 void Explorerplusplus::SaveGenericSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom,
 MSXML2::IXMLDOMElement *pRoot)
 {
-	MSXML2::IXMLDOMElement					*pe = NULL;
-	MSXML2::IXMLDOMElement					*pParentNode = NULL;
-	BSTR									bstr = NULL;
-	BSTR									bstr_wsntt = SysAllocString(L"\n\t\t");
-	WCHAR									szValue[32];
+	MSXML2::IXMLDOMElement *pe = NULL;
+	MSXML2::IXMLDOMElement *pParentNode = NULL;
+	BSTR bstr = NULL;
+	BSTR bstr_wsntt = SysAllocString(L"\n\t\t");
+	WCHAR	szValue[32];
 
 	bstr = SysAllocString(L"Settings");
 	pXMLDom->createElement(bstr,&pe);
@@ -179,9 +178,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideRecycleBinGlobal"),NXMLSettings::EncodeBoolValue(m_bHideRecycleBinGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideSysVolInfoGlobal"),NXMLSettings::EncodeBoolValue(m_bHideSysVolInfoGlobal));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	_itow_s(m_Language,szValue,SIZEOF_ARRAY(szValue),10);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("Language"),szValue);
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	_itow_s(m_iLastSelectedTab,szValue,SIZEOF_ARRAY(szValue),10);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("LastSelectedTab"),szValue);
@@ -1674,11 +1670,6 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	case HASH_HIDESYSVOLINFOGLOBAL:
 		m_bHideSysVolInfoGlobal = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_LANGUAGE:
-		m_Language = NXMLSettings::DecodeIntValue(wszValue);
-		m_bLanguageLoaded = TRUE;
 		break;
 
 	case HASH_LASTSELECTEDTAB:

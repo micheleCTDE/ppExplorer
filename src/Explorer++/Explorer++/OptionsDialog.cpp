@@ -200,8 +200,6 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 				hEdit = GetDlgItem(hDlg,IDC_DEFAULT_NEWTABDIR_EDIT);
 				DefaultSettingsSetNewTabDir(hEdit,m_DefaultTabDirectory);
 
-				AddLanguages(hDlg);
-
 				CenterWindow(m_hContainer,g_hOptionsPropertyDialog);
 			}
 			break;
@@ -252,7 +250,6 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 						NDefaultFileManager::ReplaceExplorerModes_t ReplaceExplorerMode = NDefaultFileManager::REPLACEEXPLORER_NONE;
 						BOOL bSuccess;
 						HRESULT hr;
-						int iSel;
 
 						if(IsDlgButtonChecked(hDlg,IDC_OPTION_REPLACEEXPLORER_NONE) == BST_CHECKED)
 							ReplaceExplorerMode = NDefaultFileManager::REPLACEEXPLORER_NONE;
@@ -358,16 +355,12 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 							}
 						}
 
-						m_bSavePreferencesToXMLFile = (IsDlgButtonChecked(hDlg,IDC_OPTION_XML)
-							== BST_CHECKED);
+						m_bSavePreferencesToXMLFile=(IsDlgButtonChecked(hDlg,IDC_OPTION_XML)==BST_CHECKED);
 
-						hEdit = GetDlgItem(hDlg,IDC_DEFAULT_NEWTABDIR_EDIT);
+						hEdit=GetDlgItem(hDlg,IDC_DEFAULT_NEWTABDIR_EDIT);
+						SendMessage(hEdit,WM_GETTEXT,SIZEOF_ARRAY(szNewTabDir),(LPARAM)szNewTabDir);
 
-						SendMessage(hEdit,WM_GETTEXT,SIZEOF_ARRAY(szNewTabDir),
-							(LPARAM)szNewTabDir);
-
-						/* The folder may be virtual, in which case, it needs
-						to be decoded. */
+						// The folder may be virtual, in which case, it needsto be decoded
 						hr = DecodeFriendlyPath(szNewTabDir,szVirtualParsingPath);
 
 						if(SUCCEEDED(hr))
@@ -376,10 +369,6 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 						else
 							StringCchCopy(m_DefaultTabDirectory,SIZEOF_ARRAY(m_DefaultTabDirectory),
 							szNewTabDir);
-
-						iSel = (int)SendMessage(GetDlgItem(hDlg,IDC_OPTIONS_LANGUAGE),CB_GETCURSEL,0,0);
-
-						m_Language = GetLanguageIDFromIndex(hDlg,iSel);
 
 						SaveAllSettings();
 					}
@@ -729,120 +718,4 @@ void Explorerplusplus::DefaultSettingsSetNewTabDir(HWND hEdit,LPITEMIDLIST pidl)
 	GetDisplayName(pidl,szNewTabDir,uNameFlags);
 
 	SendMessage(hEdit,WM_SETTEXT,0,(LPARAM)szNewTabDir);
-}
-
-void Explorerplusplus::AddLanguages(HWND hDlg)
-{
-	HWND			hLanguageComboBox;
-	WIN32_FIND_DATA	wfd;
-	HANDLE			hFindFile;
-	TCHAR			szImageDirectory[MAX_PATH];
-	TCHAR			szNamePattern[MAX_PATH];
-	WORD			wLanguage;
-	int				iIndex = 1;
-	int				iSel = 0;
-
-	hLanguageComboBox = GetDlgItem(hDlg,IDC_OPTIONS_LANGUAGE);
-
-	/* English will always be added to the combox, and will
-	always be the first item. */
-	SendMessage(hLanguageComboBox,CB_ADDSTRING,0,(LPARAM)_T("English"));
-	SendMessage(hLanguageComboBox,CB_SETITEMDATA,0,9);
-
-	GetCurrentProcessImageName(szImageDirectory,SIZEOF_ARRAY(szImageDirectory));
-	PathRemoveFileSpec(szImageDirectory);
-	StringCchCopy(szNamePattern,SIZEOF_ARRAY(szNamePattern),szImageDirectory);
-	PathAppend(szNamePattern,_T("Explorer++??.dll"));
-
-	hFindFile = FindFirstFile(szNamePattern,&wfd);
-
-	/* Enumerate all the possible language DLL's. */
-	if(hFindFile != INVALID_HANDLE_VALUE)
-	{
-		wLanguage = AddLanguageToComboBox(hLanguageComboBox,
-			szImageDirectory,wfd.cFileName);
-
-		if(wLanguage == m_Language)
-			iSel = iIndex;
-
-		iIndex++;
-
-		while(FindNextFile(hFindFile,&wfd) != 0)
-		{
-			wLanguage = AddLanguageToComboBox(hLanguageComboBox,
-			szImageDirectory,wfd.cFileName);
-
-			if(wLanguage == m_Language)
-				iSel = iIndex;
-
-			iIndex++;
-		}
-
-		FindClose(hFindFile);
-	}
-
-	/* Now, select the current language. */
-	SendMessage(hLanguageComboBox,CB_SETCURSEL,iSel,0);
-}
-
-WORD Explorerplusplus::AddLanguageToComboBox(HWND hComboBox,TCHAR *szImageDirectory,TCHAR *szFileName)
-{
-	TCHAR			szFullFileName[MAX_PATH];
-	TCHAR			szLanguageName[32];
-	LANGANDCODEPAGE	*plcp = NULL;
-	DWORD			dwLen;
-	DWORD			dwHandle;
-	WORD			wRet = 0;
-	UINT			uLen;
-	void			*pTranslateInfo = NULL;
-	int				iIndex;
-
-	StringCchCopy(szFullFileName,SIZEOF_ARRAY(szFullFileName),szImageDirectory);
-	PathAppend(szFullFileName,szFileName);
-
-	dwLen = GetFileVersionInfoSize(szFullFileName,&dwHandle);
-
-	if(dwLen > 0)
-	{
-		pTranslateInfo = malloc(dwLen);
-
-		if(pTranslateInfo != NULL)
-		{
-			GetFileVersionInfo(szFullFileName,NULL,dwLen,pTranslateInfo);
-			VerQueryValue(pTranslateInfo,_T("\\VarFileInfo\\Translation"),
-				(LPVOID *)&plcp,&uLen);
-
-			if (uLen>=sizeof(LANGANDCODEPAGE))
-			{
-				GetLocaleInfo(plcp[0].wLanguage,LOCALE_SNATIVELANGNAME,
-					szLanguageName,SIZEOF_ARRAY(szLanguageName));
-
-				iIndex = (int)SendMessage(hComboBox,CB_ADDSTRING,0,(LPARAM)szLanguageName);
-
-				if(iIndex != CB_ERR)
-				{
-					/* Associate the language identifier with the item. */
-					SendMessage(hComboBox,CB_SETITEMDATA,iIndex,PRIMARYLANGID(plcp[0].wLanguage));
-				}
-
-				wRet = PRIMARYLANGID(plcp[0].wLanguage);
-			}
-
-			free(pTranslateInfo);
-		}
-	}
-
-	return wRet;
-}
-
-int Explorerplusplus::GetLanguageIDFromIndex(HWND hDlg,int iIndex)
-{
-	HWND	hComboBox;
-	int		iLanguage;
-
-	hComboBox = GetDlgItem(hDlg,IDC_OPTIONS_LANGUAGE);
-
-	iLanguage = (int)SendMessage(hComboBox,CB_GETITEMDATA,iIndex,0);
-
-	return iLanguage;
 }

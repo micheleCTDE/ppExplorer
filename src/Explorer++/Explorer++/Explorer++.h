@@ -631,9 +631,6 @@ private:
 	void					ReleaseTabId(const int iTabId);
 	int						GenerateUniqueTabId(void);
 
-	/* Languages. */
-	void					SetLanguageModule(void);
-
 	/* Color rules. */
 	void					InitializeColorRules(void);
 
@@ -796,9 +793,6 @@ private:
 
 	/* Miscellaneous. */
 	void					OnShowOptions(void);
-	void					AddLanguages(HWND hDlg);
-	WORD					AddLanguageToComboBox(HWND hComboBox,TCHAR *szImageDirectory,TCHAR *szFileName);
-	int						GetLanguageIDFromIndex(HWND hDlg,int iIndex);
 	void					CreateViewsMenu(POINT *ptOrigin);
 	void					SetMenuItemBitmap(HMENU hMenu,UINT ItemID,int iBitmap);
 	void					SetMenuOwnerDraw(HMENU hMenu);
@@ -822,7 +816,6 @@ private:
 	void					CycleViewState(BOOL bCycleForward);
 	int						GetViewModeMenuId(UINT uViewMode);
 	int						GetViewModeMenuStringId(UINT uViewMode);
-	BOOL					VerifyLanguageVersion(TCHAR *szLanguageModule);
 	HMENU					CreateRebarHistoryMenu(BOOL bBack);
 	CStatusBar*   GetStatusBar();
 
@@ -872,14 +865,12 @@ private:
 	TCHAR					m_CurrentDirectory[MAX_PATH];
 	TCHAR					m_DefaultTabDirectoryStatic[MAX_PATH];
 	TCHAR					m_DefaultTabDirectory[MAX_PATH];
-	DWORD					m_Language;
 	DWORD					m_dwMajorVersion;
 	DWORD					m_dwMinorVersion;
 	BOOL					m_bTreeViewRightClick;
 	BOOL					m_bSelectingTreeViewDirectory;
 	BOOL					m_bInVirtualFolder;
 	BOOL					m_bStickySelection;
-	BOOL					m_bLanguageLoaded;
 	BOOL					m_bTreeViewOpenInNewTab;
 	unsigned int	m_TreeViewWidth;
 	int						m_iMaxArrangeMenuItem;

@@ -46,14 +46,11 @@ HWND g_hwndSearch;
 HWND g_hwndOptions;
 
 HINSTANCE g_hLanguageModule;
-TCHAR g_szLang[32];
-BOOL g_bForceLanguageLoad = FALSE;
 
 /*
  * Processes the specified command line.
  *
  * Command line options:
- * -l	Specifies the language for Explorer++ to use.
  * /?	Causes Explorer++ to show a small help message and exit.
  *
  * Directories can also be passed at any point (no preceding
@@ -85,18 +82,7 @@ BOOL ProcessCommandLine(TCHAR *pCommandLine)
 			bExit = TRUE;
 		}
 
-		if(lstrcmp(szPath,_T("-l")) == 0)
-		{
-			pszCommandLine = GetToken(pszCommandLine,szPath,0);
-
-			if(pszCommandLine != NULL)
-			{
-				g_bForceLanguageLoad = TRUE;
-
-				StringCchCopy(g_szLang,SIZEOF_ARRAY(g_szLang),szPath);
-			}
-		}
-		else if(lstrcmp(szPath,_T("-clear_settings")) == 0)
+		if(lstrcmp(szPath,_T("-clear_settings")) == 0)
 		{
 			ClearRegistrySettings();
 		}
