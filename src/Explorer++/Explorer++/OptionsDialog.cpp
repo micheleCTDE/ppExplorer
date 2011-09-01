@@ -543,8 +543,6 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 						SendMessage(hCBMiddleClickBar,CB_SETCURSEL,i,0);
 				}
 
-				if (m_bDrivesTBDisplayIcon)
-					CheckDlgButton(hDlg,IDC_DRIVES_DISPLAY_ICON,BST_CHECKED);
 				if (m_bSynchronizeTreeviewUNCPath)
 					CheckDlgButton(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH,BST_CHECKED);
 				if (m_bShowGridlinesGlobal)
@@ -559,7 +557,6 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 			case IDC_TABS_COMBO_MIDDLECLICK_TAB:
 			case IDC_TABS_COMBO_DOUBLECLICK_BAR:
 			case IDC_TABS_COMBO_MIDDLECLICK_BAR:
-			case IDC_DRIVES_DISPLAY_ICON:
 			case IDC_OPTION_GRIDLINES:
 			case IDC_OPTION_SYNCTREEVIEW_UNC_PATH:
 				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
@@ -589,9 +586,6 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 						m_DoubleClickBar=(UINT)SendMessage(hCBDoubleClickBar,CB_GETITEMDATA,iSel,0);
 						iSel=(int)SendMessage(hCBMiddleClickBar,CB_GETCURSEL,0,0);
 						m_MiddleClickBar=(UINT)SendMessage(hCBMiddleClickBar,CB_GETITEMDATA,iSel,0);
-
-						m_bDrivesTBDisplayIcon=(IsDlgButtonChecked(hDlg,IDC_DRIVES_DISPLAY_ICON)==BST_CHECKED);
-						DrivesToolbarRefreshAllIcons(); 
 
 						m_bSynchronizeTreeviewUNCPath=(IsDlgButtonChecked(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH)==BST_CHECKED);
 						m_bShowGridlinesGlobal=(IsDlgButtonChecked(hDlg,IDC_OPTION_GRIDLINES)==BST_CHECKED);

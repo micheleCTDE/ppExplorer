@@ -5,10 +5,6 @@
  * License: GPL - See COPYING in the top level directory
  *
  * Handles all messages associated with the drives toolbar.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
  *****************************************************************/
 
 #include "stdafx.h"
@@ -74,41 +70,30 @@ void Explorerplusplus::InsertDrivesIntoDrivesToolbar(void)
 
 void Explorerplusplus::InsertDriveIntoDrivesToolbar(TCHAR *szDrive)
 {
-	TBBUTTON	tbButton;
-	SHFILEINFO	shfi;
-	TCHAR		*szItemData = NULL;
-	TCHAR		*pszDrivePath = NULL;
-	int			iPos = 0;
-	int			i = 0;
-
-	/* Get the drives icon. */
-	SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX|SHGFI_USEFILEATTRIBUTES);
-
 	// The drives path will be stored with the inserted item as item data
-	szItemData = (TCHAR *)malloc((lstrlen(szDrive) + 1) * sizeof(TCHAR));
+	TCHAR	*szItemData=(TCHAR *)malloc((lstrlen(szDrive)+1)*sizeof(TCHAR));
 	StringCchCopy(szItemData,lstrlen(szDrive)+1,szDrive);
 
+	TBBUTTON tbButton;
+	int	iPos=0;
 	int nButtons=(int)SendMessage(m_hDrivesToolbar,TB_BUTTONCOUNT,0,0);
-	for (i = 0;i < nButtons;i++)
+	for (int i=0; i<nButtons; i++)
 	{
 		if (SendMessage(m_hDrivesToolbar,TB_GETBUTTON,i,(LPARAM)&tbButton))
 		{
-			pszDrivePath=(TCHAR *)tbButton.dwData;
-			if(lstrcmp(szDrive,pszDrivePath)<0)
+			TCHAR	*pszDrivePath=(TCHAR *)tbButton.dwData;
+			if (lstrcmp(szDrive,pszDrivePath)<0)
 				break;
 			iPos++;
 		}
 	}
 
-	tbButton.idCommand	= TOOLBAR_DRIVES_ID_START + m_nDrivesInToolbar;
-	tbButton.fsState	= TBSTATE_ENABLED;
-	tbButton.fsStyle	= BTNS_AUTOSIZE|BTNS_SHOWTEXT;
-	tbButton.dwData		= (DWORD_PTR)szItemData;
-	tbButton.iString	= (INT_PTR)szDrive;
-	if (m_bDrivesTBDisplayIcon)
-		tbButton.iBitmap=shfi.iIcon;
-	else
-		tbButton.iBitmap=I_IMAGENONE;
+	tbButton.idCommand=TOOLBAR_DRIVES_ID_START + m_nDrivesInToolbar;
+	tbButton.fsState=TBSTATE_ENABLED;
+	tbButton.fsStyle=BTNS_AUTOSIZE|BTNS_SHOWTEXT;
+	tbButton.dwData=(DWORD_PTR)szItemData;
+	tbButton.iString=(INT_PTR)szDrive;
+	tbButton.iBitmap=I_IMAGENONE;
 	
 	if (SendMessage(m_hDrivesToolbar,TB_INSERTBUTTON,(WPARAM)iPos,(LPARAM)&tbButton))
 		m_nDrivesInToolbar++;
@@ -128,69 +113,6 @@ void Explorerplusplus::RemoveDriveFromDrivesToolbar(TCHAR *szDrive)
 				SendMessage(m_hDrivesToolbar,TB_DELETEBUTTON,i,0);
 				break;
 			}
-		}
-	}
-
-	UpdateToolbarBandSizing(m_hMainRebar,m_hDrivesToolbar);
-}
-
-void Explorerplusplus::UpdateDrivesToolbarIcon(TCHAR *szDrive)
-{
-	int nButtons=(int)SendMessage(m_hDrivesToolbar,TB_BUTTONCOUNT,0,0);
-	for (int i=0; i<nButtons; i++)
-	{
-		TBBUTTON tbButton;
-		if (SendMessage(m_hDrivesToolbar,TB_GETBUTTON,i,(LPARAM)&tbButton))
-		{
-			TCHAR *pszDrive=(TCHAR *)tbButton.dwData;
-			if (lstrcmpi(szDrive,pszDrive)==0)
-			{
-				SHFILEINFO shfi;
-				SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
-				int iIcon=I_IMAGENONE;
-				if (m_bDrivesTBDisplayIcon)
-					iIcon=shfi.iIcon;
-
-				TBBUTTONINFO tbi;
-				tbi.cbSize =sizeof(tbi);
-				tbi.dwMask =TBIF_IMAGE|TBIF_STYLE|TBIF_TEXT;
-				tbi.iImage =iIcon;
-				tbi.fsStyle=BTNS_AUTOSIZE|BTNS_SHOWTEXT;
-				tbi.pszText=pszDrive;
-
-				SendMessage(m_hDrivesToolbar,TB_SETBUTTONINFO,tbButton.idCommand,(LPARAM)&tbi);
-				break;
-			}
-		}
-	}
-
-	UpdateToolbarBandSizing(m_hMainRebar,m_hDrivesToolbar);
-}
-
-void Explorerplusplus::DrivesToolbarRefreshAllIcons(void)
-{
-	int nButtons=(int)SendMessage(m_hDrivesToolbar,TB_BUTTONCOUNT,0,0);
-	for (int i=0; i<nButtons; i++)
-	{
-		TBBUTTON tbButton;
-		if (SendMessage(m_hDrivesToolbar,TB_GETBUTTON,i,(LPARAM)&tbButton))
-		{
-			TCHAR *pszDrive=(TCHAR *)tbButton.dwData;
-			SHFILEINFO shfi;
-			SHGetFileInfo(pszDrive,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
-
-			int iIcon=I_IMAGENONE;
-			if (m_bDrivesTBDisplayIcon)
-				iIcon=shfi.iIcon;
-
-			TBBUTTONINFO tbi;
-			tbi.cbSize =sizeof(tbi);
-			tbi.dwMask =TBIF_IMAGE|TBIF_STYLE|TBIF_TEXT;
-			tbi.iImage =iIcon;
-			tbi.fsStyle=BTNS_AUTOSIZE|BTNS_SHOWTEXT;
-			tbi.pszText=pszDrive;
-
-			SendMessage(m_hDrivesToolbar,TB_SETBUTTONINFO,tbButton.idCommand,(LPARAM)&tbi);
 		}
 	}
 

@@ -766,7 +766,7 @@ bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 				PathRemoveBlanks(pItem->pszText);
 			}
 
-			bRet=SetVolumeLabel(szDrive,pItem->pszText);
+			bRet=(bool)SetVolumeLabel(szDrive,pItem->pszText);
 		}
 
 		/* If the file was not renamed, show an error message. */

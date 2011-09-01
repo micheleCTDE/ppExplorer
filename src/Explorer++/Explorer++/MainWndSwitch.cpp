@@ -443,9 +443,8 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			break;
 
 		case IDM_TOOLBARS_DRIVES:
-			m_bShowDrivesToolbar = !m_bShowDrivesToolbar;
+			m_bShowDrivesToolbar=!m_bShowDrivesToolbar;
 			ShowMainRebarBand(m_hDrivesToolbar,m_bShowDrivesToolbar);
-			DrivesToolbarRefreshAllIcons(); // Refresh volume labels
 			AdjustFolderPanePosition();
 			ResizeWindows();
 			break;

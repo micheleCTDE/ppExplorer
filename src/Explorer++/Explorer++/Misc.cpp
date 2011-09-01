@@ -472,14 +472,8 @@ HRESULT Explorerplusplus::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 					{
 						StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:"),chDrive);
 
-						if(pdbv->dbcv_flags & DBTF_MEDIA)
-						{	// Media changed (es. new CD)
-							UpdateDrivesToolbarIcon(szDrive);
-						}
-						else
-						{	// Drive inserted
+						if (!(pdbv->dbcv_flags & DBTF_MEDIA))
 							InsertDriveIntoDrivesToolbar(szDrive);
-						}
 
 						chDrive=GetNextDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 					}
@@ -502,14 +496,8 @@ HRESULT Explorerplusplus::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 					{
 						StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:"),chDrive);
 
-						if(pdbv->dbcv_flags & DBTF_MEDIA)
-						{	// Media changed (es. new CD)
-							UpdateDrivesToolbarIcon(szDrive);
-						}
-						else
-						{	// Drive removed
+						if (!(pdbv->dbcv_flags & DBTF_MEDIA))
 							RemoveDriveFromDrivesToolbar(szDrive);
-						}
 
 						chDrive=GetNextDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 					}

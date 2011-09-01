@@ -105,7 +105,6 @@ LONG Explorerplusplus::SaveSettings(void)
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("MiddleClickTab"),m_MiddleClickTab);
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("DoubleClickBar"),m_DoubleClickBar);
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("MiddleClickBar"),m_MiddleClickBar);
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("DrivesTBDisplayIcon"),m_bDrivesTBDisplayIcon);
 
 		NRegistrySettings::SaveStringToRegistry(hSettingsKey,_T("NewTabDirectory"),m_DefaultTabDirectory);
 
@@ -131,7 +130,6 @@ LONG Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
 {
 	HKEY			hSettingsKey;
 	LONG			ReturnValue;
-	LONG			lStatus;
 
 	/* Open/Create the main key that is used to store data. */
 	ReturnValue = RegOpenKeyEx(HKEY_CURRENT_USER,REG_SETTINGS_KEY,0,KEY_READ,&hSettingsKey);
@@ -156,7 +154,6 @@ LONG Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("DoubleClickBar"),(LPDWORD)&m_DoubleClickBar);
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("MiddleClickBar"),(LPDWORD)&m_MiddleClickBar);
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("SynchronizeTreeviewUNCPath"),(LPDWORD)&m_bSynchronizeTreeviewUNCPath);
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("DrivesTBDisplayIcon"),(LPDWORD)&m_bDrivesTBDisplayIcon);
 
 		NRegistrySettings::ReadStringFromRegistry(hSettingsKey,_T("NewTabDirectory"),m_DefaultTabDirectory,SIZEOF_ARRAY(m_DefaultTabDirectory));
 

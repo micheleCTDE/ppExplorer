@@ -68,7 +68,6 @@ will need to be changed correspondingly. */
 #define HASH_HIDESYSVOLINFOGLOBAL	3592382252
 #define HASH_ONECLICKACTIVATE		1118178238
 #define HASH_ONECLICKACTIVATEHOVERTIME	3023373873
-#define HASH_DRIVESTBDISPLAYICON	3967396711
 #define HASH_SYNCHRONIZETREEVIEWUNCPATH	3000075327
 #define HASH_DOUBLECLICKTAB			2498028029
 #define HASH_MIDDLECLICKTAB			2558322353
@@ -172,8 +171,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DoubleClickBar"),NXMLSettings::EncodeIntValue(m_DoubleClickBar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DoubleClickTab"),NXMLSettings::EncodeIntValue(m_DoubleClickTab));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DrivesTBDisplayIcon"),NXMLSettings::EncodeBoolValue(m_bDrivesTBDisplayIcon));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideRecycleBinGlobal"),NXMLSettings::EncodeBoolValue(m_bHideRecycleBinGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -1660,10 +1657,6 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	switch(uNameHash)
 	{
-	case HASH_DRIVESTBDISPLAYICON:
-		m_bDrivesTBDisplayIcon = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
 	case HASH_HIDERECYCLEBINGLOBAL:
 		m_bHideRecycleBinGlobal = NXMLSettings::DecodeBoolValue(wszValue);
 		break;

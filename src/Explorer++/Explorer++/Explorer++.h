@@ -549,8 +549,6 @@ private:
 	void					InsertDrivesIntoDrivesToolbar(void);
 	void					InsertDriveIntoDrivesToolbar(TCHAR *szDrive);
 	void					RemoveDriveFromDrivesToolbar(TCHAR *szDrive);
-	void					UpdateDrivesToolbarIcon(TCHAR *szDrive);
-	void					DrivesToolbarRefreshAllIcons(void);
 
 	/* Control creation. */
 	HWND					CreateAndSubclassListView(HWND hParent,DWORD Style);
@@ -896,7 +894,6 @@ private:
 	BOOL					m_bOneClickActivate;
 	UINT					m_OneClickActivateHoverTime;
 	BOOL					m_bSynchronizeTreeviewUNCPath;
-	bool					m_bDrivesTBDisplayIcon;
 	UINT					m_DoubleClickTab;
 	UINT					m_MiddleClickTab;
 	UINT					m_DoubleClickBar;

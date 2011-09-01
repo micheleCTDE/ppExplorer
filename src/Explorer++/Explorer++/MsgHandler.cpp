@@ -1842,9 +1842,6 @@ void Explorerplusplus::OnAssocChanged(void)
 	/* Now, refresh the treeview. */
 	m_pMyTreeView->RefreshAllIcons();
 
-	/* ...and refresh the drives toolbar. */
-	DrivesToolbarRefreshAllIcons();
-
 	/* Address bar. */
 	HandleComboBoxText();
 }

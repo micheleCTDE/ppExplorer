@@ -236,7 +236,6 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_DoubleClickBar=0;
 	m_MiddleClickBar=0;
 	m_bSynchronizeTreeviewUNCPath=FALSE;
-	m_bDrivesTBDisplayIcon=false;
 
 	/* Window states. */
 	m_bShowFolders					= TRUE;
