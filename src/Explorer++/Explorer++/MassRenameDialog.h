@@ -70,13 +70,15 @@ private:
 	void	OnOk();
 	void	OnCancel();
 
+	void  OnPatternChange();
 	void	ProcessFileName(const std::wstring &strTarget,const std::wstring &strFilename,int iFileIndex,std::wstring &strOutput);
-	void  SetPatternType() const;
+	void  SetPatternTypeControls() const;
 
 	std::list<std::wstring>	m_FullFilenameList;
 	HICON	m_hDialogIcon;
 	HICON	m_hMoreIcon;
 	CFileActionHandler *m_pFileActionHandler;
+	HWND m_hListView;
 
 	CMassRenameDialogPersistentSettings	*m_pmrdps;
 };
