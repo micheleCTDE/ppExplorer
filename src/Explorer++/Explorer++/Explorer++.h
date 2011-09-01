@@ -432,7 +432,7 @@ private:
 	void					OnListViewItemChanged(LPARAM lParam);
 	HRESULT				OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType);
 	BOOL					OnListViewBeginLabelEdit(LPARAM lParam);
-	BOOL					OnListViewEndLabelEdit(LPARAM lParam);
+	bool					OnListViewEndLabelEdit(LPARAM lParam);
 	void					OnListViewGetDisplayInfo(LPARAM lParam);
 	void					OnListViewFileDelete(void);
 	void					OnListViewRClick(HWND hParent,POINT *pCursorPos);

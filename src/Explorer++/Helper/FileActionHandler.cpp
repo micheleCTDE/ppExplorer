@@ -25,60 +25,39 @@ CFileActionHandler::CFileActionHandler()
 
 CFileActionHandler::~CFileActionHandler()
 {
-	while(stackFileActions.size() > 0)
-	{
-		UndoItem_t UndoItem = stackFileActions.top();
-		stackFileActions.pop();
-
-		delete UndoItem.pInfo;
-	}
 }
 
-BOOL CFileActionHandler::RenameFiles(const std::list<RenamedItem_t> &ItemList)
+bool CFileActionHandler::RenameFiles(const std::list<RenamedItem_t> &ItemList)
 {
-	std::list<RenamedItem_t> *pRenamedItemList = new std::list<RenamedItem_t>;
-
-	for each(auto Item in ItemList)
+	UndoOperation_t UndoOp;
+	for each (auto Item in ItemList)
 	{
-		BOOL bRes = NFileOperations::RenameFile(Item.strOldFilename,Item.strNewFilename);
-
-		if(bRes)
-		{
-			RenamedItem_t RenamedItem;
-			RenamedItem.strOldFilename = Item.strOldFilename;
-			RenamedItem.strNewFilename = Item.strNewFilename;
-			pRenamedItemList->push_back(RenamedItem);
-		}
+		if (NFileOperations::RenameFile(Item.strOldFilename,Item.strNewFilename))
+			UndoOp.RenameItemList.push_back(Item);
 	}
 
 	// Only store an undo operation if at least one file was actually renamed
-	if(pRenamedItemList->size() > 0)
+	if (UndoOp.RenameItemList.size()>0)
 	{
-		UndoItem_t UndoItem;
-		UndoItem.Type = FILE_ACTION_RENAMED;
-		UndoItem.pInfo = reinterpret_cast<void *>(pRenamedItemList);
-		stackFileActions.push(UndoItem);
-
-		return TRUE;
+		UndoOp.Type=FILE_ACTION_RENAMED;
+		stackFileActions.push(UndoOp);
+		return true;
 	}
-
-	delete pRenamedItemList;
-
-	return FALSE;
+	return false;
 }
 
 void CFileActionHandler::Undo()
 {
 	if (!stackFileActions.empty())
 	{
-		UndoItem_t UndoItem=stackFileActions.top();
+		UndoOperation_t UndoOp=stackFileActions.top();
 		stackFileActions.pop();
-		if (UndoItem.pInfo)
+		if (UndoOp.RenameItemList.size()>0)
 		{
-			switch(UndoItem.Type)
+			switch (UndoOp.Type)
 			{
 				case FILE_ACTION_RENAMED:
-					UndoRenameOperation(*(reinterpret_cast<std::list<RenamedItem_t> *>(UndoItem.pInfo)));
+					UndoRenameOperation(UndoOp.RenameItemList);
 					break;
 
 				case FILE_ACTION_COPIED:
@@ -89,26 +68,21 @@ void CFileActionHandler::Undo()
 					// TODO
 					break;
 			}
-
-			delete UndoItem.pInfo;
 		}
 	}
 }
 
 void CFileActionHandler::UndoRenameOperation(const std::list<RenamedItem_t> &RenamedItemList)
 {
+	// When undoing a rename operation, the new name becomes the old name, and vice versa
 	std::list<RenamedItem_t> UndoList;
-
-	/* When undoing a rename operation, the new name
-	becomes the old name, and vice versa. */
 	for each(auto RenamedItem in RenamedItemList)
 	{
 		RenamedItem_t UndoItem;
-		UndoItem.strOldFilename = RenamedItem.strNewFilename;
-		UndoItem.strNewFilename = RenamedItem.strOldFilename;
+		UndoItem.strOldFilename=RenamedItem.strNewFilename;
+		UndoItem.strNewFilename=RenamedItem.strOldFilename;
 		UndoList.push_back(UndoItem);
 	}
-
 	RenameFiles(UndoList);
 }
 

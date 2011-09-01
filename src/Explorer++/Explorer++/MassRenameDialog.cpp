@@ -200,32 +200,7 @@ BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		switch (LOWORD(wParam))
 		{
 			case IDC_MRD_STANDARD_MORE:
-				{
-					HMENU hMenu=GetSubMenu(LoadMenu(GetInstance(),MAKEINTRESOURCE(IDR_MASSRENAME_MENU)),0);
-
-					RECT rc;
-					GetWindowRect(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_MORE),&rc);
-					UINT uCmd=TrackPopupMenu(hMenu,TPM_LEFTALIGN|TPM_VERTICAL|TPM_RETURNCMD,
-																	 rc.right,rc.top,0,m_hDlg,NULL);
-					switch(uCmd)
-					{
-					case IDM_MASSRENAME_FILENAME:
-						SendDlgItemMessage(m_hDlg,IDC_MRD_STANDARD_TARGET,EM_REPLACESEL,TRUE,(LPARAM)(_T("/F")));
-						break;
-
-					case IDM_MASSRENAME_BASENAME:
-						SendDlgItemMessage(m_hDlg,IDC_MRD_STANDARD_TARGET,EM_REPLACESEL,TRUE,(LPARAM)(_T("/B")));
-						break;
-
-					case IDM_MASSRENAME_EXTENSION:
-						SendDlgItemMessage(m_hDlg,IDC_MRD_STANDARD_TARGET,EM_REPLACESEL,TRUE,(LPARAM)(_T("/E")));
-						break;
-
-					case IDM_MASSRENAME_COUNTER:
-						SendDlgItemMessage(m_hDlg,IDC_MRD_STANDARD_TARGET,EM_REPLACESEL,TRUE,(LPARAM)(_T("/N")));
-						break;
-					}
-				}
+				OnMoreButton();
 				break;
 
 			case IDC_MRD_RB_STANDARD:
@@ -257,7 +232,6 @@ BOOL CMassRenameDialog::OnDestroy()
 {
 	DestroyIcon(m_hMoreIcon);
 	DestroyIcon(m_hDialogIcon);
-
 	return 0;
 }
 
@@ -310,56 +284,45 @@ void CMassRenameDialog::SaveState()
 	m_pmrdps->m_bStateSaved=TRUE;
 }
 
-void CMassRenameDialog::ProcessFileName(const std::wstring &strTarget, const std::wstring &strFilename,
+void CMassRenameDialog::ApplyStandardTarget(const std::wstring &strTarget, const std::wstring &strFilename,
 																				int iFileIndex,std::wstring &strOutput)
 {
 	TCHAR szBaseName[MAX_PATH];
 	StringCchCopy(szBaseName,MAX_PATH,strFilename.c_str());
 	PathRemoveExtension(szBaseName);
-
-	TCHAR *pExt = PathFindExtension(strFilename.c_str());
+	TCHAR *pExt=PathFindExtension(strFilename.c_str());
 
 	size_t iPos;
-
-	strOutput = strTarget;
-
+	strOutput=strTarget;
 	std::wregex rxPattern;
 	rxPattern.assign(_T("/[0]*N"));
-
-	bool bStop = false;
-
-	while(!bStop)
+	bool bStop=false;
+	while (!bStop)
 	{
 		std::match_results<std::wstring::const_iterator> mr;
-		std::wstring::const_iterator itrStart = strOutput.begin();
-		std::wstring::const_iterator itrEnd = strOutput.end();
+		std::wstring::const_iterator itrStart=strOutput.begin();
+		std::wstring::const_iterator itrEnd=strOutput.end();
 
 		if(std::tr1::regex_search(itrStart,itrEnd,mr,rxPattern))
 		{
 			std::wstringstream ss;
-
 			/* The minimum length is the number of zeros present plus one. */
-			ss << std::setfill(_T('0')) << std::setw((mr.length() - 2) + 1) << iFileIndex;
-
+			ss<<std::setfill(_T('0'))<<std::setw((mr.length()-2)+1)<<iFileIndex;
 			strOutput.replace(mr.position(),mr.length(),ss.str());
 		}
 		else
-		{
-			bStop = true;
-		}
+			bStop=true;
 	}
 
-	while((iPos = strOutput.find(_T("/F"))) != std::wstring::npos)
+	while ((iPos=strOutput.find(_T("/F"))) !=std::wstring::npos)
 	{
 		strOutput.replace(iPos,2,strFilename);
 	}
-
-	while((iPos = strOutput.find(_T("/B"))) != std::wstring::npos)
+	while ((iPos=strOutput.find(_T("/B"))) !=std::wstring::npos)
 	{
 		strOutput.replace(iPos,2,szBaseName);
 	}
-
-	while((iPos = strOutput.find(_T("/E"))) != std::wstring::npos)
+	while ((iPos=strOutput.find(_T("/E"))) !=std::wstring::npos)
 	{
 		strOutput.replace(iPos,2,pExt);
 	}
@@ -445,8 +408,8 @@ void CMassRenameDialog::OnPatternChange()
 {
 	if (m_pmrdps->m_iPatternType==MRD_STANDARD)
 	{
-		TCHAR szNamePattern[MAX_PATH];
-		GetDlgItemText(m_hDlg,IDC_MRD_STANDARD_TARGET,szNamePattern,SIZEOF_ARRAY(szNamePattern));
+		TCHAR szStandardTarget[MAX_PATH];
+		GetDlgItemText(m_hDlg,IDC_MRD_STANDARD_TARGET,szStandardTarget,SIZEOF_ARRAY(szStandardTarget));
 		int iItem=0;
 		for each (auto strFilename in m_FullFilenameList)
 		{
@@ -455,7 +418,7 @@ void CMassRenameDialog::OnPatternChange()
 			PathStripPath(szFilename);
 			
 			std::wstring strNewFilename;
-			ProcessFileName(szNamePattern,szFilename,iItem,strNewFilename);
+			ApplyStandardTarget(szStandardTarget,szFilename,iItem,strNewFilename);
 			TCHAR szNewFilename[MAX_PATH];
 			StringCchCopy(szNewFilename,SIZEOF_ARRAY(szNewFilename),strNewFilename.c_str());
 			
@@ -510,5 +473,31 @@ void CMassRenameDialog::OnPatternChange()
 		{
 			// Do nothing. Only to prevent the program from crashing when still typing the expression in
 		}
+	}
+}
+
+void CMassRenameDialog::OnMoreButton()
+{
+	HMENU hMenu=GetSubMenu(LoadMenu(GetInstance(),MAKEINTRESOURCE(IDR_MASSRENAME_MENU)),0);
+	RECT rc;
+	GetWindowRect(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_MORE),&rc);
+	UINT uCmd=TrackPopupMenu(hMenu,TPM_LEFTALIGN|TPM_VERTICAL|TPM_RETURNCMD,rc.right,rc.top,0,m_hDlg,NULL);
+	switch (uCmd)
+	{
+		case IDM_MASSRENAME_FILENAME:
+			SendDlgItemMessage(m_hDlg,IDC_MRD_STANDARD_TARGET,EM_REPLACESEL,TRUE,(LPARAM)(_T("/F")));
+			break;
+
+		case IDM_MASSRENAME_BASENAME:
+			SendDlgItemMessage(m_hDlg,IDC_MRD_STANDARD_TARGET,EM_REPLACESEL,TRUE,(LPARAM)(_T("/B")));
+			break;
+
+		case IDM_MASSRENAME_EXTENSION:
+			SendDlgItemMessage(m_hDlg,IDC_MRD_STANDARD_TARGET,EM_REPLACESEL,TRUE,(LPARAM)(_T("/E")));
+			break;
+
+		case IDM_MASSRENAME_COUNTER:
+			SendDlgItemMessage(m_hDlg,IDC_MRD_STANDARD_TARGET,EM_REPLACESEL,TRUE,(LPARAM)(_T("/N")));
+			break;
 	}
 }

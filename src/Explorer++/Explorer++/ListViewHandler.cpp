@@ -713,7 +713,7 @@ BOOL Explorerplusplus::OnListViewBeginLabelEdit(LPARAM lParam)
 	return FALSE;
 }
 
-BOOL Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
+bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 {
 	NMLVDISPINFO	*pdi = NULL;
 	LVITEM			*pItem = NULL;
@@ -725,7 +725,7 @@ BOOL Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 	TCHAR			szError[256];
 	TCHAR			szTitle[256];
 	DWORD			dwAttributes;
-	int				ret;
+	bool			bRet;
 
 	pdi = (NMLVDISPINFO *) lParam;
 	pItem = &pdi->item;
@@ -744,7 +744,7 @@ BOOL Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 
 		PathRemoveBlanks(pItem->pszText);
 		
-		ret = 0;
+		bRet=false;
 		if (lstrlen(OldName) >= 4)
 		{
 			TCHAR szDrive[10];
@@ -766,11 +766,11 @@ BOOL Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 				PathRemoveBlanks(pItem->pszText);
 			}
 
-			ret = SetVolumeLabel(szDrive,pItem->pszText);
+			bRet=SetVolumeLabel(szDrive,pItem->pszText);
 		}
 
 		/* If the file was not renamed, show an error message. */
-		if(!ret)
+		if (!bRet)
 		{
 			LoadString(g_hLanguageModule,IDS_FILERENAMEERROR,szTemp,
 			SIZEOF_ARRAY(szTemp));
@@ -778,7 +778,7 @@ BOOL Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 			MessageBox(m_hContainer,szTemp,NExplorerplusplus::WINDOW_NAME,
 				MB_ICONWARNING|MB_OK);
 		}
-		return ret;
+		return bRet;
 	}
 
 	/* Is the new filename empty? */
@@ -840,12 +840,9 @@ BOOL Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 	std::wstring wText = pItem->pszText;
 	TrimString(wText,_T(" "));
 
-	BOOL bRes = PathAppend(NewFileName,wText.c_str());
-
-	if(!bRes)
-	{
+	BOOL bRes=PathAppend(NewFileName,wText.c_str());
+	if (!bRes)
 		return 0;
-	}
 
 	dwAttributes = m_pActiveShellBrowser->QueryFileAttributes(pItem->iItem);
 
@@ -855,10 +852,10 @@ BOOL Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 
 	std::list<CFileActionHandler::RenamedItem_t> RenamedItemList;
 	RenamedItemList.push_back(RenamedItem);
-	ret = m_FileActionHandler.RenameFiles(RenamedItemList);
+	bRet=m_FileActionHandler.RenameFiles(RenamedItemList);
 
 	/* If the file was not renamed, show an error message. */
-	if(!ret)
+	if (!bRet)
 	{
 		LoadString(g_hLanguageModule,IDS_FILERENAMEERROR,szTemp,
 		SIZEOF_ARRAY(szTemp));
@@ -867,7 +864,7 @@ BOOL Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 			MB_ICONWARNING|MB_OK);
 	}
 
-	return ret;
+	return bRet;
 }
 
 /*

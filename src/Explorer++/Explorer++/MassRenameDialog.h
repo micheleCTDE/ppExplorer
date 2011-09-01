@@ -71,7 +71,8 @@ private:
 	void	OnCancel();
 
 	void  OnPatternChange();
-	void	ProcessFileName(const std::wstring &strTarget,const std::wstring &strFilename,int iFileIndex,std::wstring &strOutput);
+	void  OnMoreButton();
+	void	ApplyStandardTarget(const std::wstring &strTarget,const std::wstring &strFilename,int iFileIndex,std::wstring &strOutput);
 	void  SetPatternTypeControls() const;
 
 	std::list<std::wstring>	m_FullFilenameList;
