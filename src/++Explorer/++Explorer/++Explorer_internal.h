@@ -30,8 +30,6 @@ namespace NExplorerplusplus
 extern HINSTANCE g_hLanguageModule;
 
 /* Used when setting ++Explorer as the default file manager. */
-#define SHELL_DEFAULT_INTERNAL_COMMAND_NAME _T("openinexplorer++")
-#define SHELL_DEFAULT_MENU_TEXT _T("Open In ++Explorer")
 
 /* These are used with the IncludeItems()
 method of INewMenuClient. INewMenuClient

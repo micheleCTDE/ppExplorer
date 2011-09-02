@@ -55,9 +55,6 @@
     <ClCompile Include="XMLSettings.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="SetDefaultFileManager.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="ResizableDialog.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -127,9 +124,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="XMLSettings.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="SetDefaultFileManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="ResizableDialog.h">

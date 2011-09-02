@@ -17,6 +17,11 @@
 #include "Macros.h"
 #include "ShellHelper.h"
 
+#define DFM_COMMAND_NAME		_T("openin++explorer")
+#define DFM_MENU_NAME				_T("Open In ++Explorer")
+#define KEY_DIRECTORY_SHELL	_T("Directory\\shell")
+#define SHELL_DEFAULT_VALUE	_T("none");
+
 
 /* Local helpers. */
 static void	EnterAttributeIntoString(BOOL bEnter,TCHAR *String,int Pos,TCHAR chAttribute);
@@ -1364,3 +1369,67 @@ std::list<Column_t>::iterator GetColumnFromLVPosition(std::list<Column_t> &Colum
 	return ColumnList.end();
 }
 
+void SetAsDefaultFileManagerFileSystem()
+{
+	const TCHAR *pszSubKey=KEY_DIRECTORY_SHELL;
+	const TCHAR *szInternalCommand=DFM_COMMAND_NAME;
+	const TCHAR *szMenuText=DFM_MENU_NAME;
+
+	HKEY hKeyShell;
+	if (RegOpenKeyEx(HKEY_CLASSES_ROOT,pszSubKey,0,KEY_WRITE,&hKeyShell)==ERROR_SUCCESS)
+	{
+		HKEY hKeyApp;
+		DWORD Disposition;
+		LONG lRes=RegCreateKeyEx(hKeyShell,szInternalCommand,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,
+								 						 NULL,&hKeyApp,&Disposition);
+		if (lRes==ERROR_SUCCESS)
+		{
+			HKEY hKeyCommand;
+			// This value will be the text that is shown on the context menu for folders
+			RegSetValueEx(hKeyApp,NULL,0,REG_SZ,(LPBYTE)(szMenuText),(lstrlen(szMenuText)+1)*sizeof(TCHAR));
+			// Create the "command" sub-key
+			lRes=RegCreateKeyEx(hKeyApp,_T("command"),0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,
+													NULL,&hKeyCommand,&Disposition);
+			if (lRes==ERROR_SUCCESS)
+			{
+				TCHAR szCommand[512];
+				TCHAR szExecutable[MAX_PATH];
+				GetCurrentProcessImageName(szExecutable,SIZEOF_ARRAY(szExecutable));
+				StringCchPrintf(szCommand,SIZEOF_ARRAY(szCommand),_T("\"%s\" \"%%1\""),szExecutable);
+				lRes=RegSetValueEx(hKeyCommand,NULL,0,REG_SZ,(LPBYTE)(szCommand),(lstrlen(szCommand)+1)*sizeof(TCHAR));
+				if (lRes==ERROR_SUCCESS)
+				{
+					/* Set the current entry as the default. */
+					lRes=RegSetValueEx(hKeyShell,NULL,0,REG_SZ,(LPBYTE)(szInternalCommand),
+														 (lstrlen(szInternalCommand)+1)*sizeof(TCHAR));
+				}
+				RegCloseKey(hKeyCommand);
+			}
+			RegCloseKey(hKeyApp);
+		}
+		RegCloseKey(hKeyShell);
+	}
+	return;
+}
+
+void RemoveAsDefaultFileManagerFileSystem()
+{
+	const TCHAR *pszSubKey=KEY_DIRECTORY_SHELL;
+	const TCHAR *pszDefaultValue=SHELL_DEFAULT_VALUE;
+	const TCHAR *szInternalCommand=DFM_COMMAND_NAME;
+
+	HKEY hKeyShell;
+	if (RegOpenKeyEx(HKEY_CLASSES_ROOT,pszSubKey,0,KEY_WRITE,&hKeyShell)==ERROR_SUCCESS)
+	{
+		LONG lRes=RegSetValueEx(hKeyShell,NULL,0,REG_SZ,(const BYTE *)(pszDefaultValue),
+														(lstrlen(pszDefaultValue)+1)*sizeof(TCHAR));
+		if (lRes==ERROR_SUCCESS)
+		{
+			TCHAR szDeleteSubKey[512];
+			StringCchPrintf(szDeleteSubKey,SIZEOF_ARRAY(szDeleteSubKey),_T("%s\\%s"),pszSubKey,szInternalCommand);
+			SHDeleteKey(HKEY_CLASSES_ROOT,szDeleteSubKey);
+		}
+		RegCloseKey(hKeyShell);
+	}
+	return;
+}

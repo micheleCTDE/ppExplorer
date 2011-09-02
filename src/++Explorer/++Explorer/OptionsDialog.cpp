@@ -12,16 +12,13 @@
  *    has been initialised (i.e. any dialog that has
  *    had the focus set to itself).
  *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
  *****************************************************************/
 
 #include "stdafx.h"
 #include "++Explorer.h"
 #include "SetDefaultColumnsDialog.h"
 #include "../Helper/ShellHelper.h"
-#include "../Helper/SetDefaultFileManager.h"
+#include "../Helper/Helper.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 
@@ -144,7 +141,7 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 				HWND hEdit;
 				int nIDButton;
 
-				if (m_ReplaceExplorerMode==NDefaultFileManager::REPLACEEXPLORER_NONE)
+				if (m_ReplaceExplorerMode==REPLACEEXPLORER_NONE)
 					nIDButton=IDC_OPTION_REPLACEEXPLORER_NONE;
 				else
 					nIDButton=IDC_OPTION_REPLACEEXPLORER_FILESYSTEM;
@@ -232,64 +229,25 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 			{
 				case PSN_APPLY:
 					{
-						HWND hEdit;
-						TCHAR szNewTabDir[MAX_PATH];
-						TCHAR szVirtualParsingPath[MAX_PATH];
-						TCHAR szErrorMsg[256];
-						NDefaultFileManager::ReplaceExplorerModes_t ReplaceExplorerMode = NDefaultFileManager::REPLACEEXPLORER_NONE;
-
+						ReplaceExplorerModes_t ReplaceExplorerMode;
 						if (IsDlgButtonChecked(hDlg,IDC_OPTION_REPLACEEXPLORER_NONE)==BST_CHECKED)
-							ReplaceExplorerMode=NDefaultFileManager::REPLACEEXPLORER_NONE;
-						else if (IsDlgButtonChecked(hDlg,IDC_OPTION_REPLACEEXPLORER_FILESYSTEM)==BST_CHECKED)
-							ReplaceExplorerMode=NDefaultFileManager::REPLACEEXPLORER_FILESYSTEM;
-
+							ReplaceExplorerMode=REPLACEEXPLORER_NONE;
+						else 
+							ReplaceExplorerMode=REPLACEEXPLORER_FILESYSTEM;
 						if (m_ReplaceExplorerMode!=ReplaceExplorerMode)
 						{
-							bool bSuccess=false;
-
-							if (ReplaceExplorerMode==NDefaultFileManager::REPLACEEXPLORER_NONE)
-							{
-									switch (m_ReplaceExplorerMode)
-										{
-										case NDefaultFileManager::REPLACEEXPLORER_FILESYSTEM:
-											bSuccess=NDefaultFileManager::RemoveAsDefaultFileManagerFileSystem(SHELL_DEFAULT_INTERNAL_COMMAND_NAME);
-											break;
-										}
-							}
+							m_ReplaceExplorerMode=ReplaceExplorerMode;
+							if (m_ReplaceExplorerMode==REPLACEEXPLORER_NONE)
+								RemoveAsDefaultFileManagerFileSystem();
 							else
-							{
-									NDefaultFileManager::RemoveAsDefaultFileManagerFileSystem(SHELL_DEFAULT_INTERNAL_COMMAND_NAME);
-									bSuccess=NDefaultFileManager::SetAsDefaultFileManagerFileSystem(
-																	SHELL_DEFAULT_INTERNAL_COMMAND_NAME,SHELL_DEFAULT_MENU_TEXT);
-							}
-
-							if(bSuccess)
-							{
-								m_ReplaceExplorerMode=ReplaceExplorerMode;
-							}
-							else
-							{
-								MessageBox(hDlg,_T("Can not change default file manager status"),
-													 NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING);
-
-								int nIDButton;
-								switch (m_ReplaceExplorerMode)
-								{
-									case NDefaultFileManager::REPLACEEXPLORER_NONE:
-										nIDButton=IDC_OPTION_REPLACEEXPLORER_NONE;
-										break;
-
-									case NDefaultFileManager::REPLACEEXPLORER_FILESYSTEM:
-										nIDButton=IDC_OPTION_REPLACEEXPLORER_FILESYSTEM;
-										break;
-								}
-								CheckDlgButton(hDlg,nIDButton,BST_CHECKED);
-							}
+								SetAsDefaultFileManagerFileSystem();
 						}
 
 						m_bSavePreferencesToXMLFile=(IsDlgButtonChecked(hDlg,IDC_OPTION_XML)==BST_CHECKED);
 
-						hEdit=GetDlgItem(hDlg,IDC_DEFAULT_NEWTABDIR_EDIT);
+						TCHAR szNewTabDir[MAX_PATH];
+						TCHAR szVirtualParsingPath[MAX_PATH];
+						HWND hEdit=GetDlgItem(hDlg,IDC_DEFAULT_NEWTABDIR_EDIT);
 						SendMessage(hEdit,WM_GETTEXT,SIZEOF_ARRAY(szNewTabDir),(LPARAM)szNewTabDir);
 						// The folder may be virtual, in which case, it needs to be decoded
 						if(SUCCEEDED(DecodeFriendlyPath(szNewTabDir,szVirtualParsingPath)))
@@ -301,7 +259,6 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 						HWND hCBMiddleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_TAB);
 						HWND hCBDoubleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_BAR);
 						HWND hCBMiddleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_BAR);
-
 						int iSel=(int)SendMessage(hCBDoubleClickTab,CB_GETCURSEL,0,0);
 						m_DoubleClickTab=(UINT)SendMessage(hCBDoubleClickTab,CB_GETITEMDATA,iSel,0);
 						iSel=(int)SendMessage(hCBMiddleClickTab,CB_GETCURSEL,0,0);

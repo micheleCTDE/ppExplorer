@@ -226,7 +226,7 @@ void Explorerplusplus::SetDefaultValues(void)
 	/* User options. */
 	m_bStickySelection=TRUE;
 	m_bUnlockFolders=TRUE;
-	m_ReplaceExplorerMode=NDefaultFileManager::REPLACEEXPLORER_NONE;
+	m_ReplaceExplorerMode=REPLACEEXPLORER_NONE;
 	m_bOneClickActivate=FALSE;
 	m_OneClickActivateHoverTime=DEFAULT_LISTVIEW_HOVER_TIME;
 	m_DoubleClickTab=0;

@@ -18,7 +18,6 @@
 #include "++Explorer.h"
 #include "Version.h"
 #include "../Helper/ShellHelper.h"
-#include "../Helper/SetDefaultFileManager.h"
 #include "../Helper/Macros.h"
 #include <atlconv.h>
 
@@ -47,18 +46,6 @@ HWND g_hwndOptions;
 
 HINSTANCE g_hLanguageModule;
 
-/*
- * Processes the specified command line.
- *
- * Command line options:
- * /?	Causes ++Explorer to show a small help message and exit.
- *
- * Directories can also be passed at any point (no preceding
- * arguments needed).
- *
- * Paths on the command line are automatically expanded by
- * the shell.
- */
 BOOL ProcessCommandLine(TCHAR *pCommandLine)
 {
 	TCHAR szPath[MAX_PATH];
@@ -85,44 +72,6 @@ BOOL ProcessCommandLine(TCHAR *pCommandLine)
 		if(lstrcmp(szPath,_T("-clear_settings")) == 0)
 		{
 			ClearRegistrySettings();
-		}
-		else if(lstrcmp(szPath,_T("-remove_as_default")) == 0)
-		{
-			BOOL bSuccess;
-
-			bSuccess = NDefaultFileManager::RemoveAsDefaultFileManagerFileSystem(SHELL_DEFAULT_INTERNAL_COMMAND_NAME);
-
-			/* Language hasn't been fully specified at this point, so
-			can't load success/error message from language dll. Simply show
-			a hardcoded success/error message. */
-			if(bSuccess)
-			{
-				MessageBox(NULL,_T("++Explorer successfully removed as default file manager."),
-					NExplorerplusplus::WINDOW_NAME,MB_OK);
-			}
-			else
-			{
-				MessageBox(NULL,_T("Could not remove ++Explorer as default file manager. Please \
-ensure you have administrator privileges."),NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING|MB_OK);
-			}
-		}
-		else if(lstrcmp(szPath,_T("-set_as_default")) == 0)
-		{
-			BOOL bSuccess;
-
-			bSuccess = NDefaultFileManager::SetAsDefaultFileManagerFileSystem(SHELL_DEFAULT_INTERNAL_COMMAND_NAME,
-				SHELL_DEFAULT_MENU_TEXT);
-
-			if(bSuccess)
-			{
-				MessageBox(NULL,_T("++Explorer successfully set as default file manager."),
-									 NExplorerplusplus::WINDOW_NAME,MB_OK);
-			}
-			else
-			{
-				MessageBox(NULL,_T("Could not set ++Explorer as default file manager. Please \
-ensure you have administrator privileges."),NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING|MB_OK);
-			}
 		}
 		else if(wcsncmp(szPath,_T("."),1) == 0 ||
 			    wcsncmp(szPath,_T(".."),2) == 0)
@@ -169,11 +118,6 @@ ensure you have administrator privileges."),NExplorerplusplus::WINDOW_NAME,MB_IC
 	return bExit;
 }
 
-/*
- * Shows a brief message explaining the
- * command line paramters ++Explorer
- * uses.
- */
 void ShowUsage(void)
 {
 	TCHAR UsageString[] = _T("Usage:\nexplorer++.exe dir1 dir2 ... dirN\n \
@@ -190,11 +134,7 @@ Control Panel\n");
 
 void ClearRegistrySettings(void)
 {
-	LSTATUS lStatus;
-
-	lStatus = SHDeleteKey(HKEY_CURRENT_USER,REG_MAIN_KEY);
-
-	if(lStatus == ERROR_SUCCESS)
+	if (SHDeleteKey(HKEY_CURRENT_USER,REG_MAIN_KEY)==ERROR_SUCCESS)
 		MessageBox(NULL,_T("Settings cleared successfully."),NExplorerplusplus::WINDOW_NAME,MB_OK);
 	else
 		MessageBox(NULL,_T("Settings could not be cleared."),NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING);

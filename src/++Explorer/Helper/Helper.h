@@ -32,6 +32,12 @@ struct Column_t
 	int  iWidth;
 };
 
+enum ReplaceExplorerModes_t
+{
+	REPLACEEXPLORER_NONE=1,
+	REPLACEEXPLORER_FILESYSTEM
+};
+
 /* Tab control helper functions. */
 void			TabCtrl_SwapItems(HWND hTabCtrl,int iItem1,int iItem2);
 void			TabCtrl_SetItemText(HWND,int,TCHAR *);
@@ -84,6 +90,8 @@ TCHAR			*DecodePrinterStatus(DWORD dwStatus);
 
 /* Process helpers. */
 DWORD			GetCurrentProcessImageName(TCHAR *szImageName,DWORD nSize);
+void			SetAsDefaultFileManagerFileSystem();
+void			RemoveAsDefaultFileManagerFileSystem();
 
 /* General helper functions. */
 void			FormatSizeString(ULARGE_INTEGER lFileSize,TCHAR *pszFileSize,size_t cchBuf);

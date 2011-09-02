@@ -1,15 +1,12 @@
 #ifndef EXPLORER_INCLUDED
 #define EXPLORER_INCLUDED
 
-#include <windows.h>
-#include <commctrl.h>
 #include <stack>
 #include "../ShellBrowser/FolderView.h"
 #include "../Helper/FileContextMenuManager.h"
 #include "../Helper/BaseDialog.h"
-#include "../Helper/SetDefaultFileManager.h"
-#include "../Helper/FileActionHandler.h"
 #include "../Helper/Bookmark.h"
+#include "../Helper/FileActionHandler.h"
 #include "++Explorer_internal.h"
 #import <msxml3.dll> raw_interfaces_only
 
@@ -895,7 +892,7 @@ private:
 	UINT					m_MiddleClickTab;
 	UINT					m_DoubleClickBar;
 	UINT					m_MiddleClickBar;
-	NDefaultFileManager::ReplaceExplorerModes_t	m_ReplaceExplorerMode;
+	ReplaceExplorerModes_t	m_ReplaceExplorerMode;
 
 	/* Global options. */
 	BOOL					m_bHideRecycleBinGlobal;
