@@ -10,7 +10,6 @@
 #define IDR_MAINMENU_RCLICK             155
 #define IDR_SORTBYMENU                  156
 #define IDR_TAB_RCLICK                  164
-#define IDD_OPTIONS_TABS                166
 #define IDD_SETFILEATTRIBUTES           167
 #define IDD_DESTROYFILES                170
 #define IDD_MASSRENAME                  175
@@ -190,7 +189,6 @@
 #define IDS_NETWORKADAPTER_DORMANT      2038
 #define IDS_NETWORKADAPTER_NOTPRESENT   2039
 #define IDS_NETWORKADAPTER_LOWLAYER     2040
-#define IDS_ERR_FILEMANAGERSETTING      2041
 #define IDS_BOOKMARK_DELETE             2042
 #define IDS_APPLICATIONBUTTON_DELETE    2043
 #define IDS_VIEW_EXTRALARGEICONS        2044

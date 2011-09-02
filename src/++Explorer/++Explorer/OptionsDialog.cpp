@@ -26,11 +26,10 @@
 #include "../Helper/Macros.h"
 
 
-#define NUM_DIALOG_OPTIONS_PAGES	3
+#define NUM_DIALOG_OPTIONS_PAGES	2
 
 INT_PTR CALLBACK	FilesFoldersProcStub(HWND,UINT,WPARAM,LPARAM);
 INT_PTR CALLBACK	GeneralSettingsProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
-INT_PTR CALLBACK	TabSettingsProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 
 int CALLBACK PropSheetProcStub(HWND hDlg,UINT msg,LPARAM lParam);
 int CALLBACK NewTabDirectoryBrowseCallbackProc(HWND hwnd,UINT uMsg,LPARAM lParam,LPARAM lpData);
@@ -54,9 +53,7 @@ void Explorerplusplus::OnShowOptions(void)
 
 	/* Contains all images used on the menus. */
 	hBitmap = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
-
 	ImageList_Add(himl,hBitmap,NULL);
-
 	g_hNewTabDirIcon = ImageList_GetIcon(himl,SHELLIMAGES_NEWTAB,ILD_NORMAL);
 
 	/* General options page. */
@@ -77,17 +74,6 @@ void Explorerplusplus::OnShowOptions(void)
 	psp[nSheet].pszTemplate	= MAKEINTRESOURCE(IDD_OPTIONS_FILESFOLDERS);
 	psp[nSheet].lParam		= (LPARAM)this;
 	psp[nSheet].pfnDlgProc	= FilesFoldersProcStub;
-
-	hpsp[nSheet] = CreatePropertySheetPage(&psp[nSheet]);
-	nSheet++;
-
-	/* Tab settings options page. */
-	psp[nSheet].dwSize		= sizeof(PROPSHEETPAGE);
-	psp[nSheet].dwFlags		= PSP_DEFAULT;
-	psp[nSheet].hInstance	= g_hLanguageModule;
-	psp[nSheet].pszTemplate	= MAKEINTRESOURCE(IDD_OPTIONS_TABS);
-	psp[nSheet].lParam		= (LPARAM)this;
-	psp[nSheet].pfnDlgProc	= TabSettingsProcStub;
 
 	hpsp[nSheet] = CreatePropertySheetPage(&psp[nSheet]);
 	nSheet++;
@@ -158,36 +144,28 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 				HWND hEdit;
 				int nIDButton;
 
-				/* If we're running on Windows XP, stop the user
-				from selecting the 'Replace Explorer for all
-				folders' option. */
-				if(m_dwMajorVersion == WINDOWS_XP_MAJORVERSION)
+				/* If we're running on Windows XP, stop the user from selecting the 
+				'Replace Explorer for all	folders' option */
+				if (m_dwMajorVersion == WINDOWS_XP_MAJORVERSION)
 				{
 					EnableWindow(GetDlgItem(hDlg,IDC_OPTION_REPLACEEXPLORER_ALL),FALSE);
-
-					if(m_ReplaceExplorerMode == NDefaultFileManager::REPLACEEXPLORER_ALL)
-					{
-						m_ReplaceExplorerMode = NDefaultFileManager::REPLACEEXPLORER_NONE;
-					}
+					if (m_ReplaceExplorerMode==NDefaultFileManager::REPLACEEXPLORER_ALL)
+						m_ReplaceExplorerMode=NDefaultFileManager::REPLACEEXPLORER_NONE;
 				}
 
-				switch(m_ReplaceExplorerMode)
+				switch (m_ReplaceExplorerMode)
 				{
-				case NDefaultFileManager::REPLACEEXPLORER_NONE:
-					nIDButton = IDC_OPTION_REPLACEEXPLORER_NONE;
-					break;
+					case NDefaultFileManager::REPLACEEXPLORER_NONE:
+						nIDButton = IDC_OPTION_REPLACEEXPLORER_NONE;
+						break;
 
-				case NDefaultFileManager::REPLACEEXPLORER_FILESYSTEM:
-					nIDButton = IDC_OPTION_REPLACEEXPLORER_FILESYSTEM;
-					break;
+					case NDefaultFileManager::REPLACEEXPLORER_FILESYSTEM:
+						nIDButton = IDC_OPTION_REPLACEEXPLORER_FILESYSTEM;
+						break;
 
-				case NDefaultFileManager::REPLACEEXPLORER_ALL:
-					nIDButton = IDC_OPTION_REPLACEEXPLORER_ALL;
-					break;
-
-				default:
-					nIDButton = IDC_OPTION_REPLACEEXPLORER_NONE;
-					break;
+					case NDefaultFileManager::REPLACEEXPLORER_ALL:
+						nIDButton = IDC_OPTION_REPLACEEXPLORER_ALL;
+						break;
 				}
 				CheckDlgButton(hDlg,nIDButton,BST_CHECKED);
 
@@ -199,6 +177,33 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 
 				hEdit = GetDlgItem(hDlg,IDC_DEFAULT_NEWTABDIR_EDIT);
 				DefaultSettingsSetNewTabDir(hEdit,m_DefaultTabDirectory);
+
+				HWND hCBDoubleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_TAB);
+				HWND hCBMiddleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_TAB);
+				HWND hCBDoubleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_BAR);
+				HWND hCBMiddleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_BAR);
+				for (int i=0; i<SIZEOF_ARRAY(g_TabActions); i++)
+				{
+					SendMessage(hCBDoubleClickTab,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
+					SendMessage(hCBDoubleClickTab,CB_SETITEMDATA,i,g_TabActions[i].uType);
+					if (g_TabActions[i].uType==m_DoubleClickTab)
+						SendMessage(hCBDoubleClickTab,CB_SETCURSEL,i,0);
+
+					SendMessage(hCBMiddleClickTab,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
+					SendMessage(hCBMiddleClickTab,CB_SETITEMDATA,i,g_TabActions[i].uType);
+					if(g_TabActions[i].uType==m_MiddleClickTab)
+						SendMessage(hCBMiddleClickTab,CB_SETCURSEL,i,0);
+
+					SendMessage(hCBDoubleClickBar,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
+					SendMessage(hCBDoubleClickBar,CB_SETITEMDATA,i,g_TabActions[i].uType);
+					if(g_TabActions[i].uType==m_DoubleClickBar)
+						SendMessage(hCBDoubleClickBar,CB_SETCURSEL,i,0);
+
+					SendMessage(hCBMiddleClickBar,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
+					SendMessage(hCBMiddleClickBar,CB_SETITEMDATA,i,g_TabActions[i].uType);
+					if(g_TabActions[i].uType==m_MiddleClickBar)
+						SendMessage(hCBMiddleClickBar,CB_SETCURSEL,i,0);
+				}
 
 				CenterWindow(m_hContainer,g_hOptionsPropertyDialog);
 			}
@@ -223,6 +228,10 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 					case IDC_OPTION_REPLACEEXPLORER_FILESYSTEM:
 					case IDC_OPTION_REPLACEEXPLORER_ALL:
 					case IDC_OPTION_XML:
+					case IDC_TABS_COMBO_DOUBLECLICK_TAB:
+					case IDC_TABS_COMBO_MIDDLECLICK_TAB:
+					case IDC_TABS_COMBO_DOUBLECLICK_BAR:
+					case IDC_TABS_COMBO_MIDDLECLICK_BAR:
 						PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 						break;
 
@@ -248,108 +257,73 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 						TCHAR szVirtualParsingPath[MAX_PATH];
 						TCHAR szErrorMsg[256];
 						NDefaultFileManager::ReplaceExplorerModes_t ReplaceExplorerMode = NDefaultFileManager::REPLACEEXPLORER_NONE;
-						BOOL bSuccess;
-						HRESULT hr;
 
-						if(IsDlgButtonChecked(hDlg,IDC_OPTION_REPLACEEXPLORER_NONE) == BST_CHECKED)
-							ReplaceExplorerMode = NDefaultFileManager::REPLACEEXPLORER_NONE;
-						else if(IsDlgButtonChecked(hDlg,IDC_OPTION_REPLACEEXPLORER_FILESYSTEM) == BST_CHECKED)
-							ReplaceExplorerMode = NDefaultFileManager::REPLACEEXPLORER_FILESYSTEM;
-						else if(IsDlgButtonChecked(hDlg,IDC_OPTION_REPLACEEXPLORER_ALL) == BST_CHECKED)
-							ReplaceExplorerMode = NDefaultFileManager::REPLACEEXPLORER_ALL;
+						if (IsDlgButtonChecked(hDlg,IDC_OPTION_REPLACEEXPLORER_NONE)==BST_CHECKED)
+							ReplaceExplorerMode=NDefaultFileManager::REPLACEEXPLORER_NONE;
+						else if (IsDlgButtonChecked(hDlg,IDC_OPTION_REPLACEEXPLORER_FILESYSTEM)==BST_CHECKED)
+							ReplaceExplorerMode=NDefaultFileManager::REPLACEEXPLORER_FILESYSTEM;
+						else if (IsDlgButtonChecked(hDlg,IDC_OPTION_REPLACEEXPLORER_ALL)==BST_CHECKED)
+							ReplaceExplorerMode=NDefaultFileManager::REPLACEEXPLORER_ALL;
 
-						if(m_ReplaceExplorerMode != ReplaceExplorerMode)
+						if (m_ReplaceExplorerMode!=ReplaceExplorerMode)
 						{
-							bSuccess = TRUE;
+							bool bSuccess=false;
 
-							switch(ReplaceExplorerMode)
+							switch (ReplaceExplorerMode)
 							{
-							case NDefaultFileManager::REPLACEEXPLORER_NONE:
-								{
-									switch(m_ReplaceExplorerMode)
+								case NDefaultFileManager::REPLACEEXPLORER_NONE:
 									{
-									case NDefaultFileManager::REPLACEEXPLORER_FILESYSTEM:
-										bSuccess = NDefaultFileManager::RemoveAsDefaultFileManagerFileSystem(SHELL_DEFAULT_INTERNAL_COMMAND_NAME);
-										break;
+										switch (m_ReplaceExplorerMode)
+										{
+										case NDefaultFileManager::REPLACEEXPLORER_FILESYSTEM:
+											bSuccess=NDefaultFileManager::RemoveAsDefaultFileManagerFileSystem(SHELL_DEFAULT_INTERNAL_COMMAND_NAME);
+											break;
 
-									case NDefaultFileManager::REPLACEEXPLORER_ALL:
-										bSuccess = NDefaultFileManager::RemoveAsDefaultFileManagerAll(SHELL_DEFAULT_INTERNAL_COMMAND_NAME);
-										break;
-
-									default:
-										bSuccess = TRUE;
-										break;
+										case NDefaultFileManager::REPLACEEXPLORER_ALL:
+											bSuccess=NDefaultFileManager::RemoveAsDefaultFileManagerAll(SHELL_DEFAULT_INTERNAL_COMMAND_NAME);
+											break;
+										}
 									}
-								}
-								break;
+									break;
 
-							case NDefaultFileManager::REPLACEEXPLORER_FILESYSTEM:
-								NDefaultFileManager::RemoveAsDefaultFileManagerFileSystem(SHELL_DEFAULT_INTERNAL_COMMAND_NAME);
-								NDefaultFileManager::RemoveAsDefaultFileManagerAll(SHELL_DEFAULT_INTERNAL_COMMAND_NAME);
-								bSuccess = NDefaultFileManager::SetAsDefaultFileManagerFileSystem(
-									SHELL_DEFAULT_INTERNAL_COMMAND_NAME,SHELL_DEFAULT_MENU_TEXT);
-								break;
+								case NDefaultFileManager::REPLACEEXPLORER_FILESYSTEM:
+									NDefaultFileManager::RemoveAsDefaultFileManagerFileSystem(SHELL_DEFAULT_INTERNAL_COMMAND_NAME);
+									NDefaultFileManager::RemoveAsDefaultFileManagerAll(SHELL_DEFAULT_INTERNAL_COMMAND_NAME);
+									bSuccess=NDefaultFileManager::SetAsDefaultFileManagerFileSystem(
+																	SHELL_DEFAULT_INTERNAL_COMMAND_NAME,SHELL_DEFAULT_MENU_TEXT);
+									break;
 
-							case NDefaultFileManager::REPLACEEXPLORER_ALL:
-								NDefaultFileManager::RemoveAsDefaultFileManagerFileSystem(SHELL_DEFAULT_INTERNAL_COMMAND_NAME);
-								NDefaultFileManager::RemoveAsDefaultFileManagerAll(SHELL_DEFAULT_INTERNAL_COMMAND_NAME);
-								bSuccess = NDefaultFileManager::SetAsDefaultFileManagerAll(
-									SHELL_DEFAULT_INTERNAL_COMMAND_NAME,SHELL_DEFAULT_MENU_TEXT);
-								break;
+								case NDefaultFileManager::REPLACEEXPLORER_ALL:
+									NDefaultFileManager::RemoveAsDefaultFileManagerFileSystem(SHELL_DEFAULT_INTERNAL_COMMAND_NAME);
+									NDefaultFileManager::RemoveAsDefaultFileManagerAll(SHELL_DEFAULT_INTERNAL_COMMAND_NAME);
+									bSuccess=NDefaultFileManager::SetAsDefaultFileManagerAll(
+																	SHELL_DEFAULT_INTERNAL_COMMAND_NAME,SHELL_DEFAULT_MENU_TEXT);
+									break;
 							}
-
-							LoadString(g_hLanguageModule,IDS_ERR_FILEMANAGERSETTING,
-								szErrorMsg,SIZEOF_ARRAY(szErrorMsg));
 
 							if(bSuccess)
 							{
-								m_ReplaceExplorerMode = ReplaceExplorerMode;
+								m_ReplaceExplorerMode=ReplaceExplorerMode;
 							}
 							else
 							{
-								MessageBox(hDlg,szErrorMsg,NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING);
+								MessageBox(hDlg,_T("Can not change default file manager status"),
+													 NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING);
 
 								int nIDButton;
-
-								switch(ReplaceExplorerMode)
+								switch (m_ReplaceExplorerMode)
 								{
-								case NDefaultFileManager::REPLACEEXPLORER_NONE:
-									nIDButton = IDC_OPTION_REPLACEEXPLORER_NONE;
-									break;
+									case NDefaultFileManager::REPLACEEXPLORER_NONE:
+										nIDButton=IDC_OPTION_REPLACEEXPLORER_NONE;
+										break;
 
-								case NDefaultFileManager::REPLACEEXPLORER_FILESYSTEM:
-									nIDButton = IDC_OPTION_REPLACEEXPLORER_FILESYSTEM;
-									break;
+									case NDefaultFileManager::REPLACEEXPLORER_FILESYSTEM:
+										nIDButton=IDC_OPTION_REPLACEEXPLORER_FILESYSTEM;
+										break;
 
-								case NDefaultFileManager::REPLACEEXPLORER_ALL:
-									nIDButton = IDC_OPTION_REPLACEEXPLORER_ALL;
-									break;
-
-								default:
-									nIDButton = IDC_OPTION_REPLACEEXPLORER_NONE;
-									break;
-								}
-								CheckDlgButton(hDlg,nIDButton,BST_UNCHECKED);
-
-								/* The defaultfile manager setting was not changed, so
-								reset the state of the file manager radio buttons. */
-								switch(m_ReplaceExplorerMode)
-								{
-								case NDefaultFileManager::REPLACEEXPLORER_NONE:
-									nIDButton = IDC_OPTION_REPLACEEXPLORER_NONE;
-									break;
-
-								case NDefaultFileManager::REPLACEEXPLORER_FILESYSTEM:
-									nIDButton = IDC_OPTION_REPLACEEXPLORER_FILESYSTEM;
-									break;
-
-								case NDefaultFileManager::REPLACEEXPLORER_ALL:
-									nIDButton = IDC_OPTION_REPLACEEXPLORER_ALL;
-									break;
-
-								default:
-									nIDButton = IDC_OPTION_REPLACEEXPLORER_NONE;
-									break;
+									case NDefaultFileManager::REPLACEEXPLORER_ALL:
+										nIDButton=IDC_OPTION_REPLACEEXPLORER_ALL;
+										break;
 								}
 								CheckDlgButton(hDlg,nIDButton,BST_CHECKED);
 							}
@@ -359,18 +333,25 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 
 						hEdit=GetDlgItem(hDlg,IDC_DEFAULT_NEWTABDIR_EDIT);
 						SendMessage(hEdit,WM_GETTEXT,SIZEOF_ARRAY(szNewTabDir),(LPARAM)szNewTabDir);
-
-						// The folder may be virtual, in which case, it needsto be decoded
-						hr = DecodeFriendlyPath(szNewTabDir,szVirtualParsingPath);
-
-						if(SUCCEEDED(hr))
-							StringCchCopy(m_DefaultTabDirectory,SIZEOF_ARRAY(m_DefaultTabDirectory),
-							szVirtualParsingPath);
+						// The folder may be virtual, in which case, it needs to be decoded
+						if(SUCCEEDED(DecodeFriendlyPath(szNewTabDir,szVirtualParsingPath)))
+							StringCchCopy(m_DefaultTabDirectory,SIZEOF_ARRAY(m_DefaultTabDirectory),szVirtualParsingPath);
 						else
-							StringCchCopy(m_DefaultTabDirectory,SIZEOF_ARRAY(m_DefaultTabDirectory),
-							szNewTabDir);
+							StringCchCopy(m_DefaultTabDirectory,SIZEOF_ARRAY(m_DefaultTabDirectory),szNewTabDir);
 
-						SaveAllSettings();
+						HWND hCBDoubleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_TAB);
+						HWND hCBMiddleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_TAB);
+						HWND hCBDoubleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_BAR);
+						HWND hCBMiddleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_BAR);
+
+						int iSel=(int)SendMessage(hCBDoubleClickTab,CB_GETCURSEL,0,0);
+						m_DoubleClickTab=(UINT)SendMessage(hCBDoubleClickTab,CB_GETITEMDATA,iSel,0);
+						iSel=(int)SendMessage(hCBMiddleClickTab,CB_GETCURSEL,0,0);
+						m_MiddleClickTab=(UINT)SendMessage(hCBMiddleClickTab,CB_GETITEMDATA,iSel,0);
+						iSel=(int)SendMessage(hCBDoubleClickBar,CB_GETCURSEL,0,0);
+						m_DoubleClickBar=(UINT)SendMessage(hCBDoubleClickBar,CB_GETITEMDATA,iSel,0);
+						iSel=(int)SendMessage(hCBMiddleClickBar,CB_GETCURSEL,0,0);
+						m_MiddleClickBar=(UINT)SendMessage(hCBMiddleClickBar,CB_GETITEMDATA,iSel,0);						SaveAllSettings();
 					}
 					break;
 			}
@@ -414,16 +395,18 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 	{
 		case WM_INITDIALOG:
 			{
-				if(m_bOneClickActivate)
+				if (m_bOneClickActivate)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_SINGLECLICK,BST_CHECKED);
 				SetDlgItemInt(hDlg,IDC_OPTIONS_HOVER_TIME,m_OneClickActivateHoverTime,FALSE);
 				EnableWindow(GetDlgItem(hDlg,IDC_OPTIONS_HOVER_TIME),m_bOneClickActivate);
 				EnableWindow(GetDlgItem(hDlg,IDC_LABEL_HOVER_TIME),m_bOneClickActivate);
 
-				if(m_bHideRecycleBinGlobal)
+				if (m_bHideRecycleBinGlobal)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_RECYCLE_BIN,BST_CHECKED);
-				if(m_bHideSysVolInfoGlobal)
+				if (m_bHideSysVolInfoGlobal)
 					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_SYSVOL_INFO,BST_CHECKED);
+				if (m_bSynchronizeTreeviewUNCPath)
+					CheckDlgButton(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH,BST_CHECKED);
 			}
 			break;
 
@@ -433,6 +416,7 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 				case IDC_SETTINGS_CHECK_RECYCLE_BIN:
 				case IDC_SETTINGS_CHECK_SYSVOL_INFO:
 				case IDC_OPTIONS_HOVER_TIME:
+				case IDC_OPTION_SYNCTREEVIEW_UNC_PATH:
 					PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 					break;
 
@@ -457,6 +441,7 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 						m_OneClickActivateHoverTime=GetDlgItemInt(hDlg,IDC_OPTIONS_HOVER_TIME,NULL,FALSE);
 						m_bHideRecycleBinGlobal=(IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_RECYCLE_BIN)==BST_CHECKED);
 						m_bHideSysVolInfoGlobal=(IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_SYSVOL_INFO)==BST_CHECKED);
+						m_bSynchronizeTreeviewUNCPath=(IsDlgButtonChecked(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH)==BST_CHECKED);
 
 						// Now, push each of the required settings to the individual tabs...
 						int nTabs=TabCtrl_GetItemCount(m_hTabCtrl);
@@ -474,117 +459,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 						// Now, push each of the required settings to the treeview
 						m_pMyTreeView->SetHideRecycleBin(m_bHideRecycleBinGlobal);
 						m_pMyTreeView->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
-
-						SaveAllSettings();
-					}
-					break;
-				}
-			}
-			break;
-
-		case WM_CLOSE:
-			EndDialog(hDlg,0);
-			break;
-	}
-
-	return 0;
-}
-
-INT_PTR CALLBACK TabSettingsProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
-{
-	static Explorerplusplus *pContainer;
-
-	switch(uMsg)
-	{
-		case WM_INITDIALOG:
-			{
-				PROPSHEETPAGE *ppsp;
-
-				ppsp = (PROPSHEETPAGE *)lParam;
-				pContainer = (Explorerplusplus *)ppsp->lParam;
-			}
-			break;
-	}
-
-	return pContainer->TabSettingsProc(hDlg,uMsg,wParam,lParam);
-}
-
-INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
-{
-	switch(uMsg)
-	{
-		case WM_INITDIALOG:
-			{
-				HWND hCBDoubleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_TAB);
-				HWND hCBMiddleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_TAB);
-				HWND hCBDoubleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_BAR);
-				HWND hCBMiddleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_BAR);
-
-				for (int i=0; i<SIZEOF_ARRAY(g_TabActions); i++)
-				{
-					SendMessage(hCBDoubleClickTab,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
-					SendMessage(hCBDoubleClickTab,CB_SETITEMDATA,i,g_TabActions[i].uType);
-					if (g_TabActions[i].uType==m_DoubleClickTab)
-						SendMessage(hCBDoubleClickTab,CB_SETCURSEL,i,0);
-
-					SendMessage(hCBMiddleClickTab,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
-					SendMessage(hCBMiddleClickTab,CB_SETITEMDATA,i,g_TabActions[i].uType);
-					if(g_TabActions[i].uType==m_MiddleClickTab)
-						SendMessage(hCBMiddleClickTab,CB_SETCURSEL,i,0);
-
-					SendMessage(hCBDoubleClickBar,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
-					SendMessage(hCBDoubleClickBar,CB_SETITEMDATA,i,g_TabActions[i].uType);
-					if(g_TabActions[i].uType==m_DoubleClickBar)
-						SendMessage(hCBDoubleClickBar,CB_SETCURSEL,i,0);
-
-					SendMessage(hCBMiddleClickBar,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
-					SendMessage(hCBMiddleClickBar,CB_SETITEMDATA,i,g_TabActions[i].uType);
-					if(g_TabActions[i].uType==m_MiddleClickBar)
-						SendMessage(hCBMiddleClickBar,CB_SETCURSEL,i,0);
-				}
-
-				if (m_bSynchronizeTreeviewUNCPath)
-					CheckDlgButton(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH,BST_CHECKED);
-			}
-			break;
-
-		case WM_COMMAND:
-			switch(LOWORD(wParam))
-			{
-			case IDC_TABS_COMBO_DOUBLECLICK_TAB:
-			case IDC_TABS_COMBO_MIDDLECLICK_TAB:
-			case IDC_TABS_COMBO_DOUBLECLICK_BAR:
-			case IDC_TABS_COMBO_MIDDLECLICK_BAR:
-			case IDC_OPTION_SYNCTREEVIEW_UNC_PATH:
-				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
-				break;
-			}
-			break;
-
-		case WM_NOTIFY:
-			{
-				NMHDR	*nmhdr = NULL;
-				nmhdr = (NMHDR *)lParam;
-
-				switch(nmhdr->code)
-				{
-				case PSN_APPLY:
-					{
-						HWND hCBDoubleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_TAB);
-						HWND hCBMiddleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_TAB);
-						HWND hCBDoubleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_BAR);
-						HWND hCBMiddleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_BAR);
-
-						int iSel=(int)SendMessage(hCBDoubleClickTab,CB_GETCURSEL,0,0);
-						m_DoubleClickTab=(UINT)SendMessage(hCBDoubleClickTab,CB_GETITEMDATA,iSel,0);
-						iSel=(int)SendMessage(hCBMiddleClickTab,CB_GETCURSEL,0,0);
-						m_MiddleClickTab=(UINT)SendMessage(hCBMiddleClickTab,CB_GETITEMDATA,iSel,0);
-						iSel=(int)SendMessage(hCBDoubleClickBar,CB_GETCURSEL,0,0);
-						m_DoubleClickBar=(UINT)SendMessage(hCBDoubleClickBar,CB_GETITEMDATA,iSel,0);
-						iSel=(int)SendMessage(hCBMiddleClickBar,CB_GETCURSEL,0,0);
-						m_MiddleClickBar=(UINT)SendMessage(hCBMiddleClickBar,CB_GETITEMDATA,iSel,0);
-
-						m_bSynchronizeTreeviewUNCPath=(IsDlgButtonChecked(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH)==BST_CHECKED);
 
 						SaveAllSettings();
 					}
