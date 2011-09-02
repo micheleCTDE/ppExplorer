@@ -10,7 +10,6 @@
 #define IDR_MAINACCELERATORS            152
 #define IDB_SHELLIMAGES                 205
 #define IDI_MAIN_SMALL                  206
-#define IDB_ABOUT                       231
 #define IDM_FILE_SAVESETTINGS           8001
 #define IDM_FILE_NEWTAB                 40056
 #define IDM_FILE_CLOSETAB               40057
