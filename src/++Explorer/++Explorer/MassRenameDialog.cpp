@@ -168,6 +168,11 @@ void CMassRenameDialog::GetResizableControlInformation(CBaseDialog::DialogSizeCo
 	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
 	ControlList.push_back(Control);
 
+	Control.iID=IDC_MRD_BUTTON_APPLY;
+	Control.Type=CResizableDialog::TYPE_MOVE;
+	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
+	ControlList.push_back(Control);
+
 	Control.iID=IDOK;
 	Control.Type=CResizableDialog::TYPE_MOVE;
 	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
@@ -209,6 +214,11 @@ BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 				OnPatternChange();
 				break;
 
+			case IDC_MRD_BUTTON_APPLY:
+				OnApply();
+				OnPatternChange();
+				break;
+
 			case IDOK:
 				OnOk();
 				break;
@@ -235,8 +245,9 @@ BOOL CMassRenameDialog::OnDestroy()
 	return 0;
 }
 
-void CMassRenameDialog::OnOk()
+void CMassRenameDialog::OnApply()
 {
+	std::list<std::wstring>	NewFilenameList;
 	std::list<CFileActionHandler::RenamedItem_t> RenamedItemList;
 	int iItem=0;
 	for each (auto strOldFilename in m_FullFilenameList)
@@ -257,11 +268,29 @@ void CMassRenameDialog::OnOk()
 			RenamedItem.strOldFilename=strOldFilename;
 			RenamedItem.strNewFilename=strNewFilename;
 			RenamedItemList.push_back(RenamedItem);
+			NewFilenameList.push_back(strNewFilename);
+			// Update the listview to reflect the new names
+			LVITEM lvItem;
+			lvItem.mask=LVIF_TEXT;
+			lvItem.iItem=iItem;
+			lvItem.iSubItem=0;
+			lvItem.pszText=szNewName;
+			ListView_SetItem(m_hListView,&lvItem);
+		}
+		else
+		{
+			NewFilenameList.push_back(strOldFilename);
 		}
 		iItem++;
 	}
 	m_pFileActionHandler->RenameFiles(RenamedItemList);
+	// Needs to update m_FullFilenameList to work on the correct files
+	m_FullFilenameList=NewFilenameList;
+}
 
+void CMassRenameDialog::OnOk()
+{
+	OnApply();
 	EndDialog(m_hDlg,1);
 }
 

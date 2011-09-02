@@ -75,6 +75,7 @@
 #define IDC_MRD_LABEL_REGEX_MATCH				1102
 #define IDC_MRD_LABEL_REGEX_REPLACE		  1103
 #define IDC_MRD_GROUPBOX								1104
+#define IDC_MRD_BUTTON_APPLY						1105
 #define IDC_MODIFICATION_RESET          1111
 #define IDC_FILTER_COMBOBOX             1112
 #define IDC_BOOKMARK_NAME               1113

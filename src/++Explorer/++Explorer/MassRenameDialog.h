@@ -67,6 +67,7 @@ protected:
 
 private:
 
+	void	OnApply();
 	void	OnOk();
 	void	OnCancel();
 
