@@ -144,29 +144,10 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 				HWND hEdit;
 				int nIDButton;
 
-				/* If we're running on Windows XP, stop the user from selecting the 
-				'Replace Explorer for all	folders' option */
-				if (m_dwMajorVersion == WINDOWS_XP_MAJORVERSION)
-				{
-					EnableWindow(GetDlgItem(hDlg,IDC_OPTION_REPLACEEXPLORER_ALL),FALSE);
-					if (m_ReplaceExplorerMode==NDefaultFileManager::REPLACEEXPLORER_ALL)
-						m_ReplaceExplorerMode=NDefaultFileManager::REPLACEEXPLORER_NONE;
-				}
-
-				switch (m_ReplaceExplorerMode)
-				{
-					case NDefaultFileManager::REPLACEEXPLORER_NONE:
-						nIDButton = IDC_OPTION_REPLACEEXPLORER_NONE;
-						break;
-
-					case NDefaultFileManager::REPLACEEXPLORER_FILESYSTEM:
-						nIDButton = IDC_OPTION_REPLACEEXPLORER_FILESYSTEM;
-						break;
-
-					case NDefaultFileManager::REPLACEEXPLORER_ALL:
-						nIDButton = IDC_OPTION_REPLACEEXPLORER_ALL;
-						break;
-				}
+				if (m_ReplaceExplorerMode==NDefaultFileManager::REPLACEEXPLORER_NONE)
+					nIDButton=IDC_OPTION_REPLACEEXPLORER_NONE;
+				else
+					nIDButton=IDC_OPTION_REPLACEEXPLORER_FILESYSTEM;
 				CheckDlgButton(hDlg,nIDButton,BST_CHECKED);
 
 				if(m_bSavePreferencesToXMLFile)
@@ -226,7 +207,6 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 				{
 					case IDC_OPTION_REPLACEEXPLORER_NONE:
 					case IDC_OPTION_REPLACEEXPLORER_FILESYSTEM:
-					case IDC_OPTION_REPLACEEXPLORER_ALL:
 					case IDC_OPTION_XML:
 					case IDC_TABS_COMBO_DOUBLECLICK_TAB:
 					case IDC_TABS_COMBO_MIDDLECLICK_TAB:
@@ -262,43 +242,25 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 							ReplaceExplorerMode=NDefaultFileManager::REPLACEEXPLORER_NONE;
 						else if (IsDlgButtonChecked(hDlg,IDC_OPTION_REPLACEEXPLORER_FILESYSTEM)==BST_CHECKED)
 							ReplaceExplorerMode=NDefaultFileManager::REPLACEEXPLORER_FILESYSTEM;
-						else if (IsDlgButtonChecked(hDlg,IDC_OPTION_REPLACEEXPLORER_ALL)==BST_CHECKED)
-							ReplaceExplorerMode=NDefaultFileManager::REPLACEEXPLORER_ALL;
 
 						if (m_ReplaceExplorerMode!=ReplaceExplorerMode)
 						{
 							bool bSuccess=false;
 
-							switch (ReplaceExplorerMode)
+							if (ReplaceExplorerMode==NDefaultFileManager::REPLACEEXPLORER_NONE)
 							{
-								case NDefaultFileManager::REPLACEEXPLORER_NONE:
-									{
-										switch (m_ReplaceExplorerMode)
+									switch (m_ReplaceExplorerMode)
 										{
 										case NDefaultFileManager::REPLACEEXPLORER_FILESYSTEM:
 											bSuccess=NDefaultFileManager::RemoveAsDefaultFileManagerFileSystem(SHELL_DEFAULT_INTERNAL_COMMAND_NAME);
 											break;
-
-										case NDefaultFileManager::REPLACEEXPLORER_ALL:
-											bSuccess=NDefaultFileManager::RemoveAsDefaultFileManagerAll(SHELL_DEFAULT_INTERNAL_COMMAND_NAME);
-											break;
 										}
-									}
-									break;
-
-								case NDefaultFileManager::REPLACEEXPLORER_FILESYSTEM:
+							}
+							else
+							{
 									NDefaultFileManager::RemoveAsDefaultFileManagerFileSystem(SHELL_DEFAULT_INTERNAL_COMMAND_NAME);
-									NDefaultFileManager::RemoveAsDefaultFileManagerAll(SHELL_DEFAULT_INTERNAL_COMMAND_NAME);
 									bSuccess=NDefaultFileManager::SetAsDefaultFileManagerFileSystem(
 																	SHELL_DEFAULT_INTERNAL_COMMAND_NAME,SHELL_DEFAULT_MENU_TEXT);
-									break;
-
-								case NDefaultFileManager::REPLACEEXPLORER_ALL:
-									NDefaultFileManager::RemoveAsDefaultFileManagerFileSystem(SHELL_DEFAULT_INTERNAL_COMMAND_NAME);
-									NDefaultFileManager::RemoveAsDefaultFileManagerAll(SHELL_DEFAULT_INTERNAL_COMMAND_NAME);
-									bSuccess=NDefaultFileManager::SetAsDefaultFileManagerAll(
-																	SHELL_DEFAULT_INTERNAL_COMMAND_NAME,SHELL_DEFAULT_MENU_TEXT);
-									break;
 							}
 
 							if(bSuccess)
@@ -319,10 +281,6 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 
 									case NDefaultFileManager::REPLACEEXPLORER_FILESYSTEM:
 										nIDButton=IDC_OPTION_REPLACEEXPLORER_FILESYSTEM;
-										break;
-
-									case NDefaultFileManager::REPLACEEXPLORER_ALL:
-										nIDButton=IDC_OPTION_REPLACEEXPLORER_ALL;
 										break;
 								}
 								CheckDlgButton(hDlg,nIDButton,BST_CHECKED);

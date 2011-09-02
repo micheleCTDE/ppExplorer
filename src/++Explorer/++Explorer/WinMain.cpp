@@ -116,7 +116,7 @@ ensure you have administrator privileges."),NExplorerplusplus::WINDOW_NAME,MB_IC
 			if(bSuccess)
 			{
 				MessageBox(NULL,_T("++Explorer successfully set as default file manager."),
-					NExplorerplusplus::WINDOW_NAME,MB_OK);
+									 NExplorerplusplus::WINDOW_NAME,MB_OK);
 			}
 			else
 			{
