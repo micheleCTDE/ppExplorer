@@ -20,8 +20,9 @@
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <ProjectGuid>{7544A240-2EBF-4DC1-B55B-C8AE32672ED0}</ProjectGuid>
-    <RootNamespace>Explorer++</RootNamespace>
+    <RootNamespace>++Explorer</RootNamespace>
     <Keyword>Win32Proj</Keyword>
+    <ProjectName>++Explorer</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
@@ -99,7 +100,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <PreBuildEvent>
-      <Command>subwcrev.exe "$(SolutionDir)\." "$(SolutionDir)Explorer++\Version.h.tmpl" "$(SolutionDir)Explorer++\Version.h"</Command>
+      <Command>subwcrev.exe "$(SolutionDir)\." "$(SolutionDir)++Explorer\Version.h.tmpl" "$(SolutionDir)++Explorer\Version.h"</Command>
     </PreBuildEvent>
     <ClCompile>
       <Optimization>Disabled</Optimization>
@@ -114,16 +115,16 @@
     </ClCompile>
     <ResourceCompile>
       <Culture>0x0c09</Culture>
-      <ResourceOutputFileName>$(IntDir)Explorer++Main.res</ResourceOutputFileName>
+      <ResourceOutputFileName>$(IntDir)++ExplorerMain.res</ResourceOutputFileName>
     </ResourceCompile>
     <Link>
       <AdditionalDependencies>comctl32.lib;shell32.lib;gdiplus.lib;msimg32.lib;shlwapi.lib;psapi.lib;mpr.lib;uxtheme.lib;vfw32.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>$(OutDir)Explorer++.exe</OutputFile>
+      <OutputFile>$(OutDir)++Explorer.exe</OutputFile>
       <IgnoreAllDefaultLibraries>false</IgnoreAllDefaultLibraries>
       <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AssemblyDebug>true</AssemblyDebug>
-      <ProgramDatabaseFile>$(OutDir)Explorer++.pdb</ProgramDatabaseFile>
+      <ProgramDatabaseFile>$(OutDir)++Explorer.pdb</ProgramDatabaseFile>
       <GenerateMapFile>true</GenerateMapFile>
       <SubSystem>Windows</SubSystem>
       <OptimizeReferences>
@@ -142,7 +143,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <PreBuildEvent>
-      <Command>subwcrev.exe "$(SolutionDir)\." "$(SolutionDir)Explorer++\Version.h.tmpl" "$(SolutionDir)Explorer++\Version.h"</Command>
+      <Command>subwcrev.exe "$(SolutionDir)\." "$(SolutionDir)++Explorer\Version.h.tmpl" "$(SolutionDir)++Explorer\Version.h"</Command>
     </PreBuildEvent>
     <Midl>
       <TargetEnvironment>X64</TargetEnvironment>
@@ -164,12 +165,12 @@
     </ResourceCompile>
     <Link>
       <AdditionalDependencies>comctl32.lib;shell32.lib;gdiplus.lib;msimg32.lib;shlwapi.lib;psapi.lib;mpr.lib;uxtheme.lib;vfw32.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>$(OutDir)Explorer++.exe</OutputFile>
+      <OutputFile>$(OutDir)++Explorer.exe</OutputFile>
       <IgnoreAllDefaultLibraries>false</IgnoreAllDefaultLibraries>
       <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AssemblyDebug>true</AssemblyDebug>
-      <ProgramDatabaseFile>$(OutDir)Explorer++.pdb</ProgramDatabaseFile>
+      <ProgramDatabaseFile>$(OutDir)++Explorer.pdb</ProgramDatabaseFile>
       <SubSystem>Windows</SubSystem>
       <OptimizeReferences>
       </OptimizeReferences>
@@ -183,7 +184,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <PreBuildEvent>
-      <Command>subwcrev.exe "$(SolutionDir).." "$(SolutionDir)Explorer++\Version.h.tmpl" "$(SolutionDir)Explorer++\Version.h"</Command>
+      <Command>subwcrev.exe "$(SolutionDir).." "$(SolutionDir)++Explorer\Version.h.tmpl" "$(SolutionDir)++Explorer\Version.h"</Command>
     </PreBuildEvent>
     <ClCompile>
       <Optimization>Full</Optimization>
@@ -198,11 +199,11 @@
       <AdditionalIncludeDirectories>$(BOOST)</AdditionalIncludeDirectories>
     </ClCompile>
     <ResourceCompile>
-      <ResourceOutputFileName>$(IntDir)Explorer++Main.res</ResourceOutputFileName>
+      <ResourceOutputFileName>$(IntDir)++ExplorerMain.res</ResourceOutputFileName>
     </ResourceCompile>
     <Link>
       <AdditionalDependencies>comctl32.lib;shell32.lib;gdiplus.lib;msimg32.lib;shlwapi.lib;psapi.lib;mpr.lib;uxtheme.lib;vfw32.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>$(OutDir)Explorer++.exe</OutputFile>
+      <OutputFile>$(OutDir)++Explorer.exe</OutputFile>
       <TypeLibraryFile>
       </TypeLibraryFile>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -217,7 +218,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <PreBuildEvent>
-      <Command>subwcrev.exe "$(SolutionDir).." "$(SolutionDir)Explorer++\Version.h.tmpl" "$(SolutionDir)Explorer++\Version.h"</Command>
+      <Command>subwcrev.exe "$(SolutionDir).." "$(SolutionDir)++Explorer\Version.h.tmpl" "$(SolutionDir)++Explorer\Version.h"</Command>
     </PreBuildEvent>
     <Midl>
       <TargetEnvironment>X64</TargetEnvironment>
@@ -235,11 +236,11 @@
       <AdditionalIncludeDirectories>$(BOOST)</AdditionalIncludeDirectories>
     </ClCompile>
     <ResourceCompile>
-      <ResourceOutputFileName>$(IntDir)Explorer++Main.res</ResourceOutputFileName>
+      <ResourceOutputFileName>$(IntDir)++ExplorerMain.res</ResourceOutputFileName>
     </ResourceCompile>
     <Link>
       <AdditionalDependencies>comctl32.lib;shell32.lib;gdiplus.lib;msimg32.lib;shlwapi.lib;psapi.lib;mpr.lib;uxtheme.lib;vfw32.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>$(OutDir)Explorer++.exe</OutputFile>
+      <OutputFile>$(OutDir)++Explorer.exe</OutputFile>
       <TypeLibraryFile>shobjidl.idl</TypeLibraryFile>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
@@ -382,7 +383,7 @@
   </ImportGroup>
   <ProjectExtensions>
     <VisualStudio>
-      <UserProperties RESOURCE_FILE="Explorer++.rc" />
+      <UserProperties RESOURCE_FILE="++Explorer.rc" />
     </VisualStudio>
   </ProjectExtensions>
 </Project>
