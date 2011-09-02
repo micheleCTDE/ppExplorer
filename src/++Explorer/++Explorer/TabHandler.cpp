@@ -92,7 +92,6 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 	if (!pSettings)
 	{
 		// These settings are program-wide
-		is.bGridlinesActive		=m_bShowGridlinesGlobal;
 		is.bShowInGroups			=FALSE;
 		is.bSortAscending			=TRUE;
 		is.bAutoArrange				=TRUE;

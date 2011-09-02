@@ -85,8 +85,6 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 
 	m_bBlockNext=FALSE;
 
-	InitializeColorRules();
-
 	SetDefaultValues();
 	SetAllDefaultColumns();
 
@@ -248,7 +246,6 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_TreeViewWidth					= DEFAULT_TREEVIEW_WIDTH;
 
 	/* Global options. */
-	m_bShowGridlinesGlobal			= TRUE;
 	m_bHideRecycleBinGlobal			= FALSE;
 	m_bHideSysVolInfoGlobal			= FALSE;
 }

@@ -149,21 +149,3 @@ void Explorerplusplus::InitializeMenus(void)
 
 	DeleteObject(hBitmap);
 }
-
-void Explorerplusplus::InitializeColorRules(void)
-{
-	ColorRule_t ColorRule;
-	TCHAR szTemp[64];
-
-	LoadString(g_hLanguageModule,IDS_GENERAL_COLOR_RULE_COMPRESSED,szTemp,SIZEOF_ARRAY(szTemp));
-	ColorRule.strDescription		= szTemp;
-	ColorRule.rgbColour				= CF_COMPRESSED;
-	ColorRule.dwFilterAttributes	= FILE_ATTRIBUTE_COMPRESSED;
-	m_ColorRuleList.push_back(ColorRule);
-
-	LoadString(g_hLanguageModule,IDS_GENERAL_COLOR_RULE_ENCRYPTED,szTemp,SIZEOF_ARRAY(szTemp));
-	ColorRule.strDescription		= szTemp;
-	ColorRule.rgbColour				= CF_ENCRYPTED;
-	ColorRule.dwFilterAttributes	= FILE_ATTRIBUTE_ENCRYPTED;
-	m_ColorRuleList.push_back(ColorRule);
-}

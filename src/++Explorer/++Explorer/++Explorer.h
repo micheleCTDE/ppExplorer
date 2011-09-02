@@ -629,9 +629,6 @@ private:
 	void					ReleaseTabId(const int iTabId);
 	int						GenerateUniqueTabId(void);
 
-	/* Color rules. */
-	void					InitializeColorRules(void);
-
 	/* Arrange menu. */
 	int						SetArrangeMenuItems(HMENU hMenu,const std::list<ArrangeMenuItem_t> &ArrangeList);
 	UINT					GetArrangeMenuItemStringIndex(UINT uItemId);
@@ -901,7 +898,6 @@ private:
 	NDefaultFileManager::ReplaceExplorerModes_t	m_ReplaceExplorerMode;
 
 	/* Global options. */
-	BOOL					m_bShowGridlinesGlobal;
 	BOOL					m_bHideRecycleBinGlobal;
 	BOOL					m_bHideSysVolInfoGlobal;
 	

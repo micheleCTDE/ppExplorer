@@ -545,8 +545,6 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 
 				if (m_bSynchronizeTreeviewUNCPath)
 					CheckDlgButton(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH,BST_CHECKED);
-				if (m_bShowGridlinesGlobal)
-					CheckDlgButton(hDlg,IDC_OPTION_GRIDLINES,BST_CHECKED);
 			}
 			break;
 
@@ -557,7 +555,6 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 			case IDC_TABS_COMBO_MIDDLECLICK_TAB:
 			case IDC_TABS_COMBO_DOUBLECLICK_BAR:
 			case IDC_TABS_COMBO_MIDDLECLICK_BAR:
-			case IDC_OPTION_GRIDLINES:
 			case IDC_OPTION_SYNCTREEVIEW_UNC_PATH:
 				PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 				break;
@@ -588,18 +585,6 @@ INT_PTR CALLBACK Explorerplusplus::TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wP
 						m_MiddleClickBar=(UINT)SendMessage(hCBMiddleClickBar,CB_GETITEMDATA,iSel,0);
 
 						m_bSynchronizeTreeviewUNCPath=(IsDlgButtonChecked(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH)==BST_CHECKED);
-						m_bShowGridlinesGlobal=(IsDlgButtonChecked(hDlg,IDC_OPTION_GRIDLINES)==BST_CHECKED);
-						int nTabs=TabCtrl_GetItemCount(m_hTabCtrl);
-						for (int i=0; i<nTabs; i++)
-						{
-							TCITEM tcItem;
-							tcItem.mask	= TCIF_PARAM;
-							TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
-							if (m_pFolderView[(int)tcItem.lParam]->QueryGridlinesActive()!=m_bShowGridlinesGlobal)
-							{
-								m_pFolderView[(int)tcItem.lParam]->ToggleGridlines();
-							}
-						}
 
 						SaveAllSettings();
 					}

@@ -68,7 +68,6 @@ struct InitialSettings_t
 	bool	bSortAscending;
 	BOOL	bShowInGroups;
 	BOOL	bAutoArrange;
-	BOOL	bGridlinesActive;
 	BOOL	bApplyFilter;
 	BOOL	bFilterCaseSensitive;
 	BOOL	bFilterUseRegex;
@@ -402,8 +401,6 @@ public:
 
 	void				ColumnClicked(int iClickedColumn);
 	void				QueryCurrentSortModes(std::list<int> *pSortModes);
-	void				ToggleGridlines(void);
-	BOOL				QueryGridlinesActive(void);
 	void				SetResourceModule(HINSTANCE hResourceModule);
 	void				ExportAllColumns(ColumnExport_t *pce);
 	void				QueueRename(LPITEMIDLIST pidlItem);
@@ -587,7 +584,6 @@ private:
 	BOOL				m_bVirtualFolder;
 	BOOL				m_bFolderVisited;
 	BOOL				m_bCurrentFolderRenamed;
-	BOOL				m_bShowGridlines;
 	BOOL				m_bFolderChanging;
 	BOOL				m_bViewSet;
 	int					m_nTotalItems;
@@ -614,7 +610,6 @@ private:
 	BOOL				m_bAutoArrange;
 	BOOL				m_bShowInGroups;
 	bool				m_bSortAscending;
-	BOOL				m_bGridlinesActive;
 	BOOL				m_bHideRecycleBin;
 	BOOL				m_bHideSysVolInfo;
 

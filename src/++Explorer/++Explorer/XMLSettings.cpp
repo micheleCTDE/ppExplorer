@@ -55,7 +55,6 @@ will need to be changed correspondingly. */
 #define HASH_SHOWBOOKMARKSTOOLBAR	1216493954
 #define HASH_SHOWDRIVESTOOLBAR		899091590
 #define HASH_SHOWFOLDERS			948345109
-#define HASH_SHOWGRIDLINESGLOBAL	1707929656
 #define HASH_SHOWTOOLBAR			1852868921
 #define HASH_TOOLBARSTATE			3436473849
 #define HASH_TREEVIEWWIDTH			4257779536
@@ -203,8 +202,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowDrivesToolbar"),NXMLSettings::EncodeBoolValue(m_bShowDrivesToolbar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFolders"),NXMLSettings::EncodeBoolValue(m_bShowFolders));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowGridlinesGlobal"),NXMLSettings::EncodeBoolValue(m_bShowGridlinesGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowToolbar"),NXMLSettings::EncodeBoolValue(m_bShowMainToolbar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
@@ -505,9 +502,6 @@ void Explorerplusplus::SaveTabSettingsToXMLnternal(MSXML2::IXMLDOMDocument *pXML
 
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilterUseRegex"),
 			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->GetFilterUseRegex()));
-
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ShowGridlines"),
-			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->QueryGridlinesActive()));
 
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ShowInGroups"),
 			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->IsGroupViewEnabled()));
@@ -1705,10 +1699,6 @@ WCHAR *wszName,WCHAR *wszValue)
 		m_bShowFolders = NXMLSettings::DecodeBoolValue(wszValue);
 		break;
 
-	case HASH_SHOWGRIDLINESGLOBAL:
-		m_bShowGridlinesGlobal=NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
 	case HASH_SHOWTOOLBAR:
 		m_bShowMainToolbar=NXMLSettings::DecodeBoolValue(wszValue);
 		break;
@@ -1883,10 +1873,6 @@ InitialSettings_t *pSettings)
 	else if(lstrcmp(wszName,L"FilterUseRegex") == 0)
 	{
 		pSettings->bFilterUseRegex = NXMLSettings::DecodeBoolValue(wszValue);
-	}
-	else if(lstrcmp(wszName,L"ShowGridlines") == 0)
-	{
-		pSettings->bGridlinesActive = NXMLSettings::DecodeBoolValue(wszValue);
 	}
 	else if(lstrcmp(wszName,L"ShowInGroups") == 0)
 	{

@@ -94,7 +94,6 @@ CFolderView::CFolderView(HWND hOwner,HWND hListView,
 	m_bApplyFilter			=FALSE;
 	m_bFilterCaseSensitive=FALSE;
 	m_bFilterUseRegex		=FALSE;
-	m_bGridlinesActive	=TRUE;
 	m_bHideRecycleBin		=FALSE;
 	m_bHideSysVolInfo		=FALSE;
 
@@ -121,8 +120,6 @@ CFolderView::CFolderView(HWND hOwner,HWND hListView,
 	SetUserOptions(pSettings);
 
 	NListView::SetAutoArrange(m_hListView,m_bAutoArrange);
-
-	NListView::SetGridlines(m_hListView,m_bGridlinesActive);
 
 	m_nAwaitingAdd = 0;
 
@@ -360,13 +357,7 @@ void CFolderView::SetCurrentViewModeInternal(DWORD ViewMode)
 			break;
 	}
 
-	m_ViewMode = ViewMode;
-
-	if(ViewMode != VM_DETAILS)
-		NListView::SetGridlines(m_hListView,FALSE);
-	else
-		NListView::SetGridlines(m_hListView,m_bGridlinesActive);
-
+	m_ViewMode=ViewMode;
 	SendMessage(m_hListView,LVM_SETVIEW,dwStyle,0);
 }
 
@@ -436,7 +427,6 @@ InitialSettings_t *CFolderView::QueryUserOptions(void)
 
 	/* TODO: Fix up. */
 	is.bAutoArrange			= m_bAutoArrange;
-	is.bGridlinesActive		= m_bGridlinesActive;
 	is.bShowInGroups		= m_bShowInGroups;
 	is.bSortAscending		= m_bSortAscending;
 	is.SortMode				= m_SortMode;
@@ -448,7 +438,6 @@ InitialSettings_t *CFolderView::QueryUserOptions(void)
 void CFolderView::SetUserOptions(InitialSettings_t *is)
 {
 	m_bAutoArrange			= is->bAutoArrange;
-	m_bGridlinesActive		= is->bGridlinesActive;
 	m_bShowInGroups			= is->bShowInGroups;
 	m_bSortAscending		= is->bSortAscending;
 	m_SortMode				= is->SortMode;
@@ -467,8 +456,6 @@ void CFolderView::SetUserOptions(InitialSettings_t *is)
 	m_NetworkConnectionsColumnList=*is->pNetworkConnectionsColumnList;
 	m_PrintersColumnList=*is->pPrintersColumnList;
 	m_RealFolderColumnList=*is->pRealFolderColumnList;
-
-	NListView::SetGridlines(m_hListView,m_bGridlinesActive);
 }
 
 int CFolderView::GetId(void)
@@ -492,17 +479,6 @@ void CFolderView::AllocateInitialItemMemory(void)
 	{
 		return;
 	}
-}
-
-void CFolderView::ToggleGridlines(void)
-{
-	m_bGridlinesActive=!m_bGridlinesActive;
-	NListView::SetGridlines(m_hListView,m_bGridlinesActive);
-}
-
-BOOL CFolderView::QueryGridlinesActive(void)
-{
-	return m_bGridlinesActive;
 }
 
 void CFolderView::SetResourceModule(HINSTANCE hResourceModule)

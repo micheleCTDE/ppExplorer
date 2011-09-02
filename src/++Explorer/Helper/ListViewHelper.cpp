@@ -87,28 +87,6 @@ void NListView::FocusItem(HWND hListView,int iItem,BOOL bFocus)
 	ListView_SetItemState(hListView,iItem,uNewState,LVIS_FOCUSED);
 }
 
-void NListView::SetGridlines(HWND hListView,BOOL bEnableGridlines)
-{
-	DWORD dwExtendedStyle = ListView_GetExtendedListViewStyle(hListView);
-
-	if(bEnableGridlines)
-	{
-		if((dwExtendedStyle & LVS_EX_GRIDLINES) != LVS_EX_GRIDLINES)
-		{
-			dwExtendedStyle |= LVS_EX_GRIDLINES;
-		}
-	}
-	else
-	{
-		if((dwExtendedStyle & LVS_EX_GRIDLINES) == LVS_EX_GRIDLINES)
-		{
-			dwExtendedStyle &= ~LVS_EX_GRIDLINES;
-		}
-	}
-
-	ListView_SetExtendedListViewStyle(hListView,dwExtendedStyle);
-}
-
 void NListView::SetAutoArrange(HWND hListView,BOOL bAutoArrange)
 {
 	LONG_PTR lStyle = GetWindowLongPtr(hListView,GWL_STYLE);
