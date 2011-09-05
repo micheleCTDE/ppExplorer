@@ -1221,18 +1221,14 @@ void CFolderView::SetFilterPattern(TCHAR *szFilterPattern)
 {
 	StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),szFilterPattern);
 
-	if(m_bFilterUseRegex)
+	if (m_bFilterUseRegex)
 	{
 		try
 		{
-			if(m_bFilterCaseSensitive)
-			{
+			if (m_bFilterCaseSensitive)
 				m_rxFilterPattern.assign(szFilterPattern);
-			}
 			else
-			{
 				m_rxFilterPattern.assign(szFilterPattern,std::regex_constants::icase);
-			}
 		}
 		catch(std::exception)
 		{
@@ -1257,12 +1253,12 @@ BOOL CFolderView::GetFilterStatus(void)
 	return m_bApplyFilter;
 }
 
-void CFolderView::SetFilterCaseSensitive(BOOL bFilterCaseSensitive)
+void CFolderView::SetFilterCaseSensitive(bool bFilterCaseSensitive)
 {
-	m_bFilterCaseSensitive = bFilterCaseSensitive;
+	m_bFilterCaseSensitive=bFilterCaseSensitive;
 }
 
-BOOL CFolderView::GetFilterCaseSensitive(void)
+bool CFolderView::GetFilterCaseSensitive(void)
 {
 	return m_bFilterCaseSensitive;
 }

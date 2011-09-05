@@ -43,52 +43,40 @@ CColorRuleDialog::~CColorRuleDialog()
 
 BOOL CColorRuleDialog::OnInitDialog()
 {
-	if(m_bEdit)
+	if (m_bEdit)
 	{
+		SetWindowText(m_hDlg,_T("Edit Color Rule"));
 		SetDlgItemText(m_hDlg,IDC_EDIT_DESCRIPTION,m_pColorRule->strDescription.c_str());
 		SetDlgItemText(m_hDlg,IDC_EDIT_FILENAMEPATTERN,m_pColorRule->strFilterPattern.c_str());
+		m_cfCurrentColor=m_pColorRule->rgbColour;
 
-		m_cfCurrentColor = m_pColorRule->rgbColour;
-
-		if(m_pColorRule->dwFilterAttributes & FILE_ATTRIBUTE_COMPRESSED)
+		if (m_pColorRule->dwFilterAttributes & FILE_ATTRIBUTE_COMPRESSED)
 			CheckDlgButton(m_hDlg,IDC_CHECK_COMPRESSED,BST_CHECKED);
-
-		if(m_pColorRule->dwFilterAttributes & FILE_ATTRIBUTE_ENCRYPTED)
+		if (m_pColorRule->dwFilterAttributes & FILE_ATTRIBUTE_ENCRYPTED)
 			CheckDlgButton(m_hDlg,IDC_CHECK_ENCRYPTED,BST_CHECKED);
-
-		if(m_pColorRule->dwFilterAttributes & FILE_ATTRIBUTE_ARCHIVE)
+		if (m_pColorRule->dwFilterAttributes & FILE_ATTRIBUTE_ARCHIVE)
 			CheckDlgButton(m_hDlg,IDC_CHECK_ARCHIVE,BST_CHECKED);
-
-		if(m_pColorRule->dwFilterAttributes & FILE_ATTRIBUTE_HIDDEN)
+		if (m_pColorRule->dwFilterAttributes & FILE_ATTRIBUTE_HIDDEN)
 			CheckDlgButton(m_hDlg,IDC_CHECK_HIDDEN,BST_CHECKED);
-
-		if(m_pColorRule->dwFilterAttributes & FILE_ATTRIBUTE_NOT_CONTENT_INDEXED)
+		if (m_pColorRule->dwFilterAttributes & FILE_ATTRIBUTE_NOT_CONTENT_INDEXED)
 			CheckDlgButton(m_hDlg,IDC_CHECK_INDEXED,BST_CHECKED);
-
-		if(m_pColorRule->dwFilterAttributes & FILE_ATTRIBUTE_READONLY)
+		if (m_pColorRule->dwFilterAttributes & FILE_ATTRIBUTE_READONLY)
 			CheckDlgButton(m_hDlg,IDC_CHECK_READONLY,BST_CHECKED);
-
-		if(m_pColorRule->dwFilterAttributes & FILE_ATTRIBUTE_SYSTEM)
+		if (m_pColorRule->dwFilterAttributes & FILE_ATTRIBUTE_SYSTEM)
 			CheckDlgButton(m_hDlg,IDC_CHECK_SYSTEM,BST_CHECKED);
-
-		TCHAR szTemp[64];
-		LoadString(GetInstance(),IDS_EDITCOLORRULE,
-			szTemp,SIZEOF_ARRAY(szTemp));
-		SetWindowText(m_hDlg,szTemp);
+		if (m_pColorRule->dwFilterAttributes & FILE_ATTRIBUTE_DIRECTORY)
+			CheckDlgButton(m_hDlg,IDC_CHECK_DIRECTORY,BST_CHECKED);
 	}
 	else
 	{
-		m_cfCurrentColor = m_pcrdps->m_cfInitialColor;
+		m_cfCurrentColor=m_pcrdps->m_cfInitialColor;
 	}
 
-	HWND hStaticColor = GetDlgItem(m_hDlg,IDC_STATIC_COLOR);
+	HWND hStaticColor=GetDlgItem(m_hDlg,IDC_STATIC_COLOR);
 	SetWindowSubclass(hStaticColor,NColorRuleDialog::StaticColorProcStub,0,reinterpret_cast<DWORD_PTR>(this));
-
 	SendMessage(GetDlgItem(m_hDlg,IDC_EDIT_DESCRIPTION),EM_SETSEL,0,-1);
 	SetFocus(GetDlgItem(m_hDlg,IDC_EDIT_DESCRIPTION));
-
 	m_pcrdps->RestoreDialogPosition(m_hDlg,false);
-
 	return 0;
 }
 
@@ -128,28 +116,23 @@ void CColorRuleDialog::OnOk()
 {
 	GetWindowString(GetDlgItem(m_hDlg,IDC_EDIT_DESCRIPTION),m_pColorRule->strDescription);
 	GetWindowString(GetDlgItem(m_hDlg,IDC_EDIT_FILENAMEPATTERN),m_pColorRule->strFilterPattern);
+	m_pColorRule->rgbColour=m_cfCurrentColor;
 
-	m_pColorRule->rgbColour = m_cfCurrentColor;
-
-	m_pColorRule->dwFilterAttributes = 0;
-
-	if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_COMPRESSED) == BST_CHECKED)
-		m_pColorRule->dwFilterAttributes |= FILE_ATTRIBUTE_COMPRESSED;
-
-	if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_ENCRYPTED) == BST_CHECKED)
-		m_pColorRule->dwFilterAttributes |= FILE_ATTRIBUTE_ENCRYPTED;
-
-	if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_ARCHIVE) == BST_CHECKED)
-		m_pColorRule->dwFilterAttributes |= FILE_ATTRIBUTE_ARCHIVE;
-
-	if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_HIDDEN) == BST_CHECKED)
-		m_pColorRule->dwFilterAttributes |= FILE_ATTRIBUTE_HIDDEN;
-
-	if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_READONLY) == BST_CHECKED)
-		m_pColorRule->dwFilterAttributes |= FILE_ATTRIBUTE_READONLY;
-
-	if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_SYSTEM) == BST_CHECKED)
-		m_pColorRule->dwFilterAttributes |= FILE_ATTRIBUTE_SYSTEM;
+	m_pColorRule->dwFilterAttributes=0;
+	if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_COMPRESSED)==BST_CHECKED)
+		m_pColorRule->dwFilterAttributes|=FILE_ATTRIBUTE_COMPRESSED;
+	if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_ENCRYPTED)==BST_CHECKED)
+		m_pColorRule->dwFilterAttributes|=FILE_ATTRIBUTE_ENCRYPTED;
+	if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_ARCHIVE)==BST_CHECKED)
+		m_pColorRule->dwFilterAttributes|=FILE_ATTRIBUTE_ARCHIVE;
+	if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_HIDDEN)==BST_CHECKED)
+		m_pColorRule->dwFilterAttributes|=FILE_ATTRIBUTE_HIDDEN;
+	if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_READONLY)==BST_CHECKED)
+		m_pColorRule->dwFilterAttributes|=FILE_ATTRIBUTE_READONLY;
+	if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_SYSTEM)==BST_CHECKED)
+		m_pColorRule->dwFilterAttributes|=FILE_ATTRIBUTE_SYSTEM;
+	if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_DIRECTORY)==BST_CHECKED)
+		m_pColorRule->dwFilterAttributes|=FILE_ATTRIBUTE_DIRECTORY;
 
 	EndDialog(m_hDlg,1);
 }
@@ -293,9 +276,9 @@ void CColorRuleDialogPersistentSettings::SaveExtraXMLSettings(
 
 void CColorRuleDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
-	if(CheckWildcardMatch(_T("r*"),bstrName,TRUE) ||
-		CheckWildcardMatch(_T("g*"),bstrName,TRUE) ||
-		CheckWildcardMatch(_T("b*"),bstrName,TRUE))
+	if (CheckWildcardMatch(_T("r*"),bstrName,true) ||
+		  CheckWildcardMatch(_T("g*"),bstrName,true) ||
+		  CheckWildcardMatch(_T("b*"),bstrName,true))
 	{
 		/* At the very least, the attribute name
 		should reference a color component and index. */
@@ -319,11 +302,11 @@ void CColorRuleDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BS
 		COLORREF clr = m_cfCustomColors[iIndex];
 		BYTE c = static_cast<BYTE>(NXMLSettings::DecodeIntValue(bstrValue));
 
-		if(CheckWildcardMatch(_T("r*"),bstrName,TRUE))
+		if (CheckWildcardMatch(_T("r*"),bstrName,true))
 			m_cfCustomColors[iIndex] = RGB(c,GetGValue(clr),GetBValue(clr));
-		else if(CheckWildcardMatch(_T("g*"),bstrName,TRUE))
+		else if (CheckWildcardMatch(_T("g*"),bstrName,true))
 			m_cfCustomColors[iIndex] = RGB(GetRValue(clr),c,GetBValue(clr));
-		else if(CheckWildcardMatch(_T("b*"),bstrName,TRUE))
+		else if (CheckWildcardMatch(_T("b*"),bstrName,true))
 			m_cfCustomColors[iIndex] = RGB(GetRValue(clr),GetGValue(clr),c);
 	}
 	else

@@ -881,23 +881,22 @@ void TabCtrl_SetItemText(HWND Tab,int iTab,TCHAR *Text)
 	SendMessage(Tab,TCM_SETITEM,(WPARAM)(int)iTab,(LPARAM)&tcItem);
 }
 
-BOOL CheckWildcardMatch(const TCHAR *szWildcard,const TCHAR *szString,BOOL bCaseSensitive)
+BOOL CheckWildcardMatch(const TCHAR *szWildcard,const TCHAR *szString,bool bCaseSensitive)
 {
 	/* Handles multiple wildcard patterns. If the wildcard pattern contains '|', 
 	split the pattern into multiple subpatterns.
 	For example "*.h|*.cpp" would match against "*.h" and "*.cpp" */
-	BOOL bMultiplePattern = FALSE;
-
-	for(int i = 0; i < lstrlen(szWildcard); i++)
+	bool bMultiplePattern=false;
+	for (int i=0; i<lstrlen(szWildcard); i++)
 	{
-		if(szWildcard[i] == '|')
+		if(szWildcard[i]=='|')
 		{
-			bMultiplePattern = TRUE;
+			bMultiplePattern=true;
 			break;
 		}
 	}
 
-	if(!bMultiplePattern)
+	if (!bMultiplePattern)
 	{
 		return CheckWildcardMatchInternal(szWildcard,szString,bCaseSensitive);
 	}
@@ -929,7 +928,7 @@ BOOL CheckWildcardMatch(const TCHAR *szWildcard,const TCHAR *szString,BOOL bCase
 	return FALSE;
 }
 
-BOOL CheckWildcardMatchInternal(const TCHAR *szWildcard,const TCHAR *szString,BOOL bCaseSensitive)
+BOOL CheckWildcardMatchInternal(const TCHAR *szWildcard,const TCHAR *szString,bool bCaseSensitive)
 {
 	BOOL bMatched;
 	BOOL bCurrentMatch = TRUE;

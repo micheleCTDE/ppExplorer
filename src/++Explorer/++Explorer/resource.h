@@ -219,7 +219,6 @@
 #define IDS_COLUMN_NAME_PRINTERMODEL    2117
 #define IDS_COLORRULE_DELETE            2118
 #define IDS_WILDCARDDESELECTION         2119
-#define IDS_EDITCOLORRULE               2120
 #define IDS_STOP                        2121
 #define IDS_SEARCHING                   2122
 #define IDS_GENERAL_NEWAPPLICATIONBUTTON 2123

@@ -76,18 +76,12 @@ BOOL CFilterDialog::OnInitDialog()
 	SendMessage(hComboBox,CB_SETEDITSEL,0,MAKELPARAM(0,-1));
 
 	if (m_pexpp->GetActiveShellBrowser()->GetFilterCaseSensitive())
-	{
 		CheckDlgButton(m_hDlg,IDC_FILTERS_CASESENSITIVE,BST_CHECKED);
-	}
 
 	if (m_pexpp->GetActiveShellBrowser()->GetFilterUseRegex())
-	{
 		CheckDlgButton(m_hDlg,IDC_FILTERS_USEREGEX,BST_CHECKED);
-	}
-
 
 	m_pfdps->RestoreDialogPosition(m_hDlg,true);
-
 	return 0;
 }
 
@@ -206,7 +200,7 @@ void CFilterDialog::OnOk()
 		}
 
 		m_pexpp->GetActiveShellBrowser()->SetFilterCaseSensitive(IsDlgButtonChecked(
-								m_hDlg,IDC_FILTERS_CASESENSITIVE) == BST_CHECKED);
+								m_hDlg,IDC_FILTERS_CASESENSITIVE)==BST_CHECKED);
 		m_pexpp->GetActiveShellBrowser()->SetFilterUseRegex(IsDlgButtonChecked(
 								m_hDlg,IDC_FILTERS_USEREGEX) == BST_CHECKED);
 		m_pexpp->GetActiveShellBrowser()->SetFilterPattern(szPattern);
@@ -267,7 +261,7 @@ void CFilterDialogPersistentSettings::SaveExtraXMLSettings(
 
 void CFilterDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
-	if(CheckWildcardMatch(REG_FILTER_PATTERN,bstrName,TRUE))
+	if (CheckWildcardMatch(REG_FILTER_PATTERN,bstrName,true))
 	{
 		m_FilterList.push_back(bstrValue);
 	}

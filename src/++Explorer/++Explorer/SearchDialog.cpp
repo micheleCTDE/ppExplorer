@@ -1632,11 +1632,11 @@ void CSearchDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR 
 	{
 		m_bSystem=NXMLSettings::DecodeBoolValue(bstrValue);
 	}
-	else if (CheckWildcardMatch(REG_SEARCH_DIRECTORY_PATTERN,bstrName,TRUE))
+	else if (CheckWildcardMatch(REG_SEARCH_DIRECTORY_PATTERN,bstrName,true))
 	{
 		m_SearchDirectories.push_back(bstrValue);
 	}
-	else if (CheckWildcardMatch(REG_SEARCH_FILENAME_PATTERN,bstrName,TRUE))
+	else if (CheckWildcardMatch(REG_SEARCH_FILENAME_PATTERN,bstrName,true))
 	{
 		m_SearchPatterns.push_back(bstrValue);
 	}

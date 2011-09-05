@@ -1929,37 +1929,29 @@ LRESULT Explorerplusplus::OnCustomDraw(LPARAM lParam)
 				current item based on its filename and/or attributes. */
 				for each(auto ColorRule in m_ColorRuleList)
 				{
-					BOOL bMatchFileName = FALSE;
-					BOOL bMatchAttributes = FALSE;
+					bool bMatchFileName=false;
+					bool bMatchAttributes=false;
 
 					/* Only match against the filename if it's not empty. */
-					if(ColorRule.strFilterPattern.size() > 0)
+					if (ColorRule.strFilterPattern.size()>0)
 					{
-						if(CheckWildcardMatch(ColorRule.strFilterPattern.c_str(),szFileName,TRUE) == 1)
-						{
-							bMatchFileName = TRUE;
-						}
+						if (CheckWildcardMatch(ColorRule.strFilterPattern.c_str(),szFileName,false)==1)
+							bMatchFileName=true;
 					}
 					else
-					{
-						bMatchFileName = TRUE;
-					}
+						bMatchFileName=true;
 
-					if(ColorRule.dwFilterAttributes != 0)
+					if (ColorRule.dwFilterAttributes!=0)
 					{
-						if(ColorRule.dwFilterAttributes & dwAttributes)
-						{
-							bMatchAttributes = TRUE;
-						}
+						if (ColorRule.dwFilterAttributes & dwAttributes)
+							bMatchAttributes=true;
 					}
 					else
-					{
-						bMatchAttributes = TRUE;
-					}
+						bMatchAttributes=true;
 
-					if(bMatchFileName && bMatchAttributes)
+					if (bMatchFileName && bMatchAttributes)
 					{
-						pnmlvcd->clrText = ColorRule.rgbColour;
+						pnmlvcd->clrText=ColorRule.rgbColour;
 						return CDRF_NEWFONT;
 					}
 				}

@@ -1861,9 +1861,9 @@ InitialSettings_t *pSettings)
 	{
 		pSettings->bAutoArrange = NXMLSettings::DecodeBoolValue(wszValue);
 	}
-	else if(lstrcmp(wszName,L"FilterCaseSensitive") == 0)
+	else if(lstrcmp(wszName,L"FilterCaseSensitive")==0)
 	{
-		pSettings->bFilterCaseSensitive = NXMLSettings::DecodeBoolValue(wszValue);
+		pSettings->bFilterCaseSensitive=NXMLSettings::DecodeBoolValue(wszValue);
 	}
 	else if(lstrcmp(wszName,L"FilterPattern") == 0)
 	{

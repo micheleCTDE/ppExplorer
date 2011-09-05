@@ -100,7 +100,7 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 		is.bHideRecycleBin		=m_bHideRecycleBinGlobal;
 		is.bHideSysVolInfo		=m_bHideSysVolInfoGlobal;
 		is.bApplyFilter				=FALSE;
-		is.bFilterCaseSensitive=FALSE;
+		is.bFilterCaseSensitive=false;
 		is.bFilterUseRegex		=FALSE;
 		StringCchCopy(is.szFilterPattern,SIZEOF_ARRAY(is.szFilterPattern),EMPTY_STRING);
 

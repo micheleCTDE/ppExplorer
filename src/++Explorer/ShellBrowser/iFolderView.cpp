@@ -92,7 +92,7 @@ CFolderView::CFolderView(HWND hOwner,HWND hListView,
 	m_bShowInGroups			=FALSE;
 	m_bFolderVisited		=FALSE;
 	m_bApplyFilter			=FALSE;
-	m_bFilterCaseSensitive=FALSE;
+	m_bFilterCaseSensitive=false;
 	m_bFilterUseRegex		=FALSE;
 	m_bHideRecycleBin		=FALSE;
 	m_bHideSysVolInfo		=FALSE;

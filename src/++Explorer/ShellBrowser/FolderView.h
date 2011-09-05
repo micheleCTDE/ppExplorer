@@ -69,7 +69,7 @@ struct InitialSettings_t
 	BOOL	bShowInGroups;
 	BOOL	bAutoArrange;
 	BOOL	bApplyFilter;
-	BOOL	bFilterCaseSensitive;
+	bool	bFilterCaseSensitive;
 	BOOL	bFilterUseRegex;
 	BOOL	bHideRecycleBin;
 	BOOL	bHideSysVolInfo;
@@ -348,8 +348,8 @@ public:
 	void				SetFilterPattern(TCHAR *szFilterPattern);
 	BOOL				GetFilterStatus(void);
 	void				ApplyFilter(BOOL bFilterStatus);
-	BOOL				GetFilterCaseSensitive(void);
-	void				SetFilterCaseSensitive(BOOL bCaseSensitive);
+	bool				GetFilterCaseSensitive(void);
+	void				SetFilterCaseSensitive(bool bCaseSensitive);
 	BOOL				GetFilterUseRegex(void);
 	void				SetFilterUseRegex(BOOL bFilterUseRegex);
 
@@ -691,7 +691,7 @@ private:
 	TCHAR				m_szFilterPattern[512];
 	std::wregex	m_rxFilterPattern;
 	BOOL				m_bApplyFilter;
-	BOOL				m_bFilterCaseSensitive;
+	bool				m_bFilterCaseSensitive;
 	BOOL				m_bFilterUseRegex;
 	BOOL 				m_bBrowsing;
 };
