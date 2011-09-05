@@ -12,29 +12,23 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include "++Explorer_internal.h"
 #include "CustomizeColorsDialog.h"
 #include "ColorRuleDialog.h"
-#include "MainResource.h"
-#include "../Helper/Helper.h"
 #include "../Helper/ListViewHelper.h"
-#include "../Helper/Macros.h"
 
 
 const TCHAR CCustomizeColorsDialogPersistentSettings::SETTINGS_KEY[] = _T("CustomizeColors");
 
-CCustomizeColorsDialog::CCustomizeColorsDialog(HINSTANCE hInstance,
-	int iResource,HWND hParent,std::vector<ColorRule_t> *pColorRuleList) :
+CCustomizeColorsDialog::CCustomizeColorsDialog(HINSTANCE hInstance,int iResource,HWND hParent,
+															std::vector<ColorRule_t> *pColorRuleList) :
 CBaseDialog(hInstance,iResource,hParent,true)
 {
-	m_pColorRuleList = pColorRuleList;
-
-	m_pccdps = &CCustomizeColorsDialogPersistentSettings::GetInstance();
+	m_pColorRuleList=pColorRuleList;
+	m_pccdps=&CCustomizeColorsDialogPersistentSettings::GetInstance();
 }
 
 CCustomizeColorsDialog::~CCustomizeColorsDialog()
 {
-
 }
 
 BOOL CCustomizeColorsDialog::OnInitDialog()
@@ -92,9 +86,7 @@ BOOL CCustomizeColorsDialog::OnInitDialog()
 	}
 
 	SetFocus(hListView);
-
 	m_pccdps->RestoreDialogPosition(m_hDlg,true);
-
 	return 0;
 }
 
@@ -314,34 +306,30 @@ void CCustomizeColorsDialog::EditColorRule(int iSelected)
 
 void CCustomizeColorsDialog::OnMove(BOOL bUp)
 {
-	HWND hListView = GetDlgItem(m_hDlg,IDC_LISTVIEW_COLORRULES);
-	int iSelected = ListView_GetNextItem(hListView,-1,LVNI_SELECTED);
+	HWND hListView=GetDlgItem(m_hDlg,IDC_LISTVIEW_COLORRULES);
+	int iSelected=ListView_GetNextItem(hListView,-1,LVNI_SELECTED);
 
-	if(iSelected != -1)
+	if (iSelected!=-1)
 	{
 		int iSwap;
 
-		if(bUp)
+		if (bUp)
 		{
-			if(iSelected == 0)
+			if (iSelected==0)
 				return;
-
-			iSwap = iSelected - 1;
+			iSwap=iSelected-1;
 		}
 		else
 		{
-			if(iSelected == static_cast<int>((m_pColorRuleList->size() - 1)))
+			if (iSelected==(int)(m_pColorRuleList->size()-1))
 				return;
-
-			iSwap = iSelected + 1;
+			iSwap=iSelected+1;
 		}
 
-		auto itrSelected = m_pColorRuleList->begin();
+		auto itrSelected=m_pColorRuleList->begin();
 		std::advance(itrSelected,iSelected);
-
-		auto itrSwap = m_pColorRuleList->begin();
-		std::advance(itrSelected,iSwap);
-
+		auto itrSwap=m_pColorRuleList->begin();
+		std::advance(itrSwap,iSwap);
 		std::iter_swap(itrSelected,itrSwap);
 
 		NListView::SwapItemsNolParam(hListView,iSelected,iSwap);
