@@ -792,8 +792,8 @@ void Explorerplusplus::SaveColorRulesToRegistryInternal(HKEY hKey,
 	NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("Description"),pColorRule->strDescription.c_str());
 	NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("FilenamePattern"),pColorRule->strFilterPattern.c_str());
 	NRegistrySettings::SaveDwordToRegistry(hKeyChild,_T("Attributes"),pColorRule->dwFilterAttributes);
-	RegSetValueEx(hKeyChild,_T("Color"),0,REG_BINARY,reinterpret_cast<LPBYTE>(&pColorRule->rgbColour),
-		sizeof(pColorRule->rgbColour));
+	RegSetValueEx(hKeyChild,_T("Color"),0,REG_BINARY,reinterpret_cast<LPBYTE>(&pColorRule->fgColor),
+		sizeof(pColorRule->fgColor));
 
 	RegCloseKey(hKeyChild);
 }
@@ -839,9 +839,9 @@ void Explorerplusplus::LoadColorRulesFromRegistryInternal(HKEY hKey)
 			&ColorRule.dwFilterAttributes);
 
 		DWORD dwType = REG_BINARY;
-		DWORD dwSize = sizeof(ColorRule.rgbColour);
+		DWORD dwSize = sizeof(ColorRule.fgColor);
 		RegQueryValueEx(hKeyChild,_T("Color"),0,&dwType,
-			reinterpret_cast<LPBYTE>(&ColorRule.rgbColour),&dwSize);
+			reinterpret_cast<LPBYTE>(&ColorRule.fgColor),&dwSize);
 
 		if(lDescriptionStatus == ERROR_SUCCESS && lFilenamePatternStatus == ERROR_SUCCESS)
 		{

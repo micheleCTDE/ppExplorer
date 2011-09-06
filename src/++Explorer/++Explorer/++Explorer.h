@@ -548,7 +548,7 @@ private:
 	void					RemoveDriveFromDrivesToolbar(TCHAR *szDrive);
 
 	/* Control creation. */
-	HWND					CreateAndSubclassListView(HWND hParent,DWORD Style);
+	HWND					CreateListView(HWND hParent,DWORD Style);
 	void					CreateMainControls(void);
 	void					CreateFolderControls(void);
 	void					CreateMainToolbar(void);

@@ -26,10 +26,13 @@ LRESULT CALLBACK	ListViewEditProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM l
 
 LRESULT	(CALLBACK *DefaultListViewProc)(HWND,UINT,WPARAM,LPARAM);
 
-HWND Explorerplusplus::CreateAndSubclassListView(HWND hParent,DWORD Style)
+HWND Explorerplusplus::CreateListView(HWND hParent,DWORD Style)
 {
-	HWND hListView = CreateListView(hParent,Style);
-
+	HWND hListView=CreateWindow(WC_LISTVIEW,EMPTY_STRING,Style,0,0,0,0,hParent,NULL,
+															GetModuleHandle(0),NULL);
+	// Set the extended hListView styles. These styles can't be set properly with CreateWindowEx()
+	SendMessage(hListView,LVM_SETEXTENDEDLISTVIEWSTYLE,0,LVS_EX_INFOTIP|LVS_EX_DOUBLEBUFFER);
+	
 	IImageList *pImageList;
 	SHGetImageList(SHIL_SMALL,IID_IImageList,(void **)&pImageList);
 	ListView_SetImageList(hListView,(HIMAGELIST)pImageList,LVSIL_SMALL);

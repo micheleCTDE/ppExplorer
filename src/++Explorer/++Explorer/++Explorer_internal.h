@@ -216,12 +216,9 @@ __interface IExplorerplusplus
 struct ColorRule_t
 {
 	std::wstring	strDescription;
-
-	/* Filename and attribute filtering. */
 	std::wstring	strFilterPattern;
-	DWORD			dwFilterAttributes;
-
-	COLORREF		rgbColour;
+	DWORD					dwFilterAttributes;
+	COLORREF			fgColor;
 };
 
 /* Used with the bookmark propeties dialog. */

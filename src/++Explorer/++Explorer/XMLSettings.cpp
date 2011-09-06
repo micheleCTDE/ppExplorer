@@ -37,11 +37,11 @@
 #import <msxml3.dll> raw_interfaces_only
 
 
-#define COLUMN_TYPE_GENERIC			0
+#define COLUMN_TYPE_GENERIC				0
 #define COLUMN_TYPE_MYCOMPUTER		1
 #define COLUMN_TYPE_CONTROLPANEL	2
-#define COLUMN_TYPE_PRINTERS		3
-#define COLUMN_TYPE_NETWORK			4
+#define COLUMN_TYPE_PRINTERS			3
+#define COLUMN_TYPE_NETWORK				4
 #define COLUMN_TYPE_NETWORKPLACES	5
 
 /* These represent the pre-hashed values of attribute
@@ -1299,7 +1299,7 @@ void Explorerplusplus::LoadColorRulesFromXMLInternal(MSXML2::IXMLDOMNode *pNode)
 
 	if(bDescriptionFound && bFilenamePatternFound)
 	{
-		ColorRule.rgbColour = RGB(r,g,b);
+		ColorRule.fgColor = RGB(r,g,b);
 
 		m_ColorRuleList.push_back(ColorRule);
 	}
@@ -1370,9 +1370,9 @@ void Explorerplusplus::SaveColorRulesToXMLInternal(MSXML2::IXMLDOMDocument *pXML
 	NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("ColorRule"),ColorRule.strDescription.c_str());
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilenamePattern"),ColorRule.strFilterPattern.c_str());
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Attributes"),NXMLSettings::EncodeIntValue(ColorRule.dwFilterAttributes));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("r"),NXMLSettings::EncodeIntValue(GetRValue(ColorRule.rgbColour)));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("g"),NXMLSettings::EncodeIntValue(GetGValue(ColorRule.rgbColour)));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("b"),NXMLSettings::EncodeIntValue(GetBValue(ColorRule.rgbColour)));
+	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("r"),NXMLSettings::EncodeIntValue(GetRValue(ColorRule.fgColor)));
+	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("g"),NXMLSettings::EncodeIntValue(GetGValue(ColorRule.fgColor)));
+	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("b"),NXMLSettings::EncodeIntValue(GetBValue(ColorRule.fgColor)));
 
 	pParentNode->Release();
 	pParentNode = NULL;

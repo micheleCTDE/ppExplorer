@@ -80,7 +80,7 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 	if (iTabId==-1)
 		return E_FAIL;
 
-	m_hListView[iTabId]=CreateAndSubclassListView(m_hContainer,ListViewStyles);
+	m_hListView[iTabId]=CreateListView(m_hContainer,ListViewStyles);
 	if (!m_hListView[iTabId])
 		return E_FAIL;
 

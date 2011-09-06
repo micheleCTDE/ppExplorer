@@ -5,10 +5,6 @@
  * License: GPL - See COPYING in the top level directory
  *
  * Generic implementation of control creation.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
  *****************************************************************/
 
 #include "stdafx.h"
@@ -16,24 +12,9 @@
 #include "Macros.h"
 
 
-HWND CreateListView(HWND Parent,DWORD Style)
-{
-	HWND hListView;
-
-	hListView = CreateWindow(WC_LISTVIEW,EMPTY_STRING,Style,
-	0,0,0,0,Parent,NULL,GetModuleHandle(0),NULL);
-
-	/* Set the extended hListView styles. These styles can't be set
-	properly with CreateWindowEx(). */
-	SendMessage(hListView,LVM_SETEXTENDEDLISTVIEWSTYLE,0,LVS_EX_INFOTIP|LVS_EX_DOUBLEBUFFER);
-	
-	return hListView;
-}
-
 HFONT CreateTreeViewLabelFont(void)
 {
 	NONCLIENTMETRICS ncm;
-
 	ncm.cbSize = sizeof(ncm);
 	SystemParametersInfo(SPI_GETNONCLIENTMETRICS,sizeof(NONCLIENTMETRICS),(PVOID)&ncm,0);
 	ncm.lfSmCaptionFont.lfWeight = FW_NORMAL;
@@ -43,11 +24,8 @@ HFONT CreateTreeViewLabelFont(void)
 
 HWND CreateTreeViewLabel(const HWND Parent,const TCHAR *Text,const HFONT hFont)
 {
-	HWND hTreeViewLabel;
-
-	hTreeViewLabel = CreateWindow(_T("STATIC"),EMPTY_STRING,WS_CHILD | WS_VISIBLE,
-	0,0,0,0,Parent,NULL,GetModuleHandle(0),NULL);
-
+	HWND hTreeViewLabel=CreateWindow(_T("STATIC"),EMPTY_STRING,WS_CHILD | WS_VISIBLE,0,0,0,0,
+																	 Parent,NULL,GetModuleHandle(0),NULL);
 	SendMessage(hTreeViewLabel,WM_SETFONT,(WPARAM)hFont,(LPARAM)FALSE);
 	SetWindowText(hTreeViewLabel,Text);
 
@@ -56,18 +34,12 @@ HWND CreateTreeViewLabel(const HWND Parent,const TCHAR *Text,const HFONT hFont)
 
 HWND CreateTreeView(HWND Parent,DWORD Style)
 {
-	HWND TreeView;
+	HWND TreeView=CreateWindow(WC_TREEVIEW,EMPTY_STRING,Style,0,0,0,0,Parent,
+														 NULL,GetModuleHandle(0),NULL);
+	// Retrieve the small version of the system image list
 	HIMAGELIST SmallIcons;
-
-	TreeView = CreateWindow(WC_TREEVIEW,EMPTY_STRING,Style,
-	0,0,0,0,Parent,NULL,GetModuleHandle(0),NULL);
-
-	/* Retrieve the small version of the system image list. */
 	Shell_GetImageLists(NULL,&SmallIcons);
-	
-	/* Assign the small system image list to the treeview control. */
 	TreeView_SetImageList(TreeView,SmallIcons,TVSIL_NORMAL);
-
 	return TreeView;
 }
 
@@ -85,16 +57,6 @@ HWND CreateToolbar(HWND hParent,DWORD dwStyle,DWORD dwExStyle)
 	}
 
 	return hToolbar;
-}
-
-HWND CreateComboBox(HWND Parent,DWORD Style)
-{
-	HWND ComboBox;
-
-	ComboBox = CreateWindowEx(WS_EX_TOOLWINDOW,WC_COMBOBOXEX,EMPTY_STRING,Style,0,0,0,200,
-	Parent,NULL,GetModuleHandle(0),NULL);
-
-	return ComboBox;
 }
 
 HWND CreateTabControl(HWND hParent,UINT Style)

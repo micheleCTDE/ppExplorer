@@ -4,8 +4,6 @@
 #include <windows.h>
 
 void	AddPathsToComboBoxEx(HWND,TCHAR *);
-HWND	CreateComboBox(HWND,DWORD);
-HWND	CreateListView(HWND,DWORD);
 HWND	CreateTabControl(HWND,UINT Style);
 HWND	CreateToolbar(HWND hParent,DWORD dwStyle,DWORD dwExStyle);
 HFONT	CreateTreeViewLabelFont(void);

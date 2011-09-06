@@ -1024,7 +1024,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 	return 1;
 }
 
-// WM_NOTIFY handler for the main window.
 LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam)
 {
 	NMHDR *nmhdr;

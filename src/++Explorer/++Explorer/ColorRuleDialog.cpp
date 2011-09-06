@@ -48,7 +48,7 @@ BOOL CColorRuleDialog::OnInitDialog()
 		SetWindowText(m_hDlg,_T("Edit Color Rule"));
 		SetDlgItemText(m_hDlg,IDC_EDIT_DESCRIPTION,m_pColorRule->strDescription.c_str());
 		SetDlgItemText(m_hDlg,IDC_EDIT_FILENAMEPATTERN,m_pColorRule->strFilterPattern.c_str());
-		m_cfCurrentColor=m_pColorRule->rgbColour;
+		m_cfCurrentColor=m_pColorRule->fgColor;
 
 		if (m_pColorRule->dwFilterAttributes & FILE_ATTRIBUTE_COMPRESSED)
 			CheckDlgButton(m_hDlg,IDC_CHECK_COMPRESSED,BST_CHECKED);
@@ -116,7 +116,7 @@ void CColorRuleDialog::OnOk()
 {
 	GetWindowString(GetDlgItem(m_hDlg,IDC_EDIT_DESCRIPTION),m_pColorRule->strDescription);
 	GetWindowString(GetDlgItem(m_hDlg,IDC_EDIT_FILENAMEPATTERN),m_pColorRule->strFilterPattern);
-	m_pColorRule->rgbColour=m_cfCurrentColor;
+	m_pColorRule->fgColor=m_cfCurrentColor;
 
 	m_pColorRule->dwFilterAttributes=0;
 	if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_COMPRESSED)==BST_CHECKED)

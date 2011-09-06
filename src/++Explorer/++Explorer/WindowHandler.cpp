@@ -200,19 +200,16 @@ void Explorerplusplus::CreateMainToolbar(void)
 
 void Explorerplusplus::CreateAddressBar(void)
 {
-	HWND		hEdit;
-	HIMAGELIST	SmallIcons;
-
-	m_hAddressBar = CreateComboBox(m_hMainRebar,ComboBoxStyles);
-
-	/* Retrieve the small and large versions of the system image list. */
+	// Create ComboBox
+	m_hAddressBar=CreateWindowEx(WS_EX_TOOLWINDOW,WC_COMBOBOXEX,EMPTY_STRING,ComboBoxStyles,
+															 0,0,0,200,m_hMainRebar,NULL,GetModuleHandle(0),NULL);
+	// Retrieve the small system image list
+	HIMAGELIST SmallIcons;
 	Shell_GetImageLists(NULL,&SmallIcons);
 	SendMessage(m_hAddressBar,CBEM_SETIMAGELIST,0,(LPARAM)SmallIcons);
 
-	hEdit = (HWND)SendMessage(m_hAddressBar,CBEM_GETEDITCONTROL,0,0);
-
+	HWND hEdit=(HWND)SendMessage(m_hAddressBar,CBEM_GETEDITCONTROL,0,0);
 	SetWindowSubclass(hEdit,EditSubclassStub,0,(DWORD_PTR)this);
-
 	/* Turn on auto complete for the edit control within the combobox.
 	This will let the os complete paths as they are typed. */
 	SHAutoComplete(hEdit,SHACF_FILESYSTEM|SHACF_AUTOSUGGEST_FORCE_ON);
@@ -226,14 +223,9 @@ void Explorerplusplus::CreateBookmarksToolbar(void)
 //		TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS);
 
 	SetWindowSubclass(m_hBookmarksToolbar,BookmarksToolbarSubclassStub,0,(DWORD_PTR)this);
-
 	SendMessage(m_hBookmarksToolbar,TB_SETBITMAPSIZE,0,MAKELONG(16,16));
 	SendMessage(m_hBookmarksToolbar,TB_BUTTONSTRUCTSIZE,(WPARAM)sizeof(TBBUTTON),0);
-
-	CBookmarkToolbarDrop *pbtd = NULL;
-
-	pbtd = new CBookmarkToolbarDrop(this);
-
+	CBookmarkToolbarDrop *pbtd=new CBookmarkToolbarDrop(this);
 	RegisterDragDrop(m_hBookmarksToolbar,pbtd);
 }
 

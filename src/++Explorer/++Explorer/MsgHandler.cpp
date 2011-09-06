@@ -1902,24 +1902,25 @@ void Explorerplusplus::ShowMainRebarBand(HWND hwnd,BOOL bShow)
 
 LRESULT Explorerplusplus::OnCustomDraw(LPARAM lParam)
 {
-	NMLVCUSTOMDRAW *pnmlvcd = NULL;
-	NMCUSTOMDRAW *pnmcd = NULL;
-
-	pnmlvcd = (NMLVCUSTOMDRAW *)lParam;
-
-	if(pnmlvcd->nmcd.hdr.hwndFrom == m_hActiveListView)
+	NMLVCUSTOMDRAW *pnmlvcd=(NMLVCUSTOMDRAW *)lParam;
+	if (pnmlvcd->nmcd.hdr.hwndFrom==m_hActiveListView)
 	{
-		pnmcd = &pnmlvcd->nmcd;
-
-		switch(pnmcd->dwDrawStage)
+		NMCUSTOMDRAW *pnmcd=&pnmlvcd->nmcd;
+		switch (pnmcd->dwDrawStage)
 		{
-		case CDDS_PREPAINT:
-			return CDRF_NOTIFYITEMDRAW;
+			case CDDS_PREPAINT:
+				return CDRF_NOTIFYITEMDRAW;
 			break;
 
-		case CDDS_ITEMPREPAINT:
+			case CDDS_ITEMPREPAINT|CDDS_SUBITEM:
 			{
-				DWORD dwAttributes = m_pActiveShellBrowser->QueryFileAttributes(static_cast<int>(pnmcd->dwItemSpec));
+				if (pnmlvcd->iSubItem!=0)
+				{
+					pnmlvcd->clrTextBk=(COLORREF)0xff000000;
+					return CDRF_NOTIFYITEMDRAW;
+				}
+
+				DWORD dwAttributes=m_pActiveShellBrowser->QueryFileAttributes((int)(pnmcd->dwItemSpec));
 
 				TCHAR szFileName[MAX_PATH];
 				m_pActiveShellBrowser->QueryFullItemName(static_cast<int>(pnmcd->dwItemSpec),szFileName);
@@ -1932,7 +1933,7 @@ LRESULT Explorerplusplus::OnCustomDraw(LPARAM lParam)
 					bool bMatchFileName=false;
 					bool bMatchAttributes=false;
 
-					/* Only match against the filename if it's not empty. */
+					// Only match against the filename if it's not empty
 					if (ColorRule.strFilterPattern.size()>0)
 					{
 						if (CheckWildcardMatch(ColorRule.strFilterPattern.c_str(),szFileName,false)==1)
@@ -1951,17 +1952,16 @@ LRESULT Explorerplusplus::OnCustomDraw(LPARAM lParam)
 
 					if (bMatchFileName && bMatchAttributes)
 					{
-						pnmlvcd->clrText=ColorRule.rgbColour;
-						return CDRF_NEWFONT;
+						pnmlvcd->clrText=ColorRule.fgColor;
+						pnmlvcd->clrTextBk=(COLORREF)0x00ffd0ff;
+						return CDRF_NOTIFYITEMDRAW;
 					}
 				}
 			}
 			break;
 		}
-
 		return CDRF_NOTIFYITEMDRAW;
 	}
-
 	return 0;
 }
 
