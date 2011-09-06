@@ -1953,7 +1953,7 @@ LRESULT Explorerplusplus::OnCustomDraw(LPARAM lParam)
 					if (bMatchFileName && bMatchAttributes)
 					{
 						pnmlvcd->clrText=ColorRule.fgColor;
-						pnmlvcd->clrTextBk=(COLORREF)0x00ffd0ff;
+						pnmlvcd->clrTextBk=ColorRule.bgColor;
 						return CDRF_NOTIFYITEMDRAW;
 					}
 				}

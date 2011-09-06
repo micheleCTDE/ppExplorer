@@ -27,14 +27,13 @@ private:
 	friend CColorRuleDialog;
 
 	static const TCHAR SETTINGS_KEY[];
-	static const COLORREF DEFAULT_INITIAL_COLOR;
 
 	CColorRuleDialogPersistentSettings();
-
 	CColorRuleDialogPersistentSettings(const CColorRuleDialogPersistentSettings &);
 	CColorRuleDialogPersistentSettings & operator=(const CColorRuleDialogPersistentSettings &);
 
-	COLORREF	m_cfInitialColor;
+	COLORREF	m_FgInitColor;
+	COLORREF	m_BgInitColor;
 	COLORREF	m_cfCustomColors[16];
 };
 
@@ -45,7 +44,7 @@ public:
 	CColorRuleDialog(HINSTANCE hInstance,int iResource,HWND hParent,ColorRule_t *pColorRule,BOOL bEdit);
 	~CColorRuleDialog();
 
-	LRESULT CALLBACK	StaticColorProc(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
+	LRESULT CALLBACK	FgColorProc(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
 
 protected:
 
@@ -57,17 +56,16 @@ protected:
 
 private:
 
-	void	OnChangeColor();
-
 	void	OnOk();
 	void	OnCancel();
+	void	OnChangeColor(bool bFgColor);
 
-	BOOL		m_bEdit;
+	BOOL				 m_bEdit;
 	ColorRule_t	*m_pColorRule;
+	COLORREF		 m_FgColor;
+	COLORREF		 m_BgColor;
 
-	COLORREF	m_cfCurrentColor;
-
-	CColorRuleDialogPersistentSettings	*m_pcrdps;
+	CColorRuleDialogPersistentSettings *m_pcrdps;
 };
 
 #endif

@@ -71,10 +71,10 @@
 #define IDC_MRD_RB_STANDARD             1099
 #define IDC_MRD_RB_REGEX                1100
 #define IDC_MRD_LABEL_STANDARD_TARGET   1101
-#define IDC_MRD_LABEL_REGEX_MATCH				1102
-#define IDC_MRD_LABEL_REGEX_REPLACE		  1103
-#define IDC_MRD_GROUPBOX								1104
-#define IDC_MRD_BUTTON_APPLY						1105
+#define IDC_MRD_LABEL_REGEX_MATCH       1102
+#define IDC_MRD_LABEL_REGEX_REPLACE     1103
+#define IDC_MRD_GROUPBOX                1104
+#define IDC_MRD_BUTTON_APPLY            1105
 #define IDC_MODIFICATION_RESET          1111
 #define IDC_FILTER_COMBOBOX             1112
 #define IDC_BOOKMARK_NAME               1113
@@ -128,7 +128,7 @@
 #define IDC_STATIC_FILENAMEFILTER       1214
 #define IDC_EDIT_DESCRIPTION            1215
 #define IDC_STATIC_ATTRIBUTES           1216
-#define IDC_MRD_STANDARD_MORE             1219
+#define IDC_MRD_STANDARD_MORE           1219
 #define IDC_CHECK_SHOWAPPNAME           1222
 #define IDC_COMBO_DIRECTORY             1224
 #define IDC_COMBO_NAME                  1225
@@ -145,10 +145,13 @@
 #define IDC_SETTINGS_CHECK_SINGLECLICK  1242
 #define IDC_BUTTON_NEW                  1243
 #define IDC_LISTVIEW_COLORRULES         1245
-#define IDC_STATIC_COLOR                1247
-#define IDC_BUTTON_CHANGECOLOR          1248
-#define IDC_CHECK_SEARCHSUBFOLDERS      1249
-#define IDC_STATIC_STATUS               1250
+#define IDC_NCR_FG_COLOR                1247
+#define IDC_NCR_BG_COLOR                1248
+#define IDC_NCR_CHANGE_FG_COLOR         1249
+#define IDC_NCR_CHANGE_BG_COLOR         1250
+#define IDC_NCR_USE_BGCOLOR							1251
+#define IDC_STATIC_STATUS               1252
+#define IDC_CHECK_SEARCHSUBFOLDERS      1253
 #define IDC_STATIC_ETCHEDHORZ           1254
 #define IDC_STATIC_STATUSLABEL          1255
 #define IDC_OPTION_SYNCTREEVIEW_UNC_PATH 1256
@@ -486,7 +489,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        250
 #define _APS_NEXT_COMMAND_VALUE         40433
-#define _APS_NEXT_CONTROL_VALUE         1310
+#define _APS_NEXT_CONTROL_VALUE         1311
 #define _APS_NEXT_SYMED_VALUE           102
 #endif
 #endif

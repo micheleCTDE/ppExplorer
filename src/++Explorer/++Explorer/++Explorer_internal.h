@@ -219,6 +219,7 @@ struct ColorRule_t
 	std::wstring	strFilterPattern;
 	DWORD					dwFilterAttributes;
 	COLORREF			fgColor;
+	COLORREF			bgColor;
 };
 
 /* Used with the bookmark propeties dialog. */
