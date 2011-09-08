@@ -1227,93 +1227,59 @@ clean:
 	return;
 }
 
-/* Start at the first node. Read all of its attributes
-and then step down into any children, before traversing
-any sibling nodes (and stepping into their child items,
-etc). */
 void Explorerplusplus::LoadColorRulesFromXMLInternal(MSXML2::IXMLDOMNode *pNode)
 {
-	MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
-	MSXML2::IXMLDOMNode			*pAttributeNode = NULL;
-	MSXML2::IXMLDOMNode			*pNextSibling = NULL;
-	ColorRule_t					ColorRule;
-	BOOL						bDescriptionFound = FALSE;
-	BOOL						bFilenamePatternFound = FALSE;
-	BSTR						bstrName;
-	BSTR						bstrValue;
-	BYTE						r = 0;
-	BYTE						g = 0;
-	BYTE						b = 0;
-	HRESULT						hr;
-	long						nAttributeNodes;
-	long						i = 0;
+	ColorRule_t	ColorRule;
+	BYTE FgR=0, FgG=0, FgB=0, BgR=0, BgG=0, BgB=0;
 
-	hr = pNode->get_attributes(&am);
-
-	if(FAILED(hr))
+	MSXML2::IXMLDOMNamedNodeMap	*am;
+	pNode->get_attributes(&am);
+	if (!am)
 		return;
 
-	/* Retrieve the total number of attributes
-	attached to this node. */
+	long nAttributeNodes;
 	am->get_length(&nAttributeNodes);
-
-	for(i = 0;i < nAttributeNodes;i++)
+	for (int i=0; i<nAttributeNodes; i++)
 	{
-		am->get_item(i, &pAttributeNode);
+		MSXML2::IXMLDOMNode *pAttributeNode;
+		am->get_item(i,&pAttributeNode);
 
-		/* Element name. */
+		BSTR bstrName, bstrValue;
 		pAttributeNode->get_nodeName(&bstrName);
-
-		/* Element value. */
 		pAttributeNode->get_text(&bstrValue);
+		if (lstrcmpi(bstrName,_T("Description"))==0)
+			ColorRule.strDescription=_bstr_t(bstrValue);
+		else if (lstrcmpi(bstrName,_T("FilenamePattern"))==0)
+			ColorRule.strFilterPattern=_bstr_t(bstrValue);
+		else if (lstrcmpi(bstrName,L"Attributes")==0)
+			ColorRule.dwFilterAttributes=NXMLSettings::DecodeIntValue(bstrValue);
+		else if (lstrcmpi(bstrName,L"FgColorR")==0)
+			FgR=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
+		else if (lstrcmpi(bstrName,L"FgColorG")==0)
+			FgG=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
+		else if (lstrcmpi(bstrName,L"FgColorB")==0)
+			FgB=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
+		else if (lstrcmpi(bstrName,L"BgColorR")==0)
+			BgR=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
+		else if (lstrcmpi(bstrName,L"BgColorG")==0)
+			BgG=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
+		else if (lstrcmpi(bstrName,L"BgColorB")==0)
+			BgB=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
 
-		if(lstrcmpi(bstrName,L"Name") == 0)
-		{
-			ColorRule.strDescription = _bstr_t(bstrValue);
-
-			bDescriptionFound = TRUE;
-		}
-		else if(lstrcmpi(bstrName,L"FilenamePattern") == 0)
-		{
-			ColorRule.strFilterPattern = _bstr_t(bstrValue);
-
-			bFilenamePatternFound = TRUE;
-		}
-		else if(lstrcmpi(bstrName,L"Attributes") == 0)
-		{
-			ColorRule.dwFilterAttributes = NXMLSettings::DecodeIntValue(bstrValue);
-		}
-		else if(lstrcmpi(bstrName,L"r") == 0)
-		{
-			r = (BYTE)NXMLSettings::DecodeIntValue(bstrValue);
-		}
-		else if(lstrcmpi(bstrName,L"g") == 0)
-		{
-			g = (BYTE)NXMLSettings::DecodeIntValue(bstrValue);
-		}
-		else if(lstrcmpi(bstrName,L"b") == 0)
-		{
-			b = (BYTE)NXMLSettings::DecodeIntValue(bstrValue);
-		}
+		NXMLSettings::ReleaseNode(&pAttributeNode);
 	}
+	NXMLSettings::ReleaseNamedNodeMap(&am);
 
-	if(bDescriptionFound && bFilenamePatternFound)
+	ColorRule.fgColor=RGB(FgR,FgG,FgB);
+	ColorRule.bgColor=RGB(BgR,BgG,BgB);
+	m_ColorRuleList.push_back(ColorRule);
+
+	MSXML2::IXMLDOMNode	*pNextSibling;
+	pNode->get_nextSibling(&pNextSibling);
+	if (pNextSibling)
 	{
-		ColorRule.fgColor = RGB(r,g,b);
-
-		m_ColorRuleList.push_back(ColorRule);
-	}
-
-	hr = pNode->get_nextSibling(&pNextSibling);
-
-	if(hr == S_OK)
-	{
-		hr = pNextSibling->get_nextSibling(&pNextSibling);
-
-		if(hr == S_OK)
-		{
+		if (pNextSibling->get_nextSibling(&pNextSibling)==S_OK)
 			LoadColorRulesFromXMLInternal(pNextSibling);
-		}
 	}
 }
 

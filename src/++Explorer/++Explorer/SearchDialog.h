@@ -67,7 +67,6 @@ private:
 	BOOL m_bUseRegularExpressions;
 	BOOL m_bCaseInsensitive;
 	BOOL m_bUseStarFilenamePattern;
-	BOOL m_bArchive;
 	BOOL m_bDirectory;
 	BOOL m_bHidden;
 	BOOL m_bReadOnly;

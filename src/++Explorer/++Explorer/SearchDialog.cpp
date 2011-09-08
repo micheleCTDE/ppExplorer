@@ -38,7 +38,6 @@
 #define REG_SEARCH_USE_REGEX					_T("UseRegularExpressions")
 #define REG_SEARCH_CASE_INSENSITIVE		_T("CaseInsensitive")
 #define REG_SEARCH_USESTARTFILENAME		_T("UseStarFilenamePattern")
-#define REG_SEARCH_ATTR_ARCHIVE				_T("Attr_Archive")
 #define REG_SEARCH_ATTR_DIRECTORY			_T("Attr_Directory")
 #define REG_SEARCH_ATTR_HIDDEN				_T("Attr_Hidden")
 #define REG_SEARCH_ATTR_READONLY			_T("Attr_ReadOnly")
@@ -153,7 +152,6 @@ BOOL CSearchDialog::OnInitDialog()
 	ListView_SetColumnWidth(hListView,2,(1.80/4.0)*GetRectWidth(&rc));
 	ListView_SetColumnWidth(hListView,3,(0.9/4.0)*GetRectWidth(&rc));
 
-	lCheckDlgButton(m_hDlg,IDC_CHECK_ARCHIVE,m_sdps->m_bArchive);
 	lCheckDlgButton(m_hDlg,IDC_CHECK_DIRECTORY,m_sdps->m_bDirectory);
 	lCheckDlgButton(m_hDlg,IDC_CHECK_HIDDEN,m_sdps->m_bHidden);
 	lCheckDlgButton(m_hDlg,IDC_CHECK_READONLY,m_sdps->m_bReadOnly);
@@ -493,22 +491,15 @@ void CSearchDialog::OnSearch()
 		BOOL bUseStarFilenamePattern = IsDlgButtonChecked(m_hDlg,IDC_CHECK_USE_STAR_FILENAME_PATTERN) ==
 			BST_CHECKED;
 
-		DWORD dwAttributes = 0;
-
-		if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_ARCHIVE) == BST_CHECKED)
-			dwAttributes |= FILE_ATTRIBUTE_ARCHIVE;
-
-		if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_DIRECTORY) == BST_CHECKED)
-			dwAttributes |= FILE_ATTRIBUTE_DIRECTORY;
-
-		if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_HIDDEN) == BST_CHECKED)
-			dwAttributes |= FILE_ATTRIBUTE_HIDDEN;
-
-		if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_READONLY) == BST_CHECKED)
-			dwAttributes |= FILE_ATTRIBUTE_READONLY;
-
-		if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_SYSTEM) == BST_CHECKED)
-			dwAttributes |= FILE_ATTRIBUTE_SYSTEM;
+		DWORD dwAttributes=0;
+		if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_DIRECTORY)==BST_CHECKED)
+			dwAttributes|=FILE_ATTRIBUTE_DIRECTORY;
+		if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_HIDDEN)==BST_CHECKED)
+			dwAttributes|=FILE_ATTRIBUTE_HIDDEN;
+		if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_READONLY)==BST_CHECKED)
+			dwAttributes|=FILE_ATTRIBUTE_READONLY;
+		if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_SYSTEM)==BST_CHECKED)
+			dwAttributes|=FILE_ATTRIBUTE_SYSTEM;
 
 		/* Save the directory pattern. If it is already in the list,
 		   move the pattern to the first position */
@@ -1397,7 +1388,6 @@ void CSearchDialog::SaveState()
 	m_sdps->m_bSearchSubFolders=IsDlgButtonChecked(m_hDlg,IDC_CHECK_SEARCHSUBFOLDERS)==BST_CHECKED;
 	m_sdps->m_bUseStarFilenamePattern=IsDlgButtonChecked(m_hDlg,IDC_CHECK_USE_STAR_FILENAME_PATTERN)==BST_CHECKED;
 
-	m_sdps->m_bArchive  =(IsDlgButtonChecked(m_hDlg,IDC_CHECK_ARCHIVE)==BST_CHECKED);
 	m_sdps->m_bDirectory=(IsDlgButtonChecked(m_hDlg,IDC_CHECK_DIRECTORY)==BST_CHECKED);
 	m_sdps->m_bHidden   =(IsDlgButtonChecked(m_hDlg,IDC_CHECK_HIDDEN)==BST_CHECKED);
 	m_sdps->m_bReadOnly =(IsDlgButtonChecked(m_hDlg,IDC_CHECK_READONLY)==BST_CHECKED);
@@ -1477,7 +1467,6 @@ CSearchDialogPersistentSettings::CSearchDialogPersistentSettings() : CDialogSett
 	m_bUseRegularExpressions=FALSE;
 	m_bCaseInsensitive=FALSE;
 	m_bUseStarFilenamePattern=FALSE;
-	m_bArchive=FALSE;
 	m_bDirectory=FALSE;
 	m_bHidden=FALSE;
 	m_bReadOnly=FALSE;
@@ -1526,7 +1515,6 @@ void CSearchDialogPersistentSettings::SaveExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_USE_REGEX,m_bUseRegularExpressions);
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_CASE_INSENSITIVE,m_bCaseInsensitive);
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_USESTARTFILENAME,m_bUseStarFilenamePattern);
-	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_ATTR_ARCHIVE,m_bArchive);
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_ATTR_DIRECTORY,m_bDirectory);
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_ATTR_HIDDEN,m_bHidden);
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_ATTR_READONLY,m_bReadOnly);
@@ -1547,7 +1535,6 @@ void CSearchDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_USE_REGEX,(LPDWORD)(&m_bUseRegularExpressions));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_CASE_INSENSITIVE,(LPDWORD)(&m_bCaseInsensitive));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_USESTARTFILENAME,(LPDWORD)(&m_bUseStarFilenamePattern));
-	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_ATTR_ARCHIVE,(LPDWORD)(&m_bArchive));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_ATTR_DIRECTORY,(LPDWORD)(&m_bDirectory));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_ATTR_HIDDEN,(LPDWORD)(&m_bHidden));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_ATTR_READONLY,(LPDWORD)(&m_bReadOnly));
@@ -1567,7 +1554,6 @@ void CSearchDialogPersistentSettings::SaveExtraXMLSettings(
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_USE_REGEX,NXMLSettings::EncodeBoolValue(m_bUseRegularExpressions));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_CASE_INSENSITIVE,NXMLSettings::EncodeBoolValue(m_bCaseInsensitive));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_USESTARTFILENAME,NXMLSettings::EncodeBoolValue(m_bUseStarFilenamePattern));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_ARCHIVE,NXMLSettings::EncodeBoolValue(m_bArchive));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_DIRECTORY,NXMLSettings::EncodeBoolValue(m_bDirectory));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_HIDDEN,NXMLSettings::EncodeBoolValue(m_bHidden));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_READONLY,NXMLSettings::EncodeBoolValue(m_bReadOnly));
@@ -1615,10 +1601,6 @@ void CSearchDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR 
 	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_DIRECTORY) == 0)
 	{
 		m_bDirectory=NXMLSettings::DecodeBoolValue(bstrValue);
-	}
-	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_ARCHIVE) == 0)
-	{
-		m_bArchive=NXMLSettings::DecodeBoolValue(bstrValue);
 	}
 	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_HIDDEN) == 0)
 	{

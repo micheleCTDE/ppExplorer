@@ -26,9 +26,10 @@
 /* Local helpers. */
 static void	EnterAttributeIntoString(BOOL bEnter,TCHAR *String,int Pos,TCHAR chAttribute);
 
+static TCHAR *pszSizeTypes[]={_T("  B"),_T("KB"),_T("MB"),_T("GB"),_T("TB"),_T("PB")};
+
 void FormatSizeString(ULARGE_INTEGER lFileSize,TCHAR *pszFileSize,size_t cchBuf)
 {
-	TCHAR *pszSizeTypes[] = {_T("bytes"),_T("KB"),_T("MB"),_T("GB"),_T("TB"),_T("PB")};
 
 	double fFileSize=static_cast<double>(lFileSize.QuadPart);
 	int iSizeIndex=0;

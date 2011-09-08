@@ -119,8 +119,6 @@
 #define IDC_APP_EDIT_NAME               1200
 #define IDC_APP_EDIT_PARAMETERS         1201
 #define IDC_OPTION_REPLACEEXPLORER_FILESYSTEM 1202
-#define IDC_CHECK_COMPRESSED            1204
-#define IDC_CHECK_ENCRYPTED             1205
 #define IDC_APP_BUTTON_MORE             1206
 #define IDC_EDIT_FILENAMEPATTERN        1207
 #define IDC_WILDCARD_CLEAR_HISTORY      1210
@@ -149,7 +147,6 @@
 #define IDC_NCR_BG_COLOR                1248
 #define IDC_NCR_CHANGE_FG_COLOR         1249
 #define IDC_NCR_CHANGE_BG_COLOR         1250
-#define IDC_NCR_USE_BGCOLOR							1251
 #define IDC_STATIC_STATUS               1252
 #define IDC_CHECK_SEARCHSUBFOLDERS      1253
 #define IDC_STATIC_ETCHEDHORZ           1254

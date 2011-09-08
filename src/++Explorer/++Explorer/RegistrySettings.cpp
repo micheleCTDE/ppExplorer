@@ -811,17 +811,14 @@ void Explorerplusplus::LoadColorRulesFromRegistryInternal(HKEY hKey)
 		HKEY hKeyChild;
 		RegOpenKeyEx(hKey,szKeyName,0,KEY_READ,&hKeyChild);
 
-		LONG lDesc=NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Description"),
-										ColorRule.strDescription);
-		LONG lFilePattern=NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("FilenamePattern"),
-										ColorRule.strFilterPattern);
+		NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Description"),ColorRule.strDescription);
+		NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("FilenamePattern"),ColorRule.strFilterPattern);
 		NRegistrySettings::ReadDwordFromRegistry(hKeyChild,_T("Attributes"),&ColorRule.dwFilterAttributes);
 		DWORD dwType=REG_BINARY;
 		DWORD dwSize=sizeof(ColorRule.fgColor);
 		RegQueryValueEx(hKeyChild,_T("FgColor"),0,&dwType,(LPBYTE)(&ColorRule.fgColor),&dwSize);
 		RegQueryValueEx(hKeyChild,_T("BgColor"),0,&dwType,(LPBYTE)(&ColorRule.bgColor),&dwSize);
-		if (lDesc==ERROR_SUCCESS && lFilePattern==ERROR_SUCCESS)
-			m_ColorRuleList.push_back(ColorRule);
+		m_ColorRuleList.push_back(ColorRule);
 
 		RegCloseKey(hKeyChild);
 		dwKeyLength=SIZEOF_ARRAY(szKeyName);
@@ -853,8 +850,7 @@ void Explorerplusplus::SaveToolbarInformationToRegistry(void)
 		/* Use RBBIM_ID to map between windows and bands. */
 		for(i = 0;i < nBands;i++)
 		{
-			StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),
-				_T("%d"),i);
+			StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%d"),i);
 
 			ReturnValue = RegCreateKeyEx(hKey,szItemKey,0,NULL,
 				REG_OPTION_NON_VOLATILE,KEY_WRITE,
@@ -890,8 +886,7 @@ void Explorerplusplus::LoadToolbarInformationFromRegistry(void)
 
 	if(ReturnValue == ERROR_SUCCESS)
 	{
-		StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),
-			_T("%d"),i);
+		StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%d"),i);
 
 		ReturnValue = RegOpenKeyEx(hKey,szItemKey,0,KEY_READ,&hToolbarKey);
 
