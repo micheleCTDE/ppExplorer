@@ -588,9 +588,7 @@ private:
 	void					LoadApplicationToolbarFromRegistry(void);
 	void					SaveApplicationToolbarToRegistry(void);
 	void					LoadColorRulesFromRegistry(void);
-	void					LoadColorRulesFromRegistryInternal(HKEY hKey);
 	void					SaveColorRulesToRegistry(void);
-	void					SaveColorRulesToRegistryInternal(HKEY hKey,ColorRule_t *pColorRule,int iCount);
 	void					SaveToolbarInformationToRegistry(void);
 	void					LoadToolbarInformationFromRegistry(void);
 	void					SaveStateToRegistry(void);
@@ -772,9 +770,7 @@ private:
 	void					LoadApplicationToolbarFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
 	void					SaveApplicationToolbarToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
 	void					LoadColorRulesFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
-	void					LoadColorRulesFromXMLInternal(MSXML2::IXMLDOMNode *pNode);
 	void					SaveColorRulesToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
-	void					SaveColorRulesToXMLInternal(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pe,const ColorRule_t &ColorRule);
 	void					LoadToolbarInformationFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
 	void					SaveToolbarInformationToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
 	void					SaveToolbarInformationToXMLnternal(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pe);

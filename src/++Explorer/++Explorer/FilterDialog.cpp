@@ -256,7 +256,7 @@ void CFilterDialogPersistentSettings::SaveExtraXMLSettings(
 	MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
 {
 	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,REG_FILTER_PATTERN_KEY,
-		          REG_FILTER_PATTERN_ENTRY,m_FilterList);
+		          REG_FILTER_PATTERN_ENTRY,m_FilterList,true);
 }
 
 void CFilterDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)

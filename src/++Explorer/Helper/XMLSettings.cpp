@@ -169,18 +169,14 @@ const WCHAR *wszAttributeValue)
 	VariantClear(&var);
 }
 
-void NXMLSettings::AddStringListToNode(MSXML2::IXMLDOMDocument *pXMLDom,
-         MSXML2::IXMLDOMElement *pParentNode, 
-		 BSTR szKeyName, BSTR szEntryName,
-	     const std::list<std::wstring> &strList, bool bAddTabbing)
+void NXMLSettings::AddStringListToNode(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode,
+					BSTR szKeyName,BSTR szEntryName,const std::list<std::wstring> &strList, bool bAddTabbing)
 {
-	MSXML2::IXMLDOMElement *pTempNode = NULL;
+	MSXML2::IXMLDOMElement *pTempNode;
 	pXMLDom->createElement(szKeyName,&pTempNode);
-
 	TCHAR szNodeName[64];
 	int i = 0;
-
-	for each(auto str in strList)
+	for each (auto str in strList)
 	{
 		StringCchPrintf(szNodeName,SIZEOF_ARRAY(szNodeName),_T("%s%03d"),szEntryName,i++);
 		NXMLSettings::AddAttributeToNode(pXMLDom,pTempNode,szNodeName,str.c_str());
@@ -239,20 +235,17 @@ const WCHAR *szAttributeName)
 
 WCHAR *NXMLSettings::EncodeBoolValue(BOOL bValue)
 {
-	static WCHAR	yes[] = L"yes";
-	static WCHAR	no[] = L"no";
-
+	static WCHAR yes[]=_T("yes");
+	static WCHAR no[]=_T("no");
 	if(bValue)
 		return yes;
-
 	return no;
 }
 
 BOOL NXMLSettings::DecodeBoolValue(WCHAR *wszValue)
 {
-	if(lstrcmp(wszValue,L"yes") == 0)
+	if (lstrcmp(wszValue,L"yes")==0)
 		return TRUE;
-
 	return FALSE;
 }
 
@@ -269,147 +262,6 @@ WCHAR *NXMLSettings::EncodeIntValue(int iValue)
 int NXMLSettings::DecodeIntValue(WCHAR *wszValue)
 {
 	return _wtoi(wszValue);
-}
-
-COLORREF NXMLSettings::ReadXMLColorData(MSXML2::IXMLDOMNode *pNode)
-{
-	MSXML2::IXMLDOMNode			*pChildNode = NULL;
-	MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
-	BSTR						bstrName;
-	BSTR						bstrValue;
-	long						lChildNodes;
-	BYTE						r = 0;
-	BYTE						g = 0;
-	BYTE						b = 0;
-	long						i = 0;
-
-	pNode->get_attributes(&am);
-
-	am->get_length(&lChildNodes);
-
-	/* RGB data requires three attributes (R,G,B). */
-	/*if(lChildNodes != 3)*/
-
-	/* Attribute name should be one of: r,g,b
-	Attribute value should be a value between
-	0x00 and 0xFF.
-	Although color values have a bound, it does
-	not need to be checked for, as each color
-	value is a byte, and can only hold values
-	between 0x00 and 0xFF. */
-	for(i = 1;i < lChildNodes;i++)
-	{
-		am->get_item(i,&pChildNode);
-
-		/* Element name. */
-		pChildNode->get_nodeName(&bstrName);
-
-		/* Element value. */
-		pChildNode->get_text(&bstrValue);
-
-		if(lstrcmp(bstrName,L"r") == 0)
-			r = (BYTE)NXMLSettings::DecodeIntValue(bstrValue);
-		else if(lstrcmp(bstrName,L"g") == 0)
-			g = (BYTE)NXMLSettings::DecodeIntValue(bstrValue);
-		else if(lstrcmp(bstrName,L"b") == 0)
-			b = (BYTE)NXMLSettings::DecodeIntValue(bstrValue);
-	}
-
-	return RGB(r,g,b);
-}
-
-Gdiplus::Color NXMLSettings::ReadXMLColorData2(MSXML2::IXMLDOMNode *pNode)
-{
-	MSXML2::IXMLDOMNode			*pChildNode = NULL;
-	MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
-	Gdiplus::Color				color;
-	BSTR						bstrName;
-	BSTR						bstrValue;
-	long						lChildNodes;
-	BYTE						r = 0;
-	BYTE						g = 0;
-	BYTE						b = 0;
-	long						i = 0;
-
-	pNode->get_attributes(&am);
-
-	am->get_length(&lChildNodes);
-
-	/* RGB data requires three attributes (R,G,B). */
-	/*if(lChildNodes != 3)*/
-
-	/* Attribute name should be one of: r,g,b
-	Attribute value should be a value between 0x00 and 0xFF. */
-	for(i = 1;i < lChildNodes;i++)
-	{
-		am->get_item(i,&pChildNode);
-
-		/* Element name. */
-		pChildNode->get_nodeName(&bstrName);
-
-		/* Element value. */
-		pChildNode->get_text(&bstrValue);
-
-		if(lstrcmp(bstrName,L"r") == 0)
-			r = (BYTE)NXMLSettings::DecodeIntValue(bstrValue);
-		else if(lstrcmp(bstrName,L"g") == 0)
-			g = (BYTE)NXMLSettings::DecodeIntValue(bstrValue);
-		else if(lstrcmp(bstrName,L"b") == 0)
-			b = (BYTE)NXMLSettings::DecodeIntValue(bstrValue);
-	}
-
-	color = Gdiplus::Color(r,g,b);
-
-	return color;
-}
-
-HFONT NXMLSettings::ReadXMLFontData(MSXML2::IXMLDOMNode *pNode)
-{
-	MSXML2::IXMLDOMNode			*pChildNode = NULL;
-	MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
-	LOGFONT						FontInfo;
-	BSTR						bstrName;
-	BSTR						bstrValue;
-	long						lChildNodes;
-	long						i = 0;
-
-	pNode->get_attributes(&am);
-
-	am->get_length(&lChildNodes);
-
-	for(i = 1;i < lChildNodes;i++)
-	{
-		am->get_item(i,&pChildNode);
-
-		pChildNode->get_nodeName(&bstrName);
-		pChildNode->get_text(&bstrValue);
-
-		if(lstrcmp(bstrName,L"Height") == 0)
-			FontInfo.lfHeight = NXMLSettings::DecodeIntValue(bstrValue);
-		else if(lstrcmp(bstrName,L"Width") == 0)
-			FontInfo.lfWidth = NXMLSettings::DecodeIntValue(bstrValue);
-		else if(lstrcmp(bstrName,L"Weight") == 0)
-			FontInfo.lfWeight = NXMLSettings::DecodeIntValue(bstrValue);
-		else if(lstrcmp(bstrName,L"Italic") == 0)
-			FontInfo.lfItalic = (BYTE)NXMLSettings::DecodeBoolValue(bstrValue);
-		else if(lstrcmp(bstrName,L"Underline") == 0)
-			FontInfo.lfUnderline = (BYTE)NXMLSettings::DecodeBoolValue(bstrValue);
-		else if(lstrcmp(bstrName,L"Strikeout") == 0)
-			FontInfo.lfStrikeOut = (BYTE)NXMLSettings::DecodeBoolValue(bstrValue);
-		else if(lstrcmp(bstrName,L"Font") == 0)
-			StringCchCopy(FontInfo.lfFaceName,SIZEOF_ARRAY(FontInfo.lfFaceName),bstrValue);
-	}
-
-	FontInfo.lfWeight			= FW_MEDIUM;
-	FontInfo.lfCharSet			= DEFAULT_CHARSET;
-	FontInfo.lfClipPrecision	= CLIP_DEFAULT_PRECIS;
-	FontInfo.lfEscapement		= 0;
-	FontInfo.lfOrientation		= 0;
-	FontInfo.lfOutPrecision		= OUT_DEFAULT_PRECIS;
-	FontInfo.lfPitchAndFamily	= FIXED_PITCH|FF_MODERN;
-	FontInfo.lfQuality			= PROOF_QUALITY;
-
-	return CreateFontIndirect(&FontInfo);
 }
 
 void NXMLSettings::ReleaseDOMElement(MSXML2::IXMLDOMElement **ppDOMElement)

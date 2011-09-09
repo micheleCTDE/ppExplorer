@@ -1561,7 +1561,7 @@ void CSearchDialogPersistentSettings::SaveExtraXMLSettings(
 	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,REG_SEARCH_DIRECTORY_KEY,
 						REG_SEARCH_DIRECTORY_ENTRY,m_SearchDirectories,false);
 	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,REG_SEARCH_FILENAME_KEY,
-						REG_SEARCH_FILENAME_ENTRY,m_SearchPatterns);
+						REG_SEARCH_FILENAME_ENTRY,m_SearchPatterns,true);
 }
 
 void CSearchDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)

@@ -1085,23 +1085,19 @@ void Explorerplusplus::LoadApplicationToolbarFromXML(MSXML2::IXMLDOMDocument *pX
 
 	MSXML2::IXMLDOMNodeList	*pNodes = NULL;
 	pXMLDom->selectNodes(_T("//ApplicationToolbar/*"),&pNodes);
-
 	if(!pNodes)
 		return;
 
 	long lNodeNum;
 	pNodes->get_length(&lNodeNum);
-
 	for (int j=0; j<lNodeNum; j++)
 	{
 		MSXML2::IXMLDOMNode *pNode = NULL;
 		pNodes->get_item(j, &pNode);
-
 		if (pNode)
 		{
 			MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
 			pNode->get_attributes(&am);
-
 			if(am)
 			{
 				long nAttributeNodes;
@@ -1111,12 +1107,10 @@ void Explorerplusplus::LoadApplicationToolbarFromXML(MSXML2::IXMLDOMDocument *pX
 				BOOL bShowNameOnToolbar = FALSE;
 				bool bName=false, bCommand=false; 
 				bool bParameters=false, bShowOnTB=false;
-
-				for(int i = 0;i < nAttributeNodes;i++)
+				for (int i=0; i<nAttributeNodes; i++)
 				{
 					MSXML2::IXMLDOMNode *pAttribNode = NULL;
 					am->get_item(i, &pAttribNode);
-
 					if (pAttribNode)
 					{
 						BSTR bAttribName;
@@ -1128,22 +1122,22 @@ void Explorerplusplus::LoadApplicationToolbarFromXML(MSXML2::IXMLDOMDocument *pX
 						if(lstrcmpi(bAttribName,L"Name") == 0)
 						{
 							StringCchCopy(szName,SIZEOF_ARRAY(szName),bAttribValue);
-							bName = true;
+							bName=true;
 						}
 						else if(lstrcmpi(bAttribName,L"Command") == 0)
 						{
 							StringCchCopy(szCommand,SIZEOF_ARRAY(szCommand),bAttribValue);
-							bCommand = true;
+							bCommand=true;
 						}
 						else if(lstrcmpi(bAttribName,L"Parameters") == 0)
 						{
 							StringCchCopy(szParameters,SIZEOF_ARRAY(szParameters),bAttribValue);
-							bParameters = true;
+							bParameters=true;
 						}
 						else if(lstrcmpi(bAttribName,L"ShowNameOnToolbar") == 0)
 						{
 							bShowNameOnToolbar = NXMLSettings::DecodeBoolValue(bAttribValue);
-							bShowOnTB = true;
+							bShowOnTB=true;
 						}
 	
 						NXMLSettings::ReleaseNode(&pAttribNode);
@@ -1154,19 +1148,16 @@ void Explorerplusplus::LoadApplicationToolbarFromXML(MSXML2::IXMLDOMDocument *pX
 				{
 					ApplicationToolbarAddItem(szName,szCommand,szParameters,bShowNameOnToolbar);
 				}
-
 				NXMLSettings::ReleaseNamedNodeMap(&am);
 			}
-
 			NXMLSettings::ReleaseNode(&pNode);
 		}
 	}
-	
 	NXMLSettings::ReleaseNodeList(&pNodes);
 }
 
 void Explorerplusplus::SaveApplicationToolbarToXML(MSXML2::IXMLDOMDocument *pXMLDom,
-MSXML2::IXMLDOMElement *pRoot)
+									MSXML2::IXMLDOMElement *pRoot)
 {
 	MSXML2::IXMLDOMElement		*pe = NULL;
 
@@ -1202,148 +1193,95 @@ MSXML2::IXMLDOMElement *pRoot)
 
 void Explorerplusplus::LoadColorRulesFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 {
-	MSXML2::IXMLDOMNodeList		*pNodes = NULL;
-	MSXML2::IXMLDOMNode			*pNode = NULL;
-	BSTR						bstr = NULL;
-	HRESULT						hr;
+	m_ColorRuleList.clear();
+	if (!pXMLDom)
+		return;
 
-	if(!pXMLDom)
-		goto clean;
+	MSXML2::IXMLDOMNodeList	*pNodes;
+	pXMLDom->selectNodes(_T("//ColorRules/*"),&pNodes);
+	if (!pNodes)
+		return;
 
-	bstr = SysAllocString(L"//ColorRule");
-	hr = pXMLDom->selectSingleNode(bstr,&pNode);
-
-	if(hr == S_OK)
+	long length;
+	pNodes->get_length(&length);
+	for (long i=0; i<length; i++)
 	{
-		m_ColorRuleList.clear();
-		LoadColorRulesFromXMLInternal(pNode);
+		MSXML2::IXMLDOMNode	*pNode;
+		pNodes->get_item(i,&pNode);
+		if (pNode)
+		{
+			ColorRule_t	ColorRule;
+			BYTE FgR=0, FgG=0, FgB=0, BgR=0, BgG=0, BgB=0;
+			MSXML2::IXMLDOMNamedNodeMap	*am;
+			pNode->get_attributes(&am);
+			if (am)
+			{
+				long nAttributeNodes;
+				am->get_length(&nAttributeNodes);
+				for (int i=0; i<nAttributeNodes; i++)
+				{
+					MSXML2::IXMLDOMNode *pAttributeNode;
+					am->get_item(i,&pAttributeNode);
+
+					BSTR bstrName, bstrValue;
+					pAttributeNode->get_nodeName(&bstrName);
+					pAttributeNode->get_text(&bstrValue);
+					if (lstrcmpi(bstrName,_T("Description"))==0)
+						ColorRule.strDescription=_bstr_t(bstrValue);
+					else if (lstrcmpi(bstrName,_T("Pattern"))==0)
+						ColorRule.strFilterPattern=_bstr_t(bstrValue);
+					else if (lstrcmpi(bstrName,L"Attributes")==0)
+						ColorRule.dwFilterAttributes=NXMLSettings::DecodeIntValue(bstrValue);
+					else if (lstrcmpi(bstrName,L"FgColorR")==0)
+						FgR=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
+					else if (lstrcmpi(bstrName,L"FgColorG")==0)
+						FgG=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
+					else if (lstrcmpi(bstrName,L"FgColorB")==0)
+						FgB=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
+					else if (lstrcmpi(bstrName,L"BgColorR")==0)
+						BgR=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
+					else if (lstrcmpi(bstrName,L"BgColorG")==0)
+						BgG=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
+					else if (lstrcmpi(bstrName,L"BgColorB")==0)
+						BgB=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
+
+					NXMLSettings::ReleaseNode(&pAttributeNode);
+				}
+				ColorRule.fgColor=RGB(FgR,FgG,FgB);
+				ColorRule.bgColor=RGB(BgR,BgG,BgB);
+				m_ColorRuleList.push_back(ColorRule);
+				NXMLSettings::ReleaseNamedNodeMap(&am);
+			}
+			NXMLSettings::ReleaseNode(&pNode);
+		}
 	}
-
-clean:
-	if (bstr) SysFreeString(bstr);
-	if (pNodes) pNodes->Release();
-	if (pNode) pNode->Release();
-
+	NXMLSettings::ReleaseNodeList(&pNodes);
 	return;
 }
 
-void Explorerplusplus::LoadColorRulesFromXMLInternal(MSXML2::IXMLDOMNode *pNode)
+void Explorerplusplus::SaveColorRulesToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot)
 {
-	ColorRule_t	ColorRule;
-	BYTE FgR=0, FgG=0, FgB=0, BgR=0, BgG=0, BgB=0;
-
-	MSXML2::IXMLDOMNamedNodeMap	*am;
-	pNode->get_attributes(&am);
-	if (!am)
-		return;
-
-	long nAttributeNodes;
-	am->get_length(&nAttributeNodes);
-	for (int i=0; i<nAttributeNodes; i++)
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pRoot);
+	MSXML2::IXMLDOMElement *pe;
+	pXMLDom->createElement(_T("ColorRules"),&pe);
+	for each (ColorRule_t ColorRule in m_ColorRuleList)
 	{
-		MSXML2::IXMLDOMNode *pAttributeNode;
-		am->get_item(i,&pAttributeNode);
-
-		BSTR bstrName, bstrValue;
-		pAttributeNode->get_nodeName(&bstrName);
-		pAttributeNode->get_text(&bstrValue);
-		if (lstrcmpi(bstrName,_T("Description"))==0)
-			ColorRule.strDescription=_bstr_t(bstrValue);
-		else if (lstrcmpi(bstrName,_T("FilenamePattern"))==0)
-			ColorRule.strFilterPattern=_bstr_t(bstrValue);
-		else if (lstrcmpi(bstrName,L"Attributes")==0)
-			ColorRule.dwFilterAttributes=NXMLSettings::DecodeIntValue(bstrValue);
-		else if (lstrcmpi(bstrName,L"FgColorR")==0)
-			FgR=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
-		else if (lstrcmpi(bstrName,L"FgColorG")==0)
-			FgG=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
-		else if (lstrcmpi(bstrName,L"FgColorB")==0)
-			FgB=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
-		else if (lstrcmpi(bstrName,L"BgColorR")==0)
-			BgR=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
-		else if (lstrcmpi(bstrName,L"BgColorG")==0)
-			BgG=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
-		else if (lstrcmpi(bstrName,L"BgColorB")==0)
-			BgB=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
-
-		NXMLSettings::ReleaseNode(&pAttributeNode);
+		NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pe);
+		MSXML2::IXMLDOMElement *pParentNode;
+		NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("Description"),ColorRule.strDescription.c_str());
+		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Pattern"),ColorRule.strFilterPattern.c_str());
+		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Attributes"),NXMLSettings::EncodeIntValue(ColorRule.dwFilterAttributes));
+		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FgColorR"),NXMLSettings::EncodeIntValue(GetRValue(ColorRule.fgColor)));
+		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FgColorG"),NXMLSettings::EncodeIntValue(GetGValue(ColorRule.fgColor)));
+		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FgColorB"),NXMLSettings::EncodeIntValue(GetBValue(ColorRule.fgColor)));
+		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("BgColorR"),NXMLSettings::EncodeIntValue(GetRValue(ColorRule.bgColor)));
+		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("BgColorG"),NXMLSettings::EncodeIntValue(GetGValue(ColorRule.bgColor)));
+		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("BgColorB"),NXMLSettings::EncodeIntValue(GetBValue(ColorRule.bgColor)));
+		NXMLSettings::ReleaseDOMElement(&pParentNode);
 	}
-	NXMLSettings::ReleaseNamedNodeMap(&am);
-
-	ColorRule.fgColor=RGB(FgR,FgG,FgB);
-	ColorRule.bgColor=RGB(BgR,BgG,BgB);
-	m_ColorRuleList.push_back(ColorRule);
-
-	MSXML2::IXMLDOMNode	*pNextSibling;
-	pNode->get_nextSibling(&pNextSibling);
-	if (pNextSibling)
-	{
-		if (pNextSibling->get_nextSibling(&pNextSibling)==S_OK)
-			LoadColorRulesFromXMLInternal(pNextSibling);
-	}
-}
-
-void Explorerplusplus::SaveColorRulesToXML(MSXML2::IXMLDOMDocument *pXMLDom,
-MSXML2::IXMLDOMElement *pRoot)
-{
-	MSXML2::IXMLDOMElement		*pe = NULL;
-	BSTR						bstr_wsnt = SysAllocString(L"\n\t");
-	BSTR						bstr;
-
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsnt,pRoot);
-
-	bstr = SysAllocString(L"ColorRules");
-	pXMLDom->createElement(bstr,&pe);
-	SysFreeString(bstr);
-	bstr = NULL;
-
-	for each(auto ColorRule in m_ColorRuleList)
-	{
-		SaveColorRulesToXMLInternal(pXMLDom,pe,ColorRule);
-	}
-
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsnt,pe);
-
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pe);
 	NXMLSettings::AppendChildToParent(pe, pRoot);
-	pe->Release();
-	pe = NULL;
-
-	SysFreeString(bstr_wsnt);
-}
-
-void Explorerplusplus::SaveColorRulesToXMLInternal(MSXML2::IXMLDOMDocument *pXMLDom,
-	MSXML2::IXMLDOMElement *pe,const ColorRule_t &ColorRule)
-{
-	MSXML2::IXMLDOMElement		*pParentNode = NULL;
-	BSTR						bstr_wsntt = SysAllocString(L"\n\t\t");
-	BSTR						bstr_indent;
-	WCHAR						wszIndent[128];
-	static int					iIndent = 2;
-	int							i = 0;
-
-	StringCchPrintf(wszIndent,SIZEOF_ARRAY(wszIndent),L"\n");
-
-	for(i = 0;i < iIndent;i++)
-		StringCchCat(wszIndent,SIZEOF_ARRAY(wszIndent),L"\t");
-
-	bstr_indent = SysAllocString(wszIndent);
-
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_indent,pe);
-
-	SysFreeString(bstr_indent);
-	bstr_indent = NULL;
-
-	NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("ColorRule"),ColorRule.strDescription.c_str());
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilenamePattern"),ColorRule.strFilterPattern.c_str());
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Attributes"),NXMLSettings::EncodeIntValue(ColorRule.dwFilterAttributes));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("r"),NXMLSettings::EncodeIntValue(GetRValue(ColorRule.fgColor)));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("g"),NXMLSettings::EncodeIntValue(GetGValue(ColorRule.fgColor)));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("b"),NXMLSettings::EncodeIntValue(GetBValue(ColorRule.fgColor)));
-
-	pParentNode->Release();
-	pParentNode = NULL;
-
-	SysFreeString(bstr_wsntt);
+	NXMLSettings::ReleaseDOMElement(&pe);
 }
 
 void Explorerplusplus::LoadToolbarInformationFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
@@ -1497,32 +1435,29 @@ MSXML2::IXMLDOMElement *pe)
 
 void Explorerplusplus::LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 {
-	MSXML2::IXMLDOMNodeList	*pNodes = NULL;
-	long length;
-
 	if(!pXMLDom)
 		return;
 
+	MSXML2::IXMLDOMNodeList	*pNodes;
 	pXMLDom->selectNodes(_T("//State/*"),&pNodes);
-
 	if (!pNodes)
 		return;
 
+	long length;
 	pNodes->get_length(&length);
-
-	for(long i = 0;i < length;i++)
+	for (int i=0; i<length;i++)
 	{
-		MSXML2::IXMLDOMNode	*pNode = NULL;
+		MSXML2::IXMLDOMNode	*pNode;
 		pNodes->get_item(i,&pNode);
 
 		if (pNode)
 		{
-			MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
+			MSXML2::IXMLDOMNamedNodeMap	*am;
 			pNode->get_attributes(&am);
 
 			if (am)
 			{
-				MSXML2::IXMLDOMNode	*pChildNode = NULL;
+				MSXML2::IXMLDOMNode	*pChildNode;
 				am->get_item(0,&pChildNode);
 
 				if (pChildNode)

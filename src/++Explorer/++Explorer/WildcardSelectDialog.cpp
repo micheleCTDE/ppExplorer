@@ -257,7 +257,7 @@ void CWildcardSelectDialogPersistentSettings::SaveExtraXMLSettings(
 	MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
 {
 	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode, REG_WILDCARD_PATTERN_KEY,
-					REG_WILDCARD_PATTERN_ENTRY, m_PatternList);
+					REG_WILDCARD_PATTERN_ENTRY, m_PatternList,true);
 }
 
 void CWildcardSelectDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)

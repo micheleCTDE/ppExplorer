@@ -482,8 +482,7 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 
 	if(ReturnValue == ERROR_SUCCESS)
 	{
-		StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),
-			_T("%d"),i);
+		StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%d"),i);
 
 		ReturnValue = RegOpenKeyEx(hKey,szItemKey,0,KEY_READ,&hTabKey);
 
@@ -702,23 +701,17 @@ void Explorerplusplus::SaveApplicationToolbarToRegistry(void)
 void Explorerplusplus::LoadApplicationToolbarFromRegistry(void)
 {
 	HKEY hKey;
-	LONG res;
-
-	res = RegOpenKeyEx(HKEY_CURRENT_USER,REG_APPLICATIONS_KEY,0,KEY_READ,&hKey);
-
-	if(res == ERROR_SUCCESS)
+	if (RegOpenKeyEx(HKEY_CURRENT_USER,REG_APPLICATIONS_KEY,0,KEY_READ,&hKey)==ERROR_SUCCESS)
 	{
 		int i=0;
-
+		LONG res;
 		do
 		{
-			HKEY	hKeyChild;
+			HKEY hKeyChild;
 			TCHAR	szKeyName[256];
-
 			StringCchPrintf(szKeyName,SIZEOF_ARRAY(szKeyName),_T("%03d"),i);
-			res = RegOpenKeyEx(hKey,szKeyName,0,KEY_READ,&hKeyChild);
-
-			if(res == ERROR_SUCCESS)
+			res=RegOpenKeyEx(hKey,szKeyName,0,KEY_READ,&hKeyChild);
+			if (res==ERROR_SUCCESS)
 			{
 				TCHAR	szName[512], szCommand[512], szParameters[512];
 				BOOL	bShowNameOnToolbar;
@@ -739,12 +732,10 @@ void Explorerplusplus::LoadApplicationToolbarFromRegistry(void)
 					/* Create the application button. */
 					ApplicationToolbarAddItem(szName,szCommand,szParameters,bShowNameOnToolbar);
 				}
-
 				RegCloseKey(hKeyChild);
-
 				i++;
 			}
-		} while(res == ERROR_SUCCESS);
+		} while (res==ERROR_SUCCESS);
 		
 		RegCloseKey(hKey);
 	}
@@ -757,71 +748,58 @@ void Explorerplusplus::SaveColorRulesToRegistry(void)
 
 	int iCount=0;
 	HKEY hKey;
-	DWORD Disposition;
 	LONG lRes=RegCreateKeyEx(HKEY_CURRENT_USER,REG_COLORS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,
-													 KEY_WRITE,NULL,&hKey,&Disposition);
+													 KEY_WRITE,NULL,&hKey,NULL);
 	if (lRes==ERROR_SUCCESS)
 	{
 		for each(auto ColorRule in m_ColorRuleList)
 		{
-			SaveColorRulesToRegistryInternal(hKey,&ColorRule,iCount);
+			HKEY hKeyChild;
+			TCHAR szKeyName[8];
+			StringCchPrintf(szKeyName,SIZEOF_ARRAY(szKeyName),_T("%03d"),iCount);
+			RegCreateKeyEx(hKey,szKeyName,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKeyChild,NULL);
+			NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("Description"),ColorRule.strDescription.c_str());
+			NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("FilenamePattern"),ColorRule.strFilterPattern.c_str());
+			NRegistrySettings::SaveDwordToRegistry(hKeyChild,_T("Attributes"),ColorRule.dwFilterAttributes);
+			RegSetValueEx(hKeyChild,_T("FgColor"),0,REG_BINARY,(LPBYTE)(&ColorRule.fgColor),sizeof(ColorRule.fgColor));
+			RegSetValueEx(hKeyChild,_T("BgColor"),0,REG_BINARY,(LPBYTE)(&ColorRule.bgColor),sizeof(ColorRule.bgColor));
+			RegCloseKey(hKeyChild);
 			iCount++;
 		}
 		RegCloseKey(hKey);
 	}
 }
 
-void Explorerplusplus::SaveColorRulesToRegistryInternal(HKEY hKey,ColorRule_t *pColorRule,int iCount)
-{
-	HKEY hKeyChild;
-	TCHAR szKeyName[32];
-	DWORD Disposition;
-	_itow_s(iCount,szKeyName,SIZEOF_ARRAY(szKeyName),10);
-	RegCreateKeyEx(hKey,szKeyName,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKeyChild,&Disposition);
-
-	NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("Description"),pColorRule->strDescription.c_str());
-	NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("FilenamePattern"),pColorRule->strFilterPattern.c_str());
-	NRegistrySettings::SaveDwordToRegistry(hKeyChild,_T("Attributes"),pColorRule->dwFilterAttributes);
-	RegSetValueEx(hKeyChild,_T("FgColor"),0,REG_BINARY,(LPBYTE)(&pColorRule->fgColor),sizeof(pColorRule->fgColor));
-	RegSetValueEx(hKeyChild,_T("BgColor"),0,REG_BINARY,(LPBYTE)(&pColorRule->bgColor),sizeof(pColorRule->bgColor));
-
-	RegCloseKey(hKeyChild);
-}
-
 void Explorerplusplus::LoadColorRulesFromRegistry(void)
 {
+	m_ColorRuleList.clear();
 	HKEY hKey;
 	if (RegOpenKeyEx(HKEY_CURRENT_USER,REG_COLORS_KEY,0,KEY_READ,&hKey)==ERROR_SUCCESS)
 	{
-		m_ColorRuleList.clear();
-		LoadColorRulesFromRegistryInternal(hKey);
+		int i=0;
+		LONG res;
+		do
+		{
+			HKEY hKeyChild;
+			TCHAR	szKeyName[256];
+			StringCchPrintf(szKeyName,SIZEOF_ARRAY(szKeyName),_T("%03d"),i);
+			res=RegOpenKeyEx(hKey,szKeyName,0,KEY_READ,&hKeyChild);
+			if (res==ERROR_SUCCESS)
+			{
+				ColorRule_t ColorRule;
+				NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Description"),ColorRule.strDescription);
+				NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("FilenamePattern"),ColorRule.strFilterPattern);
+				NRegistrySettings::ReadDwordFromRegistry(hKeyChild,_T("Attributes"),&ColorRule.dwFilterAttributes);
+				DWORD dwType=REG_BINARY;
+				DWORD dwSize=sizeof(ColorRule.fgColor);
+				RegQueryValueEx(hKeyChild,_T("FgColor"),0,&dwType,(LPBYTE)(&ColorRule.fgColor),&dwSize);
+				RegQueryValueEx(hKeyChild,_T("BgColor"),0,&dwType,(LPBYTE)(&ColorRule.bgColor),&dwSize);
+				m_ColorRuleList.push_back(ColorRule);
+				RegCloseKey(hKeyChild);
+				i++;
+			}
+		} while (res==ERROR_SUCCESS);
 		RegCloseKey(hKey);
-	}
-}
-
-void Explorerplusplus::LoadColorRulesFromRegistryInternal(HKEY hKey)
-{
-	TCHAR szKeyName[256];
-	DWORD dwIndex=0;
-	DWORD dwKeyLength=SIZEOF_ARRAY(szKeyName);
-
-	while (RegEnumKeyEx(hKey,dwIndex++,szKeyName,&dwKeyLength,NULL,NULL,NULL,NULL)==ERROR_SUCCESS)
-	{
-		ColorRule_t ColorRule;
-		HKEY hKeyChild;
-		RegOpenKeyEx(hKey,szKeyName,0,KEY_READ,&hKeyChild);
-
-		NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Description"),ColorRule.strDescription);
-		NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("FilenamePattern"),ColorRule.strFilterPattern);
-		NRegistrySettings::ReadDwordFromRegistry(hKeyChild,_T("Attributes"),&ColorRule.dwFilterAttributes);
-		DWORD dwType=REG_BINARY;
-		DWORD dwSize=sizeof(ColorRule.fgColor);
-		RegQueryValueEx(hKeyChild,_T("FgColor"),0,&dwType,(LPBYTE)(&ColorRule.fgColor),&dwSize);
-		RegQueryValueEx(hKeyChild,_T("BgColor"),0,&dwType,(LPBYTE)(&ColorRule.bgColor),&dwSize);
-		m_ColorRuleList.push_back(ColorRule);
-
-		RegCloseKey(hKeyChild);
-		dwKeyLength=SIZEOF_ARRAY(szKeyName);
 	}
 }
 
