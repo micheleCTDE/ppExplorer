@@ -236,18 +236,18 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bSynchronizeTreeviewUNCPath=FALSE;
 
 	/* Window states. */
-	m_bShowFolders					= TRUE;
-	m_bShowAddressBar				= TRUE;
-	m_bShowMainToolbar				= TRUE;
-	m_bShowBookmarksToolbar			= FALSE;
-	m_bShowDrivesToolbar			= TRUE;
-	m_bShowApplicationToolbar		= FALSE;
-	m_bLockToolbars					= TRUE;
-	m_TreeViewWidth					= DEFAULT_TREEVIEW_WIDTH;
+	m_bShowFolders						=TRUE;
+	m_bShowAddressBar					=TRUE;
+	m_bShowMainToolbar				=TRUE;
+	m_bShowBookmarksToolbar		=FALSE;
+	m_bShowDrivesToolbar			=TRUE;
+	m_bShowApplicationToolbar	=FALSE;
+	m_bLockToolbars						=TRUE;
+	m_TreeViewWidth						=DEFAULT_TREEVIEW_WIDTH;
 
 	/* Global options. */
-	m_bHideRecycleBinGlobal			= FALSE;
-	m_bHideSysVolInfoGlobal			= FALSE;
+	m_bHideRecycleBinGlobal=false;
+	m_bHideSysVolInfoGlobal=false;
 }
 
 HMENU Explorerplusplus::CreateRebarHistoryMenu(BOOL bBack)

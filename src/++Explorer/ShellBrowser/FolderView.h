@@ -71,8 +71,8 @@ struct InitialSettings_t
 	BOOL	bApplyFilter;
 	bool	bFilterCaseSensitive;
 	BOOL	bFilterUseRegex;
-	BOOL	bHideRecycleBin;
-	BOOL	bHideSysVolInfo;
+	bool	bHideRecycleBin;
+	bool	bHideSysVolInfo;
 	BOOL	bForceSize;
 	TCHAR	szFilterPattern[512];
 
@@ -420,9 +420,10 @@ public:
 	// Dragging support
 	BOOL				QueryDragging(void);
 
-	// Option support
-	void				SetHideRecycleBin(BOOL bHideRecycleBin);
-	void				SetHideSysVolInfo(BOOL bHideSysVolInfo);
+	// --- Public members ---
+	bool				m_bHideRecycleBin;
+	bool				m_bHideSysVolInfo;
+
 
 private:
 
@@ -438,11 +439,11 @@ private:
 	int					BrowseVirtualFolder(TCHAR *szParsingName);
 	int					BrowseVirtualFolder(LPITEMIDLIST pidlDirectory);
 	HRESULT			ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,BOOL *bWriteHistory);
-	void inline	InsertAwaitingItems(BOOL bInsertIntoGroup);
-	BOOL				IsFileFiltered(int iItemInternal);
-	HRESULT inline	AddItemInternal(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName,int iItemIndex,BOOL bPosition);
-	HRESULT inline	AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition);
-	int inline	SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName);
+	void				InsertAwaitingItems(BOOL bInsertIntoGroup);
+	bool				IsFileFiltered(int iItemInternal);
+	HRESULT			AddItemInternal(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName,int iItemIndex,BOOL bPosition);
+	HRESULT			AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition);
+	int					SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName);
 	void				CheckFolderLockState(TCHAR *szParsingPath);
 	void				ResetFolderMemoryAllocations(void);
 	void				SetCurrentViewModeInternal(DWORD ViewMode);
@@ -610,8 +611,6 @@ private:
 	BOOL				m_bAutoArrange;
 	BOOL				m_bShowInGroups;
 	bool				m_bSortAscending;
-	BOOL				m_bHideRecycleBin;
-	BOOL				m_bHideSysVolInfo;
 
 	/* ID. */
 	int					m_ID;

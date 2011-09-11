@@ -759,7 +759,7 @@ void Explorerplusplus::SaveColorRulesToRegistry(void)
 			StringCchPrintf(szKeyName,SIZEOF_ARRAY(szKeyName),_T("%03d"),iCount);
 			RegCreateKeyEx(hKey,szKeyName,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKeyChild,NULL);
 			NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("Description"),ColorRule.strDescription.c_str());
-			NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("FilenamePattern"),ColorRule.strFilterPattern.c_str());
+			NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("Pattern"),ColorRule.strFilterPattern.c_str());
 			NRegistrySettings::SaveDwordToRegistry(hKeyChild,_T("Attributes"),ColorRule.dwFilterAttributes);
 			RegSetValueEx(hKeyChild,_T("FgColor"),0,REG_BINARY,(LPBYTE)(&ColorRule.fgColor),sizeof(ColorRule.fgColor));
 			RegSetValueEx(hKeyChild,_T("BgColor"),0,REG_BINARY,(LPBYTE)(&ColorRule.bgColor),sizeof(ColorRule.bgColor));
@@ -788,7 +788,7 @@ void Explorerplusplus::LoadColorRulesFromRegistry(void)
 			{
 				ColorRule_t ColorRule;
 				NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Description"),ColorRule.strDescription);
-				NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("FilenamePattern"),ColorRule.strFilterPattern);
+				NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Pattern"),ColorRule.strFilterPattern);
 				NRegistrySettings::ReadDwordFromRegistry(hKeyChild,_T("Attributes"),&ColorRule.dwFilterAttributes);
 				DWORD dwType=REG_BINARY;
 				DWORD dwSize=sizeof(ColorRule.fgColor);

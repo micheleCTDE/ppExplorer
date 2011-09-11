@@ -23,17 +23,15 @@ public:
 
 	CMyTreeView(HWND hTreeView,HWND hParent,IDirectoryMonitor *pDirMon,HANDLE hIconsThread);
 	~CMyTreeView();
+	static void		DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,void *pData);
 
-	/* Drop source functions. */
-	HRESULT _stdcall	QueryContinueDrag(BOOL fEscapePressed,DWORD gfrKeyState);
-	HRESULT _stdcall	GiveFeedback(DWORD dwEffect);
-
-	/* User functions. */
+	// User functions
 	LRESULT CALLBACK	TreeViewProc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam);
 	HRESULT				AddDirectory(HTREEITEM hParent,TCHAR *szParsingPath);
 	HRESULT				AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory);
 	void					AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
 	LPITEMIDLIST	BuildPath(HTREEITEM hTreeItem);
+	int CALLBACK	CompareItems(LPARAM lParam1,LPARAM lParam2);
 	void					EraseItems(HTREEITEM hParent);
 	TVHITTESTINFO	GetHitItem();
 	HTREEITEM			LocateDeletedItem(IN TCHAR *szFullFileName);
@@ -41,6 +39,7 @@ public:
 	HTREEITEM			LocateItem(LPITEMIDLIST pidlDirectory);
 	HTREEITEM			LocateItemByPath(TCHAR *szItemPath,BOOL bExpand);
 	HTREEITEM			LocateItemOnDesktopTree(TCHAR *szFullFileName);
+	void					MonitorDrivePublic(TCHAR *szDrive);
 	BOOL					QueryDragging(void);
 	void					RefreshAllIcons(void);
 	void					RefreshNode(HTREEITEM hItem);
@@ -50,79 +49,77 @@ public:
 	void					SelectPreviousItem(void);
 	void					SelectNextItem(void);
 	void					SelectItemRelativePos(const int iPosition);
-	void					SetHideRecycleBin(BOOL bHideRecycleBin);
-	void					SetHideSysVolInfo(BOOL bHideSysVolInfo);
 	DWORD WINAPI	Thread_AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
 	DWORD WINAPI	Thread_SubFolders(LPVOID pParam);
 	void					ToggleNode(HTREEITEM hItem);
 	void					ToggleNode(const TCHAR *pszParsingPath);
 	void					ToggleSelectedNode(void);
 
-	/* Sorting. */
-	int CALLBACK	CompareItems(LPARAM lParam1,LPARAM lParam2);
-
-	static void		DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,void *pData);
-
-	/* Drag and Drop. */
+	// Drag and Drop
 	HRESULT _stdcall	DragEnter(IDataObject *pDataObject,DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
 	HRESULT _stdcall	DragOver(DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
 	HRESULT _stdcall	DragLeave(void);
 	HRESULT _stdcall	Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
+	HRESULT _stdcall	GiveFeedback(DWORD dwEffect);
+	HRESULT _stdcall	QueryContinueDrag(BOOL fEscapePressed,DWORD gfrKeyState);
 
-	void				MonitorDrivePublic(TCHAR *szDrive);
 
+	// --- Public members ---
 	int					m_iProcessing;
-	HTREEITEM			m_hDragOverItem; //For frag-n-drop
+	HTREEITEM		m_hDragOverItem;
+	bool				m_bHideRecycleBin;
+	bool				m_bHideSysVolInfo;
+
 
 private:
 
 	/* Message handlers. */
 	LRESULT CALLBACK	OnNotify(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
-	LRESULT		OnSetCursor(void);
+	LRESULT						OnSetCursor(void);
 
-	void		AddDrive(TCHAR *szDrive);
-	HTREEITEM	AddRoot(void);
-	void		AddItem(TCHAR *szFullFileName);
-	void		AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName);
-LRESULT CALLBACK	OnDeviceChange(WPARAM wParam,LPARAM lParam);
-	void		OnGetDisplayInfo(LPARAM lParam);
-	void		RemoveItem(TCHAR *szFullFileName);
-	void		RemoveItem(HTREEITEM hItem);
-	void		RenameItem(HTREEITEM hItem,TCHAR *szFullFileName);
-	void		UpdateChildren(HTREEITEM hParent,LPITEMIDLIST pidlParent);
-LPITEMIDLIST	UpdateItemInfo(LPITEMIDLIST pidlParent,int iItemId);
-	void		UpdateParent(TCHAR *szParent);
-	void		UpdateParent(HTREEITEM hParent);
+	void							AddDrive(TCHAR *szDrive);
+	HTREEITEM					AddRoot(void);
+	void							AddItem(TCHAR *szFullFileName);
+	void							AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName);
+	LRESULT CALLBACK	OnDeviceChange(WPARAM wParam,LPARAM lParam);
+	void							OnGetDisplayInfo(LPARAM lParam);
+	void							RemoveItem(TCHAR *szFullFileName);
+	void							RemoveItem(HTREEITEM hItem);
+	void							RenameItem(HTREEITEM hItem,TCHAR *szFullFileName);
+	void							UpdateChildren(HTREEITEM hParent,LPITEMIDLIST pidlParent);
+	LPITEMIDLIST			UpdateItemInfo(LPITEMIDLIST pidlParent,int iItemId);
+	void							UpdateParent(TCHAR *szParent);
+	void							UpdateParent(HTREEITEM hParent);
 
 	/* Directory modification. */
-	void		DirectoryAltered(void);
-	void		DirectoryAlteredAddFile(TCHAR *szFullFileName);
-	void		DirectoryAlteredRemoveFile(TCHAR *szFullFileName);
-	void		DirectoryAlteredRenameFile(TCHAR *szFullFileName);
-	void		DirectoryModified(DWORD dwAction,TCHAR *szFullFileName);
+	void			DirectoryAltered(void);
+	void			DirectoryAlteredAddFile(TCHAR *szFullFileName);
+	void			DirectoryAlteredRemoveFile(TCHAR *szFullFileName);
+	void			DirectoryAlteredRenameFile(TCHAR *szFullFileName);
+	void			DirectoryModified(DWORD dwAction,TCHAR *szFullFileName);
 
 	/* Icons. */
-	void		AddToIconFinderQueue(TVITEM *plvItem);
-	void		EmptyIconFinderQueue(void);
+	void			AddToIconFinderQueue(TVITEM *plvItem);
+	void			EmptyIconFinderQueue(void);
 
 	/* Item id's. */
-	int			GenerateUniqueItemId(void);
+	int				GenerateUniqueItemId(void);
 
 	/* Drag and drop. */
 	HRESULT		InitializeDragDropHelpers(void);
-	void		RestoreState(void);
-	DWORD		GetCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,POINTL *ptl);
-	BOOL		CheckItemLocations(IDataObject *pDataObject,HTREEITEM hItem,int iDroppedItem);
+	void			RestoreState(void);
+	DWORD			GetCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,POINTL *ptl);
+	BOOL			CheckItemLocations(IDataObject *pDataObject,HTREEITEM hItem,int iDroppedItem);
 	HRESULT		OnBeginDrag(int iItemId,DragTypes_t DragType);
 
 	/* Icon refresh. */
-	void		RefreshAllIconsInternal(HTREEITEM hFirstSibling);
+	void			RefreshAllIconsInternal(HTREEITEM hFirstSibling);
 
 	HTREEITEM	LocateExistingItem(TCHAR *szParsingPath);
 	HTREEITEM	LocateExistingItem(LPITEMIDLIST pidlDirectory);
 	HTREEITEM	LocateItemInternal(LPITEMIDLIST pidlDirectory,BOOL bOnlyLocateExistingItem);
-	void		MonitorAllDrives(void);
-	void		MonitorDrive(TCHAR *szDrive);
+	void			MonitorAllDrives(void);
+	void			MonitorDrive(TCHAR *szDrive);
 	HTREEITEM	DetermineDriveSortedPosition(HTREEITEM hParent,TCHAR *szItemName);
 	HTREEITEM	DetermineItemSortedPosition(HTREEITEM hParent,TCHAR *szItem);
 
@@ -167,8 +164,6 @@ LPITEMIDLIST	UpdateItemInfo(LPITEMIDLIST pidlParent,int iItemId);
 	IDirectoryMonitor	*m_pDirMon;
 	TCHAR				m_szOldName[MAX_PATH];
 	BOOL				m_bRightClick;
-	BOOL				m_bHideRecycleBin;
-	BOOL				m_bHideSysVolInfo;
 
 	/* Subfolder thread. */
 	CRITICAL_SECTION	m_csSubFolders;

@@ -68,11 +68,11 @@ HANDLE hIconsThread)
 
 	AddRoot();
 
-	m_bDragging			= FALSE;
-	m_bDragCancelled	= FALSE;
-	m_bDragAllowed		= FALSE;
-	m_bHideRecycleBin	= FALSE;
-	m_bHideSysVolInfo	= FALSE;
+	m_bDragging			 =FALSE;
+	m_bDragCancelled =FALSE;
+	m_bDragAllowed	 =FALSE;
+	m_bHideRecycleBin=false;
+	m_bHideSysVolInfo=false;
 
 	InitializeDragDropHelpers();
 
@@ -1755,16 +1755,6 @@ ULONG __stdcall CMyTreeView::Release(void)
 BOOL CMyTreeView::QueryDragging(void)
 {
 	return m_bDragging;
-}
-
-void CMyTreeView::SetHideRecycleBin(BOOL bHideRecycleBin)
-{
-	m_bHideRecycleBin = bHideRecycleBin;
-}
-
-void CMyTreeView::SetHideSysVolInfo(BOOL bHideSysVolInfo)
-{
-	m_bHideSysVolInfo = bHideSysVolInfo;
 }
 
 void CMyTreeView::RefreshAllIcons(void)

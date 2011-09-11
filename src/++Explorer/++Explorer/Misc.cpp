@@ -255,14 +255,6 @@ void Explorerplusplus::ValidateSingleColumnSet(int iColumnSet,std::list<Column_t
 	}
 }
 
-void Explorerplusplus::ApplyLoadedSettings(void)
-{
-	m_pMyTreeView->SetHideRecycleBin(m_bHideRecycleBinGlobal);
-	m_pMyTreeView->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
-	// Clear and repopulate the tree to be sure all the correct settings have been applied
-	m_pMyTreeView->RefreshTree();
-}
-
 void Explorerplusplus::ApplyToolbarSettings(void)
 {
 	BOOL bVisible = FALSE;

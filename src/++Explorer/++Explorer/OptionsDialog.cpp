@@ -365,15 +365,15 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 							TCITEM tcItem;
 							tcItem.mask	= TCIF_PARAM;
 							TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
-							m_pFolderView[(int)tcItem.lParam]->SetHideRecycleBin(m_bHideRecycleBinGlobal);
-							m_pFolderView[(int)tcItem.lParam]->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
+							m_pFolderView[(int)tcItem.lParam]->m_bHideRecycleBin=m_bHideRecycleBinGlobal;
+							m_pFolderView[(int)tcItem.lParam]->m_bHideSysVolInfo=m_bHideSysVolInfoGlobal;
 							RefreshTab((int)tcItem.lParam);
 							NListView::ActivateOneClickSelect(m_hListView[(int)tcItem.lParam],m_bOneClickActivate,m_OneClickActivateHoverTime);
 						}
 
 						// Now, push each of the required settings to the treeview
-						m_pMyTreeView->SetHideRecycleBin(m_bHideRecycleBinGlobal);
-						m_pMyTreeView->SetHideSysVolInfo(m_bHideSysVolInfoGlobal);
+						m_pMyTreeView->m_bHideRecycleBin=m_bHideRecycleBinGlobal;
+						m_pMyTreeView->m_bHideSysVolInfo=m_bHideSysVolInfoGlobal;
 
 						SaveAllSettings();
 					}

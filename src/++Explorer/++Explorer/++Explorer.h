@@ -231,7 +231,6 @@ private:
 		ULONG __stdcall		Release(void);
 
 		void	InitializeLoadEnvironment(void);
-		void	ReleaseLoadEnvironment(void);
 		void	InitializeSaveEnvironment(void);
 		void	ReleaseSaveEnvironment(void);
 
@@ -570,7 +569,6 @@ private:
 	void					ValidateToolbarSettings(void);
 	void					ValidateColumns(void);
 	void					ValidateSingleColumnSet(int iColumnSet,std::list<Column_t> &ColumnList);
-	void					ApplyLoadedSettings(void);
 	void					ApplyToolbarSettings(void);
 	void					AddStyleToToolbar(UINT *fStyle,UINT fStyleToAdd);
 	void					SetDefaultValues(void);
@@ -891,8 +889,8 @@ private:
 	ReplaceExplorerModes_t	m_ReplaceExplorerMode;
 
 	/* Global options. */
-	BOOL					m_bHideRecycleBinGlobal;
-	BOOL					m_bHideSysVolInfoGlobal;
+	bool					m_bHideRecycleBinGlobal;
+	bool					m_bHideSysVolInfoGlobal;
 	
 	/* Undo support. */
 	CFileActionHandler		m_FileActionHandler;

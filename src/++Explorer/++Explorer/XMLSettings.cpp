@@ -50,28 +50,28 @@ on each attribute. If the hash function or any of
 the attribute names change in any way, these values
 will need to be changed correspondingly. */
 #define HASH_ALWAYSSHOWSIZESINBYTES	1986148483
-#define HASH_LASTSELECTEDTAB		1712438393
-#define HASH_SHOWADDRESSBAR			3302864385
-#define HASH_SHOWBOOKMARKSTOOLBAR	1216493954
-#define HASH_SHOWDRIVESTOOLBAR		899091590
-#define HASH_SHOWFOLDERS			948345109
-#define HASH_SHOWTOOLBAR			1852868921
-#define HASH_TOOLBARSTATE			3436473849
-#define HASH_TREEVIEWWIDTH			4257779536
-#define HASH_POSITION				3300187802
-#define HASH_LOCKTOOLBARS			3842965076
-#define HASH_NEWTABDIRECTORY		3570078203
+#define HASH_LASTSELECTEDTAB				1712438393
+#define HASH_SHOWADDRESSBAR					3302864385
+#define HASH_SHOWBOOKMARKSTOOLBAR		1216493954
+#define HASH_SHOWDRIVESTOOLBAR			899091590
+#define HASH_SHOWFOLDERS						948345109
+#define HASH_SHOWTOOLBAR						1852868921
+#define HASH_TOOLBARSTATE						3436473849
+#define HASH_TREEVIEWWIDTH					4257779536
+#define HASH_POSITION								3300187802
+#define HASH_LOCKTOOLBARS						3842965076
+#define HASH_NEWTABDIRECTORY				3570078203
 #define HASH_SHOWAPPLICATIONTOOLBAR	101571053
-#define HASH_REPLACEEXPLORERMODE	2422294263
-#define HASH_HIDERECYCLEBINGLOBAL	3329734032
-#define HASH_HIDESYSVOLINFOGLOBAL	3592382252
-#define HASH_ONECLICKACTIVATE		1118178238
+#define HASH_REPLACEEXPLORERMODE		2422294263
+#define HASH_HIDERECYCLEBINGLOBAL		3329734032
+#define HASH_HIDESYSVOLINFOGLOBAL		3592382252
+#define HASH_ONECLICKACTIVATE				1118178238
 #define HASH_ONECLICKACTIVATEHOVERTIME	3023373873
 #define HASH_SYNCHRONIZETREEVIEWUNCPATH	3000075327
-#define HASH_DOUBLECLICKTAB			2498028029
-#define HASH_MIDDLECLICKTAB			2558322353
-#define HASH_DOUBLECLICKBAR			2498008443
-#define HASH_MIDDLECLICKBAR			2558302767
+#define HASH_DOUBLECLICKTAB					2498028029
+#define HASH_MIDDLECLICKTAB					2558322353
+#define HASH_DOUBLECLICKBAR					2498008443
+#define HASH_MIDDLECLICKBAR					2558302767
 
 struct ColumnXMLSaveData
 {
@@ -1264,11 +1264,15 @@ void Explorerplusplus::SaveColorRulesToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXM
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pRoot);
 	MSXML2::IXMLDOMElement *pe;
 	pXMLDom->createElement(_T("ColorRules"),&pe);
+	TCHAR szNodeName[64];
+	int i=0;
 	for each (ColorRule_t ColorRule in m_ColorRuleList)
 	{
 		NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pe);
 		MSXML2::IXMLDOMElement *pParentNode;
-		NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("Description"),ColorRule.strDescription.c_str());
+		StringCchPrintf(szNodeName,SIZEOF_ARRAY(szNodeName),_T("%03d"),i++);
+		NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("ColorRule"),szNodeName);
+		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Description"),ColorRule.strDescription.c_str());
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Pattern"),ColorRule.strFilterPattern.c_str());
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Attributes"),NXMLSettings::EncodeIntValue(ColorRule.dwFilterAttributes));
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FgColorR"),NXMLSettings::EncodeIntValue(GetRValue(ColorRule.fgColor)));
@@ -1815,8 +1819,14 @@ Explorerplusplus::CLoadSaveXML::CLoadSaveXML(Explorerplusplus *pContainer,BOOL b
 
 Explorerplusplus::CLoadSaveXML::~CLoadSaveXML()
 {
-	if(m_bLoad)
-		ReleaseLoadEnvironment();
+	if (m_bLoad)
+	{
+		if (m_bLoadedCorrectly)
+		{
+			m_pXMLDom->Release();
+			m_pXMLDom=NULL;
+		}
+	}
 	else
 		ReleaseSaveEnvironment();
 }
@@ -1882,15 +1892,6 @@ clean:
 	if(&var) VariantClear(&var);
 
 	return;
-}
-
-void Explorerplusplus::CLoadSaveXML::ReleaseLoadEnvironment(void)
-{
-	if(m_bLoadedCorrectly)
-	{
-		m_pXMLDom->Release();
-		m_pXMLDom = NULL;
-	}
 }
 
 void Explorerplusplus::CLoadSaveXML::InitializeSaveEnvironment(void)

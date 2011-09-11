@@ -124,18 +124,20 @@ void Explorerplusplus::OnWindowCreate(void)
 
 	ResizeWindows();
 
-	// Settings cannot be applied until all child windows have been created
-	ApplyLoadedSettings();
+	// Apply TreeView settings
+	m_pMyTreeView->m_bHideRecycleBin=m_bHideRecycleBinGlobal;
+	m_pMyTreeView->m_bHideSysVolInfo=m_bHideSysVolInfoGlobal;
+	m_pMyTreeView->RefreshTree();
 
 	RestoreTabs(pLoadSave);
 	pLoadSave->Release();
-	pLoadSave = NULL;
+	pLoadSave=NULL;
 
 	SHChangeNotifyEntry shcne;
 
 	/* Don't need to specify any file for this notification. */
-	shcne.fRecursive	= TRUE;
-	shcne.pidl			= NULL;
+	shcne.fRecursive=TRUE;
+	shcne.pidl			=NULL;
 
 	/* Register for any shell changes. This should
 	be done after the tabs have been created. */

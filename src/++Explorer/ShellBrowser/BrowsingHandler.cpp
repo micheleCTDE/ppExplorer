@@ -114,7 +114,7 @@ HRESULT CFolderView::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 	return S_OK;
 }
 
-void inline CFolderView::InsertAwaitingItems(BOOL bInsertIntoGroup)
+void CFolderView::InsertAwaitingItems(BOOL bInsertIntoGroup)
 {
 	LVITEM lv;
 	ULARGE_INTEGER ulFileSize;
@@ -160,7 +160,7 @@ void inline CFolderView::InsertAwaitingItems(BOOL bInsertIntoGroup)
 
 	for(auto itr = m_AwaitingAddList.begin();itr != m_AwaitingAddList.end();itr++)
 	{
-		if(!IsFileFiltered(itr->iItemInternal))
+		if (!IsFileFiltered(itr->iItemInternal))
 		{
 			lv.iItem	= itr->iItem;
 			lv.pszText	= m_pExtraItemInfo[itr->iItemInternal].szDisplayName;
@@ -282,39 +282,27 @@ void inline CFolderView::InsertAwaitingItems(BOOL bInsertIntoGroup)
 	m_nAwaitingAdd = 0;
 }
 
-BOOL CFolderView::IsFileFiltered(int iItemInternal)
+bool CFolderView::IsFileFiltered(int iItemInternal)
 {
-	BOOL bFilenameFiltered	= FALSE;
-	BOOL bHideRecycleBin	= FALSE;
-	BOOL bHideSysVolInfo	= FALSE;
-
 	// Filters files by filename
-	if(m_bApplyFilter)
-	{
-		bFilenameFiltered = IsFilenameFiltered(m_pExtraItemInfo[iItemInternal].szDisplayName);
-	}
-
+	if (m_bApplyFilter && IsFilenameFiltered(m_pExtraItemInfo[iItemInternal].szDisplayName))
+		return true;
 	// Hides $RECYCLE.BIN folder
-	if(m_bHideRecycleBin && 
-		((m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY))
+	if (m_bHideRecycleBin)
 	{
-		if(lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("$RECYCLE.BIN")) == 0 ||
-			lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("RECYCLER")) == 0 ||
-			lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("RECYCLE BIN")) == 0)
-		{
-			bHideRecycleBin = TRUE;
-		}
+		if (lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("$RECYCLE.BIN"))==0 ||
+			  lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("RECYCLER"))==0 ||
+			  lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("RECYCLE BIN"))==0)
+			return true;
 	}
-
 	// Hides "System Volume Information" folder
-	if(m_bHideSysVolInfo && 
-		((m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY))
+	if (m_bHideSysVolInfo)
 	{
-		if (lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("System Volume Information")) == 0)
-			bHideSysVolInfo = TRUE;
+		if (lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("System Volume Information"))==0)
+			return true;
 	}
 
-	return bFilenameFiltered || bHideRecycleBin || bHideSysVolInfo;
+	return false;
 }
 
 void CFolderView::RemoveItem(int iItemInternal)
@@ -539,17 +527,14 @@ int CFolderView::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 	return nItems;
 }
 
-HRESULT inline CFolderView::AddItemInternal(LPITEMIDLIST pidlDirectory,
-LPITEMIDLIST pidlRelative,TCHAR *szFileName,int iItemIndex,BOOL bPosition)
+HRESULT CFolderView::AddItemInternal(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,
+																						TCHAR *szFileName,int iItemIndex,BOOL bPosition)
 {
-	int uItemId;
-
-	uItemId = SetItemInformation(pidlDirectory,pidlRelative,szFileName);
-
+	int uItemId=SetItemInformation(pidlDirectory,pidlRelative,szFileName);
 	return AddItemInternal(iItemIndex,uItemId,bPosition);
 }
 
-HRESULT inline CFolderView::AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition)
+HRESULT CFolderView::AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition)
 {
 	AwaitingAdd_t	AwaitingAdd;
 
@@ -569,7 +554,7 @@ HRESULT inline CFolderView::AddItemInternal(int iItemIndex,int iItemId,BOOL bPos
 	return S_OK;
 }
 
-int inline CFolderView::SetItemInformation(LPITEMIDLIST pidlDirectory,
+int CFolderView::SetItemInformation(LPITEMIDLIST pidlDirectory,
 LPITEMIDLIST pidlRelative,TCHAR *szFileName)
 {
 	LPITEMIDLIST	pidlItem = NULL;
