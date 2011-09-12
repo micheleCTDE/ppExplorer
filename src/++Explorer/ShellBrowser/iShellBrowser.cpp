@@ -19,14 +19,10 @@
 void CALLBACK	TimerProc(HWND hwnd,UINT uMsg,UINT_PTR idEvent,DWORD dwTime);
 void CALLBACK	FindIconAPC(ULONG_PTR dwParam);
 BOOL			RemoveFromIconFinderQueue(FolderListViewInfo_t *pListViewInfo,HANDLE hStopEvent);
-int				GetIconThreadStatus(void);
-void			SetIconThreadStatus(void);
 
 std::list<FolderListViewInfo_t>	g_pListViewInfoList;
-int					g_nItemsInInfoList;
 int					g_nInfoListAllocation;
 CRITICAL_SECTION	g_icon_cs;
-BOOL				g_bIconThreadSleeping;
 int					g_nAPCsRan;
 int					g_nAPCsQueued;
 
@@ -479,7 +475,6 @@ void CFolderView::AddToIconFinderQueue(LVITEM *plvItem)
 	if(g_nAPCsRan == g_nAPCsQueued)
 	{
 		g_nAPCsQueued++;
-
 		QueueUserAPC(FindIconAPC,m_hThread,(ULONG_PTR)this);
 	}
 
@@ -519,16 +514,13 @@ BOOL RemoveFromIconFinderQueue(FolderListViewInfo_t *pListViewInfo,HANDLE hStopE
 
 	if(hStopEvent != NULL)
 	{
-		/* Set the event into the signaled
-		state. */
+		// Set the event into the signaled state
 		SetEvent(hStopEvent);
 	}
 
 	if(g_pListViewInfoList.empty() == TRUE)
 	{
-		g_bIconThreadSleeping = TRUE;
 		bQueueNotEmpty = FALSE;
-
 		g_nAPCsRan++;
 	}
 	else
@@ -555,36 +547,14 @@ BOOL RemoveFromIconFinderQueue(FolderListViewInfo_t *pListViewInfo,HANDLE hStopE
 	return bQueueNotEmpty;
 }
 
-int GetIconThreadStatus(void)
-{
-	return g_bIconThreadSleeping;
-}
-
-void SetIconThreadStatus(void)
-{
-	EnterCriticalSection(&g_icon_cs);
-
-	g_bIconThreadSleeping = FALSE;
-
-	LeaveCriticalSection(&g_icon_cs);
-}
-
-/* What happens when a FolderView is destroyed in
-the middle of this procedure:
-As this code only relies on the iItem, pidlFull
-and hListView members of the FolderListViewInfo_t
-structure, there is no inherent danger in deleting
-a FolderView in the middle of this code.
-Since the FolderListViewInfo_t structure in use CANNOT be
-freed or destroyed outside of this code, there is
-no danger in the pidlFull member becoming corrupted
-whilst this code is running.
-At worst, the iItem, pidlFull and hListView members
-will become invalid when the FolderView object is
-destroyed, however the Win32 API will reject the
-call to ListView_SetItem if the ListView argument
-is invalid, and so this is not expected to be a
-problem. */
+/* What happens when a FolderView is destroyed in the middle of this procedure:
+As this code only relies on the iItem, pidlFull and hListView members of the FolderListViewInfo_t
+structure, there is no inherent danger in deleting a FolderView in the middle of this code.
+Since the FolderListViewInfo_t structure in use CANNOT be freed or destroyed outside of this code, there is
+no danger in the pidlFull member becoming corrupted whilst this code is running.
+At worst, the iItem, pidlFull and hListView members will become invalid when the FolderView object is
+destroyed, however the Win32 API will reject the call to ListView_SetItem if the ListView argument
+is invalid, and so this is not expected to be a problem. */
 void CALLBACK FindIconAPC(ULONG_PTR dwParam)
 {
 	FolderListViewInfo_t	pListViewInfo;
@@ -592,8 +562,6 @@ void CALLBACK FindIconAPC(ULONG_PTR dwParam)
 	SHFILEINFO		shfi;
 	DWORD_PTR		res = FALSE;
 	BOOL			bQueueNotEmpty = TRUE;
-
-	SetIconThreadStatus();
 
 	bQueueNotEmpty = RemoveFromIconFinderQueue(&pListViewInfo,NULL);
 
@@ -1457,8 +1425,6 @@ void CFolderView::ResetFolderMemoryAllocations(void)
 
 	m_FilteredItemsList.clear();
 	m_AwaitingAddList.clear();
-
-	m_nItemsInInfoList = 0;
 }
 
 BOOL CFolderView::QueryDragging(void)

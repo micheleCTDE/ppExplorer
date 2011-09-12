@@ -103,8 +103,6 @@ CFolderView::CFolderView(HWND hOwner,HWND hListView,
 	m_bThumbnailsSetup	=FALSE;
 	m_iDirMonitorId			=-1;
 	m_iParentDirMonitorId=-1;
-	m_nItemsInInfoList	=0;
-	m_nInfoListAllocation=0;
 	m_bFolderChanging		=FALSE;
 	m_pActiveColumnList	=NULL;
 	m_bPerformingDrag		=FALSE;
@@ -135,23 +133,16 @@ CFolderView::CFolderView(HWND hOwner,HWND hListView,
 		g_bcsThumbnailInitialized = TRUE;
 	}
 
-	m_bIconThreadSleeping = TRUE;
 	m_hThread = hIconThread;
 
 	m_iFolderIcon=GetDefaultIcon(DEFAULT_ICON_FOLDER);
 	m_iFileIcon=GetDefaultIcon(DEFAULT_ICON_FILE);
 
-	m_nAPCsRan = 0;
-	m_nAPCsQueued = 0;
-
 	if(!g_bInitialized)
 	{
 		g_nAPCsRan = 0;
 		g_nAPCsQueued = 0;
-		g_bIconThreadSleeping = TRUE;
 		InitializeCriticalSection(&g_icon_cs);
-		g_nItemsInInfoList = 0;
-
 		g_bInitialized = TRUE;
 	}
 
@@ -160,7 +151,6 @@ CFolderView::CFolderView(HWND hOwner,HWND hListView,
 	m_hFolderQueueEvent = CreateEvent(NULL,TRUE,TRUE,NULL);
 }
 
-/* CFolderView deconstructor. */
 CFolderView::~CFolderView()
 {
 	EmptyIconFinderQueue();
@@ -170,8 +160,6 @@ CFolderView::~CFolderView()
 
 	/* Wait for any current processing to finish. */
 	WaitForSingleObject(m_hIconEvent,INFINITE);
-	//WaitForSingleObject(m_hColumnQueueEvent,INFINITE);
-	//WaitForSingleObject(m_hFolderQueueEvent,INFINITE);
 
 	/* Release the drag and drop helpers. */
 	m_pDropTargetHelper->Release();
@@ -201,9 +189,6 @@ CFolderView::~CFolderView()
 	}
 
 	CoTaskMemFree(m_pidlDirectory);
-
-	m_nItemsInInfoList = 0;
-	m_nInfoListAllocation = 0;
 
 	m_pPathManager->Release();
 	free(m_pItemMap);
@@ -480,27 +465,6 @@ void CFolderView::AllocateInitialItemMemory(void)
 void CFolderView::SetResourceModule(HINSTANCE hResourceModule)
 {
 	m_hResourceModule = hResourceModule;
-}
-
-void CFolderView::Terminate(void)
-{
-	SendMessage(m_hOwner,WM_USER_RELEASEBROWSER,(WPARAM)m_ID,NULL);
-}
-
-int CFolderView::GetNumAPCsRun(void)
-{
-	return g_nAPCsRan;
-}
-
-int CFolderView::GetNumAPCsQueued(void)
-{
-	return g_nAPCsQueued;
-}
-
-void CFolderView::IncrementNumAPCsRan(void)
-{
-	m_nAPCsRan++;
-	g_nAPCsRan++;
 }
 
 void CFolderView::InsertTileViewColumns(void)

@@ -17,36 +17,25 @@
 #include "../Helper/ShellHelper.h"
 
 
-typedef struct
-{
-	LPITEMIDLIST	pidlParentNode;
-	LPITEMIDLIST	pidlDestination;
-} QueuedItem_t;
-
-
 LRESULT CALLBACK	TreeViewProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
-DWORD WINAPI		Thread_SubFoldersStub(LPVOID pVoid);
-DWORD WINAPI		Thread_MonitorAllDrives(LPVOID pParam);
-void CALLBACK		TVFindIconAPC(ULONG_PTR dwParam);
-BOOL				RemoveFromIconFinderQueue(TreeViewInfo_t *pListViewInfo);
+DWORD WINAPI			Thread_SubFoldersStub(LPVOID pVoid);
+DWORD WINAPI			Thread_MonitorAllDrives(LPVOID pParam);
+void CALLBACK			TVFindIconAPC(ULONG_PTR dwParam);
+BOOL							RemoveFromIconFinderQueue(TreeViewInfo_t *pListViewInfo);
 
 
 // Map of all treeviews
 std::unordered_map<HWND,CMyTreeView*> g_Trees;
 
 DWORD	g_ThreadId;
-WNDPROC	OldTreeViewProc;
-UINT	DirWatchFlags=FILE_NOTIFY_CHANGE_DIR_NAME;
 
 CRITICAL_SECTION g_tv_icon_cs;
 int g_ntvAPCsRan = 0;
 int g_ntvAPCsQueued = 0;
-BOOL g_btvIconThreadSleeping = TRUE;
 
 std::list<TreeViewInfo_t> g_pTreeViewInfoList;
 
-CMyTreeView::CMyTreeView(HWND hTreeView,HWND hParent,IDirectoryMonitor *pDirMon,
-HANDLE hIconsThread)
+CMyTreeView::CMyTreeView(HWND hTreeView,HWND hParent,IDirectoryMonitor *pDirMon,HANDLE hIconsThread)
 {
 	m_hTreeView = hTreeView;
 	m_hParent = hParent;
@@ -85,6 +74,12 @@ HANDLE hIconsThread)
 CMyTreeView::~CMyTreeView()
 {
 	g_Trees.erase(m_hTreeView);
+	free(m_uItemMap);
+	free(m_pItemInfo);
+
+	DeleteCriticalSection(&m_cs);
+	DeleteCriticalSection(&m_csSubFolders);
+	DeleteCriticalSection(&g_tv_icon_cs);
 }
 
 LRESULT CALLBACK TreeViewProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,
@@ -369,7 +364,6 @@ void CMyTreeView::AddToIconFinderQueue(TVITEM *plvItem)
 	if(g_ntvAPCsRan == g_ntvAPCsQueued)
 	{
 		g_ntvAPCsQueued++;
-
 		QueueUserAPC(TVFindIconAPC,m_hThread,(ULONG_PTR)this);
 	}
 
@@ -402,9 +396,7 @@ BOOL RemoveFromIconFinderQueue(TreeViewInfo_t *pTreeViewInfo)
 
 	if(g_pTreeViewInfoList.empty() == TRUE)
 	{
-		g_btvIconThreadSleeping = TRUE;
 		bQueueNotEmpty = FALSE;
-
 		g_ntvAPCsRan++;
 	}
 	else
@@ -530,7 +522,7 @@ int CALLBACK CMyTreeView::CompareItems(LPARAM lParam1,LPARAM lParam2)
 }
 
 void CMyTreeView::AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,
-HTREEITEM hParent)
+																			 HTREEITEM hParent)
 {
 	IEnumIDList		*pEnumIDList = NULL;
 	LPITEMIDLIST	pidl = NULL;
@@ -881,8 +873,7 @@ DWORD WINAPI CMyTreeView::Thread_SubFolders(LPVOID pParam)
 
 			EnterCriticalSection(&m_csSubFolders);
 
-			/* If the item is valid at this point, we'll
-			clone it's pidl, and use it to check whether
+			/* If the item is valid at this point, we'll clone it's pidl, and use it to check whether
 			the item has any subfolders. */
 			if(iItemID < m_iCurrentItemAllocation)
 			{
@@ -1670,7 +1661,7 @@ void CMyTreeView::MonitorDrive(TCHAR *szDrive)
 			StringCchCopy(pDirectoryAltered->szPath,MAX_PATH,szDrive);
 			pDirectoryAltered->pMyTreeView	= this;
 
-			iMonitorId = m_pDirMon->WatchDirectory(hDrive,szDrive,DirWatchFlags,
+			iMonitorId = m_pDirMon->WatchDirectory(hDrive,szDrive,FILE_NOTIFY_CHANGE_DIR_NAME,
 				CMyTreeView::DirectoryAlteredCallback,TRUE,(void *)pDirectoryAltered);
 
 			dbv.dbch_size		= sizeof(dbv);

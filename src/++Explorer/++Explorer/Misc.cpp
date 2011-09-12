@@ -306,37 +306,6 @@ void Explorerplusplus::AddStyleToToolbar(UINT *fStyle,UINT fStyleToAdd)
 		*fStyle |= fStyleToAdd;
 }
 
-int Explorerplusplus::SelectAllFolders(HWND ListView)
-{
-	TCHAR	FullItemPath[MAX_PATH];
-	HRESULT	hr;
-	int		nItems;
-	int		nFolders = 0;
-	int		i = 0;
-
-	NListView::SelectAllItems(ListView,false);
-
-	nItems = ListView_GetItemCount(ListView);
-
-	while(i < nItems)
-	{
-		hr = m_pActiveShellBrowser->QueryFullItemName(i,FullItemPath);
-
-		if(SUCCEEDED(hr))
-		{
-			if(PathIsDirectory(FullItemPath))
-			{
-				ListView_SetItemState(ListView,i,LVIS_SELECTED,LVIS_SELECTED);
-				nFolders++;
-			}
-		}
-
-		i++;
-	}
-
-	return nFolders;
-}
-
 int Explorerplusplus::HighlightSimilarFiles(HWND ListView)
 {
 	TCHAR	FullFileName[MAX_PATH];

@@ -637,8 +637,8 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 
 
 	// Treeview
-	SetWindowPos(m_hTreeView,NULL,TREEVIEW_X_CLEARANCE,iTreeViewLabelTotHeight,
-		iHolderWidth - TREEVIEW_HOLDER_CLEARANCE - TREEVIEW_X_CLEARANCE,
+	SetWindowPos(m_hTreeView,NULL,1,iTreeViewLabelTotHeight,
+		iHolderWidth - 5,
 		iHolderHeight - iTreeViewLabelTotHeight,SWP_NOZORDER);
 
 

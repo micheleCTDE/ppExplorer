@@ -23,7 +23,7 @@ UINT TabCtrlStyles=WS_VISIBLE|WS_CHILD|TCS_FOCUSNEVER|TCS_SINGLELINE|
 									 TCS_TOOLTIPS|WS_CLIPSIBLINGS|WS_CLIPCHILDREN;
 
 extern LRESULT CALLBACK	ListViewSubclassProcStub(HWND ListView,UINT msg,WPARAM wParam,LPARAM lParam);
-extern LRESULT	(CALLBACK *DefaultListViewProc)(HWND,UINT,WPARAM,LPARAM);
+extern LRESULT(CALLBACK *DefaultListViewProc)(HWND,UINT,WPARAM,LPARAM);
 
 void Explorerplusplus::InitializeTabMap(void)
 {

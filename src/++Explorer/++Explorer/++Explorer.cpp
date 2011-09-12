@@ -17,19 +17,7 @@ CRITICAL_SECTION	g_csDirMonCallback;
 /* IUnknown interface members. */
 HRESULT __stdcall Explorerplusplus::QueryInterface(REFIID iid, void **ppvObject)
 {
-	*ppvObject = NULL;
-
-	if(iid == IID_IServiceProvider)
-	{
-		*ppvObject = static_cast<IServiceProvider *>(this);
-	}
-
-	if(*ppvObject)
-	{
-		AddRef();
-		return S_OK;
-	}
-
+	*ppvObject=NULL;
 	return E_NOINTERFACE;
 }
 
@@ -311,14 +299,7 @@ Explorerplusplus::CLoadSaveRegistry::~CLoadSaveRegistry()
 /* IUnknown interface members. */
 HRESULT __stdcall Explorerplusplus::CLoadSaveRegistry::QueryInterface(REFIID iid, void **ppvObject)
 {
-	*ppvObject = NULL;
-
-	if(*ppvObject)
-	{
-		AddRef();
-		return S_OK;
-	}
-
+	*ppvObject=NULL;
 	return E_NOINTERFACE;
 }
 
@@ -338,167 +319,4 @@ ULONG __stdcall Explorerplusplus::CLoadSaveRegistry::Release(void)
 	}
 
 	return m_iRefCount;
-}
-
-HRESULT Explorerplusplus::QueryService(REFGUID guidService,REFIID riid,void **ppv)
-{
-	*ppv = NULL;
-
-	if(riid == IID_IShellView2)
-	{
-		*ppv = static_cast<IShellView2 *>(this);
-	}
-	else if(riid == IID_INewMenuClient)
-	{
-		*ppv = static_cast<INewMenuClient *>(this);
-	}
-
-	if(*ppv)
-	{
-		AddRef();
-		return S_OK;
-	}
-
-	return E_NOINTERFACE;
-}
-
-HRESULT Explorerplusplus::CreateViewWindow2(LPSV2CVW2_PARAMS lpParams)
-{
-	return S_OK;
-}
-
-HRESULT Explorerplusplus::GetView(SHELLVIEWID *pvid,ULONG uView)
-{
-	return S_OK;
-}
-
-HRESULT Explorerplusplus::HandleRename(LPCITEMIDLIST pidlNew)
-{
-	return S_OK;
-}
-
-HRESULT Explorerplusplus::SelectAndPositionItem(LPCITEMIDLIST pidlItem,UINT uFlags,POINT *ppt)
-{
-	LPITEMIDLIST pidlComplete = NULL;
-	LPITEMIDLIST pidlDirectory = NULL;
-
-	/* The idlist passed is only a relative (child) one. Combine
-	it with the tabs' current directory to get a full idlist. */
-	pidlDirectory = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-	pidlComplete = ILCombine(pidlDirectory,pidlItem);
-
-	m_pActiveShellBrowser->QueueRename((LPITEMIDLIST)pidlComplete);
-
-	CoTaskMemFree(pidlDirectory);
-	CoTaskMemFree(pidlComplete);
-
-	return S_OK;
-}
-
-HRESULT Explorerplusplus::GetWindow(HWND *)
-{
-	return S_OK;
-}
-
-HRESULT Explorerplusplus::ContextSensitiveHelp(BOOL bHelp)
-{
-	return S_OK;
-}
-
-HRESULT Explorerplusplus::TranslateAccelerator(MSG *msg)
-{
-	return S_OK;
-}
-
-HRESULT Explorerplusplus::EnableModeless(BOOL fEnable)
-{
-	return S_OK;
-}
-
-HRESULT Explorerplusplus::UIActivate(UINT uActivate)
-{
-	return S_OK;
-}
-
-HRESULT Explorerplusplus::Refresh(void)
-{
-	return S_OK;
-}
-
-HRESULT Explorerplusplus::CreateViewWindow(IShellView *psvPrevious,LPCFOLDERSETTINGS pfs,IShellBrowser *psb,RECT *prcView,HWND *phWnd)
-{
-	return S_OK;
-}
-
-HRESULT Explorerplusplus::DestroyViewWindow(void)
-{
-	return S_OK;
-}
-
-HRESULT Explorerplusplus::GetCurrentInfo(LPFOLDERSETTINGS pfs)
-{
-	return S_OK;
-}
-
-HRESULT Explorerplusplus::AddPropertySheetPages(DWORD dwReserved,LPFNSVADDPROPSHEETPAGE pfn,LPARAM lparam)
-{
-	return S_OK;
-}
-
-HRESULT Explorerplusplus::SaveViewState(void)
-{
-	return S_OK;
-}
-
-HRESULT Explorerplusplus::SelectItem(LPCITEMIDLIST pidlItem,SVSIF uFlags)
-{
-	return S_OK;
-}
-
-HRESULT Explorerplusplus::GetItemObject(UINT uItem,REFIID riid,void **ppv)
-{
-	return S_OK;
-}
-
-HRESULT Explorerplusplus::IncludeItems(NMCII_FLAGS *pFlags)
-{
-	/* pFlags will be one of:
-	NMCII_ITEMS
-	NMCII_FOLDERS
-	Which one of these is selected determines which
-	items are shown on the 'new' menu.
-	If NMCII_ITEMS is selected, only files will be
-	shown (meaning 'New Folder' will NOT appear).
-	If NMCII_FOLDERS is selected, only folders will
-	be shown (this means that in most cases, only
-	'New Folder' and 'New Briefcase' will be shown).
-	Therefore, to get all the items, OR the two flags
-	together to show files and folders. */
-
-	*pFlags = NMCII_ITEMS|NMCII_FOLDERS;
-
-	return S_OK;
-}
-
-HRESULT Explorerplusplus::SelectAndEditItem(PCIDLIST_ABSOLUTE pidlItem,NMCSAEI_FLAGS flags)
-{
-	switch(flags)
-	{
-		/* This would usually cause the
-		item to be selected first, then
-		renamed. In this case however,
-		the item is selected and renamed
-		in one operation, so this state
-		can be ignored. */
-		case NMCSAEI_SELECT:
-			break;
-
-		/* Now, start an in-place rename
-		of the item. */
-		case NMCSAEI_EDIT:
-			m_pActiveShellBrowser->QueueRename((LPITEMIDLIST)pidlItem);
-			break;
-	}
-
-	return S_OK;
 }

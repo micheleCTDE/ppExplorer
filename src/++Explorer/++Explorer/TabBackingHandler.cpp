@@ -13,13 +13,6 @@
 #include "../Helper/Macros.h"
 
 
-void Explorerplusplus::CreateTabBacking(void)
-{
-	m_hTabBacking=CreateWindow(WC_STATIC,EMPTY_STRING,WS_VISIBLE|WS_CHILD|WS_CLIPSIBLINGS|SS_NOTIFY,
-														 0,0,0,0,m_hContainer,NULL,GetModuleHandle(0),NULL);
-	SetWindowSubclass(m_hTabBacking,TabBackingProcStub,0,(DWORD_PTR)this);
-}
-
 LRESULT CALLBACK TabBackingProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,
 																		UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
@@ -80,3 +73,11 @@ LRESULT CALLBACK Explorerplusplus::TabBackingProc(HWND hTabCtrl,UINT msg,WPARAM 
 
 	return DefSubclassProc(hTabCtrl,msg,wParam,lParam);
 }
+
+void Explorerplusplus::CreateTabBacking(void)
+{
+	m_hTabBacking=CreateWindow(WC_STATIC,EMPTY_STRING,WS_VISIBLE|WS_CHILD|WS_CLIPSIBLINGS|SS_NOTIFY,
+														 0,0,0,0,m_hContainer,NULL,GetModuleHandle(0),NULL);
+	SetWindowSubclass(m_hTabBacking,TabBackingProcStub,0,(DWORD_PTR)this);
+}
+

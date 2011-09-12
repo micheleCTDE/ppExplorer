@@ -401,30 +401,23 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 	// If no window position was loaded, use the default position
 	if (!bWindowPosLoaded)
 	{
-		wndpl.length = sizeof(wndpl);
-		wndpl.showCmd = nCmdShow;
-		wndpl.flags = 0;
+		wndpl.length=sizeof(wndpl);
+		wndpl.showCmd=nCmdShow;
+		wndpl.flags=0;
 
-		wndpl.ptMinPosition.x = 0;
-		wndpl.ptMinPosition.y = 0;
-		wndpl.ptMaxPosition.x = -1;
-		wndpl.ptMaxPosition.y = -1;
-
-		int iScreenWidth = GetSystemMetrics(SM_CXSCREEN);
-		int iScreenHeight = GetSystemMetrics(SM_CYSCREEN);
-
-		wndpl.rcNormalPosition.left = (LONG)(DEFAULT_WINDOWPOS_LEFT_PERCENTAGE * iScreenWidth);
-		wndpl.rcNormalPosition.top = (LONG)(DEFAULT_WINDOWPOS_TOP_PERCENTAGE * iScreenHeight);
-
-		wndpl.rcNormalPosition.right = wndpl.rcNormalPosition.left +
-			(LONG)(DEFAULT_WINDOWPOS_WIDTH_PERCENTAGE * iScreenWidth);
-		wndpl.rcNormalPosition.bottom = wndpl.rcNormalPosition.top +
-			(LONG)(DEFAULT_WINDOWPOS_HEIGHT_PERCENTAGE * iScreenHeight);
+		wndpl.ptMinPosition.x=0;
+		wndpl.ptMinPosition.y=0;
+		wndpl.ptMaxPosition.x=-1;
+		wndpl.ptMaxPosition.y=-1;
+		wndpl.rcNormalPosition.left=0;
+		wndpl.rcNormalPosition.top=0;
+		wndpl.rcNormalPosition.right=wndpl.rcNormalPosition.left+GetSystemMetrics(SM_CXSCREEN)-1;
+		wndpl.rcNormalPosition.bottom=wndpl.rcNormalPosition.top+GetSystemMetrics(SM_CYSCREEN)-1;
 	}
 
 	/* If the incoming state (nCmdShow) is minimized
 	or maximized, use that state, instead of the saved state. */
-	if(nCmdShow == SW_MINIMIZE || nCmdShow == SW_SHOWMINIMIZED || nCmdShow == SW_MAXIMIZE)
+	if (nCmdShow == SW_MINIMIZE || nCmdShow == SW_SHOWMINIMIZED || nCmdShow == SW_MAXIMIZE)
 	{
 		wndpl.showCmd = nCmdShow;
 	}

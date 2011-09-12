@@ -180,7 +180,6 @@ public:
 	TCHAR			szDisplayName[MAX_PATH];
 	BOOL			bReal;
 	BOOL			bIconRetrieved;
-	BOOL			bThumbnailRetreived;
 	int				iIcon;
 
 	/* These are only used for drives. They are needed for when a drive is removed from the
@@ -207,10 +206,8 @@ struct Added_t
 };
 
 extern std::list<FolderListViewInfo_t>	g_pListViewInfoList;
-extern int					g_nItemsInInfoList;
 extern int					g_nInfoListAllocation;
 extern CRITICAL_SECTION		g_icon_cs;
-extern BOOL					g_bIconThreadSleeping;
 extern int					g_nAPCsRan;
 extern int					g_nAPCsQueued;
 
@@ -390,12 +387,6 @@ public:
 
 	BOOL				GetTerminationStatus(void);
 	void				SetTerminationStatus(void);
-	void				Terminate(void);
-	void				SetThumbnailFlag(CItemObject *m_pExtraItemInfo);
-
-	int					GetNumAPCsRun(void);
-	int					GetNumAPCsQueued(void);
-	void				IncrementNumAPCsRan(void);
 
 	void				ColumnClicked(int iClickedColumn);
 	void				QueryCurrentSortModes(std::list<int> *pSortModes);
@@ -421,7 +412,6 @@ public:
 
 private:
 
-	/* Internal private functions. */
 	void				InitializeItemMap(int iStart,int iEnd);
 	int					GenerateUniqueItemId(void);
 	BOOL				GhostItemInternal(int iItem,BOOL bGhost);
@@ -540,8 +530,6 @@ private:
 	void				QueryFullItemNameInternal(int iItemInternal,TCHAR *szFullFileName);
 
 
-	/* ------ Internal state. ------ */
-
 	int					m_iRefCount;
 
 	HWND				m_hListView;
@@ -551,20 +539,16 @@ private:
 	BOOL				m_bNotifiedOfTermination;
 	HIMAGELIST			m_hListViewImageList;
 
-	/* Stores a WIN32_FIND_DATA structure for each file.
-	Only valid for 'real' files. */
+	// Stores a WIN32_FIND_DATA structure for each file. Only valid for 'real' files
 	WIN32_FIND_DATA *	m_pwfdFiles;
 
-	/* Stores various extra information on files, such
-	as display name. */
+	// Stores various extra information on files, suchas display name
 	CItemObject *		m_pExtraItemInfo;
 
-	/* Manages browsing history. */
-	IPathManager *		m_pPathManager;
+	// Manages browsing history
+	IPathManager *	m_pPathManager;
 
 	HANDLE				m_hThread;
-	int					m_nAPCsRan;
-	int					m_nAPCsQueued;
 
 	/* Internal state. */
 	LPITEMIDLIST		m_pidlDirectory;
@@ -628,11 +612,6 @@ private:
 
 	/* File selection. */
 	std::list<std::wstring>	m_FileSelectionList;
-
-	/* Icon gathering information. */
-	int					m_nItemsInInfoList;
-	int					m_nInfoListAllocation;
-	BOOL				m_bIconThreadSleeping;
 
 	/* Column gathering information. */
 	std::list<int>		m_pColumnInfoList;

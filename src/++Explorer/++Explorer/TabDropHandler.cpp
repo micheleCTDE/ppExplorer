@@ -22,8 +22,8 @@ UINT_PTR idEvent,DWORD dwTime);
 
 BOOL	g_bTabDragTimerElapsed;
 
-HRESULT _stdcall Explorerplusplus::DragEnter(IDataObject *pDataObject,
-DWORD grfKeyState,POINTL pt,DWORD *pdwEffect)
+HRESULT _stdcall Explorerplusplus::DragEnter(IDataObject *pDataObject,DWORD grfKeyState,
+																						 POINTL pt,DWORD *pdwEffect)
 {
 	m_iTabDragTab = m_iCurrTabNum;
 	g_bTabDragTimerElapsed = FALSE;
@@ -33,8 +33,7 @@ DWORD grfKeyState,POINTL pt,DWORD *pdwEffect)
 
 	BOOL bDataAccept = FALSE;
 
-	/* Check whether the drop source has the type of data
-	that is needed for this drag operation. */
+	// Check whether the drop source has the type of data that is needed for this drag operation
 	for each(auto ftc in ftcList)
 	{
 		if(pDataObject->QueryGetData(&ftc) == S_OK)

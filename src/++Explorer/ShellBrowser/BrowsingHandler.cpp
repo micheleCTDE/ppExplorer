@@ -583,13 +583,10 @@ LPITEMIDLIST pidlRelative,TCHAR *szFileName)
 			return E_OUTOFMEMORY;
 	}
 
-	m_nInfoListAllocation = m_nTotalItems + m_nAwaitingAdd;
-
 	uItemId = GenerateUniqueItemId();
 
-	m_pExtraItemInfo[uItemId].pridl					= ILClone(pidlRelative);
-	m_pExtraItemInfo[uItemId].bIconRetrieved		= FALSE;
-	m_pExtraItemInfo[uItemId].bThumbnailRetreived	= FALSE;
+	m_pExtraItemInfo[uItemId].pridl=ILClone(pidlRelative);
+	m_pExtraItemInfo[uItemId].bIconRetrieved=FALSE;
 	StringCchCopy(m_pExtraItemInfo[uItemId].szDisplayName,MAX_PATH,szFileName);
 
 	pidlItem = ILCombine(pidlDirectory,pidlRelative);

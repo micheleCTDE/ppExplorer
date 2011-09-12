@@ -79,10 +79,8 @@ static const int ToolbarButtons[] =
 {TOOLBAR_BACK,TOOLBAR_FORWARD,TOOLBAR_UP,TOOLBAR_FOLDERS,TOOLBAR_NEWFOLDER,TOOLBAR_DELETE,
 TOOLBAR_VIEWS,TOOLBAR_SEARCH,TOOLBAR_PROPERTIES,TOOLBAR_REFRESH,TOOLBAR_APPLYFILTER};
 
-class Explorerplusplus : public IDropTarget, public IServiceProvider,
-	public IShellView2, public INewMenuClient, public IDropFilesCallback,
-	public IFileContextMenuExternal, public IModelessDialogNotification,
-	public IExplorerplusplus
+class Explorerplusplus : public IDropTarget, public IDropFilesCallback,
+	public IFileContextMenuExternal, public IModelessDialogNotification, public IExplorerplusplus
 {
 public:
 
@@ -90,8 +88,7 @@ public:
 	~Explorerplusplus();
 
 	/* Window/dialog procedures.
-	Window procedures use LRESULT
-	Dialog procedures use INT_PTR */
+	Window procedures use LRESULT, Dialog procedures use INT_PTR */
 	LRESULT CALLBACK	WindowProcedure(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	ListViewSubclassProc(HWND ListView,UINT msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
@@ -131,33 +128,6 @@ public:
 	HRESULT _stdcall	DragOver(DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
 	HRESULT _stdcall	DragLeave(void);
 	HRESULT _stdcall	Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
-
-	/* IServiceProvider methods. */
-	HRESULT	_stdcall	QueryService(REFGUID guidService,REFIID riid,void **ppv);
-
-	/* IShellView2 methods. */
-	HRESULT _stdcall	CreateViewWindow2(LPSV2CVW2_PARAMS lpParams);
-	HRESULT _stdcall	GetView(SHELLVIEWID *pvid,ULONG uView);
-	HRESULT _stdcall	HandleRename(LPCITEMIDLIST pidlNew);
-	HRESULT _stdcall	SelectAndPositionItem(LPCITEMIDLIST pidlItem,UINT uFlags,POINT *ppt);
-
-	HRESULT _stdcall	GetWindow(HWND *);
-	HRESULT _stdcall	ContextSensitiveHelp(BOOL bHelp);
-	HRESULT _stdcall	TranslateAccelerator(MSG *msg);
-	HRESULT _stdcall	EnableModeless(BOOL fEnable);
-	HRESULT _stdcall	UIActivate(UINT uActivate);
-	HRESULT _stdcall	Refresh(void);
-	HRESULT _stdcall	CreateViewWindow(IShellView *psvPrevious,LPCFOLDERSETTINGS pfs,IShellBrowser *psb,RECT *prcView,HWND *phWnd);
-	HRESULT _stdcall	DestroyViewWindow(void);
-	HRESULT _stdcall	GetCurrentInfo(LPFOLDERSETTINGS pfs);
-	HRESULT _stdcall	AddPropertySheetPages(DWORD dwReserved,LPFNSVADDPROPSHEETPAGE pfn,LPARAM lparam);
-	HRESULT _stdcall	SaveViewState(void);
-	HRESULT _stdcall	SelectItem(LPCITEMIDLIST pidlItem,SVSIF uFlags);
-	HRESULT _stdcall	GetItemObject(UINT uItem,REFIID riid,void **ppv);
-
-	/* INewMenuClient - Windows Vista only. */
-	HRESULT _stdcall	SelectAndEditItem(PCIDLIST_ABSOLUTE pidlItem,NMCSAEI_FLAGS flags);
-	HRESULT _stdcall	IncludeItems(NMCII_FLAGS *pFlags);
 
 	void				OnModelessDialogDestroy(int iResource);
 
@@ -367,7 +337,6 @@ private:
 	void					OnChangeCBChain(WPARAM wParam,LPARAM lParam);
 	void					OnSetFocus(void);
 	void					ItemChangedHandler(TCHAR *ItemName,BOOL Selected);
-	int						SelectAllFolders(HWND ListView);
 	int						HighlightSimilarFiles(HWND ListView);
 	HRESULT				OnDeviceChange(WPARAM wParam,LPARAM lParam);
 	LRESULT				StatusBarMenuSelect(WPARAM wParam,LPARAM lParam);
@@ -955,16 +924,11 @@ private:
 	RECT					m_rcDraggedTab;
 	int						m_iTabMenuItem;
 
-	/* Shell context menu. */
-	IContextMenu3			*m_pShellContext3;
-	IContextMenu2			*m_pShellContext2;
-	IContextMenu			*m_pShellContext;
-
 	/* Tab drop target. */
-	IDragSourceHelper *		m_pDragSourceHelper;
-	IDropTargetHelper *		m_pDropTargetHelper;
+	IDragSourceHelper *m_pDragSourceHelper;
+	IDropTargetHelper *m_pDropTargetHelper;
 	TCHAR					m_pszSource[MAX_PATH];
-	DragTypes_t				m_DragType;
+	DragTypes_t		m_DragType;
 	BOOL					m_bDataAccept;
 	int						m_iTabDragTab;
 

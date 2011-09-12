@@ -127,13 +127,6 @@ void CFolderView::AddToThumbnailFinderQueue(LPARAM lParam)
 	LeaveCriticalSection(&g_csThumbnails);
 }
 
-void CFolderView::SetThumbnailFlag(CItemObject *m_pExtraItemInfo)
-{
-	EnterCriticalSection(&g_csThumbnails);
-	m_pExtraItemInfo->bThumbnailRetreived = TRUE;
-	LeaveCriticalSection(&g_csThumbnails);
-}
-
 BOOL RemoveFromThumbnailsFinderQueue(FolderListViewInfo_t *pListViewInfo,HANDLE hStopEvent)
 {
 	BOOL bQueueNotEmpty;
@@ -268,8 +261,6 @@ void CALLBACK FindThumbnailAPC(ULONG_PTR dwParam)
 							lvItem.iSubItem	= 0;
 							lvItem.iImage	= iImage;
 							ListView_SetItem(pListViewInfo.hListView,&lvItem);
-
-							pListViewInfo.m_pExtraItemInfo->bThumbnailRetreived = TRUE;
 						}
 
 						DeleteObject(hThumbnailBitmap);
