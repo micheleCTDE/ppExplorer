@@ -264,9 +264,6 @@ private:
 		/* These are used for saving + loading. */
 		MSXML2::IXMLDOMDocument	*m_pXMLDom;
 
-		/* Used exclusively for loading. */
-		BOOL					m_bLoadedCorrectly;
-
 		/* Used exclusively for saving. */
 		MSXML2::IXMLDOMElement	*m_pRoot;
 	};
@@ -888,10 +885,6 @@ private:
 	UINT					m_MiddleClickBar;
 	ReplaceExplorerModes_t	m_ReplaceExplorerMode;
 
-	/* Global options. */
-	bool					m_bHideRecycleBinGlobal;
-	bool					m_bHideSysVolInfoGlobal;
-	
 	/* Undo support. */
 	CFileActionHandler		m_FileActionHandler;
 

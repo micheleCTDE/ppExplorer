@@ -105,13 +105,8 @@ LONG Explorerplusplus::SaveSettings(void)
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("MiddleClickTab"),m_MiddleClickTab);
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("DoubleClickBar"),m_DoubleClickBar);
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("MiddleClickBar"),m_MiddleClickBar);
-
 		NRegistrySettings::SaveStringToRegistry(hSettingsKey,_T("NewTabDirectory"),m_DefaultTabDirectory);
-
-		/* Global settings. */
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("SynchronizeTreeviewUNCPath"),m_bSynchronizeTreeviewUNCPath);
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("HideRecycleBinGlobal"),m_bHideRecycleBinGlobal);
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("HideSysVolInfoGlobal"),m_bHideSysVolInfoGlobal);
 
 		tbSave.hkr			= HKEY_CURRENT_USER;
 		tbSave.pszSubKey	= REG_SETTINGS_KEY;
@@ -153,13 +148,7 @@ LONG Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("DoubleClickBar"),(LPDWORD)&m_DoubleClickBar);
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("MiddleClickBar"),(LPDWORD)&m_MiddleClickBar);
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("SynchronizeTreeviewUNCPath"),(LPDWORD)&m_bSynchronizeTreeviewUNCPath);
-
 		NRegistrySettings::ReadStringFromRegistry(hSettingsKey,_T("NewTabDirectory"),m_DefaultTabDirectory,SIZEOF_ARRAY(m_DefaultTabDirectory));
-
-		/* Global settings. */
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("HideRecycleBinGlobal"),(LPDWORD)&m_bHideRecycleBinGlobal);
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("HideSysVolInfoGlobal"),(LPDWORD)&m_bHideSysVolInfoGlobal);
-
 		RegCloseKey(hSettingsKey);
 	}
 

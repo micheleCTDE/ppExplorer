@@ -75,12 +75,8 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,5,163,10
     LTEXT           "Hover time (ms):",IDC_LABEL_HOVER_TIME,19,18,54,8
     EDITTEXT        IDC_OPTIONS_HOVER_TIME,70,16,46,12,ES_RIGHT | ES_AUTOHSCROLL | ES_NUMBER
-    CONTROL         "Hide ""&RECYCLE BIN"" folders",IDC_SETTINGS_CHECK_RECYCLE_BIN,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,31,105,10
-    CONTROL         "Hide ""System &Volume Information"" folder",IDC_SETTINGS_CHECK_SYSVOL_INFO,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,44,150,10
     CONTROL         "Synchronize treeview with network/UNC paths",IDC_OPTION_SYNCTREEVIEW_UNC_PATH,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,57,179,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,31,179,10
 END
 
 IDD_SETFILEATTRIBUTES DIALOGEX 0, 0, 265, 127

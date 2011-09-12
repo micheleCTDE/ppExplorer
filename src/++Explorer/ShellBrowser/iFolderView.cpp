@@ -94,8 +94,6 @@ CFolderView::CFolderView(HWND hOwner,HWND hListView,
 	m_bApplyFilter			=FALSE;
 	m_bFilterCaseSensitive=false;
 	m_bFilterUseRegex		=FALSE;
-	m_bHideRecycleBin		=false;
-	m_bHideSysVolInfo		=false;
 
 	/* Internal state. */
 	m_bColumnsPlaced		=false;
@@ -445,8 +443,6 @@ void CFolderView::SetUserOptions(InitialSettings_t *is)
 	m_bApplyFilter				=is->bApplyFilter;
 	m_bFilterCaseSensitive=is->bFilterCaseSensitive;
 	m_bFilterUseRegex			=is->bFilterUseRegex;
-	m_bHideRecycleBin			=is->bHideRecycleBin;
-	m_bHideSysVolInfo			=is->bHideSysVolInfo;
 
 	StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),is->szFilterPattern);
 

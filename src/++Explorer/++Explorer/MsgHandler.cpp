@@ -124,11 +124,6 @@ void Explorerplusplus::OnWindowCreate(void)
 
 	ResizeWindows();
 
-	// Apply TreeView settings
-	m_pMyTreeView->m_bHideRecycleBin=m_bHideRecycleBinGlobal;
-	m_pMyTreeView->m_bHideSysVolInfo=m_bHideSysVolInfoGlobal;
-	m_pMyTreeView->RefreshTree();
-
 	RestoreTabs(pLoadSave);
 	pLoadSave->Release();
 	pLoadSave=NULL;

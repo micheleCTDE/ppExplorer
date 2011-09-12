@@ -97,8 +97,6 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 		is.bAutoArrange				=TRUE;
 		is.SortMode						=FSM_NAME;
 		is.ViewMode						=VM_DETAILS;
-		is.bHideRecycleBin		=m_bHideRecycleBinGlobal;
-		is.bHideSysVolInfo		=m_bHideSysVolInfoGlobal;
 		is.bApplyFilter				=FALSE;
 		is.bFilterCaseSensitive=false;
 		is.bFilterUseRegex		=FALSE;
@@ -130,8 +128,6 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 
 	m_pFolderView[iTabId]->SetId(iTabId);
 	m_pFolderView[iTabId]->SetResourceModule(g_hLanguageModule);
-	m_pFolderView[iTabId]->m_bHideRecycleBin=m_bHideRecycleBinGlobal;
-	m_pFolderView[iTabId]->m_bHideSysVolInfo=m_bHideSysVolInfoGlobal;
 
 	/* Browse folder sends a message back to the main window, which
 	attempts to contact the new tab (needs to be created before browsing the folder). */

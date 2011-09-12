@@ -71,8 +71,6 @@ HANDLE hIconsThread)
 	m_bDragging			 =FALSE;
 	m_bDragCancelled =FALSE;
 	m_bDragAllowed	 =FALSE;
-	m_bHideRecycleBin=false;
-	m_bHideSysVolInfo=false;
 
 	InitializeDragDropHelpers();
 
@@ -598,16 +596,12 @@ HTREEITEM hParent)
 
 						bool bSkipItem=false;
 						// Hides $RECYCLE.BIN folder
-						if (m_bHideRecycleBin &&
-							(lstrcmpi(ItemName,_T("$RECYCLE.BIN"))==0 ||
-							 lstrcmpi(ItemName,_T("RECYCLER"))==0 ||
-							 lstrcmpi(ItemName,_T("RECYCLE BIN"))==0) )
-						{
+						if (lstrcmpi(ItemName,_T("$RECYCLE.BIN"))==0 ||
+							  lstrcmpi(ItemName,_T("RECYCLER"))==0 ||
+							  lstrcmpi(ItemName,_T("RECYCLE BIN"))==0)
 							bSkipItem=true;
-						}
-
 						// Hides "System Volume Information" folder
-						if (m_bHideSysVolInfo && lstrcmpi(ItemName,_T("System Volume Information"))==0)
+						if (lstrcmpi(ItemName,_T("System Volume Information"))==0)
 							bSkipItem=true;
 
 						if (!bSkipItem)

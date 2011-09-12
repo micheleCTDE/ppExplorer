@@ -288,19 +288,13 @@ bool CFolderView::IsFileFiltered(int iItemInternal)
 	if (m_bApplyFilter && IsFilenameFiltered(m_pExtraItemInfo[iItemInternal].szDisplayName))
 		return true;
 	// Hides $RECYCLE.BIN folder
-	if (m_bHideRecycleBin)
-	{
-		if (lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("$RECYCLE.BIN"))==0 ||
-			  lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("RECYCLER"))==0 ||
-			  lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("RECYCLE BIN"))==0)
-			return true;
-	}
+	if (lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("$RECYCLE.BIN"))==0 ||
+		  lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("RECYCLER"))==0 ||
+		  lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("RECYCLE BIN"))==0)
+		return true;
 	// Hides "System Volume Information" folder
-	if (m_bHideSysVolInfo)
-	{
-		if (lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("System Volume Information"))==0)
-			return true;
-	}
+	if (lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("System Volume Information"))==0)
+		return true;
 
 	return false;
 }

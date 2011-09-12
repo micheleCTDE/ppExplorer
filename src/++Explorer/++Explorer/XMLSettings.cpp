@@ -63,8 +63,6 @@ will need to be changed correspondingly. */
 #define HASH_NEWTABDIRECTORY				3570078203
 #define HASH_SHOWAPPLICATIONTOOLBAR	101571053
 #define HASH_REPLACEEXPLORERMODE		2422294263
-#define HASH_HIDERECYCLEBINGLOBAL		3329734032
-#define HASH_HIDESYSVOLINFOGLOBAL		3592382252
 #define HASH_ONECLICKACTIVATE				1118178238
 #define HASH_ONECLICKACTIVATEHOVERTIME	3023373873
 #define HASH_SYNCHRONIZETREEVIEWUNCPATH	3000075327
@@ -170,10 +168,6 @@ MSXML2::IXMLDOMElement *pRoot)
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DoubleClickBar"),NXMLSettings::EncodeIntValue(m_DoubleClickBar));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DoubleClickTab"),NXMLSettings::EncodeIntValue(m_DoubleClickTab));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideRecycleBinGlobal"),NXMLSettings::EncodeBoolValue(m_bHideRecycleBinGlobal));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("HideSysVolInfoGlobal"),NXMLSettings::EncodeBoolValue(m_bHideSysVolInfoGlobal));
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
 	_itow_s(m_iLastSelectedTab,szValue,SIZEOF_ARRAY(szValue),10);
 	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("LastSelectedTab"),szValue);
@@ -1556,14 +1550,6 @@ WCHAR *wszName,WCHAR *wszValue)
 
 	switch(uNameHash)
 	{
-	case HASH_HIDERECYCLEBINGLOBAL:
-		m_bHideRecycleBinGlobal = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_HIDESYSVOLINFOGLOBAL:
-		m_bHideSysVolInfoGlobal = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
 	case HASH_LASTSELECTEDTAB:
 		m_iLastSelectedTab = NXMLSettings::DecodeIntValue(wszValue);
 		break;
@@ -1806,13 +1792,12 @@ Explorerplusplus::CLoadSaveXML::CLoadSaveXML(Explorerplusplus *pContainer,BOOL b
 
 	if(bLoad)
 	{
-		/* Initialize the load environment (namely,
-		load the configuration file). */
+		// Load the configuration file)
 		InitializeLoadEnvironment();
 	}
 	else
 	{
-		/* Initialize the save environment. */
+		// Initialize the save environment
 		InitializeSaveEnvironment();
 	}
 }
@@ -1821,7 +1806,7 @@ Explorerplusplus::CLoadSaveXML::~CLoadSaveXML()
 {
 	if (m_bLoad)
 	{
-		if (m_bLoadedCorrectly)
+		if (m_pXMLDom)
 		{
 			m_pXMLDom->Release();
 			m_pXMLDom=NULL;
@@ -1865,32 +1850,21 @@ ULONG __stdcall Explorerplusplus::CLoadSaveXML::Release(void)
 
 void Explorerplusplus::CLoadSaveXML::InitializeLoadEnvironment(void)
 {
+	m_pXMLDom=NXMLSettings::DomFromCOM();
+	if (!m_pXMLDom)
+		return;
+
 	TCHAR szConfigFile[MAX_PATH];
-	VARIANT_BOOL status;
-	VARIANT var;
-
-	m_bLoadedCorrectly = FALSE;
-
-	m_pXMLDom = NXMLSettings::DomFromCOM();
-
-	if(!m_pXMLDom)
-		goto clean;
-
 	GetCurrentProcessImageName(szConfigFile,SIZEOF_ARRAY(szConfigFile));
 	PathRemoveFileSpec(szConfigFile);
 	PathAppend(szConfigFile,NExplorerplusplus::XML_FILENAME);
 
-	var = NXMLSettings::VariantString(NExplorerplusplus::XML_FILENAME);
+	VARIANT var=NXMLSettings::VariantString(NExplorerplusplus::XML_FILENAME);
+	VARIANT_BOOL status;
 	m_pXMLDom->load(var,&status);
 
-	if(status != VARIANT_TRUE)
-		goto clean;
-
-	m_bLoadedCorrectly = TRUE;
-
-clean:
-	if(&var) VariantClear(&var);
-
+	if (&var) 
+		VariantClear(&var);
 	return;
 }
 

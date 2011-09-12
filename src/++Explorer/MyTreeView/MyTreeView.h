@@ -63,12 +63,9 @@ public:
 	HRESULT _stdcall	GiveFeedback(DWORD dwEffect);
 	HRESULT _stdcall	QueryContinueDrag(BOOL fEscapePressed,DWORD gfrKeyState);
 
-
 	// --- Public members ---
 	int					m_iProcessing;
 	HTREEITEM		m_hDragOverItem;
-	bool				m_bHideRecycleBin;
-	bool				m_bHideSysVolInfo;
 
 
 private:

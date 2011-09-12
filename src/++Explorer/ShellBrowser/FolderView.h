@@ -71,8 +71,6 @@ struct InitialSettings_t
 	BOOL	bApplyFilter;
 	bool	bFilterCaseSensitive;
 	BOOL	bFilterUseRegex;
-	bool	bHideRecycleBin;
-	bool	bHideSysVolInfo;
 	BOOL	bForceSize;
 	TCHAR	szFilterPattern[512];
 
@@ -419,10 +417,6 @@ public:
 
 	// Dragging support
 	BOOL				QueryDragging(void);
-
-	// --- Public members ---
-	bool				m_bHideRecycleBin;
-	bool				m_bHideSysVolInfo;
 
 
 private:

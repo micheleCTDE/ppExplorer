@@ -244,10 +244,6 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_bShowApplicationToolbar	=FALSE;
 	m_bLockToolbars						=TRUE;
 	m_TreeViewWidth						=DEFAULT_TREEVIEW_WIDTH;
-
-	/* Global options. */
-	m_bHideRecycleBinGlobal=false;
-	m_bHideSysVolInfoGlobal=false;
 }
 
 HMENU Explorerplusplus::CreateRebarHistoryMenu(BOOL bBack)

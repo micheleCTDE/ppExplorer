@@ -316,10 +316,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 				EnableWindow(GetDlgItem(hDlg,IDC_OPTIONS_HOVER_TIME),m_bOneClickActivate);
 				EnableWindow(GetDlgItem(hDlg,IDC_LABEL_HOVER_TIME),m_bOneClickActivate);
 
-				if (m_bHideRecycleBinGlobal)
-					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_RECYCLE_BIN,BST_CHECKED);
-				if (m_bHideSysVolInfoGlobal)
-					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_SYSVOL_INFO,BST_CHECKED);
 				if (m_bSynchronizeTreeviewUNCPath)
 					CheckDlgButton(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH,BST_CHECKED);
 			}
@@ -328,8 +324,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 		case WM_COMMAND:
 			switch(LOWORD(wParam))
 			{
-				case IDC_SETTINGS_CHECK_RECYCLE_BIN:
-				case IDC_SETTINGS_CHECK_SYSVOL_INFO:
 				case IDC_OPTIONS_HOVER_TIME:
 				case IDC_OPTION_SYNCTREEVIEW_UNC_PATH:
 					PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
@@ -354,8 +348,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 					{
 						m_bOneClickActivate=(IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_SINGLECLICK)==BST_CHECKED);
 						m_OneClickActivateHoverTime=GetDlgItemInt(hDlg,IDC_OPTIONS_HOVER_TIME,NULL,FALSE);
-						m_bHideRecycleBinGlobal=(IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_RECYCLE_BIN)==BST_CHECKED);
-						m_bHideSysVolInfoGlobal=(IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_SYSVOL_INFO)==BST_CHECKED);
 						m_bSynchronizeTreeviewUNCPath=(IsDlgButtonChecked(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH)==BST_CHECKED);
 
 						// Now, push each of the required settings to the individual tabs...
@@ -365,15 +357,9 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 							TCITEM tcItem;
 							tcItem.mask	= TCIF_PARAM;
 							TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
-							m_pFolderView[(int)tcItem.lParam]->m_bHideRecycleBin=m_bHideRecycleBinGlobal;
-							m_pFolderView[(int)tcItem.lParam]->m_bHideSysVolInfo=m_bHideSysVolInfoGlobal;
 							RefreshTab((int)tcItem.lParam);
 							NListView::ActivateOneClickSelect(m_hListView[(int)tcItem.lParam],m_bOneClickActivate,m_OneClickActivateHoverTime);
 						}
-
-						// Now, push each of the required settings to the treeview
-						m_pMyTreeView->m_bHideRecycleBin=m_bHideRecycleBinGlobal;
-						m_pMyTreeView->m_bHideSysVolInfo=m_bHideSysVolInfoGlobal;
 
 						SaveAllSettings();
 					}
