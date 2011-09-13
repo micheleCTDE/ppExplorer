@@ -62,7 +62,6 @@ struct InitialSettings_t
 	UINT	SortMode;
 	UINT	ViewMode;
 	bool	bSortAscending;
-	BOOL	bShowInGroups;
 	BOOL	bAutoArrange;
 	BOOL	bApplyFilter;
 	bool	bFilterCaseSensitive;
@@ -145,13 +144,6 @@ struct AlteredFile_t
 	TCHAR	szFileName[MAX_PATH];
 	DWORD	dwAction;
 	int		iFolderIndex;
-};
-
-struct TypeGroup_t
-{
-	TCHAR szHeader[512];
-	int iGroupId;
-	int nItems;
 };
 
 struct AwaitingAdd_t
@@ -274,7 +266,6 @@ public:
 	HRESULT			SortFolder(UINT SortMode);
 	HRESULT			SetCurrentViewMode(DWORD ViewMode);
 	HRESULT			GetCurrentViewMode(UINT *pViewMode);
-	BOOL				IsGroupViewEnabled(void);
 	BOOL				ToggleSortAscending(void);
 	bool				GetSortAscending(void);
 	void				SetSortAscending(const bool bAscending);
@@ -385,11 +376,6 @@ public:
 	void				RemoveDrive(TCHAR *szDrive);
 	void				UpdateDriveIcon(TCHAR *szDrive);
 	
-	// Grouping support
-	void				ToggleGrouping(void);
-	void				SetGrouping(BOOL bShowInGroups);
-	void				SetGroupingFlag(BOOL bShowInGroups);
-
 	// Dragging support
 	BOOL				QueryDragging(void);
 
@@ -415,7 +401,7 @@ private:
 	int					BrowseVirtualFolder(TCHAR *szParsingName);
 	int					BrowseVirtualFolder(LPITEMIDLIST pidlDirectory);
 	HRESULT			ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,BOOL *bWriteHistory);
-	void				InsertAwaitingItems(BOOL bInsertIntoGroup);
+	void				InsertAwaitingItems();
 	bool				IsFileFiltered(int iItemInternal);
 	HRESULT			AddItemInternal(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName,int iItemIndex,BOOL bPosition);
 	HRESULT			AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition);
@@ -468,26 +454,6 @@ private:
 	void				RemoveFilteredItem(int iItem,int iItemInternal);
 	void				UpdateFiltering(void);
 	void				UnfilterAllItems(void);
-
-	/* Listview group support (real files). */
-	int					DetermineItemGroup(int iItemInternal);
-	void				DetermineItemNameGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
-	void				DetermineItemSizeGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
-	void				DetermineItemDateModifiedGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
-	void				DetermineItemAttributeGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
-	void				DetermineItemOwnerGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
-	void				DetermineItemFileSystemGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
-	void				DetermineItemNetworkStatus(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
-
-	/* Listview group support (virtual files). */
-	void				DetermineItemTypeGroupVirtual(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
-	void				DetermineItemTotalSizeGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
-	void				DetermineItemFreeSpaceGroup(int iItemInternal,TCHAR *szGroupHeader,int cchMax);
-
-	/* Other grouping support. */
-	int					CheckGroup(TCHAR *szGroupHeader,PFNLVGROUPCOMPARE pfnGroupCompare);
-	void				InsertItemIntoGroup(int iItem,int iGroupId);
-	void				MoveItemsIntoGroups(void);
 
 	/* Thumbnails view. */
 	void				SetupThumbnailsView(void);
@@ -547,7 +513,6 @@ private:
 	TCHAR				m_CurDir[MAX_PATH];
 	ULARGE_INTEGER	m_ulTotalDirSize;
 	ULARGE_INTEGER	m_ulFileSelectionSize;
-	DWORD				m_dwMajorVersion;
 	UINT				m_ViewMode;
 	BOOL				m_bFolderVisited;
 	BOOL				m_bCurrentFolderRenamed;
@@ -566,32 +531,26 @@ private:
 	int *				m_pItemMap;
 	int					m_iDropped;
 
-	/* Stores a unique index for each folder.
-	This may be needed so that folders can be
-	told apart when adding files from directory
-	modification. */
+	/* Stores a unique index for each folder. This may be needed so that folders can be
+	told apart when adding files from directory modification. */
 	int					m_iUniqueFolderIndex;
 
 	/* User options variables. */
 	BOOL				m_bAutoArrange;
-	BOOL				m_bShowInGroups;
 
-	/* Stores information on files that
-	have been modified (i.e. created, deleted,
-	renamed, etc). */
+	// files that Have been modified (i.e. created, deleted, renamed, etc)
 	CRITICAL_SECTION	m_csDirectoryAltered;
 	std::list<AlteredFile_t>	m_AlteredList;
 	std::list<Added_t>	m_FilesAdded;
 
-	/* Stores information on files that have been created and are awaiting insertion
-	into the listview. */
+	// files that have been created and are awaiting insertion into the listview
 	std::list<AwaitingAdd_t>	m_AwaitingAddList;
-	int					m_nAwaitingAdd;
+	int						m_nAwaitingAdd;
 
-	/* Shell new. */
-	BOOL				m_bNewItemCreated;
+	// Shell new
+	BOOL					m_bNewItemCreated;
 	LPITEMIDLIST	m_pidlNewItem;
-	int					m_iIndexNewItem;
+	int						m_iIndexNewItem;
 
 	/* File selection. */
 	std::list<std::wstring>	m_FileSelectionList;
@@ -599,15 +558,15 @@ private:
 	/* Column gathering information. */
 	std::list<int>		m_pColumnInfoList;
 	CRITICAL_SECTION	m_column_cs;
-	HANDLE				m_hColumnQueueEvent;
+	HANDLE						m_hColumnQueueEvent;
 
 	/* Folder size information. */
 	std::list<int>		m_pFolderInfoList;
 	CRITICAL_SECTION	m_folder_cs;
-	HANDLE				m_hFolderQueueEvent;
+	HANDLE						m_hFolderQueueEvent;
 
 	/* Thumbnails. */
-	BOOL				m_bThumbnailsSetup;
+	BOOL							m_bThumbnailsSetup;
 
 	/* Column related data. */
 	std::list<Column_t> *m_pActiveColumnList;
@@ -617,15 +576,15 @@ private:
 	std::list<Column_t>	m_PrintersColumnList;
 	std::list<Column_t>	m_NetworkConnectionsColumnList;
 	std::list<Column_t>	m_MyNetworkPlacesColumnList;
-	bool				m_bColumnsPlaced;
-	int					m_iPreviousSortedColumnId;
+	bool m_bColumnsPlaced;
+	int	 m_iPreviousSortedColumnId;
 
 	/* Drag and drop related data. */
-	IDragSourceHelper *	m_pDragSourceHelper;
-	IDropTargetHelper *	m_pDropTargetHelper;
+	IDragSourceHelper *m_pDragSourceHelper;
+	IDropTargetHelper *m_pDropTargetHelper;
 	std::list<DroppedFile_t>	m_DroppedFileNameList;
 	std::list<DraggedFile_t>	m_DraggedFilesList;
-	DragTypes_t			m_DragType;
+	DragTypes_t	m_DragType;
 	POINT				m_ptDraggedOffset;
 	BOOL				m_bDataAccept;
 	BOOL				m_bDragging;
@@ -633,13 +592,6 @@ private:
 	BOOL				m_bOnSameDrive;
 	int					m_bOverFolder;
 	int					m_iDropFolder;
-
-	/* Listview groups. The group id is declared
-	explicitly, rather than taken from the size
-	of the group list, to avoid warnings concerning
-	size_t and int. */
-	std::list<TypeGroup_t>	m_GroupList;
-	int					m_iGroupId;
 
 	/* Filtering related data. */
 	std::list<int>m_FilteredItemsList;

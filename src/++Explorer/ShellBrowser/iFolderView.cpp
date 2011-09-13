@@ -60,19 +60,12 @@ CFolderView::CFolderView(HWND hOwner,HWND hListView,InitialSettings_t *pSettings
 
 	VersionInfo.dwOSVersionInfoSize	= sizeof(OSVERSIONINFO);
 
-	/* Need the OS version (for grouping). */
-	if(GetVersionEx(&VersionInfo) != 0)
-	{
-		m_dwMajorVersion = VersionInfo.dwMajorVersion;
-	}
-
 	m_pPathManager			=new CPathManager();
 
 	m_SortMode					=FSM_NAME;
 	m_ViewMode					=VM_ICONS;
 	m_bSortAscending		=TRUE;
 	m_bAutoArrange			=TRUE;
-	m_bShowInGroups			=FALSE;
 	m_bFolderVisited		=FALSE;
 	m_bApplyFilter			=FALSE;
 	m_bFilterCaseSensitive=false;
@@ -337,11 +330,6 @@ HRESULT CFolderView::GetCurrentViewMode(UINT *pViewMode)
 	return S_OK;
 }
 
-BOOL CFolderView::IsGroupViewEnabled(void)
-{
-	return m_bShowInGroups;
-}
-
 void CFolderView::InitializeItemMap(int iStart,int iEnd)
 {
 	int i = 0;
@@ -379,10 +367,8 @@ InitialSettings_t *CFolderView::QueryUserOptions(void)
 {
 	static InitialSettings_t is;
 
-	/* TODO: Fix up. */
-	is.bAutoArrange			= m_bAutoArrange;
-	is.bShowInGroups		= m_bShowInGroups;
-	is.bSortAscending		= m_bSortAscending;
+	is.bAutoArrange		= m_bAutoArrange;
+	is.bSortAscending	= m_bSortAscending;
 	is.SortMode				= m_SortMode;
 	is.ViewMode				= m_ViewMode;
 
@@ -392,7 +378,6 @@ InitialSettings_t *CFolderView::QueryUserOptions(void)
 void CFolderView::SetUserOptions(InitialSettings_t *is)
 {
 	m_bAutoArrange				=is->bAutoArrange;
-	m_bShowInGroups				=is->bShowInGroups;
 	m_bSortAscending			=is->bSortAscending;
 	m_SortMode						=is->SortMode;
 	m_ViewMode						=is->ViewMode;

@@ -39,9 +39,6 @@ extern HINSTANCE g_hLanguageModule;
 #define SORTBY_BASE		50000
 #define SORTBY_END		50099
 
-#define GROUPBY_BASE	50100
-#define GROUPBY_END		50199
-
 #define MAX_TABS				100
 
 #define WM_USER_ASSOCCHANGED	(WM_APP + 54)

@@ -1025,9 +1025,7 @@ void Explorerplusplus::OnListViewBackgroundRClick(POINT *pCursorPos)
 
 HMENU Explorerplusplus::InitializeRightClickMenu(void)
 {
-	HMENU hMenu=GetSubMenu(LoadMenu(g_hLanguageModule,
-						   MAKEINTRESOURCE(IDR_MAINMENU_RCLICK)),0);
-
+	HMENU hMenu=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_MAINMENU_RCLICK)),0);
 	MENUITEMINFO mii;
 
 	for each(auto ViewMode in m_ViewModes)
@@ -1048,19 +1046,6 @@ HMENU Explorerplusplus::InitializeRightClickMenu(void)
 	mii.fMask		= MIIM_SUBMENU;
 	mii.hSubMenu	= m_hRClickSortBySubMenu;
 	SetMenuItemInfo(hMenu,IDM_POPUP_SORTBY,FALSE,&mii);
-
-	mii.cbSize		= sizeof(mii);
-	mii.fMask		= MIIM_SUBMENU;
-	mii.hSubMenu	= m_hRClickGroupBySubMenu;
-	SetMenuItemInfo(hMenu,IDM_POPUP_GROUPBY,FALSE,&mii);
-
-	UINT uViewMode;
-	m_pFolderView[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
-
-	if(uViewMode==VM_LIST)
-		lEnableMenuItem(hMenu,IDM_POPUP_GROUPBY,FALSE);
-	else
-		lEnableMenuItem(hMenu,IDM_POPUP_GROUPBY,TRUE);
 
 	return hMenu;
 }

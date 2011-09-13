@@ -158,7 +158,6 @@
     <ClCompile Include="BrowsingHandler.cpp" />
     <ClCompile Include="ColumnManager.cpp" />
     <ClCompile Include="DirectoryModificationHandler.cpp" />
-    <ClCompile Include="GroupManager.cpp" />
     <ClCompile Include="HandleThumbnails.cpp" />
     <ClCompile Include="iDropTarget.cpp" />
     <ClCompile Include="iFolderView.cpp" />

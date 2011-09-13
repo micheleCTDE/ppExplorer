@@ -497,9 +497,6 @@ void Explorerplusplus::SaveTabSettingsToXMLnternal(MSXML2::IXMLDOMDocument *pXML
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilterUseRegex"),
 			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->m_bFilterUseRegex));
 
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ShowInGroups"),
-			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->IsGroupViewEnabled()));
-
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("SortAscending"),
 			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->QuerySortAscending()));
 
@@ -1764,10 +1761,6 @@ InitialSettings_t *pSettings)
 	else if(lstrcmp(wszName,L"FilterUseRegex") == 0)
 	{
 		pSettings->bFilterUseRegex = NXMLSettings::DecodeBoolValue(wszValue);
-	}
-	else if(lstrcmp(wszName,L"ShowInGroups") == 0)
-	{
-		pSettings->bShowInGroups = NXMLSettings::DecodeBoolValue(wszValue);
 	}
 	else if(lstrcmp(wszName,L"SortAscending") == 0)
 	{

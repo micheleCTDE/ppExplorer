@@ -591,74 +591,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnSortBy(FSM_NETWORKADAPTER_STATUS);
 			break;
 
-		case IDM_GROUPBY_NAME:
-			OnGroupBy(FSM_NAME);
-			break;
-
-		case IDM_GROUPBY_SIZE:
-			OnGroupBy(FSM_SIZE);
-			break;
-
-		case IDM_GROUPBY_TYPE:
-			OnGroupBy(FSM_TYPE);
-			break;
-
-		case IDM_GROUPBY_DATEMODIFIED:
-			OnGroupBy(FSM_DATEMODIFIED);
-			break;
-
-		case IDM_GROUPBY_TOTALSIZE:
-			OnGroupBy(FSM_TOTALSIZE);
-			break;
-
-		case IDM_GROUPBY_FREESPACE:
-			OnGroupBy(FSM_FREESPACE);
-			break;
-
-		case IDM_GROUPBY_ATTRIBUTES:
-			OnGroupBy(FSM_ATTRIBUTES);
-			break;
-
-		case IDM_GROUPBY_SHORTNAME:
-			OnGroupBy(FSM_SHORTNAME);
-			break;
-
-		case IDM_GROUPBY_OWNER:
-			OnGroupBy(FSM_OWNER);
-			break;
-
-		case IDM_GROUPBY_VIRTUALCOMMENTS:
-			OnGroupBy(FSM_VIRTUALCOMMENTS);
-			break;
-
-		case IDM_GROUPBY_FILESYSTEM:
-			OnGroupBy(FSM_FILESYSTEM);
-			break;
-
-		case IDM_GROUPBY_VIRTUALTYPE:
-			OnGroupBy(FSM_VIRTUALTYPE);
-			break;
-
-		case IDM_GROUPBY_NUMPRINTERDOCUMENTS:
-			OnGroupBy(FSM_NUMPRINTERDOCUMENTS);
-			break;
-
-		case IDM_GROUPBY_PRINTERSTATUS:
-			OnGroupBy(FSM_PRINTERSTATUS);
-			break;
-
-		case IDM_GROUPBY_PRINTERCOMMENTS:
-			OnGroupBy(FSM_PRINTERCOMMENTS);
-			break;
-
-		case IDM_GROUPBY_PRINTERLOCATION:
-			OnGroupBy(FSM_PRINTERLOCATION);
-			break;
-
-		case IDM_GROUPBY_NETWORKADAPTER_STATUS:
-			OnGroupBy(FSM_NETWORKADAPTER_STATUS);
-			break;
-
 		case IDM_ARRANGEICONSBY_ASCENDING:
 			OnSortByAscending(true);
 			break;
@@ -669,10 +601,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			
 		case IDM_ARRANGEICONSBY_AUTOARRANGE:
 			m_pActiveShellBrowser->ToggleAutoArrange();
-			break;
-
-		case IDM_ARRANGEICONSBY_SHOWINGROUPS:
-			m_pActiveShellBrowser->ToggleGrouping();
 			break;
 
 		case TOOLBAR_REFRESH:

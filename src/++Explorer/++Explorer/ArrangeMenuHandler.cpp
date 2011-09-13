@@ -107,16 +107,8 @@ int Explorerplusplus::SetArrangeMenuItems(HMENU hMenu,
 		mi.fMask		= MIIM_ID|MIIM_STRING;
 		mi.dwTypeData	= szStringTemp;
 		mi.wID			= itr->SortById;
-		InsertMenuItem(hMenu,i,TRUE,&mi);					// Main menu -> View -> SortBy
+		InsertMenuItem(hMenu,i,TRUE,&mi);										// Main menu -> View -> SortBy
 		InsertMenuItem(m_hRClickSortBySubMenu,i,TRUE,&mi);  // Listview R-click menu -> SortBy
-
-		ZeroMemory(&mi,sizeof(mi));
-		mi.cbSize		= sizeof(mi);
-		mi.fMask		= MIIM_ID|MIIM_STRING;
-		mi.dwTypeData	= szStringTemp;
-		mi.wID			= itr->GroupById;
-		InsertMenuItem(m_hGroupBySubMenu,i,TRUE,&mi);		// Main menu -> View -> GroupBy
-		InsertMenuItem(m_hRClickGroupBySubMenu,i,TRUE,&mi); // Listview R-click menu -> GroupBy
 
 		i++;
 	}
@@ -200,90 +192,12 @@ int Explorerplusplus::DetermineSortModeMenuId(int SortMode)
 	return -1;
 }
 
-int Explorerplusplus::DetermineGroupModeMenuId(int SortMode)
-{
-	switch(SortMode)
-	{
-		case FSM_NAME:
-			return IDM_GROUPBY_NAME;
-			break;
-
-		case FSM_DATEMODIFIED:
-			return IDM_GROUPBY_DATEMODIFIED;
-			break;
-
-		case FSM_SIZE:
-			return IDM_GROUPBY_SIZE;
-			break;
-
-		case FSM_TYPE:
-			return IDM_GROUPBY_TYPE;
-			break;
-
-		case FSM_TOTALSIZE:
-			return IDM_GROUPBY_TOTALSIZE;
-			break;
-
-		case FSM_FREESPACE:
-			return IDM_GROUPBY_FREESPACE;
-			break;
-
-		case FSM_ATTRIBUTES:
-			return IDM_GROUPBY_ATTRIBUTES;
-			break;
-
-		case FSM_SHORTNAME:
-			return IDM_GROUPBY_SHORTNAME;
-			break;
-
-		case FSM_OWNER:
-			return IDM_GROUPBY_OWNER;
-			break;
-
-		case FSM_VIRTUALCOMMENTS:
-			return IDM_GROUPBY_VIRTUALCOMMENTS;
-			break;
-
-		case FSM_FILESYSTEM:
-			return IDM_GROUPBY_FILESYSTEM;
-			break;
-
-		case FSM_VIRTUALTYPE:
-			return IDM_GROUPBY_VIRTUALTYPE;
-			break;
-
-		case FSM_NUMPRINTERDOCUMENTS:
-			return IDM_GROUPBY_NUMPRINTERDOCUMENTS;
-			break;
-
-		case FSM_PRINTERSTATUS:
-			return IDM_GROUPBY_PRINTERSTATUS;
-			break;
-
-		case FSM_PRINTERCOMMENTS:
-			return IDM_GROUPBY_PRINTERCOMMENTS;
-			break;
-
-		case FSM_PRINTERLOCATION:
-			return IDM_GROUPBY_PRINTERLOCATION;
-			break;
-
-		case FSM_NETWORKADAPTER_STATUS:
-			return IDM_GROUPBY_NETWORKADAPTER_STATUS;
-			break;
-	}
-
-	return -1;
-}
-
 void Explorerplusplus::DeletePreviousArrangeMenuItems(void)
 {
 	for (int i=m_iMaxArrangeMenuItem-1; i>=0; i--)
 	{
 		DeleteMenu(m_hSortBySubMenu,i,MF_BYPOSITION);
 		DeleteMenu(m_hRClickSortBySubMenu,i,MF_BYPOSITION);
-		DeleteMenu(m_hGroupBySubMenu,i,MF_BYPOSITION);
-		DeleteMenu(m_hRClickGroupBySubMenu,i,MF_BYPOSITION);
 	}
 }
 
@@ -296,13 +210,10 @@ void Explorerplusplus::UpdateArrangeMenuItems(void)
 	for each (int sortMode in SortModes)
 	{
 		int SortById =DetermineSortModeMenuId(sortMode);
-		int GroupById=DetermineGroupModeMenuId(sortMode);
-
-		if (SortById!=-1 && GroupById!=-1)
+		if (SortById!=-1)
 		{
 			ArrangeMenuItem_t am;
 			am.SortById =SortById;
-			am.GroupById=GroupById;
 			ArrangeList.push_back(am);
 		}
 	}

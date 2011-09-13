@@ -190,7 +190,6 @@ void CContextMenuManager::AddMenuEntries(HMENU hMenu,UINT uIDPrevious,int iMinID
 					itr->uStartID=iMinID+iOffset;
 					itr->uEndID=iMinID+iOffset+iCurrentOffset;
 					iOffset+=iCurrentOffset;
-					//iStartPos=GetMenuItemPos(hMenu,uIDPrevious)+2;
 				}
 			}
 		}

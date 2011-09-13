@@ -1230,9 +1230,7 @@ void CFolderView::UnfilterAllItems(void)
 	}
 
 	m_FilteredItemsList.clear();
-
-	InsertAwaitingItems(m_bShowInGroups);
-
+	InsertAwaitingItems();
 	SendMessage(m_hOwner,WM_USER_UPDATEWINDOWS,0,0);
 }
 

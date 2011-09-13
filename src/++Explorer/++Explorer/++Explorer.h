@@ -52,7 +52,6 @@ lParam not currently used. */
 typedef struct
 {
 	UINT SortById;
-	UINT GroupById;
 } ArrangeMenuItem_t;
 
 typedef struct
@@ -374,7 +373,6 @@ private:
 	void					OnAssocChanged(void);
 	LRESULT				OnCustomDraw(LPARAM lParam);
 	void					OnSortBy(const int iSortMode);
-	void					OnGroupBy(const int iSortMode);
 	void					OnNavigateUp(void);
 
 	/* ListView private message handlers. */
@@ -574,7 +572,7 @@ private:
 	void					AdjustFolderPanePosition(void);
 	void					SetComboBoxExTitleString(HWND CbEx,LPITEMIDLIST pidl,TCHAR *szDisplayText);
 	void					HandleToolbarItemStates(void);
-	HRESULT					HandleStatusText(void);
+	HRESULT				HandleStatusText(void);
 	void					ToggleFolders(void);
 
 	/* Tab ID's. */
@@ -587,7 +585,6 @@ private:
 	UINT					GetArrangeMenuItemStringIndex(UINT uItemId);
 	void					DeletePreviousArrangeMenuItems(void);
 	int						DetermineSortModeMenuId(int SortMode);
-	int						DetermineGroupModeMenuId(int SortMode);
 
 	/* File operations. */
 	void					GotoFolder(int FolderCSIDL);
@@ -796,9 +793,7 @@ private:
 	HWND					m_hNextClipboardViewer;
 	LPITEMIDLIST	m_pidlDirectory;
 	HMENU					m_hSortBySubMenu;
-	HMENU					m_hGroupBySubMenu;
 	HMENU					m_hRClickSortBySubMenu;
-	HMENU					m_hRClickGroupBySubMenu;
 	HMENU					m_hBookmarksMenu;
 	HMENU					m_hTabRightClickMenu;
 	HMENU					m_hToolbarRightClickMenu;

@@ -95,7 +95,7 @@ HRESULT CFolderView::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 
 	SetActiveColumnSet();
 	SetCurrentViewModeInternal(m_ViewMode);
-	InsertAwaitingItems(FALSE);
+	InsertAwaitingItems();
 
 	VerifySortMode();
 	SortFolder(m_SortMode);
@@ -114,7 +114,7 @@ HRESULT CFolderView::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 	return S_OK;
 }
 
-void CFolderView::InsertAwaitingItems(BOOL bInsertIntoGroup)
+void CFolderView::InsertAwaitingItems()
 {
 	LVITEM lv;
 	ULARGE_INTEGER ulFileSize;
@@ -142,18 +142,11 @@ void CFolderView::InsertAwaitingItems(BOOL bInsertIntoGroup)
 		SendMessage(m_hOwner,WM_USER_FOLDEREMPTY,m_ID,FALSE);
 	}
 
-	/* Make the listview allocate space (for internal data structures)
-	for all the items at once, rather than individually.
-	Acts as a speed optimization. */
+	// Make the listview allocate space for all the items at once, rather than individually
 	ListView_SetItemCount(m_hListView,m_nAwaitingAdd + nPrevItems);
 
-	lv.mask			= LVIF_TEXT|LVIF_IMAGE|LVIF_PARAM;
-
-	if(bInsertIntoGroup)
-		lv.mask		|= LVIF_GROUPID;
-
-	/* Constant for each item. */
-	lv.iSubItem		= 0;
+	lv.mask=LVIF_TEXT|LVIF_IMAGE|LVIF_PARAM;
+	lv.iSubItem=0;
 
 	if(m_bAutoArrange)
 		NListView::SetAutoArrange(m_hListView,FALSE);
@@ -166,11 +159,6 @@ void CFolderView::InsertAwaitingItems(BOOL bInsertIntoGroup)
 			lv.pszText	= m_pExtraItemInfo[itr->iItemInternal].szDisplayName;
 			lv.iImage	= I_IMAGECALLBACK;
 			lv.lParam	= itr->iItemInternal;
-
-			if(bInsertIntoGroup)
-			{
-				lv.iGroupId	= DetermineItemGroup(itr->iItemInternal);
-			}
 
 			/* Insert the item into the list view control. */
 			iItemIndex = ListView_InsertItem(m_hListView,&lv);

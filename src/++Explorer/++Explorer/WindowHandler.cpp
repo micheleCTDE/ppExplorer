@@ -724,7 +724,6 @@ void Explorerplusplus::OnAddressBarBeginDrag(void)
 		HGLOBAL hglb = GlobalAlloc(GMEM_MOVEABLE,1000);
 
 		FILEGROUPDESCRIPTOR *pfgd = static_cast<FILEGROUPDESCRIPTOR *>(GlobalLock(hglb));
-
 		pfgd->cItems = 1;
 
 		FILEDESCRIPTOR *pfd = (FILEDESCRIPTOR *)((LPBYTE)pfgd + sizeof(UINT));

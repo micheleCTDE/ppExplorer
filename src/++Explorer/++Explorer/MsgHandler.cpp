@@ -99,8 +99,6 @@ void Explorerplusplus::OnWindowCreate(void)
 	SetMenu(m_hContainer,LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_MAINMENU)));
 	m_hSortBySubMenu						=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_SORTBYMENU)),0);
 	m_hRClickSortBySubMenu			=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_SORTBYMENU)),0);
-	m_hGroupBySubMenu						=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_GROUPBY_MENU)),0);
-	m_hRClickGroupBySubMenu			=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_GROUPBY_MENU)),0);
 	m_hBookmarksMenu						=GetSubMenu(GetMenu(m_hContainer),6);
 	m_hTabRightClickMenu				=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_TAB_RCLICK)),0);
 	m_hToolbarRightClickMenu		=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_TOOLBAR_MENU)),0);
@@ -1958,35 +1956,8 @@ int Explorerplusplus::GetViewModeMenuStringId(UINT uViewMode)
 void Explorerplusplus::OnSortBy(const int iSortMode)
 {
 	int iCurrentSortMode=m_pFolderView[m_iCurrTabId]->m_SortMode;
-
-	if(!m_pFolderView[m_iCurrTabId]->IsGroupViewEnabled() &&
-		iSortMode == iCurrentSortMode)
-	{
+	if(iSortMode==iCurrentSortMode)
 		m_pActiveShellBrowser->ToggleSortAscending();
-	}
-	else if(m_pFolderView[m_iCurrTabId]->IsGroupViewEnabled())
-	{
-		m_pActiveShellBrowser->SetGrouping(FALSE);
-	}
-
-	m_pFolderView[m_iCurrTabId]->SortFolder(iSortMode);
-}
-
-void Explorerplusplus::OnGroupBy(const int iSortMode)
-{
-	int iCurrentSortMode=m_pFolderView[m_iCurrTabId]->m_SortMode;
-
-	/* If group view is already enabled, and the current sort
-	mode matches the supplied sort mode, toggle the ascending/descending flag. */
-	if(m_pFolderView[m_iCurrTabId]->IsGroupViewEnabled() &&
-		iSortMode==iCurrentSortMode)
-	{
-		m_pActiveShellBrowser->ToggleSortAscending();
-	}
-	else if(!m_pFolderView[m_iCurrTabId]->IsGroupViewEnabled())
-	{
-		m_pActiveShellBrowser->SetGroupingFlag(TRUE);
-	}
 
 	m_pFolderView[m_iCurrTabId]->SortFolder(iSortMode);
 }

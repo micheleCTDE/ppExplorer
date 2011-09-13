@@ -62,8 +62,8 @@ void Explorerplusplus::InitializeMenus(void)
 	DeleteMenu(hMenu,IDM_VIEW_PLACEHOLDER,MF_BYCOMMAND);
 	DeleteMenu(m_hViewsMenu,IDM_VIEW_PLACEHOLDER,MF_BYCOMMAND);
 
-	// Initialize sortby, groupby submenus
-	HMENU hArrangeMenu = GetSubMenu(hMenu,3);
+	// Initialize sortby submenu
+	HMENU hArrangeMenu=GetSubMenu(hMenu,3);
 
 	MENUITEMINFO mi;
 	mi.cbSize  =sizeof(mi);
@@ -72,13 +72,7 @@ void Explorerplusplus::InitializeMenus(void)
 	SetMenuItemInfo(hArrangeMenu,IDM_VIEW_SORTBY,FALSE,&mi);
 	SetMenuOwnerDraw(m_hSortBySubMenu);
 
-	mi.cbSize  =sizeof(mi);
-	mi.fMask   =MIIM_SUBMENU;
-	mi.hSubMenu=m_hGroupBySubMenu;
-	SetMenuItemInfo(hArrangeMenu,IDM_VIEW_GROUPBY,FALSE,&mi);
-	SetMenuOwnerDraw(m_hGroupBySubMenu);
-
-	nTopLevelMenus = GetMenuItemCount(hMenu);
+	nTopLevelMenus=GetMenuItemCount(hMenu);
 
 	/* Loop through each of the top level menus, setting
 	all sub menus to owner drawn. Don't set top-level

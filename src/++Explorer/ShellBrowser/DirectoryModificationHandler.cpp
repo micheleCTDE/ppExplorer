@@ -240,7 +240,7 @@ void CFolderView::OnFileActionAdded(TCHAR *szFileName)
 				int iItemId = SetItemInformation(m_pidlDirectory,pidlRelative,szDisplayName);
 				int iSorted = DetermineItemSortedPosition(iItemId);
 				AddItemInternal(iSorted,iItemId,TRUE);
-				InsertAwaitingItems(m_bShowInGroups);
+				InsertAwaitingItems();
 
 				bFileAdded = TRUE;
 			}

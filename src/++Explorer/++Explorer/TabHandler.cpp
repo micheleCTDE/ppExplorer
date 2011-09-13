@@ -92,7 +92,6 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 	if (!pSettings)
 	{
 		// These settings are program-wide
-		is.bShowInGroups			 =FALSE;
 		is.bSortAscending			 =TRUE;
 		is.bAutoArrange				 =TRUE;
 		is.SortMode						 =FSM_NAME;

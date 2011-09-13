@@ -569,7 +569,6 @@ BEGIN
             MENUITEM "&Auto Arrange",               IDM_ARRANGEICONSBY_AUTOARRANGE
         END
         MENUITEM "S&ort By",                    IDM_VIEW_SORTBY
-        MENUITEM "&Group By",                   IDM_VIEW_GROUPBY
         POPUP "&Columns"
         BEGIN
             MENUITEM "Select &Default Columns",     IDM_VIEW_SELECT_DEFAULT_COLUMNS
@@ -640,7 +639,6 @@ BEGIN
             MENUITEM "Auto Arrange",                IDM_ARRANGEICONSBY_AUTOARRANGE
         END
         MENUITEM "&Sort By",                    IDM_POPUP_SORTBY
-        MENUITEM "Group &By",                   IDM_POPUP_GROUPBY
         MENUITEM "&Refresh",                    IDM_VIEW_REFRESH
     END
 END
@@ -753,16 +751,6 @@ BEGIN
         MENUITEM "/B &Basename",                IDM_MASSRENAME_BASENAME
         MENUITEM "/E &Extension",               IDM_MASSRENAME_EXTENSION
         MENUITEM "/N &Counter",                 IDM_MASSRENAME_COUNTER
-    END
-END
-
-IDR_GROUPBY_MENU MENU
-BEGIN
-    POPUP "Popup"
-    BEGIN
-        MENUITEM SEPARATOR
-        MENUITEM "&Ascending",                  IDM_ARRANGEICONSBY_ASCENDING
-        MENUITEM "&Descending",                 IDM_ARRANGEICONSBY_DESCENDING
     END
 END
 

@@ -332,22 +332,10 @@ int CALLBACK CFolderView::SortByVirtualType(LPARAM lParam1,LPARAM lParam2)
 
 HRESULT CFolderView::SortFolder(UINT SortMode)
 {
-	m_SortMode = SortMode;
-
-	if(m_bShowInGroups)
-	{
-		ListView_EnableGroupView(m_hListView,FALSE);
-		ListView_RemoveAllGroups(m_hListView);
-		ListView_EnableGroupView(m_hListView,TRUE);
-		SetGrouping(TRUE);
-	}
-
+	m_SortMode=SortMode;
 	SendMessage(m_hListView,LVM_SORTITEMS,(WPARAM)this,(LPARAM)SortStub);
-
-	/* If in details view, the column sort arrow will need to be changed to reflect
-	the new sorting mode. */
+	// If details view, the column sort arrow needs to be changed to reflect the new sorting mode
 	if(m_ViewMode == VM_DETAILS)
 		ApplyHeaderSortArrow();
-
 	return S_OK;
 }

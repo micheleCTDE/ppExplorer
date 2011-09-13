@@ -10,9 +10,6 @@
     <ClCompile Include="DirectoryModificationHandler.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="GroupManager.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="HandleThumbnails.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
