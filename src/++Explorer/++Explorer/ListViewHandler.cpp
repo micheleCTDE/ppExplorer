@@ -1078,7 +1078,6 @@ void Explorerplusplus::OnListViewItemRClick(POINT *pCursorPos)
 		LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 		CFileContextMenuManager fcmm(m_hActiveListView,pidlDirectory,pidlList);
 		DWORD dwFrom=FROM_LISTVIEW;
-		CStatusBar StatusBar(m_hStatusBar);
 		fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,pCursorPos,
 									(DWORD_PTR)(&dwFrom),TRUE,GetKeyState(VK_SHIFT)&0x80);
 

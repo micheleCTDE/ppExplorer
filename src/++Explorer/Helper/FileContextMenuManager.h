@@ -2,7 +2,6 @@
 #define FILECONTEXTMENUMANAGER_INCLUDED
 
 #include <list>
-#include "StatusBar.h"
 
 __interface IFileContextMenuExternal
 {

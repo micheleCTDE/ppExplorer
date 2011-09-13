@@ -381,7 +381,6 @@ LRESULT CALLBACK Explorerplusplus::RebarSubclass(HWND hwnd,UINT msg,WPARAM wPara
 											std::list<LPITEMIDLIST> pidlItemList;
 											CFileContextMenuManager fcmm(m_hDrivesToolbar,pidlItem,pidlItemList);
 											DWORD dwFrom=FROM_DRIVEBAR;
-											CStatusBar StatusBar(m_hStatusBar);
 											fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,&pnmm->pt,
 																		(DWORD_PTR)(&dwFrom),FALSE,GetKeyState(VK_SHIFT) & 0x80);
 											CoTaskMemFree(pidlItem);

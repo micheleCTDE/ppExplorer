@@ -762,7 +762,6 @@ private:
 	int						GetViewModeMenuId(UINT uViewMode);
 	int						GetViewModeMenuStringId(UINT uViewMode);
 	HMENU					CreateRebarHistoryMenu(BOOL bBack);
-	CStatusBar*   GetStatusBar();
 
 
 	//       Internal state
@@ -787,9 +786,8 @@ private:
 	CFolderView				*m_pActiveShellBrowser;
 	IDirectoryMonitor *m_pDirMon;
 	CMyTreeView				*m_pMyTreeView;
-	CBookmark					m_Bookmark;
+	CBookmark					 m_Bookmark;
 	CCustomMenu				*m_pCustomMenu;
-	CStatusBar				*m_pStatusBar;
 	HANDLE						 m_hIconThread;
 	HANDLE						 m_hTreeViewIconThread;
 

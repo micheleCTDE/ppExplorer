@@ -190,7 +190,6 @@
     <ClCompile Include="RegistrySettings.cpp" />
     <ClCompile Include="ResizableDialog.cpp" />
     <ClCompile Include="ShellHelper.cpp" />
-    <ClCompile Include="StatusBar.cpp" />
     <ClCompile Include="stdafx.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
@@ -220,7 +219,6 @@
     <ClInclude Include="RegistrySettings.h" />
     <ClInclude Include="ResizableDialog.h" />
     <ClInclude Include="ShellHelper.h" />
-    <ClInclude Include="StatusBar.h" />
     <ClInclude Include="stdafx.h" />
     <ClInclude Include="XMLSettings.h" />
   </ItemGroup>

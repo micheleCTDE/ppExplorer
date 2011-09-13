@@ -15,7 +15,6 @@
 #include <vector>
 #include "ShellHelper.h"
 #include "FileContextMenuManager.h"
-#include "StatusBar.h"
 #include "Macros.h"
 
 

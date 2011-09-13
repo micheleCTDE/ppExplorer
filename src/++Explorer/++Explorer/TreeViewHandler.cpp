@@ -170,7 +170,6 @@ void Explorerplusplus::OnTreeViewRightClick(WPARAM wParam,LPARAM lParam)
 				pidlList.push_back(pidlRelative);
 				CFileContextMenuManager fcmm(m_hContainer,pidlParent,pidlList);
 				DWORD dwFrom=FROM_TREEVIEW;
-				CStatusBar StatusBar(m_hStatusBar);
 				fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,ppt,
 											(DWORD_PTR)(&dwFrom),TRUE,GetKeyState(VK_SHIFT) & 0x80);
 				CoTaskMemFree(pidlParent);

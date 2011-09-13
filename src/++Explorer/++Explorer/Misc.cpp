@@ -972,11 +972,6 @@ void Explorerplusplus::OnSelectDefaultColumns()
 	SetDefaultColumnsDialog.ShowModalDialog();
 }
 
-CStatusBar *Explorerplusplus::GetStatusBar()
-{
-	return m_pStatusBar;
-}
-
 const std::list<Column_t>* Explorerplusplus::GetColumnsList(const int index) const
 {
 	if (index==VALIDATE_CONTROLPANEL_COLUMNS)

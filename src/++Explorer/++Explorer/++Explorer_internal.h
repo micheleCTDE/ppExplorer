@@ -10,7 +10,6 @@
 #include "../Helper/iDataObject.h"
 #include "../Helper/Macros.h"
 #include "../Helper/RegistrySettings.h"
-#include "../Helper/StatusBar.h"
 #include "../MyTreeView/MyTreeView.h"
 #include "HolderWindow.h"
 #include "MainResource.h"
@@ -170,12 +169,8 @@ __interface IExplorerplusplus
 	virtual int				GetCurrentTabId();
 
 	virtual int				LookupColumnNameStringIndex(int iColumnId);
-
 	virtual void			OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bOpenInNewWindow);
-
-	virtual	CStatusBar* GetStatusBar();
-
-	virtual HRESULT			BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow);
+	virtual HRESULT		BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow);
 };
 
 struct ColorRule_t

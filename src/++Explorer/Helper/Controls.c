@@ -79,13 +79,8 @@ HWND CreateTabControl(HWND hParent,UINT Style)
 int ResizeStatusBar(HWND StatusBar,int Width,int Height)
 {
 	RECT rc_sb;
-
 	GetWindowRect(StatusBar,&rc_sb);
-
-	/* Assumes that the status bar is pinned to the bottom of the window. */
-	SetWindowPos(StatusBar,NULL,0,Height - (rc_sb.bottom - rc_sb.top),
-	Width,24,SWP_NOZORDER);
-
+	SetWindowPos(StatusBar,NULL,0,Height-(rc_sb.bottom-rc_sb.top),Width,24,SWP_NOZORDER);
 	return 0;
 }
 

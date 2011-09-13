@@ -661,7 +661,6 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 
 
 	/* <---- Status bar ----> */
-
 	ResizeStatusBar(m_hStatusBar,MainWindowWidth,MainWindowHeight);
 	SetStatusBarParts(MainWindowWidth);
 
@@ -694,7 +693,6 @@ int Explorerplusplus::OnDestroy(void)
 	ImageList_Destroy(m_himlToolbarSmall);
 
 	DeleteObject(m_hTreeViewLabelFont);
-	delete m_pStatusBar;
 
 	ChangeClipboardChain(m_hContainer,m_hNextClipboardViewer);
 	PostQuitMessage(0);
@@ -1195,7 +1193,6 @@ void Explorerplusplus::CreateStatusBar(void)
 	UINT StatusBarStyles=WS_CHILD|WS_CLIPSIBLINGS|SBARS_SIZEGRIP|WS_CLIPCHILDREN|WS_VISIBLE;
 	m_hStatusBar=CreateWindow(STATUSCLASSNAME,EMPTY_STRING,StatusBarStyles,0,0,0,0,
 							  m_hContainer,NULL,GetModuleHandle(0),NULL);
-	m_pStatusBar=new CStatusBar(m_hStatusBar);
 }
 
 void Explorerplusplus::SetGoMenuName(HMENU hMenu,UINT uMenuID,UINT csidl)
