@@ -66,7 +66,7 @@ struct InitialSettings_t
 	BOOL	bAutoArrange;
 	BOOL	bApplyFilter;
 	bool	bFilterCaseSensitive;
-	BOOL	bFilterUseRegex;
+	bool	bFilterUseRegex;
 	BOOL	bForceSize;
 	TCHAR	szFilterPattern[512];
 

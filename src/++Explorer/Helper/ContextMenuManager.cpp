@@ -136,15 +136,13 @@ CContextMenuManager::~CContextMenuManager()
 	}
 }
 
-bool CContextMenuManager::ShowMenu(HWND hwnd,HMENU hMenu,UINT uIDPrevious,UINT uMinID,
-								   UINT uMaxID,const POINT &pt,CStatusBar &StatusBar)
+bool CContextMenuManager::ShowMenu(HWND hwnd,HMENU hMenu,UINT uIDPrevious,UINT uMinID,UINT uMaxID,const POINT &pt)
 {
 	if (!hwnd || !hMenu || uIDPrevious==0 || uMaxID<=uMinID)
 		return false;
 
 	m_uMinID=uMinID;
 	m_uMaxID=uMaxID;
-	m_pStatusBar=&StatusBar;
 
 	AddMenuEntries(hMenu,uIDPrevious,uMinID,uMaxID);
 
@@ -245,30 +243,6 @@ LRESULT CALLBACK ContextMenuHookProc(HWND hwnd,UINT uMsg,
 			}
 		}
 		break;
-
-	case WM_MENUSELECT:
-		{
-			if(HIWORD(wParam) == 0xFFFF && lParam == 0)
-			{
-				pcmm->m_pStatusBar->HandleStatusBarMenuClose();
-			}
-			else
-			{
-				pcmm->m_pStatusBar->HandleStatusBarMenuOpen();
-
-				UINT uCmd=LOWORD(wParam);
-				if (uCmd>=pcmm->m_uMinID && uCmd<=pcmm->m_uMaxID)
-				{
-					TCHAR szHelperText[512];
-					if (pcmm->GetMenuHelperText(LOWORD(wParam),szHelperText,SIZEOF_ARRAY(szHelperText))==S_OK)
-					{
-						pcmm->m_pStatusBar->SetPartText(0,szHelperText);
-						return 0;
-					}
-				}
-			}
-		}
-		break;
 	}
 
 	return DefSubclassProc(hwnd,uMsg,wParam,lParam);
@@ -320,30 +294,6 @@ HRESULT CContextMenuManager::HandleMenuMessage(UINT uMsg,WPARAM wParam,
 
 				break;
 			}
-		}
-	}
-
-	return hr;
-}
-
-/* See http://blogs.msdn.com/b/oldnewthing/archive/2004/09/28/235242.aspx for potential
-issues with this. */
-HRESULT CContextMenuManager::GetMenuHelperText(UINT uID,TCHAR *szText,UINT cchMax)
-{
-	HRESULT hr = E_FAIL;
-
-	for each(auto MenuHandler in m_MenuHandlers)
-	{
-		if(uID >= MenuHandler.uStartID &&
-			uID < MenuHandler.uEndID)
-		{
-			if(MenuHandler.pContextMenuActual != NULL)
-			{
-				hr = MenuHandler.pContextMenuActual->GetCommandString(uID - MenuHandler.uStartID,
-					GCS_HELPTEXT,NULL,reinterpret_cast<LPSTR>(szText),cchMax);
-			}
-
-			break;
 		}
 	}
 

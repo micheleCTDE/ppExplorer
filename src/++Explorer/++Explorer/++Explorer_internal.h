@@ -173,7 +173,7 @@ __interface IExplorerplusplus
 
 	virtual void			OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bOpenInNewWindow);
 
-	virtual	CStatusBar		*GetStatusBar();
+	virtual	CStatusBar* GetStatusBar();
 
 	virtual HRESULT			BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow);
 };

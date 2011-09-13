@@ -1562,56 +1562,6 @@ void Explorerplusplus::OnRefresh(void)
 	}
 }
 
-void Explorerplusplus::CopyColumnInfoToClipboard(void)
-{
-	std::list<Column_t> Columns;
-	m_pActiveShellBrowser->ExportCurrentColumns(Columns);
-
-	std::wstring strColumnInfo;
-	int nActiveColumns = 0;
-
-	for each(auto Column in Columns)
-	{
-		if(Column.bChecked)
-		{
-			TCHAR szText[64];
-			LoadString(g_hLanguageModule,LookupColumnNameStringIndex(Column.id),szText,SIZEOF_ARRAY(szText));
-
-			strColumnInfo += std::wstring(szText) + _T("\t");
-
-			nActiveColumns++;
-		}
-	}
-
-	/* Remove the trailing tab. */
-	strColumnInfo = strColumnInfo.substr(0,strColumnInfo.size() - 1);
-
-	strColumnInfo += _T("\r\n");
-
-	int iItem = -1;
-
-	while((iItem = ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED)) != -1)
-	{
-		for(int i = 0;i < nActiveColumns;i++)
-		{
-			TCHAR szText[64];
-			ListView_GetItemText(m_hActiveListView,iItem,i,szText,
-				SIZEOF_ARRAY(szText));
-
-			strColumnInfo += std::wstring(szText) + _T("\t");
-		}
-
-		strColumnInfo = strColumnInfo.substr(0,strColumnInfo.size() - 1);
-
-		strColumnInfo += _T("\r\n");
-	}
-
-	/* Remove the trailing newline. */
-	strColumnInfo = strColumnInfo.substr(0,strColumnInfo.size() - 2);
-
-	CopyTextToClipboard(strColumnInfo);
-}
-
 void Explorerplusplus::ToggleFilterStatus(void)
 {
 	ApplyFilter(!m_pActiveShellBrowser->GetFilterStatus());
@@ -1622,37 +1572,6 @@ void Explorerplusplus::ApplyFilter(BOOL bFilterStatus)
 {
 	m_pActiveShellBrowser->ApplyFilter(bFilterStatus);
 	RefreshCurrentTab();
-}
-
-void Explorerplusplus::OnDirectoryModified(int iTabId)
-{
-	/* This message is sent when one of the
-	tab directories is modified.
-	Two cases to handle:
-	 1. Tab that sent the notification DOES NOT
-	    have focus.
-	 2. Tab that sent the notification DOES have
-	    focus.
-
-	Case 1 (Tab DOES NOT have focus):
-	No updates will be applied. When the tab
-	selection changes to the updated tab, the
-	view will be synchronized anyhow (since all
-	windows are updated when the tab selection
-	changes).
-
-	Case 2 (Tab DOES have focus):
-	In this case, only the following updates
-	need to be applied:
-	 - Updated status bar text
-	 - Handle file selection display (i.e. update
-	   the display window)
-	*/
-
-	if(iTabId == m_iCurrTabId)
-	{
-		HandleStatusText();
-	}
 }
 
 void Explorerplusplus::OnIdaRClick(void)

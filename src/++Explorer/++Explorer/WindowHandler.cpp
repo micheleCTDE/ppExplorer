@@ -382,7 +382,7 @@ LRESULT CALLBACK Explorerplusplus::RebarSubclass(HWND hwnd,UINT msg,WPARAM wPara
 											CFileContextMenuManager fcmm(m_hDrivesToolbar,pidlItem,pidlItemList);
 											DWORD dwFrom=FROM_DRIVEBAR;
 											CStatusBar StatusBar(m_hStatusBar);
-											fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,&pnmm->pt,&StatusBar,
+											fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,&pnmm->pt,
 																		(DWORD_PTR)(&dwFrom),FALSE,GetKeyState(VK_SHIFT) & 0x80);
 											CoTaskMemFree(pidlItem);
 										}
@@ -438,11 +438,9 @@ LRESULT CALLBACK Explorerplusplus::RebarSubclass(HWND hwnd,UINT msg,WPARAM wPara
 void Explorerplusplus::SetStatusBarParts(int width)
 {
 	int Parts[3];
-
-	Parts[0] = (int)(0.50 * width);
-	Parts[1] = (int)(0.75 * width);
-	Parts[2] = width;
-
+	Parts[0]=(int)(0.50*width);
+	Parts[1]=(int)(0.75*width);
+	Parts[2]=width;
 	SendMessage(m_hStatusBar,SB_SETPARTS,3,(LPARAM)Parts);
 }
 

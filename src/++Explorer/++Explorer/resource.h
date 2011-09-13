@@ -371,7 +371,6 @@
 #define IDM_FILTER_APPLYFILTER          40229
 #define IDM_FILTER_FILTERRESULTS        40230
 #define IDM_GO_NETWORKCONNECTIONS       40232
-#define IDM_FILE_COPYCOLUMNTEXT         40237
 #define IDM_TAB_DUPLICATETAB            40247
 #define IDM_TAB_REFRESH                 40250
 #define IDM_TAB_CLOSETAB                40251

@@ -79,10 +79,6 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 			SetProgramMenuItemStates((HMENU)wParam);
 			break;
 
-		case WM_MENUSELECT:
-			StatusBarMenuSelect(wParam,lParam);
-			break;
-
 		case WM_MEASUREITEM:
 			return OnMeasureItem(wParam,lParam);
 			break;
@@ -146,7 +142,8 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 			break;
 
 		case WM_USER_DIRECTORYMODIFIED:
-			OnDirectoryModified((int)wParam);
+			if ((int)wParam==m_iCurrTabId)
+				HandleStatusText();
 			break;
 
 		case WM_USER_ASSOCCHANGED:
@@ -330,10 +327,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDM_FILE_COPYUNIVERSALFILEPATHS:
 			OnCopyUniversalPaths();
-			break;
-
-		case IDM_FILE_COPYCOLUMNTEXT:
-			CopyColumnInfoToClipboard();
 			break;
 
 		case IDM_FILE_SETFILEATTRIBUTES:

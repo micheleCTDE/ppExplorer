@@ -596,8 +596,7 @@ LPITEMIDLIST pidlRelative,TCHAR *szFileName)
 	CoTaskMemFree(pidlItem);
 
 	/* DO NOT call FindFirstFile() on root drives (especially
-	floppy drives). Doing so may cause a delay of up to a
-	few seconds. */
+	floppy drives). Doing so may cause a delay of up to a few seconds. */
 	if(!PathIsRoot(szPath))
 	{
 		m_pExtraItemInfo[uItemId].bDrive = FALSE;

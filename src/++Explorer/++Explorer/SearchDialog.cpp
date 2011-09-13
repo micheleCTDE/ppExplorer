@@ -1450,8 +1450,7 @@ void CSearchDialog::OnListRClick()
 					ptCursor.x = GET_X_LPARAM(dwCursorPos);
 					ptCursor.y = GET_Y_LPARAM(dwCursorPos);
 
-					fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,&ptCursor,m_pexpp->GetStatusBar(),
-						NULL,FALSE,GetKeyState(VK_SHIFT) & 0x80);
+					fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,&ptCursor,NULL,FALSE,GetKeyState(VK_SHIFT) & 0x80);
 
 					CoTaskMemFree(pidlDirectory);
 					CoTaskMemFree(pidlFull);

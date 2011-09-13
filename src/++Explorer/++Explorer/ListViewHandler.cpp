@@ -1010,7 +1010,7 @@ void Explorerplusplus::OnListViewBackgroundRClick(POINT *pCursorPos)
 				pDataObject,reinterpret_cast<IUnknown *>(this));
 
 			cmm.ShowMenu(m_hContainer,hMenu,IDM_RCLICK_PROPERTIES,MIN_SHELL_MENU_ID,
-				MAX_SHELL_MENU_ID,*pCursorPos,*m_pStatusBar);
+				MAX_SHELL_MENU_ID,*pCursorPos);
 
 			pDataObject->Release();
 		}
@@ -1079,7 +1079,7 @@ void Explorerplusplus::OnListViewItemRClick(POINT *pCursorPos)
 		CFileContextMenuManager fcmm(m_hActiveListView,pidlDirectory,pidlList);
 		DWORD dwFrom=FROM_LISTVIEW;
 		CStatusBar StatusBar(m_hStatusBar);
-		fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,pCursorPos,&StatusBar,
+		fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,pCursorPos,
 									(DWORD_PTR)(&dwFrom),TRUE,GetKeyState(VK_SHIFT)&0x80);
 
 		CoTaskMemFree(pidlDirectory);

@@ -142,66 +142,43 @@ CFileContextMenuManager::~CFileContextMenuManager()
 	}
 }
 
-HRESULT CFileContextMenuManager::ShowMenu(IFileContextMenuExternal *pfcme,
-	int iMinID,int iMaxID,POINT *ppt,CStatusBar *pStatusBar,
-	DWORD_PTR dwData,BOOL bRename,BOOL bExtended)
+HRESULT CFileContextMenuManager::ShowMenu(IFileContextMenuExternal *pfcme,int iMinID,int iMaxID,
+			POINT *ppt,DWORD_PTR dwData,BOOL bRename,BOOL bExtended)
 {
-	if(m_pActualContext == NULL)
-	{
+	if (m_pActualContext==NULL || pfcme==NULL || iMaxID<=iMinID || ppt==NULL)
 		return E_FAIL;
-	}
 
-	if(pfcme == NULL ||
-		iMaxID <= iMinID ||
-		ppt == NULL)
-	{
-		return E_FAIL;
-	}
+	m_iMinID=iMinID;
+	m_iMaxID=iMaxID;
+	HMENU hMenu=CreatePopupMenu();
 
-	m_pStatusBar = pStatusBar;
+	UINT uFlags=CMF_NORMAL;
+	if (bExtended)
+		uFlags|=CMF_EXTENDEDVERBS;
+	if (bRename)
+		uFlags|=CMF_CANRENAME;
 
-	m_iMinID = iMinID;
-	m_iMaxID = iMaxID;
-
-	HMENU hMenu = CreatePopupMenu();
-
-	UINT uFlags = CMF_NORMAL;
-
-	if(bExtended)
-	{
-		uFlags |= CMF_EXTENDEDVERBS;
-	}
-
-	if(bRename)
-	{
-		uFlags |= CMF_CANRENAME;
-	}
-
-	m_pActualContext->QueryContextMenu(hMenu,0,iMinID,
-		iMaxID,uFlags);
+	m_pActualContext->QueryContextMenu(hMenu,0,iMinID,iMaxID,uFlags);
 
 	/* Allow the caller to add custom entries to the menu. */
 	pfcme->AddMenuEntries(m_pidlParent,m_pidlItemList,dwData,hMenu);
 
-	if(m_pShellContext3 != NULL || m_pShellContext2 != NULL)
+	if (m_pShellContext3!=NULL || m_pShellContext2!=NULL)
 	{
-		/* Subclass the owner window, so that the shell can handle menu messages. */
-		SetWindowSubclass(m_hwnd,ShellMenuHookProcStub,CONTEXT_MENU_SUBCLASS_ID,
-			reinterpret_cast<DWORD_PTR>(this));
+		// Subclass the owner window, so that the shell can handle menu messages
+		SetWindowSubclass(m_hwnd,ShellMenuHookProcStub,CONTEXT_MENU_SUBCLASS_ID,(DWORD_PTR)(this));
 	}
 
-	int iCmd = TrackPopupMenu(hMenu,TPM_LEFTALIGN|TPM_RETURNCMD,ppt->x,ppt->y,
-		0,m_hwnd,NULL);
+	int iCmd=TrackPopupMenu(hMenu,TPM_LEFTALIGN|TPM_RETURNCMD,ppt->x,ppt->y,0,m_hwnd,NULL);
 
-	if(m_pShellContext3 != NULL || m_pShellContext2 != NULL)
+	if (m_pShellContext3!=NULL || m_pShellContext2!=NULL)
 	{
-		/* Restore previous window procedure. */
+		// Restore previous window procedure
 		RemoveWindowSubclass(m_hwnd,ShellMenuHookProcStub,CONTEXT_MENU_SUBCLASS_ID);
 	}
 
-	/* Was a shell menu item selected, or one of the
-	custom entries? */
-	if(iCmd >= iMinID && iCmd <= iMaxID)
+	// Was a shell menu item selected, or one of the custom entries?
+	if (iCmd>=iMinID && iCmd<=iMaxID)
 	{
 		TCHAR szCmd[64];
 
@@ -234,18 +211,11 @@ HRESULT CFileContextMenuManager::ShowMenu(IFileContextMenuExternal *pfcme,
 	}
 	else
 	{
-		/* Custom menu entry, so pass back
-		to caller. */
+		// Custom menu entry, so pass back to caller
 		pfcme->HandleCustomMenuItem(m_pidlParent,m_pidlItemList,iCmd);
 	}
 
-	/* Do NOT destroy the menu until AFTER
-	the command has been executed. Items
-	on the "Send to" submenu may not work,
-	for example, if this item is destroyed
-	earlier. */
 	DestroyMenu(hMenu);
-
 	return S_OK;
 }
 
@@ -292,43 +262,6 @@ LRESULT CALLBACK CFileContextMenuManager::ShellMenuHookProc(HWND hwnd,UINT uMsg,
 					m_pShellContext3->HandleMenuMsg2(uMsg,wParam,lParam,NULL);
 				else if(m_pShellContext2 != NULL)
 					m_pShellContext2->HandleMenuMsg(uMsg,wParam,lParam);
-			}
-			break;
-
-		case WM_MENUSELECT:
-			{
-				if(m_pStatusBar != NULL)
-				{
-					if(HIWORD(wParam) == 0xFFFF && lParam == 0)
-					{
-						m_pStatusBar->HandleStatusBarMenuClose();
-					}
-					else
-					{
-						m_pStatusBar->HandleStatusBarMenuOpen();
-
-						int iCmd = static_cast<int>(LOWORD(wParam));
-
-						if(!((HIWORD(wParam) & MF_POPUP) == MF_POPUP) &&
-							(iCmd >= m_iMinID && iCmd <= m_iMaxID))
-						{
-							TCHAR szHelpString[512];
-
-							/* Ask for the help string for the currently selected menu item. */
-							HRESULT hr = m_pActualContext->GetCommandString(iCmd - m_iMinID,GCS_HELPTEXT,
-								NULL,reinterpret_cast<LPSTR>(szHelpString),SIZEOF_ARRAY(szHelpString));
-
-							/* If the help string was found, send it to the status bar. */
-							if(hr == NOERROR)
-							{
-								m_pStatusBar->SetPartText(0,szHelpString);
-							}
-						}
-					}
-
-					/* Prevent the message from been passed onto the original window. */
-					return 0;
-				}
 			}
 			break;
 	}

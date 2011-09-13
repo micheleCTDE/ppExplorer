@@ -200,9 +200,9 @@ void CFilterDialog::OnOk()
 		}
 
 		m_pexpp->GetActiveShellBrowser()->m_bFilterCaseSensitive=IsDlgButtonChecked(m_hDlg,
-								IDC_FILTERS_CASESENSITIVE)==BST_CHECKED);
+								IDC_FILTERS_CASESENSITIVE)==BST_CHECKED;
 		m_pexpp->GetActiveShellBrowser()->m_bFilterUseRegex=IsDlgButtonChecked(m_hDlg,
-								IDC_FILTERS_USEREGEX)==BST_CHECKED);
+								IDC_FILTERS_USEREGEX)==BST_CHECKED;
 		m_pexpp->GetActiveShellBrowser()->SetFilterPattern(szPattern);
 		m_pexpp->GetActiveShellBrowser()->ApplyFilter(TRUE);
 

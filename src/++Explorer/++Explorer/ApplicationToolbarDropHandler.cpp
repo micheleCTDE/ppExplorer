@@ -56,7 +56,7 @@ ULONG __stdcall Explorerplusplus::CApplicationToolbarDrop::Release(void)
 }
 
 HRESULT _stdcall Explorerplusplus::CApplicationToolbarDrop::DragEnter(IDataObject *pDataObject,
-DWORD grfKeyStat,POINTL pt,DWORD *pdwEffect)
+								DWORD grfKeyStat,POINTL pt,DWORD *pdwEffect)
 {
 	FORMATETC	ftc = {CF_HDROP,0,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
 	HRESULT		hr;

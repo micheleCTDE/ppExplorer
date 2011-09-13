@@ -92,14 +92,14 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 	if (!pSettings)
 	{
 		// These settings are program-wide
-		is.bShowInGroups			=FALSE;
-		is.bSortAscending			=TRUE;
-		is.bAutoArrange				=TRUE;
-		is.SortMode						=FSM_NAME;
-		is.ViewMode						=VM_DETAILS;
-		is.bApplyFilter				=FALSE;
+		is.bShowInGroups			 =FALSE;
+		is.bSortAscending			 =TRUE;
+		is.bAutoArrange				 =TRUE;
+		is.SortMode						 =FSM_NAME;
+		is.ViewMode						 =VM_DETAILS;
+		is.bApplyFilter				 =FALSE;
 		is.bFilterCaseSensitive=false;
-		is.bFilterUseRegex		=FALSE;
+		is.bFilterUseRegex		 =false;
 		StringCchCopy(is.szFilterPattern,SIZEOF_ARRAY(is.szFilterPattern),EMPTY_STRING);
 
 		is.pControlPanelColumnList			=&m_ControlPanelColumnList;

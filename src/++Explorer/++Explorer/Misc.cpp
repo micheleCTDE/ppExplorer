@@ -381,26 +381,6 @@ void Explorerplusplus::AdjustFolderPanePosition(void)
 	}
 }
 
-LRESULT Explorerplusplus::StatusBarMenuSelect(WPARAM wParam,LPARAM lParam)
-{
-	/* Is the menu been closed? .*/
-	if(HIWORD(wParam) == 0xFFFF && lParam == 0)
-	{
-		m_pStatusBar->HandleStatusBarMenuClose();
-	}
-	else
-	{
-		m_pStatusBar->HandleStatusBarMenuOpen();
-
-		TCHAR szBuffer[512];
-		LoadString(g_hLanguageModule,LOWORD(wParam),
-			szBuffer,SIZEOF_ARRAY(szBuffer));
-		SetWindowText(m_hStatusBar,szBuffer);
-	}
-
-	return 0;
-}
-
 HRESULT Explorerplusplus::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 {
 	// Forward this notification out to all tabs

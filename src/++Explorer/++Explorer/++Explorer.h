@@ -336,7 +336,6 @@ private:
 	void					ItemChangedHandler(TCHAR *ItemName,BOOL Selected);
 	int						HighlightSimilarFiles(HWND ListView);
 	HRESULT				OnDeviceChange(WPARAM wParam,LPARAM lParam);
-	LRESULT				StatusBarMenuSelect(WPARAM wParam,LPARAM lParam);
 	void					HandleDirectoryMonitoring(int iTabId);
 	void					OnTbnDropDown(LPARAM lParam);
 	void					OnTabMClick(WPARAM wParam,LPARAM lParam);
@@ -371,7 +370,6 @@ private:
 	void					OnBrowseBack(void);
 	void					OnBrowseForward(void);
 	void					OnRefresh(void);
-	void					OnDirectoryModified(int iTabId);
 	void					OnIdaRClick(void);
 	void					OnAssocChanged(void);
 	LRESULT				OnCustomDraw(LPARAM lParam);
@@ -684,7 +682,6 @@ private:
 	/* Columns. */
 	void					OnSelectDefaultColumns();
 	int						LookupColumnNameStringIndex(int iColumnId);
-	void					CopyColumnInfoToClipboard(void);
 
 	/* Bookmarks. */
 	void					InsertBookmarkToolbarButtons(void);
