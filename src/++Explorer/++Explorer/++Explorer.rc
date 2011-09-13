@@ -598,10 +598,6 @@ BEGIN
     END
     POPUP "&Go"
     BEGIN
-        MENUITEM "&Back\tAlt+Left",             IDM_GO_BACK
-        MENUITEM "&Forward\tAlt+Right",         IDM_GO_FORWARD
-        MENUITEM "&Up One Level\tBackspace",    IDM_GO_UPONELEVEL
-        MENUITEM SEPARATOR
         MENUITEM "Placeholder",                 IDM_GO_CONTROLPANEL
         MENUITEM "Placeholder",                 IDM_GO_PRINTERS
         MENUITEM "Placeholder",                 IDM_GO_MYNETWORKPLACES
@@ -899,9 +895,6 @@ BEGIN
     IDM_ARRANGEICONSBY_SHOWINGROUPS 
                             "Group items in the current tab by the sorted property"
     IDM_ARRANGEICONSBY_AUTOARRANGE "Arranges the items automatically"
-    IDM_GO_BACK             "Returns to the previous folder"
-    IDM_GO_FORWARD          "Goes to the next folder"
-    IDM_GO_UPONELEVEL       "Browses the folder above the current one"
 END
 
 STRINGTABLE

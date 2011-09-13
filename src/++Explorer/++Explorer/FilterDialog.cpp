@@ -75,10 +75,10 @@ BOOL CFilterDialog::OnInitDialog()
 
 	SendMessage(hComboBox,CB_SETEDITSEL,0,MAKELPARAM(0,-1));
 
-	if (m_pexpp->GetActiveShellBrowser()->GetFilterCaseSensitive())
+	if (m_pexpp->GetActiveShellBrowser()->m_bFilterCaseSensitive)
 		CheckDlgButton(m_hDlg,IDC_FILTERS_CASESENSITIVE,BST_CHECKED);
 
-	if (m_pexpp->GetActiveShellBrowser()->GetFilterUseRegex())
+	if (m_pexpp->GetActiveShellBrowser()->m_bFilterUseRegex)
 		CheckDlgButton(m_hDlg,IDC_FILTERS_USEREGEX,BST_CHECKED);
 
 	m_pfdps->RestoreDialogPosition(m_hDlg,true);
@@ -199,10 +199,10 @@ void CFilterDialog::OnOk()
 			m_pfdps->m_FilterList.push_front(szPattern);
 		}
 
-		m_pexpp->GetActiveShellBrowser()->SetFilterCaseSensitive(IsDlgButtonChecked(
-								m_hDlg,IDC_FILTERS_CASESENSITIVE)==BST_CHECKED);
-		m_pexpp->GetActiveShellBrowser()->SetFilterUseRegex(IsDlgButtonChecked(
-								m_hDlg,IDC_FILTERS_USEREGEX) == BST_CHECKED);
+		m_pexpp->GetActiveShellBrowser()->m_bFilterCaseSensitive=IsDlgButtonChecked(m_hDlg,
+								IDC_FILTERS_CASESENSITIVE)==BST_CHECKED);
+		m_pexpp->GetActiveShellBrowser()->m_bFilterUseRegex=IsDlgButtonChecked(m_hDlg,
+								IDC_FILTERS_USEREGEX)==BST_CHECKED);
 		m_pexpp->GetActiveShellBrowser()->SetFilterPattern(szPattern);
 		m_pexpp->GetActiveShellBrowser()->ApplyFilter(TRUE);
 

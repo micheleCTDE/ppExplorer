@@ -1,10 +1,6 @@
 #ifndef FOLDERVIEW_INCLUDED
 #define FOLDERVIEW_INCLUDED
 
-#include <windows.h>
-#include <unknwn.h>
-#include <shlobj.h>
-#include <shlwapi.h>
 #include <list>
 #include <regex>
 #include "iPathManager.h"
@@ -12,15 +8,15 @@
 #include "../Helper/DropHandler.h"
 
 
-#define WM_USER_UPDATEWINDOWS		(WM_APP + 17)
-#define WM_USER_FILESADDED			(WM_APP + 51)
-#define WM_USER_RELEASEBROWSER		(WM_APP + 52)
-#define WM_USER_STARTEDBROWSING		(WM_APP + 55)
-#define WM_USER_NEWITEMINSERTED		(WM_APP + 200)
-#define WM_USER_FOLDEREMPTY			(WM_APP + 201)
-#define WM_USER_FILTERINGAPPLIED	(WM_APP + 202)
+#define WM_USER_UPDATEWINDOWS				(WM_APP + 17)
+#define WM_USER_FILESADDED					(WM_APP + 51)
+#define WM_USER_RELEASEBROWSER			(WM_APP + 52)
+#define WM_USER_STARTEDBROWSING			(WM_APP + 55)
+#define WM_USER_NEWITEMINSERTED			(WM_APP + 200)
+#define WM_USER_FOLDEREMPTY					(WM_APP + 201)
+#define WM_USER_FILTERINGAPPLIED		(WM_APP + 202)
 #define WM_USER_GETCOLUMNNAMEINDEX	(WM_APP + 203)
-#define WM_USER_DIRECTORYMODIFIED	(WM_APP + 204)
+#define WM_USER_DIRECTORYMODIFIED		(WM_APP + 204)
 
 #define KBYTE		1024
 #define MBYTE		1024*1024
@@ -278,9 +274,6 @@ public:
 	HRESULT			SortFolder(UINT SortMode);
 	HRESULT			SetCurrentViewMode(DWORD ViewMode);
 	HRESULT			GetCurrentViewMode(UINT *pViewMode);
-	const int		GetSortMode() const;
-	HRESULT			SetSortMode(UINT SortMode);
-	BOOL				IsSortAscending(void);
 	BOOL				IsGroupViewEnabled(void);
 	BOOL				ToggleSortAscending(void);
 	bool				GetSortAscending(void);
@@ -303,10 +296,6 @@ public:
 	/* Settings. */
 	void				SetUserOptions(InitialSettings_t *is);
 	InitialSettings_t	*QueryUserOptions(void);
-
-	/* ID. */
-	int					GetId(void);
-	void				SetId(int ID);
 
 	/* Directory modification support. */
 	void				FilesModified(DWORD Action,TCHAR *FileName,int EventId,int iFolderIndex);
@@ -343,10 +332,6 @@ public:
 	void				SetFilterPattern(TCHAR *szFilterPattern);
 	BOOL				GetFilterStatus(void);
 	void				ApplyFilter(BOOL bFilterStatus);
-	bool				GetFilterCaseSensitive(void);
-	void				SetFilterCaseSensitive(bool bCaseSensitive);
-	BOOL				GetFilterUseRegex(void);
-	void				SetFilterUseRegex(BOOL bFilterUseRegex);
 
 	void				UpdateFileSelectionInfo(int,BOOL);
 	HRESULT			CreateHistoryPopup(IN HWND hParent,OUT LPITEMIDLIST *pidl,IN POINT *pt,IN BOOL bBackOrForward);
@@ -360,7 +345,6 @@ public:
 	void				EmptyIconFinderQueue(void);
 	void				AddToThumbnailFinderQueue(LPARAM lParam);
 	void				EmptyThumbnailsQueue(void);
-	BOOL				InVirtualFolder(void);
 	BOOL				CanDeleteItem(int iItem);
 	BOOL				CanCreate(void);
 
@@ -409,6 +393,14 @@ public:
 	// Dragging support
 	BOOL				QueryDragging(void);
 
+	// ---- PUBLIC MEMBERS ---
+	int					m_ID;
+	int					m_SortMode;
+	bool				m_bSortAscending;
+	bool				m_bVirtualFolder;
+	bool				m_bFilterCaseSensitive;
+	bool				m_bFilterUseRegex;
+
 
 private:
 
@@ -428,7 +420,6 @@ private:
 	HRESULT			AddItemInternal(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName,int iItemIndex,BOOL bPosition);
 	HRESULT			AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition);
 	int					SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName);
-	void				CheckFolderLockState(TCHAR *szParsingPath);
 	void				ResetFolderMemoryAllocations(void);
 	void				SetCurrentViewModeInternal(DWORD ViewMode);
 	std::list<Column_t>* GetCurrentColumnsList();
@@ -497,7 +488,6 @@ private:
 	int					CheckGroup(TCHAR *szGroupHeader,PFNLVGROUPCOMPARE pfnGroupCompare);
 	void				InsertItemIntoGroup(int iItem,int iGroupId);
 	void				MoveItemsIntoGroups(void);
-	void				HandleNameGroup(int iGroupId);
 
 	/* Thumbnails view. */
 	void				SetupThumbnailsView(void);
@@ -546,7 +536,7 @@ private:
 	CItemObject *		m_pExtraItemInfo;
 
 	// Manages browsing history
-	IPathManager *	m_pPathManager;
+	CPathManager *	m_pPathManager;
 
 	HANDLE				m_hThread;
 
@@ -558,9 +548,7 @@ private:
 	ULARGE_INTEGER	m_ulTotalDirSize;
 	ULARGE_INTEGER	m_ulFileSelectionSize;
 	DWORD				m_dwMajorVersion;
-	int					m_SortMode;
 	UINT				m_ViewMode;
-	BOOL				m_bVirtualFolder;
 	BOOL				m_bFolderVisited;
 	BOOL				m_bCurrentFolderRenamed;
 	BOOL				m_bFolderChanging;
@@ -585,13 +573,8 @@ private:
 	int					m_iUniqueFolderIndex;
 
 	/* User options variables. */
-	BOOL				m_bUnlockFolders;
 	BOOL				m_bAutoArrange;
 	BOOL				m_bShowInGroups;
-	bool				m_bSortAscending;
-
-	/* ID. */
-	int					m_ID;
 
 	/* Stores information on files that
 	have been modified (i.e. created, deleted,
@@ -663,8 +646,6 @@ private:
 	TCHAR				m_szFilterPattern[512];
 	std::wregex	m_rxFilterPattern;
 	BOOL				m_bApplyFilter;
-	bool				m_bFilterCaseSensitive;
-	BOOL				m_bFilterUseRegex;
 	BOOL 				m_bBrowsing;
 };
 

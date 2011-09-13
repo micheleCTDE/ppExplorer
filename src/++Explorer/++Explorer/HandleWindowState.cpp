@@ -39,18 +39,15 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	LONG WindowStyle;
 	UINT ItemToCheck;
 	UINT ListViewStyle;
-	BOOL bVirtualFolder;
 	UINT uViewMode;
 
 	m_pFolderView[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
 
-	bVirtualFolder = m_pActiveShellBrowser->InVirtualFolder();
-
 	lEnableMenuItem(hProgramMenu,IDM_FILE_COPYITEMPATH,CheckItemSelection());
 	lEnableMenuItem(hProgramMenu,IDM_FILE_COPYUNIVERSALFILEPATHS,CheckItemSelection());
 	lEnableMenuItem(hProgramMenu,IDM_FILE_SETFILEATTRIBUTES,CheckItemSelection());
-	lEnableMenuItem(hProgramMenu,IDM_FILE_SHOWCOMMANDPROMPT,!bVirtualFolder);
-	lEnableMenuItem(hProgramMenu,IDM_FILE_SAVEDIRECTORYLISTING,!bVirtualFolder);
+	lEnableMenuItem(hProgramMenu,IDM_FILE_SHOWCOMMANDPROMPT,!m_pActiveShellBrowser->m_bVirtualFolder);
+	lEnableMenuItem(hProgramMenu,IDM_FILE_SAVEDIRECTORYLISTING,!m_pActiveShellBrowser->m_bVirtualFolder);
 	lEnableMenuItem(hProgramMenu,IDM_FILE_COPYCOLUMNTEXT,m_nSelected && (uViewMode == VM_DETAILS));
 
 	lEnableMenuItem(hProgramMenu,IDM_FILE_RENAME,IsRenamePossible());
@@ -77,8 +74,8 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	lCheckMenuItem(hProgramMenu,IDM_TOOLBARS_LOCKTOOLBARS,m_bLockToolbars);
 	lCheckMenuItem(hProgramMenu,IDM_FILTER_APPLYFILTER,m_pActiveShellBrowser->GetFilterStatus());
 
-	lEnableMenuItem(hProgramMenu,IDM_ACTIONS_NEWFOLDER,!bVirtualFolder);
-	lEnableMenuItem(hProgramMenu,IDM_ACTIONS_SPLITFILE,(m_pActiveShellBrowser->QueryNumSelectedFiles() == 1) && !bVirtualFolder);
+	lEnableMenuItem(hProgramMenu,IDM_ACTIONS_NEWFOLDER,!m_pActiveShellBrowser->m_bVirtualFolder);
+	lEnableMenuItem(hProgramMenu,IDM_ACTIONS_SPLITFILE,(m_pActiveShellBrowser->QueryNumSelectedFiles() == 1) && !m_pActiveShellBrowser->m_bVirtualFolder);
 	lEnableMenuItem(hProgramMenu,IDM_ACTIONS_MERGEFILES,m_nSelected > 1);
 	lEnableMenuItem(hProgramMenu,IDM_ACTIONS_DESTROYFILES,m_nSelected);
 
@@ -89,10 +86,6 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	CheckMenuRadioItem(hProgramMenu,IDM_VIEW_THUMBNAILS,IDM_VIEW_EXTRALARGEICONS,ItemToCheck,MF_BYCOMMAND);
 
 	lEnableMenuItem(hProgramMenu,IDM_FILE_CLOSETAB,TabCtrl_GetItemCount(m_hTabCtrl));
-	lEnableMenuItem(hProgramMenu,IDM_GO_BACK,m_pActiveShellBrowser->IsBackHistory());
-	lEnableMenuItem(hProgramMenu,IDM_GO_FORWARD,m_pActiveShellBrowser->IsForwardHistory());
-	lEnableMenuItem(hProgramMenu,IDM_GO_UPONELEVEL,m_pActiveShellBrowser->CanBrowseUp());
-
 	lEnableMenuItem(hProgramMenu,IDM_VIEW_AUTOSIZECOLUMNS,uViewMode == VM_DETAILS);
 
 	if(uViewMode == VM_DETAILS)
@@ -133,7 +126,7 @@ void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
 	int nItems;
 	int i = 0;
 
-	int SortMode=m_pFolderView[m_iCurrTabId]->GetSortMode();
+	int SortMode=m_pFolderView[m_iCurrTabId]->m_SortMode;
 	BOOL bShowInGroups=m_pFolderView[m_iCurrTabId]->IsGroupViewEnabled();
 
 	/* Go through both the sort by and group by menus and
@@ -204,7 +197,7 @@ void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
 	CheckMenuRadioItem(hMenu,uFirst,uLast,ItemToCheck,MF_BYCOMMAND);
 	CheckMenuRadioItem(hMenuRClick,uFirst,uLast,ItemToCheck,MF_BYCOMMAND);
 
-	if(m_pFolderView[m_iCurrTabId]->IsSortAscending())
+	if(m_pFolderView[m_iCurrTabId]->m_bSortAscending)
 		ItemToCheck=IDM_ARRANGEICONSBY_ASCENDING;
 	else
 		ItemToCheck=IDM_ARRANGEICONSBY_DESCENDING;
@@ -219,7 +212,7 @@ void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
 void Explorerplusplus::HandleMainWindowText(void)
 {
 	TCHAR	szFolderDisplayName[MAX_PATH];
-	if (!m_pActiveShellBrowser->InVirtualFolder())
+	if (!m_pActiveShellBrowser->m_bVirtualFolder)
 	{
 		GetDisplayName(m_CurrentDirectory,szFolderDisplayName,SHGDN_FORPARSING);
 	}

@@ -487,7 +487,7 @@ void Explorerplusplus::SaveTabSettingsToXMLnternal(MSXML2::IXMLDOMDocument *pXML
 			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->GetAutoArrange()));
 
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilterCaseSensitive"),
-			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->GetFilterCaseSensitive()));
+			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->m_bFilterCaseSensitive));
 
 		TCHAR szFilterPattern[512];
 
@@ -495,7 +495,7 @@ void Explorerplusplus::SaveTabSettingsToXMLnternal(MSXML2::IXMLDOMDocument *pXML
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilterPattern"),szFilterPattern);
 
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilterUseRegex"),
-			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->GetFilterUseRegex()));
+			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->m_bFilterUseRegex));
 
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ShowInGroups"),
 			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->IsGroupViewEnabled()));
@@ -503,7 +503,7 @@ void Explorerplusplus::SaveTabSettingsToXMLnternal(MSXML2::IXMLDOMDocument *pXML
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("SortAscending"),
 			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->QuerySortAscending()));
 
-		int SortMode=m_pFolderView[(int)tcItem.lParam]->GetSortMode();
+		int SortMode=m_pFolderView[(int)tcItem.lParam]->m_SortMode;
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("SortMode"),NXMLSettings::EncodeIntValue(SortMode));
 
 		m_pFolderView[(int)tcItem.lParam]->GetCurrentViewMode(&ViewMode);

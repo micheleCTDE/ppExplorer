@@ -36,18 +36,15 @@ lParam not currently used. */
 #define MAX_BOOKMARKTOOLBAR_ITEMS	100
 
 /* Registry keys used to store program settings. */
-#define REG_MAIN_KEY				_T("Software\\++Explorer")
+#define REG_MAIN_KEY					_T("Software\\++Explorer")
 #define REG_SETTINGS_KEY			_T("Software\\++Explorer\\Settings")
 
 /* Dialog keys (relative to REG_DIALOGS_KEY). */
-#define REG_ADDBOOKMARK_KEY			_T("AddBookmark")
-#define REG_MERGEFILES_KEY			_T("MergeFiles")
+#define REG_ADDBOOKMARK_KEY				_T("AddBookmark")
 #define REG_ORGANIZEBOOKMARKS_KEY	_T("OrganizeBookmarks")
-#define REG_SELECTCOLUMNS_KEY		_T("SelectColumns")
-#define REG_SELECTDEFAULTCOLUMNS_KEY	_T("SelectDefaultColumns")
 
-#define TAB_WINDOW_HEIGHT			24
-#define DEFAULT_TREEVIEW_WIDTH		208
+#define TAB_WINDOW_HEIGHT				 24
+#define DEFAULT_TREEVIEW_WIDTH	208
 
 #define APP_TB_SEPARATOR_NAME		_T("Separator")
 
@@ -349,7 +346,6 @@ private:
 	void					OnAutoSizeColumns(void);
 	BOOL					OnMeasureItem(WPARAM wParam,LPARAM lParam);
 	BOOL					OnDrawItem(WPARAM wParam,LPARAM lParam);
-	void					OnToolbarViews(void);
 	void					ShowToolbarViewsDropdown(void);
 	void					OnMainToolbarRClick(void);
 	void					OnApplicationToolbarCommand(WPARAM wParam,LPARAM lParam);
@@ -821,8 +817,6 @@ private:
 	DWORD					m_dwMinorVersion;
 	BOOL					m_bTreeViewRightClick;
 	BOOL					m_bSelectingTreeViewDirectory;
-	BOOL					m_bInVirtualFolder;
-	BOOL					m_bStickySelection;
 	BOOL					m_bTreeViewOpenInNewTab;
 	unsigned int	m_TreeViewWidth;
 	int						m_iMaxArrangeMenuItem;
@@ -842,7 +836,6 @@ private:
 	BOOL					m_bShowBookmarksToolbar;
 	BOOL					m_bShowDrivesToolbar;
 	BOOL					m_bShowApplicationToolbar;
-	BOOL					m_bUnlockFolders;
 	BOOL					m_bSavePreferencesToXMLFile;
 	BOOL					m_bLockToolbars;
 	BOOL					m_bOneClickActivate;

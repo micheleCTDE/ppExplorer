@@ -23,55 +23,15 @@
 
 CPathManager::CPathManager()
 {
-	m_iRefCount = 1;
-
-	m_iCurrent = 0;
-
-	m_nAllocated = DEFAULT_ALLOCATION;
-	ppidlList = (LPITEMIDLIST *)malloc(m_nAllocated * sizeof(LPITEMIDLIST));
-
-	m_nTotal = 0;
+	m_iRefCount=1;
+	m_iCurrent=0;
+	m_nAllocated=DEFAULT_ALLOCATION;
+	ppidlList=(LPITEMIDLIST *)malloc(m_nAllocated * sizeof(LPITEMIDLIST));
+	m_nTotal=0;
 }
 
 CPathManager::~CPathManager()
 {
-}
-
-/* IUnknown interface members. */
-HRESULT __stdcall CPathManager::QueryInterface(REFIID iid, void **ppvObject)
-{
-	*ppvObject = NULL;
-
-	if(iid == IID_IUnknown)
-	{
-		*ppvObject = static_cast<IUnknown *>(this);
-	}
-
-	if(*ppvObject)
-	{
-		AddRef();
-		return S_OK;
-	}
-
-	return E_NOINTERFACE;
-}
-
-ULONG __stdcall CPathManager::AddRef(void)
-{
-	return ++m_iRefCount;
-}
-
-ULONG __stdcall CPathManager::Release(void)
-{
-	m_iRefCount--;
-	
-	if(m_iRefCount==0)
-	{
-		delete this;
-		return 0;
-	}
-
-	return m_iRefCount;
 }
 
 void CPathManager::StoreIdl(LPITEMIDLIST pidl)

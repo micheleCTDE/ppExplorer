@@ -964,7 +964,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			break;
 
 		case TOOLBAR_VIEWS:
-			OnToolbarViews();
+			m_pFolderView[m_iCurrTabId]->SetCurrentViewMode(VM_DETAILS);
 			break;
 
 		/* Messages from the context menu that

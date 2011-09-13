@@ -97,16 +97,16 @@ void Explorerplusplus::OnWindowCreate(void)
 	has been initialized, but before the tabs are
 	restored. */
 	SetMenu(m_hContainer,LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_MAINMENU)));
-	m_hSortBySubMenu				= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_SORTBYMENU)),0);
-	m_hRClickSortBySubMenu			= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_SORTBYMENU)),0);
-	m_hGroupBySubMenu				= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_GROUPBY_MENU)),0);
-	m_hRClickGroupBySubMenu			= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_GROUPBY_MENU)),0);
-	m_hBookmarksMenu				= GetSubMenu(GetMenu(m_hContainer),6);
-	m_hTabRightClickMenu			= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_TAB_RCLICK)),0);
-	m_hToolbarRightClickMenu		= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_TOOLBAR_MENU)),0);
-	m_hBookmarksRightClickMenu		= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_BOOKMARKSTOOLBAR_MENU)),0);
-	m_hApplicationRightClickMenu	= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_APPLICATIONTOOLBAR_MENU)),0);
-	m_hViewsMenu					= GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_VIEWS_MENU)),0);
+	m_hSortBySubMenu						=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_SORTBYMENU)),0);
+	m_hRClickSortBySubMenu			=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_SORTBYMENU)),0);
+	m_hGroupBySubMenu						=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_GROUPBY_MENU)),0);
+	m_hRClickGroupBySubMenu			=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_GROUPBY_MENU)),0);
+	m_hBookmarksMenu						=GetSubMenu(GetMenu(m_hContainer),6);
+	m_hTabRightClickMenu				=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_TAB_RCLICK)),0);
+	m_hToolbarRightClickMenu		=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_TOOLBAR_MENU)),0);
+	m_hBookmarksRightClickMenu	=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_BOOKMARKSTOOLBAR_MENU)),0);
+	m_hApplicationRightClickMenu=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_APPLICATIONTOOLBAR_MENU)),0);
+	m_hViewsMenu								=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_VIEWS_MENU)),0);
 	HBITMAP hb;
 
 	/* Large and small image lists for the main toolbar. */
@@ -894,7 +894,7 @@ void Explorerplusplus::HandleDirectoryMonitoring(int iTabId)
 
 	/* Don't watch virtual folders (the 'recycle bin' may be an
 	exception to this). */
-	if(m_pFolderView[iTabId]->InVirtualFolder())
+	if(m_pFolderView[iTabId]->m_bVirtualFolder)
 	{
 		iDirMonitorId = -1;
 	}
@@ -1033,12 +1033,6 @@ BOOL Explorerplusplus::OnDrawItem(WPARAM wParam,LPARAM lParam)
 	return TRUE;
 }
 
-/* Cycle through the current views. */
-void Explorerplusplus::OnToolbarViews(void)
-{
-	CycleViewState(TRUE);
-}
-
 void Explorerplusplus::CycleViewState(BOOL bCycleForward)
 {
 	UINT	uViewMode;
@@ -1105,7 +1099,7 @@ void Explorerplusplus::OnSortByAscending(bool bSortAscending)
 	{
 		m_pActiveShellBrowser->SetSortAscending(bSortAscending);
 
-		int SortMode=m_pFolderView[m_iCurrTabId]->GetSortMode();
+		int SortMode=m_pFolderView[m_iCurrTabId]->m_SortMode;
 
 		/* It is quicker to re-sort the folder than refresh it. */
 		m_pFolderView[m_iCurrTabId]->SortFolder(SortMode);
@@ -2047,7 +2041,7 @@ int Explorerplusplus::GetViewModeMenuStringId(UINT uViewMode)
 
 void Explorerplusplus::OnSortBy(const int iSortMode)
 {
-	int iCurrentSortMode=m_pFolderView[m_iCurrTabId]->GetSortMode();
+	int iCurrentSortMode=m_pFolderView[m_iCurrTabId]->m_SortMode;
 
 	if(!m_pFolderView[m_iCurrTabId]->IsGroupViewEnabled() &&
 		iSortMode == iCurrentSortMode)
@@ -2064,7 +2058,7 @@ void Explorerplusplus::OnSortBy(const int iSortMode)
 
 void Explorerplusplus::OnGroupBy(const int iSortMode)
 {
-	int iCurrentSortMode=m_pFolderView[m_iCurrTabId]->GetSortMode();
+	int iCurrentSortMode=m_pFolderView[m_iCurrTabId]->m_SortMode;
 
 	/* If group view is already enabled, and the current sort
 	mode matches the supplied sort mode, toggle the ascending/descending flag. */

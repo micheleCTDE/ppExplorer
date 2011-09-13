@@ -410,14 +410,14 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 
 				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("ViewMode"),ViewMode);
 
-				int SortMode=m_pFolderView[(int)tcItem.lParam]->GetSortMode();
+				int SortMode=m_pFolderView[(int)tcItem.lParam]->m_SortMode;
 				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("SortMode"),SortMode);
 
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("SortAscending"),m_pFolderView[(int)tcItem.lParam]->IsSortAscending());
+				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("SortAscending"),m_pFolderView[(int)tcItem.lParam]->m_bSortAscending);
 				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("ShowInGroups"),m_pFolderView[(int)tcItem.lParam]->IsGroupViewEnabled());
 				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("ApplyFilter"),m_pFolderView[(int)tcItem.lParam]->GetFilterStatus());
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("FilterCaseSensitive"),m_pFolderView[(int)tcItem.lParam]->GetFilterCaseSensitive());
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("FilterUseRegex"),m_pFolderView[(int)tcItem.lParam]->GetFilterUseRegex());
+				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("FilterCaseSensitive"),m_pFolderView[(int)tcItem.lParam]->m_bFilterCaseSensitive);
+				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("FilterUseRegex"),m_pFolderView[(int)tcItem.lParam]->m_bFilterUseRegex);
 				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("AutoArrange"),m_pFolderView[(int)tcItem.lParam]->GetAutoArrange());
 
 				TCHAR szFilterPattern[512];

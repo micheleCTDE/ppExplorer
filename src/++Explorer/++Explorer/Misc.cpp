@@ -769,7 +769,7 @@ HRESULT Explorerplusplus::HandleStatusText(void)
 	}
 	SendMessage(m_hStatusBar,SB_SETTEXT,(WPARAM)0|0,(LPARAM)szItemsSelected);
 
-	if (m_pActiveShellBrowser->InVirtualFolder())
+	if (m_pActiveShellBrowser->m_bVirtualFolder)
 	{
 		LoadString(g_hLanguageModule,IDS_GENERAL_VIRTUALFOLDER,lpszSizeBuffer,SIZEOF_ARRAY(lpszSizeBuffer));
 	}

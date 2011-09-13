@@ -1306,7 +1306,7 @@ void Explorerplusplus::OnListViewFileRename(void)
 {
 	BOOL bIsMyComputer=CompareVirtualFolders(m_CurrentDirectory,CSIDL_DRIVES);
 	
-	if (m_pActiveShellBrowser->InVirtualFolder() && !bIsMyComputer)
+	if (m_pActiveShellBrowser->m_bVirtualFolder && !bIsMyComputer)
 		return;
 
 	int nSelected=ListView_GetSelectedCount(m_hActiveListView);

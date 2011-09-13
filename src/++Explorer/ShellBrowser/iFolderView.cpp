@@ -1,18 +1,3 @@
-/******************************************************************
- *
- * Project: ShellBrowser
- * File: iFolderView.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Constructs/deconstructs the browser
- * object. Also contains some auxillary
- * code.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include <string>
 #include "FolderView.h"
@@ -58,9 +43,7 @@ void InitializeFolderView(HWND hOwner,HWND hListView,CFolderView **pFolderView,
 	*pFolderView = new CFolderView(hOwner,hListView,pSettings,hIconThread);
 }
 
-/* CFolderView constructor. */
-CFolderView::CFolderView(HWND hOwner,HWND hListView,
-			InitialSettings_t *pSettings,HANDLE hIconThread)
+CFolderView::CFolderView(HWND hOwner,HWND hListView,InitialSettings_t *pSettings,HANDLE hIconThread)
 {
 	HRESULT hr;
 
@@ -93,13 +76,13 @@ CFolderView::CFolderView(HWND hOwner,HWND hListView,
 	m_bFolderVisited		=FALSE;
 	m_bApplyFilter			=FALSE;
 	m_bFilterCaseSensitive=false;
-	m_bFilterUseRegex		=FALSE;
+	m_bFilterUseRegex		=false;
 
 	/* Internal state. */
 	m_bColumnsPlaced		=false;
 	m_bOverFolder				=FALSE;
 	m_bDragging					=FALSE;
-	m_bVirtualFolder		=FALSE;
+	m_bVirtualFolder		=false;
 	m_bThumbnailsSetup	=FALSE;
 	m_iDirMonitorId			=-1;
 	m_iParentDirMonitorId=-1;
@@ -190,7 +173,7 @@ CFolderView::~CFolderView()
 
 	CoTaskMemFree(m_pidlDirectory);
 
-	m_pPathManager->Release();
+	delete m_pPathManager;
 	free(m_pItemMap);
 	free(m_pExtraItemInfo);
 	free(m_pwfdFiles);
@@ -354,18 +337,6 @@ HRESULT CFolderView::GetCurrentViewMode(UINT *pViewMode)
 	return S_OK;
 }
 
-const int CFolderView::GetSortMode() const 
-{
-	return m_SortMode;
-}
-
-HRESULT CFolderView::SetSortMode(UINT SortMode)
-{
-	m_SortMode	= SortMode;
-
-	return S_OK;
-}
-
 BOOL CFolderView::IsGroupViewEnabled(void)
 {
 	return m_bShowInGroups;
@@ -439,27 +410,11 @@ void CFolderView::SetUserOptions(InitialSettings_t *is)
 	m_RealFolderColumnList=*is->pRealFolderColumnList;
 }
 
-int CFolderView::GetId(void)
-{
-	return m_ID;
-}
-
-void CFolderView::SetId(int ID)
-{
-	m_ID = ID;
-}
-
 void CFolderView::AllocateInitialItemMemory(void)
 {
-	m_pwfdFiles			= (WIN32_FIND_DATA *)malloc(DEFAULT_MEM_ALLOC * sizeof(WIN32_FIND_DATA));
-	m_pExtraItemInfo	= (CItemObject *)malloc(DEFAULT_MEM_ALLOC * sizeof(CItemObject));
-
-	m_iCurrentAllocation = DEFAULT_MEM_ALLOC;
-
-	if((m_pwfdFiles == NULL) || (m_pExtraItemInfo == NULL))
-	{
-		return;
-	}
+	m_pwfdFiles=(WIN32_FIND_DATA *)malloc(DEFAULT_MEM_ALLOC * sizeof(WIN32_FIND_DATA));
+	m_pExtraItemInfo=(CItemObject *)malloc(DEFAULT_MEM_ALLOC * sizeof(CItemObject));
+	m_iCurrentAllocation=DEFAULT_MEM_ALLOC;
 }
 
 void CFolderView::SetResourceModule(HINSTANCE hResourceModule)

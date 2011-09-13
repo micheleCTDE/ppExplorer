@@ -113,7 +113,7 @@ void Explorerplusplus::OnAddBookmarkInit(HWND hDlg,LPARAM lParam)
 
 		/* Don't show full paths for virtual folders (as only the folders
 		GUID will be shown). */
-		if(!m_pActiveShellBrowser->InVirtualFolder())
+		if(!m_pActiveShellBrowser->m_bVirtualFolder)
 			dwParsingFlags = SHGDN_FORPARSING;
 		else
 			dwParsingFlags = SHGDN_NORMAL;

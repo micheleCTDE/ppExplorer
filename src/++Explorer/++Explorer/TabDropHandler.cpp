@@ -139,7 +139,7 @@ HRESULT _stdcall Explorerplusplus::DragOver(DWORD grfKeyState,POINTL pt,DWORD *p
 
 		/* If the tab contains a virtual folder,
 		then files cannot be dropped. */
-		if(m_pFolderView[(int)tcItem.lParam]->InVirtualFolder())
+		if(m_pFolderView[(int)tcItem.lParam]->m_bVirtualFolder)
 		{
 			*pdwEffect = DROPEFFECT_NONE;
 		}

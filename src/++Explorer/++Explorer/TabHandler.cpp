@@ -126,7 +126,7 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 	/* Subclass the window. */
 	DefaultListViewProc=(WNDPROC)SetWindowLongPtr(m_hListView[iTabId],GWLP_WNDPROC,(LONG_PTR)ListViewSubclassProcStub);
 
-	m_pFolderView[iTabId]->SetId(iTabId);
+	m_pFolderView[iTabId]->m_ID=iTabId;
 	m_pFolderView[iTabId]->SetResourceModule(g_hLanguageModule);
 
 	/* Browse folder sends a message back to the main window, which
@@ -656,27 +656,21 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 
 	BOOL bMessageHandled = FALSE;
 
-	/* Normally, mouse wheel messages will be sent
-	to the window with focus. We want to be able to
-	scroll windows even if they do not have focus,
-	so we'll capture the mouse wheel message and
-	and forward it to the window currently underneath
-	the mouse. */
-	if(hwnd == m_hActiveListView)
+	/* Normally, mouse wheel messages will be sent to the window with focus. We want to be able to
+	scroll windows even if they do not have focus, so we'll capture the mouse wheel message and
+	and forward it to the window currently underneath the mouse. */
+	if (hwnd == m_hActiveListView)
 	{
-		if(wParam & MK_CONTROL)
+		if (wParam & MK_CONTROL)
 		{
-			/* Switch listview views. For each wheel delta
-			(notch) the wheel is scrolled through, switch
-			the view once. */
-			for(int i = 0;i < abs(m_zDeltaTotal / WHEEL_DELTA);i++)
+			for (int i=0; i<abs(m_zDeltaTotal/WHEEL_DELTA); i++)
 			{
-				CycleViewState((m_zDeltaTotal > 0));
+				CycleViewState((m_zDeltaTotal>0));
 			}
 		}
-		else if(wParam & MK_SHIFT)
+		else if (wParam & MK_SHIFT)
 		{
-			if(m_zDeltaTotal < 0)
+			if (m_zDeltaTotal<0)
 			{
 				for(int i = 0;i < abs(m_zDeltaTotal / WHEEL_DELTA);i++)
 				{

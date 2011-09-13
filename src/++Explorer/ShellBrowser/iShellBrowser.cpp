@@ -79,19 +79,15 @@ void CFolderView::UpdateFileSelectionInfo(int iCacheIndex,BOOL Selected)
 
 BOOL CFolderView::IsFilenameFiltered(TCHAR *FileName)
 {
-	if(m_bFilterUseRegex)
+	if (m_bFilterUseRegex)
 	{
-		if(regex_match(FileName,m_rxFilterPattern))
-		{
+		if (regex_match(FileName,m_rxFilterPattern))
 			return FALSE;
-		}
 	}
 	else
 	{
-		if(CheckWildcardMatch(m_szFilterPattern,FileName,m_bFilterCaseSensitive))
-		{
+		if (CheckWildcardMatch(m_szFilterPattern,FileName,m_bFilterCaseSensitive))
 			return FALSE;
-		}
 	}
 
 	return TRUE;
@@ -271,13 +267,6 @@ BOOL CFolderView::CanBrowseUp(void)
 	return !IsNamespaceRoot(m_pidlDirectory);
 }
 
-BOOL CFolderView::IsSortAscending(void)
-{
-	return m_bSortAscending;
-}
-
-/* TODO: Convert to using pidl's here, rather than
-file names. */
 int CFolderView::SelectFiles(TCHAR *FileNamePattern)
 {
 	int iItem;
@@ -613,11 +602,6 @@ LPITEMIDLIST CFolderView::QueryItemRelativeIdl(int iItem)
 	return NULL;
 }
 
-BOOL CFolderView::InVirtualFolder(void)
-{
-	return m_bVirtualFolder;
-}
-
 BOOL CFolderView::CanDeleteItem(int iItem)
 {
 	IShellFolder	*pDesktopFolder = NULL;
@@ -659,7 +643,7 @@ BOOL CFolderView::CanCreate(void)
 
 	if(SUCCEEDED(hr))
 	{
-		bCanCreate = !InVirtualFolder() || CompareIdls(m_pidlDirectory,pidl);
+		bCanCreate = !m_bVirtualFolder || CompareIdls(m_pidlDirectory,pidl);
 
 		CoTaskMemFree(pidl);
 	}
@@ -1171,18 +1155,7 @@ ULARGE_INTEGER CFolderView::QuerySelectionSize()
 void CFolderView::DetermineFolderVirtual(LPITEMIDLIST pidlDirectory)
 {
 	TCHAR szParsingPath[MAX_PATH];
-
-	m_bVirtualFolder = !SHGetPathFromIDList(pidlDirectory,szParsingPath);
-
-	if(m_bVirtualFolder)
-	{
-		/* Mark the recycle bin and desktop as real folders. Shouldn't be able to create
-		folders in Recycle Bin. */
-		if(CompareVirtualFolders(m_CurDir,CSIDL_BITBUCKET))
-			m_bVirtualFolder = TRUE;
-		else if(CompareVirtualFolders(m_CurDir,CSIDL_DESKTOP))
-			m_bVirtualFolder = FALSE;
-	}
+	m_bVirtualFolder=!SHGetPathFromIDList(pidlDirectory,szParsingPath);
 }
 
 void CFolderView::SetFilterPattern(TCHAR *szFilterPattern)
@@ -1198,9 +1171,8 @@ void CFolderView::SetFilterPattern(TCHAR *szFilterPattern)
 			else
 				m_rxFilterPattern.assign(szFilterPattern,std::regex_constants::icase);
 		}
-		catch(std::exception)
+		catch (...)
 		{
-			return;
 		}
 	}
 }
@@ -1219,26 +1191,6 @@ void CFolderView::ApplyFilter(BOOL bFilterStatus)
 BOOL CFolderView::GetFilterStatus(void)
 {
 	return m_bApplyFilter;
-}
-
-void CFolderView::SetFilterCaseSensitive(bool bFilterCaseSensitive)
-{
-	m_bFilterCaseSensitive=bFilterCaseSensitive;
-}
-
-bool CFolderView::GetFilterCaseSensitive(void)
-{
-	return m_bFilterCaseSensitive;
-}
-
-void CFolderView::SetFilterUseRegex(BOOL bFilterUseRegex)
-{
-	m_bFilterUseRegex = bFilterUseRegex;
-}
-
-BOOL CFolderView::GetFilterUseRegex(void)
-{
-	return m_bFilterUseRegex;
 }
 
 void CFolderView::UpdateFiltering(void)
@@ -1334,40 +1286,6 @@ BOOL CFolderView::QuerySortAscending(void)
 BOOL CFolderView::QueryAutoArrange(void)
 {
 	return m_bAutoArrange;
-}
-
-void CFolderView::CheckFolderLockState(TCHAR *szParsingPath)
-{
-	HANDLE hFile;
-
-	hFile = CreateFile(szParsingPath,FILE_ALL_ACCESS,
-	FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,
-	FILE_FLAG_BACKUP_SEMANTICS,NULL);
-
-	if(hFile == INVALID_HANDLE_VALUE)
-	{
-		if(GetLastError() == ERROR_ACCESS_DENIED)
-		{
-			SECURITY_DESCRIPTOR Des;
-			ACL Acl;
-
-			InitializeSecurityDescriptor(&Des,SECURITY_DESCRIPTOR_REVISION);
-			InitializeAcl(&Acl,sizeof(Acl),ACL_REVISION);
-			SetSecurityDescriptorDacl(&Des,FALSE,&Acl,FALSE);
-
-			if(m_bUnlockFolders)
-			{
-				/*The folder is locked. Attempt to unlock it (won't
-				work on folders that have been locked by other users).*/
-				SetFileSecurity(szParsingPath,DACL_SECURITY_INFORMATION,
-				&Des);
-			}
-		}
-	}
-	else
-	{
-		CloseHandle(hFile);
-	}
 }
 
 void CFolderView::ResetFolderMemoryAllocations(void)
