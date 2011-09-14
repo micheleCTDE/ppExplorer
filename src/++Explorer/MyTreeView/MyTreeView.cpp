@@ -1931,13 +1931,13 @@ void CMyTreeView::RefreshTree(void)
 
 void CMyTreeView::ToggleSelectedNode(void)
 {
-	HTREEITEM hSelection = TreeView_GetSelection(m_hTreeView);
+	HTREEITEM hSelection=TreeView_GetSelection(m_hTreeView);
 	ToggleNode(hSelection);
 }
 
 void CMyTreeView::ToggleNode(const TCHAR *pszParsingPath)
 {
-	HTREEITEM hItem = LocateItem(pszParsingPath);
+	HTREEITEM hItem=LocateItem(pszParsingPath);
 	ToggleNode(hItem);
 }
 

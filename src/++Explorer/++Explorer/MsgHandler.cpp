@@ -584,7 +584,7 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 	GetWindowRect(m_hStatusBar,&rc);
 	IndentBottom+=GetRectHeight(&rc);
 
-	if(m_bShowFolders)
+	if (m_bShowFolders)
 	{
 		GetClientRect(m_hHolder,&rc);
 		IndentLeft=GetRectWidth(&rc);
@@ -604,41 +604,10 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 	/* <---- Holder window + child windows ----> */
 	iHolderHeight=MainWindowHeight-IndentBottom-iIndentRebar;
 	iHolderWidth =m_TreeViewWidth;
-
 	// Holder
 	SetWindowPos(m_hHolder,NULL,0,iIndentRebar,iHolderWidth,iHolderHeight,SWP_NOZORDER);
-
-	// Treeview label
-	HDC hdcTreeViewLabel=GetDC(m_hTreeViewLabel);
-
-    SelectObject(hdcTreeViewLabel,m_hTreeViewLabelFont);
-
-	TEXTMETRIC tmTreeViewLabel;
-	GetTextMetrics(hdcTreeViewLabel,&tmTreeViewLabel);
-
-	ReleaseDC(m_hTreeViewLabel,hdcTreeViewLabel);
-	
-	int iTreeViewLabelHeight = tmTreeViewLabel.tmHeight;
-	int iTreeViewLabelTotHeight = tmTreeViewLabel.tmHeight + (FOLDERS_TEXT_BORDER * 2);
-
-	SetWindowPos(m_hTreeViewLabel,NULL,FOLDERS_TEXT_X_POS,FOLDERS_TEXT_BORDER,
-		iHolderWidth - FOLDERS_TEXT_X_POS - FOLDERS_TOOLBAR_WIDTH,
-		iTreeViewLabelHeight,SWP_NOZORDER);
-
-	// Treeview close button
-	SetWindowPos(m_hFoldersToolbar,NULL,
-		iHolderWidth - FOLDERS_TOOLBAR_WIDTH,FOLDERS_TEXT_BORDER,
-		FOLDERS_TOOLBAR_WIDTH,iTreeViewLabelHeight,SWP_SHOWWINDOW|SWP_NOZORDER);
-
-	SendMessage(m_hFoldersToolbar,TB_SETBUTTONSIZE,0,
-				MAKELPARAM(FOLDERS_TOOLBAR_WIDTH,iTreeViewLabelHeight));
-
-
 	// Treeview
-	SetWindowPos(m_hTreeView,NULL,1,iTreeViewLabelTotHeight,
-		iHolderWidth - 5,
-		iHolderHeight - iTreeViewLabelTotHeight,SWP_NOZORDER);
-
+	SetWindowPos(m_hTreeView,NULL,1,0,iHolderWidth-5,iHolderHeight,SWP_NOZORDER);
 
 	/* <---- ALL listview windows ----> */
 
@@ -689,8 +658,6 @@ int Explorerplusplus::OnDestroy(void)
 	QueueUserAPC(QuitIconAPC,m_hIconThread,NULL);
 
 	ImageList_Destroy(m_himlToolbarSmall);
-
-	DeleteObject(m_hTreeViewLabelFont);
 
 	ChangeClipboardChain(m_hContainer,m_hNextClipboardViewer);
 	PostQuitMessage(0);

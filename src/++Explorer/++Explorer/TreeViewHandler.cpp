@@ -31,13 +31,11 @@ HTREEITEM	g_NewSelectionItem;
 LRESULT CALLBACK TreeViewSubclassStub(HWND hwnd,UINT uMsg,
 WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
-	Explorerplusplus *pContainer = (Explorerplusplus *)dwRefData;
-
+	Explorerplusplus *pContainer=(Explorerplusplus *)dwRefData;
 	return pContainer->TreeViewSubclass(hwnd,uMsg,wParam,lParam);
 }
 
-LRESULT CALLBACK Explorerplusplus::TreeViewSubclass(HWND hwnd,UINT uMsg,
-WPARAM wParam,LPARAM lParam)
+LRESULT CALLBACK Explorerplusplus::TreeViewSubclass(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
 	switch(uMsg)
 	{
@@ -51,14 +49,12 @@ WPARAM wParam,LPARAM lParam)
 			if (tvht.hItem)
 			{
 				LPITEMIDLIST pidl = m_pMyTreeView->BuildPath(tvht.hItem);
-				BrowseFolder(pidl,SBSP_ABSOLUTE,TRUE,FALSE,FALSE);
+				BrowseFolder(pidl,SBSP_ABSOLUTE,FALSE,FALSE,FALSE);
 				CoTaskMemFree(pidl);
+				m_pMyTreeView->ToggleNode(tvht.hItem);
 			}
 			else
-			{
-				if(GetKeyState(VK_MENU) & 0x80)
-					m_pMyTreeView->ToggleSelectedNode();
-			}
+				m_pMyTreeView->ToggleSelectedNode();
 		}
 		break;
 
@@ -76,7 +72,7 @@ WPARAM wParam,LPARAM lParam)
 			{
 				/* If it is the desktop item, toggle the desktop status manually to force
 				a refresh of the tree (for some reasons, the default behaviour on the Desktop
-				item is different from the behaviour on the other items */
+				does not refresh the Desktop children */
 				if (!TreeView_GetParent(m_hTreeView,tvht.hItem))
 				{
 					m_pMyTreeView->ToggleSelectedNode();
@@ -529,10 +525,6 @@ UINT msg,WPARAM wParam,LPARAM lParam)
 		return TreeViewHolderWindowNotifyHandler(lParam);
 		break;
 
-	case WM_COMMAND:
-		return TreeViewHolderWindowCommandHandler(wParam);
-		break;
-
 	case WM_TIMER:
 		OnTreeViewHolderWindowTimer();
 		break;
@@ -588,18 +580,6 @@ LRESULT CALLBACK Explorerplusplus::TreeViewHolderWindowNotifyHandler(LPARAM lPar
 	}
 
 	return 0;
-}
-
-LRESULT CALLBACK Explorerplusplus::TreeViewHolderWindowCommandHandler(WPARAM wParam)
-{
-	switch(LOWORD(wParam))
-	{
-	case FOLDERS_TOOLBAR_CLOSE:
-		ToggleFolders();
-		break;
-	}
-
-	return 1;
 }
 
 void Explorerplusplus::OnTreeViewSetFileAttributes(void)

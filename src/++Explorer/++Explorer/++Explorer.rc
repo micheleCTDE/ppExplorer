@@ -838,7 +838,6 @@ END
 
 STRINGTABLE
 BEGIN
-    IDS_HIDEFOLDERSPANE     "Hide the folders pane"
     IDS_FILERENAMEERROR     "The specified file could not be renamed. Please ensure that it is not in use."
     IDS_TOOLBAR_BACK        "Back"
     IDS_TOOLBAR_FORWARD     "Forward"
@@ -953,7 +952,6 @@ BEGIN
     IDS_ERR_FILENAMEINVALID_MSGTITLE "File name invalid"
     IDS_OPTIONSDIALOG_TITLE "Options"
     IDS_DEFAULTSETTINGS_NEWTAB "Select a default directory for new tabs"
-    IDS_FOLDERPANE_HEADER   "Folders"
     IDS_DEFAULTCOLUMNS_GENERAL "General"
     IDS_GENERAL_DATEMODIFIED "Date Modified"
     IDS_GENERAL_NEW         "Ne&w"

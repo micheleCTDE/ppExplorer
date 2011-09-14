@@ -295,7 +295,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			CreateNewTab();
 			break;
 
-		case TABTOOLBAR_CLOSE:
 		case IDM_FILE_CLOSETAB:
 			CloseTab(TabCtrl_GetCurSel(m_hTabCtrl));
 			break;

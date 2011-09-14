@@ -35,26 +35,23 @@ CHolderWindow::~CHolderWindow()
 {
 }
 
-HWND CreateHolderWindow(HWND hParent,TCHAR *szWindowName,UINT uStyle)
+HWND CreateHolderWindow(HWND hParent,UINT uStyle)
 {
 	// Register Holder window class
 	WNDCLASS wc;
-
-	wc.style			= 0;
-	wc.lpfnWndProc		= HolderWndProcStub;
-	wc.cbClsExtra		= 0;
-	wc.cbWndExtra		= sizeof(CHolderWindow *);
-	wc.hInstance		= GetModuleHandle(0);
-	wc.hIcon			= NULL;
-	wc.hCursor			= LoadCursor(NULL,IDC_ARROW);
-	wc.hbrBackground	= (HBRUSH)GetSysColorBrush(COLOR_BTNFACE);
-	wc.lpszMenuName		= NULL;
-	wc.lpszClassName	= HOLDER_CLASS_NAME;
-
+	wc.style				=0;
+	wc.lpfnWndProc	=HolderWndProcStub;
+	wc.cbClsExtra		=0;
+	wc.cbWndExtra		=sizeof(CHolderWindow *);
+	wc.hInstance		=GetModuleHandle(0);
+	wc.hIcon				=NULL;
+	wc.hCursor			=LoadCursor(NULL,IDC_ARROW);
+	wc.hbrBackground=(HBRUSH)GetSysColorBrush(COLOR_BTNFACE);
+	wc.lpszMenuName	=NULL;
+	wc.lpszClassName=HOLDER_CLASS_NAME;
 	RegisterClass(&wc);
 
-	return CreateWindowEx(0,HOLDER_CLASS_NAME,szWindowName,
-		uStyle,0,0,0,0,hParent,NULL,GetModuleHandle(0),NULL);
+	return CreateWindowEx(0,HOLDER_CLASS_NAME,NULL,uStyle,0,0,0,0,hParent,NULL,GetModuleHandle(0),NULL);
 }
 
 LRESULT CALLBACK HolderWndProcStub(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam)
@@ -120,16 +117,15 @@ void CHolderWindow::OnHolderWindowLButtonDown(LPARAM lParam)
 
 void CHolderWindow::OnHolderWindowLButtonUp(void)
 {
-	m_bHolderResizing = FALSE;
+	m_bHolderResizing=FALSE;
 	ReleaseCapture();
 }
 
 int CHolderWindow::OnHolderWindowMouseMove(LPARAM lParam)
 {
 	static POINTS	ptsPrevCursor;
-	POINTS			ptsCursor;
-	RECT			rc;
-
+	POINTS ptsCursor;
+	RECT rc;
 	ptsCursor = MAKEPOINTS(lParam);
 	GetClientRect(m_hHolder,&rc);
 

@@ -60,21 +60,12 @@ extern HINSTANCE g_hLanguageModule;
 #define ID_REBAR_MENU_FORWARD_START	3000
 #define ID_REBAR_MENU_FORWARD_END		3999
 
-/* Tab drag and drop timer information. */
+// Tab drag and drop timer information
 #define TABDRAG_TIMER_ID		0
 #define TABDRAG_TIMER_ELAPSED	500
 
-#define FOLDER_SIZE_LINE_INDEX	1
-
-#define FOLDERS_TEXT_X_POS		5
-#define FOLDERS_TEXT_BORDER		1
-
-/* Defines the distance between the cursor
-and the right edge of the treeview during
-a resizing operation. */
+// Distance between the cursor and the right edge of the treeview during a resizing operation
 #define TREEVIEW_DRAG_OFFSET		8
-
-#define FOLDERS_TOOLBAR_WIDTH		20
 
 // Small toolbar image sizes
 #define TOOLBAR_IMAGE_SIZE_SMALL_X	16

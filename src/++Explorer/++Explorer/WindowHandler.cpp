@@ -48,20 +48,17 @@ LRESULT CALLBACK RebarSubclassStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lPar
 
 void Explorerplusplus::CreateFolderControls(void)
 {
-	TCHAR szTemp[32];
-	UINT uStyle = WS_CHILD|WS_CLIPSIBLINGS|WS_CLIPCHILDREN;
+	UINT uStyle=WS_CHILD|WS_CLIPSIBLINGS|WS_CLIPCHILDREN;
 
 	if(m_bShowFolders)
-		uStyle |= WS_VISIBLE;
+		uStyle|=WS_VISIBLE;
 
-	m_hHolder = CreateHolderWindow(m_hContainer,_T("Folders"),uStyle);
+	m_hHolder=CreateHolderWindow(m_hContainer,uStyle);
 	SetWindowSubclass(m_hHolder,TreeViewHolderProcStub,0,(DWORD_PTR)this);
 
-	m_hTreeViewLabelFont = CreateTreeViewLabelFont();
-	m_hTreeViewLabel = CreateTreeViewLabel(m_hHolder,_T("Folders"),m_hTreeViewLabelFont);
 	m_hTreeView = CreateTreeView(m_hHolder,TreeViewStyles);
 
-	SetWindowTheme(m_hTreeView,L"Explorer",NULL);
+	SetWindowTheme(m_hTreeView,_T("Explorer"),NULL);
 
 	SetWindowLongPtr(m_hTreeView,GWL_EXSTYLE,WS_EX_CLIENTEDGE);
 	m_pMyTreeView = new CMyTreeView(m_hTreeView,m_hHolder,m_pDirMon,m_hTreeViewIconThread);
@@ -70,10 +67,6 @@ void Explorerplusplus::CreateFolderControls(void)
 	such as WM_MOUSEWHEEL, which need to be intercepted before they
 	reach the window procedure provided by CMyTreeView. */
 	SetWindowSubclass(m_hTreeView,TreeViewSubclassStub,1,(DWORD_PTR)this);
-
-	LoadString(g_hLanguageModule,IDS_HIDEFOLDERSPANE,szTemp,SIZEOF_ARRAY(szTemp));
-
-	m_hFoldersToolbar = CreateTabToolbar(m_hHolder,FOLDERS_TOOLBAR_CLOSE,szTemp);
 }
 
 void Explorerplusplus::CreateMainControls(void)
@@ -239,50 +232,10 @@ void Explorerplusplus::CreateDrivesToolbar(void)
 	InsertDrivesIntoDrivesToolbar();
 }
 
-HWND Explorerplusplus::CreateTabToolbar(HWND hParent,int idCommand,TCHAR *szTip)
+LRESULT CALLBACK EditSubclassStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,
+																	UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
-	HWND TabToolbar;
-	TBBUTTON tbButton[1];
-	HBITMAP hb;
-	HIMAGELIST himl;
-	int ImageSize;
-	int iIndex;
-
-	TabToolbar = CreateToolbar(hParent,TabToolbarStyles,
-		TBSTYLE_EX_MIXEDBUTTONS|TBSTYLE_EX_DOUBLEBUFFER);
-
-	ImageSize = 7;
-	
-	SendMessage(TabToolbar,TB_SETBITMAPSIZE,0,MAKELONG(ImageSize,ImageSize));
-	SendMessage(TabToolbar,TB_BUTTONSTRUCTSIZE,(WPARAM)sizeof(TBBUTTON),0);
-
-	himl = ImageList_Create(ImageSize,ImageSize,ILC_COLOR32|ILC_MASK,0,2);
-	hb = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_TABTOOLBAR_CLOSE));
-	iIndex = ImageList_Add(himl,hb,NULL);
-	DeleteObject(hb);
-
-	SendMessage(TabToolbar,TB_SETIMAGELIST,0,(LPARAM)himl);
-
-	/* Add the close button, used to close tabs. */
-	tbButton[0].iBitmap		= iIndex;
-	tbButton[0].idCommand	= idCommand;
-	tbButton[0].fsState		= TBSTATE_ENABLED;
-	tbButton[0].fsStyle		= TBSTYLE_BUTTON | TBSTYLE_AUTOSIZE;
-	tbButton[0].dwData		= 0;
-	tbButton[0].iString		= (INT_PTR)szTip;
-	SendMessage(TabToolbar,TB_ADDBUTTONS,(WPARAM)1,(LPARAM)&tbButton);
-
-	SendMessage(TabToolbar,TB_SETBUTTONSIZE,0,MAKELPARAM(16,16));
-	SendMessage(TabToolbar,TB_AUTOSIZE,0,0);
-
-	return TabToolbar;
-}
-
-LRESULT CALLBACK EditSubclassStub(HWND hwnd,UINT uMsg,
-WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
-{
-	Explorerplusplus *pContainer = (Explorerplusplus *)dwRefData;
-
+	Explorerplusplus *pContainer=(Explorerplusplus *)dwRefData;
 	return pContainer->EditSubclass(hwnd,uMsg,wParam,lParam);
 }
 

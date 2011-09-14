@@ -12,20 +12,13 @@
 
 void InsertFolderItemsIntoComboBoxInternal(HWND hCreateIn,Bookmark_t *pBookmark);
 
-#define MAX_TABS					100
-#define MENU_BOOKMARK_STARTPOS		3
+#define MAX_TABS									100
+#define MENU_BOOKMARK_STARTPOS			3
 #define MENU_BOOKMARK_STARTID		10000
 #define MENU_BOOKMARK_ENDID			11000
 #define MENU_HEADER_STARTID			12000
-#define MENU_HEADER_ENDID			13000
+#define MENU_HEADER_ENDID				13000
 
-#define TOOLBAR_START				5000
-#define TABTOOLBAR_CLOSE			(TOOLBAR_START + 33)
-
-#define FOLDERS_TOOLBAR_CLOSE		6000
-
-/* wParam contains virtual code of key that was pressed,
-lParam not currently used. */
 #define CBN_KEYDOWN					WM_APP + 2
 
 /* Private definitions. */
@@ -432,7 +425,6 @@ private:
 	void					OnAddressBarBeginDrag(void);
 
 	/* Holder window private message handlers. */
-	LRESULT CALLBACK	TreeViewHolderWindowCommandHandler(WPARAM wParam);
 	LRESULT CALLBACK	TreeViewHolderWindowNotifyHandler(LPARAM lParam);
 	void					OnTreeViewHolderWindowTimer(void);
 
@@ -513,7 +505,6 @@ private:
 	void					CreateBookmarksToolbar(void);
 	void					CreateDrivesToolbar(void);
 	void					CreateApplicationToolbar(void);
-	HWND					CreateTabToolbar(HWND hParent,int idCommand,TCHAR *szTip);
 	void					CreateTabBacking(void);
 
 	/* Main toolbars. */
@@ -766,14 +757,11 @@ private:
 	HWND					m_hStatusBar;
 	HWND					m_hMainRebar;
 	HWND					m_hTabCtrl;
-	HFONT					m_hTreeViewLabelFont;
-	HWND					m_hTreeViewLabel;
 	HWND					m_hTreeView;
 	HWND					m_hHolder;
 	HWND					m_hAddressBar;
 	HWND					m_hMainToolbar;
 	HWND					m_hListView[MAX_TABS];
-	HWND					m_hFoldersToolbar;
 	HWND					m_hTabBacking;
 	HWND					m_hBookmarksToolbar;
 	HWND					m_hDrivesToolbar;

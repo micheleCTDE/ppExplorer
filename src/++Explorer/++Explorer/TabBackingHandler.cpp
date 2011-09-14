@@ -48,15 +48,6 @@ LRESULT CALLBACK Explorerplusplus::TabBackingProc(HWND hTabCtrl,UINT msg,WPARAM 
 			}
 			break;
 
-		case WM_COMMAND:
-			switch(LOWORD(wParam))
-			{
-				case TABTOOLBAR_CLOSE:
-					CloseTab(TabCtrl_GetCurSel(m_hTabCtrl));
-					break;
-			}
-			break;
-
 		case WM_NOTIFY:
 			switch (((LPNMHDR)lParam)->code)
 			{

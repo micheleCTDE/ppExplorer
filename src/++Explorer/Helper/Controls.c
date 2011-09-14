@@ -12,26 +12,6 @@
 #include "Macros.h"
 
 
-HFONT CreateTreeViewLabelFont(void)
-{
-	NONCLIENTMETRICS ncm;
-	ncm.cbSize = sizeof(ncm);
-	SystemParametersInfo(SPI_GETNONCLIENTMETRICS,sizeof(NONCLIENTMETRICS),(PVOID)&ncm,0);
-	ncm.lfSmCaptionFont.lfWeight = FW_NORMAL;
-
-	return CreateFontIndirect(&ncm.lfSmCaptionFont);
-}
-
-HWND CreateTreeViewLabel(const HWND Parent,const TCHAR *Text,const HFONT hFont)
-{
-	HWND hTreeViewLabel=CreateWindow(_T("STATIC"),EMPTY_STRING,WS_CHILD | WS_VISIBLE,0,0,0,0,
-																	 Parent,NULL,GetModuleHandle(0),NULL);
-	SendMessage(hTreeViewLabel,WM_SETFONT,(WPARAM)hFont,(LPARAM)FALSE);
-	SetWindowText(hTreeViewLabel,Text);
-
-	return hTreeViewLabel;
-}
-
 HWND CreateTreeView(HWND Parent,DWORD Style)
 {
 	HWND TreeView=CreateWindow(WC_TREEVIEW,EMPTY_STRING,Style,0,0,0,0,Parent,

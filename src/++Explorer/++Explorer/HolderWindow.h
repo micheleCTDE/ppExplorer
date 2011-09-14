@@ -7,7 +7,7 @@
 #define WINDOWS_VISTA_MAJORVERSION	6
 #define WINDOWS_XP_MAJORVERSION		5
 
-HWND	CreateHolderWindow(HWND hParent,TCHAR *szWindowName,UINT uStyle);
+HWND	CreateHolderWindow(HWND hParent,UINT uStyle);
 
 class CHolderWindow
 {
@@ -20,7 +20,6 @@ public:
 
 private:
 
-	void	OnHolderWindowPaint(HWND hwnd);
 	void	OnHolderWindowLButtonDown(LPARAM lParam);
 	void	OnHolderWindowLButtonUp(void);
 	int		OnHolderWindowMouseMove(LPARAM lParam);
