@@ -443,11 +443,9 @@ void Explorerplusplus::SetListViewInitialPosition(HWND hListView)
 
 void Explorerplusplus::ToggleFolders(void)
 {
-	m_bShowFolders = !m_bShowFolders;
+	m_bShowFolders=!m_bShowFolders;
 	lShowWindow(m_hHolder,m_bShowFolders);
 	lShowWindow(m_hTreeView,m_bShowFolders);
-
-	SendMessage(m_hMainToolbar,TB_CHECKBUTTON,(WPARAM)TOOLBAR_FOLDERS,(LPARAM)m_bShowFolders);
 	ResizeWindows();
 }
 

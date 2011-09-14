@@ -57,16 +57,12 @@ typedef struct
 	int iItemID;
 } ToolbarButton_t;
 
-/* Describes the view modes and their order
-(as they differ on Windows XP and Vista/7). */
+// Describes the view modes and their order (as they differ on Windows XP and Vista/7)
 typedef struct
 {
 	UINT uViewMode;
 } ViewMode_t;
 
-static const int ToolbarButtons[] =
-{TOOLBAR_BACK,TOOLBAR_FORWARD,TOOLBAR_UP,TOOLBAR_FOLDERS,TOOLBAR_NEWFOLDER,TOOLBAR_DELETE,
-TOOLBAR_VIEWS,TOOLBAR_SEARCH,TOOLBAR_PROPERTIES,TOOLBAR_REFRESH,TOOLBAR_APPLYFILTER};
 
 class Explorerplusplus : public IDropTarget, public IDropFilesCallback,
 	public IFileContextMenuExternal, public IModelessDialogNotification, public IExplorerplusplus

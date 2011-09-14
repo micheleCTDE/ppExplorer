@@ -839,41 +839,23 @@ END
 STRINGTABLE
 BEGIN
     IDS_FILERENAMEERROR     "The specified file could not be renamed. Please ensure that it is not in use."
+    IDS_TOOLBAR_APPLYFILTER "Apply filter"
+    IDS_TOOLBAR_SHOWCOMMANDPROMPT "Show Command Prompt"
+    IDS_TOOLBAR_VIEWS       "Views"
     IDS_TOOLBAR_BACK        "Back"
     IDS_TOOLBAR_FORWARD     "Forward"
-    IDS_TOOLBAR_UP          "Up"
 END
 
 STRINGTABLE
 BEGIN
-    IDS_TOOLBAR_FOLDERS     "Folders"
-END
-
-STRINGTABLE
-BEGIN
-    IDS_TOOLBAR_NEWFOLDER   "New Folder"
-    IDS_TOOLBAR_DELETE      "Delete"
-    IDS_TOOLBAR_VIEWS       "Views"
-    IDS_TOOLBAR_SEARCH      "Search"
-    IDS_TOOLBAR_PROPERTIES  "Properties"
-    IDS_TOOLBAR_REFRESH     "Refresh"
     IDS_GENERAL_SELECTED_ONEITEM "item selected"
-END
-
-STRINGTABLE
-BEGIN
     IDS_GENERAL_SELECTED_MOREITEMS "items selected"
     IDS_GENERAL_ONEITEM     "item"
     IDS_GENERAL_MOREITEMS   "items"
     IDS_GENERAL_VIRTUALFOLDER "Virtual Folder"
     IDS_GENERAL_FREE        "free"
     IDS_GENERAL_FREESPACE   "Free Space"
-    IDS_TOOLBAR_ADDBOOKMARK "Bookmark the current tab"
-    IDS_TOOLBAR_NEWTAB      "Create a new tab"
-    IDS_TOOLBAR_SHOWCOMMANDPROMPT "Show Command Prompt"
-    IDS_TOOLBAR_ORGANIZEBOOKMARKS "Organize Bookmarks"
     IDS_SEPARATOR           "Separator"
-    IDS_TOOLBAR_APPLYFILTER "Apply filter"
 END
 
 STRINGTABLE

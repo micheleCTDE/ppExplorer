@@ -28,9 +28,6 @@ void Explorerplusplus::UpdateWindowStates(void)
 	HandleTabText();
 	HandleTreeViewSelection();
 	HandleStatusText();
-
-	if(m_bShowFolders)
-		SendMessage(m_hMainToolbar,TB_CHECKBUTTON,(WPARAM)TOOLBAR_FOLDERS,(LPARAM)TRUE);
 }
 
 // Set the state of the items in the main program menu.

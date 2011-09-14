@@ -290,7 +290,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 	switch(LOWORD(wParam))
 	{
-		case TOOLBAR_NEWTAB:
 		case IDM_FILE_NEWTAB:
 			CreateNewTab();
 			break;
@@ -332,7 +331,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnSetFileAttributes();
 			break;
 
-		case TOOLBAR_DELETE:
 		case IDM_FILE_DELETE:
 			OnFileDelete();
 			break;
@@ -342,7 +340,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnFileRename(wParam);
 			break;
 
-		case TOOLBAR_PROPERTIES:
 		case IDM_FILE_PROPERTIES:
 		case IDM_RCLICK_PROPERTIES:
 			OnShowFileProperties();
@@ -409,7 +406,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			break;
 
 		case IDM_VIEW_FOLDERS:
-		case TOOLBAR_FOLDERS:
 			ToggleFolders();
 			break;
 
@@ -602,7 +598,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			m_pActiveShellBrowser->ToggleAutoArrange();
 			break;
 
-		case TOOLBAR_REFRESH:
 		case IDM_VIEW_REFRESH:
 			OnRefresh();
 			break;
@@ -670,7 +665,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			}
 			break;
 
-		case TOOLBAR_NEWFOLDER:
 		case IDM_ACTIONS_NEWFOLDER:
 			OnCreateNewFolder();
 			break;
@@ -743,7 +737,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			break;
 
 		case IDM_GO_UPONELEVEL:
-		case TOOLBAR_UP:
 			OnNavigateUp();
 			break;
 
@@ -763,7 +756,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			GotoFolder(CSIDL_CONNECTIONS);
 			break;
 
-		case TOOLBAR_ADDBOOKMARK:
 		case IDM_BOOKMARKS_BOOKMARKTHISTAB:
 			{
 				AddBookmarkInfo_t abi;
@@ -785,7 +777,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			}
 			break;
 
-		case TOOLBAR_ORGANIZEBOOKMARKS:
 		case IDM_BOOKMARKS_ORGANIZEBOOKMARKS:
 			DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_ORGANIZE_BOOKMARKS),
 				m_hContainer,OrganizeBookmarksStub,(LPARAM)this);
@@ -799,7 +790,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			WNetDisconnectDialog(m_hContainer, RESOURCETYPE_DISK);
 			break;
 
-		case TOOLBAR_SEARCH:
 		case IDM_TOOLS_SEARCH:
 			if(g_hwndSearch == NULL)
 			{

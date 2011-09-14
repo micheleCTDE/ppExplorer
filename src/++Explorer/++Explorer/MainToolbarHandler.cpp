@@ -18,65 +18,19 @@
 
 void Explorerplusplus::SetInitialToolbarButtons(void)
 {
-	ToolbarButton_t	tb;
-
 	m_tbInitial.clear();
-
-	tb.iItemID		= TOOLBAR_BACK;
+	ToolbarButton_t	tb;
+	tb.iItemID=TOOLBAR_APPLYFILTER;
 	m_tbInitial.push_back(tb);
-
-	tb.iItemID		= TOOLBAR_FORWARD;
+	tb.iItemID=TOOLBAR_VIEWS;
 	m_tbInitial.push_back(tb);
-
-	tb.iItemID		= TOOLBAR_UP;
+	tb.iItemID=TOOLBAR_SHOWCOMMANDPROMPT;
 	m_tbInitial.push_back(tb);
-
-	tb.iItemID		= TOOLBAR_SEPARATOR;
+	tb.iItemID=TOOLBAR_SEPARATOR;
 	m_tbInitial.push_back(tb);
-
-	tb.iItemID		= TOOLBAR_FOLDERS;
+	tb.iItemID=TOOLBAR_BACK;
 	m_tbInitial.push_back(tb);
-
-	tb.iItemID		= TOOLBAR_SEPARATOR;
-	m_tbInitial.push_back(tb);
-
-	tb.iItemID		= TOOLBAR_DELETE;
-	m_tbInitial.push_back(tb);
-
-	tb.iItemID		= TOOLBAR_PROPERTIES;
-	m_tbInitial.push_back(tb);
-
-	tb.iItemID		= TOOLBAR_SEARCH;
-	m_tbInitial.push_back(tb);
-
-	tb.iItemID		= TOOLBAR_APPLYFILTER;
-	m_tbInitial.push_back(tb);
-
-	tb.iItemID		= TOOLBAR_SEPARATOR;
-	m_tbInitial.push_back(tb);
-
-	tb.iItemID		= TOOLBAR_NEWFOLDER;
-	m_tbInitial.push_back(tb);
-
-	tb.iItemID		= TOOLBAR_SEPARATOR;
-	m_tbInitial.push_back(tb);
-
-	tb.iItemID		= TOOLBAR_VIEWS;
-	m_tbInitial.push_back(tb);
-
-	tb.iItemID		= TOOLBAR_SHOWCOMMANDPROMPT;
-	m_tbInitial.push_back(tb);
-
-	tb.iItemID		= TOOLBAR_REFRESH;
-	m_tbInitial.push_back(tb);
-
-	tb.iItemID		= TOOLBAR_SEPARATOR;
-	m_tbInitial.push_back(tb);
-
-	tb.iItemID		= TOOLBAR_ADDBOOKMARK;
-	m_tbInitial.push_back(tb);
-
-	tb.iItemID		= TOOLBAR_ORGANIZEBOOKMARKS;
+	tb.iItemID=TOOLBAR_FORWARD;
 	m_tbInitial.push_back(tb);
 }
 
@@ -84,71 +38,25 @@ int Explorerplusplus::LookupToolbarButtonTextID(int iButtonID)
 {
 	switch(iButtonID)
 	{
-	case TOOLBAR_SEPARATOR:
-		return IDS_SEPARATOR;
-		break;
-
-	case TOOLBAR_BACK:
-		return IDS_TOOLBAR_BACK;
-		break;
-
-	case TOOLBAR_FORWARD:
-		return IDS_TOOLBAR_FORWARD;
-		break;
-
-	case TOOLBAR_UP:
-		return IDS_TOOLBAR_UP;
-		break;
-
-	case TOOLBAR_FOLDERS:
-		return IDS_TOOLBAR_FOLDERS;
-		break;
-
-	case TOOLBAR_NEWFOLDER:
-		return IDS_TOOLBAR_NEWFOLDER;
-		break;
-
-	case TOOLBAR_DELETE:
-		return IDS_TOOLBAR_DELETE;
-		break;
-
-	case TOOLBAR_VIEWS:
-		return IDS_TOOLBAR_VIEWS;
-		break;
-
-	case TOOLBAR_SEARCH:
-		return IDS_TOOLBAR_SEARCH;
-		break;
-
 	case TOOLBAR_APPLYFILTER:
 		return IDS_TOOLBAR_APPLYFILTER;
 		break;
-
-	case TOOLBAR_PROPERTIES:
-		return IDS_TOOLBAR_PROPERTIES;
+	case TOOLBAR_VIEWS:
+		return IDS_TOOLBAR_VIEWS;
 		break;
-
-	case TOOLBAR_REFRESH:
-		return IDS_TOOLBAR_REFRESH;
-		break;
-
-	case TOOLBAR_ADDBOOKMARK:
-		return IDS_TOOLBAR_ADDBOOKMARK;
-		break;
-
-	case TOOLBAR_ORGANIZEBOOKMARKS:
-		return IDS_TOOLBAR_ORGANIZEBOOKMARKS;
-		break;
-
-	case TOOLBAR_NEWTAB:
-		return IDS_TOOLBAR_NEWTAB;
-		break;
-
 	case TOOLBAR_SHOWCOMMANDPROMPT:
 		return IDS_TOOLBAR_SHOWCOMMANDPROMPT;
 		break;
+	case TOOLBAR_SEPARATOR:
+		return IDS_SEPARATOR;
+		break;
+	case TOOLBAR_BACK:
+		return IDS_TOOLBAR_BACK;
+		break;
+	case TOOLBAR_FORWARD:
+		return IDS_TOOLBAR_FORWARD;
+		break;
 	}
-
 	return 0;
 }
 
@@ -156,71 +64,25 @@ int Explorerplusplus::LookupToolbarButtonImage(int iButtonID)
 {
 	switch(iButtonID)
 	{
-		case TOOLBAR_SEPARATOR:
-			return -1;
-			break;
-
-		case TOOLBAR_BACK:
-			return SHELLIMAGES_BACK;
-			break;
-
-		case TOOLBAR_FORWARD:
-			return SHELLIMAGES_FORWARD;
-			break;
-
-		case TOOLBAR_UP:
-			return SHELLIMAGES_UP;
-			break;
-
-		case TOOLBAR_FOLDERS:
-			return SHELLIMAGES_FOLDERS;
-			break;
-
-		case TOOLBAR_NEWFOLDER:
-			return SHELLIMAGES_NEWFOLDER;
-			break;
-
-		case TOOLBAR_DELETE:
-			return SHELLIMAGES_DELETE;
-			break;
-
-		case TOOLBAR_VIEWS:
-			return SHELLIMAGES_VIEWS;
-			break;
-
-		case TOOLBAR_SEARCH:
-			return SHELLIMAGES_SEARCH;
-			break;
-
 		case TOOLBAR_APPLYFILTER:
 			return SHELLIMAGES_FILTER;
 			break;
-
-		case TOOLBAR_PROPERTIES:
-			return SHELLIMAGES_PROPERTIES;
+		case TOOLBAR_VIEWS:
+			return SHELLIMAGES_VIEWS;
 			break;
-
-		case TOOLBAR_REFRESH:
-			return SHELLIMAGES_REFRESH;
-			break;
-
-		case TOOLBAR_ADDBOOKMARK:
-			return SHELLIMAGES_ADDFAV;
-			break;
-
-		case TOOLBAR_ORGANIZEBOOKMARKS:
-			return SHELLIMAGES_FAV;
-			break;
-
-		case TOOLBAR_NEWTAB:
-			return SHELLIMAGES_NEWTAB;
-			break;
-
 		case TOOLBAR_SHOWCOMMANDPROMPT:
 			return SHELLIMAGES_CMD;
 			break;
+		case TOOLBAR_SEPARATOR:
+			return -1;
+			break;
+		case TOOLBAR_BACK:
+			return SHELLIMAGES_BACK;
+			break;
+		case TOOLBAR_FORWARD:
+			return SHELLIMAGES_FORWARD;
+			break;
 	}
-
 	return -1;
 }
 
@@ -235,25 +97,11 @@ BYTE Explorerplusplus::LookupToolbarButtonExtraStyles(int iButtonID)
 			break;
 
 		case TOOLBAR_SEPARATOR:
-		case TOOLBAR_UP:
-		case TOOLBAR_NEWFOLDER:
-		case TOOLBAR_DELETE:
-		case TOOLBAR_SEARCH:
 		case TOOLBAR_APPLYFILTER:
-		case TOOLBAR_PROPERTIES:
-		case TOOLBAR_REFRESH:
-		case TOOLBAR_ADDBOOKMARK:
-		case TOOLBAR_ORGANIZEBOOKMARKS:
-		case TOOLBAR_NEWTAB:
 		case TOOLBAR_SHOWCOMMANDPROMPT:
 			return 0;
 			break;
-
-		case TOOLBAR_FOLDERS:
-			return BTNS_SHOWTEXT | BTNS_CHECK;
-			break;
 	}
-
 	return 0;
 }
 
@@ -261,107 +109,32 @@ void Explorerplusplus::AddStringsToMainToolbar(void)
 {
 	TCHAR szText[64];
 
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_BACK),
-		szText,SIZEOF_ARRAY(szText));
-	/* Double NULL terminated. */
-	szText[lstrlen(szText) + 1] = '\0';
+	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_BACK),szText,SIZEOF_ARRAY(szText));
+	szText[lstrlen(szText)+1]='\0';
 	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
 
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_FORWARD),
-		szText,SIZEOF_ARRAY(szText));
-	/* Double NULL terminated. */
-	szText[lstrlen(szText) + 1] = '\0';
+	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_FORWARD),szText,SIZEOF_ARRAY(szText));
+	szText[lstrlen(szText)+1]='\0';
 	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
 
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_UP),
-		szText,SIZEOF_ARRAY(szText));
-	/* Double NULL terminated. */
-	szText[lstrlen(szText) + 1] = '\0';
+	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_VIEWS),szText,SIZEOF_ARRAY(szText));
+	szText[lstrlen(szText)+1]='\0';
 	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
 
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_FOLDERS),
-		szText,SIZEOF_ARRAY(szText));
-	/* Double NULL terminated. */
-	szText[lstrlen(szText) + 1] = '\0';
+	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_SHOWCOMMANDPROMPT),szText,SIZEOF_ARRAY(szText));
+	szText[lstrlen(szText)+1]='\0';
 	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
 
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_NEWFOLDER),
-		szText,SIZEOF_ARRAY(szText));
-	/* Double NULL terminated. */
-	szText[lstrlen(szText) + 1] = '\0';
-	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
-
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_DELETE),
-		szText,SIZEOF_ARRAY(szText));
-	/* Double NULL terminated. */
-	szText[lstrlen(szText) + 1] = '\0';
-	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
-
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_VIEWS),
-		szText,SIZEOF_ARRAY(szText));
-	/* Double NULL terminated. */
-	szText[lstrlen(szText) + 1] = '\0';
-	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
-
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_SEARCH),
-		szText,SIZEOF_ARRAY(szText));
-	/* Double NULL terminated. */
-	szText[lstrlen(szText) + 1] = '\0';
-	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
-
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_PROPERTIES),
-		szText,SIZEOF_ARRAY(szText));
-	/* Double NULL terminated. */
-	szText[lstrlen(szText) + 1] = '\0';
-	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
-
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_REFRESH),
-		szText,SIZEOF_ARRAY(szText));
-	/* Double NULL terminated. */
-	szText[lstrlen(szText) + 1] = '\0';
-	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
-
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_ADDBOOKMARK),
-		szText,SIZEOF_ARRAY(szText));
-	/* Double NULL terminated. */
-	szText[lstrlen(szText) + 1] = '\0';
-	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
-
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_NEWTAB),
-		szText,SIZEOF_ARRAY(szText));
-	/* Double NULL terminated. */
-	szText[lstrlen(szText) + 1] = '\0';
-	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
-
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_SHOWCOMMANDPROMPT),
-		szText,SIZEOF_ARRAY(szText));
-	/* Double NULL terminated. */
-	szText[lstrlen(szText) + 1] = '\0';
-	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
-
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_ORGANIZEBOOKMARKS),
-		szText,SIZEOF_ARRAY(szText));
-	/* Double NULL terminated. */
-	szText[lstrlen(szText) + 1] = '\0';
-	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
-
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_APPLYFILTER),
-		szText,SIZEOF_ARRAY(szText));
-	/* Double NULL terminated. */
-	szText[lstrlen(szText) + 1] = '\0';
+	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_APPLYFILTER),szText,SIZEOF_ARRAY(szText));
+	szText[lstrlen(szText)+1]='\0';
 	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
 }
 
 void Explorerplusplus::HandleToolbarItemStates(void)
 {
-	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,TOOLBAR_UP,m_pActiveShellBrowser->CanBrowseUp());
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,TOOLBAR_BACK,m_pActiveShellBrowser->IsBackHistory());
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,TOOLBAR_FORWARD,m_pActiveShellBrowser->IsForwardHistory());
-	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_PROPERTIES,CanShowFileProperties());
-	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_DELETE,IsDeletionPossible());
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_SHOWCOMMANDPROMPT,!m_pActiveShellBrowser->m_bVirtualFolder);
-	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,TOOLBAR_NEWFOLDER,!m_pActiveShellBrowser->m_bVirtualFolder);
-
 	SendMessage(m_hMainToolbar,TB_CHECKBUTTON,(WPARAM)TOOLBAR_APPLYFILTER,
 			    (LPARAM)m_pActiveShellBrowser->GetFilterStatus());
 }

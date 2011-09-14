@@ -1646,30 +1646,10 @@ WCHAR *wszName,WCHAR *wszValue)
 					tb.iItemID = TOOLBAR_BACK;
 				else if(lstrcmpi(bstrValue,L"Forward") == 0)
 					tb.iItemID = TOOLBAR_FORWARD;
-				else if(lstrcmpi(bstrValue,L"Up") == 0)
-					tb.iItemID = TOOLBAR_UP;
-				else if(lstrcmpi(bstrValue,L"Folders") == 0)
-					tb.iItemID = TOOLBAR_FOLDERS;
-				else if(lstrcmpi(bstrValue,L"New Folder") == 0)
-					tb.iItemID = TOOLBAR_NEWFOLDER;
-				else if(lstrcmpi(bstrValue,L"Delete") == 0)
-					tb.iItemID = TOOLBAR_DELETE;
 				else if(lstrcmpi(bstrValue,L"Views") == 0)
 					tb.iItemID = TOOLBAR_VIEWS;
-				else if(lstrcmpi(bstrValue,L"Search") == 0)
-					tb.iItemID = TOOLBAR_SEARCH;
 				else if(lstrcmpi(bstrValue,L"Apply Filter") == 0)
 					tb.iItemID = TOOLBAR_APPLYFILTER;
-				else if(lstrcmpi(bstrValue,L"Properties") == 0)
-					tb.iItemID = TOOLBAR_PROPERTIES;
-				else if(lstrcmpi(bstrValue,L"Refresh") == 0)
-					tb.iItemID = TOOLBAR_REFRESH;
-				else if(lstrcmpi(bstrValue,L"Bookmark the current tab") == 0)
-					tb.iItemID = TOOLBAR_ADDBOOKMARK;
-				else if(lstrcmpi(bstrValue,L"Organize Bookmarks") == 0)
-					tb.iItemID = TOOLBAR_ORGANIZEBOOKMARKS;
-				else if(lstrcmpi(bstrValue,L"Create a new tab") == 0)
-					tb.iItemID = TOOLBAR_NEWTAB;
 				else if(lstrcmpi(bstrValue,L"Show Command Prompt") == 0)
 					tb.iItemID = TOOLBAR_SHOWCOMMANDPROMPT;
 
