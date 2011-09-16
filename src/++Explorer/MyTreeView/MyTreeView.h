@@ -160,7 +160,6 @@ private:
 	int					m_iRefCount;
 	IDirectoryMonitor	*m_pDirMon;
 	TCHAR				m_szOldName[MAX_PATH];
-	BOOL				m_bRightClick;
 
 	/* Subfolder thread. */
 	CRITICAL_SECTION	m_csSubFolders;

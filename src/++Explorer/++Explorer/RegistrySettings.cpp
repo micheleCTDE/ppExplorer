@@ -413,7 +413,7 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("ApplyFilter"),m_pFolderView[(int)tcItem.lParam]->GetFilterStatus());
 				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("FilterCaseSensitive"),m_pFolderView[(int)tcItem.lParam]->m_bFilterCaseSensitive);
 				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("FilterUseRegex"),m_pFolderView[(int)tcItem.lParam]->m_bFilterUseRegex);
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("AutoArrange"),m_pFolderView[(int)tcItem.lParam]->GetAutoArrange());
+				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("AutoArrange"),m_pFolderView[(int)tcItem.lParam]->m_bAutoArrange);
 
 				TCHAR szFilterPattern[512];
 

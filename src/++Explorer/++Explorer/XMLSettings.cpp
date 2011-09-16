@@ -484,7 +484,7 @@ void Explorerplusplus::SaveTabSettingsToXMLnternal(MSXML2::IXMLDOMDocument *pXML
 			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->GetFilterStatus()));
 
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("AutoArrange"),
-			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->GetAutoArrange()));
+			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->m_bAutoArrange));
 
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilterCaseSensitive"),
 			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->m_bFilterCaseSensitive));

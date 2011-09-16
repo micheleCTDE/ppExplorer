@@ -1,16 +1,3 @@
-/******************************************************************
- *
- * Project: Helper
- * File: DropHandler.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Manages drag and drop functionality.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include <list>
 #include "DropHandler.h"

@@ -1,18 +1,3 @@
-/******************************************************************
- *
- * Project: ShellBrowser
- * File: DirectoryModificationHandler.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles directory modification messages,
- * including adding, deleting and renaming
- * items.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include <list>
 #include "FolderView.h"
@@ -165,37 +150,6 @@ int EventId,int iFolderIndex)
 	LeaveCriticalSection(&m_csDirectoryAltered);
 }
 
-void CFolderView::ParentModified(DWORD Action,TCHAR *FileName)
-{
-	switch(Action)
-	{
-		case FILE_ACTION_RENAMED_OLD_NAME:
-			{
-				TCHAR szDir[MAX_PATH];
-
-				StringCchCopy(szDir,SIZEOF_ARRAY(szDir),m_CurDir);
-				PathStripPath(szDir);
-
-				if(lstrcmp(szDir,FileName) == 0)
-					m_bCurrentFolderRenamed = TRUE;
-				else
-					m_bCurrentFolderRenamed = FALSE;
-			}
-			break;
-
-		case FILE_ACTION_RENAMED_NEW_NAME:
-			{
-				if(m_bCurrentFolderRenamed)
-				{
-					PathRemoveFileSpec(m_CurDir);
-					PathAppend(m_CurDir,FileName);
-					SendMessage(m_hOwner,WM_USER_UPDATEWINDOWS,0,0);
-				}
-			}
-			break;
-	}
-}
-
 void CFolderView::OnFileActionAdded(TCHAR *szFileName)
 {
 	IShellFolder	*pShellFolder = NULL;
@@ -305,24 +259,17 @@ void CFolderView::ModifyItemInternal(TCHAR *FileName)
 
 	iItem = LocateFileItemIndex(FileName);
 
-	/* Although an item may not have been added to the listview
-	yet, it is critical that its' size still be updated if neccesary.
-	It is possible (and quite likely) that the file add and
-	modified messages will be sent in the same group, meaning
-	that when the modification message is processed, the item
-	is not in the listview, but it still needs to be updated.
-	Therefore, instead of searching for items soley in the
-	listview, also look through the list of pending file
-	additions. */
+	/* Although an item may not have been added to the listview yet, it is critical that its
+	size still be updated if necessary.
+	It is possible (and quite likely) that the file add and modified messages will be sent in
+	the same group, meaning that when the modification message is processed, the item is not 
+	in the listview, but it still needs to be updated. Therefore, instead of searching for items
+	solely in the	listview, also look through the list of pending file additions. */
 
-	if(iItem == -1)
+	if (iItem==-1)
 	{
-		/* The item doesn't exist in the listview. This can
-		happen when a file has been created with a non-zero
-		size, but an item has not yet been inserted into the listview.
-		Search through the list of items waiting to be
-		inserted, so that files the have just been created
-		can be updated without them residing within the listview. */
+		/* The item doesn't exist in the listview. Search through the list of items waiting 
+		to be inserted */
 		std::list<AwaitingAdd_t>::iterator itr;
 
 		for(itr = m_AwaitingAddList.begin();itr!= m_AwaitingAddList.end();itr++)
@@ -336,8 +283,7 @@ void CFolderView::ModifyItemInternal(TCHAR *FileName)
 	}
 	else
 	{
-		/* The item exists in the listview. Determine its
-		internal index from its listview information. */
+		// The item exists in the listview
 		lvItem.mask		= LVIF_PARAM;
 		lvItem.iItem	= iItem;
 		lvItem.iSubItem	= 0;
@@ -345,9 +291,26 @@ void CFolderView::ModifyItemInternal(TCHAR *FileName)
 
 		if(res != FALSE)
 			iItemInternal = (int)lvItem.lParam;
+
+		TCHAR szFullFileName[MAX_PATH];
+		StringCchCopy(szFullFileName,SIZEOF_ARRAY(szFullFileName),m_CurDir);
+		PathAppend(szFullFileName,FileName);
+
+		// When a file is modified, its icon overlay may change
+		SHFILEINFO shfi;
+		if (SHGetFileInfo(szFullFileName,0,&shfi,sizeof(SHFILEINFO),SHGFI_ICON|SHGFI_OVERLAYINDEX))
+		{
+			lvItem.mask=LVIF_STATE;
+			lvItem.iItem=iItem;
+			lvItem.iSubItem=0;
+			lvItem.stateMask=LVIS_OVERLAYMASK;
+			lvItem.state=INDEXTOOVERLAYMASK(shfi.iIcon >> 24);
+			ListView_SetItem(m_hListView,&lvItem);
+			DestroyIcon(shfi.hIcon);
+		}
 	}
 
-	if(iItemInternal != -1)
+	if (iItemInternal!=-1)
 	{
 		/* Is this item a folder? */
 		bFolder = (m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ==

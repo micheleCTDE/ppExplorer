@@ -1,13 +1,3 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: Settings.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Processes and forwards incoming messages for the main
- * window.
- *****************************************************************/
-
 #include "stdafx.h"
 #include "++Explorer.h"
 #include "SearchDialog.h"

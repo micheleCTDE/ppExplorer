@@ -1,17 +1,3 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: ListViewHandler.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles messages asscoiated with the main
- * listview controls.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "++Explorer.h"
 #include "MassRenameDialog.h"
@@ -870,10 +856,6 @@ bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 	return bRet;
 }
 
-/*
- * Called when information (icon number, text) is required
- * for an item in one of the listview controls.
- */
 void Explorerplusplus::OnListViewGetDisplayInfo(LPARAM lParam)
 {
 	NMLVDISPINFO	*pnmv = NULL;
@@ -891,8 +873,8 @@ void Explorerplusplus::OnListViewGetDisplayInfo(LPARAM lParam)
 
 	nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
 
-	/* Find the tab asscoiated with this call. */
-	while((nmhdr->hwndFrom != m_hListView[iIndex])  && nTabsProcessed < nTabs)
+	// Find the tab associated with this call
+	while ((nmhdr->hwndFrom != m_hListView[iIndex])  && nTabsProcessed < nTabs)
 	{
 		tcItem.mask = TCIF_PARAM;
 		TabCtrl_GetItem(m_hTabCtrl,nTabsProcessed,&tcItem);
@@ -907,9 +889,6 @@ void Explorerplusplus::OnListViewGetDisplayInfo(LPARAM lParam)
 	return;
 }
 
-/*
- * Called when a column is clicked in the main listview.
- */
 void Explorerplusplus::OnListViewColumnClick(LPARAM lParam)
 {
 	NMLISTVIEW *pnmlv = NULL;

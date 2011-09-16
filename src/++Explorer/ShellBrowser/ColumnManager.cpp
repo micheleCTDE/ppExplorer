@@ -1,13 +1,3 @@
-/******************************************************************
- *
- * Project: ShellBrowser
- * File: ColumnManager.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles the columns in details view.
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "../Helper/Helper.h"
 #include "../Helper/Macros.h"

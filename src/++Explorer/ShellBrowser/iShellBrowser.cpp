@@ -1,13 +1,3 @@
-/******************************************************************
- *
- * Project: ShellBrowser
- * File: iShellBrowser.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Main file for folder browsing support.
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "FolderView.h"
 #include "../Helper/Helper.h"
@@ -91,38 +81,6 @@ BOOL CFolderView::IsFilenameFiltered(TCHAR *FileName)
 	}
 
 	return TRUE;
-}
-
-HRESULT CFolderView::GetStoredName(int index,TCHAR *Buffer,unsigned int BufferSize)
-{
-	LVITEM			Item;
-	unsigned int	iNeededBufferSize;
-	BOOL			bRes;
-
-	Item.mask		= LVIF_PARAM;
-	Item.iItem		= index;
-	Item.iSubItem	= 0;
-	bRes = ListView_GetItem(m_hListView,&Item);
-
-	if(!bRes)
-	{
-		Buffer = NULL;
-
-		return E_FAIL;
-	}
-
-	iNeededBufferSize = lstrlen(m_pwfdFiles[(int)Item.lParam].cFileName) + 1;
-
-	if(BufferSize < iNeededBufferSize)
-	{
-		Buffer = NULL;
-
-		return E_FAIL;
-	}
-
-	StringCchCopy(Buffer,BufferSize,m_pwfdFiles[(int)Item.lParam].cFileName);
-
-	return S_OK;
 }
 
 int CFolderView::QueryDisplayName(int iItem,UINT BufferSize,TCHAR *Buffer)
@@ -602,37 +560,6 @@ LPITEMIDLIST CFolderView::QueryItemRelativeIdl(int iItem)
 	return NULL;
 }
 
-BOOL CFolderView::CanDeleteItem(int iItem)
-{
-	IShellFolder	*pDesktopFolder = NULL;
-	LPITEMIDLIST	pidlFull = NULL;
-	LVITEM			lvItem;
-	ULONG			uAttributes = SFGAO_CANDELETE;
-	HRESULT			hr;
-
-	lvItem.mask		= LVIF_PARAM;
-	lvItem.iItem	= iItem;
-	lvItem.iSubItem	= 0;
-	ListView_GetItem(m_hListView,&lvItem);
-
-	hr = SHGetDesktopFolder(&pDesktopFolder);
-
-	if(SUCCEEDED(hr))
-	{
-		pidlFull = ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lvItem.lParam].pridl);
-
-		pDesktopFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&pidlFull,&uAttributes);
-
-		pDesktopFolder->Release();
-		CoTaskMemFree(pidlFull);
-	}
-
-	return ((uAttributes & SFGAO_CANDELETE) == SFGAO_CANDELETE);
-}
-
-/* We can create files in this folder if it is
-part of the filesystem, or if it is the root of
-the namespace (i.e. the desktop). */
 BOOL CFolderView::CanCreate(void)
 {
 	LPITEMIDLIST	pidl = NULL;
@@ -656,19 +583,9 @@ void CFolderView::SetDirMonitorId(int iDirMonitorId)
 	m_iDirMonitorId = iDirMonitorId;
 }
 
-void CFolderView::SetParentDirMointorId(int iParentDirMonitorId)
-{
-	m_iParentDirMonitorId = iParentDirMonitorId;
-}
-
 int CFolderView::GetDirMonitorId(void)
 {
 	return m_iDirMonitorId;
-}
-
-int CFolderView::GetParentDirMointorId(void)
-{
-	return m_iParentDirMonitorId;
 }
 
 HRESULT CFolderView::RetrieveItemInfoTip(int iItem,TCHAR *szInfoTip,size_t cchMax)
@@ -1369,41 +1286,6 @@ void CFolderView::QueryCurrentSortModes(std::list<int> *pSortModes)
 		if (itr->bChecked)
 			pSortModes->push_back(itr->id);
 	}
-}
-
-HICON CFolderView::GetItemIcon(int iItem)
-{
-	LVITEM lvItem;
-
-	lvItem.mask		= LVIF_PARAM;
-	lvItem.iItem	= iItem;
-	lvItem.iSubItem	= 0;
-	ListView_GetItem(m_hListView,&lvItem);
-
-	if(!m_pExtraItemInfo[(int)lvItem.lParam].bIconRetrieved)
-		return GetItemIconInternal((int)lvItem.lParam);
-	else
-		return ImageList_GetIcon(m_hListViewImageList,
-		m_pExtraItemInfo[(int)lvItem.lParam].iIcon,ILD_NORMAL);
-}
-
-HICON CFolderView::GetItemIconInternal(int iItemInternal)
-{
-	SHFILEINFO	shfi;
-	TCHAR		szItemPath[MAX_PATH];
-
-	QueryFullItemNameInternal(iItemInternal,szItemPath);
-
-	if(!m_pExtraItemInfo[iItemInternal].bIconRetrieved)
-	{
-		SHGetFileInfo(szItemPath,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
-
-		m_pExtraItemInfo[iItemInternal].bIconRetrieved	= TRUE;
-		m_pExtraItemInfo[iItemInternal].iIcon			= shfi.iIcon;
-	}
-
-	return ImageList_GetIcon(m_hListViewImageList,
-	m_pExtraItemInfo[iItemInternal].iIcon,ILD_NORMAL);
 }
 
 void CFolderView::ExportCurrentColumns(std::list<Column_t> &Columns)

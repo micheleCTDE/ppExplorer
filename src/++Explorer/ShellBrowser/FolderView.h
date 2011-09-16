@@ -62,7 +62,7 @@ struct InitialSettings_t
 	UINT	SortMode;
 	UINT	ViewMode;
 	bool	bSortAscending;
-	BOOL	bAutoArrange;
+	bool	bAutoArrange;
 	BOOL	bApplyFilter;
 	bool	bFilterCaseSensitive;
 	bool	bFilterUseRegex;
@@ -262,7 +262,6 @@ public:
 	/* Get/Set current state. */
 	LPITEMIDLIST	QueryCurrentDirectoryIdl(void);
 	UINT				QueryCurrentDirectory(int BufferSize,TCHAR *Buffer);
-	BOOL				GetAutoArrange(void);
 	HRESULT			SortFolder(UINT SortMode);
 	HRESULT			SetCurrentViewMode(DWORD ViewMode);
 	HRESULT			GetCurrentViewMode(UINT *pViewMode);
@@ -290,25 +289,20 @@ public:
 
 	/* Directory modification support. */
 	void				FilesModified(DWORD Action,TCHAR *FileName,int EventId,int iFolderIndex);
-	void				ParentModified(DWORD Action,TCHAR *FileName);
 	void				DirectoryAltered(void);
 	void				SetDirMonitorId(int iDirMonitorId);
-	void				SetParentDirMointorId(int iParentDirMonitorId);
 	int					GetDirMonitorId(void);
-	int					GetParentDirMointorId(void);
 	int					GetFolderIndex(void);
 
 	/* Item information. */
 	LPWIN32_FIND_DATA	QueryItemInfo(int iItem);
 	LPWIN32_FIND_DATA	QueryFileFindData(int iItem);
-	LPITEMIDLIST	QueryItemRelativeIdl(int iItem);
-	HRESULT			GetStoredName(int,TCHAR *,unsigned int);
+	LPITEMIDLIST			QueryItemRelativeIdl(int iItem);
 	DWORD				QueryFileAttributes(int iItem);
 	int					QueryDisplayName(int iItem,UINT BufferSize,TCHAR *Buffer);
 	BOOL				IsFileReal(int iItem);
 	void				QueryName(int iIndex,TCHAR *FileName);
 	HRESULT			QueryFullItemName(int iIndex,TCHAR *FullItemPath);
-	HICON				GetItemIcon(int iItem);
 	
 	/* Column support. */
 	int					SetAllColumnData(void);
@@ -336,7 +330,6 @@ public:
 	void				EmptyIconFinderQueue(void);
 	void				AddToThumbnailFinderQueue(LPARAM lParam);
 	void				EmptyThumbnailsQueue(void);
-	BOOL				CanDeleteItem(int iItem);
 	BOOL				CanCreate(void);
 
 	/* Column queueing. */
@@ -386,6 +379,7 @@ public:
 	bool				m_bVirtualFolder;
 	bool				m_bFilterCaseSensitive;
 	bool				m_bFilterUseRegex;
+	bool				m_bAutoArrange;
 
 
 private:
@@ -458,7 +452,6 @@ private:
 	/* Thumbnails view. */
 	void				SetupThumbnailsView(void);
 	void				RemoveThumbnailsView(void);
-	HICON				GetItemIconInternal(int iItemInternal);
 	int					GetIconThumbnail(int iInternalIndex);
 	int					GetThumbnailInternal(int iType,int iInternalIndex,HBITMAP hThumbnailBitmap);
 	void				DrawIconThumbnailInternal(HDC hdcBacking,int iInternalIndex);
@@ -515,28 +508,20 @@ private:
 	ULARGE_INTEGER	m_ulFileSelectionSize;
 	UINT				m_ViewMode;
 	BOOL				m_bFolderVisited;
-	BOOL				m_bCurrentFolderRenamed;
-	BOOL				m_bFolderChanging;
-	BOOL				m_bViewSet;
 	int					m_nTotalItems;
-	int					m_PreviousNumSelected;
 	int					m_NumFilesSelected;
 	int					m_NumFoldersSelected;
 	int					m_iCurrentAllocation;
 	int					m_iCachedPosition;
 	int					m_iDirMonitorId;
-	int					m_iParentDirMonitorId;
 	int					m_iFolderIcon;
-	int					m_iFileIcon;
-	int *				m_pItemMap;
+	int		 			m_iFileIcon;
+	int				 *m_pItemMap;
 	int					m_iDropped;
 
 	/* Stores a unique index for each folder. This may be needed so that folders can be
 	told apart when adding files from directory modification. */
 	int					m_iUniqueFolderIndex;
-
-	/* User options variables. */
-	BOOL				m_bAutoArrange;
 
 	// files that Have been modified (i.e. created, deleted, renamed, etc)
 	CRITICAL_SECTION	m_csDirectoryAltered;

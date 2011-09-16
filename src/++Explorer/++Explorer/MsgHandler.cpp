@@ -1,13 +1,3 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: MsgHandler.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles messages passed back from the main GUI components.
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "++Explorer.h"
 #include "WildcardSelectDialog.h"
@@ -28,27 +18,7 @@ void CALLBACK QuitIconAPC(ULONG_PTR dwParam);
 
 DWORD WINAPI Thread_IconFinder(LPVOID pParam)
 {
-	/* OLE initialization is no longer done from within
-	this function. This is because of the fact that the
-	first APC may run BEFORE this thread initialization
-	function. If this occurs, OLE will not be initialized,
-	and possible errors may occur.
-	OLE is now initialized using an APC that is queued
-	immediately after this thread is created. As APC's
-	are run sequentially, it is quaranteed that the
-	initialization APC will run before any other APC,
-	thus acting like this initialization function. */
-
-	/* WARNING: Warning C4127 (conditional expression is
-	constant) temporarily disabled for this funtion. */
-	#pragma warning(push)
-	#pragma warning(disable:4127)
-	while(TRUE)
-	{
-		SleepEx(INFINITE,TRUE);
-	}
-	#pragma warning(pop)
-
+	SleepEx(INFINITE,TRUE);
 	return 0;
 }
 

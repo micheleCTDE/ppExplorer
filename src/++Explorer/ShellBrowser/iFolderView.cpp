@@ -45,31 +45,25 @@ void InitializeFolderView(HWND hOwner,HWND hListView,CFolderView **pFolderView,
 
 CFolderView::CFolderView(HWND hOwner,HWND hListView,InitialSettings_t *pSettings,HANDLE hIconThread)
 {
-	HRESULT hr;
-
 	m_iRefCount = 1;
 
 	m_hListView	= hListView;
 	m_hOwner	= hOwner;
 
-	hr = InitializeDragDropHelpers();
+	InitializeDragDropHelpers();
 
 	AllocateInitialItemMemory();
 
-	OSVERSIONINFO VersionInfo;
+	m_pPathManager				=new CPathManager();
 
-	VersionInfo.dwOSVersionInfoSize	= sizeof(OSVERSIONINFO);
-
-	m_pPathManager			=new CPathManager();
-
-	m_SortMode					=FSM_NAME;
-	m_ViewMode					=VM_ICONS;
-	m_bSortAscending		=TRUE;
-	m_bAutoArrange			=TRUE;
-	m_bFolderVisited		=FALSE;
-	m_bApplyFilter			=FALSE;
+	m_SortMode						=FSM_NAME;
+	m_ViewMode						=VM_ICONS;
+	m_bSortAscending			=TRUE;
+	m_bAutoArrange				=true;
+	m_bFolderVisited			=FALSE;
+	m_bApplyFilter				=FALSE;
 	m_bFilterCaseSensitive=false;
-	m_bFilterUseRegex		=false;
+	m_bFilterUseRegex			=false;
 
 	/* Internal state. */
 	m_bColumnsPlaced		=false;
@@ -78,12 +72,9 @@ CFolderView::CFolderView(HWND hOwner,HWND hListView,InitialSettings_t *pSettings
 	m_bVirtualFolder		=false;
 	m_bThumbnailsSetup	=FALSE;
 	m_iDirMonitorId			=-1;
-	m_iParentDirMonitorId=-1;
-	m_bFolderChanging		=FALSE;
 	m_pActiveColumnList	=NULL;
 	m_bPerformingDrag		=FALSE;
 	m_bNotifiedOfTermination=FALSE;
-	m_bViewSet					=FALSE;
 	m_bNewItemCreated		=FALSE;
 	m_iDropped					=-1;
 	m_iUniqueFolderIndex=0;
@@ -145,23 +136,15 @@ CFolderView::~CFolderView()
 	DeleteCriticalSection(&m_column_cs);
 	DeleteCriticalSection(&m_csDirectoryAltered);
 
-	LVITEM lvItem;
-	int nItems;
-	int i = 0;
-
-	nItems = ListView_GetItemCount(m_hListView);
-
-	for(i = 0;i < nItems;i++)
+	int nItems=ListView_GetItemCount(m_hListView);
+	for (int i=0; i<nItems; i++)
 	{
-		lvItem.mask		= LVIF_PARAM;
-		lvItem.iItem	= i;
-		lvItem.iSubItem	= 0;
-
+		LVITEM lvItem;
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=i;
+		lvItem.iSubItem=0;
 		ListView_GetItem(m_hListView,&lvItem);
-
 		CoTaskMemFree((LPVOID)m_pExtraItemInfo[lvItem.lParam].pridl);
-
-		/* Also destroy the thumbnails imagelist... */
 	}
 
 	CoTaskMemFree(m_pidlDirectory);
@@ -172,21 +155,6 @@ CFolderView::~CFolderView()
 	free(m_pwfdFiles);
 }
 
-BOOL CFolderView::GetAutoArrange(void)
-{
-	if(m_bAutoArrange)
-	{
-		return TRUE;
-	}
-
-	return FALSE;
-}
-
-/* This function is only called on 'hard' view changes
-(i.e. view changes resulting from user requests). It is
-not called when a tab is first set up (in which case
-the view mode still needs to be setup), or when entering
-a folder. */
 HRESULT CFolderView::SetCurrentViewMode(DWORD ViewMode)
 {
 	if(ViewMode == m_ViewMode)
