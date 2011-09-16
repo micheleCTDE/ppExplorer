@@ -611,7 +611,6 @@ private:
 	void					OnAddBookmarkInit(HWND hDlg,LPARAM lParam);
 	void					OnAddBookmarkOk(HWND hDlg);
 	void					OnAddBookmarkNewFolder(HWND hDlg);
-	void					OnBookmarkDetails(HWND hDlg);
 	int						LocateBookmarkInComboBox(HWND hComboBox,void *pBookmarkHandle);
 	void					InsertFolderItemsIntoComboBox(HWND hCreateIn,Bookmark_t *pBookmark);
 	void					InsertFolderItemsIntoComboBoxInternal(HWND hCreateIn,Bookmark_t *pBookmark,int iIndent,int iBookmarkFolderItem);
@@ -623,7 +622,6 @@ private:
 
 	/* Bookmarks organization dialog. */
 	void					OnOrganizeBookmarksInit(HWND hDlg);
-	void					MoveColumnItem(HWND hDlg,BOOL bUp);
 	void					OrganizeBookmarksMove(HWND hDlg,BOOL bUp);
 	void					OnOrganizeBookmarksDelete(HWND hDlg);
 	void					OnOrganizeBookmarksOk(HWND hDlg);

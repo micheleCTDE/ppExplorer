@@ -130,7 +130,7 @@ INT_PTR CALLBACK Explorerplusplus::OrganizeBookmarks(HWND hDlg,UINT uMsg,WPARAM 
 void Explorerplusplus::OnOrganizeBookmarksInit(HWND hDlg)
 {
 	HWND						hListView;
-	LVCOLUMN					col;
+	LVCOLUMN				col;
 	TCHAR						szTemp[32];
 
 	hListView = GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
@@ -150,13 +150,6 @@ void Explorerplusplus::OnOrganizeBookmarksInit(HWND hDlg)
 	col.pszText	= szTemp;
 	ListView_InsertColumn(hListView,1,&col);
 
-	LoadString(g_hLanguageModule,IDS_BOOKMARKDLG_DESCRIPTION,szTemp,SIZEOF_ARRAY(szTemp));
-
-	col.mask	= LVCF_TEXT;
-	col.pszText	= szTemp;
-	ListView_InsertColumn(hListView,2,&col);
-
-	
 	HWND			hFolders;
 	HIMAGELIST		himl;
 	HBITMAP			hb;
@@ -177,7 +170,6 @@ void Explorerplusplus::OnOrganizeBookmarksInit(HWND hDlg)
 
 	/* Expand the root node in the tree. */
 	SendMessage(hFolders,TVM_EXPAND,TVE_EXPAND,(LPARAM)TreeView_GetRoot(hFolders));
-
 
 	/* Set the default widths of the bookmark columns. (Can also
 	use LVSCW_AUTOSIZE_USEHEADER to size according to item text). */
@@ -229,28 +221,6 @@ void Explorerplusplus::OrganizeBookmarksRefreshItem(HWND hDlg,int iItem)
 	if(Bookmark.Type == BOOKMARK_TYPE_BOOKMARK)
 	{
 		ListView_SetItemText(hListView,iItem,1,Bookmark.szLocation);
-	}
-
-	ListView_SetItemText(hListView,iItem,2,Bookmark.szItemDescription);
-}
-
-void Explorerplusplus::MoveColumnItem(HWND hDlg,BOOL bUp)
-{
-	HWND	hListView;
-	int		iSelected;
-
-	hListView = GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
-
-	iSelected = ListView_GetNextItem(hListView,-1,LVNI_SELECTED);
-
-	if(iSelected != -1)
-	{
-		if(bUp)
-			NListView::SwapItems(hListView,iSelected,iSelected - 1);
-		else
-			NListView::SwapItems(hListView,iSelected,iSelected + 1);
-
-		SetFocus(hListView);
 	}
 }
 
@@ -325,14 +295,9 @@ void Explorerplusplus::OnOrganizeBookmarksOk(HWND hDlg)
 
 void Explorerplusplus::OnOrganizeBookmarksProperties(HWND hDlg)
 {
-	HWND	hListView;
-	int		iSelected;
-
-	hListView = GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
-
-	iSelected = ListView_GetNextItem(hListView,-1,LVNI_SELECTED);
-
-	if(iSelected != -1)
+	HWND hListView=GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
+	int iSelected=ListView_GetNextItem(hListView,-1,LVNI_SELECTED);
+	if (iSelected!=-1)
 		ShowBookmarkProperties(hDlg,hListView,iSelected);
 }
 
@@ -426,12 +391,6 @@ void Explorerplusplus::OnOrganizeBookmarksDoubleClick(HWND hDlg,LPARAM lParam)
 	}
 }
 
-/* The current selection in the treeview is either
-the current item, or is the parent of the upcoming
-item.
-Therefore, get the first child of the current item,
-and keep stepping through each child item, until
-the current item is found. */
 void Explorerplusplus::OrganizeBookmarksTrackInTreeView(HWND hDlg,void *pBookmarkHandle)
 {
 	HWND		hTreeViewFolders;

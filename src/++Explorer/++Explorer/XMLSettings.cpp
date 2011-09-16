@@ -693,8 +693,6 @@ void Explorerplusplus::LoadBookmarksFromXMLInternal(MSXML2::IXMLDOMNode *pNode,v
 
 		if(lstrcmpi(bstrName,L"Name") == 0)
 			StringCchCopy(NewBookmark.szItemName,SIZEOF_ARRAY(NewBookmark.szItemName),bstrValue);
-		else if(lstrcmpi(bstrName,L"Description") == 0)
-			StringCchCopy(NewBookmark.szItemDescription,SIZEOF_ARRAY(NewBookmark.szItemDescription),bstrValue);
 		else if(lstrcmpi(bstrName,L"Location") == 0)
 			StringCchCopy(NewBookmark.szLocation,SIZEOF_ARRAY(NewBookmark.szLocation),bstrValue);
 		else if(lstrcmpi(bstrName,L"Type") == 0)
@@ -805,7 +803,6 @@ MSXML2::IXMLDOMElement *pe,Bookmark_t *pBookmark)
 	bstr_indent = NULL;
 
 	NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("Bookmark"),pBookmark->szItemName);
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Description"),pBookmark->szItemDescription);
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Type"),NXMLSettings::EncodeIntValue(pBookmark->Type));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ShowOnBookmarksToolbar"),NXMLSettings::EncodeBoolValue(pBookmark->bShowOnToolbar));
 

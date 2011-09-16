@@ -124,7 +124,6 @@ void Explorerplusplus::OnNewBookmarkFolderOk(HWND hDlg)
 	Bookmark_t Bookmark;
 
 	StringCchCopy(Bookmark.szItemName,SIZEOF_ARRAY(Bookmark.szItemName),szName);
-	StringCchCopy(Bookmark.szItemDescription,SIZEOF_ARRAY(Bookmark.szItemDescription),EMPTY_STRING);
 	Bookmark.Type = BOOKMARK_TYPE_FOLDER;
 	Bookmark.bShowOnToolbar = FALSE;
 	m_Bookmark.CreateNewBookmark((void *)cbexItem.lParam,&Bookmark);

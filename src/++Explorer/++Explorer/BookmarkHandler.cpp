@@ -408,7 +408,6 @@ void Explorerplusplus::InsertBookmarksIntoListView(HWND hBookmarks,Bookmark_t *p
 		if(pCurrentBookmark->Type == BOOKMARK_TYPE_BOOKMARK)
 		{
 			ListView_SetItemText(hBookmarks,iItem,1,pCurrentBookmark->szLocation);
-			ListView_SetItemText(hBookmarks,iItem,2,pCurrentBookmark->szItemDescription);
 		}
 		iItem++;
 
@@ -636,7 +635,6 @@ void Explorerplusplus::BookmarkToolbarNewBookmark(int iItem)
 		abi.pContainer		= (void *)this;
 		abi.pParentBookmark	= (void *)pParentBookmark;
 		abi.pidlDirectory	= NULL;
-		abi.bExpandInitial	= TRUE;
 
 		DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_ADD_BOOKMARK),
 			m_hContainer,BookmarkTabDlgProcStub,(LPARAM)&abi);

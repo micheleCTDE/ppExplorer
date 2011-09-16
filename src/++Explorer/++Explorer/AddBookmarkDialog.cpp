@@ -15,12 +15,6 @@
 #include "++Explorer.h"
 #include "../Helper/ShellHelper.h"
 
-
-#define EXTRA_DELTA				-45
-
-/* TRUE when expanded; FALSE otherwise. */
-BOOL g_bExpanded;
-
 int g_iFolderSelected;
 
 INT_PTR CALLBACK BookmarkTabDlgProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
@@ -56,10 +50,6 @@ INT_PTR CALLBACK Explorerplusplus::BookmarkTabDlgProc(HWND hDlg,UINT uMsg,WPARAM
 			{
 				case IDC_BOOKMARK_NEWFOLDER:
 					OnAddBookmarkNewFolder(hDlg);
-					break;
-
-				case IDC_BOOKMARK_DETAILS:
-					OnBookmarkDetails(hDlg);
 					break;
 
 				case IDOK:
@@ -123,7 +113,6 @@ void Explorerplusplus::OnAddBookmarkInit(HWND hDlg,LPARAM lParam)
 		SetWindowText(hLocation,szDirectory);
 	}
 
-
 	/* Initialize the 'Create In' control. This is where the
 	bookmark will be created. */
 	HIMAGELIST		himl;
@@ -145,17 +134,8 @@ void Explorerplusplus::OnAddBookmarkInit(HWND hDlg,LPARAM lParam)
 	else
 		iParentBookmark = 0;
 
-	/* Now, select the parent bookmark from the
-	list. */
+	// Now, select the parent bookmark from the list
 	SendMessage(hCreateIn,CB_SETCURSEL,iParentBookmark,0);
-
-
-	g_bExpanded = !pabi->bExpandInitial;
-	OnBookmarkDetails(hDlg);
-
-	/* The initial state of the dialog (contracted or expanded). */
-	g_bExpanded = pabi->bExpandInitial;
-
 	SetFocus(hName);
 
 	if(m_bAddBookmarkDlgStateSaved)
@@ -172,44 +152,28 @@ void Explorerplusplus::OnAddBookmarkInit(HWND hDlg,LPARAM lParam)
 void Explorerplusplus::OnAddBookmarkOk(HWND hDlg)
 {
 	HWND			hEditName;
-	HWND			hEditDescription;
 	HWND			hLocation;
 	HWND			hCreateIn;
 	COMBOBOXEXITEM	cbexItem;
 	TCHAR			*pszBookmarkName = NULL;
-	TCHAR			*pszBookmarkDescription = NULL;
 	TCHAR			*pszLocation = NULL;
 	UINT			ToolbarCheckState;
 	int				iBufSize;
 	int				iSel;
 
 	hEditName = GetDlgItem(hDlg,IDC_BOOKMARK_NAME);
-	hEditDescription = GetDlgItem(hDlg,IDC_BOOKMARK_DESCRIPTION);
 	hLocation = GetDlgItem(hDlg,IDC_BOOKMARK_LOCATION);
 	hCreateIn = GetDlgItem(hDlg,IDC_BOOKMARK_CREATEIN);
 
 	iBufSize = GetWindowTextLength(hEditName);
-
 	pszBookmarkName = (TCHAR *)malloc((iBufSize + 1) * sizeof(TCHAR));
-
 	if(pszBookmarkName != NULL)
 	{
 		SendMessage(hEditName,WM_GETTEXT,iBufSize + 1,(LPARAM)pszBookmarkName);
 	}
 
-	iBufSize = GetWindowTextLength(hEditDescription);
-
-	pszBookmarkDescription = (TCHAR *)malloc((iBufSize + 1) * sizeof(TCHAR));
-
-	if(pszBookmarkDescription != NULL)
-	{
-		SendMessage(hEditDescription,WM_GETTEXT,iBufSize + 1,(LPARAM)pszBookmarkDescription);
-	}
-
 	iBufSize = GetWindowTextLength(hLocation);
-
 	pszLocation = (TCHAR *)malloc((iBufSize + 1) * sizeof(TCHAR));
-
 	if(pszLocation != NULL)
 	{
 		SendMessage(hLocation,WM_GETTEXT,iBufSize + 1,(LPARAM)pszLocation);
@@ -226,7 +190,6 @@ void Explorerplusplus::OnAddBookmarkOk(HWND hDlg)
 	Bookmark_t NewBookmark;
 
 	StringCchCopy(NewBookmark.szItemName,SIZEOF_ARRAY(NewBookmark.szItemName),pszBookmarkName);
-	StringCchCopy(NewBookmark.szItemDescription,SIZEOF_ARRAY(NewBookmark.szItemDescription),pszBookmarkDescription);
 
 	TCHAR szParsingPath[MAX_PATH];
 	HRESULT hr;
@@ -243,7 +206,6 @@ void Explorerplusplus::OnAddBookmarkOk(HWND hDlg)
 	NewBookmark.bShowOnToolbar = (ToolbarCheckState == BST_CHECKED);
 	m_Bookmark.CreateNewBookmark((void *)cbexItem.lParam,&NewBookmark);
 
-	free(pszBookmarkDescription);
 	free(pszBookmarkName);
 	free(pszLocation);
 
@@ -284,166 +246,6 @@ void Explorerplusplus::OnAddBookmarkNewFolder(HWND hDlg)
 		/* Select the newly created folder. */
 		SendMessage(hCreateIn,CB_SETCURSEL,g_iFolderSelected + 1,0);
 	}
-}
-
-void Explorerplusplus::OnBookmarkDetails(HWND hDlg)
-{
-	HWND	hSeparator;
-	HWND	hOk;
-	HWND	hCancel;
-	HWND	hLocation;
-	HWND	hDescription;
-	HWND	hStaticLocation;
-	HWND	hStaticDescription;
-	HWND	hDetails;
-	HWND	hBookmarksToolbar;
-	RECT	rc;
-
-	hSeparator = GetDlgItem(hDlg,IDC_BOOKMARK_SEPARATOR);
-	hOk = GetDlgItem(hDlg,IDOK);
-	hCancel = GetDlgItem(hDlg,IDCANCEL);
-	hLocation = GetDlgItem(hDlg,IDC_BOOKMARK_LOCATION);
-	hDescription = GetDlgItem(hDlg,IDC_BOOKMARK_DESCRIPTION);
-	hStaticLocation = GetDlgItem(hDlg,IDC_STATIC_LOCATION);
-	hStaticDescription = GetDlgItem(hDlg,IDC_STATIC_DESCRIPTION);
-	hDetails = GetDlgItem(hDlg,IDC_BOOKMARK_DETAILS);
-	hBookmarksToolbar = GetDlgItem(hDlg,IDC_BOOKMARK_TOOLBAR);
-
-	if(g_bExpanded)
-	{
-		RECT rcDetails;
-		GetWindowRect(hDetails,&rcDetails);
-		GetWindowRect(hSeparator,&rc);
-		OffsetRect(&rcDetails,0,6);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rc,2);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rcDetails,2);
-		SetWindowPos(hSeparator,NULL,rc.left,rcDetails.bottom,0,0,SWP_NOSIZE|SWP_NOZORDER);
-
-
-		/* Ok and cancel buttons. */
-		RECT rcSeparator;
-		GetWindowRect(hOk,&rc);
-		GetWindowRect(hSeparator,&rcSeparator);
-		OffsetRect(&rcSeparator,0,6);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rc,2);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rcSeparator,2);
-		SetWindowPos(hOk,NULL,rc.left,rcSeparator.bottom,0,0,SWP_NOSIZE|SWP_NOZORDER);
-
-		GetWindowRect(hCancel,&rc);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rc,2);
-		SetWindowPos(hCancel,NULL,rc.left,rcSeparator.bottom,0,0,SWP_NOSIZE|SWP_NOZORDER);
-
-
-		/* Contract the dialog, so that only the 'Name'
-		and 'Create In' controls are visible. */
-		RECT rcOk;
-		GetWindowRect(hDlg,&rc);
-		GetWindowRect(hOk,&rcOk);
-		InflateRect(&rcOk,0,10);
-		SetWindowPos(hDlg,NULL,0,0,rc.right - rc.left,rcOk.bottom - rc.top,SWP_NOMOVE|SWP_NOZORDER);
-
-
-		GetWindowRect(hStaticLocation,&rc);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rc,2);
-		SetWindowPos(hStaticLocation,NULL,rc.left,rc.top - EXTRA_DELTA,0,0,SWP_NOSIZE|SWP_NOZORDER);
-
-		GetWindowRect(hLocation,&rc);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rc,2);
-		SetWindowPos(hLocation,NULL,rc.left,rc.top - EXTRA_DELTA,0,0,SWP_NOSIZE|SWP_NOZORDER);
-
-
-		GetWindowRect(hStaticDescription,&rc);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rc,2);
-		SetWindowPos(hStaticDescription,NULL,rc.left,rc.top - EXTRA_DELTA,0,0,SWP_NOSIZE|SWP_NOZORDER);
-
-		GetWindowRect(hDescription,&rc);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rc,2);
-		SetWindowPos(hDescription,NULL,rc.left,rc.top - EXTRA_DELTA,0,0,SWP_NOSIZE|SWP_NOZORDER);
-
-
-		GetWindowRect(hBookmarksToolbar,&rc);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rc,2);
-		SetWindowPos(hBookmarksToolbar,NULL,rc.left,rc.top - EXTRA_DELTA,0,0,SWP_NOSIZE|SWP_NOZORDER);
-
-		SetWindowText(hDetails,_T("Details >>"));
-	}
-	else
-	{
-		/* Move the location edit box and static control 5 pixels below the details button. */
-		RECT rcDetails;
-		GetWindowRect(hDetails,&rcDetails);
-		GetWindowRect(hStaticLocation,&rc);
-		OffsetRect(&rcDetails,0,5);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rcDetails,2);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rc,2);
-		SetWindowPos(hStaticLocation,NULL,rc.left,rcDetails.bottom + 2,0,0,SWP_NOSIZE|SWP_NOZORDER);
-
-		GetWindowRect(hLocation,&rc);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rc,2);
-		SetWindowPos(hLocation,NULL,rc.left,rcDetails.bottom,0,0,SWP_NOSIZE|SWP_NOZORDER);
-
-
-		/* These two controls will be located 5 pixels below the location controls. */
-		RECT rcLocation;
-		GetWindowRect(hLocation,&rcLocation);
-		GetWindowRect(hDescription,&rc);
-		OffsetRect(&rcLocation,0,5);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rcLocation,2);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rc,2);
-		SetWindowPos(hDescription,NULL,rc.left,rcLocation.bottom,0,0,SWP_NOSIZE|SWP_NOZORDER);
-
-		GetWindowRect(hStaticDescription,&rc);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rc,2);
-		SetWindowPos(hStaticDescription,NULL,rc.left,rcLocation.bottom + 2,0,0,SWP_NOSIZE|SWP_NOZORDER);
-
-
-		/* 'Show On Bookmarks Toolbar' checkbox. */
-		RECT rcDescription;
-		GetWindowRect(hDescription,&rcDescription);
-		GetWindowRect(hBookmarksToolbar,&rc);
-		OffsetRect(&rcDescription,0,7);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rcDescription,2);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rc,2);
-		SetWindowPos(hBookmarksToolbar,NULL,rc.left,rcDescription.bottom,0,0,SWP_NOSIZE|SWP_NOZORDER);
-
-
-		/* Separator. */
-		RECT rcBookmarksToolbar;
-		GetWindowRect(hSeparator,&rc);
-		GetWindowRect(hBookmarksToolbar,&rcBookmarksToolbar);
-		OffsetRect(&rcBookmarksToolbar,0,6);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rcBookmarksToolbar,2);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rc,2);
-		SetWindowPos(hSeparator,NULL,rc.left,rcBookmarksToolbar.bottom,0,0,SWP_NOSIZE|SWP_NOZORDER);
-
-
-		/* Ok and cancel buttons. */
-		RECT rcSeparator;
-		GetWindowRect(hOk,&rc);
-		GetWindowRect(hSeparator,&rcSeparator);
-		OffsetRect(&rcSeparator,0,6);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rc,2);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rcSeparator,2);
-		SetWindowPos(hOk,NULL,rc.left,rcSeparator.bottom,0,0,SWP_NOSIZE|SWP_NOZORDER);
-
-		GetWindowRect(hCancel,&rc);
-		MapWindowPoints(HWND_DESKTOP,hDlg,(LPPOINT)&rc,2);
-		SetWindowPos(hCancel,NULL,rc.left,rcSeparator.bottom,0,0,SWP_NOSIZE|SWP_NOZORDER);
-
-
-		/* Expand the dialog, so that all the
-		controls are visible. */
-		RECT rcOk;
-		GetWindowRect(hDlg,&rc);
-		GetWindowRect(hOk,&rcOk);
-		InflateRect(&rcOk,0,10);
-		SetWindowPos(hDlg,NULL,0,0,rc.right - rc.left,rcOk.bottom - rc.top,SWP_NOMOVE|SWP_NOZORDER);
-
-
-		SetWindowText(hDetails,_T("Details <<"));
-	}
-
-	g_bExpanded = !g_bExpanded;
 }
 
 void Explorerplusplus::AddBookmarkSaveState(HWND hDlg)

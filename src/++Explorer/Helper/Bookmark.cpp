@@ -37,9 +37,6 @@ void CBookmark::GetRoot(Bookmark_t *pRoot)
 {
 	StringCchCopy(pRoot->szItemName,SIZEOF_ARRAY(pRoot->szItemName),
 		m_Root.szItemName);
-	StringCchCopy(pRoot->szItemDescription,
-		SIZEOF_ARRAY(pRoot->szItemDescription),
-		m_Root.szItemDescription);
 
 	pRoot->Type				= m_Root.Type;
 	pRoot->bShowOnToolbar	= m_Root.bShowOnToolbar;
@@ -128,9 +125,6 @@ void CBookmark::ImportBookmarkInternal(BookmarkInternal_t *pbi,Bookmark_t *pBook
 {
 	StringCchCopy(pbi->szItemName,SIZEOF_ARRAY(pbi->szItemName),
 		pBookmark->szItemName);
-	StringCchCopy(pbi->szItemDescription,
-		SIZEOF_ARRAY(pbi->szItemDescription),
-		pBookmark->szItemDescription);
 
 	pbi->Type			= pBookmark->Type;
 	pbi->bShowOnToolbar	= pBookmark->bShowOnToolbar;
@@ -152,8 +146,6 @@ void CBookmark::ImportBookmarkInternal(BookmarkInternal_t *pbi,Bookmark_t *pBook
 void CBookmark::ExportBookmarkInternal(BookmarkInternal_t *pbi,Bookmark_t *pBookmark)
 {
 	StringCchCopy(pBookmark->szItemName,SIZEOF_ARRAY(pBookmark->szItemName),pbi->szItemName);
-	StringCchCopy(pBookmark->szItemDescription,SIZEOF_ARRAY(pBookmark->szItemDescription),
-							  pbi->szItemDescription);
 
 	pBookmark->Type				= pbi->Type;
 	pBookmark->bShowOnToolbar	= pbi->bShowOnToolbar;
@@ -260,12 +252,6 @@ void CBookmark::DeleteBookmark(void *pBookmarkHandle)
 	free(pbiBookmark);
 }
 
-/* ONLY properties that can be updated are:
- - Name
- - Location (if this item is a bookmark)
- - Description
- - Show on toolbar status
-No other fields may be changed externally. */
 void CBookmark::UpdateBookmark(void *pBookmarkHandle,Bookmark_t *pUpdatedBookmark)
 {
 	BookmarkInternal_t *pbi;
@@ -274,9 +260,6 @@ void CBookmark::UpdateBookmark(void *pBookmarkHandle,Bookmark_t *pUpdatedBookmar
 
 	StringCchCopy(pbi->szItemName,SIZEOF_ARRAY(pbi->szItemName),
 		pUpdatedBookmark->szItemName);
-	StringCchCopy(pbi->szItemDescription,
-		SIZEOF_ARRAY(pbi->szItemDescription),
-		pUpdatedBookmark->szItemDescription);
 
 	pbi->bShowOnToolbar	= pUpdatedBookmark->bShowOnToolbar;
 
@@ -307,8 +290,6 @@ void CBookmark::SwapBookmarks(Bookmark_t *pBookmark1,Bookmark_t *pBookmark2)
 
 	StringCchCopy(biTemp.szItemName,SIZEOF_ARRAY(biTemp.szItemName),
 		pbi1->szItemName);
-	StringCchCopy(biTemp.szItemDescription,SIZEOF_ARRAY(biTemp.szItemDescription),
-		pbi1->szItemDescription);
 	StringCchCopy(biTemp.szLocation,SIZEOF_ARRAY(biTemp.szLocation),
 		pbi1->szLocation);
 	biTemp.bShowOnToolbar	= pbi1->bShowOnToolbar;
@@ -318,8 +299,6 @@ void CBookmark::SwapBookmarks(Bookmark_t *pBookmark1,Bookmark_t *pBookmark2)
 
 	StringCchCopy(pbi1->szItemName,SIZEOF_ARRAY(pbi1->szItemName),
 		pbi2->szItemName);
-	StringCchCopy(pbi1->szItemDescription,SIZEOF_ARRAY(pbi1->szItemDescription),
-		pbi2->szItemDescription);
 	StringCchCopy(pbi1->szLocation,SIZEOF_ARRAY(pbi1->szLocation),
 		pbi2->szLocation);
 	pbi1->bShowOnToolbar	= pbi2->bShowOnToolbar;
@@ -329,8 +308,6 @@ void CBookmark::SwapBookmarks(Bookmark_t *pBookmark1,Bookmark_t *pBookmark2)
 
 	StringCchCopy(pbi2->szItemName,SIZEOF_ARRAY(pbi2->szItemName),
 		biTemp.szItemName);
-	StringCchCopy(pbi2->szItemDescription,SIZEOF_ARRAY(pbi2->szItemDescription),
-		biTemp.szItemDescription);
 	StringCchCopy(pbi2->szLocation,SIZEOF_ARRAY(pbi2->szLocation),
 		biTemp.szLocation);
 	pbi2->bShowOnToolbar	= biTemp.bShowOnToolbar;

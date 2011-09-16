@@ -75,7 +75,6 @@ void Explorerplusplus::OnBookmarkPropertiesInit(HWND hDlg,LPARAM lParam)
 {
 	HWND	hEditName;
 	HWND	hEditLocation;
-	HWND	hEditDescription;
 	Bookmark_t	Bookmark;
 	BookmarkPropertiesInfo_t	*pbpi = NULL;
 
@@ -88,13 +87,9 @@ void Explorerplusplus::OnBookmarkPropertiesInit(HWND hDlg,LPARAM lParam)
 
 	hEditName = GetDlgItem(hDlg,IDC_BP_EDIT_NAME);
 	hEditLocation = GetDlgItem(hDlg,IDC_BP_EDIT_LOCATION);
-	hEditDescription = GetDlgItem(hDlg,IDC_BP_EDIT_DESCRIPTION);
 
 	SetWindowText(hEditName,Bookmark.szItemName);
-
 	SetWindowText(hEditLocation,Bookmark.szLocation);
-
-	SetWindowText(hEditDescription,Bookmark.szItemDescription);
 
 	if(Bookmark.bShowOnToolbar)
 		CheckDlgButton(hDlg,IDC_BP_SHOWONTOOLBAR,BST_CHECKED);
@@ -109,22 +104,17 @@ void Explorerplusplus::OnBookmarkPropertiesOk(HWND hDlg)
 {
 	HWND	hEditName;
 	HWND	hEditLocation;
-	HWND	hEditDescription;
 	Bookmark_t	Bookmark;
 	UINT	uChecked;
 
 	hEditName = GetDlgItem(hDlg,IDC_BP_EDIT_NAME);
 	hEditLocation = GetDlgItem(hDlg,IDC_BP_EDIT_LOCATION);
-	hEditDescription = GetDlgItem(hDlg,IDC_BP_EDIT_DESCRIPTION);
 
 	SendMessage(hEditName,WM_GETTEXT,SIZEOF_ARRAY(Bookmark.szItemName),
 		(LPARAM)Bookmark.szItemName);
 
 	SendMessage(hEditLocation,WM_GETTEXT,SIZEOF_ARRAY(Bookmark.szLocation),
 		(LPARAM)Bookmark.szLocation);
-
-	SendMessage(hEditDescription,WM_GETTEXT,SIZEOF_ARRAY(Bookmark.szItemDescription),
-		(LPARAM)Bookmark.szItemDescription);
 
 	uChecked = IsDlgButtonChecked(hDlg,IDC_BP_SHOWONTOOLBAR);
 
@@ -208,7 +198,6 @@ INT_PTR CALLBACK Explorerplusplus::BookmarkFolderPropertiesProc(HWND hDlg,UINT u
 void Explorerplusplus::OnBookmarkFolderPropertiesInit(HWND hDlg,LPARAM lParam)
 {
 	HWND		hEditName;
-	HWND		hEditDescription;
 	Bookmark_t	Bookmark;
 
 	BookmarkPropertiesInfo_t	*pbpi = NULL;
@@ -221,11 +210,8 @@ void Explorerplusplus::OnBookmarkFolderPropertiesInit(HWND hDlg,LPARAM lParam)
 	g_bShownOnToolbar = Bookmark.bShowOnToolbar;
 
 	hEditName = GetDlgItem(hDlg,IDC_BFP_NAME);
-	hEditDescription = GetDlgItem(hDlg,IDC_BFP_DESCRIPTION);
 
 	SetWindowText(hEditName,Bookmark.szItemName);
-
-	SetWindowText(hEditDescription,Bookmark.szItemDescription);
 
 	if(Bookmark.bShowOnToolbar)
 		CheckDlgButton(hDlg,IDC_BFP_SHOWONTOOLBAR,BST_CHECKED);
@@ -239,18 +225,13 @@ void Explorerplusplus::OnBookmarkFolderPropertiesInit(HWND hDlg,LPARAM lParam)
 void Explorerplusplus::OnBookmarkFolderPropertiesOk(HWND hDlg)
 {
 	HWND		hEditName;
-	HWND		hEditDescription;
 	Bookmark_t	Bookmark;
 	UINT		uChecked;
 
 	hEditName = GetDlgItem(hDlg,IDC_BFP_NAME);
-	hEditDescription = GetDlgItem(hDlg,IDC_BFP_DESCRIPTION);
 
 	SendMessage(hEditName,WM_GETTEXT,SIZEOF_ARRAY(Bookmark.szItemName),
 		(LPARAM)Bookmark.szItemName);
-
-	SendMessage(hEditDescription,WM_GETTEXT,SIZEOF_ARRAY(Bookmark.szItemDescription),
-		(LPARAM)Bookmark.szItemDescription);
 
 	uChecked = IsDlgButtonChecked(hDlg,IDC_BFP_SHOWONTOOLBAR);
 

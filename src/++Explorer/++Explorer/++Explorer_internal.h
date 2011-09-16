@@ -179,7 +179,6 @@ struct AddBookmarkInfo_t
 	void			*pContainer;
 	void			*pParentBookmark;
 	LPITEMIDLIST	pidlDirectory;
-	BOOL			bExpandInitial;
 };
 
 struct ApplicationButton_t

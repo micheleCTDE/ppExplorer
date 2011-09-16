@@ -16,7 +16,6 @@ typedef struct
 	/* These attributes are used for both bookmark
 	folders and bookmarks themselves. */
 	TCHAR			szItemName[GROUP_NAME_MAX_CHARS];
-	TCHAR			szItemDescription[512];
 	BOOL			bShowOnToolbar;
 	int				Type;
 
@@ -54,8 +53,6 @@ private:
 	{
 		/* The name of this item. */
 		TCHAR			szItemName[GROUP_NAME_MAX_CHARS];
-		TCHAR			szItemDescription[512];
-
 		BOOL			bShowOnToolbar;
 
 		/* The type of the current item. Either

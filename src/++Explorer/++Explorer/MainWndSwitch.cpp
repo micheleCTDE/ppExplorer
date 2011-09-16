@@ -763,7 +763,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 				abi.pContainer		= (void *)this;
 				abi.pParentBookmark	= NULL;
 				abi.pidlDirectory	= m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-				abi.bExpandInitial	= FALSE;
 
 				DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_ADD_BOOKMARK),
 					hwnd,BookmarkTabDlgProcStub,(LPARAM)&abi);

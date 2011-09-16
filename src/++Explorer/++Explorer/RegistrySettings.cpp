@@ -252,7 +252,6 @@ Bookmark_t *pBookmark,int count)
 		&Disposition);
 
 	NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("Name"),pBookmark->szItemName);
-	NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("Description"),pBookmark->szItemDescription);
 	NRegistrySettings::SaveDwordToRegistry(hKeyChild,_T("Type"),pBookmark->Type);
 	NRegistrySettings::SaveDwordToRegistry(hKeyChild,_T("ShowOnBookmarksToolbar"),pBookmark->bShowOnToolbar);
 
@@ -308,7 +307,6 @@ void Explorerplusplus::LoadBookmarksFromRegistryInternal(HKEY hBookmarks,void *P
 	DWORD	dwKeyLength;
 	LONG	lTypeStatus;
 	LONG	lNameStatus;
-	LONG	lDescriptionStatus;
 	LONG	lToolbarStatus;
 	LONG	lLocationStatus;
 	DWORD	dwIndex = 0;
@@ -330,8 +328,6 @@ void Explorerplusplus::LoadBookmarksFromRegistryInternal(HKEY hBookmarks,void *P
 			NewBookmark.szItemName,SIZEOF_ARRAY(NewBookmark.szItemName));
 		lToolbarStatus = NRegistrySettings::ReadDwordFromRegistry(hKeyChild,_T("ShowOnBookmarksToolbar"),
 			(LPDWORD)&NewBookmark.bShowOnToolbar);
-		lDescriptionStatus = NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Description"),
-			NewBookmark.szItemDescription,SIZEOF_ARRAY(NewBookmark.szItemDescription));
 
 		if(lTypeStatus == ERROR_SUCCESS && lNameStatus == ERROR_SUCCESS &&
 			lToolbarStatus == ERROR_SUCCESS)
