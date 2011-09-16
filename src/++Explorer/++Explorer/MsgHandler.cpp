@@ -18,7 +18,10 @@ void CALLBACK QuitIconAPC(ULONG_PTR dwParam);
 
 DWORD WINAPI Thread_IconFinder(LPVOID pParam)
 {
-	SleepEx(INFINITE,TRUE);
+	while(TRUE)
+	{
+		SleepEx(INFINITE,TRUE);
+	}
 	return 0;
 }
 
