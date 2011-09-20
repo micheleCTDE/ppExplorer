@@ -18,6 +18,8 @@ void CALLBACK QuitIconAPC(ULONG_PTR dwParam);
 
 DWORD WINAPI Thread_IconFinder(LPVOID pParam)
 {
+	// Warning C4127 (conditional expression is constant) temporarily disabled for this funtion
+	#pragma warning (disable:4127)
 	while(TRUE)
 	{
 		SleepEx(INFINITE,TRUE);

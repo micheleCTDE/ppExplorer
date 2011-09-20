@@ -208,24 +208,15 @@ void DeleteKey(HKEY hKey)
 
 void Explorerplusplus::SaveBookmarksToRegistry(void)
 {
-	HKEY			hBookmarksKey;
-	Bookmark_t		RootBookmark;
-	Bookmark_t		FirstChild;
-	DWORD			Disposition;
-	LONG			ReturnValue;
-
-	/* First, delete the 'Bookmarks' key, along
-	with all of its subkeys. */
 	SHDeleteKey(HKEY_CURRENT_USER,REG_BOOKMARKS_KEY);
 
-	/* Simply open the 'main' registry key, as the 'bookmarks' sub-key
-	will be created by the root bookmark (called 'Bookmarks'). */
-	ReturnValue = RegCreateKeyEx(HKEY_CURRENT_USER,REG_BOOKMARKS_KEY,
-	0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hBookmarksKey,
-	&Disposition);
+	HKEY hBookmarksKey;
+	LONG retVal=RegCreateKeyEx(HKEY_CURRENT_USER,REG_BOOKMARKS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,
+						KEY_WRITE,NULL,&hBookmarksKey,NULL);
 
-	if(ReturnValue == ERROR_SUCCESS)
+	if (retVal==ERROR_SUCCESS)
 	{
+		Bookmark_t RootBookmark, FirstChild;
 		m_Bookmark.GetRoot(&RootBookmark);
 		if (m_Bookmark.GetChild(&RootBookmark,&FirstChild))
 		{
@@ -236,20 +227,17 @@ void Explorerplusplus::SaveBookmarksToRegistry(void)
 	}
 }
 
-void Explorerplusplus::SaveBookmarksToRegistryInternal(HKEY hKey,
-Bookmark_t *pBookmark,int count)
+void Explorerplusplus::SaveBookmarksToRegistryInternal(HKEY hKey,Bookmark_t *pBookmark,int count)
 {
 	HKEY		hKeyChild;
 	Bookmark_t	FirstChild;
 	Bookmark_t	SiblingBookmark;
 	TCHAR		szKeyName[32];
-	DWORD		Disposition;
 	LONG		ReturnValue;
 
-	_itow_s(count,szKeyName,SIZEOF_ARRAY(szKeyName),10);
-	ReturnValue = RegCreateKeyEx(hKey,szKeyName,0,NULL,
-		REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKeyChild,
-		&Disposition);
+	StringCchPrintf(szKeyName,SIZEOF_ARRAY(szKeyName),_T("%03d"),count);
+	ReturnValue=RegCreateKeyEx(hKey,szKeyName,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,
+														 &hKeyChild,NULL);
 
 	NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("Name"),pBookmark->szItemName);
 	NRegistrySettings::SaveDwordToRegistry(hKeyChild,_T("Type"),pBookmark->Type);
@@ -282,76 +270,51 @@ Bookmark_t *pBookmark,int count)
 
 void Explorerplusplus::LoadBookmarksFromRegistry(void)
 {
-	HKEY		hBookmarksKey;
-	Bookmark_t	RootBookmark;
-	LONG		ReturnValue;
-
-	ReturnValue = RegOpenKeyEx(HKEY_CURRENT_USER,REG_BOOKMARKS_KEY,
-		0,KEY_READ,&hBookmarksKey);
-
-	if(ReturnValue == ERROR_SUCCESS)
+	HKEY hBookmarksKey;
+	if (RegOpenKeyEx(HKEY_CURRENT_USER,REG_BOOKMARKS_KEY,0,KEY_READ,&hBookmarksKey)==ERROR_SUCCESS)
 	{
+		Bookmark_t RootBookmark;
 		m_Bookmark.GetRoot(&RootBookmark);
-
 		LoadBookmarksFromRegistryInternal(hBookmarksKey,RootBookmark.pHandle);
-
 		RegCloseKey(hBookmarksKey);
 	}
 }
 
 void Explorerplusplus::LoadBookmarksFromRegistryInternal(HKEY hBookmarks,void *ParentFolder)
 {
-	HKEY	hKeyChild;
-	Bookmark_t	NewBookmark;
-	TCHAR	szKeyName[256];
-	DWORD	dwKeyLength;
-	LONG	lTypeStatus;
-	LONG	lNameStatus;
-	LONG	lToolbarStatus;
-	LONG	lLocationStatus;
-	DWORD	dwIndex = 0;
-
-	dwKeyLength = SIZEOF_ARRAY(szKeyName);
-
-	/* Enumerate each of the subkeys. */
-	while(RegEnumKeyEx(hBookmarks,dwIndex++,szKeyName,&dwKeyLength,NULL,NULL,NULL,NULL) == ERROR_SUCCESS)
+	int i=0;
+	LONG res;
+	do
 	{
-		/* Open the subkey. First, attempt to load
-		the type. If there is no type specifier, ignore
-		the key. If any other values are missing, also
-		ignore the key. */
-		RegOpenKeyEx(hBookmarks,szKeyName,0,KEY_READ,&hKeyChild);
-
-		lTypeStatus = NRegistrySettings::ReadDwordFromRegistry(hKeyChild,_T("Type"),
-			(LPDWORD)&NewBookmark.Type);
-		lNameStatus = NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Name"),
-			NewBookmark.szItemName,SIZEOF_ARRAY(NewBookmark.szItemName));
-		lToolbarStatus = NRegistrySettings::ReadDwordFromRegistry(hKeyChild,_T("ShowOnBookmarksToolbar"),
-			(LPDWORD)&NewBookmark.bShowOnToolbar);
-
-		if(lTypeStatus == ERROR_SUCCESS && lNameStatus == ERROR_SUCCESS &&
-			lToolbarStatus == ERROR_SUCCESS)
+		TCHAR	szKeyName[256];
+		StringCchPrintf(szKeyName,SIZEOF_ARRAY(szKeyName),_T("%03d"),i);
+		HKEY hKeyChild;
+		res=RegOpenKeyEx(hBookmarks,szKeyName,0,KEY_READ,&hKeyChild);
+		if (res==ERROR_SUCCESS)
 		{
-			if(NewBookmark.Type == BOOKMARK_TYPE_FOLDER)
+			Bookmark_t NewBookmark;
+			LONG lType=NRegistrySettings::ReadDwordFromRegistry(hKeyChild,_T("Type"),(LPDWORD)&NewBookmark.Type);
+			LONG lName=NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Name"),NewBookmark.szItemName,SIZEOF_ARRAY(NewBookmark.szItemName));
+			LONG lToolbar=NRegistrySettings::ReadDwordFromRegistry(hKeyChild,_T("ShowOnBookmarksToolbar"),
+																	(LPDWORD)&NewBookmark.bShowOnToolbar);
+			if (lType==ERROR_SUCCESS && lName==ERROR_SUCCESS && lToolbar==ERROR_SUCCESS)
 			{
-				/* Create the bookmark folder. */
-				m_Bookmark.CreateNewBookmark(ParentFolder,&NewBookmark);
-
-				LoadBookmarksFromRegistryInternal(hKeyChild,NewBookmark.pHandle);
+				if (NewBookmark.Type==BOOKMARK_TYPE_FOLDER)
+				{
+					m_Bookmark.CreateNewBookmark(ParentFolder,&NewBookmark);
+					LoadBookmarksFromRegistryInternal(hKeyChild,NewBookmark.pHandle);
+				}
+				else
+				{
+					NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Location"),NewBookmark.szLocation,
+																	SIZEOF_ARRAY(NewBookmark.szLocation));
+					m_Bookmark.CreateNewBookmark(ParentFolder,&NewBookmark);
+				}
 			}
-			else
-			{
-				lLocationStatus = NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Location"),
-					NewBookmark.szLocation,SIZEOF_ARRAY(NewBookmark.szLocation));
-
-				m_Bookmark.CreateNewBookmark(ParentFolder,&NewBookmark);
-			}
+			RegCloseKey(hKeyChild);
+			i++;
 		}
-
-		RegCloseKey(hKeyChild);
-
-		dwKeyLength = SIZEOF_ARRAY(szKeyName);
-	}
+	} while (res==ERROR_SUCCESS);
 }
 
 void Explorerplusplus::SaveTabSettingsToRegistry(void)

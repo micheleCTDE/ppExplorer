@@ -1,23 +1,3 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: XMLSettings.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Loads and saves all settings associated with
- * ++Explorer from/to an XML configuration file.
- *
- * Notes:
- *  - Attribute names and values must conform to
- *    the following rules:
- *     - No spaces
- *     - First character cannot be a number
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "++Explorer.h"
 #include "SearchDialog.h"
@@ -622,106 +602,72 @@ int Explorerplusplus::LoadColumnFromXML(MSXML2::IXMLDOMNode *pNode,std::list<Col
 	return iColumnType;
 }
 
-int Explorerplusplus::LoadBookmarksFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
+void Explorerplusplus::LoadBookmarksFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 {
-	MSXML2::IXMLDOMNodeList		*pNodes = NULL;
-	MSXML2::IXMLDOMNode			*pNode = NULL;
-	Bookmark_t					RootBookmark;
-	BSTR						bstr = NULL;
-	HRESULT						hr;
-
 	if(!pXMLDom)
-		goto clean;
-
-	bstr = SysAllocString(L"//Bookmark");
-	hr = pXMLDom->selectSingleNode(bstr,&pNode);
-
-	if(hr == S_OK)
-	{
-		m_Bookmark.GetRoot(&RootBookmark);
-
-		LoadBookmarksFromXMLInternal(pNode,RootBookmark.pHandle);
-	}
-
-clean:
-	if (bstr) SysFreeString(bstr);
-	if (pNodes) pNodes->Release();
-	if (pNode) pNode->Release();
-
-	return 0;
-}
-
-/* Start at the first node. Read all of its attributes
-and then step down into any children, before traversing
-any sibling nodes (and stepping into their child items,
-etc). */
-void Explorerplusplus::LoadBookmarksFromXMLInternal(MSXML2::IXMLDOMNode *pNode,void *pParentFolder)
-{
-	MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
-	MSXML2::IXMLDOMNode			*pAttributeNode = NULL;
-	MSXML2::IXMLDOMNode			*pChildNode = NULL;
-	MSXML2::IXMLDOMNode			*pNextSibling = NULL;
-	Bookmark_t					NewBookmark = {0};
-	BSTR						bstrName;
-	BSTR						bstrValue;
-	HRESULT						hr;
-	long						nAttributeNodes;
-	long						i = 0;
-
-	hr = pNode->get_attributes(&am);
-
-	if(FAILED(hr))
 		return;
 
-	/* Retrieve the total number of attributes
-	attached to this node. */
-	am->get_length(&nAttributeNodes);
-
-	for(i = 0;i < nAttributeNodes;i++)
+	MSXML2::IXMLDOMNode	*pNode;
+	pXMLDom->selectSingleNode(_T("//Bookmark"),&pNode);
+	if (pNode)
 	{
+		Bookmark_t RootBookmark;
+		m_Bookmark.GetRoot(&RootBookmark);
+		LoadBookmarksFromXMLInternal(pNode,RootBookmark.pHandle);
+	}
+	NXMLSettings::ReleaseNode(&pNode);
+	return;
+}
+
+void Explorerplusplus::LoadBookmarksFromXMLInternal(MSXML2::IXMLDOMNode *pNode,void *pParentFolder)
+{
+	if (!pNode)
+		return;
+
+	MSXML2::IXMLDOMNamedNodeMap	*am;
+	pNode->get_attributes(&am);
+	if (!am)
+		return;
+
+	Bookmark_t NewBookmark;
+	long nAttributeNodes;
+	am->get_length(&nAttributeNodes);
+	for (long i=0; i<nAttributeNodes; i++)
+	{
+		MSXML2::IXMLDOMNode *pAttributeNode;
 		am->get_item(i, &pAttributeNode);
-
-		/* Element name. */
+		BSTR bstrName, bstrValue;
 		pAttributeNode->get_nodeName(&bstrName);
-
-		/* Each bookmark item will have a name, description
-		and type. If the item is a bookmark (rather than a
-		folder), it will also have a location attribute. */
-
-		/* Element value. */
 		pAttributeNode->get_text(&bstrValue);
 
-		if(lstrcmpi(bstrName,L"Name") == 0)
+		if (lstrcmpi(bstrName,_T("Name"))==0)
 			StringCchCopy(NewBookmark.szItemName,SIZEOF_ARRAY(NewBookmark.szItemName),bstrValue);
-		else if(lstrcmpi(bstrName,L"Location") == 0)
+		else if (lstrcmpi(bstrName,_T("Location"))==0)
 			StringCchCopy(NewBookmark.szLocation,SIZEOF_ARRAY(NewBookmark.szLocation),bstrValue);
-		else if(lstrcmpi(bstrName,L"Type") == 0)
-			NewBookmark.Type = _wtoi(bstrValue);
-		else if(lstrcmpi(bstrName,L"ShowOnBookmarksToolbar") == 0)
-			NewBookmark.bShowOnToolbar = NXMLSettings::DecodeBoolValue(bstrValue);
-	}
+		else if (lstrcmpi(bstrName,_T("Type"))==0)
+			NewBookmark.Type=_wtoi(bstrValue);
+		else if (lstrcmpi(bstrName,_T("ShowOnBookmarksToolbar"))==0)
+			NewBookmark.bShowOnToolbar=NXMLSettings::DecodeBoolValue(bstrValue);
 
-	/* If this item is a bookmark folder, recursively retrieve
-	it's sub-items. */
-	if(NewBookmark.Type == BOOKMARK_TYPE_FOLDER)
+		NXMLSettings::ReleaseNode(&pAttributeNode);
+	}
+	NXMLSettings::ReleaseNamedNodeMap(&am);
+
+	if (NewBookmark.Type==BOOKMARK_TYPE_FOLDER)
 	{
 		m_Bookmark.CreateNewBookmark(pParentFolder,&NewBookmark);
-
-		hr = pNode->get_firstChild(&pChildNode);
-
-		if(hr == S_OK)
+		MSXML2::IXMLDOMNode	*pChildNode;
+		pNode->get_firstChild(&pChildNode);
+		if (pChildNode)
 		{
-			hr = pChildNode->get_nextSibling(&pChildNode);
-
-			if(hr == S_OK)
+			pChildNode->get_nextSibling(&pChildNode);
+			if (pChildNode)
 			{
-				hr = pChildNode->get_firstChild(&pChildNode);
-
-				if(hr == S_OK)
+				pChildNode->get_firstChild(&pChildNode);
+				if (pChildNode)
 				{
-					hr = pChildNode->get_nextSibling(&pChildNode);
-
-					if(hr == S_OK)
+					pChildNode->get_nextSibling(&pChildNode);
+					if (pChildNode)
 					{
 						LoadBookmarksFromXMLInternal(pChildNode,NewBookmark.pHandle);
 					}
@@ -730,150 +676,73 @@ void Explorerplusplus::LoadBookmarksFromXMLInternal(MSXML2::IXMLDOMNode *pNode,v
 		}
 	}
 	else
-	{
 		m_Bookmark.CreateNewBookmark(pParentFolder,&NewBookmark);
-	}
 
-	hr = pNode->get_nextSibling(&pNextSibling);
-
-	if(hr == S_OK)
+	MSXML2::IXMLDOMNode *pNextSibling;
+	pNode->get_nextSibling(&pNextSibling);
+	if (pNextSibling)
 	{
-		hr = pNextSibling->get_nextSibling(&pNextSibling);
-
-		if(hr == S_OK)
-		{
+		pNextSibling->get_nextSibling(&pNextSibling);
+		if (pNextSibling)
 			LoadBookmarksFromXMLInternal(pNextSibling,pParentFolder);
-		}
 	}
 }
 
-void Explorerplusplus::SaveBookmarksToXML(MSXML2::IXMLDOMDocument *pXMLDom,
-MSXML2::IXMLDOMElement *pRoot)
+void Explorerplusplus::SaveBookmarksToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot)
 {
-	MSXML2::IXMLDOMElement		*pe = NULL;
-	Bookmark_t					RootBookmark;
-	Bookmark_t					FirstChild;
-	BSTR						bstr_wsnt = SysAllocString(L"\n\t");
-	BSTR						bstr;
+	if (!pXMLDom)
+		return;
+	
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pRoot);
+	MSXML2::IXMLDOMElement *pe;
+	pXMLDom->createElement(_T("Bookmarks"),&pe);
 
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsnt,pRoot);
-
-	bstr = SysAllocString(L"Bookmarks");
-	pXMLDom->createElement(bstr,&pe);
-	SysFreeString(bstr);
-	bstr = NULL;
-
+	Bookmark_t RootBookmark, FirstChild;
 	m_Bookmark.GetRoot(&RootBookmark);
 	if (m_Bookmark.GetChild(&RootBookmark,&FirstChild))
-	{
 		SaveBookmarksToXMLInternal(pXMLDom,pe,&FirstChild);
-	}
 
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsnt,pe);
-
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pe);
 	NXMLSettings::AppendChildToParent(pe, pRoot);
 	pe->Release();
-	pe = NULL;
-
-	SysFreeString(bstr_wsnt);
 }
 
 void Explorerplusplus::SaveBookmarksToXMLInternal(MSXML2::IXMLDOMDocument *pXMLDom,
-MSXML2::IXMLDOMElement *pe,Bookmark_t *pBookmark)
+																					MSXML2::IXMLDOMElement *pe,Bookmark_t *pBookmark)
 {
-	MSXML2::IXMLDOMElement		*pParentNode = NULL;
-	Bookmark_t					FirstChild;
-	Bookmark_t					SiblingBookmark;
-	BSTR						bstr_wsntt = SysAllocString(L"\n\t\t");
-	BSTR						bstr_indent;
-	WCHAR						wszIndent[128];
-	static int					iIndent = 2;
-	int							i = 0;
-
-	StringCchPrintf(wszIndent,SIZEOF_ARRAY(wszIndent),L"\n");
-
-	for(i = 0;i < iIndent;i++)
-		StringCchCat(wszIndent,SIZEOF_ARRAY(wszIndent),L"\t");
-
-	bstr_indent = SysAllocString(wszIndent);
-
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_indent,pe);
-
-	SysFreeString(bstr_indent);
-	bstr_indent = NULL;
-
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pe);
+	MSXML2::IXMLDOMElement *pParentNode;
 	NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("Bookmark"),pBookmark->szItemName);
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Type"),NXMLSettings::EncodeIntValue(pBookmark->Type));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ShowOnBookmarksToolbar"),NXMLSettings::EncodeBoolValue(pBookmark->bShowOnToolbar));
 
-	if(pBookmark->Type == BOOKMARK_TYPE_BOOKMARK)
-	{
+	if (pBookmark->Type==BOOKMARK_TYPE_BOOKMARK)
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Location"),pBookmark->szLocation);
-	}
-	
-	if(pBookmark->Type == BOOKMARK_TYPE_FOLDER)
+	else if (pBookmark->Type==BOOKMARK_TYPE_FOLDER)
 	{
+		Bookmark_t FirstChild;
 		if (m_Bookmark.GetChild(pBookmark,&FirstChild))
 		{
-			MSXML2::IXMLDOMElement *pe2 = NULL;
-			BSTR					bstr;
-
-			iIndent++;
-
-			StringCchPrintf(wszIndent,SIZEOF_ARRAY(wszIndent),L"\n");
-
-			for(i = 0;i < iIndent;i++)
-				StringCchCat(wszIndent,SIZEOF_ARRAY(wszIndent),L"\t");
-
-			bstr_indent = SysAllocString(wszIndent);
-
-			NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_indent,pParentNode);
-
-			bstr = SysAllocString(L"Bookmarks");
-			pXMLDom->createElement(bstr,&pe2);
-			SysFreeString(bstr);
-			bstr = NULL;
-
-			iIndent++;
-
+			NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pParentNode);
+			MSXML2::IXMLDOMElement *pe2;
+			pXMLDom->createElement(_T("Bookmarks"),&pe2);
 			SaveBookmarksToXMLInternal(pXMLDom,pe2,&FirstChild);
-
-			iIndent--;
-
-			NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_indent,pe2);
-
-			SysFreeString(bstr_indent);
-			bstr_indent = NULL;
+			NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pe2);
 
 			NXMLSettings::AppendChildToParent(pe2,pParentNode);
 			pe2->Release();
-			pe2 = NULL;
 
-			iIndent--;
-
-			StringCchPrintf(wszIndent,SIZEOF_ARRAY(wszIndent),L"\n");
-
-			for(i = 0;i < iIndent;i++)
-				StringCchCat(wszIndent,SIZEOF_ARRAY(wszIndent),L"\t");
-
-			bstr_indent = SysAllocString(wszIndent);
-
-			NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_indent,pParentNode);
-
-			SysFreeString(bstr_indent);
-			bstr_indent = NULL;
+			NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pParentNode);
 		}
 	}
 
+	Bookmark_t SiblingBookmark;
 	if (m_Bookmark.GetNextBookmarkSibling(pBookmark,&SiblingBookmark))
 	{
 		SaveBookmarksToXMLInternal(pXMLDom,pe,&SiblingBookmark);
 	}
 
 	pParentNode->Release();
-	pParentNode = NULL;
-
-	SysFreeString(bstr_wsntt);
 }
 
 int Explorerplusplus::LoadDefaultColumnsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
