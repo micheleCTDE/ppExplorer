@@ -74,7 +74,6 @@ void Explorerplusplus::CreateMainControls(void)
 	SIZE	sz;
 	RECT	rc;
 	DWORD	ToolbarSize;
-	TCHAR	szBandText[32];
 	int		i = 0;
 
 	// If the rebar is locked, prevent bands from been rearranged
@@ -107,10 +106,8 @@ void Explorerplusplus::CreateMainControls(void)
 
 		case ID_ADDRESSTOOLBAR:
 			CreateAddressBar();
-			LoadString(g_hLanguageModule,IDS_ADDRESSBAR,szBandText,SIZEOF_ARRAY(szBandText));
 			GetWindowRect(m_hAddressBar,&rc);
 			m_ToolbarInformation[i].cyMinChild = GetRectHeight(&rc);
-			m_ToolbarInformation[i].lpText = szBandText;
 			m_ToolbarInformation[i].hwndChild = m_hAddressBar;
 			break;
 

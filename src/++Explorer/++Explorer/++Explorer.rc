@@ -514,7 +514,6 @@ BEGIN
         MENUITEM "Copy &Universal File Paths",  IDM_FILE_COPYUNIVERSALFILEPATHS
         MENUITEM "Save Directory &Listing...",  IDM_FILE_SAVEDIRECTORYLISTING
         MENUITEM "Set File &Attributes...",     IDM_FILE_SETFILEATTRIBUTES
-        MENUITEM "&Show Command Prompt",        IDM_FILE_SHOWCOMMANDPROMPT
         MENUITEM "P&roperties\tAlt+Enter",      IDM_FILE_PROPERTIES
         MENUITEM SEPARATOR
         MENUITEM "Sa&ve Settings\tCtrl+S",      IDM_FILE_SAVESETTINGS
@@ -558,6 +557,11 @@ BEGIN
             MENUITEM "&Customize...",               IDM_TOOLBARS_CUSTOMIZE
         END
         MENUITEM SEPARATOR
+        POPUP "&Filter"
+        BEGIN
+            MENUITEM "&Set Filter...\tCtrl+Shift+F", IDM_FILTER_FILTERRESULTS
+            MENUITEM "&Apply Filter\tCtrl+F",       IDM_FILTER_APPLYFILTER
+        END
         POPUP "&View by"
         BEGIN
             MENUITEM "Placeholder",                 IDM_VIEW_PLACEHOLDER
@@ -570,11 +574,6 @@ BEGIN
             MENUITEM "Select &Default Columns",     IDM_VIEW_SELECT_DEFAULT_COLUMNS
             MENUITEM "Auto&size Columns",           IDM_VIEW_AUTOSIZECOLUMNS
             MENUITEM "Sa&ve Column Layout as Default", IDM_VIEW_SAVECOLUMNLAYOUTASDEFAULT
-        END
-        POPUP "&Filter"
-        BEGIN
-            MENUITEM "&Set Filter...\tCtrl+Shift+F", IDM_FILTER_FILTERRESULTS
-            MENUITEM "&Apply Filter\tCtrl+F",       IDM_FILTER_APPLYFILTER
         END
         MENUITEM "&Refresh\tF5",                IDM_VIEW_REFRESH
     END
@@ -607,6 +606,7 @@ BEGIN
     BEGIN
         MENUITEM "&Map network drive",          IDM_TOOLS_MAPNETWORKDRIVE
         MENUITEM "&Disconnect network drive",   IDM_TOOLS_DISCONNECTNETWORKDRIVE
+        MENUITEM "&Show Command Prompt",        IDM_FILE_SHOWCOMMANDPROMPT
         MENUITEM SEPARATOR
         MENUITEM "&Search...\tF3",              IDM_TOOLS_SEARCH
         MENUITEM "&Customize Colors...",        IDM_TOOLS_CUSTOMIZECOLORS
@@ -829,7 +829,6 @@ BEGIN
     IDS_SORTBY_PRINTERLOCATION "Location"
     IDS_SORTBY_NETWORKADAPTERSTATUS "Status"
     IDS_VERSION             "Version"
-    IDS_ADDRESSBAR          "Address"
 END
 
 STRINGTABLE
