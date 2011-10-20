@@ -787,10 +787,8 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 				m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(szCurrentDirectory),
 					szCurrentDirectory);
 
-				CSearchDialog *SearchDialog = new CSearchDialog(g_hLanguageModule,
-					IDD_SEARCH,hwnd,szCurrentDirectory,this);
-
-				g_hwndSearch = SearchDialog->ShowModelessDialog(this);
+				CSearchDialog *SearchDialog=new CSearchDialog(g_hLanguageModule,IDD_SEARCH,hwnd,szCurrentDirectory,this);
+				g_hwndSearch=SearchDialog->ShowModelessDialog(this);
 			}
 			else
 			{

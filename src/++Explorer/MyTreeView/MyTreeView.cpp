@@ -2027,7 +2027,8 @@ TVHITTESTINFO CMyTreeView::GetHitItem()
 	DWORD dwPos=GetMessagePos();
 	tvht.pt.x=GET_X_LPARAM(dwPos);
 	tvht.pt.y=GET_Y_LPARAM(dwPos);
-
+	
+	POINT pCursor=tvht.pt;
 	MapWindowPoints(HWND_DESKTOP,m_hTreeView,&tvht.pt,1);
 	TreeView_HitTest(m_hTreeView,&tvht);
 
@@ -2037,5 +2038,6 @@ TVHITTESTINFO CMyTreeView::GetHitItem()
 		tvht.hItem=NULL;
 	}
 
+	tvht.pt=pCursor;  // Restore previous coordinates for display
 	return tvht;
 }

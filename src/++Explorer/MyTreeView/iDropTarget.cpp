@@ -85,8 +85,7 @@ DWORD CMyTreeView::GetCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,
 	if (tvht.hItem)
 	{
 		bOnSameDrive=CheckItemLocations(m_pDataObject, tvht.hItem, 0);
-		dwEffect = DetermineCurrentDragEffect(grfKeyState, dwCurrentEffect,
-											  m_bDataAccept, bOnSameDrive);
+		dwEffect=DetermineCurrentDragEffect(grfKeyState, dwCurrentEffect, m_bDataAccept, bOnSameDrive);
 	}
 	else
 	{
@@ -135,12 +134,10 @@ HRESULT _stdcall CMyTreeView::DragOver(DWORD grfKeyState,POINTL pt,DWORD *pdwEff
 	{
 		/* The mouse is over an item, so select that item. */
 		TreeView_Select(m_hTreeView, tvht.hItem, TVGN_DROPHILITE);
-
-		if (m_hDragOverItem != tvht.hItem)
+		if (m_hDragOverItem!=tvht.hItem)
 		{
 			m_hDragOverItem = tvht.hItem;
-			SetTimer(m_hTreeView,DRAGEXPAND_TIMER_ID,DRAGEXPAND_TIMER_ELAPSE,
-				DragExpandTimerProc);
+			SetTimer(m_hTreeView,DRAGEXPAND_TIMER_ID,DRAGEXPAND_TIMER_ELAPSE,DragExpandTimerProc);
 		}
 	}
 
@@ -219,8 +216,7 @@ HRESULT _stdcall CMyTreeView::DragLeave(void)
 	return S_OK;
 }
 
-HRESULT _stdcall CMyTreeView::Drop(IDataObject *pDataObject,DWORD grfKeyState,
-POINTL pt,DWORD *pdwEffect)
+HRESULT _stdcall CMyTreeView::Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL pt,DWORD *pdwEffect)
 {
 	KillTimer(m_hTreeView,DRAGEXPAND_TIMER_ID);
 

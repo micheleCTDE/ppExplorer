@@ -136,10 +136,10 @@ void Explorerplusplus::OnTreeViewRightClick(WPARAM wParam,LPARAM lParam)
 	LPITEMIDLIST pidlRelative = NULL;
 	HRESULT hr;
 
-	hItem	= (HTREEITEM)wParam;
-	ppt		= (POINT *)lParam;
+	hItem=(HTREEITEM)wParam;
+	ppt=(POINT *)lParam;
 
-	m_bTreeViewRightClick = TRUE;
+	m_bTreeViewRightClick=TRUE;
 
 	hPrevItem = TreeView_GetSelection(m_hTreeView);
 	TreeView_SelectItem(m_hTreeView,hItem);
@@ -573,9 +573,7 @@ LRESULT CALLBACK Explorerplusplus::TreeViewHolderWindowNotifyHandler(LPARAM lPar
 	case NM_RCLICK:
 		TVHITTESTINFO tvht=m_pMyTreeView->GetHitItem();
 		if (tvht.hItem)
-		{
 			OnTreeViewRightClick((WPARAM)tvht.hItem,(LPARAM)&tvht.pt);
-		}
 		break;
 	}
 

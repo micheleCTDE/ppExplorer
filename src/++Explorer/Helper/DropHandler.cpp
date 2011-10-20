@@ -166,7 +166,7 @@ void CDropHandler::Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL ptl,DW
 {
 	m_pDataObject		= pDataObject;
 	m_grfKeyState		= grfKeyState;
-	m_ptl				= ptl;
+	m_ptl						= ptl;
 	m_dwEffect			= *pdwEffect;
 	m_hwndDrop			= hwndDrop;
 	m_DragType			= DragType;

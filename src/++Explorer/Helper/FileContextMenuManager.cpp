@@ -186,8 +186,7 @@ HRESULT CFileContextMenuManager::ShowMenu(IFileContextMenuExternal *pfcme,int iM
 
 		BOOL bHandled = FALSE;
 
-		/* Pass the menu back to the caller to give
-		it the chance to handle it. */
+		// Pass the menu back to the caller to give it the chance to handle it
 		if(SUCCEEDED(hr))
 		{
 			bHandled = pfcme->HandleShellMenuItem(m_pidlParent,m_pidlItemList,dwData,szCmd);

@@ -181,6 +181,7 @@ private:
 	BOOL m_bSetSearchTimer;
 	bool m_bSortAscending;
 	SortMode_t m_SortMode;
+	HWND m_hListView;
 
 	IExplorerplusplus	*m_pexpp;
 	CSearchDialogPersistentSettings	*m_sdps;

@@ -352,9 +352,7 @@ void Explorerplusplus::OnListViewMButtonUp(WPARAM wParam,LPARAM lParam)
 
 LRESULT Explorerplusplus::OnListViewKeyDown(LPARAM lParam)
 {
-	LV_KEYDOWN	*lv_key = NULL;
-
-	lv_key = (LV_KEYDOWN *)lParam;
+	LV_KEYDOWN *lv_key=lv_key=(LV_KEYDOWN *)lParam;
 
 	switch(lv_key->wVKey)
 	{

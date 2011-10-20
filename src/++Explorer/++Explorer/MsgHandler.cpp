@@ -1519,61 +1519,22 @@ void Explorerplusplus::OnIdaRClick(void)
 
 	if(hFocus == m_hActiveListView)
 	{
-		/* The behaviour of the listview is
-		slightly different when compared to
-		normal right-clicking.
-		If any item(s) in the listview are
-		selected when they key is pressed,
-		the context menu for those items will
-		be shown, rather than the background
-		context menu.
-		The context menu will be anchored to
-		the item that currently has selection.
-		If no item is selected, the background
-		context menu will be shown (and anchored
-		at the current mouse position). */
-		POINT ptMenuOrigin = {0,0};
+		POINT ptMenuOrigin={0,0};
 
-		/* If no items are selected, pass the current mouse
-		position. If items are selected, take the one with
-		focus, and pass its center point. */
-		if(ListView_GetSelectedCount(m_hActiveListView) == 0)
+		if(ListView_GetSelectedCount(m_hActiveListView)==0)
 		{
 			GetCursorPos(&ptMenuOrigin);
 		}
 		else
 		{
-			HIMAGELIST himl;
-			POINT ptItem;
-			UINT uViewMode;
-			int iItem;
-			int cx;
-			int cy;
-
-			iItem = ListView_GetNextItem(m_hActiveListView,-1,LVNI_FOCUSED);
-
-			if(iItem != -1)
+			int iItem=ListView_GetNextItem(m_hActiveListView,-1,LVNI_FOCUSED);
+			if (iItem!=-1)
 			{
+				POINT ptItem;
 				ListView_GetItemPosition(m_hActiveListView,iItem,&ptItem);
-
 				ClientToScreen(m_hActiveListView,&ptItem);
-
-				m_pFolderView[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
-
-				if(uViewMode == VM_SMALLICONS || uViewMode == VM_LIST ||
-					uViewMode == VM_DETAILS)
-					himl = ListView_GetImageList(m_hActiveListView,LVSIL_SMALL);
-				else
-					himl = ListView_GetImageList(m_hActiveListView,LVSIL_NORMAL);
-
-				ImageList_GetIconSize(himl,&cx,&cy);
-
-				/* DON'T free the image list. */
-
-				/* The origin of the menu will be fixed at the centerpoint
-				of the items icon. */
-				ptMenuOrigin.x = ptItem.x + cx / 2;
-				ptMenuOrigin.y = ptItem.y + cy / 2;
+				ptMenuOrigin.x=ptItem.x+15;
+				ptMenuOrigin.y=ptItem.y+15;
 			}
 		}
 
@@ -1588,10 +1549,8 @@ void Explorerplusplus::OnIdaRClick(void)
 		hSelection = TreeView_GetSelection(m_hTreeView);
 
 		TreeView_GetItemRect(m_hTreeView,hSelection,&rcItem,TRUE);
-
-		ptOrigin.x = rcItem.left;
-		ptOrigin.y = rcItem.top;
-
+		ptOrigin.x=rcItem.left;
+		ptOrigin.y=rcItem.top;
 		ClientToScreen(m_hTreeView,&ptOrigin);
 
 		ptOrigin.y += (rcItem.bottom - rcItem.top) / 2;

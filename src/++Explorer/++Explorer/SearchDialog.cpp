@@ -16,13 +16,14 @@
 #include "++Explorer_internal.h"
 #include "SearchDialog.h"
 #include "MainResource.h"
-#include "../Helper/Helper.h"
-#include "../Helper/RegistrySettings.h"
-#include "../Helper/ShellHelper.h"
 #include "../Helper/BaseDialog.h"
 #include "../Helper/FileContextMenuManager.h"
-#include "../Helper/XMLSettings.h"
+#include "../Helper/Helper.h"
+#include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
+#include "../Helper/RegistrySettings.h"
+#include "../Helper/ShellHelper.h"
+#include "../Helper/XMLSettings.h"
 
 #define REG_SEARCH_DIRECTORY_KEY			_T("Directories")
 #define REG_SEARCH_DIRECTORY_ENTRY		_T("Directory_")
@@ -75,6 +76,7 @@ CSearchDialog::CSearchDialog(HINSTANCE hInstance,int iResource,HWND hParent,TCHA
 	m_pSearch=NULL;
 	m_SortMode=SORT_NONE;
 	m_bSortAscending=true;
+	m_hListView=NULL;
 
 	m_sdps=&CSearchDialogPersistentSettings::GetInstance();
 }
@@ -120,16 +122,16 @@ BOOL CSearchDialog::OnInitDialog()
 	DeleteObject(hBitmap);
 	ImageList_Destroy(himl);
 
-	HWND hListView = GetDlgItem(m_hDlg,IDC_LISTVIEW_SEARCHRESULTS);
+	m_hListView=GetDlgItem(m_hDlg,IDC_LISTVIEW_SEARCHRESULTS);
 
-	ListView_SetExtendedListViewStyleEx(hListView,LVS_EX_GRIDLINES|LVS_EX_DOUBLEBUFFER,
+	ListView_SetExtendedListViewStyleEx(m_hListView,LVS_EX_GRIDLINES|LVS_EX_DOUBLEBUFFER,
 									LVS_EX_GRIDLINES|LVS_EX_DOUBLEBUFFER);
 
 	HIMAGELIST himlSmall;
 	Shell_GetImageLists(NULL,&himlSmall);
-	ListView_SetImageList(hListView,himlSmall,LVSIL_SMALL);
+	ListView_SetImageList(m_hListView,himlSmall,LVSIL_SMALL);
 
-	SetWindowTheme(hListView,L"Explorer",NULL);
+	SetWindowTheme(m_hListView,L"Explorer",NULL);
 
 	int i = 0;
 	for each (auto ci in m_sdps->m_Columns)
@@ -140,17 +142,17 @@ BOOL CSearchDialog::OnInitDialog()
 		LVCOLUMN lvColumn;
 		lvColumn.mask=LVCF_TEXT;
 		lvColumn.pszText=szTemp;
-		ListView_InsertColumn(hListView,i,&lvColumn);
+		ListView_InsertColumn(m_hListView,i,&lvColumn);
 
 		i++;
 	}
 
 	RECT rc;
-	GetClientRect(hListView,&rc);
-	ListView_SetColumnWidth(hListView,0,(1.0/4.0)*GetRectWidth(&rc));
-	ListView_SetColumnWidth(hListView,1,(0.3/4.0)*GetRectWidth(&rc));
-	ListView_SetColumnWidth(hListView,2,(1.80/4.0)*GetRectWidth(&rc));
-	ListView_SetColumnWidth(hListView,3,(0.9/4.0)*GetRectWidth(&rc));
+	GetClientRect(m_hListView,&rc);
+	ListView_SetColumnWidth(m_hListView,0,(1.0/4.0)*GetRectWidth(&rc));
+	ListView_SetColumnWidth(m_hListView,1,(0.3/4.0)*GetRectWidth(&rc));
+	ListView_SetColumnWidth(m_hListView,2,(1.80/4.0)*GetRectWidth(&rc));
+	ListView_SetColumnWidth(m_hListView,3,(0.9/4.0)*GetRectWidth(&rc));
 
 	lCheckDlgButton(m_hDlg,IDC_CHECK_DIRECTORY,m_sdps->m_bDirectory);
 	lCheckDlgButton(m_hDlg,IDC_CHECK_HIDDEN,m_sdps->m_bHidden);
@@ -213,7 +215,7 @@ BOOL CSearchDialog::OnInitDialog()
 		if (bFlag)
 		{
 			for (int i=0; i<m_sdps->m_Columns.size(); i++)
-				ListView_SetColumnWidth(hListView,i,m_sdps->m_Columns[i].iWidth);
+				ListView_SetColumnWidth(m_hListView,i,m_sdps->m_Columns[i].iWidth);
 		}
 	}
 
@@ -317,11 +319,11 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 {
 	switch(LOWORD(wParam))
 	{
-	case IDSEARCH:
-		OnSearch();
+		case IDSEARCH:
+			OnSearch();
 		break;
 
-	case IDC_BUTTON_DIRECTORY:
+		case IDC_BUTTON_DIRECTORY:
 		{
 			BROWSEINFO bi;
 			TCHAR szDirectory[MAX_PATH*2];
@@ -382,7 +384,7 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		}
 		break;
 
-	case IDC_BUTTON_FILE_CLEAR_HISTORY:
+		case IDC_BUTTON_FILE_CLEAR_HISTORY:
 		{
 			if (MessageBox(m_hDlg, _T("Are you sure you want\nto delete all history entries?"),
 				NExplorerplusplus::WINDOW_NAME, MB_ICONQUESTION|MB_YESNO)==IDYES)
@@ -400,7 +402,7 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		}
 		break;
 
-	case IDC_BUTTON_DIR_CLEAR_HISTORY:
+		case IDC_BUTTON_DIR_CLEAR_HISTORY:
 		{
 			if (MessageBox(m_hDlg, _T("Are you sure you want\nto delete all history entries?"),
 				NExplorerplusplus::WINDOW_NAME, MB_ICONQUESTION|MB_YESNO)==IDYES)
@@ -418,18 +420,18 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		}
 		break;
 
-	case IDEXIT:
-		if (m_bSearching)
-		{
-			m_bExit=TRUE;
-			m_bStopSearching=TRUE;
-		}
-		else
-			DestroyWindow(m_hDlg);
+		case IDEXIT:
+			if (m_bSearching)
+			{
+				m_bExit=TRUE;
+				m_bStopSearching=TRUE;
+			}
+			else
+				DestroyWindow(m_hDlg);
 		break;
 
-	case IDCANCEL:
-		DestroyWindow(m_hDlg);
+		case IDCANCEL:
+			DestroyWindow(m_hDlg);
 		break;
 	}
 
@@ -465,7 +467,7 @@ void CSearchDialog::OnSearch()
 		m_SortMode=SORT_NONE;
 		UpdateListViewHeader();
 
-		ListView_DeleteAllItems(GetDlgItem(m_hDlg,IDC_LISTVIEW_SEARCHRESULTS));
+		ListView_DeleteAllItems(m_hListView);
 
 		TCHAR szBaseDirectory[MAX_PATH*2];
 		TCHAR szSearchPattern[MAX_PATH];
@@ -627,7 +629,7 @@ void CSearchDialog::OnSearch()
 
 void CSearchDialog::UpdateListViewHeader()
 {
-	HWND hHeader=ListView_GetHeader(GetDlgItem(m_hDlg,IDC_LISTVIEW_SEARCHRESULTS));
+	HWND hHeader=ListView_GetHeader(m_hListView);
 	HDITEM hdItem;
 
 	// Remove the sort arrow from the column that was previously selected
@@ -817,7 +819,7 @@ BOOL CSearchDialog::HandleShellMenuItem(LPITEMIDLIST pidlParent,
 	{
 		for each(auto pidlItem in pidlItemList)
 		{
-			LPITEMIDLIST pidlComplete = ILCombine(pidlParent,pidlItem);
+			LPITEMIDLIST pidlComplete=ILCombine(pidlParent,pidlItem);
 			m_pexpp->OpenItem(pidlComplete,FALSE,FALSE);
 			CoTaskMemFree(pidlComplete);
 		}
@@ -852,38 +854,39 @@ BOOL CSearchDialog::OnNotify(NMHDR *pnmhdr)
 {
 	switch(pnmhdr->code)
 	{
-	case NM_DBLCLK:
-		if(pnmhdr->hwndFrom == GetDlgItem(m_hDlg,IDC_LISTVIEW_SEARCHRESULTS))
+		case NM_DBLCLK:
 		{
-			HWND hListView = GetDlgItem(m_hDlg,IDC_LISTVIEW_SEARCHRESULTS);
-			int iSelected = ListView_GetNextItem(hListView,-1,LVNI_ALL|LVNI_SELECTED);
-
-			if(iSelected != -1)
+			if (pnmhdr->hwndFrom==m_hListView)
 			{
-				LVITEM lvItem;
+				int iSelected = ListView_GetNextItem(m_hListView,-1,LVNI_ALL|LVNI_SELECTED);
 
-				lvItem.mask		= LVIF_PARAM;
-				lvItem.iItem	= iSelected;
-				lvItem.iSubItem	= 0;
-
-				BOOL bRet = ListView_GetItem(hListView,&lvItem);
-
-				if(bRet)
+				if (iSelected != -1)
 				{
-					auto itr = m_SearchFilesMap.find(static_cast<int>(lvItem.lParam));
+					LVITEM lvItem;
 
-					/* Item should always exist. */
-					if (itr != m_SearchFilesMap.end())
+					lvItem.mask		= LVIF_PARAM;
+					lvItem.iItem	= iSelected;
+					lvItem.iSubItem	= 0;
+
+					BOOL bRet = ListView_GetItem(m_hListView,&lvItem);
+
+					if(bRet)
 					{
-						LPITEMIDLIST pidlFull = NULL;
+						auto itr = m_SearchFilesMap.find(static_cast<int>(lvItem.lParam));
 
-						HRESULT hr = GetIdlFromParsingName(itr->second.FullFilename.c_str(),&pidlFull);
-
-						if(hr == S_OK)
+						/* Item should always exist. */
+						if (itr != m_SearchFilesMap.end())
 						{
-							m_pexpp->OpenItem(pidlFull,FALSE,FALSE);
+							LPITEMIDLIST pidlFull = NULL;
 
-							CoTaskMemFree(pidlFull);
+							HRESULT hr = GetIdlFromParsingName(itr->second.FullFilename.c_str(),&pidlFull);
+
+							if(hr == S_OK)
+							{
+								m_pexpp->OpenItem(pidlFull,FALSE,FALSE);
+
+								CoTaskMemFree(pidlFull);
+							}
 						}
 					}
 				}
@@ -891,7 +894,7 @@ BOOL CSearchDialog::OnNotify(NMHDR *pnmhdr)
 		}
 		break;
 
-	case NM_CLICK:
+		case NM_CLICK:
 		{
 			if(pnmhdr->hwndFrom == GetDlgItem(m_hDlg,IDC_LINK_STATUS))
 			{
@@ -903,16 +906,16 @@ BOOL CSearchDialog::OnNotify(NMHDR *pnmhdr)
 		}
 		break;
 
-	case NM_RCLICK:
+		case NM_RCLICK:
 		{
-			if(pnmhdr->hwndFrom == GetDlgItem(m_hDlg,IDC_LISTVIEW_SEARCHRESULTS))
+			if (pnmhdr->hwndFrom==m_hListView)
 			{
 				OnListRClick();
 			}
 		}
 		break;
 
-	case LVN_COLUMNCLICK:
+		case LVN_COLUMNCLICK:
 		{
 			// A listview header has been clicked, so sort by that column
 			NMLISTVIEW *pnmlv=reinterpret_cast<NMLISTVIEW *>(pnmhdr);
@@ -929,9 +932,33 @@ BOOL CSearchDialog::OnNotify(NMHDR *pnmhdr)
 				m_bSortAscending=true;
 			}
 
-			ListView_SortItems(GetDlgItem(m_hDlg,IDC_LISTVIEW_SEARCHRESULTS),
-							NSearchDialog::SortResultsStub,reinterpret_cast<LPARAM>(this));
+			ListView_SortItems(m_hListView,NSearchDialog::SortResultsStub,(LPARAM)(this));
 			UpdateListViewHeader();
+		}
+		break;
+
+		case LVN_KEYDOWN:
+		{
+			NMLVKEYDOWN *lv_key=lv_key=(NMLVKEYDOWN*)pnmhdr;
+			if (lv_key->wVKey=='A')
+			{
+				if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80))
+				{
+					NListView::SelectAllItems(m_hListView,true);
+				}
+				else if ((GetKeyState(VK_CONTROL) & 0x80) && (GetKeyState(VK_SHIFT) & 0x80))
+				{
+					NListView::SelectAllItems(m_hListView,false);
+				}
+			}
+			else if (lv_key->wVKey==VK_DELETE)
+			{
+				if (ListView_GetSelectedCount(m_hListView)==1)
+				{
+					//TODO: delete selected file
+					;
+				}
+			}
 		}
 		break;
 	}
@@ -1044,8 +1071,7 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 	if (iTimerID!=SEARCH_PROCESSITEMS_TIMER_ID)
 		return 1;
 
-	HWND hListView=GetDlgItem(m_hDlg,IDC_LISTVIEW_SEARCHRESULTS);
-	int nListViewItems=ListView_GetItemCount(hListView);
+	int nListViewItems=ListView_GetItemCount(m_hListView);
 
 	int nItems=min(static_cast<int>(m_AwaitingSearchItems.size()),SEARCH_MAX_ITEMS_BATCH_PROCESS);
 
@@ -1080,7 +1106,7 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 		lvItem.iSubItem	= 0;
 		lvItem.iImage	= shfi.iIcon;
 		lvItem.lParam	= m_iInternalIndex;
-		iIndex = ListView_InsertItem(hListView,&lvItem);
+		iIndex = ListView_InsertItem(m_hListView,&lvItem);
 
 		sfi.FullFilename=szFullFileName;
 
@@ -1102,10 +1128,10 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 				sfi.Extension=EMPTY_STRING;
 			}
 		}
-		ListView_SetItemText(hListView,iIndex,1,(TCHAR*)sfi.Extension.c_str());
+		ListView_SetItemText(m_hListView,iIndex,1,(TCHAR*)sfi.Extension.c_str());
 
 		// Path
-		ListView_SetItemText(hListView,iIndex,2,szDirectory);
+		ListView_SetItemText(m_hListView,iIndex,2,szDirectory);
 
 		// Date modified
 		WIN32_FILE_ATTRIBUTE_DATA FileExtraData;
@@ -1115,11 +1141,11 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 		{
 			CreateFileTimeString(&FileExtraData.ftLastWriteTime,
 					szFileDateModified, SIZEOF_ARRAY(szFileDateModified));
-			ListView_SetItemText(hListView,iIndex,3,szFileDateModified);
+			ListView_SetItemText(m_hListView,iIndex,3,szFileDateModified);
 		}
 		else
 		{
-			ListView_SetItemText(hListView,iIndex,3,EMPTY_STRING);
+			ListView_SetItemText(m_hListView,iIndex,3,EMPTY_STRING);
 		}
 		sfi.FileAttributeData=FileExtraData;
 
@@ -1393,17 +1419,15 @@ void CSearchDialog::SaveState()
 	m_sdps->m_bReadOnly =(IsDlgButtonChecked(m_hDlg,IDC_CHECK_READONLY)==BST_CHECKED);
 	m_sdps->m_bSystem   =(IsDlgButtonChecked(m_hDlg,IDC_CHECK_SYSTEM)==BST_CHECKED);
 
-	HWND hListView=GetDlgItem(m_hDlg,IDC_LISTVIEW_SEARCHRESULTS);
 	for (int i=0; i<m_sdps->m_Columns.size(); i++)
-		m_sdps->m_Columns[i].iWidth=ListView_GetColumnWidth(hListView,i);
+		m_sdps->m_Columns[i].iWidth=ListView_GetColumnWidth(m_hListView,i);
 
 	m_sdps->m_bStateSaved=TRUE;
 }
 
 void CSearchDialog::OnListRClick()
 {
-	HWND hListView = GetDlgItem(m_hDlg,IDC_LISTVIEW_SEARCHRESULTS);
-	int iSelected = ListView_GetNextItem(hListView,-1,LVNI_ALL|LVNI_SELECTED);
+	int iSelected = ListView_GetNextItem(m_hListView,-1,LVNI_ALL|LVNI_SELECTED);
 
 	if(iSelected != -1)
 	{
@@ -1411,7 +1435,7 @@ void CSearchDialog::OnListRClick()
 		lvItem.mask		= LVIF_PARAM;
 		lvItem.iItem	= iSelected;
 		lvItem.iSubItem	= 0;
-		BOOL bRet = ListView_GetItem(hListView,&lvItem);
+		BOOL bRet = ListView_GetItem(m_hListView,&lvItem);
 
 		if(bRet)
 		{
@@ -1430,7 +1454,7 @@ void CSearchDialog::OnListRClick()
 
 					std::list<LPITEMIDLIST> pidlList;
 					int iItem = -1;
-					while ((iItem=ListView_GetNextItem(hListView,iItem,LVNI_SELECTED)) != -1)
+					while ((iItem=ListView_GetNextItem(m_hListView,iItem,LVNI_SELECTED)) != -1)
 					{
 						auto itr=m_SearchFilesMap.find(iItem);
 			
@@ -1441,14 +1465,13 @@ void CSearchDialog::OnListRClick()
 						}
 					}
 
-					CFileContextMenuManager fcmm(m_hDlg,pidlDirectory,
-						pidlList);
+					CFileContextMenuManager fcmm(m_hDlg,pidlDirectory,pidlList);
 
-					DWORD dwCursorPos = GetMessagePos();
+					DWORD dwCursorPos=GetMessagePos();
 
 					POINT ptCursor;
-					ptCursor.x = GET_X_LPARAM(dwCursorPos);
-					ptCursor.y = GET_Y_LPARAM(dwCursorPos);
+					ptCursor.x=GET_X_LPARAM(dwCursorPos);
+					ptCursor.y=GET_Y_LPARAM(dwCursorPos);
 
 					fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,&ptCursor,NULL,FALSE,GetKeyState(VK_SHIFT) & 0x80);
 

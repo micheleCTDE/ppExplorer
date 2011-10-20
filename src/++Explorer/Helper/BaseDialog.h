@@ -57,15 +57,15 @@ protected:
 
 	virtual void	GetResizableControlInformation(DialogSizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);
 
-	HWND			m_hDlg;
+	HWND	m_hDlg;
+	HWND	m_hParent;
 
 private:
 
 	INT_PTR CALLBACK	BaseDialogProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 
-	HINSTANCE		m_hInstance;
+	HINSTANCE	m_hInstance;
 	int				m_iResource;
-	HWND			m_hParent;
 	IModelessDialogNotification	*m_pmdn;
 
 	BOOL			m_bShowingModelessDialog;

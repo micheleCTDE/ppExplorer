@@ -49,7 +49,7 @@ void Explorerplusplus::AddMenuEntries(LPITEMIDLIST pidlParent,
 }
 
 BOOL Explorerplusplus::HandleShellMenuItem(LPITEMIDLIST pidlParent,
-	const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,TCHAR *szCmd)
+				const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,TCHAR *szCmd)
 {
 	DWORD dwFrom=*((DWORD*)(dwData));
 
