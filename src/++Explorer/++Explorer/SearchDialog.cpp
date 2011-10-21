@@ -62,8 +62,28 @@ namespace NSearchDialog
 
 const TCHAR CSearchDialogPersistentSettings::SETTINGS_KEY[] = _T("Search");
 
-CSearchDialog::CSearchDialog(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,
-					Explorerplusplus *pexpp) : CBaseDialog(hInstance,iResource,hParent,true)
+CSearchDialog* CSearchDialog::s_pInstance=NULL; 
+
+CSearchDialog* CSearchDialog::GetNewClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,
+																					TCHAR *szSearchDirectory,Explorerplusplus *pexpp)
+{
+	if (!s_pInstance)
+		s_pInstance=new CSearchDialog(hInstance,iResource,hParent,szSearchDirectory,pexpp);
+
+	return s_pInstance;
+}
+
+// Used when need a pointer to the class, but the current dirrectory is unknown or not available
+CSearchDialog* CSearchDialog::GetExistingClassInstance()
+{
+	if (s_pInstance)
+		return s_pInstance;
+	else
+		return NULL;
+}
+
+CSearchDialog::CSearchDialog(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp) :
+														CBaseDialog(hInstance,iResource,hParent,true)
 {
 	StringCchCopy(m_szSearchDirectory,SIZEOF_ARRAY(m_szSearchDirectory),szSearchDirectory);
 
@@ -93,6 +113,9 @@ CSearchDialog::~CSearchDialog()
 		m_pSearch->StopSearching();
 		m_pSearch->Release();
 	}
+
+	m_bShowingModelessDialog=FALSE;
+	s_pInstance=NULL;
 }
 
 BOOL CSearchDialog::OnInitDialog()
@@ -1173,6 +1196,7 @@ BOOL CSearchDialog::OnClose()
 	else
 		DestroyWindow(m_hDlg);
 
+	m_bShowingModelessDialog=FALSE;
 	return 0;
 }
 

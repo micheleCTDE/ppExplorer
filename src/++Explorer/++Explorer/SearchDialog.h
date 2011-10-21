@@ -113,7 +113,8 @@ class CSearchDialog : public CBaseDialog, public IFileContextMenuExternal
 {
 public:
 
-	CSearchDialog(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp);
+	static CSearchDialog* GetNewClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp);
+	static CSearchDialog* GetExistingClassInstance();
 	~CSearchDialog();
 
 	/* IFileContextMenuExternal methods. */
@@ -157,9 +158,12 @@ private:
 		WIN32_FILE_ATTRIBUTE_DATA FileAttributeData;
 	};
 
+	CSearchDialog(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp);
+
 	void OnSearch();
 	void UpdateListViewHeader();
 
+	static CSearchDialog *s_pInstance; 
 	TCHAR						m_szSearchDirectory[MAX_PATH];
 	HICON						m_hDialogIcon;
 	HICON						m_hDirectoryIcon;
@@ -169,7 +173,7 @@ private:
 	TCHAR						m_szSearchButton[32];
 	BOOL						m_bExit;
 
-	CSearch						*m_pSearch;
+	CSearch				 *m_pSearch;
 
 	/* Listview item information. */
 	std::list<LPITEMIDLIST>	m_AwaitingSearchItems;

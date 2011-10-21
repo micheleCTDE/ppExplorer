@@ -1,26 +1,10 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: Settings.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * ++Explorer is an Explorer-like file manager for
- * Windows XP, Vista and 7.
- *
- * This is the main module for ++Explorer. Handles startup.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "++Explorer.h"
 #include "Version.h"
 #include "../Helper/ShellHelper.h"
 #include "../Helper/Macros.h"
 #include <atlconv.h>
-
+#include "SearchDialog.h"
 
 typedef BOOL (WINAPI *MINIDUMPWRITEDUMP)(
 	HANDLE hProcee,DWORD ProcessId,HANDLE hFile,MINIDUMP_TYPE DumpType,
@@ -41,7 +25,6 @@ DWORD dwControlClasses = ICC_BAR_CLASSES|ICC_COOL_CLASSES|
 std::list<std::wstring> g_TabDirs;
 
 /* Search and options dialogs. */
-HWND g_hwndSearch;
 HWND g_hwndOptions;
 
 HINSTANCE g_hLanguageModule;
@@ -229,7 +212,6 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 
 	OleInitialize(NULL);
 
-	/* Process command line arguments. */
 	pCommandLine = GetCommandLine();
 
 	bExit = ProcessCommandLine(pCommandLine);
@@ -430,11 +412,8 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 	/* Enter the message loop... */
 	while(GetMessage(&msg,NULL,0,0) > 0)
 	{
-		/* TranslateMessage() must be in the inner loop,
-		otherwise various accelerator keys (such as tab)
-		would be taken even when the dialog has focus. */
-		if(!IsDialogMessage(g_hwndSearch,&msg) &&
-			!PropSheet_IsDialogMessage(g_hwndOptions,&msg))
+		CSearchDialog *pSD=CSearchDialog::GetExistingClassInstance();
+		if (!(pSD && IsDialogMessage(pSD->m_hDlg,&msg)) && !PropSheet_IsDialogMessage(g_hwndOptions,&msg))
 		{
 			if(!TranslateAccelerator(hwnd,hAccl,&msg))
 			{

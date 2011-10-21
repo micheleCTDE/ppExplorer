@@ -206,7 +206,6 @@ const TabAction_t g_TabActions[]=
 
 extern CRITICAL_SECTION g_csDirMonCallback;
 
-extern HWND g_hwndSearch;
 extern HWND g_hwndOptions;
 
 /* Save/load interface. This allows multiple

@@ -1889,13 +1889,3 @@ void Explorerplusplus::SaveAllSettings(void)
 
 	pLoadSave->Release();
 }
-
-void Explorerplusplus::OnModelessDialogDestroy(int iResource)
-{
-	switch(iResource)
-	{
-	case IDD_SEARCH:
-		g_hwndSearch = NULL;
-		break;
-	}
-}

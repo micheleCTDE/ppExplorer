@@ -64,8 +64,7 @@ typedef struct
 } ViewMode_t;
 
 
-class Explorerplusplus : public IDropTarget, public IDropFilesCallback,public IFileContextMenuExternal, 
-												 public IModelessDialogNotification
+class Explorerplusplus : public IDropTarget, public IDropFilesCallback,public IFileContextMenuExternal
 {
 public:
 
@@ -107,8 +106,6 @@ public:
 	HRESULT _stdcall	DragOver(DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
 	HRESULT _stdcall	DragLeave(void);
 	HRESULT _stdcall	Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
-
-	void							OnModelessDialogDestroy(int iResource);
 
 private:
 

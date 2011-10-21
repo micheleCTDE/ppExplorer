@@ -272,7 +272,6 @@ void CFolderView::InsertAwaitingItems()
 
 bool CFolderView::IsFileFiltered(int iItemInternal)
 {
-	// Filters files by filename
 	if (m_bApplyFilter && IsFilenameFiltered(m_pExtraItemInfo[iItemInternal].szDisplayName))
 		return true;
 	// Hides $RECYCLE.BIN folder
@@ -340,8 +339,7 @@ void CFolderView::RemoveItem(int iItemInternal)
 	}
 }
 
-HRESULT CFolderView::ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,
-BOOL *bStoreHistory)
+HRESULT CFolderView::ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,BOOL *bStoreHistory)
 {
 	if((uFlags & SBSP_RELATIVE) == SBSP_RELATIVE)
 	{
@@ -394,7 +392,7 @@ BOOL *bStoreHistory)
 	}
 	else
 	{
-		/* Assume that SBSP_ABSOLUTE was paseed. */
+		/* Assume that SBSP_ABSOLUTE was passed. */
 		if(pidlDirectory == NULL)
 			return E_INVALIDARG;
 	}

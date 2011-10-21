@@ -16,26 +16,6 @@ CRITICAL_SECTION	g_icon_cs;
 int					g_nAPCsRan;
 int					g_nAPCsQueued;
 
-WIN32_FIND_DATA *CFolderView::QueryItemInfo(int iItem)
-{
-	LVITEM			lvItem;
-	WIN32_FIND_DATA	*pwfd = NULL;
-	BOOL			bRes;
-
-	if(iItem != -1)
-	{
-		lvItem.mask		= LVIF_PARAM;
-		lvItem.iItem	= iItem;
-		lvItem.iSubItem	= 0;
-		bRes = ListView_GetItem(m_hListView,&lvItem);
-
-		if(bRes)
-			pwfd = &m_pwfdFiles[lvItem.lParam];
-	}
-
-	return pwfd;
-}
-
 void CFolderView::UpdateFileSelectionInfo(int iCacheIndex,BOOL Selected)
 {
 	ULARGE_INTEGER	ulFileSize;
@@ -1359,24 +1339,9 @@ void CFolderView::ImportColumns(const std::list<Column_t> &Columns,const bool bC
 	m_bColumnsPlaced=false;
 }
 
-/* Queues an in-place rename for an item.
-This method is used when a file is created
-using the shell new menu, and the item
-may or may not have been inserted into
-the listview yet. */
-void CFolderView::QueueRename(LPITEMIDLIST pidlItem)
-{
-	/* Items are inserted within the context
-	of this thread. Therefore, either pending
-	items have already been inserted, or they
-	have yet to be inserted.
-	First, look for the file using it's display
-	name. If the file is not found, set a flag
-	indicating that when items are inserted,
-	they should be checked against this item.
-	Once a match is found, rename the item
-	in-place within the listview. */
 
+void CFolderView::QueueRename(LPCITEMIDLIST pidlItem)
+{
 	TCHAR szItem[MAX_PATH];
 	LPITEMIDLIST pidlComplete = NULL;
 	LVITEM lvItem;

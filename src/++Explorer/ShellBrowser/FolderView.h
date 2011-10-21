@@ -295,7 +295,6 @@ public:
 	int					GetFolderIndex(void);
 
 	/* Item information. */
-	LPWIN32_FIND_DATA	QueryItemInfo(int iItem);
 	LPWIN32_FIND_DATA	QueryFileFindData(int iItem);
 	LPITEMIDLIST			QueryItemRelativeIdl(int iItem);
 	DWORD				QueryFileAttributes(int iItem);
@@ -360,7 +359,7 @@ public:
 	void				QueryCurrentSortModes(std::list<int> *pSortModes);
 	void				SetResourceModule(HINSTANCE hResourceModule);
 	void				ExportAllColumns(ColumnExport_t *pce);
-	void				QueueRename(LPITEMIDLIST pidlItem);
+	void				QueueRename(LPCITEMIDLIST pidlItem);
 	void				SelectItems(const std::list<std::wstring> &PastedFileList);
 	void				RefreshAllIcons(void);
 	void				OnDeviceChange(WPARAM wParam,LPARAM lParam);

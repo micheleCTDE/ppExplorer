@@ -13,7 +13,7 @@ public:
 
 private:
 
-	LONG	m_lRefCount;
+	LONG	m_RefCount;
 };
 
 #endif

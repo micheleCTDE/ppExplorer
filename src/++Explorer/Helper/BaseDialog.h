@@ -3,17 +3,6 @@
 
 #include "ResizableDialog.h"
 
-__interface IModelessDialogNotification
-{
-public:
-
-	virtual void	OnModelessDialogDestroy(int iResource);
-};
-
-/* Provides a degree of abstraction off a standard dialog.
-For instance, provides the ability for a class to manage
-a dialog without having to handle the dialog procedure
-directly. */
 class CBaseDialog
 {
 	friend INT_PTR CALLBACK BaseDialogProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
@@ -30,8 +19,10 @@ public:
 	CBaseDialog(HINSTANCE hInstance,int iResource,HWND hParent,bool bResizable);
 	~CBaseDialog();
 
-	INT_PTR			ShowModalDialog();
-	HWND			ShowModelessDialog(IModelessDialogNotification *pmdn = NULL);
+	INT_PTR		ShowModalDialog();
+	HWND			ShowModelessDialog();
+	BOOL			m_bShowingModelessDialog;
+	HWND			m_hDlg;
 
 protected:
 
@@ -57,7 +48,6 @@ protected:
 
 	virtual void	GetResizableControlInformation(DialogSizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);
 
-	HWND	m_hDlg;
 	HWND	m_hParent;
 
 private:
@@ -66,9 +56,6 @@ private:
 
 	HINSTANCE	m_hInstance;
 	int				m_iResource;
-	IModelessDialogNotification	*m_pmdn;
-
-	BOOL			m_bShowingModelessDialog;
 
 	/* Used only with resizable dialogs. */
 	bool			m_bResizable;

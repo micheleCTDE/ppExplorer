@@ -52,7 +52,6 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	m_bDragCancelled			=FALSE;
 	m_bDragAllowed				=FALSE;
 	m_pActiveShellBrowser	=NULL;
-	g_hwndSearch					=NULL;
 	g_hwndOptions					=NULL;
 	m_ListViewMButtonItem	=-1;
 	m_zDeltaTotal					=0;

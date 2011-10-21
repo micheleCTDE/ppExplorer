@@ -39,7 +39,7 @@ bool GetDisplayName(TCHAR *szParsingPath,TCHAR *szDisplayName,DWORD uFlags)
 	return false;
 }
 
-bool GetDisplayName(LPITEMIDLIST pidlDirectory,TCHAR *szDisplayName,DWORD uFlags)
+bool GetDisplayName(LPCITEMIDLIST pidlDirectory,TCHAR *szDisplayName,DWORD uFlags)
 {
 	if (!pidlDirectory || !szDisplayName)
 		return false;

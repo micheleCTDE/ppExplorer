@@ -164,16 +164,6 @@ INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,
 
 		case WM_DESTROY:
 			{
-				/* If this is a modeless dialog, notify the
-				caller that the dialog is been destroyed. */
-				if(m_bShowingModelessDialog)
-				{
-					if(m_pmdn != NULL)
-					{
-						m_pmdn->OnModelessDialogDestroy(m_iResource);
-					}
-				}
-
 				BOOL bRes = OnDestroy();
 
 				/* Within WM_DESTROY, all child windows
@@ -193,8 +183,7 @@ INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,
 	return 0;
 }
 
-CBaseDialog::CBaseDialog(HINSTANCE hInstance,int iResource,
-	HWND hParent,bool bResizable)
+CBaseDialog::CBaseDialog(HINSTANCE hInstance,int iResource,HWND hParent,bool bResizable)
 {
 	m_hInstance = hInstance;
 	m_iResource = iResource;
@@ -227,24 +216,14 @@ INT_PTR CBaseDialog::ShowModalDialog()
 		m_hParent,BaseDialogProcStub,reinterpret_cast<LPARAM>(this));
 }
 
-HWND CBaseDialog::ShowModelessDialog(IModelessDialogNotification *pmdn)
+HWND CBaseDialog::ShowModelessDialog()
 {
-	if(m_bShowingModelessDialog)
-	{
+	if (m_bShowingModelessDialog)
 		return NULL;
-	}
 
-	HWND hDlg = CreateDialogParam(m_hInstance,
-		MAKEINTRESOURCE(m_iResource),m_hParent,
-		BaseDialogProcStub,
-		reinterpret_cast<LPARAM>(this));
-
-	if(hDlg != NULL)
-	{
-		m_bShowingModelessDialog = TRUE;
-	}
-
-	m_pmdn = pmdn;
+	HWND hDlg=CreateDialogParam(m_hInstance,MAKEINTRESOURCE(m_iResource),m_hParent,BaseDialogProcStub,(LPARAM)(this));
+	if (hDlg)
+		m_bShowingModelessDialog=TRUE;
 
 	return hDlg;
 }
