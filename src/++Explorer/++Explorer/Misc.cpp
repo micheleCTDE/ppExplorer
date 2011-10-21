@@ -1,19 +1,6 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: Misc.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Includes miscellaneous functions related to
- * the top-level GUI component.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "++Explorer.h"
+#include "DrivesToolbar.h"
 #include "SetDefaultColumnsDialog.h"
 #include "../Helper/Helper.h"
 #include "../Helper/ListViewHelper.h"
@@ -414,7 +401,7 @@ HRESULT Explorerplusplus::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 						StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:"),chDrive);
 
 						if (!(pdbv->dbcv_flags & DBTF_MEDIA))
-							InsertDriveIntoDrivesToolbar(szDrive);
+							m_pDrivesToolbar->InsertDrive(szDrive);
 
 						chDrive=GetNextDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 					}
@@ -438,7 +425,7 @@ HRESULT Explorerplusplus::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 						StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:"),chDrive);
 
 						if (!(pdbv->dbcv_flags & DBTF_MEDIA))
-							RemoveDriveFromDrivesToolbar(szDrive);
+							m_pDrivesToolbar->RemoveDrive(szDrive);
 
 						chDrive=GetNextDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 					}

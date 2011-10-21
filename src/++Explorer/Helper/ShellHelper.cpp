@@ -1,16 +1,3 @@
-/******************************************************************
- *
- * Project: Helper
- * File: ShellHelper.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Provides various shell related functionality.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "Helper.h"
 #include "Macros.h"
@@ -1149,3 +1136,45 @@ bool IsDesktopSubChild(TCHAR *szFullFileName)
 	SHGetFolderPath(NULL,CSIDL_DESKTOP,NULL,SHGFP_TYPE_CURRENT,szDesktop);
 	return (wcsncmp(szFullFileName,szDesktop,lstrlen(szDesktop))==0);
 }
+
+HRESULT GetItemInfoTip(const TCHAR *szItemPath,TCHAR *szInfoTip,int cchMax)
+{
+	LPITEMIDLIST pidlItem;
+	HRESULT hr=GetIdlFromParsingName(szItemPath,&pidlItem);
+	if(SUCCEEDED(hr))
+	{
+		hr=GetItemInfoTip(pidlItem,szInfoTip,cchMax);
+		CoTaskMemFree(pidlItem);
+	}
+	return hr;
+}
+
+HRESULT GetItemInfoTip(LPITEMIDLIST pidlComplete,TCHAR *szInfoTip,int cchMax)
+{
+	IShellFolder	*pShellFolder = NULL;
+	IQueryInfo		*pQueryInfo = NULL;
+	LPITEMIDLIST	pidlRelative = NULL;
+	LPCWSTR			ppwszTip = NULL;
+	HRESULT			hr;
+
+	hr = SHBindToParent(pidlComplete,IID_IShellFolder,(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
+
+	if(SUCCEEDED(hr))
+	{
+		hr = pShellFolder->GetUIObjectOf(NULL,1,(LPCITEMIDLIST *)&pidlRelative,
+			IID_IQueryInfo,0,(void **)&pQueryInfo);
+
+		if(SUCCEEDED(hr))
+		{
+			hr = pQueryInfo->GetInfoTip(QITIPF_USENAME,(WCHAR **)&ppwszTip);
+			if(SUCCEEDED(hr))
+				StringCchCopy(szInfoTip,cchMax,ppwszTip);
+
+			pQueryInfo->Release();
+		}
+		pShellFolder->Release();
+	}
+
+	return hr;
+}
+

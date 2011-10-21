@@ -1,20 +1,7 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: WindowHandler.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Manages the creation of windows as well
- * as housing various window procedures.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "++Explorer.h"
 #include "++Explorer_internal.h"
+#include "DrivesToolbar.h"
 #include "../Helper/ShellHelper.h"
 #include "../Helper/FileContextMenuManager.h"
 #include "../Helper/Macros.h"
@@ -127,18 +114,19 @@ void Explorerplusplus::CreateMainControls(void)
 			break;
 
 		case ID_DRIVESTOOLBAR:
-			CreateDrivesToolbar();
-			ToolbarSize = (DWORD)SendMessage(m_hDrivesToolbar,TB_GETBUTTONSIZE,0,0);
-			m_ToolbarInformation[i].cyMinChild = HIWORD(ToolbarSize);
-			m_ToolbarInformation[i].cyMaxChild = HIWORD(ToolbarSize);
-			m_ToolbarInformation[i].cyChild = HIWORD(ToolbarSize);
-			SendMessage(m_hDrivesToolbar,TB_GETMAXSIZE,0,(LPARAM)&sz);
+			m_pDrivesToolbar=new CDrivesToolbar(m_hMainRebar,BookmarkToolbarStyles,TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS,
+																					TOOLBAR_DRIVES_ID_START,TOOLBAR_DRIVES_ID_END,this);
+			ToolbarSize=(DWORD)SendMessage(m_pDrivesToolbar->GetHWND(),TB_GETBUTTONSIZE,0,0);
+			m_ToolbarInformation[i].cyMinChild=HIWORD(ToolbarSize);
+			m_ToolbarInformation[i].cyMaxChild=HIWORD(ToolbarSize);
+			m_ToolbarInformation[i].cyChild=HIWORD(ToolbarSize);
+			SendMessage(m_pDrivesToolbar->GetHWND(),TB_GETMAXSIZE,0,(LPARAM)&sz);
 
-			if(m_ToolbarInformation[i].cx == 0)
-				m_ToolbarInformation[i].cx = sz.cx;
+			if (m_ToolbarInformation[i].cx==0)
+				m_ToolbarInformation[i].cx=sz.cx;
 
-			m_ToolbarInformation[i].cxIdeal = sz.cx;
-			m_ToolbarInformation[i].hwndChild = m_hDrivesToolbar;
+			m_ToolbarInformation[i].cxIdeal=sz.cx;
+			m_ToolbarInformation[i].hwndChild=m_pDrivesToolbar->GetHWND();
 			break;
 
 		case ID_APPLICATIONSTOOLBAR:
@@ -216,19 +204,6 @@ void Explorerplusplus::CreateBookmarksToolbar(void)
 	RegisterDragDrop(m_hBookmarksToolbar,pbtd);
 }
 
-void Explorerplusplus::CreateDrivesToolbar(void)
-{
-	m_hDrivesToolbar = CreateToolbar(m_hMainRebar,BookmarkToolbarStyles,
-		TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS);
-
-	SetWindowSubclass(m_hDrivesToolbar,DrivesToolbarSubclassStub,0,(DWORD_PTR)this);
-
-	SendMessage(m_hDrivesToolbar,TB_SETBITMAPSIZE,0,MAKELONG(16,16));
-	SendMessage(m_hDrivesToolbar,TB_BUTTONSTRUCTSIZE,(WPARAM)sizeof(TBBUTTON),0);
-
-	InsertDrivesIntoDrivesToolbar();
-}
-
 LRESULT CALLBACK EditSubclassStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,
 																	UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
@@ -296,7 +271,7 @@ LRESULT CALLBACK Explorerplusplus::RebarSubclass(HWND hwnd,UINT msg,WPARAM wPara
 						pnmm = (LPNMMOUSE)lParam;
 						pnmh = &pnmm->hdr;
 
-						if(pnmh->hwndFrom == m_hBookmarksToolbar)
+						if (pnmh->hwndFrom==m_hBookmarksToolbar)
 						{
 							if(pnmm->dwItemSpec != -1)
 							{
@@ -311,39 +286,7 @@ LRESULT CALLBACK Explorerplusplus::RebarSubclass(HWND hwnd,UINT msg,WPARAM wPara
 								OnMainToolbarRClick();
 							}
 						}
-						else if(pnmh->hwndFrom == m_hDrivesToolbar)
-						{
-							if(pnmm->dwItemSpec != -1)
-							{
-								int iIndex=(int)SendMessage(m_hDrivesToolbar,TB_COMMANDTOINDEX,pnmm->dwItemSpec,0);
-								if (iIndex!=-1)
-								{
-									TBBUTTON tbButton;
-									LONG lResult=(int)SendMessage(m_hDrivesToolbar,TB_GETBUTTON,iIndex,(LPARAM)&tbButton);
-									if (lResult)
-									{
-										TCHAR	*pszDrivePath=(TCHAR *)tbButton.dwData;
-										LPITEMIDLIST pidlItem;
-										HRESULT hr=GetIdlFromParsingName(pszDrivePath,&pidlItem);
-										if (SUCCEEDED(hr))
-										{
-											ClientToScreen(m_hDrivesToolbar,&pnmm->pt);
-											std::list<LPITEMIDLIST> pidlItemList;
-											CFileContextMenuManager fcmm(m_hDrivesToolbar,pidlItem,pidlItemList);
-											DWORD dwFrom=FROM_DRIVEBAR;
-											fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,&pnmm->pt,
-																		(DWORD_PTR)(&dwFrom),FALSE,GetKeyState(VK_SHIFT) & 0x80);
-											CoTaskMemFree(pidlItem);
-										}
-									}
-								}
-							}
-							else
-							{
-								OnMainToolbarRClick();
-							}
-						}
-						else if(pnmh->hwndFrom == m_hApplicationToolbar)
+						else if (pnmh->hwndFrom==m_hApplicationToolbar)
 						{
 							if(pnmm->dwItemSpec != -1)
 							{
@@ -370,10 +313,8 @@ LRESULT CALLBACK Explorerplusplus::RebarSubclass(HWND hwnd,UINT msg,WPARAM wPara
 								OnApplicationToolbarRClick();
 							}
 						}
-						else
-						{
+						else if (!m_pDrivesToolbar->HandleRClick(pnmh,pnmm))
 							OnMainToolbarRClick();
-						}
 					}
 					return TRUE;
 					break;
@@ -534,12 +475,11 @@ void Explorerplusplus::OnTBReset(void)
 
 void Explorerplusplus::OnTBGetInfoTip(LPARAM lParam)
 {
-	NMTBGETINFOTIP	*ptbgit = NULL;
 	LPITEMIDLIST	pidl = NULL;
 	TCHAR			szInfoTip[1024];
 	TCHAR			szPath[MAX_PATH];
 
-	ptbgit = (NMTBGETINFOTIP *)lParam;
+	NMTBGETINFOTIP *ptbgit=(NMTBGETINFOTIP*)lParam;
 
 	StringCchCopy(ptbgit->pszText,ptbgit->cchTextMax,EMPTY_STRING);
 
@@ -556,7 +496,7 @@ void Explorerplusplus::OnTBGetInfoTip(LPARAM lParam)
 			StringCchCopy(ptbgit->pszText,ptbgit->cchTextMax,szInfoTip);
 		}
 	}
-	else if(ptbgit->iItem == TOOLBAR_FORWARD)
+	else if (ptbgit->iItem==TOOLBAR_FORWARD)
 	{
 		if(m_pActiveShellBrowser->IsForwardHistory())
 		{
@@ -569,7 +509,7 @@ void Explorerplusplus::OnTBGetInfoTip(LPARAM lParam)
 			StringCchCopy(ptbgit->pszText,ptbgit->cchTextMax,szInfoTip);
 		}
 	}
-	else if(ptbgit->iItem >= TOOLBAR_APPLICATIONS_ID_START)
+	else if (ptbgit->iItem>=TOOLBAR_APPLICATIONS_ID_START && ptbgit->iItem<=TOOLBAR_APPLICATIONS_ID_END)
 	{
 		TBBUTTON			tbButton;
 		ApplicationButton_t *pab = NULL;
@@ -593,35 +533,7 @@ void Explorerplusplus::OnTBGetInfoTip(LPARAM lParam)
 			}
 		}
 	}
-	else if(ptbgit->iItem >= TOOLBAR_DRIVES_ID_START)
-	{
-		TBBUTTON	tbButton;
-		TCHAR		*pszDrivePath;
-		LRESULT		lResult;
-		HRESULT		hr;
-		int			iIndex;
-
-		iIndex = (int)SendMessage(m_hDrivesToolbar,TB_COMMANDTOINDEX,ptbgit->iItem,0);
-
-		if(iIndex != -1)
-		{
-			lResult = SendMessage(m_hDrivesToolbar,TB_GETBUTTON,iIndex,(LPARAM)&tbButton);
-
-			if(lResult)
-			{
-				pszDrivePath = (TCHAR *)tbButton.dwData;
-
-				// Get the infotip for the drive, and use it as the items tooltip
-				hr = GetItemInfoTip(pszDrivePath,szInfoTip,SIZEOF_ARRAY(szInfoTip));
-
-				if(SUCCEEDED(hr))
-				{
-					StringCchCopy(ptbgit->pszText,ptbgit->cchTextMax,szInfoTip);
-				}
-			}
-		}
-	}
-	else if(ptbgit->iItem >= TOOLBAR_BOOKMARK_START)
+	else if (ptbgit->iItem>=TOOLBAR_BOOKMARK_START && ptbgit->iItem<=TOOLBAR_BOOKMARK_END)
 	{
 		Bookmark_t	Bookmark;
 		TBBUTTON	tbButton;
@@ -632,13 +544,8 @@ void Explorerplusplus::OnTBGetInfoTip(LPARAM lParam)
 		if(iIndex != -1)
 		{
 			SendMessage(m_hBookmarksToolbar,TB_GETBUTTON,iIndex,(LPARAM)&tbButton);
-
 			m_Bookmark.RetrieveBookmark((void *)tbButton.dwData,&Bookmark);
-
-			/* If this item is a bookmark, show its name
-			and location. If it's a folder, don't show
-			anything. */
-			if(Bookmark.Type == BOOKMARK_TYPE_BOOKMARK)
+		  if(Bookmark.Type == BOOKMARK_TYPE_BOOKMARK)
 			{
 				StringCchPrintf(szInfoTip,SIZEOF_ARRAY(szInfoTip),_T("%s\n%s"),
 					Bookmark.szItemName,Bookmark.szLocation);
@@ -647,6 +554,8 @@ void Explorerplusplus::OnTBGetInfoTip(LPARAM lParam)
 			}
 		}
 	}
+	else if (ptbgit->iItem>=TOOLBAR_DRIVES_ID_START && ptbgit->iItem<=TOOLBAR_DRIVES_ID_END)
+		m_pDrivesToolbar->OnGetInfoTip(ptbgit);
 }
 
 void Explorerplusplus::OnAddressBarBeginDrag(void)

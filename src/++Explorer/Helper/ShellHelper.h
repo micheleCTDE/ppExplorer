@@ -23,7 +23,7 @@ HRESULT		GetVirtualParentPath(LPITEMIDLIST pidlDirectory,LPITEMIDLIST *pidlParen
 BOOL			IsNamespaceRoot(LPCITEMIDLIST pidl);
 bool			IsDesktop(TCHAR *szPath);
 bool			IsDesktopSubChild(TCHAR *szFullFileName);
-HRESULT		GetItemInfoTip(TCHAR *szItemPath,TCHAR *szInfoTip,int cchMax);
+HRESULT		GetItemInfoTip(const TCHAR *szItemPath,TCHAR *szInfoTip,int cchMax);
 HRESULT		GetItemInfoTip(LPITEMIDLIST pidlComplete,TCHAR *szInfoTip,int cchMax);
 bool			GetCsidlFolderName(UINT csidl,TCHAR *szFolderName,DWORD uParsingFlags);
 BOOL			MyExpandEnvironmentStrings(TCHAR *szSrc,TCHAR *szExpandedPath,DWORD nSize);

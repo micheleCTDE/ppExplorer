@@ -55,7 +55,6 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	g_hwndSearch					=NULL;
 	g_hwndOptions					=NULL;
 	m_ListViewMButtonItem	=-1;
-	m_nDrivesInToolbar		=0;
 	m_zDeltaTotal					=0;
 
 	/* Dialog states. */
@@ -149,55 +148,55 @@ Explorerplusplus::~Explorerplusplus()
 
 void Explorerplusplus::InitializeMainToolbars(void)
 {
-	m_ToolbarInformation[0].wID			= ID_MAINTOOLBAR;
-	m_ToolbarInformation[0].fMask		= RBBIM_ID|RBBIM_CHILD|RBBIM_CHILDSIZE|RBBIM_SIZE|RBBIM_IDEALSIZE|RBBIM_STYLE;
-	m_ToolbarInformation[0].fStyle		= RBBS_BREAK|RBBS_USECHEVRON;
-	m_ToolbarInformation[0].cx			= 0;
-	m_ToolbarInformation[0].cxIdeal		= 0;
-	m_ToolbarInformation[0].cxMinChild	= 0;
-	m_ToolbarInformation[0].cyIntegral	= 0;
-	m_ToolbarInformation[0].cxHeader	= 0;
-	m_ToolbarInformation[0].lpText		= NULL;
+	m_ToolbarInformation[0].wID				=ID_MAINTOOLBAR;
+	m_ToolbarInformation[0].fMask			=RBBIM_ID|RBBIM_CHILD|RBBIM_CHILDSIZE|RBBIM_SIZE|RBBIM_IDEALSIZE|RBBIM_STYLE;
+	m_ToolbarInformation[0].fStyle		=RBBS_BREAK|RBBS_USECHEVRON;
+	m_ToolbarInformation[0].cx				=0;
+	m_ToolbarInformation[0].cxIdeal		=0;
+	m_ToolbarInformation[0].cxMinChild=0;
+	m_ToolbarInformation[0].cyIntegral=0;
+	m_ToolbarInformation[0].cxHeader	=0;
+	m_ToolbarInformation[0].lpText		=NULL;
 
-	m_ToolbarInformation[1].wID			= ID_ADDRESSTOOLBAR;
-	m_ToolbarInformation[1].fMask		= RBBIM_ID|RBBIM_CHILD|RBBIM_CHILDSIZE|RBBIM_SIZE|RBBIM_STYLE|RBBIM_TEXT;
-	m_ToolbarInformation[1].fStyle		= RBBS_BREAK;
-	m_ToolbarInformation[1].cx			= 0;
-	m_ToolbarInformation[1].cxIdeal		= 0;
-	m_ToolbarInformation[1].cxMinChild	= 0;
-	m_ToolbarInformation[1].cyIntegral	= 0;
-	m_ToolbarInformation[1].cxHeader	= 0;
-	m_ToolbarInformation[1].lpText		= NULL;
+	m_ToolbarInformation[1].wID				=ID_ADDRESSTOOLBAR;
+	m_ToolbarInformation[1].fMask			=RBBIM_ID|RBBIM_CHILD|RBBIM_CHILDSIZE|RBBIM_SIZE|RBBIM_STYLE|RBBIM_TEXT;
+	m_ToolbarInformation[1].fStyle		=RBBS_BREAK;
+	m_ToolbarInformation[1].cx				=0;
+	m_ToolbarInformation[1].cxIdeal		=0;
+	m_ToolbarInformation[1].cxMinChild=0;
+	m_ToolbarInformation[1].cyIntegral=0;
+	m_ToolbarInformation[1].cxHeader	=0;
+	m_ToolbarInformation[1].lpText		=NULL;
 
-	m_ToolbarInformation[2].wID			= ID_BOOKMARKSTOOLBAR;
-	m_ToolbarInformation[2].fMask		= RBBIM_ID|RBBIM_CHILD|RBBIM_CHILDSIZE|RBBIM_SIZE|RBBIM_IDEALSIZE|RBBIM_STYLE;
-	m_ToolbarInformation[2].fStyle		= RBBS_BREAK|RBBS_USECHEVRON;
-	m_ToolbarInformation[2].cx			= 0;
-	m_ToolbarInformation[2].cxIdeal		= 0;
-	m_ToolbarInformation[2].cxMinChild	= 0;
-	m_ToolbarInformation[2].cyIntegral	= 0;
-	m_ToolbarInformation[2].cxHeader	= 0;
-	m_ToolbarInformation[2].lpText		= NULL;
+	m_ToolbarInformation[2].wID				=ID_BOOKMARKSTOOLBAR;
+	m_ToolbarInformation[2].fMask			=RBBIM_ID|RBBIM_CHILD|RBBIM_CHILDSIZE|RBBIM_SIZE|RBBIM_IDEALSIZE|RBBIM_STYLE;
+	m_ToolbarInformation[2].fStyle		=RBBS_BREAK|RBBS_USECHEVRON;
+	m_ToolbarInformation[2].cx				=0;
+	m_ToolbarInformation[2].cxIdeal		=0;
+	m_ToolbarInformation[2].cxMinChild=0;
+	m_ToolbarInformation[2].cyIntegral=0;
+	m_ToolbarInformation[2].cxHeader	=0;
+	m_ToolbarInformation[2].lpText		=NULL;
 
-	m_ToolbarInformation[3].wID			= ID_DRIVESTOOLBAR;
-	m_ToolbarInformation[3].fMask		= RBBIM_ID|RBBIM_CHILD|RBBIM_CHILDSIZE|RBBIM_SIZE|RBBIM_IDEALSIZE|RBBIM_STYLE;
-	m_ToolbarInformation[3].fStyle		= RBBS_BREAK|RBBS_USECHEVRON;
-	m_ToolbarInformation[3].cx			= 0;
-	m_ToolbarInformation[3].cxIdeal		= 0;
-	m_ToolbarInformation[3].cxMinChild	= 0;
-	m_ToolbarInformation[3].cyIntegral	= 0;
-	m_ToolbarInformation[3].cxHeader	= 0;
-	m_ToolbarInformation[3].lpText		= NULL;
+	m_ToolbarInformation[3].wID				=ID_DRIVESTOOLBAR;
+	m_ToolbarInformation[3].fMask			=RBBIM_ID|RBBIM_CHILD|RBBIM_CHILDSIZE|RBBIM_SIZE|RBBIM_IDEALSIZE|RBBIM_STYLE;
+	m_ToolbarInformation[3].fStyle		=RBBS_BREAK|RBBS_USECHEVRON;
+	m_ToolbarInformation[3].cx				=0;
+	m_ToolbarInformation[3].cxIdeal		=0;
+	m_ToolbarInformation[3].cxMinChild=0;
+	m_ToolbarInformation[3].cyIntegral=0;
+	m_ToolbarInformation[3].cxHeader	=0;
+	m_ToolbarInformation[3].lpText		=NULL;
 
-	m_ToolbarInformation[4].wID			= ID_APPLICATIONSTOOLBAR;
-	m_ToolbarInformation[4].fMask		= RBBIM_ID|RBBIM_CHILD|RBBIM_CHILDSIZE|RBBIM_SIZE|RBBIM_IDEALSIZE|RBBIM_STYLE;
-	m_ToolbarInformation[4].fStyle		= RBBS_BREAK|RBBS_USECHEVRON;
-	m_ToolbarInformation[4].cx			= 0;
-	m_ToolbarInformation[4].cxIdeal		= 0;
-	m_ToolbarInformation[4].cxMinChild	= 0;
-	m_ToolbarInformation[4].cyIntegral	= 0;
-	m_ToolbarInformation[4].cxHeader	= 0;
-	m_ToolbarInformation[4].lpText		= NULL;
+	m_ToolbarInformation[4].wID				=ID_APPLICATIONSTOOLBAR;
+	m_ToolbarInformation[4].fMask			=RBBIM_ID|RBBIM_CHILD|RBBIM_CHILDSIZE|RBBIM_SIZE|RBBIM_IDEALSIZE|RBBIM_STYLE;
+	m_ToolbarInformation[4].fStyle		=RBBS_BREAK|RBBS_USECHEVRON;
+	m_ToolbarInformation[4].cx				=0;
+	m_ToolbarInformation[4].cxIdeal		=0;
+	m_ToolbarInformation[4].cxMinChild=0;
+	m_ToolbarInformation[4].cyIntegral=0;
+	m_ToolbarInformation[4].cxHeader	=0;
+	m_ToolbarInformation[4].lpText		=NULL;
 }
 
 void Explorerplusplus::SetDefaultValues(void)

@@ -1170,15 +1170,12 @@ void Explorerplusplus::SetGoMenuName(HMENU hMenu,UINT uMenuID,UINT csidl)
 	}
 }
 
-/* Browses to the specified folder within the _current_
-tab. Also performs path expansion, meaning paths with
-embedded environment variables will be handled automatically */
-HRESULT Explorerplusplus::BrowseFolder(TCHAR *szPath,UINT wFlags)
+HRESULT Explorerplusplus::BrowseFolder(const TCHAR *szPath,UINT wFlags)
 {
 	return BrowseFolder(szPath,wFlags,FALSE,FALSE,FALSE);
 }
 
-HRESULT Explorerplusplus::BrowseFolder(TCHAR *szPath,UINT wFlags,BOOL bOpenInNewTab,
+HRESULT Explorerplusplus::BrowseFolder(const TCHAR *szPath,UINT wFlags,BOOL bOpenInNewTab,
 																			 BOOL bSwitchToNewTab,BOOL bOpenInNewWindow)
 {
 	LPITEMIDLIST	pidl = NULL;

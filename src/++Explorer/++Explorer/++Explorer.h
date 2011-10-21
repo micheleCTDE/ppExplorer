@@ -63,24 +63,24 @@ typedef struct
 	UINT uViewMode;
 } ViewMode_t;
 
+class CDrivesToolbar;   // Needed for friend declaration;
 
-class Explorerplusplus : public IDropTarget, public IDropFilesCallback,
-	public IFileContextMenuExternal, public IModelessDialogNotification, public IExplorerplusplus
+
+class Explorerplusplus : public IDropTarget, public IDropFilesCallback,public IFileContextMenuExternal, 
+												 public IModelessDialogNotification, public IExplorerplusplus
 {
 public:
 
-	Explorerplusplus(HWND);
+	 Explorerplusplus(HWND);
 	~Explorerplusplus();
 
-	/* Window/dialog procedures.
-	Window procedures use LRESULT, Dialog procedures use INT_PTR */
+	// Window/dialog procedures.
 	LRESULT CALLBACK	WindowProcedure(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	ListViewSubclassProc(HWND ListView,UINT msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	EditSubclass(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	RebarSubclass(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	BookmarksToolbarSubclass(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam);
-	LRESULT CALLBACK	DrivesToolbarSubclass(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	TabBackingProc(HWND hTabCtrl,UINT msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	TreeViewHolderProc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	TabSubclassProc(HWND hTab,UINT msg,WPARAM wParam,LPARAM lParam);
@@ -116,16 +116,12 @@ public:
 
 	void				OnModelessDialogDestroy(int iResource);
 
-
 private:
 
 	static const COLORREF	CF_COMPRESSED = RGB(0,0,255);
 	static const COLORREF	CF_ENCRYPTED = RGB(0,128,0);
 
 	static const int		DEFAULT_LISTVIEW_HOVER_TIME = 500;
-
-	static const int		MIN_SHELL_MENU_ID = 1;
-	static const int		MAX_SHELL_MENU_ID = 1000;
 
 	enum MousewheelSource_t
 	{
@@ -223,8 +219,6 @@ private:
 		MSXML2::IXMLDOMElement	*m_pRoot;
 	};
 
-	friend CLoadSaveXML;
-
 	class CBookmarkToolbarDrop : public IDropTarget
 	{
 	public:
@@ -255,8 +249,6 @@ private:
 		HRESULT	InitializeDragDropHelpers(void);
 	};
 
-	friend CBookmarkToolbarDrop;
-
 	class CApplicationToolbarDrop : public IDropTarget
 	{
 	public:
@@ -286,7 +278,11 @@ private:
 		HRESULT	InitializeDragDropHelpers(void);
 	};
 
+
+	friend CLoadSaveXML;
+	friend CBookmarkToolbarDrop;
 	friend CApplicationToolbarDrop;
+	friend CDrivesToolbar;
 
 	int						m_iRefCount;
 
@@ -295,7 +291,7 @@ private:
 
 	/* <----Private message handlers.----> */
 
-	/* Main window private message handlers. */
+	// Main window private message handlers
 	LRESULT CALLBACK	CommandHandler(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	NotifyHandler(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
 	void					OnMenuCommand(WPARAM wParam,LPARAM lParam);
@@ -336,15 +332,14 @@ private:
 	void					OnMainToolbarRClick(void);
 	void					OnApplicationToolbarCommand(WPARAM wParam,LPARAM lParam);
 	void					OnApplicationToolbarRClick(void);
-	void					OnDrivesToolbarCommand(WPARAM wParam,LPARAM lParam);
 	void					OnBookmarksToolbarCommand(WPARAM wParam,LPARAM lParam);
 	void					OnBookmarksToolbarRClick(int iItem);
 	void					OnAddressBarGo(void);
 	void					OnSortByAscending(bool bSortAscending);
 	void					OnPreviousWindow(void);
 	void					OnNextWindow(void);
-	HRESULT				BrowseFolder(TCHAR *szPath,UINT wFlags);
-	HRESULT				BrowseFolder(TCHAR *szPath,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow);
+	HRESULT				BrowseFolder(const TCHAR *szPath,UINT wFlags);
+	HRESULT				BrowseFolder(const TCHAR *szPath,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow);
 	HRESULT				BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags);
 	HRESULT				BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow);
 	int						DetermineListViewObjectIndex(HWND hListView);
@@ -486,11 +481,6 @@ private:
 	void					OnApplicationButtonPropertiesOk(HWND hDlg);
 	void					OnApplicationToolbarCommandButton(HWND hDlg);
 
-	/* Drives toolbar. */
-	void					InsertDrivesIntoDrivesToolbar(void);
-	void					InsertDriveIntoDrivesToolbar(TCHAR *szDrive);
-	void					RemoveDriveFromDrivesToolbar(TCHAR *szDrive);
-
 	/* Control creation. */
 	HWND					CreateListView(HWND hParent,DWORD Style);
 	void					CreateMainControls(void);
@@ -498,7 +488,6 @@ private:
 	void					CreateMainToolbar(void);
 	void					CreateAddressBar(void);
 	void					CreateBookmarksToolbar(void);
-	void					CreateDrivesToolbar(void);
 	void					CreateApplicationToolbar(void);
 	void					CreateTabBacking(void);
 
@@ -757,7 +746,6 @@ private:
 	HWND					m_hListView[MAX_TABS];
 	HWND					m_hTabBacking;
 	HWND					m_hBookmarksToolbar;
-	HWND					m_hDrivesToolbar;
 	HWND					m_hApplicationToolbar;
 
 	CFolderView				*m_pFolderView[MAX_TABS];
@@ -832,8 +820,7 @@ private:
 	/* Toolbar buttons. */
 	std::list<ToolbarButton_t>	m_tbInitial;
 
-	/* Drives toolbar. */
-	int						m_nDrivesInToolbar;
+	CDrivesToolbar *m_pDrivesToolbar;			// Drives toolbar
 
 	/* Application toolbar. */
 	ApplicationButton_t		*m_pAppButtons;

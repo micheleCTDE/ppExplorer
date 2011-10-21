@@ -3,6 +3,10 @@
 
 #include <list>
 
+#define	MIN_SHELL_MENU_ID					1
+#define	MAX_SHELL_MENU_ID			 1000
+
+
 __interface IFileContextMenuExternal
 {
 	// Allows the caller to add custom entries to the context menu before it is shown

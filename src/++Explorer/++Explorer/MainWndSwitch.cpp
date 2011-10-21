@@ -1,12 +1,13 @@
 #include "stdafx.h"
 #include "++Explorer.h"
-#include "SearchDialog.h"
 #include "AboutDialog.h"
-#include "FilterDialog.h"
 #include "CustomizeColorsDialog.h"
-#include "SplitFileDialog.h"
 #include "DestroyFilesDialog.h"
+#include "DrivesToolbar.h"
+#include "FilterDialog.h"
 #include "MergeFilesDialog.h"
+#include "SearchDialog.h"
+#include "SplitFileDialog.h"
 #include "../Helper/ShellHelper.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
@@ -264,18 +265,17 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 	}
 
 	/* Was one of the items on the bookmarks toolbar clicked? */
-	if (LOWORD(wParam)>=TOOLBAR_BOOKMARK_START && 
-		LOWORD(wParam)<=TOOLBAR_BOOKMARK_START+MENU_BOOKMARK_ENDID-MENU_BOOKMARK_STARTID-1)
+	if (LOWORD(wParam)>=TOOLBAR_BOOKMARK_START && LOWORD(wParam)<=TOOLBAR_BOOKMARK_END)
 	{
 		OnBookmarksToolbarCommand(wParam,lParam);
 	}
-	else if(LOWORD(wParam)>=TOOLBAR_APPLICATIONS_ID_START && LOWORD(wParam)<TOOLBAR_APPLICATIONS_ID_START+255)
+	else if(LOWORD(wParam)>=TOOLBAR_DRIVES_ID_START && LOWORD(wParam)<TOOLBAR_DRIVES_ID_END)
+	{
+		m_pDrivesToolbar->OnCommand(wParam,lParam);
+	}
+	else if(LOWORD(wParam)>=TOOLBAR_APPLICATIONS_ID_START && LOWORD(wParam)<TOOLBAR_APPLICATIONS_ID_END)
 	{
 		OnApplicationToolbarCommand(wParam,lParam);
-	}
-	else if(LOWORD(wParam)>=TOOLBAR_DRIVES_ID_START && LOWORD(wParam)<TOOLBAR_DRIVES_ID_START+255)
-	{
-		OnDrivesToolbarCommand(wParam,lParam);
 	}
 
 	switch(LOWORD(wParam))
@@ -422,7 +422,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDM_TOOLBARS_DRIVES:
 			m_bShowDrivesToolbar=!m_bShowDrivesToolbar;
-			ShowMainRebarBand(m_hDrivesToolbar,m_bShowDrivesToolbar);
+			ShowMainRebarBand(m_pDrivesToolbar->GetHWND(),m_bShowDrivesToolbar);
 			AdjustFolderPanePosition();
 			ResizeWindows();
 			break;
@@ -1077,7 +1077,7 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 					break;
 
 				case ID_DRIVESTOOLBAR:
-					hToolbar = m_hDrivesToolbar;
+					hToolbar = m_pDrivesToolbar->GetHWND();
 					himlMenu = himlSmall;
 					break;
 

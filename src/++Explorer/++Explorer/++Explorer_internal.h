@@ -96,9 +96,12 @@ enum e_ValidateColumns
 const int ToolbarButtonSet[] =
 {TOOLBAR_APPLYFILTER,TOOLBAR_VIEWS,TOOLBAR_SHOWCOMMANDPROMPT,TOOLBAR_BACK,TOOLBAR_FORWARD};
 
-#define TOOLBAR_BOOKMARK_START			46000
-#define TOOLBAR_DRIVES_ID_START			47000
+#define TOOLBAR_BOOKMARK_START				46000
+#define TOOLBAR_BOOKMARK_END					46999
+#define TOOLBAR_DRIVES_ID_START				47000
+#define TOOLBAR_DRIVES_ID_END					47999
 #define TOOLBAR_APPLICATIONS_ID_START	49000
+#define TOOLBAR_APPLICATIONS_ID_END	  49999
 
 /* These define the order of the images within the shell bitmap resource. The
 order of these definitions is critical (in that each individual image has a
@@ -253,7 +256,6 @@ BOOL LoadWindowPositionFromXML(WINDOWPLACEMENT *pwndpl);
 
 LRESULT CALLBACK TreeViewHolderProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
 LRESULT CALLBACK BookmarksToolbarSubclassStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
-LRESULT CALLBACK DrivesToolbarSubclassStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
 INT_PTR CALLBACK ApplicationButtonPropertiesProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 
 /* Dialog handler stubs. */
