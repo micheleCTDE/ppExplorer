@@ -18,7 +18,8 @@
 #include "../Helper/XMLSettings.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ListViewHelper.h"
-
+#include "++Explorer.h"
+#include "++Explorer_internal.h"
 
 #define REG_WILDCARD_PATTERN_KEY	_T("Patterns")
 #define REG_WILDCARD_PATTERN_ENTRY	_T("Pattern_")
@@ -27,8 +28,7 @@
 
 const TCHAR CWildcardSelectDialogPersistentSettings::SETTINGS_KEY[] = _T("WildcardSelect");
 
-CWildcardSelectDialog::CWildcardSelectDialog(HINSTANCE hInstance,
-	int iResource,HWND hParent,BOOL bSelect,IExplorerplusplus *pexpp) :
+CWildcardSelectDialog::CWildcardSelectDialog(HINSTANCE hInstance,int iResource,HWND hParent,BOOL bSelect,Explorerplusplus *pexpp) :
 CBaseDialog(hInstance,iResource,hParent,true)
 {
 	m_bSelect = bSelect;
@@ -187,13 +187,13 @@ void CWildcardSelectDialog::OnOk()
 			m_pwsdps->m_PatternList.push_front(szPattern);
 		}
 
-		HWND hListView = m_pexpp->GetActiveListView();
-		int nItems = ListView_GetItemCount(hListView);
+		HWND hListView=m_pexpp->m_hActiveListView;
+		int nItems=ListView_GetItemCount(hListView);
 
 		for (int i=0; i<nItems; i++)
 		{
 			TCHAR szFilename[MAX_PATH];
-			m_pexpp->GetActiveShellBrowser()->QueryName(i,szFilename);
+			m_pexpp->m_pActiveShellBrowser->QueryName(i,szFilename);
 
 			if (CheckWildcardMatch(szPattern,szFilename,false)==1)
 				NListView::SelectItem(hListView,i,m_bSelect);

@@ -63,11 +63,9 @@ typedef struct
 	UINT uViewMode;
 } ViewMode_t;
 
-class CDrivesToolbar;   // Needed for friend declaration;
-
 
 class Explorerplusplus : public IDropTarget, public IDropFilesCallback,public IFileContextMenuExternal, 
-												 public IModelessDialogNotification, public IExplorerplusplus
+												 public IModelessDialogNotification
 {
 public:
 
@@ -96,10 +94,6 @@ public:
 	INT_PTR CALLBACK	BookmarkFolderPropertiesProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 	INT_PTR CALLBACK	ApplicationButtonPropertiesProc(HWND hDlg,UINT Msg,WPARAM wParam,LPARAM lParam);
 
-	/* IExplorerplusplus methods. */
-	HWND							GetActiveListView();
-	CFolderView			 *GetActiveShellBrowser();
-
 	/* Directory modification. */
 	static void				DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,void *pData);
 
@@ -114,7 +108,7 @@ public:
 	HRESULT _stdcall	DragLeave(void);
 	HRESULT _stdcall	Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
 
-	void				OnModelessDialogDestroy(int iResource);
+	void							OnModelessDialogDestroy(int iResource);
 
 private:
 
@@ -278,11 +272,15 @@ private:
 		HRESULT	InitializeDragDropHelpers(void);
 	};
 
-
+	// Friend classes
 	friend CLoadSaveXML;
-	friend CBookmarkToolbarDrop;
-	friend CApplicationToolbarDrop;
-	friend CDrivesToolbar;
+	friend class CBookmarkToolbarDrop;
+	friend class CApplicationToolbarDrop;
+	friend class CDrivesToolbar;
+	friend class CFilterDialog;
+	friend class CSearchDialog;
+	friend class CWildcardSelectDialog;
+	friend class CSetDefaultColumnsDialog;
 
 	int						m_iRefCount;
 
@@ -435,7 +433,6 @@ private:
 	void					DuplicateTab(int iTabInternal);
 	void					DuplicateTabToNewWindow(const int iTab);
 	void					MoveTabToNewWindow(const int iTab);
-	int						GetCurrentTabId();
 
 	/* Drag and drop. */
 	void					OnDropFile(const std::list<std::wstring> &PastedFileList,POINT *ppt);

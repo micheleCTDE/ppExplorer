@@ -849,8 +849,3 @@ void Explorerplusplus::MoveTabToNewWindow(const int iTab)
 
 	CloseTab(iTab);
 }
-
-int Explorerplusplus::GetCurrentTabId()
-{
-	return m_iCurrTabId;
-}

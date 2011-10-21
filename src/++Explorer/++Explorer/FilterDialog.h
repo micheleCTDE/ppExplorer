@@ -7,6 +7,7 @@
 
 #import <msxml3.dll> raw_interfaces_only
 
+class Explorerplusplus;  // To access the main application class 
 class CFilterDialog;
 
 class CFilterDialogPersistentSettings : public CDialogSettings
@@ -44,7 +45,7 @@ class CFilterDialog : public CBaseDialog
 {
 public:
 
-	CFilterDialog(HINSTANCE hInstance,int iResource,HWND hParent,IExplorerplusplus *pexpp);
+	CFilterDialog(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp);
 	~CFilterDialog();
 
 protected:
@@ -62,7 +63,7 @@ private:
 	void				OnOk();
 	void				OnCancel();
 
-	IExplorerplusplus	*m_pexpp;
+	Explorerplusplus	*m_pexpp;
 	HICON				m_hDialogIcon;
 	HICON				m_hDelHistoryIcon;
 

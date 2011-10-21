@@ -1899,13 +1899,3 @@ void Explorerplusplus::OnModelessDialogDestroy(int iResource)
 		break;
 	}
 }
-
-HWND Explorerplusplus::GetActiveListView()
-{
-	return m_hActiveListView;
-}
-
-CFolderView *Explorerplusplus::GetActiveShellBrowser()
-{
-	return m_pActiveShellBrowser;
-}

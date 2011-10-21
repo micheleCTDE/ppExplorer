@@ -16,6 +16,7 @@ enum FolderType_t
 	FOLDER_TYPE_PRINTERS = 5,
 };
 
+class Explorerplusplus;  // To access the main application class 
 class CSetDefaultColumnsDialog;
 
 class CSetDefaultColumnsDialogPersistentSettings : public CDialogSettings
@@ -52,7 +53,7 @@ class CSetDefaultColumnsDialog : public CBaseDialog
 {
 public:
 
-	CSetDefaultColumnsDialog(HINSTANCE hInstance,int iResource,HWND hParent,IExplorerplusplus *pexpp,std::list<Column_t> *pRealFolderColumnList,std::list<Column_t> *pMyComputerColumnList,
+	CSetDefaultColumnsDialog(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp,std::list<Column_t> *pRealFolderColumnList,std::list<Column_t> *pMyComputerColumnList,
 		std::list<Column_t> *pControlPanelColumnList,std::list<Column_t> *pPrintersColumnList,std::list<Column_t> *pNetworkConnectionsColumnList,
 		std::list<Column_t> *pMyNetworkPlacesColumnList);
 	~CSetDefaultColumnsDialog();
@@ -80,7 +81,7 @@ private:
 
 	std::list<Column_t>	*GetCurrentColumnList(FolderType_t FolderType);
 
-	IExplorerplusplus	*m_pexpp;
+	Explorerplusplus	*m_pexpp;
 
 	std::list<Column_t>	*m_pRealFolderColumnList;
 	std::list<Column_t>	*m_pMyComputerColumnList;

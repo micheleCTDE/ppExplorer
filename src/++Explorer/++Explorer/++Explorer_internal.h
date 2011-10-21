@@ -138,19 +138,6 @@ specific and fixed location within the bitmap). */
 #define SHELLIMAGES_LOCK						29
 #define SHELLIMAGES_PASTESHORTCUT		30
 
-/* Basic interface between Explorerplusplus and the dialogs. */
-__interface IExplorerplusplus
-{
-	virtual HWND			GetActiveListView();
-	virtual CFolderView	*GetActiveShellBrowser();
-
-	virtual void			RefreshTab(int iTabId);
-	virtual int				GetCurrentTabId();
-
-	virtual int				LookupColumnNameStringIndex(int iColumnId);
-	virtual void			OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bOpenInNewWindow);
-	virtual HRESULT		BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow);
-};
 
 struct ColorRule_t
 {

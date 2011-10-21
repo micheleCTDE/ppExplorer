@@ -13,6 +13,7 @@
 
 #include "stdafx.h"
 #include <regex>
+#include "++Explorer.h"
 #include "++Explorer_internal.h"
 #include "SearchDialog.h"
 #include "MainResource.h"
@@ -62,7 +63,7 @@ namespace NSearchDialog
 const TCHAR CSearchDialogPersistentSettings::SETTINGS_KEY[] = _T("Search");
 
 CSearchDialog::CSearchDialog(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,
-					IExplorerplusplus *pexpp) : CBaseDialog(hInstance,iResource,hParent,true)
+					Explorerplusplus *pexpp) : CBaseDialog(hInstance,iResource,hParent,true)
 {
 	StringCchCopy(m_szSearchDirectory,SIZEOF_ARRAY(m_szSearchDirectory),szSearchDirectory);
 
@@ -844,7 +845,7 @@ void CSearchDialog::HandleCustomMenuItem(LPITEMIDLIST pidlParent,
 			GetDisplayName(pidlComplete,szFilename,SHGDN_INFOLDER|SHGDN_FORPARSING);
 			CoTaskMemFree(pidlComplete);
 
-			m_pexpp->GetActiveShellBrowser()->SelectFiles(szFilename);
+			m_pexpp->m_pActiveShellBrowser->SelectFiles(szFilename);
 		}
 		break;
 	}

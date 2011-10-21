@@ -13,6 +13,7 @@
 
 #import <msxml3.dll> raw_interfaces_only
 
+class Explorerplusplus;  // To access the main application class 
 class CSearchDialog;
 
 static enum SortMode_t
@@ -112,7 +113,7 @@ class CSearchDialog : public CBaseDialog, public IFileContextMenuExternal
 {
 public:
 
-	CSearchDialog(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,IExplorerplusplus *pexpp);
+	CSearchDialog(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp);
 	~CSearchDialog();
 
 	/* IFileContextMenuExternal methods. */
@@ -180,7 +181,7 @@ private:
 	SortMode_t m_SortMode;
 	HWND m_hListView;
 
-	IExplorerplusplus	*m_pexpp;
+	Explorerplusplus *m_pexpp;
 	CSearchDialogPersistentSettings	*m_sdps;
 };
 

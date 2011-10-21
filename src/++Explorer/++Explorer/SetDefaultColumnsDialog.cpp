@@ -1,18 +1,6 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: SelectDefaultColumnsDialog.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles the 'Select Columns' dialog.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include <algorithm>
+#include "++Explorer.h"
 #include "++Explorer_internal.h"
 #include "SetDefaultColumnsDialog.h"
 #include "MainResource.h"
@@ -27,7 +15,7 @@
 const TCHAR CSetDefaultColumnsDialogPersistentSettings::SETTINGS_KEY[] = _T("SetDefaultColumns");
 
 CSetDefaultColumnsDialog::CSetDefaultColumnsDialog(HINSTANCE hInstance,int iResource,HWND hParent,
-	IExplorerplusplus *pexpp,std::list<Column_t> *pRealFolderColumnList,std::list<Column_t> *pMyComputerColumnList,
+	Explorerplusplus *pexpp,std::list<Column_t> *pRealFolderColumnList,std::list<Column_t> *pMyComputerColumnList,
 	std::list<Column_t> *pControlPanelColumnList,std::list<Column_t> *pPrintersColumnList,
 	std::list<Column_t> *pNetworkConnectionsColumnList,std::list<Column_t> *pMyNetworkPlacesColumnList) :
 CBaseDialog(hInstance,iResource,hParent,true)
@@ -292,8 +280,7 @@ void CSetDefaultColumnsDialog::SetupFolderColumns(FolderType_t FolderType)
 	for each(auto Column in *pColumnList)
 	{
 		TCHAR szText[64];
-		LoadString(GetInstance(),m_pexpp->LookupColumnNameStringIndex(Column.id),
-			szText,SIZEOF_ARRAY(szText));
+		LoadString(GetInstance(),m_pexpp->LookupColumnNameStringIndex(Column.id),szText,SIZEOF_ARRAY(szText));
 
 		LVITEM lvItem;
 		lvItem.mask		= LVIF_TEXT | LVIF_PARAM;

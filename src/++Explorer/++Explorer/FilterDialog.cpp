@@ -13,6 +13,7 @@
 
 #include "stdafx.h"
 #include <list>
+#include "++Explorer.h"
 #include "++Explorer_internal.h"
 #include "FilterDialog.h"
 #include "MainResource.h"
@@ -28,8 +29,7 @@
 
 const TCHAR CFilterDialogPersistentSettings::SETTINGS_KEY[] = _T("Filter");
 
-CFilterDialog::CFilterDialog(HINSTANCE hInstance,
-	int iResource,HWND hParent,IExplorerplusplus *pexpp) :
+CFilterDialog::CFilterDialog(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp) :
 CBaseDialog(hInstance,iResource,hParent,true)
 {
 	m_pexpp = pexpp;
@@ -69,16 +69,16 @@ BOOL CFilterDialog::OnInitDialog()
 	}
 
 	TCHAR szFilterPattern[512];
-	m_pexpp->GetActiveShellBrowser()->GetFilterPattern(szFilterPattern,SIZEOF_ARRAY(szFilterPattern));
+	m_pexpp->m_pActiveShellBrowser->GetFilterPattern(szFilterPattern,SIZEOF_ARRAY(szFilterPattern));
 
 	ComboBox_SelectString(hComboBox,-1,szFilterPattern);
 
 	SendMessage(hComboBox,CB_SETEDITSEL,0,MAKELPARAM(0,-1));
 
-	if (m_pexpp->GetActiveShellBrowser()->m_bFilterCaseSensitive)
+	if (m_pexpp->m_pActiveShellBrowser->m_bFilterCaseSensitive)
 		CheckDlgButton(m_hDlg,IDC_FILTERS_CASESENSITIVE,BST_CHECKED);
 
-	if (m_pexpp->GetActiveShellBrowser()->m_bFilterUseRegex)
+	if (m_pexpp->m_pActiveShellBrowser->m_bFilterUseRegex)
 		CheckDlgButton(m_hDlg,IDC_FILTERS_USEREGEX,BST_CHECKED);
 
 	m_pfdps->RestoreDialogPosition(m_hDlg,true);
@@ -199,14 +199,14 @@ void CFilterDialog::OnOk()
 			m_pfdps->m_FilterList.push_front(szPattern);
 		}
 
-		m_pexpp->GetActiveShellBrowser()->m_bFilterCaseSensitive=IsDlgButtonChecked(m_hDlg,
+		m_pexpp->m_pActiveShellBrowser->m_bFilterCaseSensitive=IsDlgButtonChecked(m_hDlg,
 								IDC_FILTERS_CASESENSITIVE)==BST_CHECKED;
-		m_pexpp->GetActiveShellBrowser()->m_bFilterUseRegex=IsDlgButtonChecked(m_hDlg,
+		m_pexpp->m_pActiveShellBrowser->m_bFilterUseRegex=IsDlgButtonChecked(m_hDlg,
 								IDC_FILTERS_USEREGEX)==BST_CHECKED;
-		m_pexpp->GetActiveShellBrowser()->SetFilterPattern(szPattern);
-		m_pexpp->GetActiveShellBrowser()->ApplyFilter(TRUE);
+		m_pexpp->m_pActiveShellBrowser->SetFilterPattern(szPattern);
+		m_pexpp->m_pActiveShellBrowser->ApplyFilter(TRUE);
 
-		m_pexpp->RefreshTab(m_pexpp->GetCurrentTabId());
+		m_pexpp->RefreshTab(m_pexpp->m_iCurrTabId);
 	}
 
 	EndDialog(m_hDlg,1);

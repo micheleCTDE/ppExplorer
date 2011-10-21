@@ -3,9 +3,9 @@
 
 #include "../Helper/BaseDialog.h"
 #include "../Helper/DialogSettings.h"
-#include "++Explorer_internal.h"
 
 
+class Explorerplusplus;  // To access the main application class 
 class CWildcardSelectDialog;
 
 class CWildcardSelectDialogPersistentSettings : public CDialogSettings
@@ -43,7 +43,7 @@ class CWildcardSelectDialog : public CBaseDialog
 {
 public:
 
-	CWildcardSelectDialog(HINSTANCE hInstance,int iResource,HWND hParent,BOOL bSelect,IExplorerplusplus *pexpp);
+	CWildcardSelectDialog(HINSTANCE hInstance,int iResource,HWND hParent,BOOL bSelect,Explorerplusplus *pexpp);
 	~CWildcardSelectDialog();
 
 protected:
@@ -62,7 +62,7 @@ private:
 	void				OnOk();
 	void				OnCancel();
 
-	IExplorerplusplus	*m_pexpp;
+	Explorerplusplus	*m_pexpp;
 	BOOL				m_bSelect;
 	HICON				m_hDialogIcon;
 	HICON				m_hDelHistoryIcon;
