@@ -270,7 +270,7 @@ void CFolderView::InsertAwaitingItems()
 	m_nAwaitingAdd = 0;
 }
 
-bool CFolderView::IsFileFiltered(int iItemInternal)
+bool CFolderView::IsFileFiltered(int iItemInternal) const
 {
 	if (m_bApplyFilter && IsFilenameFiltered(m_pExtraItemInfo[iItemInternal].szDisplayName))
 		return true;

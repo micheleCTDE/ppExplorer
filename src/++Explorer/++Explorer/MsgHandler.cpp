@@ -1033,10 +1033,9 @@ void Explorerplusplus::ShowToolbarViewsDropdown(void)
 
 void Explorerplusplus::OnSortByAscending(bool bSortAscending)
 {
-	if (bSortAscending!=m_pActiveShellBrowser->GetSortAscending())
+	if (bSortAscending!=m_pActiveShellBrowser->m_bSortAscending)
 	{
-		m_pActiveShellBrowser->SetSortAscending(bSortAscending);
-
+		m_pActiveShellBrowser->m_bSortAscending=bSortAscending;
 		int SortMode=m_pFolderView[m_iCurrTabId]->m_SortMode;
 
 		/* It is quicker to re-sort the folder than refresh it. */

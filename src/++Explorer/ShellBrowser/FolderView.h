@@ -266,11 +266,7 @@ public:
 	HRESULT			SetCurrentViewMode(DWORD ViewMode);
 	HRESULT			GetCurrentViewMode(UINT *pViewMode);
 	BOOL				ToggleSortAscending(void);
-	bool				GetSortAscending(void);
-	void				SetSortAscending(const bool bAscending);
 	BOOL				ToggleAutoArrange(void);
-	BOOL				QuerySortAscending(void);
-	BOOL				QueryAutoArrange(void);
 	BOOL				IsBackHistory(void);
 	BOOL				IsForwardHistory(void);
 	void				GetBackHistory(std::list<LPITEMIDLIST> *lHistory);
@@ -285,7 +281,6 @@ public:
 
 	/* Settings. */
 	void				SetUserOptions(InitialSettings_t *is);
-	InitialSettings_t	*QueryUserOptions(void);
 
 	/* Directory modification support. */
 	void				FilesModified(DWORD Action,TCHAR *FileName,int EventId,int iFolderIndex);
@@ -352,7 +347,6 @@ public:
 
 	int CALLBACK		SortTemporary(LPARAM lParam1,LPARAM lParam2);
 
-	BOOL				GetTerminationStatus(void);
 	void				SetTerminationStatus(void);
 
 	void				ColumnClicked(int iClickedColumn);
@@ -379,6 +373,7 @@ public:
 	bool				m_bFilterCaseSensitive;
 	bool				m_bFilterUseRegex;
 	bool				m_bAutoArrange;
+	bool				m_bNotifiedOfTermination;
 
 
 private:
@@ -395,7 +390,6 @@ private:
 	int					BrowseVirtualFolder(LPITEMIDLIST pidlDirectory);
 	HRESULT			ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,BOOL *bWriteHistory);
 	void				InsertAwaitingItems();
-	bool				IsFileFiltered(int iItemInternal);
 	HRESULT			AddItemInternal(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName,int iItemIndex,BOOL bPosition);
 	HRESULT			AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition);
 	int					SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName);
@@ -442,7 +436,8 @@ private:
 	int					DetermineRelativeItemPositions(LPARAM lParam1,LPARAM lParam2);
 
 	/* Filtering support. */
-	BOOL				IsFilenameFiltered(TCHAR *FileName);
+	bool				IsFileFiltered(int iItemInternal) const;
+	BOOL				IsFilenameFiltered(TCHAR *FileName) const;
 	void				RemoveFilteredItems(void);
 	void				RemoveFilteredItem(int iItem,int iItemInternal);
 	void				UpdateFiltering(void);
@@ -484,7 +479,6 @@ private:
 	HWND				m_hOwner;
 
 	BOOL				m_bPerformingDrag;
-	BOOL				m_bNotifiedOfTermination;
 	HIMAGELIST			m_hListViewImageList;
 
 	// Stores a WIN32_FIND_DATA structure for each file. Only valid for 'real' files

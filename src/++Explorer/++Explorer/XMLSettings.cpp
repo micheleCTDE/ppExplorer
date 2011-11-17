@@ -478,7 +478,7 @@ void Explorerplusplus::SaveTabSettingsToXMLnternal(MSXML2::IXMLDOMDocument *pXML
 			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->m_bFilterUseRegex));
 
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("SortAscending"),
-			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->QuerySortAscending()));
+			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->m_bSortAscending));
 
 		int SortMode=m_pFolderView[(int)tcItem.lParam]->m_SortMode;
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("SortMode"),NXMLSettings::EncodeIntValue(SortMode));

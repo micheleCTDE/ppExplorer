@@ -199,9 +199,8 @@ void CALLBACK FindThumbnailAPC(ULONG_PTR dwParam)
 
 	pFolderView = reinterpret_cast<CFolderView *>(dwParam);
 
-	/* If this module is in the process of been
-	shut down, DO NOT load any more thumbnails. */
-	if(pFolderView->GetTerminationStatus())
+	// If this module is in the process of been shutdown, DO NOT load any more thumbnails
+	if (pFolderView->m_bNotifiedOfTermination)
 		return;
 
 	bQueueNotEmpty = RemoveFromThumbnailsFinderQueue(&pListViewInfo,NULL);

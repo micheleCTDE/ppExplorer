@@ -74,7 +74,7 @@ CFolderView::CFolderView(HWND hOwner,HWND hListView,InitialSettings_t *pSettings
 	m_iDirMonitorId			=-1;
 	m_pActiveColumnList	=NULL;
 	m_bPerformingDrag		=FALSE;
-	m_bNotifiedOfTermination=FALSE;
+	m_bNotifiedOfTermination=false;
 	m_bNewItemCreated		=FALSE;
 	m_iDropped					=-1;
 	m_iUniqueFolderIndex=0;
@@ -329,18 +329,6 @@ HRESULT CFolderView::InitializeDragDropHelpers(void)
 	}
 
 	return hr;
-}
-
-InitialSettings_t *CFolderView::QueryUserOptions(void)
-{
-	static InitialSettings_t is;
-
-	is.bAutoArrange		= m_bAutoArrange;
-	is.bSortAscending	= m_bSortAscending;
-	is.SortMode				= m_SortMode;
-	is.ViewMode				= m_ViewMode;
-
-	return &is;
 }
 
 void CFolderView::SetUserOptions(InitialSettings_t *is)

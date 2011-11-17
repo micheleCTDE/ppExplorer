@@ -47,7 +47,7 @@ void CFolderView::UpdateFileSelectionInfo(int iCacheIndex,BOOL Selected)
 	}
 }
 
-BOOL CFolderView::IsFilenameFiltered(TCHAR *FileName)
+BOOL CFolderView::IsFilenameFiltered(TCHAR *FileName) const
 {
 	if (m_bFilterUseRegex)
 	{
@@ -349,7 +349,7 @@ void CFolderView::OnListViewGetDisplayInfo(LPARAM lParam)
 		plvItem->mask |= LVIF_DI_SETITEM;
 
 		/* Finally, add this item to the thumbnail queue... */
-		if(!m_bNotifiedOfTermination)
+		if (!m_bNotifiedOfTermination)
 			AddToThumbnailFinderQueue(plvItem->lParam);
 
 		return;
@@ -368,7 +368,7 @@ void CFolderView::OnListViewGetDisplayInfo(LPARAM lParam)
 			plvItem->iImage	= m_iFolderIcon;
 		}
 
-		if(!m_bNotifiedOfTermination)
+		if (!m_bNotifiedOfTermination)
 			AddToIconFinderQueue(plvItem);
 	}
 
@@ -1156,30 +1156,10 @@ BOOL CFolderView::ToggleSortAscending(void)
 	return m_bSortAscending;
 }
 
-void CFolderView::SetSortAscending(const bool bAscending)
-{
-	m_bSortAscending=bAscending;
-}
-
-bool CFolderView::GetSortAscending(void)
-{
-	return m_bSortAscending;
-}
-
 BOOL CFolderView::ToggleAutoArrange(void)
 {
 	m_bAutoArrange = !m_bAutoArrange;
 	NListView::SetAutoArrange(m_hListView,m_bAutoArrange);
-	return m_bAutoArrange;
-}
-
-BOOL CFolderView::QuerySortAscending(void)
-{
-	return m_bSortAscending;
-}
-
-BOOL CFolderView::QueryAutoArrange(void)
-{
 	return m_bAutoArrange;
 }
 
@@ -1245,18 +1225,13 @@ BOOL CFolderView::QueryDragging(void)
 	return m_bPerformingDrag;
 }
 
-BOOL CFolderView::GetTerminationStatus(void)
-{
-	return m_bNotifiedOfTermination;
-}
-
 void CFolderView::SetTerminationStatus(void)
 {
 	EmptyIconFinderQueue();
 	EmptyThumbnailsQueue();
 	EmptyColumnQueue();
 	EmptyFolderQueue();
-	m_bNotifiedOfTermination = TRUE;
+	m_bNotifiedOfTermination=true;
 }
 
 void CFolderView::QueryCurrentSortModes(std::list<int> *pSortModes)
