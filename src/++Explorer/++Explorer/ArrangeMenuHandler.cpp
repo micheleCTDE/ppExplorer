@@ -1,14 +1,5 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: ArrangeMenuHandler.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles arrange menu items.
- *
- *****************************************************************/
-
 #include "stdafx.h"
+#include "../Helper/Macros.h"
 #include "++Explorer.h"
 
 

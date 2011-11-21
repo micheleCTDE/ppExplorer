@@ -146,7 +146,7 @@ private:
 	{
 		TCHAR szPath[MAX_PATH];
 		CMyTreeView *pMyTreeView;
-	} DirectoryAltered_t;
+	} TVDirectoryAltered_t;
 
 	typedef struct
 	{

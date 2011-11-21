@@ -1,20 +1,7 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: OrganizeBookmarksDialog.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles the bookmarking of tabs.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
-#include "++Explorer.h"
 #include "../Helper/ListViewHelper.h"
-
+#include "../Helper/Macros.h"
+#include "++Explorer.h"
 
 #define DEFAULT_NAMECOLUMN_WIDTH		100
 #define DEFAULT_LOCATIONCOLUMN_WIDTH	220

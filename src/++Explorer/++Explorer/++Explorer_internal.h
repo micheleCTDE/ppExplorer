@@ -2,18 +2,8 @@
 #define EXPLORERINTERNAL_INCLUDED
 
 #include <list>
-#include "../Helper/Controls.h"
-#include "../Helper/CustomMenu.h"
-#include "../Helper/DropHandler.h"
-#include "../Helper/FileOperations.h"
-#include "../Helper/Helper.h"
-#include "../Helper/iDataObject.h"
-#include "../Helper/Macros.h"
-#include "../Helper/RegistrySettings.h"
-#include "../MyTreeView/MyTreeView.h"
 #include "HolderWindow.h"
 #include "MainResource.h"
-#include "../ShellBrowser/FolderView.h"
 
 
 // Used to share global data across the classes within the ++Explorer project
@@ -253,12 +243,5 @@ INT_PTR CALLBACK	BookmarkFolderPropertiesProcStub(HWND hDlg,UINT uMsg,WPARAM wPa
 
 /* Treeview window procedure stub. */
 LRESULT CALLBACK	TreeViewSubclassStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
-
-typedef struct
-{
-	int		iIndex;
-	int		iFolderIndex;
-	void	*pData;
-} DirectoryAltered_t;
 
 #endif

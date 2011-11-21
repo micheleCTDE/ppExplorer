@@ -3,10 +3,12 @@
 
 #include <stack>
 #include "../ShellBrowser/FolderView.h"
-#include "../Helper/FileContextMenuManager.h"
 #include "../Helper/BaseDialog.h"
 #include "../Helper/Bookmark.h"
+#include "../Helper/CustomMenu.h"
 #include "../Helper/FileActionHandler.h"
+#include "../Helper/FileContextMenuManager.h"
+#include "../MyTreeView/MyTreeView.h"
 #include "++Explorer_internal.h"
 #import <msxml3.dll> raw_interfaces_only
 
@@ -62,6 +64,13 @@ typedef struct
 {
 	UINT uViewMode;
 } ViewMode_t;
+
+typedef struct
+{
+	int		iIndex;
+	int		iFolderIndex;
+	void	*pData;
+} DirectoryAltered_t;
 
 
 class Explorerplusplus : public IDropTarget, public IDropFilesCallback,public IFileContextMenuExternal
@@ -526,7 +535,7 @@ private:
 	/* Window state update. */
 	void					UpdateWindowStates(void);
 	void					HandleMainWindowText(void);
-	void					HandleComboBoxText(void);
+	void					HandleAddressBarTitle(void);
 	void					HandleTabCtrlRange(void);
 	void					HandleTabText(void);
 	void					HandleTabText(int iTab,int iTabId);
@@ -539,7 +548,7 @@ private:
 	void					ResizeWindows(void);
 	void					SetListViewInitialPosition(HWND hListView);
 	void					AdjustFolderPanePosition(void);
-	void					SetComboBoxExTitleString(HWND CbEx,LPITEMIDLIST pidl,TCHAR *szDisplayText);
+	void					SetAddressBarTitle(HWND CbEx,LPITEMIDLIST pidl,TCHAR *szDisplayText);
 	void					HandleToolbarItemStates(void);
 	HRESULT				HandleStatusText(void);
 	void					ToggleFolders(void);

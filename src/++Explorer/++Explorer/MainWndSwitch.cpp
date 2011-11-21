@@ -1,4 +1,8 @@
 #include "stdafx.h"
+#include "../Helper/Controls.h"
+#include "../Helper/ShellHelper.h"
+#include "../Helper/ListViewHelper.h"
+#include "../Helper/Macros.h"
 #include "++Explorer.h"
 #include "AboutDialog.h"
 #include "CustomizeColorsDialog.h"
@@ -8,9 +12,6 @@
 #include "MergeFilesDialog.h"
 #include "SearchDialog.h"
 #include "SplitFileDialog.h"
-#include "../Helper/ShellHelper.h"
-#include "../Helper/ListViewHelper.h"
-#include "../Helper/Macros.h"
 
 
 LRESULT CALLBACK WndProcStub(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);

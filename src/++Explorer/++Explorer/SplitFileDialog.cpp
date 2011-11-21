@@ -1,26 +1,13 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: SplitFileDialog.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Provides the ability to split a file into several
- * pieces.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include <unordered_map>
+#include "../Helper/FileOperations.h"
+#include "../Helper/Helper.h"
+#include "../Helper/Macros.h"
+#include "../Helper/RegistrySettings.h"
+#include "../Helper/XMLSettings.h"
 #include "++Explorer_internal.h"
 #include "SplitFileDialog.h"
 #include "MainResource.h"
-#include "../Helper/Helper.h"
-#include "../Helper/RegistrySettings.h"
-#include "../Helper/XMLSettings.h"
-#include "../Helper/Macros.h"
 
 
 namespace NSplitFileDialog

@@ -1,8 +1,11 @@
 #include "stdafx.h"
+#include "../Helper/Controls.h"
+#include "../Helper/ListViewHelper.h"
+#include "../Helper/Macros.h"
+#include "../Helper/ShellHelper.h"
+#include "../Helper/RegistrySettings.h"
 #include "++Explorer.h"
 #include "WildcardSelectDialog.h"
-#include "../Helper/ListViewHelper.h"
-#include "../Helper/ShellHelper.h"
 
 
 UINT DirectoryWatchFlags	=	FILE_NOTIFY_CHANGE_FILE_NAME|FILE_NOTIFY_CHANGE_SIZE|
@@ -1640,12 +1643,9 @@ void Explorerplusplus::OnAssocChanged(void)
 
 		m_pFolderView[iIndex]->RefreshAllIcons();
 	}
-
-	/* Now, refresh the treeview. */
 	m_pMyTreeView->RefreshAllIcons();
 
-	/* Address bar. */
-	HandleComboBoxText();
+	HandleAddressBarTitle();
 }
 
 void Explorerplusplus::OnCloneWindow(void)

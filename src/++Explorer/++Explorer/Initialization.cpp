@@ -1,18 +1,5 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: Initialization.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Includes miscellaneous functions related to
- * the top-level GUI component.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
+#include "../Helper/Macros.h"
 #include "++Explorer.h"
 
 

@@ -1,10 +1,11 @@
 #include "stdafx.h"
+#include "../Helper/Helper.h"
+#include "../Helper/ListViewHelper.h"
+#include "../Helper/Macros.h"
+#include "../Helper/ShellHelper.h"
 #include "++Explorer.h"
 #include "DrivesToolbar.h"
 #include "SetDefaultColumnsDialog.h"
-#include "../Helper/Helper.h"
-#include "../Helper/ListViewHelper.h"
-#include "../Helper/ShellHelper.h"
 
 
 void Explorerplusplus::ValidateLoadedSettings(void)
@@ -279,51 +280,6 @@ HRESULT Explorerplusplus::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 	}
 
 	return E_NOTIMPL;
-}
-
-void Explorerplusplus::OpenAllSelectedItems()
-{
-	// Need to store current listview and CFolderView items since they would change when
-	// a folder is open into a new tab
-	HWND hCurrListView=m_hActiveListView;
-	CFolderView *pCurrShellBrowser=m_pActiveShellBrowser;
-	bool bOpenInNewTab=true;
-	if (ListView_GetSelectedCount(hCurrListView)==1)
-		bOpenInNewTab=false;
-	int iItem=ListView_GetNextItem(hCurrListView,-1,LVIS_SELECTED);
-	while (iItem!=-1)
-	{
-		DWORD dwAttributes=pCurrShellBrowser->QueryFileAttributes(iItem);
-		if (dwAttributes & FILE_ATTRIBUTE_DIRECTORY)
-		{
-			OpenListViewItem(iItem,bOpenInNewTab,false);
-		}
-		else
-		{
-			OpenListViewItem(iItem,false,false);
-		}
-		iItem=ListView_GetNextItem(hCurrListView,iItem,LVIS_SELECTED);
-	}
-}
-
-void Explorerplusplus::SetComboBoxExTitleString(HWND CbEx,LPITEMIDLIST pidl,TCHAR *szDisplayText)
-{
-	COMBOBOXEXITEM	cbItem;
-	SHFILEINFO		shfi;
-
-	SHGetFileInfo((LPTSTR)pidl,NULL,&shfi,NULL,SHGFI_PIDL|SHGFI_SYSICONINDEX);
-
-	SendMessage(CbEx,CB_RESETCONTENT,0,0);
-
-	cbItem.mask				= CBEIF_TEXT|CBEIF_IMAGE|CBEIF_INDENT|CBEIF_SELECTEDIMAGE;
-	cbItem.iItem			= -1;
-	cbItem.iImage			= shfi.iIcon;
-	cbItem.iSelectedImage	= shfi.iIcon;
-	cbItem.iIndent			= 1;
-	cbItem.iOverlay			= 1;
-	cbItem.pszText			= szDisplayText;
-
-	SendMessage(CbEx,CBEM_SETITEM,(WPARAM)0,(LPARAM)&cbItem);
 }
 
 HRESULT Explorerplusplus::TestListViewSelectionAttributes(SFGAOF *pItemAttributes)

@@ -1,27 +1,8 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: ApplicationToolbar.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles the application toolbar.
- *
- * Notes:
- * Settings structure:
- * <ApplicationToolbar>
- *	<name="App1" command="C:\...">
- *	<name="App2" command="D:\...">
- * </ApplicationToolbar>
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "++Explorer.h"
-#include "../Helper/ShellHelper.h"
+#include "../Helper/Controls.h"
 #include "../Helper/Macros.h"
+#include "../Helper/ShellHelper.h"
 
 #define GENERAL_ALLOCATION_UNIT	1024
 

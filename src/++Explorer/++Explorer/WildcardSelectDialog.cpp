@@ -1,23 +1,10 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: WildcardSelectDialog.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Allows items to be selected/deselected based
- * on a wildcard filter.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "WildcardSelectDialog.h"
 #include "../Helper/Helper.h"
 #include "../Helper/XMLSettings.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ListViewHelper.h"
+#include "../Helper/RegistrySettings.h"
 #include "++Explorer.h"
 #include "++Explorer_internal.h"
 

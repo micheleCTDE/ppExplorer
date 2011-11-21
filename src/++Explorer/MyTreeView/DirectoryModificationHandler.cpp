@@ -287,11 +287,11 @@ void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 void CMyTreeView::DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,
 void *pData)
 {
-	DirectoryAltered_t	*pDirectoryAltered = NULL;
+	TVDirectoryAltered_t	*pDirectoryAltered = NULL;
 	CMyTreeView			*pMyTreeView = NULL;
 	TCHAR				szFullFileName[MAX_PATH];
 
-	pDirectoryAltered = (DirectoryAltered_t *)pData;
+	pDirectoryAltered = (TVDirectoryAltered_t *)pData;
 
 	pMyTreeView = (CMyTreeView *)pDirectoryAltered->pMyTreeView;
 

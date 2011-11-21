@@ -1,17 +1,5 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: NewBookmarkFolderDialog.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles the 'New Folder' dialog (for bookmarks).
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
+#include "../Helper/Macros.h"
 #include "++Explorer.h"
 
 

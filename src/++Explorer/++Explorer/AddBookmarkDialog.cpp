@@ -1,19 +1,7 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: AddBookmarkDialog.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles the 'Add Bookmark' dialog.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
-#include "++Explorer.h"
+#include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
+#include "++Explorer.h"
 
 int g_iFolderSelected;
 

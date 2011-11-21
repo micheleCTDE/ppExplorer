@@ -1,23 +1,11 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: DestroyFilesDialog.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles the 'Destroy Files' dialog and associated messages.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
-#include "++Explorer_internal.h"
-#include "DestroyFilesDialog.h"
-#include "MainResource.h"
+#include "../Helper/FileOperations.h"
+#include "../Helper/Helper.h"
+#include "../Helper/Macros.h"
 #include "../Helper/RegistrySettings.h"
 #include "../Helper/XMLSettings.h"
-#include "../Helper/Macros.h"
+#include "++Explorer_internal.h"
+#include "DestroyFilesDialog.h"
 
 
 const TCHAR CDestroyFilesDialogPersistentSettings::SETTINGS_KEY[] = _T("DestroyFiles");

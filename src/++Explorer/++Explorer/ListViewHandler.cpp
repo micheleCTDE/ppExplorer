@@ -1,10 +1,12 @@
 #include "stdafx.h"
+#include "../Helper/ContextMenuManager.h"
+#include "../Helper/Helper.h"
+#include "../Helper/iDataObject.h"
+#include "../Helper/ListViewHelper.h"
+#include "../Helper/Macros.h"
 #include "++Explorer.h"
 #include "MassRenameDialog.h"
 #include "SetFileAttributesDialog.h"
-#include "../Helper/ContextMenuManager.h"
-#include "../Helper/Helper.h"
-#include "../Helper/ListViewHelper.h"
 
 
 LRESULT CALLBACK	ListViewSubclassProcStub(HWND ListView,UINT msg,WPARAM wParam,LPARAM lParam);
@@ -1595,4 +1597,30 @@ int Explorerplusplus::HighlightSimilarFiles(HWND ListView)
 
 	return nSimilar;
 }
+
+void Explorerplusplus::OpenAllSelectedItems()
+{
+	// Need to store current listview and CFolderView items since they would change when
+	// a folder is open into a new tab
+	HWND hCurrListView=m_hActiveListView;
+	CFolderView *pCurrShellBrowser=m_pActiveShellBrowser;
+	bool bOpenInNewTab=true;
+	if (ListView_GetSelectedCount(hCurrListView)==1)
+		bOpenInNewTab=false;
+	int iItem=ListView_GetNextItem(hCurrListView,-1,LVIS_SELECTED);
+	while (iItem!=-1)
+	{
+		DWORD dwAttributes=pCurrShellBrowser->QueryFileAttributes(iItem);
+		if (dwAttributes & FILE_ATTRIBUTE_DIRECTORY)
+		{
+			OpenListViewItem(iItem,bOpenInNewTab,false);
+		}
+		else
+		{
+			OpenListViewItem(iItem,false,false);
+		}
+		iItem=ListView_GetNextItem(hCurrListView,iItem,LVIS_SELECTED);
+	}
+}
+
 

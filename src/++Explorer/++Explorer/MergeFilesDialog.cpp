@@ -1,23 +1,11 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: MergeFiles.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Provides support for merging files.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include <regex>
-#include "++Explorer_internal.h"
-#include "MergeFilesDialog.h"
+#include "../Helper/FileOperations.h"
 #include "../Helper/Helper.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
+#include "++Explorer_internal.h"
+#include "MergeFilesDialog.h"
 
 
 namespace NMergeFilesDialog

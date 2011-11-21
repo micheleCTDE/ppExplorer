@@ -1,20 +1,9 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: CustomizeColorsDialog.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles the customize colors dialog.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
+#include "../Helper/Helper.h"
+#include "../Helper/ListViewHelper.h"
+#include "../Helper/Macros.h"
 #include "CustomizeColorsDialog.h"
 #include "ColorRuleDialog.h"
-#include "../Helper/ListViewHelper.h"
 
 
 const TCHAR CCustomizeColorsDialogPersistentSettings::SETTINGS_KEY[] = _T("CustomizeColors");

@@ -1,10 +1,12 @@
 #include "stdafx.h"
+#include "../Helper/Controls.h"
+#include "../Helper/FileContextMenuManager.h"
+#include "../Helper/iDataObject.h"
+#include "../Helper/Macros.h"
+#include "../Helper/ShellHelper.h"
 #include "++Explorer.h"
 #include "++Explorer_internal.h"
 #include "DrivesToolbar.h"
-#include "../Helper/ShellHelper.h"
-#include "../Helper/FileContextMenuManager.h"
-#include "../Helper/Macros.h"
 
 DWORD MainToolbarStyles=WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS |
 								TBSTYLE_TOOLTIPS | TBSTYLE_LIST | TBSTYLE_TRANSPARENT |

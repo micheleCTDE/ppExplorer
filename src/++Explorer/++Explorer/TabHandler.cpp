@@ -1,18 +1,9 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: TabHandler.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Provides tab management as well as the
- * handling of messages associated with the tabs.
- *
- *****************************************************************/
-
 #include "stdafx.h"
-#include "++Explorer.h"
+#include "../Helper/Controls.h"
 #include "../Helper/ListViewHelper.h"
+#include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
+#include "++Explorer.h"
 
 extern std::list<std::wstring> g_TabDirs;
 

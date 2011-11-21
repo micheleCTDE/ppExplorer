@@ -46,3 +46,21 @@ void Explorerplusplus::OnAddressBarGo(void)
 
 	OpenItem(szFullFilePath,FALSE,FALSE);
 }
+
+void Explorerplusplus::SetAddressBarTitle(HWND CbEx,LPITEMIDLIST pidl,TCHAR *szDisplayText)
+{
+	SHFILEINFO		shfi;
+	SHGetFileInfo((LPTSTR)pidl,NULL,&shfi,NULL,SHGFI_PIDL|SHGFI_SYSICONINDEX);
+	SendMessage(CbEx,CB_RESETCONTENT,0,0);
+
+	COMBOBOXEXITEM cbItem;
+	cbItem.mask=CBEIF_TEXT|CBEIF_IMAGE|CBEIF_INDENT|CBEIF_SELECTEDIMAGE;
+	cbItem.iItem=-1;
+	cbItem.iImage=shfi.iIcon;
+	cbItem.iSelectedImage=shfi.iIcon;
+	cbItem.iIndent=1;
+	cbItem.iOverlay=1;
+	cbItem.pszText=szDisplayText;
+	SendMessage(CbEx,CBEM_SETITEM,(WPARAM)0,(LPARAM)&cbItem);
+}
+

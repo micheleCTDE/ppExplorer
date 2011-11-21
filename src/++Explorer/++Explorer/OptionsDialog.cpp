@@ -1,19 +1,3 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: OptionsDialog.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles the 'Options' dialog and all associated messages.
- *
- * Notes:
- *  - Center dialog. Don't remember previous position.
- *  - The apply button is called for each dialog that
- *    has been initialised (i.e. any dialog that has
- *    had the focus set to itself).
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "++Explorer.h"
 #include "SetDefaultColumnsDialog.h"

@@ -1620,7 +1620,7 @@ void CMyTreeView::MonitorDrivePublic(TCHAR *szDrive)
 
 void CMyTreeView::MonitorDrive(TCHAR *szDrive)
 {
-	DirectoryAltered_t		*pDirectoryAltered = NULL;
+	TVDirectoryAltered_t		*pTVDirectoryAltered = NULL;
 	DEV_BROADCAST_HANDLE	dbv;
 	HANDLE					hDrive;
 	HDEVNOTIFY				hDevNotify;
@@ -1644,13 +1644,13 @@ void CMyTreeView::MonitorDrive(TCHAR *szDrive)
 
 		if(hDrive != INVALID_HANDLE_VALUE)
 		{
-			pDirectoryAltered = (DirectoryAltered_t *)malloc(sizeof(DirectoryAltered_t));
+			pTVDirectoryAltered = (TVDirectoryAltered_t *)malloc(sizeof(TVDirectoryAltered_t));
 
-			StringCchCopy(pDirectoryAltered->szPath,MAX_PATH,szDrive);
-			pDirectoryAltered->pMyTreeView	= this;
+			StringCchCopy(pTVDirectoryAltered->szPath,MAX_PATH,szDrive);
+			pTVDirectoryAltered->pMyTreeView	= this;
 
 			iMonitorId = m_pDirMon->WatchDirectory(hDrive,szDrive,FILE_NOTIFY_CHANGE_DIR_NAME,
-				CMyTreeView::DirectoryAlteredCallback,TRUE,(void *)pDirectoryAltered);
+				CMyTreeView::DirectoryAlteredCallback,TRUE,(void *)pTVDirectoryAltered);
 
 			dbv.dbch_size		= sizeof(dbv);
 			dbv.dbch_devicetype	= DBT_DEVTYP_HANDLE;

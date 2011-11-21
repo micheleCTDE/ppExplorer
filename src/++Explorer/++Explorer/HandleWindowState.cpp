@@ -1,20 +1,7 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: HandleWindowState.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Keeps track of the state of the main window
- * and its child windows.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
-#include "++Explorer.h"
+#include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
+#include "++Explorer.h"
 
 
 void Explorerplusplus::UpdateWindowStates(void)
@@ -22,7 +9,7 @@ void Explorerplusplus::UpdateWindowStates(void)
 	m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(m_CurrentDirectory),m_CurrentDirectory);
 
 	HandleMainWindowText();
-	HandleComboBoxText();
+	HandleAddressBarTitle();
 	HandleToolbarItemStates();
 	HandleTabCtrlRange();
 	HandleTabText();
@@ -163,34 +150,21 @@ void Explorerplusplus::HandleMainWindowText(void)
 	SetWindowText(m_hContainer,szFolderDisplayName);
 }
 
-void Explorerplusplus::HandleComboBoxText(void)
+void Explorerplusplus::HandleAddressBarTitle(void)
 {
-	LPITEMIDLIST pidl = NULL;
-	TCHAR szAddressBarTitle[MAX_PATH];
-
-	pidl = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-
+	LPITEMIDLIST pidl=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 	TCHAR szParsingPath[MAX_PATH];
-
 	GetDisplayName(pidl,szParsingPath,SHGDN_FORPARSING);
 
-	/* If the path is a GUID (i.e. of the form
-	::{20D04FE0-3AEA-1069-A2D8-08002B30309D}), we'll
-	switch to showing the in folder name.
-	Otherwise, we'll show the full path.
-	Driven by the principle that GUID's should NOT
-	be shown directly to users. */
+	/* If the path is a GUID (i.e. of the form ::{20D04FE0-3AEA-1069-A2D8-08002B30309D}), we'll
+	switch to showing the folder name. Otherwise, we'll show the full path */
+	TCHAR szAddressBarTitle[MAX_PATH];
 	if(IsPathGUID(szParsingPath))
-	{
 		GetDisplayName(pidl,szAddressBarTitle,SHGDN_INFOLDER);
-	}
 	else
-	{
-		StringCchCopy(szAddressBarTitle,SIZEOF_ARRAY(szAddressBarTitle),
-			szParsingPath);
-	}
+		StringCchCopy(szAddressBarTitle,SIZEOF_ARRAY(szAddressBarTitle),szParsingPath);
 
-	SetComboBoxExTitleString(m_hAddressBar,pidl,szAddressBarTitle);
+	SetAddressBarTitle(m_hAddressBar,pidl,szAddressBarTitle);
 
 	CoTaskMemFree(pidl);
 }

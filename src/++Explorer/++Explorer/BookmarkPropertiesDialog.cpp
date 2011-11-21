@@ -1,17 +1,5 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: BookmarkPropertiesDialog.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles the 'Bookmark Properties' dialog.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
+#include "../Helper/Macros.h"
 #include "++Explorer.h"
 
 
