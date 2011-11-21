@@ -295,7 +295,6 @@ public:
 	DWORD				QueryFileAttributes(int iItem);
 	int					QueryDisplayName(int iItem,UINT BufferSize,TCHAR *Buffer);
 	BOOL				IsFileReal(int iItem);
-	void				QueryName(int iIndex,TCHAR *FileName);
 	HRESULT			QueryFullItemName(int iIndex,TCHAR *FullItemPath);
 	
 	/* Column support. */

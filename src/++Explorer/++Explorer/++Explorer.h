@@ -769,7 +769,7 @@ private:
 	DWORD					m_dwMajorVersion;
 	DWORD					m_dwMinorVersion;
 	BOOL					m_bTreeViewRightClick;
-	BOOL					m_bSelectingTreeViewDirectory;
+	bool					m_bSelectingTreeViewDirectory;
 	BOOL					m_bTreeViewOpenInNewTab;
 	unsigned int	m_TreeViewWidth;
 	int						m_iMaxArrangeMenuItem;

@@ -77,18 +77,6 @@ int CFolderView::QueryDisplayName(int iItem,UINT BufferSize,TCHAR *Buffer)
 	return lstrlen(Buffer);
 }
 
-void CFolderView::QueryName(int iIndex,TCHAR *FileName)
-{
-	LVITEM lvItem;
-
-	lvItem.mask		= LVIF_PARAM;
-	lvItem.iItem	= iIndex;
-	lvItem.iSubItem	= 0;
-	ListView_GetItem(m_hListView,&lvItem);
-
-	StringCchCopy(FileName,MAX_PATH,m_pwfdFiles[(int)lvItem.lParam].cFileName);
-}
-
 HRESULT CFolderView::QueryFullItemName(int iIndex,TCHAR *FullItemPath)
 {
 	LVITEM			lvItem;

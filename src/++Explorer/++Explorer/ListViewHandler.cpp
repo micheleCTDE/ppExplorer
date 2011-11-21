@@ -727,7 +727,7 @@ bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 	and can also accept empty strings */
 	if (m_bRenamingDrive)
 	{
-		m_pActiveShellBrowser->QueryName(pItem->iItem,OldName);
+		m_pActiveShellBrowser->QueryDisplayName(pItem->iItem,SIZEOF_ARRAY(OldName),OldName);
 
 		PathRemoveBlanks(pItem->pszText);
 		
@@ -820,7 +820,7 @@ bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 	StringCchCopy(NewFileName,SIZEOF_ARRAY(NewFileName),CurrentDirectory);
 	StringCchCopy(OldFileName,SIZEOF_ARRAY(OldFileName),CurrentDirectory);
 
-	m_pActiveShellBrowser->QueryName(pItem->iItem,OldName);
+	m_pActiveShellBrowser->QueryDisplayName(pItem->iItem,SIZEOF_ARRAY(OldName),OldName);
 	PathAppend(OldFileName,OldName);
 
 	// Remove leading and trailing spaces in new filename
@@ -1565,3 +1565,34 @@ void Explorerplusplus::BuildListViewFileSelectionList(HWND hListView,
 	pFileSelectionList->assign(FileSelectionList.begin(),
 		FileSelectionList.end());
 }
+
+int Explorerplusplus::HighlightSimilarFiles(HWND ListView)
+{
+	int iSelected=ListView_GetNextItem(ListView,-1,LVNI_SELECTED);
+	if (iSelected==-1)
+		return -1;
+
+	int	nSimilar=0;
+	TCHAR	TestFile[MAX_PATH];
+	HRESULT hr=m_pActiveShellBrowser->QueryFullItemName(iSelected,TestFile);
+	if (SUCCEEDED(hr))
+	{
+		int nItems=ListView_GetItemCount(ListView);
+		for (int i=0; i<nItems; i++)
+		{
+			TCHAR	FullFileName[MAX_PATH];
+			m_pActiveShellBrowser->QueryFullItemName(i,FullFileName);
+
+			if (CompareFileTypes(FullFileName,TestFile))
+			{
+				NListView::SelectItem(ListView,i,TRUE);
+				nSimilar++;
+			}
+			else
+				NListView::SelectItem(ListView,i,FALSE);
+		}
+	}
+
+	return nSimilar;
+}
+

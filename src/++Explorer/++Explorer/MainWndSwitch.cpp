@@ -807,20 +807,15 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			break;
 
 		case IDM_TOOLS_OPTIONS:
-			if(g_hwndOptions == NULL)
-			{
+			if (!g_hwndOptions)
 				OnShowOptions();
-			}
 			else
-			{
 				SetFocus(g_hwndOptions);
-			}
 			break;
 
 		case IDM_HELP_ABOUT:
 			{
 				CAboutDialog AboutDialog(g_hLanguageModule,IDD_ABOUT,hwnd);
-
 				AboutDialog.ShowModalDialog();
 			}
 			break;

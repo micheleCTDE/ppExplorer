@@ -42,7 +42,7 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	m_bCountingDown				=FALSE;
 	m_bInverted						=FALSE;
 	m_bSelectionFromNowhere=FALSE;
-	m_bSelectingTreeViewDirectory=FALSE;
+	m_bSelectingTreeViewDirectory=false;
 	m_bTreeViewRightClick	=FALSE;
 	m_bTabBeenDragged			=FALSE;
 	m_bSavePreferencesToXMLFile=FALSE;

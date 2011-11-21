@@ -359,11 +359,8 @@ void Explorerplusplus::OnTreeViewHolderWindowTimer(void)
 
 	pidlCurrentDirectory = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 
-	if(!m_bSelectingTreeViewDirectory && !m_bTreeViewRightClick &&
-		!CompareIdls(pidlDirectory,pidlCurrentDirectory))
-	{
+	if (!m_bSelectingTreeViewDirectory && !m_bTreeViewRightClick && !CompareIdls(pidlDirectory,pidlCurrentDirectory))
 		BrowseFolder(pidlDirectory,SBSP_SAMEBROWSER);
-	}
 
 	CoTaskMemFree(pidlDirectory);
 
@@ -378,8 +375,7 @@ void Explorerplusplus::OnTreeViewSelChanged(LPARAM lParam)
 	/* Check whether the selection was changed because a new directory
 	was browsed to, or if the treeview control is involved in a
 	drag and drop operation. */
-	if(!m_bSelectingTreeViewDirectory && !m_bTreeViewRightClick &&
-		!m_pMyTreeView->QueryDragging())
+	if (!m_bSelectingTreeViewDirectory && !m_bTreeViewRightClick && !m_pMyTreeView->QueryDragging())
 	{
 			pnmtv = (LPNMTREEVIEW)lParam;
 
@@ -392,7 +388,7 @@ void Explorerplusplus::OnTreeViewSelChanged(LPARAM lParam)
 	}
 	else
 	{
-		m_bSelectingTreeViewDirectory = FALSE;
+		m_bSelectingTreeViewDirectory=false;
 	}
 }
 
@@ -748,3 +744,40 @@ LRESULT CALLBACK Explorerplusplus::TreeViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 
 	return DefSubclassProc(hwnd,Msg,wParam,lParam);
 }
+
+void Explorerplusplus::HandleTreeViewSelection(void)
+{
+	TCHAR	szDirectory[MAX_PATH];
+	LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+	GetDisplayName(pidlDirectory,szDirectory,SHGDN_FORPARSING);
+
+	bool bNetworkPath=false;
+	if (PathIsUNC(szDirectory))
+	{
+		bNetworkPath=true;
+	}
+	else
+	{
+		TCHAR	szRoot[MAX_PATH];
+		PathStripToRoot(szRoot);
+		UINT uDriveType=GetDriveType(szRoot);
+		bNetworkPath=(uDriveType==DRIVE_REMOTE);
+	}
+
+	// Do not automatically sync the treeview with network or UNC paths, unless the user has chosen to do so
+	if (!bNetworkPath || m_bSynchronizeTreeviewUNCPath)
+	{
+		HTREEITEM hItem=m_pMyTreeView->LocateItem(pidlDirectory);
+		if (hItem)
+		{
+			// The only case to handle is when the treeview selection is changed by browsing using the listview
+			if (TreeView_GetSelection(m_hTreeView)!=hItem)
+				m_bSelectingTreeViewDirectory=true;
+
+			SendMessage(m_hTreeView,TVM_SELECTITEM,(WPARAM)TVGN_CARET,(LPARAM)hItem);
+		}
+	}
+
+	CoTaskMemFree(pidlDirectory);
+}
+
