@@ -964,13 +964,10 @@ BOOL CheckWildcardMatchInternal(const TCHAR *szWildcard,const TCHAR *szString,bo
 			}
 			else
 			{
-				TCHAR ch1;
-				TCHAR ch2;
-
-				ch1 = LOWORD(CharLower((LPTSTR)MAKEWORD(*szWildcard,0)));
-				ch2 = LOWORD(CharLower((LPTSTR)MAKEWORD(*szString,0)));
-
-				bCurrentMatch = (ch1 == ch2);
+				TCHAR szCh1[1],szCh2[1];
+				LCMapString(LOCALE_USER_DEFAULT,LCMAP_LOWERCASE,szWildcard,1,szCh1,SIZEOF_ARRAY(szCh1));
+				LCMapString(LOCALE_USER_DEFAULT,LCMAP_LOWERCASE,szString,1,szCh2,SIZEOF_ARRAY(szCh2));
+				bCurrentMatch=(szCh1[0]==szCh2[0]);
 			}
 
 			szString++;

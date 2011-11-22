@@ -1,14 +1,3 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: ColorRuleDialog.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles the new/edit color rule dialog.
- *
- *****************************************************************/
-
-// NOTA: heaader inclusion da rovedere
 #include "stdafx.h"
 #include "++Explorer_internal.h"    
 #include "ColorRuleDialog.h"
@@ -19,8 +8,6 @@
 
 static LRESULT CALLBACK FgColorProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,
 																						UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
-//static LRESULT CALLBACK BgColorProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,
-//																						UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
 
 const TCHAR CColorRuleDialogPersistentSettings::SETTINGS_KEY[] = _T("ColorRules");
 
