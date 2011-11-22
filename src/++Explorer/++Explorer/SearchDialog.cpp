@@ -1,16 +1,3 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: SearchDialog.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles all messages associated with the 'Search' dialog box.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include <regex>
 #include "++Explorer.h"
@@ -90,7 +77,6 @@ CSearchDialog::CSearchDialog(HINSTANCE hInstance,int iResource,HWND hParent,TCHA
 	m_pexpp=pexpp;
 	m_bSearching=FALSE;
 	m_bStopSearching=FALSE;
-	m_bExit=FALSE;
 	m_bSetSearchTimer=TRUE;
 	m_iInternalIndex=0;
 	m_iPreviousSelectedColumn=-1;
@@ -445,15 +431,6 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		break;
 
 		case IDEXIT:
-			if (m_bSearching)
-			{
-				m_bExit=TRUE;
-				m_bStopSearching=TRUE;
-			}
-			else
-				DestroyWindow(m_hDlg);
-		break;
-
 		case IDCANCEL:
 			DestroyWindow(m_hDlg);
 		break;
@@ -1030,9 +1007,7 @@ void CSearchDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 				TCHAR szTemp[128];
 				LoadString(GetInstance(),IDS_SEARCH_CANCELLED_MESSAGE,szTemp,SIZEOF_ARRAY(szTemp));
 				SetDlgItemText(m_hDlg,IDC_STATIC_STATUS,szTemp);
-
-				if (m_bExit)
-					DestroyWindow(m_hDlg);
+				DestroyWindow(m_hDlg);
 			}
 
 			if (m_pSearch)
@@ -1189,14 +1164,7 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 
 BOOL CSearchDialog::OnClose()
 {
-	if (m_bSearching)
-	{
-		m_bExit=TRUE;
-		m_bStopSearching=TRUE;
-	}
-	else
-		DestroyWindow(m_hDlg);
-
+	DestroyWindow(m_hDlg);
 	m_bShowingModelessDialog=FALSE;
 	return 0;
 }
