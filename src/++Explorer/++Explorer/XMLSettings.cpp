@@ -457,33 +457,33 @@ void Explorerplusplus::SaveTabSettingsToXMLnternal(MSXML2::IXMLDOMDocument *pXML
 		wsprintf(szNodeName,_T("%d"),i);
 		NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("Tab"),szNodeName);
 
-		m_pFolderView[(int)tcItem.lParam]->QueryCurrentDirectory(MAX_PATH,szTabDirectory);
+		m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectory(MAX_PATH,szTabDirectory);
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Directory"),szTabDirectory);
 
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ApplyFilter"),
-			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->GetFilterStatus()));
+			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->GetFilterStatus()));
 
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("AutoArrange"),
-			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->m_bAutoArrange));
+			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->m_bAutoArrange));
 
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilterCaseSensitive"),
-			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->m_bFilterCaseSensitive));
+			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->m_bFilterCaseSensitive));
 
 		TCHAR szFilterPattern[512];
 
-		m_pFolderView[(int)tcItem.lParam]->GetFilterPattern(szFilterPattern,SIZEOF_ARRAY(szFilterPattern));
+		m_pShellBrowser[(int)tcItem.lParam]->GetFilterPattern(szFilterPattern,SIZEOF_ARRAY(szFilterPattern));
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilterPattern"),szFilterPattern);
 
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilterUseRegex"),
-			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->m_bFilterUseRegex));
+			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseRegex));
 
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("SortAscending"),
-			NXMLSettings::EncodeBoolValue(m_pFolderView[(int)tcItem.lParam]->m_bSortAscending));
+			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->m_bSortAscending));
 
-		int SortMode=m_pFolderView[(int)tcItem.lParam]->m_SortMode;
+		int SortMode=m_pShellBrowser[(int)tcItem.lParam]->m_SortMode;
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("SortMode"),NXMLSettings::EncodeIntValue(SortMode));
 
-		m_pFolderView[(int)tcItem.lParam]->GetCurrentViewMode(&ViewMode);
+		m_pShellBrowser[(int)tcItem.lParam]->GetCurrentViewMode(&ViewMode);
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ViewMode"),NXMLSettings::EncodeIntValue(ViewMode));
 
 		bstr = SysAllocString(L"Columns");
@@ -493,7 +493,7 @@ void Explorerplusplus::SaveTabSettingsToXMLnternal(MSXML2::IXMLDOMDocument *pXML
 
 		ColumnExport_t ce;
 
-		m_pFolderView[(int)tcItem.lParam]->ExportAllColumns(&ce);
+		m_pShellBrowser[(int)tcItem.lParam]->ExportAllColumns(&ce);
 
 		int TAB_INDENT = 4;
 

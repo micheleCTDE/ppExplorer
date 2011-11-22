@@ -221,7 +221,7 @@ HRESULT Explorerplusplus::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 		TCITEM tcItem;
 		tcItem.mask=TCIF_PARAM;
 		TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
-		m_pFolderView[(int)tcItem.lParam]->OnDeviceChange(wParam,lParam);
+		m_pShellBrowser[(int)tcItem.lParam]->OnDeviceChange(wParam,lParam);
 	}
 
 	// Forward the message to the treeview, so that it can handle the message as well
@@ -590,7 +590,7 @@ void *pData)
 	/* Does this tab still exist? */
 	if (pContainer->m_bTabsMap[pDirectoryAltered->iIndex])
 	{
-		pContainer->m_pFolderView[pDirectoryAltered->iIndex]->FilesModified(dwAction,
+		pContainer->m_pShellBrowser[pDirectoryAltered->iIndex]->FilesModified(dwAction,
 			szFileName,pDirectoryAltered->iIndex,pDirectoryAltered->iFolderIndex);
 	}
 
@@ -602,7 +602,7 @@ void Explorerplusplus::CreateViewsMenu(POINT *ptOrigin)
 	UINT	uViewMode;
 	int		ItemToCheck;
 
-	m_pFolderView[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
+	m_pShellBrowser[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
 
 	ItemToCheck = GetViewModeMenuId(uViewMode);
 	CheckMenuRadioItem(m_hViewsMenu,IDM_VIEW_THUMBNAILS,IDM_VIEW_EXTRALARGEICONS,

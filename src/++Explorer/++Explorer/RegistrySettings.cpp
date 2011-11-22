@@ -360,27 +360,27 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 
 			if(ReturnValue == ERROR_SUCCESS)
 			{
-				pidlDirectory = m_pFolderView[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
+				pidlDirectory = m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
 				RegSetValueEx(hTabKey,_T("Directory"),0,REG_BINARY,
 					(LPBYTE)pidlDirectory,ILGetSize(pidlDirectory));
 				CoTaskMemFree((LPVOID)pidlDirectory);
 
-				m_pFolderView[(int)tcItem.lParam]->GetCurrentViewMode(&ViewMode);
+				m_pShellBrowser[(int)tcItem.lParam]->GetCurrentViewMode(&ViewMode);
 
 				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("ViewMode"),ViewMode);
 
-				int SortMode=m_pFolderView[(int)tcItem.lParam]->m_SortMode;
+				int SortMode=m_pShellBrowser[(int)tcItem.lParam]->m_SortMode;
 				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("SortMode"),SortMode);
 
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("SortAscending"),m_pFolderView[(int)tcItem.lParam]->m_bSortAscending);
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("ApplyFilter"),m_pFolderView[(int)tcItem.lParam]->GetFilterStatus());
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("FilterCaseSensitive"),m_pFolderView[(int)tcItem.lParam]->m_bFilterCaseSensitive);
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("FilterUseRegex"),m_pFolderView[(int)tcItem.lParam]->m_bFilterUseRegex);
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("AutoArrange"),m_pFolderView[(int)tcItem.lParam]->m_bAutoArrange);
+				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("SortAscending"),m_pShellBrowser[(int)tcItem.lParam]->m_bSortAscending);
+				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("ApplyFilter"),m_pShellBrowser[(int)tcItem.lParam]->GetFilterStatus());
+				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("FilterCaseSensitive"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterCaseSensitive);
+				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("FilterUseRegex"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseRegex);
+				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("AutoArrange"),m_pShellBrowser[(int)tcItem.lParam]->m_bAutoArrange);
 
 				TCHAR szFilterPattern[512];
 
-				m_pFolderView[(int)tcItem.lParam]->GetFilterPattern(szFilterPattern,SIZEOF_ARRAY(szFilterPattern));
+				m_pShellBrowser[(int)tcItem.lParam]->GetFilterPattern(szFilterPattern,SIZEOF_ARRAY(szFilterPattern));
 				NRegistrySettings::SaveStringToRegistry(hTabKey,_T("FilterPattern"),szFilterPattern);
 
 				/* Now save the tabs columns. */
@@ -392,7 +392,7 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 				{
 					ColumnExport_t cie;
 
-					m_pFolderView[(int)tcItem.lParam]->ExportAllColumns(&cie);
+					m_pShellBrowser[(int)tcItem.lParam]->ExportAllColumns(&cie);
 
 					SaveColumnToRegistry(hColumnsKey,_T("ControlPanelColumns"),&cie.ControlPanelColumnList);
 					SaveColumnToRegistry(hColumnsKey,_T("MyComputerColumns"),&cie.MyComputerColumnList);

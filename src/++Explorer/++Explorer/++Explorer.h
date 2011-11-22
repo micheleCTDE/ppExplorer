@@ -2,7 +2,7 @@
 #define EXPLORER_INCLUDED
 
 #include <stack>
-#include "../ShellBrowser/FolderView.h"
+#include "../ShellBrowser/ShellBrowser.h"
 #include "../Helper/BaseDialog.h"
 #include "../Helper/Bookmark.h"
 #include "../Helper/CustomMenu.h"
@@ -751,8 +751,8 @@ private:
 	HWND					m_hBookmarksToolbar;
 	HWND					m_hApplicationToolbar;
 
-	CFolderView				*m_pFolderView[MAX_TABS];
-	CFolderView				*m_pActiveShellBrowser;
+	CShellBrowser				*m_pShellBrowser[MAX_TABS];
+	CShellBrowser				*m_pActiveShellBrowser;
 	IDirectoryMonitor *m_pDirMon;
 	CMyTreeView				*m_pMyTreeView;
 	CBookmark					 m_Bookmark;

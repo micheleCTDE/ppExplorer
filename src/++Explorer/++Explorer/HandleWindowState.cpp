@@ -25,7 +25,7 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	UINT ListViewStyle;
 	UINT uViewMode;
 
-	m_pFolderView[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
+	m_pShellBrowser[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
 
 	lEnableMenuItem(hProgramMenu,IDM_FILE_COPYITEMPATH,CheckItemSelection());
 	lEnableMenuItem(hProgramMenu,IDM_FILE_COPYUNIVERSALFILEPATHS,CheckItemSelection());
@@ -94,7 +94,7 @@ void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
 	HMENU hMenu;
 	HMENU hMenuRClick;
 
-	int SortMode=m_pFolderView[m_iCurrTabId]->m_SortMode;
+	int SortMode=m_pShellBrowser[m_iCurrTabId]->m_SortMode;
 
 	// Go through the sort by menu and remove all the checkmarks
 	int nItems=GetMenuItemCount(m_hSortBySubMenu);
@@ -122,7 +122,7 @@ void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
 	CheckMenuRadioItem(hMenu,uFirst,uLast,ItemToCheck,MF_BYCOMMAND);
 	CheckMenuRadioItem(hMenuRClick,uFirst,uLast,ItemToCheck,MF_BYCOMMAND);
 
-	if(m_pFolderView[m_iCurrTabId]->m_bSortAscending)
+	if(m_pShellBrowser[m_iCurrTabId]->m_bSortAscending)
 		ItemToCheck=IDM_ARRANGEICONSBY_ASCENDING;
 	else
 		ItemToCheck=IDM_ARRANGEICONSBY_DESCENDING;
@@ -192,7 +192,7 @@ void Explorerplusplus::HandleTabText(int iTab,int iTabId)
 	TCHAR szTabText[MAX_PATH];
 	TCHAR szExpandedTabText[MAX_PATH];
 
-	pidlDirectory = m_pFolderView[iTabId]->QueryCurrentDirectoryIdl();
+	pidlDirectory = m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
 	GetDisplayName(pidlDirectory,szTabText,SHGDN_INFOLDER);
 
 	ReplaceCharacterWithString(szTabText,szExpandedTabText,
@@ -221,7 +221,7 @@ void Explorerplusplus::SetTabIcon(int iTabId)
 	int nTabs;
 	int i = 0;
 
-	pidl = m_pFolderView[iTabId]->QueryCurrentDirectoryIdl();
+	pidl = m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
 
 	nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
 
@@ -244,7 +244,7 @@ void Explorerplusplus::SetTabIcon(int iIndex,int iTabId)
 {
 	LPITEMIDLIST pidl = NULL;
 
-	pidl = m_pFolderView[iTabId]->QueryCurrentDirectoryIdl();
+	pidl = m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
 
 	SetTabIcon(iIndex,iTabId,pidl);
 

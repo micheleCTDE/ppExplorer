@@ -16,9 +16,6 @@
     <ClCompile Include="iDropTarget.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="iFolderView.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="iPathManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -39,7 +36,7 @@
     <ClInclude Include="stdafx.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="FolderView.h">
+    <ClInclude Include="ShellBrowser.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

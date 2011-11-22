@@ -139,7 +139,7 @@ HRESULT _stdcall Explorerplusplus::DragOver(DWORD grfKeyState,POINTL pt,DWORD *p
 
 		/* If the tab contains a virtual folder,
 		then files cannot be dropped. */
-		if(m_pFolderView[(int)tcItem.lParam]->m_bVirtualFolder)
+		if(m_pShellBrowser[(int)tcItem.lParam]->m_bVirtualFolder)
 		{
 			*pdwEffect = DROPEFFECT_NONE;
 		}
@@ -212,7 +212,7 @@ BOOL Explorerplusplus::CheckItemLocations(int iTabId)
 	TCHAR			szDestDirectory[MAX_PATH];
 	BOOL			bOnSameDrive = FALSE;
 
-	m_pFolderView[iTabId]->QueryCurrentDirectory(SIZEOF_ARRAY(szDestDirectory),
+	m_pShellBrowser[iTabId]->QueryCurrentDirectory(SIZEOF_ARRAY(szDestDirectory),
 		szDestDirectory);
 
 	bOnSameDrive = PathIsSameRoot(szDestDirectory,m_pszSource);
@@ -253,7 +253,7 @@ HRESULT _stdcall Explorerplusplus::Drop(IDataObject *pDataObject,DWORD grfKeySta
 		tcItem.mask = TCIF_PARAM;
 		TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
 
-		m_pFolderView[(int)tcItem.lParam]->QueryCurrentDirectory(SIZEOF_ARRAY(szDestDirectory),
+		m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectory(SIZEOF_ARRAY(szDestDirectory),
 			szDestDirectory);
 	}
 	else

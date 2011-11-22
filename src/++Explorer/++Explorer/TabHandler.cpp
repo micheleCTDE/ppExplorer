@@ -103,7 +103,7 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 		pSettings=&is;
 	}
 
-	m_pFolderView[iTabId]=CFolderView::CreateNew(m_hContainer,m_hListView[iTabId],pSettings,m_hIconThread);
+	m_pShellBrowser[iTabId]=CShellBrowser::CreateNew(m_hContainer,m_hListView[iTabId],pSettings,m_hIconThread);
 
 	if(pSettings->bApplyFilter)
 		NListView::SetBackgroundImage(m_hListView[iTabId],IDB_FILTERINGAPPLIED);
@@ -116,8 +116,8 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 	/* Subclass the window. */
 	DefaultListViewProc=(WNDPROC)SetWindowLongPtr(m_hListView[iTabId],GWLP_WNDPROC,(LONG_PTR)ListViewSubclassProcStub);
 
-	m_pFolderView[iTabId]->m_ID=iTabId;
-	m_pFolderView[iTabId]->SetResourceModule(g_hLanguageModule);
+	m_pShellBrowser[iTabId]->m_ID=iTabId;
+	m_pShellBrowser[iTabId]->SetResourceModule(g_hLanguageModule);
 
 	/* Browse folder sends a message back to the main window, which
 	attempts to contact the new tab (needs to be created before browsing the folder). */
@@ -126,13 +126,13 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 		SelectTab(iNewTabNum,false);
 
 	UINT uFlags=SBSP_ABSOLUTE;
-	HRESULT hr=m_pFolderView[iTabId]->BrowseFolder(pidlDirectory,uFlags);
+	HRESULT hr=m_pShellBrowser[iTabId]->BrowseFolder(pidlDirectory,uFlags);
 	if (hr!=S_OK)
 		return E_FAIL;
 
 	if (bSwitchToNewTab)
 	{
-		m_pFolderView[iTabId]->QueryCurrentDirectory(MAX_PATH,m_CurrentDirectory);
+		m_pShellBrowser[iTabId]->QueryCurrentDirectory(MAX_PATH,m_CurrentDirectory);
 		UpdateArrangeMenuItems();
 		UpdateWindowStates();
 	}
@@ -159,7 +159,7 @@ void Explorerplusplus::SelectTab(const int iTabNum, const bool bUpdateState)
 	TabCtrl_GetItem(m_hTabCtrl,m_iCurrTabNum,&tcItem);
 	m_iCurrTabId=(int)tcItem.lParam;
 	m_hActiveListView=m_hListView[m_iCurrTabId];
-	m_pActiveShellBrowser=m_pFolderView[m_iCurrTabId];
+	m_pActiveShellBrowser=m_pShellBrowser[m_iCurrTabId];
 	m_nSelected=m_pActiveShellBrowser->QueryNumSelected();
 
 	if (bUpdateState)
@@ -218,15 +218,15 @@ void Explorerplusplus::CloseTab(const int TabNum)
 
 	// Closed tab stack history
 	ClosedTabInfo_t closedTabInfo;
-	m_pFolderView[iTabId]->QueryCurrentDirectory(MAX_PATH,closedTabInfo.szDirectory);
+	m_pShellBrowser[iTabId]->QueryCurrentDirectory(MAX_PATH,closedTabInfo.szDirectory);
 	m_ClosedTabs.push(closedTabInfo);
 	lEnableMenuItem(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,TRUE);
 
-	m_pDirMon->StopDirectoryMonitor(m_pFolderView[iTabId]->GetDirMonitorId());
-	m_pFolderView[iTabId]->SetTerminationStatus();
+	m_pDirMon->StopDirectoryMonitor(m_pShellBrowser[iTabId]->GetDirMonitorId());
+	m_pShellBrowser[iTabId]->SetTerminationStatus();
 	DestroyWindow(m_hListView[iTabId]);
-	m_pFolderView[iTabId]->Release();
-	m_pFolderView[iTabId]=NULL;
+	m_pShellBrowser[iTabId]->Release();
+	m_pShellBrowser[iTabId]=NULL;
 
 	TabCtrl_DeleteItem(m_hTabCtrl,TabNum);
 	TabCtrl_RemoveImage(m_hTabCtrl,iRemoveImage);	
@@ -269,9 +269,9 @@ void Explorerplusplus::RefreshTab(int iTabId)
 	LPITEMIDLIST pidlDirectory = NULL;
 	HRESULT hr;
 
-	pidlDirectory = m_pFolderView[iTabId]->QueryCurrentDirectoryIdl();
+	pidlDirectory = m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
 
-	hr = m_pFolderView[iTabId]->BrowseFolder(pidlDirectory,
+	hr = m_pShellBrowser[iTabId]->BrowseFolder(pidlDirectory,
 		SBSP_SAMEBROWSER|SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
 
 	if(SUCCEEDED(hr))
@@ -772,7 +772,7 @@ void Explorerplusplus::DuplicateTab(int iTabInternal)
 {
 	TCHAR szTabDirectory[MAX_PATH];
 
-	m_pFolderView[iTabInternal]->QueryCurrentDirectory(SIZEOF_ARRAY(szTabDirectory),
+	m_pShellBrowser[iTabInternal]->QueryCurrentDirectory(SIZEOF_ARRAY(szTabDirectory),
 		szTabDirectory);
 
 	BrowseFolder(szTabDirectory,SBSP_ABSOLUTE,TRUE,FALSE,FALSE);
@@ -784,7 +784,7 @@ void Explorerplusplus::OpenParentInNewTab(const int iTab)
 	tcItem.mask = TCIF_PARAM;
 	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
 
-	LPITEMIDLIST pidlCurrent = m_pFolderView[static_cast<int>(tcItem.lParam)]->QueryCurrentDirectoryIdl();
+	LPITEMIDLIST pidlCurrent = m_pShellBrowser[static_cast<int>(tcItem.lParam)]->QueryCurrentDirectoryIdl();
 
 	LPITEMIDLIST pidlParent = NULL;
 	HRESULT hr = GetVirtualParentPath(pidlCurrent,&pidlParent);
@@ -824,7 +824,7 @@ void Explorerplusplus::DuplicateTabToNewWindow(const int iTab)
 	tcItem.mask = TCIF_PARAM;
 	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
 
-	LPITEMIDLIST pidlDirectory = m_pFolderView[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
+	LPITEMIDLIST pidlDirectory = m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
 	BrowseFolder(pidlDirectory,SBSP_ABSOLUTE,TRUE,TRUE,TRUE);
 }
 
@@ -835,7 +835,7 @@ void Explorerplusplus::MoveTabToNewWindow(const int iTab)
 	tcItem.mask = TCIF_PARAM;
 	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
 
-	LPITEMIDLIST pidlDirectory = m_pFolderView[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
+	LPITEMIDLIST pidlDirectory = m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
 	BrowseFolder(pidlDirectory,SBSP_ABSOLUTE,TRUE,TRUE,TRUE);
 
 	CloseTab(iTab);

@@ -233,15 +233,15 @@ int CALLBACK SortByShortNameStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort
 int CALLBACK SortByOwnerStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 int CALLBACK SortByVirtualTypeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 
-class CFolderView : public IDropTarget,public IDropFilesCallback
+class CShellBrowser : public IDropTarget,public IDropFilesCallback
 {
 public:
 
-	CFolderView(HWND hOwner,HWND hListView,InitialSettings_t *pSettings,
+	CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSettings,
 	HANDLE hIconThread);
-	~CFolderView();
+	~CShellBrowser();
 
-	static CFolderView* CreateNew(HWND hOwner,HWND hListView,InitialSettings_t *pSettings, HANDLE hIconThread);
+	static CShellBrowser* CreateNew(HWND hOwner,HWND hListView,InitialSettings_t *pSettings, HANDLE hIconThread);
 
 	/* IUnknown methods. */
 	HRESULT __stdcall	QueryInterface(REFIID iid,void **ppvObject);

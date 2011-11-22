@@ -1,10 +1,12 @@
 #include "stdafx.h"
-#include "FolderView.h"
+#include "ShellBrowser.h"
 #include "../Helper/Helper.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
 
+
+#define SHIL_JUMBO	0x4
 
 void CALLBACK	TimerProc(HWND hwnd,UINT uMsg,UINT_PTR idEvent,DWORD dwTime);
 void CALLBACK	FindIconAPC(ULONG_PTR dwParam);
@@ -15,8 +17,459 @@ int					g_nInfoListAllocation;
 CRITICAL_SECTION	g_icon_cs;
 int					g_nAPCsRan;
 int					g_nAPCsQueued;
+BOOL				g_bInitialized=FALSE;
 
-void CFolderView::UpdateFileSelectionInfo(int iCacheIndex,BOOL Selected)
+
+/* IUnknown interface members. */
+HRESULT __stdcall CShellBrowser::QueryInterface(REFIID iid, void **ppvObject)
+{
+	if (iid==IID_IUnknown)
+	{
+		*ppvObject=this;
+		AddRef();
+		return S_OK;
+	}
+
+	return E_NOINTERFACE;
+}
+
+ULONG __stdcall CShellBrowser::AddRef(void)
+{
+	return ++m_iRefCount;
+}
+
+ULONG __stdcall CShellBrowser::Release(void)
+{
+	m_iRefCount--;
+	
+	if(m_iRefCount == 0)
+	{
+		delete this;
+		return 0;
+	}
+
+	return m_iRefCount;
+}
+
+CShellBrowser *CShellBrowser::CreateNew(HWND hOwner,HWND hListView,InitialSettings_t *pSettings, HANDLE hIconThread)
+{
+	return new CShellBrowser(hOwner,hListView,pSettings,hIconThread);
+}
+
+CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSettings,HANDLE hIconThread)
+{
+	m_iRefCount = 1;
+
+	m_hListView	= hListView;
+	m_hOwner	= hOwner;
+
+	InitializeDragDropHelpers();
+
+	AllocateInitialItemMemory();
+
+	m_pPathManager				=new CPathManager();
+
+	m_SortMode						=FSM_NAME;
+	m_ViewMode						=VM_ICONS;
+	m_bSortAscending			=TRUE;
+	m_bAutoArrange				=true;
+	m_bFolderVisited			=FALSE;
+	m_bApplyFilter				=FALSE;
+	m_bFilterCaseSensitive=false;
+	m_bFilterUseRegex			=false;
+
+	/* Internal state. */
+	m_bColumnsPlaced		=false;
+	m_bOverFolder				=FALSE;
+	m_bDragging					=FALSE;
+	m_bVirtualFolder		=false;
+	m_bThumbnailsSetup	=FALSE;
+	m_iDirMonitorId			=-1;
+	m_pActiveColumnList	=NULL;
+	m_bPerformingDrag		=FALSE;
+	m_bNotifiedOfTermination=false;
+	m_bNewItemCreated		=FALSE;
+	m_iDropped					=-1;
+	m_iUniqueFolderIndex=0;
+	m_pidlDirectory			=NULL;
+
+	SetUserOptions(pSettings);
+
+	NListView::SetAutoArrange(m_hListView,m_bAutoArrange);
+
+	m_nAwaitingAdd = 0;
+
+	m_pItemMap = (int *)malloc(m_iCurrentAllocation * sizeof(int));
+
+	InitializeItemMap(0,m_iCurrentAllocation);
+
+	InitializeCriticalSection(&m_csDirectoryAltered);
+	InitializeCriticalSection(&m_column_cs);
+	InitializeCriticalSection(&m_folder_cs);
+
+	if(!g_bcsThumbnailInitialized)
+	{
+		InitializeCriticalSection(&g_csThumbnails);
+		g_bcsThumbnailInitialized = TRUE;
+	}
+
+	m_hThread = hIconThread;
+
+	m_iFolderIcon=GetDefaultIcon(DEFAULT_ICON_FOLDER);
+	m_iFileIcon=GetDefaultIcon(DEFAULT_ICON_FILE);
+
+	if(!g_bInitialized)
+	{
+		g_nAPCsRan = 0;
+		g_nAPCsQueued = 0;
+		InitializeCriticalSection(&g_icon_cs);
+		g_bInitialized = TRUE;
+	}
+
+	m_hIconEvent = CreateEvent(NULL,TRUE,TRUE,NULL);
+	m_hColumnQueueEvent = CreateEvent(NULL,TRUE,TRUE,NULL);
+	m_hFolderQueueEvent = CreateEvent(NULL,TRUE,TRUE,NULL);
+}
+
+CShellBrowser::~CShellBrowser()
+{
+	EmptyIconFinderQueue();
+	EmptyThumbnailsQueue();
+	EmptyColumnQueue();
+	EmptyFolderQueue();
+
+	/* Wait for any current processing to finish. */
+	WaitForSingleObject(m_hIconEvent,INFINITE);
+
+	/* Release the drag and drop helpers. */
+	m_pDropTargetHelper->Release();
+	m_pDragSourceHelper->Release();
+
+	DeleteCriticalSection(&m_folder_cs);
+	DeleteCriticalSection(&m_column_cs);
+	DeleteCriticalSection(&m_csDirectoryAltered);
+
+	int nItems=ListView_GetItemCount(m_hListView);
+	for (int i=0; i<nItems; i++)
+	{
+		LVITEM lvItem;
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=i;
+		lvItem.iSubItem=0;
+		ListView_GetItem(m_hListView,&lvItem);
+		CoTaskMemFree((LPVOID)m_pExtraItemInfo[lvItem.lParam].pridl);
+	}
+
+	CoTaskMemFree(m_pidlDirectory);
+
+	delete m_pPathManager;
+	free(m_pItemMap);
+	free(m_pExtraItemInfo);
+	free(m_pwfdFiles);
+}
+
+HRESULT CShellBrowser::SetCurrentViewMode(DWORD ViewMode)
+{
+	if(ViewMode == m_ViewMode)
+		return S_FALSE;
+
+	if(m_ViewMode == VM_THUMBNAILS && ViewMode != VM_THUMBNAILS)
+		RemoveThumbnailsView();
+
+	SetCurrentViewModeInternal(ViewMode);
+
+	switch(ViewMode)
+	{
+		case VM_DETAILS:
+			{
+				for(int i=0; i<m_nTotalItems; i++)
+					m_pColumnInfoList.push_back(i);
+
+				this->AddRef();
+				QueueUserAPC(SetAllColumnDataAPC,m_hThread,(ULONG_PTR)this);
+			}
+			break;
+
+		case VM_TILES:
+			SetTileViewInfo();
+			break;
+	}
+
+	return S_OK;
+}
+
+/* Explicitly sets the view mode within in the listview.
+This function also initializes any items needed to support
+the current view mode. This MUST be done within this
+function, as when a tab is first opened, the view settings
+will need to be initialized. */
+void CShellBrowser::SetCurrentViewModeInternal(DWORD ViewMode)
+{
+	DWORD dwStyle;
+
+	switch(ViewMode)
+	{
+	case VM_EXTRALARGEICONS:
+		{
+			IImageList *pImageList = NULL;
+
+			SHGetImageList(SHIL_JUMBO,IID_IImageList,(void **)&pImageList);
+			ListView_SetImageList(m_hListView,(HIMAGELIST)pImageList,LVSIL_NORMAL);
+			pImageList->Release();
+		}
+		break;
+
+	case VM_LARGEICONS:
+		{
+			IImageList *pImageList = NULL;
+
+			SHGetImageList(SHIL_EXTRALARGE,IID_IImageList,(void **)&pImageList);
+			ListView_SetImageList(m_hListView,(HIMAGELIST)pImageList,LVSIL_NORMAL);
+			pImageList->Release();
+		}
+		break;
+
+	/* Do nothing. This will setup the listview by itself. */
+	case VM_THUMBNAILS:
+		break;
+
+	case VM_TILES:
+	case VM_ICONS:
+	case VM_SMALLICONS:
+	case VM_LIST:
+	case VM_DETAILS:
+		{
+			IImageList *pImageList = NULL;
+
+			SHGetImageList(SHIL_LARGE,IID_IImageList,(void **)&pImageList);
+			ListView_SetImageList(m_hListView,(HIMAGELIST)pImageList,LVSIL_NORMAL);
+			pImageList->Release();
+		}
+		break;
+	}
+
+	/* Delete all the tile view columns. */
+	if(m_ViewMode == VM_TILES && ViewMode != VM_TILES)
+		DeleteTileViewColumns();
+
+	switch(ViewMode)
+	{
+		case VM_TILES:
+			dwStyle = LV_VIEW_TILE;
+
+			InsertTileViewColumns();
+			break;
+
+		case VM_EXTRALARGEICONS:
+		case VM_LARGEICONS:
+		case VM_ICONS:
+			dwStyle = LV_VIEW_ICON;
+			break;
+
+		case VM_SMALLICONS:
+			dwStyle = LV_VIEW_SMALLICON;
+			break;
+
+		case VM_LIST:
+			dwStyle = LV_VIEW_LIST;
+			break;
+
+		case VM_DETAILS:
+			dwStyle = LV_VIEW_DETAILS;
+
+			if (!m_bColumnsPlaced)
+			{
+				PlaceColumns();
+				m_bColumnsPlaced=true;
+			}
+			break;
+
+		case VM_THUMBNAILS:
+			dwStyle = LV_VIEW_ICON;
+
+			if(!m_bThumbnailsSetup)
+				SetupThumbnailsView();
+			break;
+
+		default:
+			dwStyle = LV_VIEW_ICON;
+			ViewMode = VM_ICONS;
+			break;
+	}
+
+	m_ViewMode=ViewMode;
+	SendMessage(m_hListView,LVM_SETVIEW,dwStyle,0);
+}
+
+HRESULT CShellBrowser::GetCurrentViewMode(UINT *pViewMode)
+{
+	if(pViewMode == NULL)
+		return E_INVALIDARG;
+
+	*pViewMode = m_ViewMode;
+
+	return S_OK;
+}
+
+void CShellBrowser::InitializeItemMap(int iStart,int iEnd)
+{
+	int i = 0;
+
+	for(i = iStart;i < iEnd;i++)
+	{
+		m_pItemMap[i] = 0;
+	}
+
+	m_iCachedPosition = 0;
+}
+
+HRESULT CShellBrowser::InitializeDragDropHelpers(void)
+{
+	HRESULT hr;
+
+	/* Initialize the drag source helper, and use it to initialize the drop target helper. */
+	hr = CoCreateInstance(CLSID_DragDropHelper,NULL,CLSCTX_INPROC_SERVER,
+	IID_IDragSourceHelper,(LPVOID *)&m_pDragSourceHelper);
+
+	if(SUCCEEDED(hr))
+	{
+		hr = m_pDragSourceHelper->QueryInterface(IID_IDropTargetHelper,(LPVOID *)&m_pDropTargetHelper);
+
+		RegisterDragDrop(m_hListView,this);
+
+		/* RegisterDragDrop calls AddRef on initialization. */
+		Release();
+	}
+
+	return hr;
+}
+
+void CShellBrowser::SetUserOptions(InitialSettings_t *is)
+{
+	m_bAutoArrange				=is->bAutoArrange;
+	m_bSortAscending			=is->bSortAscending;
+	m_SortMode						=is->SortMode;
+	m_ViewMode						=is->ViewMode;
+	m_bApplyFilter				=is->bApplyFilter;
+	m_bFilterCaseSensitive=is->bFilterCaseSensitive;
+	m_bFilterUseRegex			=is->bFilterUseRegex;
+
+	StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),is->szFilterPattern);
+
+	m_ControlPanelColumnList=*is->pControlPanelColumnList;
+	m_MyComputerColumnList=*is->pMyComputerColumnList;
+	m_MyNetworkPlacesColumnList=*is->pMyNetworkPlacesColumnList;
+	m_NetworkConnectionsColumnList=*is->pNetworkConnectionsColumnList;
+	m_PrintersColumnList=*is->pPrintersColumnList;
+	m_RealFolderColumnList=*is->pRealFolderColumnList;
+}
+
+void CShellBrowser::AllocateInitialItemMemory(void)
+{
+	m_pwfdFiles=(WIN32_FIND_DATA *)malloc(DEFAULT_MEM_ALLOC * sizeof(WIN32_FIND_DATA));
+	m_pExtraItemInfo=(CItemObject *)malloc(DEFAULT_MEM_ALLOC * sizeof(CItemObject));
+	m_iCurrentAllocation=DEFAULT_MEM_ALLOC;
+}
+
+void CShellBrowser::SetResourceModule(HINSTANCE hResourceModule)
+{
+	m_hResourceModule = hResourceModule;
+}
+
+void CShellBrowser::InsertTileViewColumns(void)
+{
+	LVTILEVIEWINFO lvtvi;
+	LVCOLUMN lvColumn;
+
+	/* Name. */
+	lvColumn.mask		= LVCF_TEXT;
+	lvColumn.pszText	= EMPTY_STRING;
+	ListView_InsertColumn(m_hListView,1,&lvColumn);
+
+	/* Type. */
+	lvColumn.mask		= LVCF_TEXT;
+	lvColumn.pszText	= EMPTY_STRING;
+	ListView_InsertColumn(m_hListView,2,&lvColumn);
+
+	/* File size. */
+	lvColumn.mask		= LVCF_TEXT;
+	lvColumn.pszText	= EMPTY_STRING;
+	ListView_InsertColumn(m_hListView,3,&lvColumn);
+
+	lvtvi.cbSize	= sizeof(lvtvi);
+	lvtvi.dwMask	= LVTVIM_COLUMNS;
+	lvtvi.dwFlags	= LVTVIF_AUTOSIZE;
+	lvtvi.cLines	= 2;
+	ListView_SetTileViewInfo(m_hListView,&lvtvi);
+}
+
+void CShellBrowser::DeleteTileViewColumns(void)
+{
+	ListView_DeleteColumn(m_hListView,3);
+	ListView_DeleteColumn(m_hListView,2);
+	ListView_DeleteColumn(m_hListView,1);
+}
+
+void CShellBrowser::SetTileViewInfo(void)
+{
+	LVITEM lvItem;
+	BOOL bRes;
+	int nItems;
+	int i = 0;
+
+	nItems = ListView_GetItemCount(m_hListView);
+
+	for(i = 0;i < nItems;i++)
+	{
+		lvItem.mask		= LVIF_PARAM;
+		lvItem.iItem	= i;
+		lvItem.iSubItem	= 0;
+		bRes = ListView_GetItem(m_hListView,&lvItem);
+
+		if(bRes)
+		{
+			SetTileViewItemInfo(i,(int)lvItem.lParam);
+		}
+	}
+}
+
+/* TODO: Make this function configurable. */
+void CShellBrowser::SetTileViewItemInfo(int iItem,int iItemInternal)
+{
+	SHFILEINFO shfi;
+	LVTILEINFO lvti;
+	UINT uColumns[2] = {1,2};
+	TCHAR FullFileName[MAX_PATH];
+
+	lvti.cbSize		= sizeof(lvti);
+	lvti.iItem		= iItem;
+	lvti.cColumns	= 2;
+	lvti.puColumns	= uColumns;
+	ListView_SetTileInfo(m_hListView,&lvti);
+
+	QueryFullItemName(iItem,FullFileName);
+
+	SHGetFileInfo(FullFileName,0,
+		&shfi,sizeof(SHFILEINFO),SHGFI_TYPENAME);
+
+	ListView_SetItemText(m_hListView,iItem,1,shfi.szTypeName);
+
+	if((m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) !=
+		FILE_ATTRIBUTE_DIRECTORY)
+	{
+		TCHAR			lpszFileSize[32];
+		ULARGE_INTEGER	lFileSize;
+
+		lFileSize.LowPart = m_pwfdFiles[iItemInternal].nFileSizeLow;
+		lFileSize.HighPart = m_pwfdFiles[iItemInternal].nFileSizeHigh;
+
+		FormatSizeString(lFileSize,lpszFileSize,SIZEOF_ARRAY(lpszFileSize));
+
+		ListView_SetItemText(m_hListView,iItem,2,lpszFileSize);
+	}
+}
+
+void CShellBrowser::UpdateFileSelectionInfo(int iCacheIndex,BOOL Selected)
 {
 	ULARGE_INTEGER	ulFileSize;
 	BOOL			IsFolder;
@@ -47,7 +500,7 @@ void CFolderView::UpdateFileSelectionInfo(int iCacheIndex,BOOL Selected)
 	}
 }
 
-BOOL CFolderView::IsFilenameFiltered(TCHAR *FileName) const
+BOOL CShellBrowser::IsFilenameFiltered(TCHAR *FileName) const
 {
 	if (m_bFilterUseRegex)
 	{
@@ -63,7 +516,7 @@ BOOL CFolderView::IsFilenameFiltered(TCHAR *FileName) const
 	return TRUE;
 }
 
-int CFolderView::QueryDisplayName(int iItem,UINT BufferSize,TCHAR *Buffer)
+int CShellBrowser::QueryDisplayName(int iItem,UINT BufferSize,TCHAR *Buffer)
 {
 	LVITEM lvItem;
 
@@ -77,7 +530,7 @@ int CFolderView::QueryDisplayName(int iItem,UINT BufferSize,TCHAR *Buffer)
 	return lstrlen(Buffer);
 }
 
-HRESULT CFolderView::QueryFullItemName(int iIndex,TCHAR *FullItemPath)
+HRESULT CShellBrowser::QueryFullItemName(int iIndex,TCHAR *FullItemPath)
 {
 	LVITEM			lvItem;
 	BOOL			bRes;
@@ -97,7 +550,7 @@ HRESULT CFolderView::QueryFullItemName(int iIndex,TCHAR *FullItemPath)
 	return E_FAIL;
 }
 
-void CFolderView::QueryFullItemNameInternal(int iItemInternal,TCHAR *szFullFileName)
+void CShellBrowser::QueryFullItemNameInternal(int iItemInternal,TCHAR *szFullFileName)
 {
 	LPITEMIDLIST	pidlComplete = NULL;
 
@@ -108,7 +561,7 @@ void CFolderView::QueryFullItemNameInternal(int iItemInternal,TCHAR *szFullFileN
 	CoTaskMemFree(pidlComplete);
 }
 
-UINT CFolderView::QueryCurrentDirectory(int BufferSize,TCHAR *Buffer)
+UINT CShellBrowser::QueryCurrentDirectory(int BufferSize,TCHAR *Buffer)
 {
 	if(BufferSize < (lstrlen(m_CurDir) + 1))
 	{
@@ -121,12 +574,12 @@ UINT CFolderView::QueryCurrentDirectory(int BufferSize,TCHAR *Buffer)
 	return lstrlen(m_CurDir);
 }
 
-LPITEMIDLIST CFolderView::QueryCurrentDirectoryIdl(void)
+LPITEMIDLIST CShellBrowser::QueryCurrentDirectoryIdl(void)
 {
 	return ILClone(m_pidlDirectory);
 }
 
-HRESULT CFolderView::CreateHistoryPopup(IN HWND hParent,OUT LPITEMIDLIST *pidl,
+HRESULT CShellBrowser::CreateHistoryPopup(IN HWND hParent,OUT LPITEMIDLIST *pidl,
 IN POINT *pt,IN BOOL bBackOrForward)
 {
 	int iSel;
@@ -144,7 +597,7 @@ IN POINT *pt,IN BOOL bBackOrForward)
 	return S_OK;
 }
 
-BOOL CFolderView::IsBackHistory(void)
+BOOL CShellBrowser::IsBackHistory(void)
 {
 	int nBackPathsStored;
 
@@ -156,7 +609,7 @@ BOOL CFolderView::IsBackHistory(void)
 	return TRUE;
 }
 
-BOOL CFolderView::IsForwardHistory(void)
+BOOL CShellBrowser::IsForwardHistory(void)
 {
 	int nForwardPathsStored;
 
@@ -168,32 +621,32 @@ BOOL CFolderView::IsForwardHistory(void)
 	return TRUE;
 }
 
-void CFolderView::GetBackHistory(std::list<LPITEMIDLIST> *lHistory)
+void CShellBrowser::GetBackHistory(std::list<LPITEMIDLIST> *lHistory)
 {
 	return m_pPathManager->GetBackHistory(lHistory);
 }
 
-void CFolderView::GetForwardHistory(std::list<LPITEMIDLIST> *lHistory)
+void CShellBrowser::GetForwardHistory(std::list<LPITEMIDLIST> *lHistory)
 {
 	return m_pPathManager->GetForwardHistory(lHistory);
 }
 
-LPITEMIDLIST CFolderView::RetrieveHistoryItemWithoutUpdate(int iItem)
+LPITEMIDLIST CShellBrowser::RetrieveHistoryItemWithoutUpdate(int iItem)
 {
 	return m_pPathManager->RetrievePathWithoutUpdate(iItem);
 }
 
-LPITEMIDLIST CFolderView::RetrieveHistoryItem(int iItem)
+LPITEMIDLIST CShellBrowser::RetrieveHistoryItem(int iItem)
 {
 	return m_pPathManager->RetrievePath(iItem);
 }
 
-BOOL CFolderView::CanBrowseUp(void)
+BOOL CShellBrowser::CanBrowseUp(void)
 {
 	return !IsNamespaceRoot(m_pidlDirectory);
 }
 
-int CFolderView::SelectFiles(TCHAR *FileNamePattern)
+int CShellBrowser::SelectFiles(TCHAR *FileNamePattern)
 {
 	int iItem;
 	
@@ -210,7 +663,7 @@ int CFolderView::SelectFiles(TCHAR *FileNamePattern)
 	return 0;
 }
 
-int CFolderView::LocateFileItemIndex(const TCHAR *szFileName)
+int CShellBrowser::LocateFileItemIndex(const TCHAR *szFileName)
 {
 	LV_FINDINFO	lvFind;
 	int			iItem;
@@ -230,7 +683,7 @@ int CFolderView::LocateFileItemIndex(const TCHAR *szFileName)
 	return -1;
 }
 
-int CFolderView::LocateFileItemInternalIndex(const TCHAR *szFileName)
+int CShellBrowser::LocateFileItemInternalIndex(const TCHAR *szFileName)
 {
 	LVITEM	lvItem;
 	int		i = 0;
@@ -253,7 +706,7 @@ int CFolderView::LocateFileItemInternalIndex(const TCHAR *szFileName)
 	return -1;
 }
 
-DWORD CFolderView::QueryFileAttributes(int iItem)
+DWORD CShellBrowser::QueryFileAttributes(int iItem)
 {
 	LVITEM lvItem;
 
@@ -265,7 +718,7 @@ DWORD CFolderView::QueryFileAttributes(int iItem)
 	return m_pwfdFiles[(int)lvItem.lParam].dwFileAttributes;
 }
 
-WIN32_FIND_DATA *CFolderView::QueryFileFindData(int iItem)
+WIN32_FIND_DATA *CShellBrowser::QueryFileFindData(int iItem)
 {
 	LVITEM lvItem;
 
@@ -277,7 +730,7 @@ WIN32_FIND_DATA *CFolderView::QueryFileFindData(int iItem)
 	return &m_pwfdFiles[(int)lvItem.lParam];
 }
 
-void CFolderView::DragStarted(int iFirstItem,POINT *ptCursor)
+void CShellBrowser::DragStarted(int iFirstItem,POINT *ptCursor)
 {
 	DraggedFile_t	df;
 	int				iSelected = -1;
@@ -305,14 +758,14 @@ void CFolderView::DragStarted(int iFirstItem,POINT *ptCursor)
 	m_bDragging = TRUE;
 }
 
-void CFolderView::DragStopped(void)
+void CShellBrowser::DragStopped(void)
 {
 	m_DraggedFilesList.clear();
 
 	m_bDragging = FALSE;
 }
 
-void CFolderView::OnListViewGetDisplayInfo(LPARAM lParam)
+void CShellBrowser::OnListViewGetDisplayInfo(LPARAM lParam)
 {
 	NMLVDISPINFO	*pnmv = NULL;
 	LVITEM			*plvItem = NULL;
@@ -363,7 +816,7 @@ void CFolderView::OnListViewGetDisplayInfo(LPARAM lParam)
 	plvItem->mask |= LVIF_DI_SETITEM;
 }
 
-void CFolderView::AddToIconFinderQueue(LVITEM *plvItem)
+void CShellBrowser::AddToIconFinderQueue(LVITEM *plvItem)
 {
 	EnterCriticalSection(&g_icon_cs);
 
@@ -396,7 +849,7 @@ void CFolderView::AddToIconFinderQueue(LVITEM *plvItem)
 	LeaveCriticalSection(&g_icon_cs);
 }
 
-void CFolderView::EmptyIconFinderQueue(void)
+void CShellBrowser::EmptyIconFinderQueue(void)
 {
 	EnterCriticalSection(&g_icon_cs);
 
@@ -462,12 +915,12 @@ BOOL RemoveFromIconFinderQueue(FolderListViewInfo_t *pListViewInfo,HANDLE hStopE
 	return bQueueNotEmpty;
 }
 
-/* What happens when a FolderView is destroyed in the middle of this procedure:
+/* What happens when a ShellBrowser is destroyed in the middle of this procedure:
 As this code only relies on the iItem, pidlFull and hListView members of the FolderListViewInfo_t
-structure, there is no inherent danger in deleting a FolderView in the middle of this code.
+structure, there is no inherent danger in deleting a ShellBrowser in the middle of this code.
 Since the FolderListViewInfo_t structure in use CANNOT be freed or destroyed outside of this code, there is
 no danger in the pidlFull member becoming corrupted whilst this code is running.
-At worst, the iItem, pidlFull and hListView members will become invalid when the FolderView object is
+At worst, the iItem, pidlFull and hListView members will become invalid when the ShellBrowser object is
 destroyed, however the Win32 API will reject the call to ListView_SetItem if the ListView argument
 is invalid, and so this is not expected to be a problem. */
 void CALLBACK FindIconAPC(ULONG_PTR dwParam)
@@ -512,7 +965,7 @@ void CALLBACK FindIconAPC(ULONG_PTR dwParam)
 	}
 }
 
-LPITEMIDLIST CFolderView::QueryItemRelativeIdl(int iItem)
+LPITEMIDLIST CShellBrowser::QueryItemRelativeIdl(int iItem)
 {
 	LVITEM lvItem;
 	BOOL bRet;
@@ -528,7 +981,7 @@ LPITEMIDLIST CFolderView::QueryItemRelativeIdl(int iItem)
 	return NULL;
 }
 
-BOOL CFolderView::CanCreate(void)
+BOOL CShellBrowser::CanCreate(void)
 {
 	LPITEMIDLIST	pidl = NULL;
 	HRESULT			hr;
@@ -546,17 +999,17 @@ BOOL CFolderView::CanCreate(void)
 	return bCanCreate;
 }
 
-void CFolderView::SetDirMonitorId(int iDirMonitorId)
+void CShellBrowser::SetDirMonitorId(int iDirMonitorId)
 {
 	m_iDirMonitorId = iDirMonitorId;
 }
 
-int CFolderView::GetDirMonitorId(void)
+int CShellBrowser::GetDirMonitorId(void)
 {
 	return m_iDirMonitorId;
 }
 
-HRESULT CFolderView::RetrieveItemInfoTip(int iItem,TCHAR *szInfoTip,size_t cchMax)
+HRESULT CShellBrowser::RetrieveItemInfoTip(int iItem,TCHAR *szInfoTip,size_t cchMax)
 {
 	LVITEM	lvItem;
 	BOOL	bItem;
@@ -578,7 +1031,7 @@ HRESULT CFolderView::RetrieveItemInfoTip(int iItem,TCHAR *szInfoTip,size_t cchMa
 	}
 }
 
-int CFolderView::GenerateUniqueItemId(void)
+int CShellBrowser::GenerateUniqueItemId(void)
 {
 	BOOL	bFound = FALSE;
 	int		i = 0;
@@ -622,7 +1075,7 @@ int CFolderView::GenerateUniqueItemId(void)
 	}
 }
 
-void CFolderView::PositionDroppedItems(void)
+void CShellBrowser::PositionDroppedItems(void)
 {
 	std::list<DroppedFile_t>::iterator	itr;
 	BOOL bDropItemSet = FALSE;
@@ -797,7 +1250,7 @@ void CFolderView::PositionDroppedItems(void)
 	}
 }
 
-int CFolderView::DetermineItemSortedPosition(LPARAM lParam)
+int CShellBrowser::DetermineItemSortedPosition(LPARAM lParam)
 {
 	LVITEM	lvItem;
 	BOOL	bItem;
@@ -837,7 +1290,7 @@ int CFolderView::DetermineItemSortedPosition(LPARAM lParam)
 	return i - 1;
 }
 
-int CFolderView::SortItems(LPARAM lParam1,LPARAM lParam2)
+int CShellBrowser::SortItems(LPARAM lParam1,LPARAM lParam2)
 {
 	int iSort=DetermineRelativeItemPositions(lParam1,lParam2);
 
@@ -850,7 +1303,7 @@ int CFolderView::SortItems(LPARAM lParam1,LPARAM lParam2)
 	return iSort;
 }
 
-int CFolderView::DetermineRelativeItemPositions(LPARAM lParam1,LPARAM lParam2)
+int CShellBrowser::DetermineRelativeItemPositions(LPARAM lParam1,LPARAM lParam2)
 {
 	switch(m_SortMode)
 	{
@@ -904,7 +1357,7 @@ int CFolderView::DetermineRelativeItemPositions(LPARAM lParam1,LPARAM lParam2)
 	return 0;
 }
 
-BOOL CFolderView::IsFileReal(int iItem)
+BOOL CShellBrowser::IsFileReal(int iItem)
 {
 	LVITEM	lvItem;
 	lvItem.mask	   =LVIF_PARAM;
@@ -917,17 +1370,17 @@ BOOL CFolderView::IsFileReal(int iItem)
 	return FALSE;
 }
 
-BOOL CFolderView::GhostItem(int iItem)
+BOOL CShellBrowser::GhostItem(int iItem)
 {
 	return GhostItemInternal(iItem,TRUE);
 }
 
-BOOL CFolderView::DeghostItem(int iItem)
+BOOL CShellBrowser::DeghostItem(int iItem)
 {
 	return GhostItemInternal(iItem,FALSE);
 }
 
-BOOL CFolderView::GhostItemInternal(int iItem,BOOL bGhost)
+BOOL CShellBrowser::GhostItemInternal(int iItem,BOOL bGhost)
 {
 	LVITEM	lvItem;
 	BOOL	bRet;
@@ -957,7 +1410,7 @@ BOOL CFolderView::GhostItemInternal(int iItem,BOOL bGhost)
 	return TRUE;
 }
 
-void CFolderView::RemoveFilteredItems(void)
+void CShellBrowser::RemoveFilteredItems(void)
 {
 	LVITEM			lvItem;
 	int				nItems;
@@ -984,7 +1437,7 @@ void CFolderView::RemoveFilteredItems(void)
 	SendMessage(m_hOwner,WM_USER_UPDATEWINDOWS,0,0);
 }
 
-void CFolderView::RemoveFilteredItem(int iItem,int iItemInternal)
+void CShellBrowser::RemoveFilteredItem(int iItem,int iItemInternal)
 {
 	ULARGE_INTEGER	ulFileSize;
 
@@ -1012,38 +1465,38 @@ void CFolderView::RemoveFilteredItem(int iItem,int iItemInternal)
 	m_FilteredItemsList.push_back(iItemInternal);
 }
 
-int CFolderView::QueryNumItems(void)
+int CShellBrowser::QueryNumItems(void)
 {
 	return m_nTotalItems;
 }
 
-int CFolderView::QueryNumSelectedFiles(void)
+int CShellBrowser::QueryNumSelectedFiles(void)
 {
 	return m_NumFilesSelected;
 }
 
-int CFolderView::QueryNumSelectedFolders(void)
+int CShellBrowser::QueryNumSelectedFolders(void)
 {
 	return m_NumFoldersSelected;
 }
 
-int CFolderView::QueryNumSelected(void)
+int CShellBrowser::QueryNumSelected(void)
 {
 	return m_NumFilesSelected + m_NumFoldersSelected;
 }
 
-ULARGE_INTEGER CFolderView::QuerySelectionSize()
+ULARGE_INTEGER CShellBrowser::QuerySelectionSize()
 {
 	return m_ulFileSelectionSize;
 }
 
-void CFolderView::DetermineFolderVirtual(LPITEMIDLIST pidlDirectory)
+void CShellBrowser::DetermineFolderVirtual(LPITEMIDLIST pidlDirectory)
 {
 	TCHAR szParsingPath[MAX_PATH];
 	m_bVirtualFolder=!SHGetPathFromIDList(pidlDirectory,szParsingPath);
 }
 
-void CFolderView::SetFilterPattern(TCHAR *szFilterPattern)
+void CShellBrowser::SetFilterPattern(TCHAR *szFilterPattern)
 {
 	StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),szFilterPattern);
 
@@ -1062,23 +1515,23 @@ void CFolderView::SetFilterPattern(TCHAR *szFilterPattern)
 	}
 }
 
-void CFolderView::GetFilterPattern(TCHAR *szFilterPattern,int cchMax)
+void CShellBrowser::GetFilterPattern(TCHAR *szFilterPattern,int cchMax)
 {
 	StringCchCopy(szFilterPattern,cchMax,m_szFilterPattern);
 }
 
-void CFolderView::ApplyFilter(BOOL bFilterStatus)
+void CShellBrowser::ApplyFilter(BOOL bFilterStatus)
 {
 	m_bApplyFilter = bFilterStatus;
 	UpdateFiltering();
 }
 
-BOOL CFolderView::GetFilterStatus(void)
+BOOL CShellBrowser::GetFilterStatus(void)
 {
 	return m_bApplyFilter;
 }
 
-void CFolderView::UpdateFiltering(void)
+void CShellBrowser::UpdateFiltering(void)
 {
 	UnfilterAllItems();
 
@@ -1097,7 +1550,7 @@ void CFolderView::UpdateFiltering(void)
 	}
 }
 
-void CFolderView::UnfilterAllItems(void)
+void CShellBrowser::UnfilterAllItems(void)
 {
 	std::list<int>::iterator	itr;
 	AwaitingAdd_t		AwaitingAdd;
@@ -1119,7 +1572,7 @@ void CFolderView::UnfilterAllItems(void)
 	SendMessage(m_hOwner,WM_USER_UPDATEWINDOWS,0,0);
 }
 
-void CFolderView::VerifySortMode(void)
+void CShellBrowser::VerifySortMode(void)
 {
 	std::list<Column_t> *pActiveColumnList=GetCurrentColumnsList();
 
@@ -1138,20 +1591,20 @@ void CFolderView::VerifySortMode(void)
 
 }
 
-BOOL CFolderView::ToggleSortAscending(void)
+BOOL CShellBrowser::ToggleSortAscending(void)
 {
 	m_bSortAscending = !m_bSortAscending;
 	return m_bSortAscending;
 }
 
-BOOL CFolderView::ToggleAutoArrange(void)
+BOOL CShellBrowser::ToggleAutoArrange(void)
 {
 	m_bAutoArrange = !m_bAutoArrange;
 	NListView::SetAutoArrange(m_hListView,m_bAutoArrange);
 	return m_bAutoArrange;
 }
 
-void CFolderView::ResetFolderMemoryAllocations(void)
+void CShellBrowser::ResetFolderMemoryAllocations(void)
 {
 	HIMAGELIST himl;
 	HIMAGELIST himlOld;
@@ -1208,12 +1661,12 @@ void CFolderView::ResetFolderMemoryAllocations(void)
 	m_AwaitingAddList.clear();
 }
 
-BOOL CFolderView::QueryDragging(void)
+BOOL CShellBrowser::QueryDragging(void)
 {
 	return m_bPerformingDrag;
 }
 
-void CFolderView::SetTerminationStatus(void)
+void CShellBrowser::SetTerminationStatus(void)
 {
 	EmptyIconFinderQueue();
 	EmptyThumbnailsQueue();
@@ -1222,7 +1675,7 @@ void CFolderView::SetTerminationStatus(void)
 	m_bNotifiedOfTermination=true;
 }
 
-void CFolderView::QueryCurrentSortModes(std::list<int> *pSortModes)
+void CShellBrowser::QueryCurrentSortModes(std::list<int> *pSortModes)
 {
 	for (auto itr=m_pActiveColumnList->begin(); itr!=m_pActiveColumnList->end(); itr++)
 	{
@@ -1231,7 +1684,7 @@ void CFolderView::QueryCurrentSortModes(std::list<int> *pSortModes)
 	}
 }
 
-void CFolderView::ExportCurrentColumns(std::list<Column_t> &Columns)
+void CShellBrowser::ExportCurrentColumns(std::list<Column_t> &Columns)
 {
 	int iColumn = 0;
 	for (auto itr=m_pActiveColumnList->begin(); itr!=m_pActiveColumnList->end(); itr++)
@@ -1246,7 +1699,7 @@ void CFolderView::ExportCurrentColumns(std::list<Column_t> &Columns)
 	Columns=*m_pActiveColumnList;
 }
 
-void CFolderView::ImportColumns(const std::list<Column_t> &Columns,const bool bColumnsSwapped)
+void CShellBrowser::ImportColumns(const std::list<Column_t> &Columns,const bool bColumnsSwapped)
 {
 	int iColumn=0;
 	bool bResortFolder=false;
@@ -1303,7 +1756,7 @@ void CFolderView::ImportColumns(const std::list<Column_t> &Columns,const bool bC
 }
 
 
-void CFolderView::QueueRename(LPCITEMIDLIST pidlItem)
+void CShellBrowser::QueueRename(LPCITEMIDLIST pidlItem)
 {
 	TCHAR szItem[MAX_PATH];
 	LPITEMIDLIST pidlComplete = NULL;
@@ -1345,7 +1798,7 @@ void CFolderView::QueueRename(LPCITEMIDLIST pidlItem)
 	}
 }
 
-void CFolderView::SelectItems(const std::list<std::wstring> &PastedFileList)
+void CShellBrowser::SelectItems(const std::list<std::wstring> &PastedFileList)
 {
 	int i = 0;
 
@@ -1378,7 +1831,7 @@ void CFolderView::SelectItems(const std::list<std::wstring> &PastedFileList)
 /* Refreshes all icons in the current
 window. This may be needed when a file
 association changes, for example. */
-void CFolderView::RefreshAllIcons(void)
+void CShellBrowser::RefreshAllIcons(void)
 {
 	LVITEM lvItem;
 	int i = 0;
@@ -1399,7 +1852,7 @@ void CFolderView::RefreshAllIcons(void)
 	}
 }
 
-void CFolderView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
+void CShellBrowser::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 {
 	if (CompareVirtualFolders(m_CurDir,CSIDL_DRIVES))
 	{
@@ -1467,7 +1920,7 @@ void CFolderView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 	}
 }
 
-void CFolderView::UpdateDriveIcon(TCHAR *szDrive)
+void CShellBrowser::UpdateDriveIcon(TCHAR *szDrive)
 {
 	LPITEMIDLIST			pidlDrive = NULL;
 	LPITEMIDLIST			pidlItem = NULL;
@@ -1530,7 +1983,7 @@ void CFolderView::UpdateDriveIcon(TCHAR *szDrive)
 	}
 }
 
-void CFolderView::RemoveDrive(TCHAR *szDrive)
+void CShellBrowser::RemoveDrive(TCHAR *szDrive)
 {
 	LVITEM lvItem;
 	int iItemInternal = -1;
@@ -1557,12 +2010,12 @@ void CFolderView::RemoveDrive(TCHAR *szDrive)
 		RemoveItem(iItemInternal);
 }
 
-int CFolderView::GetFolderIndex(void)
+int CShellBrowser::GetFolderIndex(void)
 {
 	return m_iUniqueFolderIndex;
 }
 
-std::list<Column_t>* CFolderView::GetCurrentColumnsList()
+std::list<Column_t>* CShellBrowser::GetCurrentColumnsList()
 {
 	if (CompareVirtualFolders(m_CurDir,CSIDL_DRIVES))
 		return &m_MyComputerColumnList;
@@ -1577,4 +2030,3 @@ std::list<Column_t>* CFolderView::GetCurrentColumnsList()
 	else 
 		return &m_RealFolderColumnList;
 }
-

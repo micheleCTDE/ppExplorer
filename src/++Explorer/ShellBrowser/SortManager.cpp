@@ -9,23 +9,23 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include "FolderView.h"
+#include "ShellBrowser.h"
 #include "../Helper/Macros.h"
 
 
 int CALLBACK SortStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 {
-	CFolderView	*pFolderView = (CFolderView *)lParamSort;
-	return pFolderView->SortItems(lParam1,lParam2);
+	CShellBrowser	*pShellBrowser = (CShellBrowser *)lParamSort;
+	return pShellBrowser->SortItems(lParam1,lParam2);
 }
 
 int CALLBACK SortByNameStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 {
-	CFolderView	*pFolderView=(CFolderView *)lParamSort;
-	return pFolderView->SortByName(lParam1,lParam2);
+	CShellBrowser	*pShellBrowser=(CShellBrowser *)lParamSort;
+	return pShellBrowser->SortByName(lParam1,lParam2);
 }
 
-int CALLBACK CFolderView::SortByName(LPARAM lParam1,LPARAM lParam2)
+int CALLBACK CShellBrowser::SortByName(LPARAM lParam1,LPARAM lParam2)
 {
 	WIN32_FIND_DATA	*File1 = &m_pwfdFiles[(int)lParam1];
 	WIN32_FIND_DATA	*File2 = &m_pwfdFiles[(int)lParam2];
@@ -45,11 +45,11 @@ int CALLBACK CFolderView::SortByName(LPARAM lParam1,LPARAM lParam2)
 
 int CALLBACK SortBySizeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 {
-	CFolderView	*pFolderView=(CFolderView *)lParamSort;
-	return pFolderView->SortBySize(lParam1,lParam2);
+	CShellBrowser	*pShellBrowser=(CShellBrowser *)lParamSort;
+	return pShellBrowser->SortBySize(lParam1,lParam2);
 }
 
-int CALLBACK CFolderView::SortBySize(LPARAM lParam1,LPARAM lParam2)
+int CALLBACK CShellBrowser::SortBySize(LPARAM lParam1,LPARAM lParam2)
 {
 	WIN32_FIND_DATA	*File1 = &m_pwfdFiles[(int)lParam1];
 	WIN32_FIND_DATA	*File2 = &m_pwfdFiles[(int)lParam2];
@@ -80,11 +80,11 @@ int CALLBACK CFolderView::SortBySize(LPARAM lParam1,LPARAM lParam2)
 
 int CALLBACK SortByTypeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 {
-	CFolderView	*pFolderView=(CFolderView *)lParamSort;
-	return pFolderView->SortByType(lParam1,lParam2);
+	CShellBrowser	*pShellBrowser=(CShellBrowser *)lParamSort;
+	return pShellBrowser->SortByType(lParam1,lParam2);
 }
 
-int CALLBACK CFolderView::SortByType(LPARAM lParam1,LPARAM lParam2)
+int CALLBACK CShellBrowser::SortByType(LPARAM lParam1,LPARAM lParam2)
 {
 	WIN32_FIND_DATA	*File1 = &m_pwfdFiles[(int)lParam1];
 	WIN32_FIND_DATA	*File2 = &m_pwfdFiles[(int)lParam2];
@@ -115,11 +115,11 @@ int CALLBACK CFolderView::SortByType(LPARAM lParam1,LPARAM lParam2)
 
 int CALLBACK SortByDateModifiedStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 {
-	CFolderView	*pFolderView=(CFolderView *)lParamSort;
-	return pFolderView->SortByDateModified(lParam1,lParam2);
+	CShellBrowser	*pShellBrowser=(CShellBrowser *)lParamSort;
+	return pShellBrowser->SortByDateModified(lParam1,lParam2);
 }
 
-int CALLBACK CFolderView::SortByDateModified(LPARAM lParam1,LPARAM lParam2)
+int CALLBACK CShellBrowser::SortByDateModified(LPARAM lParam1,LPARAM lParam2)
 {
 	BOOL IsFolder1=(m_pwfdFiles[lParam1].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
 	BOOL IsFolder2=(m_pwfdFiles[lParam2].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
@@ -138,11 +138,11 @@ int CALLBACK CFolderView::SortByDateModified(LPARAM lParam1,LPARAM lParam2)
 
 int CALLBACK SortByTotalSizeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 {
-	CFolderView	*pFolderView=(CFolderView *)lParamSort;
-	return pFolderView->SortByTotalSize(lParam1,lParam2,TRUE);
+	CShellBrowser	*pShellBrowser=(CShellBrowser *)lParamSort;
+	return pShellBrowser->SortByTotalSize(lParam1,lParam2,TRUE);
 }
 
-int CALLBACK CFolderView::SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL bTotalSize)
+int CALLBACK CShellBrowser::SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL bTotalSize)
 {
 	IShellFolder	*pShellFolder1 = NULL;
 	IShellFolder	*pShellFolder2 = NULL;
@@ -198,17 +198,17 @@ int CALLBACK CFolderView::SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL bTo
 
 int CALLBACK SortByFreeSpaceStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 {
-	CFolderView	*pFolderView=(CFolderView *)lParamSort;
-	return pFolderView->SortByTotalSize(lParam1,lParam2,FALSE);
+	CShellBrowser	*pShellBrowser=(CShellBrowser *)lParamSort;
+	return pShellBrowser->SortByTotalSize(lParam1,lParam2,FALSE);
 }
 
 int CALLBACK SortByShortNameStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 {
-	CFolderView	*pFolderView=(CFolderView *)lParamSort;
-	return pFolderView->SortByShortName(lParam1,lParam2);
+	CShellBrowser	*pShellBrowser=(CShellBrowser *)lParamSort;
+	return pShellBrowser->SortByShortName(lParam1,lParam2);
 }
 
-int CALLBACK CFolderView::SortByShortName(LPARAM lParam1,LPARAM lParam2)
+int CALLBACK CShellBrowser::SortByShortName(LPARAM lParam1,LPARAM lParam2)
 {
 	WIN32_FIND_DATA	*File1 = &m_pwfdFiles[(int)lParam1];
 	WIN32_FIND_DATA	*File2 = &m_pwfdFiles[(int)lParam2];
@@ -240,11 +240,11 @@ int CALLBACK CFolderView::SortByShortName(LPARAM lParam1,LPARAM lParam2)
 
 int CALLBACK SortByOwnerStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 {
-	CFolderView	*pFolderView=(CFolderView *)lParamSort;
-	return pFolderView->SortByOwner(lParam1,lParam2);
+	CShellBrowser	*pShellBrowser=(CShellBrowser *)lParamSort;
+	return pShellBrowser->SortByOwner(lParam1,lParam2);
 }
 
-int CALLBACK CFolderView::SortByOwner(LPARAM lParam1,LPARAM lParam2)
+int CALLBACK CShellBrowser::SortByOwner(LPARAM lParam1,LPARAM lParam2)
 {
 	WIN32_FIND_DATA	*File1 = &m_pwfdFiles[(int)lParam1];
 	WIN32_FIND_DATA	*File2 = &m_pwfdFiles[(int)lParam2];
@@ -274,11 +274,11 @@ int CALLBACK CFolderView::SortByOwner(LPARAM lParam1,LPARAM lParam2)
 
 int CALLBACK SortByVirtualTypeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 {
-	CFolderView	*pFolderView=(CFolderView *)lParamSort;
-	return pFolderView->SortByVirtualType(lParam1,lParam2);
+	CShellBrowser	*pShellBrowser=(CShellBrowser *)lParamSort;
+	return pShellBrowser->SortByVirtualType(lParam1,lParam2);
 }
 
-int CALLBACK CFolderView::SortByVirtualType(LPARAM lParam1,LPARAM lParam2)
+int CALLBACK CShellBrowser::SortByVirtualType(LPARAM lParam1,LPARAM lParam2)
 {
 	STRRET str;
 	IShellFolder *pShellFolder = NULL;
@@ -330,7 +330,7 @@ int CALLBACK CFolderView::SortByVirtualType(LPARAM lParam1,LPARAM lParam2)
 	}
 }
 
-HRESULT CFolderView::SortFolder(UINT SortMode)
+HRESULT CShellBrowser::SortFolder(UINT SortMode)
 {
 	m_SortMode=SortMode;
 	SendMessage(m_hListView,LVM_SORTITEMS,(WPARAM)this,(LPARAM)SortStub);

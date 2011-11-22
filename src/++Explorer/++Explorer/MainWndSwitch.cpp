@@ -91,7 +91,7 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 			/* Runs in the context of the main thread. Either occurs after the specified tab index
 			has been freed (in which case nothing happens), or before. */
 			if (m_bTabsMap[(int)wParam])
-				m_pFolderView[wParam]->DirectoryAltered();
+				m_pShellBrowser[wParam]->DirectoryAltered();
 			break;
 
 		case WM_USER_TREEVIEW_GAINEDFOCUS:
@@ -439,35 +439,35 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			break;
 
 		case IDM_VIEW_EXTRALARGEICONS:
-			m_pFolderView[m_iCurrTabId]->SetCurrentViewMode(VM_EXTRALARGEICONS);
+			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_EXTRALARGEICONS);
 			break;
 
 		case IDM_VIEW_LARGEICONS:
-			m_pFolderView[m_iCurrTabId]->SetCurrentViewMode(VM_LARGEICONS);
+			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_LARGEICONS);
 			break;
 
 		case IDM_VIEW_ICONS:
-			m_pFolderView[m_iCurrTabId]->SetCurrentViewMode(VM_ICONS);
+			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_ICONS);
 			break;
 
 		case IDM_VIEW_SMALLICONS:
-			m_pFolderView[m_iCurrTabId]->SetCurrentViewMode(VM_SMALLICONS);
+			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_SMALLICONS);
 			break;
 
 		case IDM_VIEW_LIST:
-			m_pFolderView[m_iCurrTabId]->SetCurrentViewMode(VM_LIST);
+			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_LIST);
 			break;
 
 		case IDM_VIEW_DETAILS:
-			m_pFolderView[m_iCurrTabId]->SetCurrentViewMode(VM_DETAILS);
+			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_DETAILS);
 			break;
 
 		case IDM_VIEW_THUMBNAILS:
-			m_pFolderView[m_iCurrTabId]->SetCurrentViewMode(VM_THUMBNAILS);
+			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_THUMBNAILS);
 			break;
 
 		case IDM_VIEW_TILES:
-			m_pFolderView[m_iCurrTabId]->SetCurrentViewMode(VM_TILES);
+			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_TILES);
 			break;
 
 		case IDM_FILTER_FILTERRESULTS:
@@ -850,7 +850,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			break;
 
 		case TOOLBAR_VIEWS:
-			m_pFolderView[m_iCurrTabId]->SetCurrentViewMode(VM_DETAILS);
+			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_DETAILS);
 			break;
 
 		/* Messages from the context menu that
@@ -943,7 +943,7 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 		case LVN_ITEMCHANGING:
 			{
 				UINT uViewMode;
-				m_pFolderView[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
+				m_pShellBrowser[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
 				if(uViewMode == VM_LIST)
 				{
 					if(m_bBlockNext)

@@ -160,7 +160,6 @@
     <ClCompile Include="DirectoryModificationHandler.cpp" />
     <ClCompile Include="HandleThumbnails.cpp" />
     <ClCompile Include="iDropTarget.cpp" />
-    <ClCompile Include="iFolderView.cpp" />
     <ClCompile Include="iPathManager.cpp" />
     <ClCompile Include="iShellBrowser.cpp" />
     <ClCompile Include="SortManager.cpp" />
@@ -172,7 +171,7 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="FolderView.h" />
+    <ClInclude Include="ShellBrowser.h" />
     <ClInclude Include="iPathManager.h" />
     <ClInclude Include="stdafx.h" />
   </ItemGroup>

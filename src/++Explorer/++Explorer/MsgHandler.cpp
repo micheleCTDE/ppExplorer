@@ -741,7 +741,7 @@ void Explorerplusplus::OnTabCtrlGetDispInfo(LPARAM lParam)
 		tcItem.mask = TCIF_PARAM;
 		TabCtrl_GetItem(m_hTabCtrl,nmhdr->idFrom,&tcItem);
 
-		m_pFolderView[(int)tcItem.lParam]->QueryCurrentDirectory(SIZEOF_ARRAY(szTabToolTip),
+		m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectory(SIZEOF_ARRAY(szTabToolTip),
 			szTabToolTip);
 		lpnmtdi->lpszText = szTabToolTip;
 	}
@@ -769,13 +769,13 @@ void Explorerplusplus::OnDrawClipboard(void)
 				// Only deghost the items if the tab they are/were in still exists
 				if (m_bTabsMap[m_iCutTabInternal])
 				{
-					int iItem=m_pFolderView[m_iCutTabInternal]->LocateFileItemIndex(strFile.c_str());
+					int iItem=m_pShellBrowser[m_iCutTabInternal]->LocateFileItemIndex(strFile.c_str());
 
 					/* It is possible that the ghosted file does NOT exist within the current folder.
 					This is the case when (for example), a file is cut, and the folder is changed, 
 					in which case the item is no longer available. */
 					if (iItem!=-1)
-						m_pFolderView[m_iCutTabInternal]->DeghostItem(iItem);
+						m_pShellBrowser[m_iCutTabInternal]->DeghostItem(iItem);
 				}
 			}
 
@@ -823,19 +823,19 @@ void Explorerplusplus::HandleDirectoryMonitoring(int iTabId)
 	TCHAR				szRecycleBin[MAX_PATH];
 	int					iDirMonitorId;
 
-	iDirMonitorId		= m_pFolderView[iTabId]->GetDirMonitorId();
+	iDirMonitorId		= m_pShellBrowser[iTabId]->GetDirMonitorId();
 			
 	/* Stop monitoring the directory that was browsed from. */
 	m_pDirMon->StopDirectoryMonitor(iDirMonitorId);
 
-	m_pFolderView[iTabId]->QueryCurrentDirectory(SIZEOF_ARRAY(szDirectoryToWatch),
+	m_pShellBrowser[iTabId]->QueryCurrentDirectory(SIZEOF_ARRAY(szDirectoryToWatch),
 		szDirectoryToWatch);
 
 	GetVirtualFolderParsingPath(CSIDL_BITBUCKET,szRecycleBin);
 
 	/* Don't watch virtual folders (the 'recycle bin' may be an
 	exception to this). */
-	if(m_pFolderView[iTabId]->m_bVirtualFolder)
+	if(m_pShellBrowser[iTabId]->m_bVirtualFolder)
 	{
 		iDirMonitorId = -1;
 	}
@@ -844,7 +844,7 @@ void Explorerplusplus::HandleDirectoryMonitoring(int iTabId)
 		pDirectoryAltered = (DirectoryAltered_t *)malloc(sizeof(DirectoryAltered_t));
 
 		pDirectoryAltered->iIndex		= iTabId;
-		pDirectoryAltered->iFolderIndex	= m_pFolderView[iTabId]->GetFolderIndex();
+		pDirectoryAltered->iFolderIndex	= m_pShellBrowser[iTabId]->GetFolderIndex();
 		pDirectoryAltered->pData		= this;
 
 		/* Start monitoring the directory that was opened. */
@@ -852,7 +852,7 @@ void Explorerplusplus::HandleDirectoryMonitoring(int iTabId)
 		DirectoryAlteredCallback,FALSE,(void *)pDirectoryAltered);
 	}
 
-	m_pFolderView[iTabId]->SetDirMonitorId(iDirMonitorId);
+	m_pShellBrowser[iTabId]->SetDirMonitorId(iDirMonitorId);
 }
 
 void Explorerplusplus::OnTbnDropDown(LPARAM lParam)
@@ -979,7 +979,7 @@ void Explorerplusplus::CycleViewState(BOOL bCycleForward)
 	UINT	uViewMode;
 	UINT	uNewViewMode;
 
-	m_pFolderView[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
+	m_pShellBrowser[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
 
 	std::list<ViewMode_t>::iterator itr;
 
@@ -1016,7 +1016,7 @@ void Explorerplusplus::CycleViewState(BOOL bCycleForward)
 
 	uNewViewMode = itr->uViewMode;
 
-	m_pFolderView[m_iCurrTabId]->SetCurrentViewMode(uNewViewMode);
+	m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(uNewViewMode);
 }
 
 void Explorerplusplus::ShowToolbarViewsDropdown(void)
@@ -1039,10 +1039,10 @@ void Explorerplusplus::OnSortByAscending(bool bSortAscending)
 	if (bSortAscending!=m_pActiveShellBrowser->m_bSortAscending)
 	{
 		m_pActiveShellBrowser->m_bSortAscending=bSortAscending;
-		int SortMode=m_pFolderView[m_iCurrTabId]->m_SortMode;
+		int SortMode=m_pShellBrowser[m_iCurrTabId]->m_SortMode;
 
 		/* It is quicker to re-sort the folder than refresh it. */
-		m_pFolderView[m_iCurrTabId]->SortFolder(SortMode);
+		m_pShellBrowser[m_iCurrTabId]->SortFolder(SortMode);
 	}
 }
 
@@ -1641,7 +1641,7 @@ void Explorerplusplus::OnAssocChanged(void)
 
 		iIndex = (int)tcItem.lParam;
 
-		m_pFolderView[iIndex]->RefreshAllIcons();
+		m_pShellBrowser[iIndex]->RefreshAllIcons();
 	}
 	m_pMyTreeView->RefreshAllIcons();
 
@@ -1852,11 +1852,11 @@ int Explorerplusplus::GetViewModeMenuStringId(UINT uViewMode)
 
 void Explorerplusplus::OnSortBy(const int iSortMode)
 {
-	int iCurrentSortMode=m_pFolderView[m_iCurrTabId]->m_SortMode;
+	int iCurrentSortMode=m_pShellBrowser[m_iCurrTabId]->m_SortMode;
 	if(iSortMode==iCurrentSortMode)
 		m_pActiveShellBrowser->ToggleSortAscending();
 
-	m_pFolderView[m_iCurrTabId]->SortFolder(iSortMode);
+	m_pShellBrowser[m_iCurrTabId]->SortFolder(iSortMode);
 }
 
 void Explorerplusplus::OnNavigateUp(void)

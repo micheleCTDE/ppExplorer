@@ -3,10 +3,10 @@
 #include "../Helper/Macros.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/ShellHelper.h"
-#include "FolderView.h"
+#include "ShellBrowser.h"
 
 
-void CFolderView::SetColumnData(int ColumnId,int iItem,int iColumnIndex)
+void CShellBrowser::SetColumnData(int ColumnId,int iItem,int iColumnIndex)
 {
 	switch(ColumnId)
 	{
@@ -83,22 +83,22 @@ void CFolderView::SetColumnData(int ColumnId,int iItem,int iColumnIndex)
 
 void CALLBACK SetAllColumnDataAPC(ULONG_PTR dwParam)
 {
-	CFolderView *pFolderView;
+	CShellBrowser *pShellBrowser;
 
-	pFolderView = (CFolderView *)dwParam;
+	pShellBrowser = (CShellBrowser *)dwParam;
 
-	pFolderView->SetAllColumnData();
-	pFolderView->Release();
+	pShellBrowser->SetAllColumnData();
+	pShellBrowser->Release();
 }
 
-void CFolderView::EmptyColumnQueue(void)
+void CShellBrowser::EmptyColumnQueue(void)
 {
 	EnterCriticalSection(&m_column_cs);
 	m_pColumnInfoList.clear();
 	LeaveCriticalSection(&m_column_cs);
 }
 
-BOOL CFolderView::RemoveFromColumnQueue(int *iItem)
+BOOL CShellBrowser::RemoveFromColumnQueue(int *iItem)
 {
 	BOOL bQueueNotEmpty;
 
@@ -122,7 +122,7 @@ BOOL CFolderView::RemoveFromColumnQueue(int *iItem)
 	return bQueueNotEmpty;
 }
 
-int CFolderView::SetAllColumnData(void)
+int CShellBrowser::SetAllColumnData(void)
 {
 	int	iItem;
 	BOOL bQueueNotEmpty = RemoveFromColumnQueue(&iItem);
@@ -152,14 +152,14 @@ int CFolderView::SetAllColumnData(void)
 	return 1;
 }
 
-void CFolderView::EmptyFolderQueue(void)
+void CShellBrowser::EmptyFolderQueue(void)
 {
 	EnterCriticalSection(&m_folder_cs);
 	m_pFolderInfoList.clear();
 	LeaveCriticalSection(&m_folder_cs);
 }
 
-BOOL CFolderView::RemoveFromFolderQueue(int *iItem)
+BOOL CShellBrowser::RemoveFromFolderQueue(int *iItem)
 {
 	BOOL bQueueNotEmpty;
 
@@ -193,7 +193,7 @@ BOOL CFolderView::RemoveFromFolderQueue(int *iItem)
 	return bQueueNotEmpty;
 }
 
-int CFolderView::SetNameColumnData(HWND hListView,int iItem,int iColumn)
+int CShellBrowser::SetNameColumnData(HWND hListView,int iItem,int iColumn)
 {
 	LVITEM	File;
 	BOOL	bItem;
@@ -212,7 +212,7 @@ int CFolderView::SetNameColumnData(HWND hListView,int iItem,int iColumn)
 	return m_nTotalItems;
 }
 
-int CFolderView::SetSizeColumnData(HWND hListView,int iItem,int iColumn)
+int CShellBrowser::SetSizeColumnData(HWND hListView,int iItem,int iColumn)
 {
 	LVITEM lvItem;
 	TCHAR	lpszFileSize[32];
@@ -238,7 +238,7 @@ int CFolderView::SetSizeColumnData(HWND hListView,int iItem,int iColumn)
 	return m_nTotalItems;
 }
 
-int CFolderView::SetTypeColumnData(HWND hListView,int iItem,int iColumn)
+int CShellBrowser::SetTypeColumnData(HWND hListView,int iItem,int iColumn)
 {
 	SHFILEINFO shfi;
 	TCHAR FullFileName[MAX_PATH];
@@ -253,7 +253,7 @@ int CFolderView::SetTypeColumnData(HWND hListView,int iItem,int iColumn)
 	return m_nTotalItems;
 }
 
-void CFolderView::SetVirtualTypeColumnData(int iItem,int iColumn)
+void CShellBrowser::SetVirtualTypeColumnData(int iItem,int iColumn)
 {
 	LPITEMIDLIST pidlComplete	= NULL;
 	LVITEM lvItem;
@@ -277,7 +277,7 @@ void CFolderView::SetVirtualTypeColumnData(int iItem,int iColumn)
 	}
 }
 
-void CFolderView::SetTotalSizeColumnData(int iItem,int iColumn,BOOL bTotalSize)
+void CShellBrowser::SetTotalSizeColumnData(int iItem,int iColumn,BOOL bTotalSize)
 {
 	LPITEMIDLIST pidlComplete	= NULL;
 	IShellFolder *pShellFolder	= NULL;
@@ -346,7 +346,7 @@ void CFolderView::SetTotalSizeColumnData(int iItem,int iColumn,BOOL bTotalSize)
 	}
 }
 
-void CFolderView::SetFileSystemColumnData(int iItem,int iColumn)
+void CShellBrowser::SetFileSystemColumnData(int iItem,int iColumn)
 {
 	LPITEMIDLIST pidlComplete	= NULL;
 	IShellFolder *pShellFolder	= NULL;
@@ -399,7 +399,7 @@ void CFolderView::SetFileSystemColumnData(int iItem,int iColumn)
 	}
 }
 
-int CFolderView::SetDateModifiedColumnData(HWND hListView,int iItem,int iColumn)
+int CShellBrowser::SetDateModifiedColumnData(HWND hListView,int iItem,int iColumn)
 {
 	LVITEM File;
 	TCHAR lpszFileTime[64];
@@ -429,7 +429,7 @@ int CFolderView::SetDateModifiedColumnData(HWND hListView,int iItem,int iColumn)
 	return m_nTotalItems;
 }
 
-int CFolderView::SetAttributeColumnData(HWND hListView,int iItem,int iColumn)
+int CShellBrowser::SetAttributeColumnData(HWND hListView,int iItem,int iColumn)
 {
 	TCHAR lpszAttributes[32];
 	TCHAR FullFileName[MAX_PATH];
@@ -448,7 +448,7 @@ int CFolderView::SetAttributeColumnData(HWND hListView,int iItem,int iColumn)
 	return m_nTotalItems;
 }
 
-int CFolderView::SetShortNameColumnData(HWND hListView,int iItem,int iColumn)
+int CShellBrowser::SetShortNameColumnData(HWND hListView,int iItem,int iColumn)
 {
 	LVITEM File;
 	BOOL bItem;
@@ -473,7 +473,7 @@ int CFolderView::SetShortNameColumnData(HWND hListView,int iItem,int iColumn)
 	return m_nTotalItems;
 }
 
-int CFolderView::SetOwnerColumnData(HWND hListView,int iItem,int iColumn)
+int CShellBrowser::SetOwnerColumnData(HWND hListView,int iItem,int iColumn)
 {
 	TCHAR FullFileName[MAX_PATH];
 	TCHAR szOwner[512] = EMPTY_STRING;
@@ -491,7 +491,7 @@ int CFolderView::SetOwnerColumnData(HWND hListView,int iItem,int iColumn)
 	return m_nTotalItems;
 }
 
-int CFolderView::SetSummaryColumnData(HWND hListView,int iItem,int iColumn,DWORD dwPropertyType)
+int CShellBrowser::SetSummaryColumnData(HWND hListView,int iItem,int iColumn,DWORD dwPropertyType)
 {
 	LVITEM File;
 	TCHAR szFullFileName[MAX_PATH];
@@ -525,7 +525,7 @@ int CFolderView::SetSummaryColumnData(HWND hListView,int iItem,int iColumn,DWORD
 	return m_nTotalItems;
 }
 
-void CFolderView::SetControlPanelComments(int iItem,int iColumn)
+void CShellBrowser::SetControlPanelComments(int iItem,int iColumn)
 {
 	TCHAR	szInfoTip[512];
 	HRESULT	hr;
@@ -543,7 +543,7 @@ void CFolderView::SetControlPanelComments(int iItem,int iColumn)
 	}
 }
 
-void CFolderView::SetNumPrinterDocumentsColumnData(int iItem,int iColumn)
+void CShellBrowser::SetNumPrinterDocumentsColumnData(int iItem,int iColumn)
 {
 	HANDLE hPrinter;
 	LVITEM lvItem;
@@ -586,7 +586,7 @@ void CFolderView::SetNumPrinterDocumentsColumnData(int iItem,int iColumn)
 	}
 }
 
-void CFolderView::SetPrinterStatusColumnData(int iItem,int iColumn)
+void CShellBrowser::SetPrinterStatusColumnData(int iItem,int iColumn)
 {
 	HANDLE hPrinter;
 	LVITEM lvItem;
@@ -630,7 +630,7 @@ void CFolderView::SetPrinterStatusColumnData(int iItem,int iColumn)
 	}
 }
 
-void CFolderView::SetPrinterCommentsColumnData(int iItem,int iColumn)
+void CShellBrowser::SetPrinterCommentsColumnData(int iItem,int iColumn)
 {
 	HANDLE hPrinter;
 	LVITEM lvItem;
@@ -673,7 +673,7 @@ void CFolderView::SetPrinterCommentsColumnData(int iItem,int iColumn)
 	}
 }
 
-void CFolderView::SetPrinterLocationColumnData(int iItem,int iColumn)
+void CShellBrowser::SetPrinterLocationColumnData(int iItem,int iColumn)
 {
 	HANDLE hPrinter;
 	LVITEM lvItem;
@@ -716,7 +716,7 @@ void CFolderView::SetPrinterLocationColumnData(int iItem,int iColumn)
 	}
 }
 
-void CFolderView::SetPrinterModelColumnData(int iItem,int iColumn)
+void CShellBrowser::SetPrinterModelColumnData(int iItem,int iColumn)
 {
 	HANDLE hPrinter;
 	LVITEM lvItem;
@@ -759,7 +759,7 @@ void CFolderView::SetPrinterModelColumnData(int iItem,int iColumn)
 	}
 }
 
-void CFolderView::SetNetworkAdapterStatusColumnData(int iItem,int iColumn)
+void CShellBrowser::SetNetworkAdapterStatusColumnData(int iItem,int iColumn)
 {
 	TCHAR szStatus[32] = EMPTY_STRING;
 	IP_ADAPTER_ADDRESSES *pAdapterAddresses = NULL;
@@ -777,7 +777,7 @@ void CFolderView::SetNetworkAdapterStatusColumnData(int iItem,int iColumn)
 	ListView_SetItemText(m_hListView,iItem,iColumn,szStatus);
 }
 
-void CFolderView::PlaceColumns(void)
+void CShellBrowser::PlaceColumns(void)
 {
 	/* In Windows XP it is not possible to delete column 0. So first add all columns
 	   starting from the left and then remove all the old remaining columns on the right */
@@ -802,7 +802,7 @@ void CFolderView::PlaceColumns(void)
 	}
 }
 
-void CFolderView::InsertColumn(int ColumnId,int iColumnIndex,int iWidth)
+void CShellBrowser::InsertColumn(int ColumnId,int iColumnIndex,int iWidth)
 {
 	HWND		hHeader;
 	HDITEM		hdItem;
@@ -837,7 +837,7 @@ void CFolderView::InsertColumn(int ColumnId,int iColumnIndex,int iWidth)
 	Header_SetItem(hHeader,iActualColumnIndex,&hdItem);
 }
 
-void CFolderView::SetActiveColumnSet(void)
+void CShellBrowser::SetActiveColumnSet(void)
 {
 	std::list<Column_t> *pActiveColumnList=GetCurrentColumnsList();
 	
@@ -848,7 +848,7 @@ void CFolderView::SetActiveColumnSet(void)
 	}
 }
 
-void CFolderView::ColumnClicked(int iClickedColumn)
+void CShellBrowser::ColumnClicked(int iClickedColumn)
 {
 	std::list<Column_t>::iterator itr=GetColumnFromLVPosition(*m_pActiveColumnList,iClickedColumn);
 	if (m_iPreviousSortedColumnId==itr->id)
@@ -859,7 +859,7 @@ void CFolderView::ColumnClicked(int iClickedColumn)
 	SortFolder(itr->id);
 }
 
-void CFolderView::ApplyHeaderSortArrow(void)
+void CShellBrowser::ApplyHeaderSortArrow(void)
 {
 	HWND hHeader;
 	HDITEM hdItem;
@@ -931,7 +931,7 @@ void CFolderView::ApplyHeaderSortArrow(void)
 	m_iPreviousSortedColumnId = iColumnId;
 }
 
-void CFolderView::ExportAllColumns(ColumnExport_t *pce)
+void CShellBrowser::ExportAllColumns(ColumnExport_t *pce)
 {
 	SaveColumnWidths();
 
@@ -943,7 +943,7 @@ void CFolderView::ExportAllColumns(ColumnExport_t *pce)
 	pce->RealFolderColumnList		 =m_RealFolderColumnList;
 }
 
-void CFolderView::SaveColumnWidths(void)
+void CShellBrowser::SaveColumnWidths(void)
 {
 	std::list<Column_t> *pActiveColumnList=GetCurrentColumnsList();
 

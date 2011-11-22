@@ -12,13 +12,13 @@
  *****************************************************************/
 
 #include "stdafx.h"
-#include "FolderView.h"
+#include "ShellBrowser.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
 
 
-HRESULT CFolderView::BrowseFolder(TCHAR *szPath,UINT wFlags)
+HRESULT CShellBrowser::BrowseFolder(TCHAR *szPath,UINT wFlags)
 {
 	LPITEMIDLIST pidlDirectory	= NULL;
 	HRESULT hr;
@@ -35,7 +35,7 @@ HRESULT CFolderView::BrowseFolder(TCHAR *szPath,UINT wFlags)
 	return hr;
 }
 
-HRESULT CFolderView::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
+HRESULT CShellBrowser::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 {
 	TCHAR			szParsingPath[MAX_PATH];
 	BOOL			StoreHistory = TRUE;
@@ -114,7 +114,7 @@ HRESULT CFolderView::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 	return S_OK;
 }
 
-void CFolderView::InsertAwaitingItems()
+void CShellBrowser::InsertAwaitingItems()
 {
 	LVITEM lv;
 	ULARGE_INTEGER ulFileSize;
@@ -270,7 +270,7 @@ void CFolderView::InsertAwaitingItems()
 	m_nAwaitingAdd = 0;
 }
 
-bool CFolderView::IsFileFiltered(int iItemInternal) const
+bool CShellBrowser::IsFileFiltered(int iItemInternal) const
 {
 	if (m_bApplyFilter && IsFilenameFiltered(m_pExtraItemInfo[iItemInternal].szDisplayName))
 		return true;
@@ -286,7 +286,7 @@ bool CFolderView::IsFileFiltered(int iItemInternal) const
 	return false;
 }
 
-void CFolderView::RemoveItem(int iItemInternal)
+void CShellBrowser::RemoveItem(int iItemInternal)
 {
 	ULARGE_INTEGER	ulFileSize;
 	LVFINDINFO		lvfi;
@@ -339,7 +339,7 @@ void CFolderView::RemoveItem(int iItemInternal)
 	}
 }
 
-HRESULT CFolderView::ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,BOOL *bStoreHistory)
+HRESULT CShellBrowser::ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,BOOL *bStoreHistory)
 {
 	if((uFlags & SBSP_RELATIVE) == SBSP_RELATIVE)
 	{
@@ -410,7 +410,7 @@ HRESULT CFolderView::ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,BOOL *bSt
 	return S_OK;
 }
 
-int CFolderView::BrowseVirtualFolder(TCHAR *szParsingName)
+int CShellBrowser::BrowseVirtualFolder(TCHAR *szParsingName)
 {
 	LPITEMIDLIST pidl;
 	GetIdlFromParsingName(szParsingName,&pidl);
@@ -419,7 +419,7 @@ int CFolderView::BrowseVirtualFolder(TCHAR *szParsingName)
 	return nItems;
 }
 
-int CFolderView::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
+int CShellBrowser::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 {
 	IShellFolder	*pDesktopFolder = NULL;
 	IShellFolder	*pShellFolder = NULL;
@@ -507,14 +507,14 @@ int CFolderView::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 	return nItems;
 }
 
-HRESULT CFolderView::AddItemInternal(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,
+HRESULT CShellBrowser::AddItemInternal(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,
 																						TCHAR *szFileName,int iItemIndex,BOOL bPosition)
 {
 	int uItemId=SetItemInformation(pidlDirectory,pidlRelative,szFileName);
 	return AddItemInternal(iItemIndex,uItemId,bPosition);
 }
 
-HRESULT CFolderView::AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition)
+HRESULT CShellBrowser::AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition)
 {
 	AwaitingAdd_t	AwaitingAdd;
 
@@ -534,7 +534,7 @@ HRESULT CFolderView::AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition)
 	return S_OK;
 }
 
-int CFolderView::SetItemInformation(LPITEMIDLIST pidlDirectory,
+int CShellBrowser::SetItemInformation(LPITEMIDLIST pidlDirectory,
 LPITEMIDLIST pidlRelative,TCHAR *szFileName)
 {
 	LPITEMIDLIST	pidlItem = NULL;

@@ -78,7 +78,7 @@ LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,W
 				RECT rc;
 				SIZE sz;
 				UINT uViewMode;
-				m_pFolderView[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
+				m_pShellBrowser[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
 				if(uViewMode == VM_LIST)
 				{
 					if(!(lvhti.flags & LVHT_NOWHERE) && lvhti.iItem != -1)
@@ -451,7 +451,7 @@ void Explorerplusplus::OnListViewItemChanged(LPARAM lParam)
 	if(iObjectIndex == -1)
 		return;
 
-	if(m_pFolderView[iObjectIndex]->QueryDragging())
+	if(m_pShellBrowser[iObjectIndex]->QueryDragging())
 		return;
 
 	if(ItemChanged->uChanged == LVIF_STATE &&
@@ -514,7 +514,7 @@ void Explorerplusplus::OnListViewItemChanged(LPARAM lParam)
 		}
 	}
 
-	m_pFolderView[iObjectIndex]->UpdateFileSelectionInfo(
+	m_pShellBrowser[iObjectIndex]->UpdateFileSelectionInfo(
 	(int)ItemChanged->lParam,Selected);
 
 	if((ListView_GetItemCount(m_hActiveListView) - m_nSelected) == m_nSelectedOnInvert)
@@ -884,7 +884,7 @@ void Explorerplusplus::OnListViewGetDisplayInfo(LPARAM lParam)
 		nTabsProcessed++;
 	}
 
-	m_pFolderView[iIndex]->OnListViewGetDisplayInfo(lParam);
+	m_pShellBrowser[iIndex]->OnListViewGetDisplayInfo(lParam);
 
 	return;
 }
@@ -1174,7 +1174,7 @@ HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType
 		object that stops it (i.e. when a file is dragged
 		between tabs). Therefore, need to tell the object
 		that STARTED dragging that dragging has stopped. */
-		m_pFolderView[iDragStartObjectIndex]->DragStopped();
+		m_pShellBrowser[iDragStartObjectIndex]->DragStopped();
 
 		BOOL bInAsyncOp;
 
@@ -1600,10 +1600,10 @@ int Explorerplusplus::HighlightSimilarFiles(HWND ListView)
 
 void Explorerplusplus::OpenAllSelectedItems()
 {
-	// Need to store current listview and CFolderView items since they would change when
+	// Need to store current listview and CShellBrowser items since they would change when
 	// a folder is open into a new tab
 	HWND hCurrListView=m_hActiveListView;
-	CFolderView *pCurrShellBrowser=m_pActiveShellBrowser;
+	CShellBrowser *pCurrShellBrowser=m_pActiveShellBrowser;
 	bool bOpenInNewTab=true;
 	if (ListView_GetSelectedCount(hCurrListView)==1)
 		bOpenInNewTab=false;
