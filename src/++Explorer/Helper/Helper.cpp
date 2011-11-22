@@ -272,31 +272,27 @@ BOOL LocalSystemTimeToFileTime(LPSYSTEMTIME lpLocalTime,LPFILETIME lpFileTime)
 
 BOOL SetProcessTokenPrivilege(DWORD ProcessId,TCHAR *PrivilegeName,BOOL bEnablePrivilege)
 {
-	HANDLE hProcess;
-	HANDLE hToken;
-	TOKEN_PRIVILEGES tp;
-	LUID luid;
-
-	hProcess = OpenProcess(PROCESS_ALL_ACCESS,FALSE,ProcessId);
-
-	if(hProcess == NULL)
+	HANDLE hProcess=OpenProcess(PROCESS_ALL_ACCESS,FALSE,ProcessId);
+	if (!hProcess)
 		return FALSE;
 
+	HANDLE hToken;
 	OpenProcessToken(hProcess,TOKEN_ALL_ACCESS,&hToken);
-
+	CloseHandle(hProcess);
+	LUID luid;
 	LookupPrivilegeValue(NULL,PrivilegeName,&luid);
 
-	tp.PrivilegeCount				= 1;
-	tp.Privileges[0].Luid			= luid;
-
-	if(bEnablePrivilege)
-		tp.Privileges[0].Attributes	= SE_PRIVILEGE_ENABLED;
+	TOKEN_PRIVILEGES tp;
+	tp.PrivilegeCount=1;
+	tp.Privileges[0].Luid=luid;
+	if (bEnablePrivilege)
+		tp.Privileges[0].Attributes=SE_PRIVILEGE_ENABLED;
 	else
-		tp.Privileges[0].Attributes	= 0;
+		tp.Privileges[0].Attributes=0;
 
-	CloseHandle(hProcess);
-
-	return AdjustTokenPrivileges(hToken,FALSE,&tp,0,NULL,NULL);
+	BOOL res=AdjustTokenPrivileges(hToken,FALSE,&tp,0,NULL,NULL);
+	CloseHandle(hToken);
+	return res;
 }
 
 BOOL CompareFileTypes(TCHAR *pszFile1,TCHAR *pszFile2)
