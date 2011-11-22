@@ -56,9 +56,9 @@ void CALLBACK QuitIconAPC(ULONG_PTR dwParam)
  */
 void Explorerplusplus::OnWindowCreate(void)
 {
-	ILoadSave *pLoadSave = NULL;
-
+	ILoadSave *pLoadSave;
 	LoadAllSettings(&pLoadSave);
+
 	ApplyToolbarSettings();
 
 	g_hLanguageModule=GetModuleHandle(NULL);
@@ -101,26 +101,20 @@ void Explorerplusplus::OnWindowCreate(void)
 	ResizeWindows();
 
 	RestoreTabs(pLoadSave);
-	pLoadSave->Release();
-	pLoadSave=NULL;
 
 	SHChangeNotifyEntry shcne;
 
-	/* Don't need to specify any file for this notification. */
+	// Don't need to specify any file for this notification
 	shcne.fRecursive=TRUE;
 	shcne.pidl			=NULL;
 
-	/* Register for any shell changes. This should
-	be done after the tabs have been created. */
-	SHChangeNotifyRegister(m_hContainer,SHCNRF_ShellLevel,SHCNE_ASSOCCHANGED,
-		WM_USER_ASSOCCHANGED,1,&shcne);
+	// Register for any shell changes. This should be done after the tabs have been created
+	SHChangeNotifyRegister(m_hContainer,SHCNRF_ShellLevel,SHCNE_ASSOCCHANGED,WM_USER_ASSOCCHANGED,1,&shcne);
 
 	InitializeMenus();
 	InitializeBookmarks();
 
-	/* Place the main window in the clipboard chain. This
-	will allow the 'Paste' button to be enabled/disabled
-	dynamically. */
+	// Place the main window in the clipboard chain. This will allow the 'Paste' button to be enabled/disabled dynamically
 	m_hNextClipboardViewer = SetClipboardViewer(m_hContainer);
 
 	SetFocus(m_hActiveListView);
@@ -1870,12 +1864,12 @@ void Explorerplusplus::OnNavigateUp(void)
 
 void Explorerplusplus::SaveAllSettings(void)
 {
-	ILoadSave *pLoadSave = NULL;
+	ILoadSave *pLoadSave;
 
 	if(m_bSavePreferencesToXMLFile)
-		pLoadSave = new CLoadSaveXML(this,FALSE);
+		pLoadSave=new CLoadSaveXML(this,FALSE);
 	else
-		pLoadSave = new CLoadSaveRegistry(this);
+		pLoadSave=new CLoadSaveRegistry(this);
 
 	pLoadSave->SaveGenericSettings();
 	pLoadSave->SaveTabs();
@@ -1885,6 +1879,4 @@ void Explorerplusplus::SaveAllSettings(void)
 	pLoadSave->SaveToolbarInformation();
 	pLoadSave->SaveColorRules();
 	pLoadSave->SaveState();
-
-	pLoadSave->Release();
 }

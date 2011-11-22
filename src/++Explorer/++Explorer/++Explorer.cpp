@@ -273,37 +273,9 @@ HMENU Explorerplusplus::CreateRebarHistoryMenu(BOOL bBack)
 
 Explorerplusplus::CLoadSaveRegistry::CLoadSaveRegistry(Explorerplusplus *pContainer)
 {
-	m_iRefCount = 1;
-
-	m_pContainer = pContainer;
+	m_pContainer=pContainer;
 }
 
 Explorerplusplus::CLoadSaveRegistry::~CLoadSaveRegistry()
 {
-
-}
-
-/* IUnknown interface members. */
-HRESULT __stdcall Explorerplusplus::CLoadSaveRegistry::QueryInterface(REFIID iid, void **ppvObject)
-{
-	*ppvObject=NULL;
-	return E_NOINTERFACE;
-}
-
-ULONG __stdcall Explorerplusplus::CLoadSaveRegistry::AddRef(void)
-{
-	return ++m_iRefCount;
-}
-
-ULONG __stdcall Explorerplusplus::CLoadSaveRegistry::Release(void)
-{
-	m_iRefCount--;
-	
-	if(m_iRefCount == 0)
-	{
-		delete this;
-		return 0;
-	}
-
-	return m_iRefCount;
 }

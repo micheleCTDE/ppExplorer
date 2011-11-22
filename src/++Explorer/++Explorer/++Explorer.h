@@ -137,35 +137,27 @@ private:
 		CLoadSaveRegistry(Explorerplusplus *pContainer);
 		~CLoadSaveRegistry();
 
-		/* IUnknown methods. */
-		HRESULT __stdcall	QueryInterface(REFIID iid,void **ppvObject);
-		ULONG __stdcall		AddRef(void);
-		ULONG __stdcall		Release(void);
-
 		/* Loading functions. */
-		void	LoadGenericSettings(void);
-		void	LoadBookmarks(void);
-		int		LoadPreviousTabs(void);
-		void	LoadDefaultColumns(void);
-		void	LoadApplicationToolbar(void);
-		void	LoadToolbarInformation(void);
-		void	LoadColorRules(void);
-		void	LoadState(void);
+		void	LoadGenericSettings();
+		void	LoadBookmarks();
+		int		LoadPreviousTabs();
+		void	LoadDefaultColumns();
+		void	LoadApplicationToolbar();
+		void	LoadToolbarInformation();
+		void	LoadColorRules();
+		void	LoadState();
 
 		/* Saving functions. */
-		void	SaveGenericSettings(void);
-		void	SaveBookmarks(void);
-		void	SaveTabs(void);
-		void	SaveDefaultColumns(void);
-		void	SaveApplicationToolbar(void);
-		void	SaveToolbarInformation(void);
-		void	SaveColorRules(void);
-		void	SaveState(void);
+		void	SaveGenericSettings();
+		void	SaveBookmarks();
+		void	SaveTabs();
+		void	SaveDefaultColumns();
+		void	SaveApplicationToolbar();
+		void	SaveToolbarInformation();
+		void	SaveColorRules();
+		void	SaveState();
 
 	private:
-
-		int	m_iRefCount;
-
 		Explorerplusplus *m_pContainer;
 	};
 
@@ -176,38 +168,31 @@ private:
 		CLoadSaveXML(Explorerplusplus *pContainer,BOOL bLoad);
 		~CLoadSaveXML();
 
-		/* IUnknown methods. */
-		HRESULT __stdcall	QueryInterface(REFIID iid,void **ppvObject);
-		ULONG __stdcall		AddRef(void);
-		ULONG __stdcall		Release(void);
-
-		void	InitializeLoadEnvironment(void);
-		void	InitializeSaveEnvironment(void);
-		void	ReleaseSaveEnvironment(void);
-
 		/* Loading functions. */
-		void	LoadGenericSettings(void);
-		void	LoadBookmarks(void);
-		int		LoadPreviousTabs(void);
-		void	LoadDefaultColumns(void);
-		void	LoadApplicationToolbar(void);
-		void	LoadToolbarInformation(void);
-		void	LoadColorRules(void);
-		void	LoadState(void);
+		void	LoadGenericSettings();
+		void	LoadBookmarks();
+		int		LoadPreviousTabs();
+		void	LoadDefaultColumns();
+		void	LoadApplicationToolbar();
+		void	LoadToolbarInformation();
+		void	LoadColorRules();
+		void	LoadState();
 
 		/* Saving functions. */
-		void	SaveGenericSettings(void);
-		void	SaveBookmarks(void);
-		void	SaveTabs(void);
-		void	SaveDefaultColumns(void);
-		void	SaveApplicationToolbar(void);
-		void	SaveToolbarInformation(void);
-		void	SaveColorRules(void);
-		void	SaveState(void);
+		void	SaveGenericSettings();
+		void	SaveBookmarks();
+		void	SaveTabs();
+		void	SaveDefaultColumns();
+		void	SaveApplicationToolbar();
+		void	SaveToolbarInformation();
+		void	SaveColorRules();
+		void	SaveState();
 
 	private:
 
-		int	m_iRefCount;
+		void	InitializeLoadEnvironment();
+		void	InitializeSaveEnvironment();
+		void	ReleaseSaveEnvironment();
 
 		Explorerplusplus				*m_pContainer;
 		BOOL					m_bLoad;

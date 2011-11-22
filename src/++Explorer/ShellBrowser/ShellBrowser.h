@@ -1,5 +1,5 @@
-#ifndef FOLDERVIEW_INCLUDED
-#define FOLDERVIEW_INCLUDED
+#ifndef SHELLBROWSER_INCLUDED
+#define SHELLBROWSER_INCLUDED
 
 #include <list>
 #include <regex>
