@@ -130,6 +130,33 @@ private:
 		MOUSEWHEEL_SOURCE_OTHER
 	};
 
+	// Save/load interface. This allows multiple methods of saving/loading data
+	class ILoadSave
+	{
+	public:
+		virtual ~ILoadSave(){};
+
+		/* Loading functions. */
+		virtual void	LoadGenericSettings() =0;
+		virtual void	LoadBookmarks() =0;
+		virtual int		LoadPreviousTabs() =0;
+		virtual void	LoadDefaultColumns() =0;
+		virtual void	LoadApplicationToolbar() =0;
+		virtual void	LoadToolbarInformation() =0;
+		virtual void	LoadColorRules() =0;
+		virtual void	LoadState() =0;
+
+		/* Saving functions. */
+		virtual void	SaveGenericSettings() =0;
+		virtual void	SaveBookmarks() =0;
+		virtual void	SaveTabs() =0;
+		virtual void	SaveDefaultColumns() =0;
+		virtual void	SaveApplicationToolbar() =0;
+		virtual void	SaveToolbarInformation() =0;
+		virtual void	SaveColorRules() =0;
+		virtual void	SaveState() =0;
+	};
+
 	class CLoadSaveRegistry : public ILoadSave
 	{
 	public:
