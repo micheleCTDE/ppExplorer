@@ -14,9 +14,14 @@ BOOL g_bInitialized = FALSE;
 /* IUnknown interface members. */
 HRESULT __stdcall CFolderView::QueryInterface(REFIID iid, void **ppvObject)
 {
-	*ppvObject=this;
-	AddRef();
-	return S_OK;
+	if (iid==IID_IUnknown)
+	{
+		*ppvObject=this;
+		AddRef();
+		return S_OK;
+	}
+
+	return E_NOINTERFACE;
 }
 
 ULONG __stdcall CFolderView::AddRef(void)
@@ -37,10 +42,9 @@ ULONG __stdcall CFolderView::Release(void)
 	return m_iRefCount;
 }
 
-void InitializeFolderView(HWND hOwner,HWND hListView,CFolderView **pFolderView,
-			InitialSettings_t *pSettings, HANDLE hIconThread)
+CFolderView *CFolderView::CreateNew(HWND hOwner,HWND hListView,InitialSettings_t *pSettings, HANDLE hIconThread)
 {
-	*pFolderView = new CFolderView(hOwner,hListView,pSettings,hIconThread);
+	return new CFolderView(hOwner,hListView,pSettings,hIconThread);
 }
 
 CFolderView::CFolderView(HWND hOwner,HWND hListView,InitialSettings_t *pSettings,HANDLE hIconThread)

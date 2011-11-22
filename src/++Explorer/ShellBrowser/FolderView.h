@@ -10,7 +10,6 @@
 
 #define WM_USER_UPDATEWINDOWS				(WM_APP + 17)
 #define WM_USER_FILESADDED					(WM_APP + 51)
-#define WM_USER_RELEASEBROWSER			(WM_APP + 52)
 #define WM_USER_STARTEDBROWSING			(WM_APP + 55)
 #define WM_USER_NEWITEMINSERTED			(WM_APP + 200)
 #define WM_USER_FOLDEREMPTY					(WM_APP + 201)
@@ -241,6 +240,8 @@ public:
 	CFolderView(HWND hOwner,HWND hListView,InitialSettings_t *pSettings,
 	HANDLE hIconThread);
 	~CFolderView();
+
+	static CFolderView* CreateNew(HWND hOwner,HWND hListView,InitialSettings_t *pSettings, HANDLE hIconThread);
 
 	/* IUnknown methods. */
 	HRESULT __stdcall	QueryInterface(REFIID iid,void **ppvObject);
@@ -578,8 +579,5 @@ private:
 	BOOL 				m_bBrowsing;
 };
 
-
-void InitializeFolderView(HWND hOwner,HWND hListView, CFolderView **pFolderView,
-						  InitialSettings_t *pSettings,HANDLE hIconThread);
 
 #endif

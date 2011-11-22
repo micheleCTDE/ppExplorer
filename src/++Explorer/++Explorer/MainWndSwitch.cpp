@@ -94,11 +94,6 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 				m_pFolderView[wParam]->DirectoryAltered();
 			break;
 
-		case WM_USER_RELEASEBROWSER:
-			m_pFolderView[(int)wParam]->Release();
-			m_pFolderView[(int)wParam] = NULL;
-			break;
-
 		case WM_USER_TREEVIEW_GAINEDFOCUS:
 			m_hLastActiveWindow = m_hTreeView;
 			break;

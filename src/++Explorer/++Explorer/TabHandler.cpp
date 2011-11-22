@@ -103,8 +103,7 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 		pSettings=&is;
 	}
 
-	InitializeFolderView(m_hContainer,m_hListView[iTabId],&m_pFolderView[iTabId],
-											 pSettings,m_hIconThread);
+	m_pFolderView[iTabId]=CFolderView::CreateNew(m_hContainer,m_hListView[iTabId],pSettings,m_hIconThread);
 
 	if(pSettings->bApplyFilter)
 		NListView::SetBackgroundImage(m_hListView[iTabId],IDB_FILTERINGAPPLIED);
