@@ -1179,8 +1179,7 @@ void CDropHandler::CreateShortcutToDroppedFile(TCHAR *szFullFileName)
 	NFileOperations::CreateLinkToFile(szFullFileName,szLink,EMPTY_STRING);
 }
 
-HRESULT CDropHandler::CopyTextToFile(IN TCHAR *pszDestDirectory,
-	IN WCHAR *pszText,OUT TCHAR *pszFullFileNameOut)
+HRESULT CDropHandler::CopyTextToFile(IN TCHAR *pszDestDirectory,IN WCHAR *pszText,OUT TCHAR *pszFullFileNameOut)
 {
 	SYSTEMTIME st;
 	FILETIME ft;
@@ -1193,51 +1192,29 @@ HRESULT CDropHandler::CopyTextToFile(IN TCHAR *pszDestDirectory,
 	LocalFileTimeToFileTime(&ft,&lft);
 	CreateFileTimeString(&lft,szTime,SIZEOF_ARRAY(szTime));
 
-	for(int i = 0;i < lstrlen(szTime);i++)
+	for (int i=0; i<lstrlen(szTime); i++)
 	{
-		if(szTime[i] == '/')
-		{
-			szTime[i] = '-';
-		}
-		else if(szTime[i] == ':')
-		{
-			szTime[i] = '.';
-		}
+		if (szTime[i]=='/')
+			szTime[i]='-';
+		else if(szTime[i]==':')
+			szTime[i]='.';
 	}
 
 	TCHAR szFullFileName[MAX_PATH];
 	TCHAR szFileName[MAX_PATH];
 
-	/* TODO: Move text into string table. */
-	StringCchPrintf(szFileName,SIZEOF_ARRAY(szFileName),
-		_T("Clipboard Text (%s).txt"),szTime);
-
-	PathCombine(szFullFileName,pszDestDirectory,
-		szFileName);
-
-	HANDLE hFile = CreateFile(szFullFileName,
-		GENERIC_WRITE,0,NULL,CREATE_NEW,
-		FILE_ATTRIBUTE_NORMAL,NULL);
-
-	if(hFile != INVALID_HANDLE_VALUE)
+	StringCchPrintf(szFileName,SIZEOF_ARRAY(szFileName),_T("Clipboard Text (%s).txt"),szTime);
+	PathCombine(szFullFileName,pszDestDirectory,szFileName);
+	HANDLE hFile=CreateFile(szFullFileName,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
+	if (hFile!=INVALID_HANDLE_VALUE)
 	{
 		DWORD nBytesWritten;
-
 		// Added BOM (UTF-16 LE)
-		WriteFile(hFile,(LPCVOID)L"\xFEFF",
-			sizeof(WCHAR),
-			&nBytesWritten,NULL);
-
-		WriteFile(hFile,(LPCVOID)pszText,
-			lstrlen(pszText) * sizeof(WCHAR),
-			&nBytesWritten,NULL);
-
+		WriteFile(hFile,(LPCVOID)L"\xFEFF",sizeof(WCHAR),&nBytesWritten,NULL);
+		WriteFile(hFile,(LPCVOID)pszText,lstrlen(pszText)*sizeof(WCHAR),&nBytesWritten,NULL);
 		CloseHandle(hFile);
-
-		StringCchCopy(pszFullFileNameOut,MAX_PATH,
-			szFullFileName);
-
-		hr = S_OK;
+		StringCchCopy(pszFullFileNameOut,MAX_PATH,szFullFileName);
+		hr=S_OK;
 	}
 
 	return hr;
