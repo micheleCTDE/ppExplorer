@@ -625,6 +625,7 @@ void CSearchDialog::OnSearch()
 
 		m_pSearch = new CSearch(m_hDlg,szBaseDirectory,szSearchPattern,
 			dwAttributes,bUseRegularExpressions,bCaseInsensitive,bSearchSubFolders,bUseStarFilenamePattern);
+		m_pSearch->AddRef();
 
 		GetDlgItemText(m_hDlg,IDSEARCH,m_szSearchButton,SIZEOF_ARRAY(m_szSearchButton));
 
@@ -1312,6 +1313,8 @@ void CSearch::StartSearching()
 
 	SendMessage(m_hDlg,NSearchDialog::WM_APP_SEARCHFINISHED,0,
 							MAKELPARAM(m_iFoldersFound,m_iFilesFound));
+
+	Release();
 }
 
 void CSearch::SearchDirectory(const TCHAR *szDirectory)
@@ -1323,11 +1326,14 @@ void CSearch::SearchDirectory(const TCHAR *szDirectory)
 
 	SearchDirectoryInternal(szDirectory,&SubFolderList);
 
-	/* TODO: Critical section not released. */
+	bool bStop=false;
 	EnterCriticalSection(&m_csStop);
 	if (m_bStopSearching)
-		return;
+		bStop=true;
 	LeaveCriticalSection(&m_csStop);
+
+	if (bStop)
+		return;
 
 	if(m_bSearchSubFolders)
 	{
@@ -1351,14 +1357,9 @@ void CSearch::SearchDirectoryInternal(const TCHAR *szSearchDirectory,
 	HANDLE hFindFile=FindFirstFile(szSearchTerm,&wfd);
 	if (hFindFile!=INVALID_HANDLE_VALUE)
 	{
-		while (FindNextFile(hFindFile,&wfd))
+		bool bStop=false;
+		while (FindNextFile(hFindFile,&wfd) && !bStop)
 		{
-			/* TODO: Critical section not released. */
-			EnterCriticalSection(&m_csStop);
-			if(m_bStopSearching)
-				break;
-			LeaveCriticalSection(&m_csStop);
-
 			if (lstrcmpi(wfd.cFileName,_T("."))!=0 && lstrcmpi(wfd.cFileName,_T(".."))!=0)
 			{
 				bool bMatchFileName=false;
@@ -1418,6 +1419,11 @@ void CSearch::SearchDirectoryInternal(const TCHAR *szSearchDirectory,
 					pSubFolderList->push_back(szSubFolder);
 				}
 			}
+
+			EnterCriticalSection(&m_csStop);
+			if (m_bStopSearching)
+				bStop=true;
+			LeaveCriticalSection(&m_csStop);
 		}
 		FindClose(hFindFile);
 	}
