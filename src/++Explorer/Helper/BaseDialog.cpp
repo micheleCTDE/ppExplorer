@@ -120,38 +120,8 @@ INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,
 			break;
 
 		case WM_NOTIFY:
-			return OnNotify(reinterpret_cast<LPNMHDR>(lParam));
-			break;
-
-		case WM_GETMINMAXINFO:
-			if(m_bResizable)
-			{
-				LPMINMAXINFO pmmi = reinterpret_cast<LPMINMAXINFO>(lParam);
-
-				pmmi->ptMinTrackSize.x = m_iMinWidth;
-				pmmi->ptMinTrackSize.y = m_iMinHeight;
-
-				if(m_dsc == DIALOG_SIZE_CONSTRAINT_X)
-				{
-					pmmi->ptMaxTrackSize.y = m_iMinHeight;
-				}
-
-				if(m_dsc == DIALOG_SIZE_CONSTRAINT_Y)
-				{
-					pmmi->ptMaxTrackSize.x = m_iMinWidth;
-				}
-
-				return 0;
-			}
-
-			return OnGetMinMaxInfo(reinterpret_cast<LPMINMAXINFO>(lParam));
-			break;
-
-	case WM_NOTIFY:
-		switch(reinterpret_cast<NMHDR *>(lParam)->code)
-		{
-		case LVN_ENDSCROLL:
-			{
+			if (((NMHDR*)(lParam))->code==LVN_ENDSCROLL)
+			{	
 				OSVERSIONINFO VersionInfo;
 				VersionInfo.dwOSVersionInfoSize	= sizeof(VersionInfo);
 				GetVersionEx(&VersionInfo);
@@ -163,9 +133,29 @@ INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,
 					UpdateWindow(reinterpret_cast<NMHDR *>(lParam)->hwndFrom);
 				}
 			}
-			break;
-		}
+			else
+				return OnNotify(reinterpret_cast<LPNMHDR>(lParam));
 		break;
+
+		case WM_GETMINMAXINFO:
+			if(m_bResizable)
+			{
+				LPMINMAXINFO pmmi = reinterpret_cast<LPMINMAXINFO>(lParam);
+
+				pmmi->ptMinTrackSize.x=m_iMinWidth;
+				pmmi->ptMinTrackSize.y=m_iMinHeight;
+
+				if(m_dsc == DIALOG_SIZE_CONSTRAINT_X)
+					pmmi->ptMaxTrackSize.y=m_iMinHeight;
+
+				if(m_dsc == DIALOG_SIZE_CONSTRAINT_Y)
+					pmmi->ptMaxTrackSize.x=m_iMinWidth;
+
+				return 0;
+			}
+
+			return OnGetMinMaxInfo(reinterpret_cast<LPMINMAXINFO>(lParam));
+			break;
 
 		case WM_SIZE:
 			if(m_bResizable)

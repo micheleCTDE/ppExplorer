@@ -25,26 +25,33 @@ void Explorerplusplus::AddMenuEntries(LPITEMIDLIST pidlParent,
 
 	DWORD dwFrom=*((DWORD*)(dwData));
 
-	if (dwFrom==FROM_LISTVIEW || dwFrom==FROM_TREEVIEW || dwFrom==FROM_DRIVEBAR)
+	bool AddNewTabMenuItem=false;
+	if (dwFrom==FROM_LISTVIEW)
 	{
 		if (pidlItemList.size()==1)
 		{
 			SFGAOF FileAttributes=SFGAO_FOLDER;
-			std::vector<LPITEMIDLIST> pidlItemVector(pidlItemList.begin(),pidlItemList.end());
-			GetItemAttributes(pidlItemVector[0],&FileAttributes);
+			LPITEMIDLIST pidlComplete=ILCombine(pidlParent,pidlItemList.front());
+			GetItemAttributes(pidlComplete,&FileAttributes);
+			CoTaskMemFree(pidlComplete);
 
 			if (FileAttributes & SFGAO_FOLDER)
-			{
-				TCHAR szTemp[64];
-				LoadString(g_hLanguageModule,IDS_GENERAL_OPEN_IN_NEW_TAB,szTemp,SIZEOF_ARRAY(szTemp));
-				MENUITEMINFO mii;
-				mii.cbSize=sizeof(MENUITEMINFO);
-				mii.fMask=MIIM_STRING|MIIM_ID;
-				mii.wID=MENU_OPEN_IN_NEW_TAB;
-				mii.dwTypeData=szTemp;
-				InsertMenuItem(hMenu,1,TRUE,&mii);
-			}
+				AddNewTabMenuItem=true;
 		}
+	}
+	else if (dwFrom==FROM_TREEVIEW || dwFrom==FROM_DRIVEBAR)
+		AddNewTabMenuItem=true;
+
+	if (AddNewTabMenuItem)
+	{
+		TCHAR szTemp[64];
+		LoadString(g_hLanguageModule,IDS_GENERAL_OPEN_IN_NEW_TAB,szTemp,SIZEOF_ARRAY(szTemp));
+		MENUITEMINFO mii;
+		mii.cbSize=sizeof(mii);
+		mii.fMask=MIIM_STRING|MIIM_ID;
+		mii.wID=MENU_OPEN_IN_NEW_TAB;
+		mii.dwTypeData=szTemp;
+		InsertMenuItem(hMenu,1,TRUE,&mii);
 	}
 }
 
