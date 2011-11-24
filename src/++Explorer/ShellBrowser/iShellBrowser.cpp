@@ -10,7 +10,7 @@
 
 void CALLBACK	TimerProc(HWND hwnd,UINT uMsg,UINT_PTR idEvent,DWORD dwTime);
 void CALLBACK	FindIconAPC(ULONG_PTR dwParam);
-BOOL			RemoveFromIconFinderQueue(FolderListViewInfo_t *pListViewInfo,HANDLE hStopEvent);
+BOOL					RemoveFromIconFinderQueue(FolderListViewInfo_t *pListViewInfo,HANDLE hStopEvent);
 
 std::list<FolderListViewInfo_t>	g_pListViewInfoList;
 int					g_nInfoListAllocation;
@@ -511,7 +511,7 @@ BOOL CShellBrowser::IsFilenameFiltered(TCHAR *FileName) const
 	}
 	else
 	{
-		if (CheckWildcardMatch(m_szFilterPattern,FileName,m_bFilterCaseSensitive))
+		if (CheckWildcardMatch(m_szFilterPattern,FileName,m_bFilterCaseSensitive,m_bFilterUseStarFilenamePattern))
 			return FALSE;
 	}
 
@@ -1412,34 +1412,28 @@ BOOL CShellBrowser::GhostItemInternal(int iItem,BOOL bGhost)
 	return TRUE;
 }
 
-void CShellBrowser::RemoveFilteredItems(void)
+void CShellBrowser::FilterItems(void)
 {
-	LVITEM			lvItem;
-	int				nItems;
-	int				i = 0;
-
-	if(!m_bApplyFilter)
+	if (!m_bApplyFilter)
 		return;
 
-	nItems = ListView_GetItemCount(m_hListView);
-
-	for(i = nItems - 1;i >= 0;i--)
+	int nItems=ListView_GetItemCount(m_hListView);
+	for (int i=nItems-1; i>=0; i--)
 	{
-		lvItem.mask		= LVIF_PARAM;
-		lvItem.iItem	= i;
-		lvItem.iSubItem	= 0;
+		LVITEM lvItem;
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=i;
+		lvItem.iSubItem=0;
 		ListView_GetItem(m_hListView,&lvItem);
 
 		if(IsFilenameFiltered(m_pExtraItemInfo[(int)lvItem.lParam].szDisplayName))
-		{
-			RemoveFilteredItem(i,(int)lvItem.lParam);
-		}
+			FilterItem(i,(int)lvItem.lParam);
 	}
 
 	SendMessage(m_hOwner,WM_USER_UPDATEWINDOWS,0,0);
 }
 
-void CShellBrowser::RemoveFilteredItem(int iItem,int iItemInternal)
+void CShellBrowser::FilterItem(int iItem,int iItemInternal)
 {
 	ULARGE_INTEGER	ulFileSize;
 
@@ -1522,30 +1516,24 @@ void CShellBrowser::GetFilterPattern(TCHAR *szFilterPattern,int cchMax)
 	StringCchCopy(szFilterPattern,cchMax,m_szFilterPattern);
 }
 
-void CShellBrowser::ApplyFilter(BOOL bFilterStatus)
-{
-	m_bApplyFilter = bFilterStatus;
-	UpdateFiltering();
-}
-
 BOOL CShellBrowser::GetFilterStatus(void)
 {
 	return m_bApplyFilter;
 }
 
-void CShellBrowser::UpdateFiltering(void)
+void CShellBrowser::ApplyFilter(BOOL bFilterStatus)
 {
+	m_bApplyFilter=bFilterStatus;
+
 	UnfilterAllItems();
-
-	if(m_bApplyFilter)
+	if (m_bApplyFilter)
 	{
-		RemoveFilteredItems();
-
+		FilterItems();
 		SendMessage(m_hOwner,WM_USER_FILTERINGAPPLIED,m_ID,TRUE);
 	}
 	else
 	{
-		if(m_nTotalItems == 0)
+		if (m_nTotalItems==0)
 			SendMessage(m_hOwner,WM_USER_FOLDEREMPTY,m_ID,TRUE);
 		else
 			SendMessage(m_hOwner,WM_USER_FILTERINGAPPLIED,m_ID,FALSE);

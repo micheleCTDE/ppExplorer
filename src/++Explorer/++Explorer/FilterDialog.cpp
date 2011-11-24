@@ -68,10 +68,6 @@ BOOL CFilterDialog::OnInitDialog()
 	ComboBox_SetCurSel(hComboBox,0);
 	SendMessage(hComboBox,CB_SETEDITSEL,0,MAKELPARAM(0,-1));
 	
-//	TCHAR szFilterPattern[512];
-//	m_pexpp->m_pActiveShellBrowser->GetFilterPattern(szFilterPattern,SIZEOF_ARRAY(szFilterPattern));
-//	ComboBox_SelectString(hComboBox,-1,szFilterPattern);
-
 	if (m_pexpp->m_pActiveShellBrowser->m_bFilterCaseSensitive)
 		CheckDlgButton(m_hDlg,IDC_FILTERS_CASESENSITIVE,BST_CHECKED);
 	if (m_pexpp->m_pActiveShellBrowser->m_bFilterUseRegex)
@@ -199,19 +195,6 @@ void CFilterDialog::OnOk()
 		m_pexpp->m_pActiveShellBrowser->m_bFilterUseRegex=IsDlgButtonChecked(m_hDlg,IDC_FILTERS_USEREGEX)==BST_CHECKED;
 		m_pexpp->m_pActiveShellBrowser->m_bFilterUseStarFilenamePattern=
 																								IsDlgButtonChecked(m_hDlg,IDC_FILTERS_USE_STAR_FILENAME_PATTERN)==BST_CHECKED;
-		
-		// Turn filter patterns of the form '???' into '*???*'
-		if (m_pexpp->m_pActiveShellBrowser->m_bFilterUseStarFilenamePattern &&
-			  !m_pexpp->m_pActiveShellBrowser->m_bFilterUseRegex &&
-				lstrlen(szPattern)>0)
-		{
-			if (szPattern[0]!='*' && szPattern[lstrlen(szPattern)-1]!='*')
-			{
-				TCHAR szTemp[MAX_PATH];
-				StringCchPrintf(szTemp,SIZEOF_ARRAY(szTemp),_T("*%s*"),szPattern);
-				StringCchCopy(szPattern,SIZEOF_ARRAY(szPattern),szTemp);
-			}
-		}
 		m_pexpp->m_pActiveShellBrowser->SetFilterPattern(szPattern);
 		m_pexpp->m_pActiveShellBrowser->ApplyFilter(TRUE);
 
@@ -270,10 +253,8 @@ void CFilterDialogPersistentSettings::SaveExtraXMLSettings(
 
 void CFilterDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
-	if (CheckWildcardMatch(REG_FILTER_PATTERN,bstrName,true))
-	{
+	if (CheckWildcardMatch(REG_FILTER_PATTERN,bstrName,true,false))
 		m_FilterList.push_back(bstrValue);
-	}
 }
 
 void CFilterDialogPersistentSettings::LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode)

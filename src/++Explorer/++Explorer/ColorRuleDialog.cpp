@@ -256,9 +256,9 @@ void CColorRuleDialogPersistentSettings::SaveExtraXMLSettings(
 
 void CColorRuleDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
-	if (CheckWildcardMatch(_T("r*"),bstrName,true) ||
-		  CheckWildcardMatch(_T("g*"),bstrName,true) ||
-		  CheckWildcardMatch(_T("b*"),bstrName,true))
+	if (CheckWildcardMatch(_T("r*"),bstrName,true,false) ||
+		  CheckWildcardMatch(_T("g*"),bstrName,true,false) ||
+		  CheckWildcardMatch(_T("b*"),bstrName,true,false))
 	{
 		// At the very least, the attribute name should reference a color component and index
 		if (lstrlen(bstrName)<2)
@@ -276,11 +276,11 @@ void CColorRuleDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BS
 
 		COLORREF clr=m_cfCustomColors[iIndex];
 		BYTE c=static_cast<BYTE>(NXMLSettings::DecodeIntValue(bstrValue));
-		if (CheckWildcardMatch(_T("r*"),bstrName,true))
+		if (CheckWildcardMatch(_T("r*"),bstrName,true,false))
 			m_cfCustomColors[iIndex]=RGB(c,GetGValue(clr),GetBValue(clr));
-		else if (CheckWildcardMatch(_T("g*"),bstrName,true))
+		else if (CheckWildcardMatch(_T("g*"),bstrName,true,false))
 			m_cfCustomColors[iIndex]=RGB(GetRValue(clr),c,GetBValue(clr));
-		else if (CheckWildcardMatch(_T("b*"),bstrName,true))
+		else if (CheckWildcardMatch(_T("b*"),bstrName,true,false))
 			m_cfCustomColors[iIndex]=RGB(GetRValue(clr),GetGValue(clr),c);
 	}
 	else

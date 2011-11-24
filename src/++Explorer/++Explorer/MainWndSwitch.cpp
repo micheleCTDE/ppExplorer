@@ -117,7 +117,7 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 
 		case WM_USER_FILTERINGAPPLIED:
 			{
-				if((BOOL)lParam == TRUE)
+				if ((BOOL)lParam==TRUE)
 					NListView::SetBackgroundImage(m_hListView[(int)wParam],IDB_FILTERINGAPPLIED);
 				else
 					NListView::SetBackgroundImage(m_hListView[(int)wParam],NULL);

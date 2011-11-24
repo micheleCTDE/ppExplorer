@@ -182,7 +182,7 @@ void CWildcardSelectDialog::OnOk()
 			TCHAR szFilename[MAX_PATH];
 			m_pexpp->m_pActiveShellBrowser->QueryDisplayName(i,SIZEOF_ARRAY(szFilename),szFilename);
 
-			if (CheckWildcardMatch(szPattern,szFilename,false)==1)
+			if (CheckWildcardMatch(szPattern,szFilename,false,false)==1)
 				NListView::SelectItem(hListView,i,m_bSelect);
 		}
 	}
@@ -249,7 +249,7 @@ void CWildcardSelectDialogPersistentSettings::SaveExtraXMLSettings(
 
 void CWildcardSelectDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
-	if (CheckWildcardMatch(REG_WILDCARD_PATTERN,bstrName,true))
+	if (CheckWildcardMatch(REG_WILDCARD_PATTERN,bstrName,true,false))
 		m_PatternList.push_back(bstrValue);
 }
 

@@ -865,11 +865,10 @@ void TabCtrl_SetItemText(HWND Tab,int iTab,TCHAR *Text)
 	SendMessage(Tab,TCM_SETITEM,(WPARAM)(int)iTab,(LPARAM)&tcItem);
 }
 
-BOOL CheckWildcardMatch(const TCHAR *szWildcard,const TCHAR *szString,bool bCaseSensitive)
+bool CheckWildcardMatch(const TCHAR *szWildcard,const TCHAR *szString,const bool bCaseSensitive, const bool bStarPattern)
 {
-	/* Handles multiple wildcard patterns. If the wildcard pattern contains '|', 
-	split the pattern into multiple subpatterns.
-	For example "*.h|*.cpp" would match against "*.h" and "*.cpp" */
+	/* Handles multiple wildcard patterns. If the wildcard pattern contains '|', split the pattern into multiple subpatterns.
+	For example "*.h|*.cpp" would match against "*.h" and "*.cpp". */
 	bool bMultiplePattern=false;
 	for (int i=0; i<lstrlen(szWildcard); i++)
 	{
@@ -881,76 +880,79 @@ BOOL CheckWildcardMatch(const TCHAR *szWildcard,const TCHAR *szString,bool bCase
 	}
 
 	if (!bMultiplePattern)
-	{
-		return CheckWildcardMatchInternal(szWildcard,szString,bCaseSensitive);
-	}
+		return CheckWildcardMatchInternal(szWildcard,szString,bCaseSensitive,bStarPattern);
 	else
 	{
 		TCHAR szWildcardPattern[MAX_PATH*2];
-		TCHAR *szSinglePattern = NULL;
-		TCHAR *szSearchPattern = NULL;
-		TCHAR *szRemainingPattern = NULL;
+		TCHAR *szSinglePattern=NULL, *szSearchPattern=NULL, *szRemainingPattern=NULL;
 
 		StringCchCopy(szWildcardPattern,SIZEOF_ARRAY(szWildcardPattern),szWildcard);
-
-		szSinglePattern = cstrtok_s(szWildcardPattern,_T("|"),&szRemainingPattern);
+		szSinglePattern=cstrtok_s(szWildcardPattern,_T("|"),&szRemainingPattern);
 		PathRemoveBlanks(szSinglePattern);
 
-		while(szSinglePattern != NULL)
+		while (szSinglePattern)
 		{
-			if(CheckWildcardMatchInternal(szSinglePattern,szString,bCaseSensitive))
-			{
-				return TRUE;
-			}
+			if(CheckWildcardMatchInternal(szSinglePattern,szString,bCaseSensitive,bStarPattern))
+				return true;
 
-			szSearchPattern = szRemainingPattern;
-			szSinglePattern = cstrtok_s(szSearchPattern,_T("|"),&szRemainingPattern);
+			szSearchPattern=szRemainingPattern;
+			szSinglePattern=cstrtok_s(szSearchPattern,_T("|"),&szRemainingPattern);
 			PathRemoveBlanks(szSinglePattern);
 		}
 	}
 
-	return FALSE;
+	return false;
 }
 
-BOOL CheckWildcardMatchInternal(const TCHAR *szWildcard,const TCHAR *szString,bool bCaseSensitive)
+bool CheckWildcardMatchInternal(const TCHAR *szWildcard,const TCHAR *szString,const bool bCaseSensitive, const bool bStarPattern)
 {
-	BOOL bMatched;
-	BOOL bCurrentMatch = TRUE;
+	TCHAR szPattern[MAX_PATH];
+	bool bCopied=false;
 
-	while(*szWildcard != '\0' && *szString != '\0' && bCurrentMatch)
+	// Turn filter patterns of the form '???' into '*???*'
+	if (bStarPattern &&	lstrlen(szWildcard)>0)
+	{
+		if (szWildcard[0]!='*' && szWildcard[lstrlen(szWildcard)-1]!='*')
+		{
+			StringCchPrintf(szPattern,SIZEOF_ARRAY(szPattern),_T("*%s*"),szWildcard);
+			bCopied=true;
+		}
+	}
+	if (!bCopied)
+		StringCchCopy(szPattern,SIZEOF_ARRAY(szPattern),szWildcard);
+
+	szWildcard=szPattern;
+	bool bCurrentMatch=true;
+	bool bMatched;
+	while (*szWildcard!='\0' && *szString!='\0' && bCurrentMatch)
 	{
 		switch(*szWildcard)
 		{
-		/* Match against the next part of the wildcard string.
-		If there is a match, then return true, else consume
+		/* Match against the next part of the wildcard string. If there is a match, then return true, else consume
 		the next character, and check again. */
 		case '*':
-			bMatched = FALSE;
+			bMatched=false;
 
-			if(*(szWildcard + 1) != '\0')
+			if (*(szWildcard+1)!='\0')
+				bMatched=CheckWildcardMatch(++szWildcard,szString,bCaseSensitive,false);  // E' MATTO!!!!!
+
+			while (*szWildcard!='\0' && *szString!='\0' && !bMatched)
 			{
-				bMatched = CheckWildcardMatch(++szWildcard,szString,bCaseSensitive);
+				// Consume one more character on the input string, and keep (recursively) trying to match
+				bMatched=CheckWildcardMatch(szWildcard,++szString,bCaseSensitive,false);  // ANCORA PIU' MATTO!!!!!
 			}
 
-			while(*szWildcard != '\0' && *szString != '\0' && !bMatched)
+			if (bMatched)
 			{
-				/* Consume one more character on the input string,
-				and keep (recursively) trying to match. */
-				bMatched = CheckWildcardMatch(szWildcard,++szString,bCaseSensitive);
-			}
-
-			if(bMatched)
-			{
-				while(*szWildcard != '\0')
+				while (*szWildcard!='\0')
 					szWildcard++;
 
 				szWildcard--;
-
-				while(*szString != '\0')
+				while (*szString!='\0')
 					szString++;
 			}
 
-			bCurrentMatch = bMatched;
+			bCurrentMatch=bMatched;
 			break;
 
 		case '?':
@@ -958,10 +960,8 @@ BOOL CheckWildcardMatchInternal(const TCHAR *szWildcard,const TCHAR *szString,bo
 			break;
 
 		default:
-			if(bCaseSensitive)
-			{
-				bCurrentMatch = (*szWildcard == *szString);
-			}
+			if (bCaseSensitive)
+				bCurrentMatch=(*szWildcard==*szString);
 			else
 			{
 				TCHAR szCh1[1],szCh2[1];
@@ -977,14 +977,14 @@ BOOL CheckWildcardMatchInternal(const TCHAR *szWildcard,const TCHAR *szString,bo
 		szWildcard++;
 	}
 
-	/* Skip past any trailing wildcards. */
-	while(*szWildcard == '*')
+	// Skip past any trailing wildcards
+	while (*szWildcard=='*')
 		szWildcard++;
 
-	if(*szWildcard == '\0' && *szString == '\0' && bCurrentMatch)
-		return TRUE;
+	if (*szWildcard=='\0' && *szString=='\0' && bCurrentMatch)
+		return true;
 
-	return FALSE;
+	return false;
 }
 
 TCHAR *DecodePrinterStatus(DWORD dwStatus)

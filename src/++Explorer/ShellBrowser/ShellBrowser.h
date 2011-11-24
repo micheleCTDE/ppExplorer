@@ -440,9 +440,8 @@ private:
 	/* Filtering support. */
 	bool				IsFileFiltered(int iItemInternal) const;
 	BOOL				IsFilenameFiltered(TCHAR *FileName) const;
-	void				RemoveFilteredItems(void);
-	void				RemoveFilteredItem(int iItem,int iItemInternal);
-	void				UpdateFiltering(void);
+	void				FilterItems(void);
+	void				FilterItem(int iItem,int iItemInternal);
 	void				UnfilterAllItems(void);
 
 	/* Thumbnails view. */

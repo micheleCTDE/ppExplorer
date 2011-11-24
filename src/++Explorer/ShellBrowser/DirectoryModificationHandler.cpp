@@ -512,7 +512,7 @@ void CShellBrowser::RenameItem(int iItemInternal,TCHAR *szNewFileName)
 						ListView_SetItem(m_hListView,&lvItem);
 
 						if (IsFileFiltered(iItemInternal))
-							RemoveFilteredItem(iItem,iItemInternal);
+							FilterItem(iItem,iItemInternal);
 					}
 
 					DestroyIcon(shfi.hIcon);

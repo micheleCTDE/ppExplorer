@@ -470,8 +470,7 @@ void CSearchDialog::OnSearch()
 		TCHAR szBaseDirectory[MAX_PATH*2];
 		TCHAR szSearchPattern[MAX_PATH];
 
-		/* Get the directory and name, and remove leading and
-		trailing whitespace. */
+		// Get the directory and name, and remove leading and trailing whitespace
 		GetDlgItemText(m_hDlg,IDC_COMBO_DIRECTORY,szBaseDirectory,SIZEOF_ARRAY(szBaseDirectory));
 		PathRemoveBlanks(szBaseDirectory);
 		GetDlgItemText(m_hDlg,IDC_COMBO_NAME,szSearchPattern,SIZEOF_ARRAY(szSearchPattern));
@@ -567,17 +566,6 @@ void CSearchDialog::OnSearch()
 			ComboBox_SetCurSel(hComboBox,0);
 		}
 
-		// Turn search patterns of the form '???' into '*???*'
-		if(bUseStarFilenamePattern && !bUseRegularExpressions && lstrlen(szSearchPattern)>0)
-		{
-			if(szSearchPattern[0]!='*' &&	szSearchPattern[lstrlen(szSearchPattern)-1]!='*')
-			{
-				TCHAR szTemp[MAX_PATH];
-				StringCchPrintf(szTemp,SIZEOF_ARRAY(szTemp),_T("*%s*"),szSearchPattern);
-				StringCchCopy(szSearchPattern,SIZEOF_ARRAY(szSearchPattern),szTemp);
-			}
-		}
-
 		m_pSearch=new CSearch(m_hDlg,szBaseDirectory,szSearchPattern,
 			dwAttributes,bUseRegularExpressions,bCaseInsensitive,bSearchSubFolders,bUseStarFilenamePattern);
 		m_pSearch->AddRef();
@@ -599,11 +587,8 @@ void CSearchDialog::OnSearch()
 	else
 	{
 		m_bStopSearching=TRUE;
-
 		if (m_pSearch)
-		{
 			m_pSearch->StopSearching();
-		}
 	}
 }
 
@@ -1288,8 +1273,7 @@ void CSearch::SearchDirectory(const TCHAR *szDirectory)
 }
 
 /* Can't recurse, as it would overflow the stack. */
-void CSearch::SearchDirectoryInternal(const TCHAR *szSearchDirectory,
-																			std::list<std::wstring> *pSubFolderList)
+void CSearch::SearchDirectoryInternal(const TCHAR *szSearchDirectory,std::list<std::wstring> *pSubFolderList)
 {
 	if (!szSearchDirectory || !pSubFolderList)
 		return;
@@ -1317,7 +1301,7 @@ void CSearch::SearchDirectoryInternal(const TCHAR *szSearchDirectory,
 					}
 					else
 					{
-						if(CheckWildcardMatch(m_szSearchPattern,wfd.cFileName,!m_bCaseInsensitive))
+						if(CheckWildcardMatch(m_szSearchPattern,wfd.cFileName,!m_bCaseInsensitive,m_bUseStarFilenamePattern))
 							bMatchFileName=true;
 					}
 				}
@@ -1610,11 +1594,11 @@ void CSearchDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR 
 	{
 		m_bSystem=NXMLSettings::DecodeBoolValue(bstrValue);
 	}
-	else if (CheckWildcardMatch(REG_SEARCH_DIRECTORY_PATTERN,bstrName,true))
+	else if (CheckWildcardMatch(REG_SEARCH_DIRECTORY_PATTERN,bstrName,true,false))
 	{
 		m_SearchDirectories.push_back(bstrValue);
 	}
-	else if (CheckWildcardMatch(REG_SEARCH_FILENAME_PATTERN,bstrName,true))
+	else if (CheckWildcardMatch(REG_SEARCH_FILENAME_PATTERN,bstrName,true,false))
 	{
 		m_SearchPatterns.push_back(bstrValue);
 	}
