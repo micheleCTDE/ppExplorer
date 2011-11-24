@@ -174,12 +174,9 @@ INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,
 
 		case WM_DESTROY:
 			{
-				BOOL bRes = OnDestroy();
-
-				/* Within WM_DESTROY, all child windows
-				still exist. */
+				BOOL bRes=OnDestroy();
+				// Within WM_DESTROY, all child windows still exist
 				SaveState();
-
 				return bRes;
 			}
 			break;

@@ -65,6 +65,7 @@ struct InitialSettings_t
 	BOOL	bApplyFilter;
 	bool	bFilterCaseSensitive;
 	bool	bFilterUseRegex;
+	bool  bFilterUseStarFilenamePattern;
 	BOOL	bForceSize;
 	TCHAR	szFilterPattern[512];
 
@@ -372,6 +373,7 @@ public:
 	bool				m_bVirtualFolder;
 	bool				m_bFilterCaseSensitive;
 	bool				m_bFilterUseRegex;
+	bool				m_bFilterUseStarFilenamePattern;
 	bool				m_bAutoArrange;
 	bool				m_bNotifiedOfTermination;
 

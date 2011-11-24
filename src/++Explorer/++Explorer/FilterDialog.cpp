@@ -49,11 +49,9 @@ BOOL CFilterDialog::OnInitDialog()
 	ImageList_Add(himl,hBitmap,NULL);
 
 	m_hDialogIcon = ImageList_GetIcon(himl,SHELLIMAGES_FILTER,ILD_NORMAL);
-	SetClassLongPtr(m_hDlg,GCLP_HICONSM,reinterpret_cast<LONG_PTR>(m_hDialogIcon));
-
+	SetClassLongPtr(m_hDlg,GCLP_HICONSM,(LONG_PTR)(m_hDialogIcon));
 	m_hDelHistoryIcon = ImageList_GetIcon(himl,SHELLIMAGES_DELETE,ILD_NORMAL);
-	SendMessage(GetDlgItem(m_hDlg,IDC_FILTER_CLEAR_HISTORY),BM_SETIMAGE,
-		IMAGE_ICON,reinterpret_cast<LPARAM>(m_hDelHistoryIcon));
+	SendMessage(GetDlgItem(m_hDlg,IDC_FILTER_CLEAR_HISTORY),BM_SETIMAGE,IMAGE_ICON,(LPARAM)(m_hDelHistoryIcon));
 
 	DeleteObject(hBitmap);
 	ImageList_Destroy(himl);
@@ -64,22 +62,22 @@ BOOL CFilterDialog::OnInitDialog()
 
 	for each(auto strFilter in m_pfdps->m_FilterList)
 	{
-		SendMessage(hComboBox,CB_ADDSTRING,static_cast<WPARAM>(-1),
-			reinterpret_cast<LPARAM>(strFilter.c_str()));
+		SendMessage(hComboBox,CB_ADDSTRING,static_cast<WPARAM>(-1),(LPARAM)(strFilter.c_str()));
 	}
 
-	TCHAR szFilterPattern[512];
-	m_pexpp->m_pActiveShellBrowser->GetFilterPattern(szFilterPattern,SIZEOF_ARRAY(szFilterPattern));
-
-	ComboBox_SelectString(hComboBox,-1,szFilterPattern);
-
+	ComboBox_SetCurSel(hComboBox,0);
 	SendMessage(hComboBox,CB_SETEDITSEL,0,MAKELPARAM(0,-1));
+	
+//	TCHAR szFilterPattern[512];
+//	m_pexpp->m_pActiveShellBrowser->GetFilterPattern(szFilterPattern,SIZEOF_ARRAY(szFilterPattern));
+//	ComboBox_SelectString(hComboBox,-1,szFilterPattern);
 
 	if (m_pexpp->m_pActiveShellBrowser->m_bFilterCaseSensitive)
 		CheckDlgButton(m_hDlg,IDC_FILTERS_CASESENSITIVE,BST_CHECKED);
-
 	if (m_pexpp->m_pActiveShellBrowser->m_bFilterUseRegex)
 		CheckDlgButton(m_hDlg,IDC_FILTERS_USEREGEX,BST_CHECKED);
+	if (m_pexpp->m_pActiveShellBrowser->m_bFilterUseStarFilenamePattern)
+		CheckDlgButton(m_hDlg,IDC_FILTERS_USE_STAR_FILENAME_PATTERN,BST_CHECKED);
 
 	m_pfdps->RestoreDialogPosition(m_hDlg,true);
 	return 0;
@@ -171,12 +169,10 @@ void CFilterDialog::OnOk()
 
 	GetDlgItemText(m_hDlg,IDC_FILTER_COMBOBOX,szPattern,SIZEOF_ARRAY(szPattern));
 
-	if(lstrcmp(szPattern,EMPTY_STRING) != 0)
+	if (lstrcmp(szPattern,EMPTY_STRING)!=0)
 	{
-		/* Save the pattern. If it is already in the list, move the pattern
-		   to the first position */
-		if (m_pfdps->m_FilterList.empty() ||
-			lstrcmp(szPattern,m_pfdps->m_FilterList.begin()->c_str()) != 0)
+		// Save the pattern. If it is already in the list, move the pattern to the first position
+		if (m_pfdps->m_FilterList.empty() || lstrcmp(szPattern,m_pfdps->m_FilterList.begin()->c_str())!=0)
 		{
 			// Search against old entries
 			if (!m_pfdps->m_FilterList.empty())
@@ -199,10 +195,23 @@ void CFilterDialog::OnOk()
 			m_pfdps->m_FilterList.push_front(szPattern);
 		}
 
-		m_pexpp->m_pActiveShellBrowser->m_bFilterCaseSensitive=IsDlgButtonChecked(m_hDlg,
-								IDC_FILTERS_CASESENSITIVE)==BST_CHECKED;
-		m_pexpp->m_pActiveShellBrowser->m_bFilterUseRegex=IsDlgButtonChecked(m_hDlg,
-								IDC_FILTERS_USEREGEX)==BST_CHECKED;
+		m_pexpp->m_pActiveShellBrowser->m_bFilterCaseSensitive=IsDlgButtonChecked(m_hDlg,IDC_FILTERS_CASESENSITIVE)==BST_CHECKED;
+		m_pexpp->m_pActiveShellBrowser->m_bFilterUseRegex=IsDlgButtonChecked(m_hDlg,IDC_FILTERS_USEREGEX)==BST_CHECKED;
+		m_pexpp->m_pActiveShellBrowser->m_bFilterUseStarFilenamePattern=
+																								IsDlgButtonChecked(m_hDlg,IDC_FILTERS_USE_STAR_FILENAME_PATTERN)==BST_CHECKED;
+		
+		// Turn filter patterns of the form '???' into '*???*'
+		if (m_pexpp->m_pActiveShellBrowser->m_bFilterUseStarFilenamePattern &&
+			  !m_pexpp->m_pActiveShellBrowser->m_bFilterUseRegex &&
+				lstrlen(szPattern)>0)
+		{
+			if (szPattern[0]!='*' && szPattern[lstrlen(szPattern)-1]!='*')
+			{
+				TCHAR szTemp[MAX_PATH];
+				StringCchPrintf(szTemp,SIZEOF_ARRAY(szTemp),_T("*%s*"),szPattern);
+				StringCchCopy(szPattern,SIZEOF_ARRAY(szPattern),szTemp);
+			}
+		}
 		m_pexpp->m_pActiveShellBrowser->SetFilterPattern(szPattern);
 		m_pexpp->m_pActiveShellBrowser->ApplyFilter(TRUE);
 

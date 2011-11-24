@@ -77,6 +77,7 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 	m_bApplyFilter				=FALSE;
 	m_bFilterCaseSensitive=false;
 	m_bFilterUseRegex			=false;
+	m_bFilterUseStarFilenamePattern=true;
 
 	/* Internal state. */
 	m_bColumnsPlaced		=false;
@@ -353,6 +354,7 @@ void CShellBrowser::SetUserOptions(InitialSettings_t *is)
 	m_bApplyFilter				=is->bApplyFilter;
 	m_bFilterCaseSensitive=is->bFilterCaseSensitive;
 	m_bFilterUseRegex			=is->bFilterUseRegex;
+	m_bFilterUseStarFilenamePattern=is->bFilterUseStarFilenamePattern;
 
 	StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),is->szFilterPattern);
 

@@ -91,6 +91,7 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 		is.bApplyFilter				 =FALSE;
 		is.bFilterCaseSensitive=false;
 		is.bFilterUseRegex		 =false;
+		is.bFilterUseStarFilenamePattern=true;
 		StringCchCopy(is.szFilterPattern,SIZEOF_ARRAY(is.szFilterPattern),EMPTY_STRING);
 
 		is.pControlPanelColumnList			=&m_ControlPanelColumnList;

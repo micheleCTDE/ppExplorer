@@ -476,6 +476,8 @@ void Explorerplusplus::SaveTabSettingsToXMLnternal(MSXML2::IXMLDOMDocument *pXML
 
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilterUseRegex"),
 			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseRegex));
+		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilterUseStarFilenamePattern"),
+			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseStarFilenamePattern));
 
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("SortAscending"),
 			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->m_bSortAscending));
@@ -1607,6 +1609,10 @@ InitialSettings_t *pSettings)
 	else if(lstrcmp(wszName,L"FilterUseRegex") == 0)
 	{
 		pSettings->bFilterUseRegex = NXMLSettings::DecodeBoolValue(wszValue);
+	}
+	else if(lstrcmp(wszName,L"FilterUseStarFilenamePattern") == 0)
+	{
+		pSettings->bFilterUseStarFilenamePattern = NXMLSettings::DecodeBoolValue(wszValue);
 	}
 	else if(lstrcmp(wszName,L"SortAscending") == 0)
 	{

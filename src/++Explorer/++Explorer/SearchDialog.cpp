@@ -120,14 +120,11 @@ BOOL CSearchDialog::OnInitDialog()
 	m_hDialogIcon    =ImageList_GetIcon(himl,SHELLIMAGES_SEARCH,ILD_NORMAL);
 	m_hDelHistoryIcon=ImageList_GetIcon(himl,SHELLIMAGES_DELETE,ILD_NORMAL);
 
-	SendMessage(GetDlgItem(m_hDlg,IDC_BUTTON_DIRECTORY),BM_SETIMAGE,
-							IMAGE_ICON,reinterpret_cast<LPARAM>(m_hDirectoryIcon));
-	SendMessage(GetDlgItem(m_hDlg,IDC_BUTTON_FILE_CLEAR_HISTORY),BM_SETIMAGE,
-							IMAGE_ICON,reinterpret_cast<LPARAM>(m_hDelHistoryIcon));
-	SendMessage(GetDlgItem(m_hDlg,IDC_BUTTON_DIR_CLEAR_HISTORY),BM_SETIMAGE,
-							IMAGE_ICON,reinterpret_cast<LPARAM>(m_hDelHistoryIcon));
+	SendMessage(GetDlgItem(m_hDlg,IDC_BUTTON_DIRECTORY),BM_SETIMAGE,IMAGE_ICON,(LPARAM)(m_hDirectoryIcon));
+	SendMessage(GetDlgItem(m_hDlg,IDC_BUTTON_FILE_CLEAR_HISTORY),BM_SETIMAGE,IMAGE_ICON,(LPARAM)(m_hDelHistoryIcon));
+	SendMessage(GetDlgItem(m_hDlg,IDC_BUTTON_DIR_CLEAR_HISTORY),BM_SETIMAGE,IMAGE_ICON,(LPARAM)(m_hDelHistoryIcon));
 
-	SetClassLongPtr(m_hDlg,GCLP_HICONSM,reinterpret_cast<LONG_PTR>(m_hDialogIcon));
+	SetClassLongPtr(m_hDlg,GCLP_HICONSM,(LONG_PTR)(m_hDialogIcon));
 
 	DeleteObject(hBitmap);
 	ImageList_Destroy(himl);
@@ -475,24 +472,15 @@ void CSearchDialog::OnSearch()
 
 		/* Get the directory and name, and remove leading and
 		trailing whitespace. */
-		GetDlgItemText(m_hDlg,IDC_COMBO_DIRECTORY,szBaseDirectory,
-			SIZEOF_ARRAY(szBaseDirectory));
+		GetDlgItemText(m_hDlg,IDC_COMBO_DIRECTORY,szBaseDirectory,SIZEOF_ARRAY(szBaseDirectory));
 		PathRemoveBlanks(szBaseDirectory);
-		GetDlgItemText(m_hDlg,IDC_COMBO_NAME,szSearchPattern,
-			SIZEOF_ARRAY(szSearchPattern));
+		GetDlgItemText(m_hDlg,IDC_COMBO_NAME,szSearchPattern,SIZEOF_ARRAY(szSearchPattern));
 		PathRemoveBlanks(szSearchPattern);
 
-		BOOL bSearchSubFolders = IsDlgButtonChecked(m_hDlg,IDC_CHECK_SEARCHSUBFOLDERS) ==
-			BST_CHECKED;
-
-		BOOL bUseRegularExpressions = IsDlgButtonChecked(m_hDlg,IDC_CHECK_USEREGULAREXPRESSIONS) ==
-			BST_CHECKED;
-
-		BOOL bCaseInsensitive = IsDlgButtonChecked(m_hDlg,IDC_CHECK_CASEINSENSITIVE) ==
-			BST_CHECKED;
-
-		BOOL bUseStarFilenamePattern = IsDlgButtonChecked(m_hDlg,IDC_CHECK_USE_STAR_FILENAME_PATTERN) ==
-			BST_CHECKED;
+		BOOL bSearchSubFolders=IsDlgButtonChecked(m_hDlg,IDC_CHECK_SEARCHSUBFOLDERS)==BST_CHECKED;
+		BOOL bUseRegularExpressions=IsDlgButtonChecked(m_hDlg,IDC_CHECK_USEREGULAREXPRESSIONS)==BST_CHECKED;
+		BOOL bCaseInsensitive=IsDlgButtonChecked(m_hDlg,IDC_CHECK_CASEINSENSITIVE)==BST_CHECKED;
+		BOOL bUseStarFilenamePattern=IsDlgButtonChecked(m_hDlg,IDC_CHECK_USE_STAR_FILENAME_PATTERN)==BST_CHECKED;
 
 		DWORD dwAttributes=0;
 		if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_DIRECTORY)==BST_CHECKED)
@@ -504,8 +492,7 @@ void CSearchDialog::OnSearch()
 		if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_SYSTEM)==BST_CHECKED)
 			dwAttributes|=FILE_ATTRIBUTE_SYSTEM;
 
-		/* Save the directory pattern. If it is already in the list,
-		   move the pattern to the first position */
+		// Save the directory pattern. If it is already in the list,move the pattern to the first position
 		if (m_sdps->m_SearchDirectories.empty() ||
 			lstrcmp(szBaseDirectory,m_sdps->m_SearchDirectories.begin()->c_str()) != 0)
 		{
@@ -543,13 +530,11 @@ void CSearchDialog::OnSearch()
 			ComboBox_SetCurSel(hComboBox,0);
 		}
 
-		/* Save the filename pattern. If it is already in the list,
-		   move the pattern to the first position */
-		if (m_sdps->m_SearchPatterns.empty() ||
-			lstrcmp(szSearchPattern,m_sdps->m_SearchPatterns.begin()->c_str()) != 0)
+		// Save the filename pattern. If it is already in the list, move the pattern to the first position
+		if (m_sdps->m_SearchPatterns.empty() || lstrcmp(szSearchPattern,m_sdps->m_SearchPatterns.begin()->c_str())!=0)
 		{
-			HWND hComboBoxEx = GetDlgItem(m_hDlg,IDC_COMBO_NAME);
-			HWND hComboBox = (HWND)SendMessage(hComboBoxEx,CBEM_GETCOMBOCONTROL,0,0);
+			HWND hComboBoxEx=GetDlgItem(m_hDlg,IDC_COMBO_NAME);
+			HWND hComboBox=(HWND)SendMessage(hComboBoxEx,CBEM_GETCOMBOCONTROL,0,0);
 
 			// Search against old entries
 			if (!m_sdps->m_SearchPatterns.empty())
@@ -582,25 +567,18 @@ void CSearchDialog::OnSearch()
 			ComboBox_SetCurSel(hComboBox,0);
 		}
 
-		/* Turn search patterns of the form '???' into '*???*', and
-		use this modified string to search. This is done after the filename pattern entry 
-		has already been saved, to avoid saving * in front and at the back of the pattern */
-		if(bUseStarFilenamePattern && !bUseRegularExpressions && lstrlen(szSearchPattern) > 0)
+		// Turn search patterns of the form '???' into '*???*'
+		if(bUseStarFilenamePattern && !bUseRegularExpressions && lstrlen(szSearchPattern)>0)
 		{
-			if(szSearchPattern[0] != '*' &&
-				szSearchPattern[lstrlen(szSearchPattern) - 1] != '*')
+			if(szSearchPattern[0]!='*' &&	szSearchPattern[lstrlen(szSearchPattern)-1]!='*')
 			{
-
 				TCHAR szTemp[MAX_PATH];
-
-				StringCchPrintf(szTemp,SIZEOF_ARRAY(szTemp),_T("*%s*"),
-					szSearchPattern);
-				StringCchCopy(szSearchPattern,SIZEOF_ARRAY(szSearchPattern),
-					szTemp);
+				StringCchPrintf(szTemp,SIZEOF_ARRAY(szTemp),_T("*%s*"),szSearchPattern);
+				StringCchCopy(szSearchPattern,SIZEOF_ARRAY(szSearchPattern),szTemp);
 			}
 		}
 
-		m_pSearch = new CSearch(m_hDlg,szBaseDirectory,szSearchPattern,
+		m_pSearch=new CSearch(m_hDlg,szBaseDirectory,szSearchPattern,
 			dwAttributes,bUseRegularExpressions,bCaseInsensitive,bSearchSubFolders,bUseStarFilenamePattern);
 		m_pSearch->AddRef();
 
@@ -1049,8 +1027,7 @@ void CSearchDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 			/* The regular expression passed to the search
 			thread was invalid. Show the user an error message. */
 			TCHAR szTemp[128];
-			LoadString(GetInstance(),IDS_SEARCH_REGULAR_EXPRESSION_INVALID,
-				szTemp,SIZEOF_ARRAY(szTemp));
+			LoadString(GetInstance(),IDS_SEARCH_REGULAR_EXPRESSION_INVALID,szTemp,SIZEOF_ARRAY(szTemp));
 			SetDlgItemText(m_hDlg,IDC_LINK_STATUS,szTemp);
 
 			assert(m_pSearch != NULL);
@@ -1197,13 +1174,11 @@ CSearch::CSearch(HWND hDlg,TCHAR *szBaseDirectory,
 	m_bSearchSubFolders = bSearchSubFolders;
 	m_bUseStarFilenamePattern = bUseStarFilenamePattern;
 
-	StringCchCopy(m_szBaseDirectory,SIZEOF_ARRAY(m_szBaseDirectory),
-		szBaseDirectory);
-	StringCchCopy(m_szSearchPattern,SIZEOF_ARRAY(m_szSearchPattern),
-		szPattern);
+	StringCchCopy(m_szBaseDirectory,SIZEOF_ARRAY(m_szBaseDirectory),szBaseDirectory);
+	StringCchCopy(m_szSearchPattern,SIZEOF_ARRAY(m_szSearchPattern),szPattern);
 
 	InitializeCriticalSection(&m_csStop);
-	m_bStopSearching = FALSE;
+	m_bStopSearching=FALSE;
 }
 
 CSearch::~CSearch()
