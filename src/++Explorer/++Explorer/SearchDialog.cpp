@@ -970,7 +970,6 @@ void CSearchDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 				TCHAR szTemp[128];
 				LoadString(GetInstance(),IDS_SEARCH_CANCELLED_MESSAGE,szTemp,SIZEOF_ARRAY(szTemp));
 				SetDlgItemText(m_hDlg,IDC_STATIC_STATUS,szTemp);
-				DestroyWindow(m_hDlg);
 			}
 
 			if (m_pSearch)
@@ -1301,7 +1300,7 @@ void CSearch::SearchDirectoryInternal(const TCHAR *szSearchDirectory,std::list<s
 					}
 					else
 					{
-						if(CheckWildcardMatch(m_szSearchPattern,wfd.cFileName,!m_bCaseInsensitive,m_bUseStarFilenamePattern))
+						if (CheckWildcardMatch(m_szSearchPattern,wfd.cFileName,!m_bCaseInsensitive,m_bUseStarFilenamePattern))
 							bMatchFileName=true;
 					}
 				}

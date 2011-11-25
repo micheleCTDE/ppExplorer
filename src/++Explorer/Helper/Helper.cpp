@@ -932,7 +932,7 @@ bool CheckWildcardMatchInternal(const TCHAR *szWildcard,const TCHAR *szString,co
 		the next character, and check again. */
 		case '*':
 			bMatched=false;
-
+			
 			if (*(szWildcard+1)!='\0')
 				bMatched=CheckWildcardMatch(++szWildcard,szString,bCaseSensitive,false);  // E' MATTO!!!!!
 

@@ -561,8 +561,8 @@ BEGIN
         MENUITEM SEPARATOR
         POPUP "&Filter"
         BEGIN
-            MENUITEM "&Set Filter...\tCtrl+Shift+F", IDM_FILTER_FILTERRESULTS
-            MENUITEM "&Apply Filter\tCtrl+F",       IDM_FILTER_APPLYFILTER
+            MENUITEM "&Apply/Remove Filter\tCtrl+F",						IDM_FILTER_APPLYFILTER
+            MENUITEM "&Change/Reapply Filter...\tCtrl+Shift+F",	IDM_FILTER_CHANGEFILTER
         END
         POPUP "&View by"
         BEGIN
