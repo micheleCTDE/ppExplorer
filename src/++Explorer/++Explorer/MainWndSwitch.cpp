@@ -134,7 +134,8 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 			break;
 
 		case WM_USER_ASSOCCHANGED:
-			OnAssocChanged();
+			RefreshAllTabs();
+			m_pMyTreeView->RefreshAllIcons();
 			break;
 
 		case WM_USER_HOLDERRESIZED:
@@ -986,10 +987,6 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 
 		case LVN_COLUMNCLICK:
 			OnListViewColumnClick(lParam);
-			break;
-
-		case CBEN_DRAGBEGIN:
-			OnAddressBarBeginDrag();
 			break;
 
 		case TBN_DROPDOWN:

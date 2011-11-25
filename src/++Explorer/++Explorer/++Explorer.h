@@ -369,7 +369,6 @@ private:
 	void					OnBrowseForward(void);
 	void					OnRefresh(void);
 	void					OnIdaRClick(void);
-	void					OnAssocChanged(void);
 	LRESULT				OnCustomDraw(LPARAM lParam);
 	void					OnSortBy(const int iSortMode);
 	void					OnNavigateUp(void);
@@ -426,9 +425,6 @@ private:
 	void					OnTabCtrlMouseMove(WPARAM wParam,LPARAM lParam);
 	void					OnTabCtrlRButtonUp(WPARAM wParam,LPARAM lParam);
 	void					ProcessTabCommand(UINT uMenuID,int iTabHit);
-
-	/* Address bar private message handlers. */
-	void					OnAddressBarBeginDrag(void);
 
 	/* Holder window private message handlers. */
 	LRESULT CALLBACK	TreeViewHolderWindowNotifyHandler(LPARAM lParam);
@@ -685,7 +681,6 @@ private:
 
 	/* Filtering. */
 	void					ToggleFilterStatus(void);
-	void					ApplyFilter(BOOL bFilterStatus);
 
 	/* Default settings dialog. */
 	void					OnDefaultSettingsNewTabDir(HWND hDlg);

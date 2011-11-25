@@ -1301,7 +1301,7 @@ void CSearch::SearchDirectoryInternal(const TCHAR *szSearchDirectory,std::list<s
 					else
 					{
 						if (CheckWildcardMatch(m_szSearchPattern,wfd.cFileName,!m_bCaseInsensitive,m_bUseStarFilenamePattern))
-							bMatchFileName=true;
+							bMatchFileName=true; 
 					}
 				}
 				else

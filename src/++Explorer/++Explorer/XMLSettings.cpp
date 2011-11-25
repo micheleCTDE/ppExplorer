@@ -1589,40 +1589,40 @@ WCHAR *wszName,WCHAR *wszValue)
 void Explorerplusplus::MapTabAttributeValue(WCHAR *wszName,WCHAR *wszValue,
 InitialSettings_t *pSettings)
 {
-	if(lstrcmp(wszName,L"ApplyFilter") == 0)
+	if(lstrcmp(wszName,_T("ApplyFilter")) == 0)
 	{
 		pSettings->bApplyFilter = NXMLSettings::DecodeBoolValue(wszValue);
 	}
-	else if(lstrcmp(wszName,L"AutoArrange") == 0)
+	else if(lstrcmp(wszName,_T("AutoArrange")) == 0)
 	{
 		pSettings->bAutoArrange = NXMLSettings::DecodeBoolValue(wszValue);
 	}
-	else if(lstrcmp(wszName,L"FilterCaseSensitive")==0)
+	else if(lstrcmp(wszName,_T("FilterCaseSensitive"))==0)
 	{
 		pSettings->bFilterCaseSensitive=NXMLSettings::DecodeBoolValue(wszValue);
 	}
-	else if(lstrcmp(wszName,L"FilterPattern") == 0)
+	else if(lstrcmp(wszName,_T("FilterPattern")) == 0)
 	{
 		StringCchCopy(pSettings->szFilterPattern,SIZEOF_ARRAY(pSettings->szFilterPattern),
 			wszValue);
 	}
-	else if(lstrcmp(wszName,L"FilterUseRegex") == 0)
+	else if(lstrcmp(wszName,_T("FilterUseRegex")) == 0)
 	{
 		pSettings->bFilterUseRegex = NXMLSettings::DecodeBoolValue(wszValue);
 	}
-	else if(lstrcmp(wszName,L"FilterUseStarFilenamePattern") == 0)
+	else if(lstrcmp(wszName,_T("FilterUseStarFilenamePattern")) == 0)
 	{
 		pSettings->bFilterUseStarFilenamePattern = NXMLSettings::DecodeBoolValue(wszValue);
 	}
-	else if(lstrcmp(wszName,L"SortAscending") == 0)
+	else if(lstrcmp(wszName,_T("SortAscending")) == 0)
 	{
 		pSettings->bSortAscending = NXMLSettings::DecodeBoolValue(wszValue);
 	}
-	else if(lstrcmp(wszName,L"SortMode") == 0)
+	else if(lstrcmp(wszName,_T("SortMode")) == 0)
 	{
 		pSettings->SortMode = NXMLSettings::DecodeIntValue(wszValue);
 	}
-	else if(lstrcmp(wszName,L"ViewMode") == 0)
+	else if(lstrcmp(wszName,_T("ViewMode")) == 0)
 	{
 		pSettings->ViewMode = NXMLSettings::DecodeIntValue(wszValue);
 	}

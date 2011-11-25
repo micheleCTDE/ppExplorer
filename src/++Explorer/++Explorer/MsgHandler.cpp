@@ -1408,10 +1408,8 @@ void Explorerplusplus::OnAppCommand(WPARAM wParam,LPARAM lParam)
 	switch(cmd)
 	{
 	case APPCOMMAND_BROWSER_BACKWARD:
-		/* This will cancel any menu that may be shown
-		at the moment. */
+		// This will cancel any menu that may be shown at the moment
 		SendMessage(m_hContainer,WM_CANCELMODE,0,0);
-
 		OnBrowseBack();
 		break;
 
@@ -1465,42 +1463,25 @@ void Explorerplusplus::OnAppCommand(WPARAM wParam,LPARAM lParam)
 
 void Explorerplusplus::OnBrowseBack(void)
 {
-	BrowseFolder(EMPTY_STRING,
-		SBSP_NAVIGATEBACK|SBSP_SAMEBROWSER);
+	BrowseFolder(EMPTY_STRING,SBSP_NAVIGATEBACK|SBSP_SAMEBROWSER);
 }
 
 void Explorerplusplus::OnBrowseForward(void)
 {
-	BrowseFolder(EMPTY_STRING,
-		SBSP_NAVIGATEFORWARD|SBSP_SAMEBROWSER);
+	BrowseFolder(EMPTY_STRING,SBSP_NAVIGATEFORWARD|SBSP_SAMEBROWSER);
 }
 
 void Explorerplusplus::OnRefresh(void)
 {
-	HWND hFocus;
-
-	hFocus = GetFocus();
-
-	if(hFocus == m_hTreeView)
-	{
-		// Refresh the children of the item currently selected in the treeview
+	if (GetFocus()==m_hTreeView)
 		m_pMyTreeView->RefreshSelectedNode();
-	}
 	else
-	{
 		RefreshCurrentTab();
-	}
 }
 
 void Explorerplusplus::ToggleFilterStatus(void)
 {
-	ApplyFilter(!m_pActiveShellBrowser->GetFilterStatus());
-	RefreshCurrentTab();
-}
-
-void Explorerplusplus::ApplyFilter(BOOL bFilterStatus)
-{
-	m_pActiveShellBrowser->ApplyFilter(bFilterStatus);
+	m_pActiveShellBrowser->ApplyFilter(!m_pActiveShellBrowser->GetFilterStatus());
 	RefreshCurrentTab();
 }
 
@@ -1553,93 +1534,6 @@ void Explorerplusplus::OnIdaRClick(void)
 			OnTreeViewRightClick((WPARAM)hSelection,(LPARAM)&ptOrigin);
 		}
 	}
-}
-
-/* A file association has changed. Rather
-than refreshing all tabs, just find all
-icons again.
-
-To refresh system image list:
-1. Call FileIconInit(TRUE)
-2. Change "Shell Icon Size" in "Control Panel\\Desktop\\WindowMetrics"
-3. Call FileIconInit(FALSE)
-
-Note that refreshing the system image list affects
-the WHOLE PROGRAM. This means that the treeview
-needs to have its icons refreshed as well.
-
-References:
-http://tech.groups.yahoo.com/group/wtl/message/13911
-http://www.eggheadcafe.com/forumarchives/platformsdkshell/Nov2005/post24294253.asp
-*/
-void Explorerplusplus::OnAssocChanged(void)
-{
-	typedef BOOL (WINAPI *FII_PROC)(BOOL);
-	FII_PROC FileIconInit;
-	HKEY hKey;
-	TCITEM tcItem;
-	HMODULE hShell32;
-	TCHAR szShellIconSize[32];
-	TCHAR szTemp[32];
-	DWORD dwShellIconSize;
-	LONG res;
-	int i = 0;
-	int nTabs;
-	int iIndex;
-
-	hShell32 = LoadLibrary(_T("shell32.dll"));
-
-	FileIconInit = (FII_PROC)GetProcAddress(hShell32,(LPCSTR)660);
-
-	res = RegOpenKeyEx(HKEY_CURRENT_USER,
-		_T("Control Panel\\Desktop\\WindowMetrics"),
-		0,KEY_READ|KEY_WRITE,&hKey);
-
-	if(res == ERROR_SUCCESS)
-	{
-		NRegistrySettings::ReadStringFromRegistry(hKey,_T("Shell Icon Size"),
-			szShellIconSize,SIZEOF_ARRAY(szShellIconSize));
-
-		dwShellIconSize = _wtoi(szShellIconSize);
-
-		/* Increment the value by one, and save it back to the registry. */
-		StringCchPrintf(szTemp,SIZEOF_ARRAY(szTemp),_T("%d"),dwShellIconSize + 1);
-		NRegistrySettings::SaveStringToRegistry(hKey,_T("Shell Icon Size"),szTemp);
-
-		if(FileIconInit != NULL)
-			FileIconInit(TRUE);
-
-		/* Now, set it back to the original value. */
-		NRegistrySettings::SaveStringToRegistry(hKey,_T("Shell Icon Size"),szShellIconSize);
-
-		if(FileIconInit != NULL)
-			FileIconInit(FALSE);
-
-		RegCloseKey(hKey);
-	}
-
-	/* DO NOT free shell32.dll. Doing so will release
-	the image lists (among other things). */
-
-	nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
-
-	/* When the system image list is refresh, ALL previous
-	icons will be discarded. This means that SHGetFileInfo()
-	needs to be called to get each files icon again. */
-
-	/* Now, go through each tab, and refresh each icon. */
-	for(i = 0;i < nTabs;i++)
-	{
-		tcItem.mask = TCIF_PARAM;
-		TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
-
-		iIndex = (int)tcItem.lParam;
-
-		m_pShellBrowser[iIndex]->RefreshAllIcons();
-	}
-	m_pMyTreeView->RefreshAllIcons();
-
-	HandleAddressBarTitle();
 }
 
 void Explorerplusplus::OnCloneWindow(void)
