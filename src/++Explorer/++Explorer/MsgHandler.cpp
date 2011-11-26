@@ -1626,7 +1626,7 @@ LRESULT Explorerplusplus::OnCustomDraw(LPARAM lParam)
 					// Only match against the filename if it's not empty
 					if (ColorRule.strFilterPattern.size()>0)
 					{
-						if (CheckWildcardMatch(ColorRule.strFilterPattern.c_str(),szFileName,false,false)==1)
+						if (CheckWildcardMatch(ColorRule.strFilterPattern.c_str(),szFileName,false,false))
 							bMatchFileName=true;
 					}
 					else

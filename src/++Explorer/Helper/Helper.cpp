@@ -892,7 +892,7 @@ bool CheckWildcardMatch(const TCHAR *szWildcard,const TCHAR *szString,const bool
 
 		while (szSinglePattern)
 		{
-			if(CheckWildcardMatchInternal(szSinglePattern,szString,bCaseSensitive,bStarPattern))
+			if (CheckWildcardMatchInternal(szSinglePattern,szString,bCaseSensitive,bStarPattern))
 				return true;
 
 			szSearchPattern=szRemainingPattern;
@@ -904,87 +904,97 @@ bool CheckWildcardMatch(const TCHAR *szWildcard,const TCHAR *szString,const bool
 	return false;
 }
 
-bool CheckWildcardMatchInternal(const TCHAR *szWildcard,const TCHAR *szString,const bool bCaseSensitive, const bool bStarPattern)
+bool CheckWildcardMatchInternal(const TCHAR *szWildcard,const TCHAR *pszString,const bool bCaseSensitive, const bool bStarPattern)
 {
 	TCHAR szPattern[MAX_PATH];
-	bool bCopied=false;
+	const TCHAR *pszPattern;
 
 	// Turn filter patterns of the form '???' into '*???*'
-	if (bStarPattern &&	lstrlen(szWildcard)>0)
+	if (bStarPattern &&	lstrlen(szWildcard)>0 && szWildcard[0]!='*' && szWildcard[lstrlen(szWildcard)-1]!='*')
 	{
-		if (szWildcard[0]!='*' && szWildcard[lstrlen(szWildcard)-1]!='*')
-		{
-			StringCchPrintf(szPattern,SIZEOF_ARRAY(szPattern),_T("*%s*"),szWildcard);
-			bCopied=true;
-		}
+		StringCchPrintf(szPattern,SIZEOF_ARRAY(szPattern),_T("*%s*"),szWildcard);
+		pszPattern=szPattern;
 	}
-	if (!bCopied)
-		StringCchCopy(szPattern,SIZEOF_ARRAY(szPattern),szWildcard);
+	else
+		pszPattern=szWildcard;
 
-	szWildcard=szPattern;
-	bool bCurrentMatch=true;
-	bool bMatched;
-	while (*szWildcard!='\0' && *szString!='\0' && bCurrentMatch)
+	bool bCurrentMatch=true, bInStarMatching=false;
+	const TCHAR *pszPatternSave=NULL, *pszStringSave=NULL;
+	while (*pszString && *pszPattern && (bCurrentMatch || bInStarMatching))
 	{
-		switch(*szWildcard)
+		if (*pszPattern==_T('?'))
 		{
-		/* Match against the next part of the wildcard string. If there is a match, then return true, else consume
-		the next character, and check again. */
-		case '*':
-			bMatched=false;
-			
-			if (*(szWildcard+1)!='\0')
-				bMatched=CheckWildcardMatch(++szWildcard,szString,bCaseSensitive,false);  // E' MATTO!!!!!
-
-			while (*szWildcard!='\0' && *szString!='\0' && !bMatched)
+			pszString++;
+			pszPattern++;
+			bCurrentMatch=true;
+		}
+		else if (*pszPattern==_T('*'))
+		{
+			if (!bInStarMatching)
 			{
-				// Consume one more character on the input string, and keep (recursively) trying to match
-				bMatched=CheckWildcardMatch(szWildcard,++szString,bCaseSensitive,false);  // ANCORA PIU' MATTO!!!!!
+				bInStarMatching=true;
+				pszPatternSave=++pszPattern;
+				pszStringSave=pszString;
+				if (!*pszPattern)
+					return bCurrentMatch;
 			}
-
-			if (bMatched)
+			else
 			{
-				while (*szWildcard!='\0')
-					szWildcard++;
-
-				szWildcard--;
-				while (*szString!='\0')
-					szString++;
+				if (pszPattern==pszPatternSave)
+				{ // Consecutive '*' in the pattern. Ignore previous '*' and try again at the next iteration
+					pszPatternSave=++pszPattern;
+				}
+				else if (!bCurrentMatch)
+					return false;  // Match not found
+				else 
+				{ // Match found. First '*' is completed, at next outside iteration must begin match of new '*'
+					bInStarMatching=false;
+					pszPatternSave=NULL;
+					pszStringSave=NULL;
+				}
 			}
-
-			bCurrentMatch=bMatched;
-			break;
-
-		case '?':
-			szString++;
-			break;
-
-		default:
+		}
+		else
+		{
 			if (bCaseSensitive)
-				bCurrentMatch=(*szWildcard==*szString);
+				bCurrentMatch=(*pszPattern==*pszString);
 			else
 			{
 				TCHAR szCh1[1],szCh2[1];
-				LCMapString(LOCALE_USER_DEFAULT,LCMAP_LOWERCASE,szWildcard,1,szCh1,SIZEOF_ARRAY(szCh1));
-				LCMapString(LOCALE_USER_DEFAULT,LCMAP_LOWERCASE,szString,1,szCh2,SIZEOF_ARRAY(szCh2));
+				LCMapString(LOCALE_USER_DEFAULT,LCMAP_LOWERCASE,pszPattern,1,szCh1,SIZEOF_ARRAY(szCh1));
+				LCMapString(LOCALE_USER_DEFAULT,LCMAP_LOWERCASE,pszString,1,szCh2,SIZEOF_ARRAY(szCh2));
 				bCurrentMatch=(szCh1[0]==szCh2[0]);
 			}
-
-			szString++;
-			break;
+			if (!bInStarMatching || bCurrentMatch)
+			{
+				pszString++;
+				pszPattern++;
+			}
+			else
+			{ // Restart matching the pattern from the next character in the string
+				pszString=++pszStringSave;
+				pszPattern=pszPatternSave;
+			}
 		}
-
-		szWildcard++;
 	}
 
-	// Skip past any trailing wildcards
-	while (*szWildcard=='*')
-		szWildcard++;
+	// Check eventual trailing '*' in the pattern
+	bool bTrailingStar=false, bPatternEnded=false;
+	if (*pszPattern)
+	{
+		while (*pszPattern==_T('*'))
+			pszPattern++;
 
-	if (*szWildcard=='\0' && *szString=='\0' && bCurrentMatch)
-		return true;
+		if (!*pszPattern)
+			bTrailingStar=true;  // Only trailing '*' found
+	}
+	else
+		bPatternEnded=true;
 
-	return false;
+	if (*pszString)
+		return (bCurrentMatch && bTrailingStar);
+	else
+		return (bCurrentMatch && (bPatternEnded || bTrailingStar));
 }
 
 TCHAR *DecodePrinterStatus(DWORD dwStatus)

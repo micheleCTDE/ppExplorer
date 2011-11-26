@@ -182,7 +182,7 @@ void CWildcardSelectDialog::OnOk()
 			TCHAR szFilename[MAX_PATH];
 			m_pexpp->m_pActiveShellBrowser->QueryDisplayName(i,SIZEOF_ARRAY(szFilename),szFilename);
 
-			if (CheckWildcardMatch(szPattern,szFilename,false,false)==1)
+			if (CheckWildcardMatch(szPattern,szFilename,false,false))
 				NListView::SelectItem(hListView,i,m_bSelect);
 		}
 	}
