@@ -197,6 +197,8 @@ void CFilterDialog::OnOk()
 																								IsDlgButtonChecked(m_hDlg,IDC_FILTERS_USE_STAR_FILENAME_PATTERN)==BST_CHECKED;
 		m_pexpp->m_pActiveShellBrowser->SetFilterPattern(szPattern);
 		m_pexpp->m_pActiveShellBrowser->ApplyFilter(TRUE);
+		// Needed. Otherwise after applying a new filter on an already filtered folder, the file details are not shown
+		m_pexpp->RefreshTab(m_pexpp->m_iCurrTabId); 
 	}
 
 	EndDialog(m_hDlg,1);
