@@ -168,16 +168,12 @@ void NListView::SetBackgroundImage(HWND hListView,UINT uImage)
 
 	TCHAR szBitmap[512];
 
-	if(uImage == 0)
-	{
-		lvbki.pszImage = NULL;
-	}
+	if (!uImage)
+		lvbki.pszImage=NULL;
 	else
 	{
 		/* 2 means an image resource, 3 would mean an icon. */
-		StringCchPrintf(szBitmap,SIZEOF_ARRAY(szBitmap),
-			_T("res://%s/#2/#%d"),szModuleName,uImage);
-
+		StringCchPrintf(szBitmap,SIZEOF_ARRAY(szBitmap),_T("res://%s/#2/#%d"),szModuleName,uImage);
 		lvbki.pszImage = szBitmap;
 	}
 

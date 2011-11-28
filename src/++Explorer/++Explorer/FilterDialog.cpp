@@ -197,8 +197,6 @@ void CFilterDialog::OnOk()
 																								IsDlgButtonChecked(m_hDlg,IDC_FILTERS_USE_STAR_FILENAME_PATTERN)==BST_CHECKED;
 		m_pexpp->m_pActiveShellBrowser->SetFilterPattern(szPattern);
 		m_pexpp->m_pActiveShellBrowser->ApplyFilter(TRUE);
-
-		m_pexpp->RefreshTab(m_pexpp->m_iCurrTabId);
 	}
 
 	EndDialog(m_hDlg,1);
@@ -212,19 +210,16 @@ void CFilterDialog::OnCancel()
 void CFilterDialog::SaveState()
 {
 	m_pfdps->SaveDialogPosition(m_hDlg);
-
-	m_pfdps->m_bStateSaved = TRUE;
+	m_pfdps->m_bStateSaved=TRUE;
 }
 
 CFilterDialogPersistentSettings::CFilterDialogPersistentSettings() :
 CDialogSettings(SETTINGS_KEY)
 {
-
 }
 
 CFilterDialogPersistentSettings::~CFilterDialogPersistentSettings()
 {
-	
 }
 
 CFilterDialogPersistentSettings& CFilterDialogPersistentSettings::GetInstance()
