@@ -5,15 +5,15 @@
 
 #define DEFAULT_ALLOCATION	10
 
-class CPathManager
+class CHistoryManager
 {
 public:
-	CPathManager();
-	~CPathManager();
+	CHistoryManager();
+	~CHistoryManager();
 
 	int  GetNumBackPathsStored(void);
 	int	 GetNumForwardPathsStored(void);
-	UINT CreateHistoryPopupMenu(HWND,POINT *,BOOL);
+	UINT CreateHistoryPopupMenu(HWND Parent,POINT *Origin,bool bBack);
 	void GetBackHistory(std::list<LPITEMIDLIST> *lHistory);
 	void GetForwardHistory(std::list<LPITEMIDLIST> *lHistory);
 	void StoreIdl(LPITEMIDLIST pidl);

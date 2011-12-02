@@ -328,7 +328,6 @@ private:
 	void					OnWildcardSelect(BOOL bSelect);
 	void					OnSaveFileSlack(void);
 	void					OnDirChanged(int iTabId);
-	void					OnResolveLink(void);
 	void					OnTabCtrlGetDispInfo(LPARAM lParam);
 	void					OnDrawClipboard(void);
 	void					OnChangeCBChain(WPARAM wParam,LPARAM lParam);

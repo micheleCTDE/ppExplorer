@@ -63,12 +63,12 @@ HRESULT CShellBrowser::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 	StringCchCopy(m_CurDir,SIZEOF_ARRAY(m_CurDir),szParsingPath);
 
 	if (StoreHistory)
-		m_pPathManager->StoreIdl(pidl);
+		m_pHistoryManager->StoreIdl(pidl);
 	if (m_bFolderVisited)
 		ResetFolderMemoryAllocations();
 
 	m_nTotalItems=0;
-	int nItems=BrowseVirtualFolder(pidl);
+	BrowseVirtualFolder(pidl);
 	CoTaskMemFree(pidl);
 
 	/* Stop the list view from redrawing itself each time is inserted.
@@ -353,7 +353,7 @@ HRESULT CShellBrowser::ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,BOOL *b
 	}
 	else if((uFlags & SBSP_NAVIGATEBACK) == SBSP_NAVIGATEBACK)
 	{
-		if(m_pPathManager->GetNumBackPathsStored() == 0)
+		if(m_pHistoryManager->GetNumBackPathsStored() == 0)
 		{
 			SetFocus(m_hListView);
 			return E_FAIL;
@@ -363,11 +363,11 @@ HRESULT CShellBrowser::ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,BOOL *b
 		Ignores the supplied Path argument.*/
 		*bStoreHistory		= FALSE;
 
-		*pidlDirectory = m_pPathManager->RetrieveAndValidateIdl(-1);
+		*pidlDirectory = m_pHistoryManager->RetrieveAndValidateIdl(-1);
 	}
 	else if((uFlags & SBSP_NAVIGATEFORWARD) == SBSP_NAVIGATEFORWARD)
 	{
-		if(m_pPathManager->GetNumForwardPathsStored() == 0)
+		if(m_pHistoryManager->GetNumForwardPathsStored() == 0)
 		{
 			SetFocus(m_hListView);
 			return E_FAIL;
@@ -377,7 +377,7 @@ HRESULT CShellBrowser::ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,BOOL *b
 		this one. Ignores the supplied Path argument.*/
 		*bStoreHistory		= FALSE;
 
-		*pidlDirectory = m_pPathManager->RetrieveAndValidateIdl(1);
+		*pidlDirectory = m_pHistoryManager->RetrieveAndValidateIdl(1);
 	}
 	else
 	{

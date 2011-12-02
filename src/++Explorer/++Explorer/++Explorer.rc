@@ -533,7 +533,6 @@ BEGIN
         MENUITEM "Rena&me\tF2",                 IDM_FILE_RENAME
         MENUITEM SEPARATOR
         MENUITEM "Save File S&lack...",         IDM_EDIT_SHOWFILESLACK
-        MENUITEM "&Resolve Link",               IDM_EDIT_RESOLVELINK
     END
     POPUP "&Selection"
     BEGIN
@@ -541,8 +540,8 @@ BEGIN
         MENUITEM "Select &None\tCtrl+Shift+A",  IDM_EDIT_SELECTNONE
         MENUITEM "Wildcard &Select...\tCtrl+Shift+S", IDM_EDIT_WILDCARDSELECTION
         MENUITEM "Wildcard &Deselect...\tCtrl+Shift+D", IDM_EDIT_WILDCARDDESELECT
-        MENUITEM "&Invert Selection\tCtrl+I",   IDM_EDIT_INVERTSELECTION
-        MENUITEM "Select All Of Same &Type\tCtrl+T", IDM_EDIT_SELECTALLFOLDERS
+        MENUITEM "&Invert Selection\tCtrl+Shift+E", IDM_EDIT_INVERTSELECTION
+        MENUITEM "Select All Of Same &Type\tCtrl+E", IDM_EDIT_SELECTALLSAMETYPE
     END
     POPUP "&View"
     BEGIN
@@ -561,8 +560,8 @@ BEGIN
         MENUITEM SEPARATOR
         POPUP "&Filter"
         BEGIN
-            MENUITEM "&Apply/Remove Filter\tCtrl+F",						IDM_FILTER_APPLYFILTER
-            MENUITEM "&Change/Reapply Filter...\tCtrl+Shift+F",	IDM_FILTER_CHANGEFILTER
+            MENUITEM "&Apply/Remove Filter\tCtrl+F", IDM_FILTER_APPLYFILTER
+            MENUITEM "&Change/Reapply Filter...\tCtrl+Shift+F", IDM_FILTER_CHANGEFILTER
         END
         POPUP "&View by"
         BEGIN
@@ -845,6 +844,10 @@ BEGIN
     IDS_TOOLBAR_SHOWCOMMANDPROMPT "Show Command Prompt"
     IDS_SEPARATOR           "Separator"
     IDS_TOOLBAR_APPLYFILTER "Apply filter"
+END
+
+STRINGTABLE
+BEGIN
     IDS_TOOLBAR_VIEWS       "Views"
 END
 

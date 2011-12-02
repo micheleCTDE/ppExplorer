@@ -3,7 +3,7 @@
 
 #include <list>
 #include <regex>
-#include "iPathManager.h"
+#include "HistoryManager.h"
 #include "../Helper/Helper.h"
 #include "../Helper/DropHandler.h"
 
@@ -268,9 +268,6 @@ public:
 	HRESULT			GetCurrentViewMode(UINT *pViewMode);
 	BOOL				ToggleSortAscending(void);
 	BOOL				ToggleAutoArrange(void);
-	BOOL				IsBackHistory(void);
-	BOOL				IsForwardHistory(void);
-	void				GetBackHistory(std::list<LPITEMIDLIST> *lHistory);
 	void				GetForwardHistory(std::list<LPITEMIDLIST> *lHistory);
 	LPITEMIDLIST	RetrieveHistoryItemWithoutUpdate(int iItem);
 	LPITEMIDLIST	RetrieveHistoryItem(int iItem);
@@ -292,7 +289,7 @@ public:
 	DWORD				QueryFileAttributes(int iItem);
 	int					QueryDisplayName(int iItem,UINT BufferSize,TCHAR *Buffer);
 	BOOL				IsFileReal(int iItem);
-	HRESULT			QueryFullItemName(int iIndex,TCHAR *FullItemPath);
+	bool				QueryFullItemName(int iIndex,TCHAR *FullItemPath);
 	
 	/* Column support. */
 	int					SetAllColumnData(void);
@@ -309,7 +306,7 @@ public:
 	void				ApplyFilter(BOOL bFilterStatus);
 
 	void				UpdateFileSelectionInfo(int,BOOL);
-	HRESULT			CreateHistoryPopup(IN HWND hParent,OUT LPITEMIDLIST *pidl,IN POINT *pt,IN BOOL bBackOrForward);
+	bool				CreateHistoryPopup(HWND hParent,LPITEMIDLIST *pidl,POINT *pt,bool bBackOrForward);
 	int					SelectFiles(TCHAR *FileNamePattern);
 	int					LocateFileItemIndex(const TCHAR *szFileName);
 	BOOL				DeghostItem(int iItem);
@@ -375,6 +372,8 @@ public:
 	int					m_NumFoldersSelected;
 	ULARGE_INTEGER	m_ulTotalDirSize;
 	ULARGE_INTEGER	m_ulFileSelectionSize;
+	CHistoryManager *	m_pHistoryManager;		// Manages browsing history
+
 
 
 private:
@@ -470,14 +469,10 @@ private:
 	int					LocateFileItemInternalIndex(const TCHAR *szFileName);
 	HRESULT			RetrieveItemInfoTip(int iItem,TCHAR *szInfoTip,size_t cchMax);
 	void				ApplyHeaderSortArrow(void);
-	void				QueryFullItemNameInternal(int iItemInternal,TCHAR *szFullFileName);
-
 
 	int					m_iRefCount;
-
 	HWND				m_hListView;
 	HWND				m_hOwner;
-
 	BOOL				m_bPerformingDrag;
 	HIMAGELIST			m_hListViewImageList;
 
@@ -486,9 +481,6 @@ private:
 
 	// Stores various extra information on files, suchas display name
 	CItemObject *		m_pExtraItemInfo;
-
-	// Manages browsing history
-	CPathManager *	m_pPathManager;
 
 	HANDLE				m_hThread;
 

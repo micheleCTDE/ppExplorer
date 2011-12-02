@@ -216,28 +216,17 @@ LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,W
 LRESULT Explorerplusplus::OnListViewLButtonDown(WPARAM wParam,LPARAM lParam)
 {
 	LV_HITTESTINFO HitTestInfo;
-
-	HitTestInfo.pt.x	= LOWORD(lParam);
-	HitTestInfo.pt.y	= HIWORD(lParam);
-
-	/* Test to see if the mouse click was
-	on an item or not. */
+	HitTestInfo.pt.x=LOWORD(lParam);
+	HitTestInfo.pt.y=HIWORD(lParam);
 	ListView_HitTest(m_hActiveListView,&HitTestInfo);
-
-	/* If the mouse click was not on an item,
-	then assume we are counting down the number
-	of items selected. */
-	if(HitTestInfo.flags == LVHT_NOWHERE)
+	if (HitTestInfo.flags==LVHT_NOWHERE)
 	{
-		m_bSelectionFromNowhere = TRUE;
-
-		if(!(wParam & MK_CONTROL) && m_nSelected > 1)
-			m_bCountingDown = TRUE;
+		m_bSelectionFromNowhere=TRUE;
+		if (!(wParam & MK_CONTROL) && m_nSelected>1)
+			m_bCountingDown=TRUE;
 	}
 	else
-	{
-		m_bSelectionFromNowhere = FALSE;
-	}
+		m_bSelectionFromNowhere=FALSE;
 
 	return CallWindowProc(DefaultListViewProc,m_hActiveListView,WM_LBUTTONDOWN,wParam,lParam);
 }
@@ -245,22 +234,16 @@ LRESULT Explorerplusplus::OnListViewLButtonDown(WPARAM wParam,LPARAM lParam)
 void Explorerplusplus::OnListViewMButtonDown(WPARAM wParam,LPARAM lParam)
 {
 	LV_HITTESTINFO ht;
-
 	ht.pt.x = LOWORD(lParam);
 	ht.pt.y = HIWORD(lParam);
-
 	ListView_HitTest(m_hActiveListView,&ht);
-
-	if(ht.flags != LVHT_NOWHERE && ht.iItem != -1)
+	if (ht.flags!=LVHT_NOWHERE && ht.iItem!=-1)
 	{
-		m_ListViewMButtonItem = ht.iItem;
-
+		m_ListViewMButtonItem=ht.iItem;
 		ListView_SetItemState(m_hActiveListView,ht.iItem,LVIS_FOCUSED,LVIS_FOCUSED);
 	}
 	else
-	{
-		m_ListViewMButtonItem = -1;
-	}
+		m_ListViewMButtonItem=-1;
 }
 
 void Explorerplusplus::OnListViewMButtonUp(WPARAM wParam,LPARAM lParam)
@@ -367,70 +350,50 @@ LRESULT Explorerplusplus::OnListViewKeyDown(LPARAM lParam)
 			break;
 
 		case VK_BACK:
-			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) &&
-					!(GetKeyState(VK_MENU) & 0x80))
+			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
 			{
-				LPITEMIDLIST pidl = NULL;
+				LPITEMIDLIST pidl=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 				TCHAR szRoot[MAX_PATH];
-
-				pidl = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-
 				GetDisplayName(pidl,szRoot,SHGDN_FORPARSING);
 				PathStripToRoot(szRoot);
-
-				/* Go to the root of this directory. */
-				BrowseFolder(szRoot,
-					SBSP_ABSOLUTE|SBSP_SAMEBROWSER);
-
+				BrowseFolder(szRoot,SBSP_ABSOLUTE|SBSP_SAMEBROWSER);
 				CoTaskMemFree(pidl);
 			}
 			else
-			{
 				OnNavigateUp();
-			}
 			break;
 
 		case 'A':
-			if((GetKeyState(VK_CONTROL) & 0x80) &&
-			!(GetKeyState(VK_SHIFT) & 0x80) &&
-			!(GetKeyState(VK_MENU) & 0x80))
+			if((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
 			{
-				m_bCountingUp = TRUE;
+				m_bCountingUp=TRUE;
 				NListView::SelectAllItems(m_hActiveListView,true);
 				SetFocus(m_hActiveListView);
 			}
 			break;
 
 		case 'C':
-			if((GetKeyState(VK_CONTROL) & 0x80) &&
-			!(GetKeyState(VK_SHIFT) & 0x80) &&
-			!(GetKeyState(VK_MENU) & 0x80))
+			if((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
 				OnListViewCopy(TRUE);
 			break;
 
-		case 'I':
-			if((GetKeyState(VK_CONTROL) & 0x80) &&
-			!(GetKeyState(VK_SHIFT) & 0x80) &&
-			!(GetKeyState(VK_MENU) & 0x80))
+		case 'E':
+			if((GetKeyState(VK_CONTROL) & 0x80) && (GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
 			{
-				m_bInverted = TRUE;
-				m_nSelectedOnInvert = m_nSelected;
+				m_bInverted=TRUE;
+				m_nSelectedOnInvert=m_nSelected;
 				NListView::InvertSelection(m_hActiveListView);
 				SetFocus(m_hActiveListView);
 			}
 			break;
 
 		case 'V':
-			if((GetKeyState(VK_CONTROL) & 0x80) &&
-			!(GetKeyState(VK_SHIFT) & 0x80) &&
-			!(GetKeyState(VK_MENU) & 0x80))
+			if((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
 				OnListViewPaste();
 			break;
 
 		case 'X':
-			if((GetKeyState(VK_CONTROL) & 0x80) &&
-			!(GetKeyState(VK_SHIFT) & 0x80) &&
-			!(GetKeyState(VK_MENU) & 0x80))
+			if((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
 				OnListViewCopy(FALSE);
 			break;
 	}
@@ -1574,8 +1537,7 @@ int Explorerplusplus::HighlightSimilarFiles(HWND ListView)
 
 	int	nSimilar=0;
 	TCHAR	TestFile[MAX_PATH];
-	HRESULT hr=m_pActiveShellBrowser->QueryFullItemName(iSelected,TestFile);
-	if (SUCCEEDED(hr))
+	if (m_pActiveShellBrowser->QueryFullItemName(iSelected,TestFile))
 	{
 		int nItems=ListView_GetItemCount(ListView);
 		for (int i=0; i<nItems; i++)
@@ -1598,8 +1560,7 @@ int Explorerplusplus::HighlightSimilarFiles(HWND ListView)
 
 void Explorerplusplus::OpenAllSelectedItems()
 {
-	// Need to store current listview and CShellBrowser items since they would change when
-	// a folder is open into a new tab
+	// Need to store current listview and CShellBrowser items since they would change when a folder is open into a new tab
 	HWND hCurrListView=m_hActiveListView;
 	CShellBrowser *pCurrShellBrowser=m_pActiveShellBrowser;
 	bool bOpenInNewTab=true;

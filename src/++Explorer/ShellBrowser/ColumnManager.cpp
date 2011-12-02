@@ -431,20 +431,13 @@ int CShellBrowser::SetDateModifiedColumnData(HWND hListView,int iItem,int iColum
 
 int CShellBrowser::SetAttributeColumnData(HWND hListView,int iItem,int iColumn)
 {
-	TCHAR lpszAttributes[32];
 	TCHAR FullFileName[MAX_PATH];
-	HRESULT hr;
-
-	hr = QueryFullItemName(iItem,FullFileName);
-
-	if(SUCCEEDED(hr))
+	if (QueryFullItemName(iItem,FullFileName))
 	{
-		BuildFileAttributeString(FullFileName,lpszAttributes,
-			SIZEOF_ARRAY(lpszAttributes));
-
+		TCHAR lpszAttributes[32];
+		BuildFileAttributeString(FullFileName,lpszAttributes,SIZEOF_ARRAY(lpszAttributes));
 		ListView_SetItemText(m_hListView,iItem,iColumn,lpszAttributes);
 	}
-
 	return m_nTotalItems;
 }
 
@@ -476,18 +469,12 @@ int CShellBrowser::SetShortNameColumnData(HWND hListView,int iItem,int iColumn)
 int CShellBrowser::SetOwnerColumnData(HWND hListView,int iItem,int iColumn)
 {
 	TCHAR FullFileName[MAX_PATH];
-	TCHAR szOwner[512] = EMPTY_STRING;
-	HRESULT hr;
-
-	hr = QueryFullItemName(iItem,FullFileName);
-
-	if(SUCCEEDED(hr))
+	if (QueryFullItemName(iItem,FullFileName))
 	{
+		TCHAR szOwner[512];
 		GetFileOwner(FullFileName,szOwner,SIZEOF_ARRAY(szOwner));
-
 		ListView_SetItemText(m_hListView,iItem,iColumn,szOwner);
 	}
-
 	return m_nTotalItems;
 }
 

@@ -666,43 +666,6 @@ void Explorerplusplus::OnDirChanged(int iTabId)
 	SetTabIcon();
 }
 
-void Explorerplusplus::OnResolveLink(void)
-{
-	TCHAR	ShortcutFileName[MAX_PATH];
-	TCHAR	szFullFileName[MAX_PATH];
-	TCHAR	szPath[MAX_PATH];
-	HRESULT	hr;
-	int		iItem;
-
-	iItem = ListView_GetNextItem(m_hActiveListView,-1,LVNI_FOCUSED);
-
-	if(iItem != -1)
-	{
-		m_pActiveShellBrowser->QueryFullItemName(iItem,ShortcutFileName);
-
-		hr = NFileOperations::ResolveLink(m_hContainer,0,ShortcutFileName,szFullFileName,SIZEOF_ARRAY(szFullFileName));
-
-		if(hr == S_OK)
-		{
-			/* Strip the filename, just leaving the path component. */
-			StringCchCopy(szPath,SIZEOF_ARRAY(szPath),szFullFileName);
-			PathRemoveFileSpec(szPath);
-
-			hr = BrowseFolder(szPath,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
-
-			if(SUCCEEDED(hr))
-			{
-				/* Strip off the path, and select the shortcut target
-				in the listview. */
-				PathStripPath(szFullFileName);
-				m_pActiveShellBrowser->SelectFiles(szFullFileName);
-
-				SetFocus(m_hActiveListView);
-			}
-		}
-	}
-}
-
 void Explorerplusplus::OnSaveDirectoryListing(void)
 {
 	TCHAR	FullFileName[MAX_PATH] = _T("Directory Listing.txt");
@@ -851,49 +814,35 @@ void Explorerplusplus::HandleDirectoryMonitoring(int iTabId)
 
 void Explorerplusplus::OnTbnDropDown(LPARAM lParam)
 {
-	NMTOOLBAR		*nmTB = NULL;
-	LPITEMIDLIST	pidl = NULL;
-	POINT			ptOrigin;
-	RECT			rc;
-	HRESULT			hr;
-
-	nmTB = (NMTOOLBAR *)lParam;
-
+	RECT rc;
 	GetWindowRect(m_hMainToolbar,&rc);
-
-	ptOrigin.x = rc.left;
-	ptOrigin.y = rc.bottom - 4;
-
-	if(nmTB->iItem == TOOLBAR_BACK)
-	{
-		hr = m_pActiveShellBrowser->CreateHistoryPopup(m_hContainer,&pidl,&ptOrigin,TRUE);
-
-		if(SUCCEEDED(hr))
-		{
-			BrowseFolder(pidl,SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
-
-			CoTaskMemFree(pidl);
-		}
-	}
-	else if(nmTB->iItem == TOOLBAR_FORWARD)
+	POINT	ptOrigin;
+	ptOrigin.x=rc.left;
+	ptOrigin.y=rc.bottom-4;
+	LPITEMIDLIST pidl;
+	NMTOOLBAR	*nmTB=(NMTOOLBAR*)lParam;
+	if (nmTB->iItem==TOOLBAR_BACK)
 	{
 		SendMessage(m_hMainToolbar,TB_GETRECT,(WPARAM)TOOLBAR_BACK,(LPARAM)&rc);
-
-		ptOrigin.x += rc.right;
-
-		hr = m_pActiveShellBrowser->CreateHistoryPopup(m_hContainer,&pidl,&ptOrigin,FALSE);
-
-		if(SUCCEEDED(hr))
+		ptOrigin.x+=rc.left;
+		if (m_pActiveShellBrowser->CreateHistoryPopup(m_hContainer,&pidl,&ptOrigin,TRUE))
 		{
 			BrowseFolder(pidl,SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
-
 			CoTaskMemFree(pidl);
 		}
 	}
-	else if(nmTB->iItem == TOOLBAR_VIEWS)
+	else if (nmTB->iItem==TOOLBAR_FORWARD)
 	{
-		ShowToolbarViewsDropdown();
+		SendMessage(m_hMainToolbar,TB_GETRECT,(WPARAM)TOOLBAR_FORWARD,(LPARAM)&rc);
+		ptOrigin.x+=rc.left;
+		if (m_pActiveShellBrowser->CreateHistoryPopup(m_hContainer,&pidl,&ptOrigin,FALSE))
+		{
+			BrowseFolder(pidl,SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
+			CoTaskMemFree(pidl);
+		}
 	}
+	else if (nmTB->iItem==TOOLBAR_VIEWS)
+		ShowToolbarViewsDropdown();
 }
 
 void Explorerplusplus::OnTabMClick(WPARAM wParam,LPARAM lParam)

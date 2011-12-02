@@ -67,7 +67,7 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 
 	AllocateInitialItemMemory();
 
-	m_pPathManager				=new CPathManager();
+	m_pHistoryManager				=new CHistoryManager();
 
 	m_SortMode						=FSM_NAME;
 	m_ViewMode						=VM_ICONS;
@@ -163,7 +163,7 @@ CShellBrowser::~CShellBrowser()
 
 	CoTaskMemFree(m_pidlDirectory);
 
-	delete m_pPathManager;
+	delete m_pHistoryManager;
 	free(m_pItemMap);
 	free(m_pExtraItemInfo);
 	free(m_pwfdFiles);
@@ -527,47 +527,25 @@ int CShellBrowser::QueryDisplayName(int iItem,UINT BufferSize,TCHAR *Buffer)
 	return lstrlen(Buffer);
 }
 
-HRESULT CShellBrowser::QueryFullItemName(int iIndex,TCHAR *FullItemPath)
+bool CShellBrowser::QueryFullItemName(int iIndex,TCHAR *FullItemPath)
 {
-	LVITEM			lvItem;
-	BOOL			bRes;
-
-	lvItem.mask		= LVIF_PARAM;
-	lvItem.iItem	= iIndex;
-	lvItem.iSubItem	= 0;
-	bRes = ListView_GetItem(m_hListView,&lvItem);
-
-	if(bRes)
+	LVITEM lvItem;
+	lvItem.mask=LVIF_PARAM;
+	lvItem.iItem=iIndex;
+	lvItem.iSubItem=0;
+	if (ListView_GetItem(m_hListView,&lvItem))
 	{
-		QueryFullItemNameInternal((int)lvItem.lParam,FullItemPath);
-
-		return S_OK;
+		LPITEMIDLIST pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lvItem.lParam].pridl);
+		GetDisplayName(pidlComplete,FullItemPath,SHGDN_FORPARSING);
+		CoTaskMemFree(pidlComplete);
+		return true;
 	}
-
-	return E_FAIL;
-}
-
-void CShellBrowser::QueryFullItemNameInternal(int iItemInternal,TCHAR *szFullFileName)
-{
-	LPITEMIDLIST	pidlComplete = NULL;
-
-	pidlComplete = ILCombine(m_pidlDirectory,m_pExtraItemInfo[iItemInternal].pridl);
-
-	GetDisplayName(pidlComplete,szFullFileName,SHGDN_FORPARSING);
-
-	CoTaskMemFree(pidlComplete);
+	return false;
 }
 
 UINT CShellBrowser::QueryCurrentDirectory(int BufferSize,TCHAR *Buffer)
 {
-	if(BufferSize < (lstrlen(m_CurDir) + 1))
-	{
-		Buffer = NULL;
-		return lstrlen(m_CurDir);
-	}
-
 	StringCchCopy(Buffer,BufferSize,m_CurDir);
-
 	return lstrlen(m_CurDir);
 }
 
@@ -576,66 +554,30 @@ LPITEMIDLIST CShellBrowser::QueryCurrentDirectoryIdl(void)
 	return ILClone(m_pidlDirectory);
 }
 
-HRESULT CShellBrowser::CreateHistoryPopup(IN HWND hParent,OUT LPITEMIDLIST *pidl,
-IN POINT *pt,IN BOOL bBackOrForward)
+bool CShellBrowser::CreateHistoryPopup(HWND hParent,LPITEMIDLIST *pidl,POINT *pt,bool bBackOrForward)
 {
-	int iSel;
-
-	iSel = m_pPathManager->CreateHistoryPopupMenu(hParent,pt,bBackOrForward);
-
-	if(iSel == 0)
-		return E_FAIL;
-
-	if(bBackOrForward)
-		iSel = -iSel;
-
-	*pidl = m_pPathManager->RetrievePath(iSel);
-
-	return S_OK;
-}
-
-BOOL CShellBrowser::IsBackHistory(void)
-{
-	int nBackPathsStored;
-
-	nBackPathsStored = m_pPathManager->GetNumBackPathsStored();
-
-	if(nBackPathsStored == 0)
-		return FALSE;
-
-	return TRUE;
-}
-
-BOOL CShellBrowser::IsForwardHistory(void)
-{
-	int nForwardPathsStored;
-
-	nForwardPathsStored = m_pPathManager->GetNumForwardPathsStored();
-
-	if(nForwardPathsStored == 0)
-		return FALSE;
-
-	return TRUE;
-}
-
-void CShellBrowser::GetBackHistory(std::list<LPITEMIDLIST> *lHistory)
-{
-	return m_pPathManager->GetBackHistory(lHistory);
+	int iSel=m_pHistoryManager->CreateHistoryPopupMenu(hParent,pt,bBackOrForward);
+	if (!iSel)
+		return false;
+	if (bBackOrForward)
+		iSel=-iSel;
+	*pidl=m_pHistoryManager->RetrievePath(iSel);
+	return true;
 }
 
 void CShellBrowser::GetForwardHistory(std::list<LPITEMIDLIST> *lHistory)
 {
-	return m_pPathManager->GetForwardHistory(lHistory);
+	return m_pHistoryManager->GetForwardHistory(lHistory);
 }
 
 LPITEMIDLIST CShellBrowser::RetrieveHistoryItemWithoutUpdate(int iItem)
 {
-	return m_pPathManager->RetrievePathWithoutUpdate(iItem);
+	return m_pHistoryManager->RetrievePathWithoutUpdate(iItem);
 }
 
 LPITEMIDLIST CShellBrowser::RetrieveHistoryItem(int iItem)
 {
-	return m_pPathManager->RetrievePath(iItem);
+	return m_pHistoryManager->RetrievePath(iItem);
 }
 
 BOOL CShellBrowser::CanBrowseUp(void)

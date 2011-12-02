@@ -231,11 +231,10 @@ HMENU Explorerplusplus::CreateRebarHistoryMenu(BOOL bBack)
 	int iBase;
 	int i = 0;
 
-	if(bBack)
+	if (bBack)
 	{
-		m_pActiveShellBrowser->GetBackHistory(&lHistory);
-
-		iBase = ID_REBAR_MENU_BACK_START;
+		m_pActiveShellBrowser->m_pHistoryManager->GetBackHistory(&lHistory);
+		iBase=ID_REBAR_MENU_BACK_START;
 	}
 	else
 	{

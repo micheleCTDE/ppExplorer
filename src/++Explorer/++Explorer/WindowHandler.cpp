@@ -475,83 +475,32 @@ void Explorerplusplus::OnTBReset(void)
 
 void Explorerplusplus::OnTBGetInfoTip(LPARAM lParam)
 {
-	LPITEMIDLIST	pidl = NULL;
-	TCHAR			szInfoTip[1024];
-	TCHAR			szPath[MAX_PATH];
-
 	NMTBGETINFOTIP *ptbgit=(NMTBGETINFOTIP*)lParam;
-
 	StringCchCopy(ptbgit->pszText,ptbgit->cchTextMax,EMPTY_STRING);
-
-	if(ptbgit->iItem == TOOLBAR_BACK)
+	if (ptbgit->iItem>=TOOLBAR_APPLICATIONS_ID_START && ptbgit->iItem<=TOOLBAR_APPLICATIONS_ID_END)
 	{
-		if(m_pActiveShellBrowser->IsBackHistory())
+		int iIndex=(int)SendMessage(m_hApplicationToolbar,TB_COMMANDTOINDEX,ptbgit->iItem,0);
+		if (iIndex!=-1)
 		{
-			pidl = m_pActiveShellBrowser->RetrieveHistoryItemWithoutUpdate(-1);
-
-			GetDisplayName(pidl,szPath,SHGDN_INFOLDER);
-			StringCchPrintf(szInfoTip,SIZEOF_ARRAY(szInfoTip),
-				_T("Back to %s"),szPath);
-
-			StringCchCopy(ptbgit->pszText,ptbgit->cchTextMax,szInfoTip);
-		}
-	}
-	else if (ptbgit->iItem==TOOLBAR_FORWARD)
-	{
-		if(m_pActiveShellBrowser->IsForwardHistory())
-		{
-			pidl = m_pActiveShellBrowser->RetrieveHistoryItemWithoutUpdate(1);
-
-			GetDisplayName(pidl,szPath,SHGDN_INFOLDER);
-			StringCchPrintf(szInfoTip,SIZEOF_ARRAY(szInfoTip),
-				_T("Forward to %s"),szPath);
-
-			StringCchCopy(ptbgit->pszText,ptbgit->cchTextMax,szInfoTip);
-		}
-	}
-	else if (ptbgit->iItem>=TOOLBAR_APPLICATIONS_ID_START && ptbgit->iItem<=TOOLBAR_APPLICATIONS_ID_END)
-	{
-		TBBUTTON			tbButton;
-		ApplicationButton_t *pab = NULL;
-		LRESULT				lResult;
-		int					iIndex;
-
-		iIndex = (int)SendMessage(m_hApplicationToolbar,
-			TB_COMMANDTOINDEX,ptbgit->iItem,0);
-
-		if(iIndex != -1)
-		{
-			lResult = SendMessage(m_hApplicationToolbar,
-				TB_GETBUTTON,iIndex,(LPARAM)&tbButton);
-
-			if(lResult)
+			TBBUTTON tbButton;
+			if (SendMessage(m_hApplicationToolbar,TB_GETBUTTON,iIndex,(LPARAM)&tbButton))
 			{
-				pab = (ApplicationButton_t *)tbButton.dwData;
-
-				StringCchPrintf(ptbgit->pszText,ptbgit->cchTextMax,_T("%s\n%s"),
-					pab->szName,pab->szCommand);
+				ApplicationButton_t *pab=(ApplicationButton_t *)tbButton.dwData;
+				StringCchPrintf(ptbgit->pszText,ptbgit->cchTextMax,_T("%s\n%s\n%s"),pab->szName,pab->szCommand,pab->szParameters);
 			}
 		}
 	}
 	else if (ptbgit->iItem>=TOOLBAR_BOOKMARK_START && ptbgit->iItem<=TOOLBAR_BOOKMARK_END)
 	{
-		Bookmark_t	Bookmark;
-		TBBUTTON	tbButton;
-		int			iIndex;
-
-		iIndex = (int)SendMessage(m_hBookmarksToolbar,TB_COMMANDTOINDEX,ptbgit->iItem,0);
-
-		if(iIndex != -1)
+		int iIndex=(int)SendMessage(m_hBookmarksToolbar,TB_COMMANDTOINDEX,ptbgit->iItem,0);
+		if (iIndex!=-1)
 		{
+			TBBUTTON tbButton;
+			Bookmark_t Bookmark;
 			SendMessage(m_hBookmarksToolbar,TB_GETBUTTON,iIndex,(LPARAM)&tbButton);
 			m_Bookmark.RetrieveBookmark((void *)tbButton.dwData,&Bookmark);
-		  if(Bookmark.Type == BOOKMARK_TYPE_BOOKMARK)
-			{
-				StringCchPrintf(szInfoTip,SIZEOF_ARRAY(szInfoTip),_T("%s\n%s"),
-					Bookmark.szItemName,Bookmark.szLocation);
-
-				StringCchCopy(ptbgit->pszText,ptbgit->cchTextMax,szInfoTip);
-			}
+		  if (Bookmark.Type==BOOKMARK_TYPE_BOOKMARK)
+				StringCchPrintf(ptbgit->pszText,ptbgit->cchTextMax,_T("%s\n%s"),Bookmark.szItemName,Bookmark.szLocation);
 		}
 	}
 	else if (ptbgit->iItem>=TOOLBAR_DRIVES_ID_START && ptbgit->iItem<=TOOLBAR_DRIVES_ID_END)

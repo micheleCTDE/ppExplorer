@@ -355,19 +355,19 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			break;
 
 		case IDM_EDIT_SELECTALL:
-			m_bCountingUp = TRUE;
+			m_bCountingUp=TRUE;
 			NListView::SelectAllItems(m_hActiveListView,true);
 			SetFocus(m_hActiveListView);
 			break;
 
 		case IDM_EDIT_INVERTSELECTION:
-			m_bInverted = TRUE;
+			m_bInverted=TRUE;
 			m_nSelectedOnInvert = m_nSelected;
 			NListView::InvertSelection(m_hActiveListView);
 			SetFocus(m_hActiveListView);
 			break;
 
-		case IDM_EDIT_SELECTALLFOLDERS:
+		case IDM_EDIT_SELECTALLSAMETYPE:
 			HighlightSimilarFiles(m_hActiveListView);
 			SetFocus(m_hActiveListView);
 			break;
@@ -388,10 +388,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDM_EDIT_SHOWFILESLACK:
 			OnSaveFileSlack();
-			break;
-
-		case IDM_EDIT_RESOLVELINK:
-			OnResolveLink();
 			break;
 
 		case IDM_VIEW_FOLDERS:
