@@ -911,47 +911,11 @@ void Explorerplusplus::OnTabMClick(WPARAM wParam,LPARAM lParam)
 	}
 }
 
-void Explorerplusplus::OnStartedBrowsing(int iTabId,TCHAR *szFolderPath)
-{
-	TCHAR	szLoadingText[512];
-
-	if(iTabId == m_iCurrTabId)
-	{
-		StringCchPrintf(szLoadingText,SIZEOF_ARRAY(szLoadingText),
-			_T("Loading %s..."),szFolderPath);
-
-		/* Browsing of a folder has started. Set the status bar text to indicate that
-		the folder is been loaded. */
-		SendMessage(m_hStatusBar,SB_SETTEXT,(WPARAM)0|0,(LPARAM)szLoadingText);
-
-		/* Clear the text in all other parts of the status bar. */
-		SendMessage(m_hStatusBar,SB_SETTEXT,(WPARAM)1|0,(LPARAM)EMPTY_STRING);
-		SendMessage(m_hStatusBar,SB_SETTEXT,(WPARAM)2|0,(LPARAM)EMPTY_STRING);
-	}
-}
-
 void Explorerplusplus::OnAutoSizeColumns(void)
 {
 	int iColNum=NListView::GetColumnCount(m_hActiveListView);
-
 	for (int iCol=0; iCol<iColNum; iCol++)
-	{
 		ListView_SetColumnWidth(m_hActiveListView,iCol,LVSCW_AUTOSIZE);
-	}
-}
-
-BOOL Explorerplusplus::OnMeasureItem(WPARAM wParam,LPARAM lParam)
-{
-	MEASUREITEMSTRUCT	*pMeasureItem = NULL;
-
-	pMeasureItem = (MEASUREITEMSTRUCT *)lParam;
-
-	if(pMeasureItem->CtlType == ODT_MENU)
-	{
-		return m_pCustomMenu->OnMeasureItem(wParam,lParam);
-	}
-
-	return TRUE;
 }
 
 BOOL Explorerplusplus::OnDrawItem(WPARAM wParam,LPARAM lParam)
@@ -1127,8 +1091,7 @@ void Explorerplusplus::OnNextWindow(void)
 void Explorerplusplus::CreateStatusBar(void)
 {
 	UINT StatusBarStyles=WS_CHILD|WS_CLIPSIBLINGS|SBARS_SIZEGRIP|WS_CLIPCHILDREN|WS_VISIBLE;
-	m_hStatusBar=CreateWindow(STATUSCLASSNAME,EMPTY_STRING,StatusBarStyles,0,0,0,0,
-							  m_hContainer,NULL,GetModuleHandle(0),NULL);
+	m_hStatusBar=CreateWindow(STATUSCLASSNAME,EMPTY_STRING,StatusBarStyles,0,0,0,0,m_hContainer,NULL,GetModuleHandle(0),NULL);
 }
 
 void Explorerplusplus::SetGoMenuName(HMENU hMenu,UINT uMenuID,UINT csidl)

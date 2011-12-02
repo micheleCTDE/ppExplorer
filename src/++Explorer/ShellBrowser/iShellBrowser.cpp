@@ -473,32 +473,27 @@ void CShellBrowser::SetTileViewItemInfo(int iItem,int iItemInternal)
 
 void CShellBrowser::UpdateFileSelectionInfo(int iCacheIndex,BOOL Selected)
 {
+	bool IsFolder=m_pwfdFiles[iCacheIndex].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY;
+
 	ULARGE_INTEGER	ulFileSize;
-	BOOL			IsFolder;
-
-	IsFolder = (m_pwfdFiles[iCacheIndex].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
-	== FILE_ATTRIBUTE_DIRECTORY;
-
 	ulFileSize.LowPart = m_pwfdFiles[iCacheIndex].nFileSizeLow;
 	ulFileSize.HighPart = m_pwfdFiles[iCacheIndex].nFileSizeHigh;
 
-	if(Selected)
+	if (Selected)
 	{
-		if(IsFolder)
+		m_ulFileSelectionSize.QuadPart+=ulFileSize.QuadPart;
+		if (IsFolder)
 			m_NumFoldersSelected++;
 		else
 			m_NumFilesSelected++;
-
-		m_ulFileSelectionSize.QuadPart += ulFileSize.QuadPart;
 	}
 	else
 	{
-		if(IsFolder)
+		m_ulFileSelectionSize.QuadPart -= ulFileSize.QuadPart;
+		if (IsFolder)
 			m_NumFoldersSelected--;
 		else
 			m_NumFilesSelected--;
-
-		m_ulFileSelectionSize.QuadPart -= ulFileSize.QuadPart;
 	}
 }
 
@@ -1459,31 +1454,6 @@ void CShellBrowser::FilterItem(int iItem,int iItemInternal)
 	m_nTotalItems--;
 
 	m_FilteredItemsList.push_back(iItemInternal);
-}
-
-int CShellBrowser::QueryNumItems(void)
-{
-	return m_nTotalItems;
-}
-
-int CShellBrowser::QueryNumSelectedFiles(void)
-{
-	return m_NumFilesSelected;
-}
-
-int CShellBrowser::QueryNumSelectedFolders(void)
-{
-	return m_NumFoldersSelected;
-}
-
-int CShellBrowser::QueryNumSelected(void)
-{
-	return m_NumFilesSelected + m_NumFoldersSelected;
-}
-
-ULARGE_INTEGER CShellBrowser::QuerySelectionSize()
-{
-	return m_ulFileSelectionSize;
 }
 
 void CShellBrowser::DetermineFolderVirtual(LPITEMIDLIST pidlDirectory)

@@ -338,11 +338,9 @@ private:
 	void					HandleDirectoryMonitoring(int iTabId);
 	void					OnTbnDropDown(LPARAM lParam);
 	void					OnTabMClick(WPARAM wParam,LPARAM lParam);
-	void					OnStartedBrowsing(int iTabId,TCHAR *szPath);
 	void					OnRefreshTab(const int iTab);
 	void					OnDuplicateTab(const int iTab);
 	void					OnAutoSizeColumns(void);
-	BOOL					OnMeasureItem(WPARAM wParam,LPARAM lParam);
 	BOOL					OnDrawItem(WPARAM wParam,LPARAM lParam);
 	void					ShowToolbarViewsDropdown(void);
 	void					OnMainToolbarRClick(void);
@@ -598,8 +596,8 @@ private:
 	BOOL					IsRenamePossible(void);
 	BOOL					IsDeletionPossible(void);
 	BOOL					CanShowFileProperties(void);
-	BOOL					CanCutOrCopySelection(void);
-	BOOL					AreAllSelectedFilesReal(void);
+	bool					CanCutOrCopySelection(void);
+	bool					AreAllSelectedFilesReal(void);
 	BOOL					CanPaste(void);
 
 	/* Tab drag and drop. */
@@ -735,7 +733,7 @@ private:
 	void					InitializeMenus(void);
 	void					SetGoMenuName(HMENU hMenu,UINT uMenuID,UINT csidl);
 	int						CreateDriveFreeSpaceString(TCHAR *szPath,TCHAR *szBuffer,int nBuffer);
-	BOOL					CheckItemSelection(void);
+	bool					CheckItemSelection(void);
 	void					ShowMainRebarBand(HWND hwnd,BOOL bShow);
 	BOOL					OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM wParam,LPARAM lParam);
 	void					CycleViewState(BOOL bCycleForward);

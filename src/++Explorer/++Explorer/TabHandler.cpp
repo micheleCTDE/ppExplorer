@@ -161,7 +161,7 @@ void Explorerplusplus::SelectTab(const int iTabNum, const bool bUpdateState)
 	m_iCurrTabId=(int)tcItem.lParam;
 	m_hActiveListView=m_hListView[m_iCurrTabId];
 	m_pActiveShellBrowser=m_pShellBrowser[m_iCurrTabId];
-	m_nSelected=m_pActiveShellBrowser->QueryNumSelected();
+	m_nSelected=m_pActiveShellBrowser->m_NumFilesSelected+m_pActiveShellBrowser->m_NumFoldersSelected;
 
 	if (bUpdateState)
 	{

@@ -243,9 +243,6 @@ void CShellBrowser::RemoveItemInternal(TCHAR *szFileName)
 	}
 }
 
-/*
- * Modifies the attributes of an item currently in the listview.
- */
 void CShellBrowser::ModifyItemInternal(TCHAR *FileName)
 {
 	HANDLE			hFirstFile;

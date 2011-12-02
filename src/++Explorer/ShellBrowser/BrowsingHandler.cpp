@@ -39,22 +39,20 @@ HRESULT CShellBrowser::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 {
 	TCHAR			szParsingPath[MAX_PATH];
 	BOOL			StoreHistory = TRUE;
-	int				nItems = 0;
 
 	LPITEMIDLIST pidl=ILClone(pidlDirectory);
-	// The path may not be absolute, in which case it will need to be completed
-	HRESULT hr=ParsePath(&pidl,wFlags,&StoreHistory);
+	HRESULT hr=ParsePath(&pidl,wFlags,&StoreHistory);  // The path may not be absolute
 	if (hr!=S_OK)
 		return E_FAIL;
 
 	SetCursor(LoadCursor(NULL,IDC_WAIT));
 
-	m_bBrowsing = TRUE;
+	m_bBrowsing=TRUE;
 	EmptyIconFinderQueue();
 	EmptyThumbnailsQueue();
 	EmptyColumnQueue();
 	EmptyFolderQueue();
-	m_bBrowsing = FALSE;
+	m_bBrowsing=FALSE;
 
 	EnterCriticalSection(&m_csDirectoryAltered);
 	m_FilesAdded.clear();
@@ -62,21 +60,15 @@ HRESULT CShellBrowser::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 	LeaveCriticalSection(&m_csDirectoryAltered);
 
 	GetDisplayName(pidl,szParsingPath,SHGDN_FORPARSING);
-	SendMessage(m_hOwner,WM_USER_STARTEDBROWSING,m_ID,(WPARAM)szParsingPath);
 	StringCchCopy(m_CurDir,SIZEOF_ARRAY(m_CurDir),szParsingPath);
 
 	if (StoreHistory)
 		m_pPathManager->StoreIdl(pidl);
-
 	if (m_bFolderVisited)
-	{
 		ResetFolderMemoryAllocations();
-	}
 
-	m_nTotalItems = 0;
-
-	nItems = BrowseVirtualFolder(pidl);
-
+	m_nTotalItems=0;
+	int nItems=BrowseVirtualFolder(pidl);
 	CoTaskMemFree(pidl);
 
 	/* Stop the list view from redrawing itself each time is inserted.
@@ -106,11 +98,8 @@ HRESULT CShellBrowser::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 	SendMessage(m_hListView,WM_SETREDRAW,(WPARAM)TRUE,(LPARAM)NULL);
 
 	m_bFolderVisited = TRUE;
-
 	SetCursor(LoadCursor(NULL,IDC_ARROW));
-
 	m_iUniqueFolderIndex++;
-
 	return S_OK;
 }
 

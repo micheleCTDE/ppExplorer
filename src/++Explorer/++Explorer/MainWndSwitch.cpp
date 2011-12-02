@@ -72,7 +72,13 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 			break;
 
 		case WM_MEASUREITEM:
-			return OnMeasureItem(wParam,lParam);
+			{
+				MEASUREITEMSTRUCT	*pMeasureItem=(MEASUREITEMSTRUCT *)lParam;
+				if (pMeasureItem->CtlType==ODT_MENU)
+					return m_pCustomMenu->OnMeasureItem(wParam,lParam);
+				else
+					return TRUE;
+			}
 			break;
 
 		case WM_DRAWITEM:
@@ -96,10 +102,6 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 
 		case WM_USER_TREEVIEW_GAINEDFOCUS:
 			m_hLastActiveWindow = m_hTreeView;
-			break;
-
-		case WM_USER_STARTEDBROWSING:
-			OnStartedBrowsing((int)wParam,(TCHAR *)lParam);
 			break;
 
 		case WM_USER_NEWITEMINSERTED:

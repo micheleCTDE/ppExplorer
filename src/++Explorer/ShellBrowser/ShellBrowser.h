@@ -10,7 +10,6 @@
 
 #define WM_USER_UPDATEWINDOWS				(WM_APP + 17)
 #define WM_USER_FILESADDED					(WM_APP + 51)
-#define WM_USER_STARTEDBROWSING			(WM_APP + 55)
 #define WM_USER_NEWITEMINSERTED			(WM_APP + 200)
 #define WM_USER_FOLDEREMPTY					(WM_APP + 201)
 #define WM_USER_FILTERINGAPPLIED		(WM_APP + 202)
@@ -276,10 +275,6 @@ public:
 	LPITEMIDLIST	RetrieveHistoryItemWithoutUpdate(int iItem);
 	LPITEMIDLIST	RetrieveHistoryItem(int iItem);
 	BOOL				CanBrowseUp(void);
-	int					QueryNumItems(void);
-	int					QueryNumSelectedFiles(void);
-	int					QueryNumSelectedFolders(void);
-	int					QueryNumSelected(void);
 
 	/* Settings. */
 	void				SetUserOptions(InitialSettings_t *is);
@@ -316,7 +311,6 @@ public:
 	void				UpdateFileSelectionInfo(int,BOOL);
 	HRESULT			CreateHistoryPopup(IN HWND hParent,OUT LPITEMIDLIST *pidl,IN POINT *pt,IN BOOL bBackOrForward);
 	int					SelectFiles(TCHAR *FileNamePattern);
-	ULARGE_INTEGER QuerySelectionSize();
 	int					LocateFileItemIndex(const TCHAR *szFileName);
 	BOOL				DeghostItem(int iItem);
 	BOOL				GhostItem(int iItem);
@@ -366,7 +360,7 @@ public:
 	// Dragging support
 	BOOL				QueryDragging(void);
 
-	// ---- PUBLIC MEMBERS ---
+	// --- Public members ---
 	int					m_ID;
 	int					m_SortMode;
 	bool				m_bSortAscending;
@@ -376,6 +370,11 @@ public:
 	bool				m_bFilterUseStarFilenamePattern;
 	bool				m_bAutoArrange;
 	bool				m_bNotifiedOfTermination;
+	int					m_nTotalItems;
+	int					m_NumFilesSelected;
+	int					m_NumFoldersSelected;
+	ULARGE_INTEGER	m_ulTotalDirSize;
+	ULARGE_INTEGER	m_ulFileSelectionSize;
 
 
 private:
@@ -494,17 +493,12 @@ private:
 	HANDLE				m_hThread;
 
 	/* Internal state. */
-	LPITEMIDLIST		m_pidlDirectory;
-	HINSTANCE			m_hResourceModule;
-	HANDLE				m_hIconEvent;
+	LPITEMIDLIST	m_pidlDirectory;
+	HINSTANCE		m_hResourceModule;
+	HANDLE			m_hIconEvent;
 	TCHAR				m_CurDir[MAX_PATH];
-	ULARGE_INTEGER	m_ulTotalDirSize;
-	ULARGE_INTEGER	m_ulFileSelectionSize;
 	UINT				m_ViewMode;
 	BOOL				m_bFolderVisited;
-	int					m_nTotalItems;
-	int					m_NumFilesSelected;
-	int					m_NumFoldersSelected;
 	int					m_iCurrentAllocation;
 	int					m_iCachedPosition;
 	int					m_iDirMonitorId;

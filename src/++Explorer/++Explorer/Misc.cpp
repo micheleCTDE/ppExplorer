@@ -390,40 +390,27 @@ BOOL Explorerplusplus::CanShowFileProperties(void)
 	return FALSE;
 }
 
-BOOL Explorerplusplus::CanCutOrCopySelection(void)
+bool Explorerplusplus::CanCutOrCopySelection(void)
 {
-	HWND hFocus = GetFocus();
-	if(hFocus == m_hActiveListView)
+	HWND hFocus=GetFocus();
+	if (hFocus==m_hActiveListView)
 	{
-		return m_nSelected && AreAllSelectedFilesReal();
+		return AreAllSelectedFilesReal();
 	}
-	else if(hFocus == m_hTreeView)
+	else if (hFocus==m_hTreeView)
 	{
-		HTREEITEM		hItem;
-		LPITEMIDLIST	pidl = NULL;
-		SFGAOF			Attributes;
-		HRESULT			hr;
-
-		hItem = TreeView_GetSelection(m_hTreeView);
-
-		if(hItem != NULL)
+		HTREEITEM hItem=TreeView_GetSelection(m_hTreeView);
+		if (hItem)
 		{
-			pidl = m_pMyTreeView->BuildPath(hItem);
-
-			Attributes = SFGAO_CANCOPY;// | SFGAO_CANMOVE;
-
-			hr = GetItemAttributes(pidl,&Attributes);
-
+			LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(hItem);
+			SFGAOF Attributes=SFGAO_CANCOPY;
+			HRESULT hr=GetItemAttributes(pidl,&Attributes);
 			CoTaskMemFree(pidl);
-
-			if(hr == S_OK)
-				return TRUE;
+			if (hr==S_OK)
+				return true;
 		}
-
-		return FALSE;
 	}
-
-	return FALSE;
+	return false;
 }
 
 BOOL Explorerplusplus::CanPaste(void)
@@ -477,20 +464,19 @@ BOOL Explorerplusplus::CanPaste(void)
 	return FALSE;
 }
 
-BOOL Explorerplusplus::AreAllSelectedFilesReal(void)
+bool Explorerplusplus::AreAllSelectedFilesReal(void)
 {
-	int iItem = -1;
+	if (!m_nSelected)
+		return false;
 
-	if(m_nSelected == 0)
-		return FALSE;
-
-	while((iItem = ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED)) != -1)
+	int iItem=-1;
+	while ((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
 	{
 		if(!m_pActiveShellBrowser->IsFileReal(iItem))
-			return FALSE;
+			return false;
 	}
 
-	return TRUE;
+	return true;
 }
 
 HRESULT Explorerplusplus::HandleStatusText(void)
@@ -498,58 +484,43 @@ HRESULT Explorerplusplus::HandleStatusText(void)
 	TCHAR	szItemsSelected[64];
 	TCHAR	lpszSizeBuffer[32];
 	TCHAR	szBuffer[64];
-	TCHAR	szTemp[64];
 	TCHAR	*szNumSelected=NULL;
 	
-	int nTotal=m_pActiveShellBrowser->QueryNumItems();
-	int nFilesSelected=m_pActiveShellBrowser->QueryNumSelectedFiles();
-	int nFoldersSelected=m_pActiveShellBrowser->QueryNumSelectedFolders();
+	int nTotal=m_pActiveShellBrowser->m_nTotalItems;
+	int nFilesSelected=m_pActiveShellBrowser->m_NumFilesSelected;
+	int nFoldersSelected=m_pActiveShellBrowser->m_NumFoldersSelected;
 
 	if (nFilesSelected+nFoldersSelected)
 	{
 		szNumSelected=PrintComma(nFilesSelected + nFoldersSelected);
 		if ((nFilesSelected+nFoldersSelected)==1)
-		{
-			LoadString(g_hLanguageModule,IDS_GENERAL_SELECTED_ONEITEM,szTemp,SIZEOF_ARRAY(szTemp));
-			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),_T("%s %s"),szNumSelected,szTemp);
-		}
+			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),_T("%s %s"),szNumSelected,_T("item selected"));
 		else
-		{
-			LoadString(g_hLanguageModule,IDS_GENERAL_SELECTED_MOREITEMS,szTemp,SIZEOF_ARRAY(szTemp));
-			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),_T("%s %s"),szNumSelected,szTemp);
-		}
+			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),_T("%s %s"),szNumSelected,_T("items selected"));
 	}
 	else
 	{
 		szNumSelected=PrintComma(nTotal);
 		if (nTotal==1)
-		{
-			LoadString(g_hLanguageModule,IDS_GENERAL_ONEITEM,szTemp,SIZEOF_ARRAY(szTemp));
-			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),_T("%s %s"),szNumSelected,szTemp);
-		}
+			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),_T("%s %s"),szNumSelected,_T("item"));
 		else
-		{
-			LoadString(g_hLanguageModule,IDS_GENERAL_MOREITEMS,szTemp,SIZEOF_ARRAY(szTemp));
-			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),_T("%s %s"),szNumSelected,szTemp);
-		}
+			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),_T("%s %s"),szNumSelected,_T("items"));
 	}
 	SendMessage(m_hStatusBar,SB_SETTEXT,(WPARAM)0|0,(LPARAM)szItemsSelected);
 
 	if (m_pActiveShellBrowser->m_bVirtualFolder)
-	{
-		LoadString(g_hLanguageModule,IDS_GENERAL_VIRTUALFOLDER,lpszSizeBuffer,SIZEOF_ARRAY(lpszSizeBuffer));
-	}
+		StringCchCopy(lpszSizeBuffer,SIZEOF_ARRAY(lpszSizeBuffer),_T("Virtual Folder"));
 	else
 	{
 		if (nFilesSelected)
 		{
 			// Show size of currently selected files
-			FormatSizeString(m_pActiveShellBrowser->QuerySelectionSize(),lpszSizeBuffer,SIZEOF_ARRAY(lpszSizeBuffer));
+			FormatSizeString(m_pActiveShellBrowser->m_ulFileSelectionSize,lpszSizeBuffer,SIZEOF_ARRAY(lpszSizeBuffer));
 		}
 		else
 		{
-			// No files or only folders selected. Don't show any size in the status bar
-			StringCchCopy(lpszSizeBuffer,SIZEOF_ARRAY(lpszSizeBuffer),EMPTY_STRING);
+			// No files or only folders selected. Show total size
+			FormatSizeString(m_pActiveShellBrowser->m_ulTotalDirSize,lpszSizeBuffer,SIZEOF_ARRAY(lpszSizeBuffer));
 		}
 	}
 	SendMessage(m_hStatusBar,SB_SETTEXT,(WPARAM)1|0,(LPARAM)lpszSizeBuffer);
@@ -576,8 +547,7 @@ Possible bugs:
    If this runs after the tab is freed, the tab existence
    check will fail, and the shell browser function won't be called.
 */
-void Explorerplusplus::DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,
-void *pData)
+void Explorerplusplus::DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,void *pData)
 {
 	DirectoryAltered_t	*pDirectoryAltered = NULL;
 	Explorerplusplus			*pContainer = NULL;
@@ -618,11 +588,9 @@ int Explorerplusplus::CreateDriveFreeSpaceString(TCHAR *szPath,TCHAR *szBuffer,i
 	ULARGE_INTEGER	TotalNumberOfFreeBytes;
 	ULARGE_INTEGER	BytesAvailableToCaller;
 	TCHAR			szFreeSpace[32];
-	TCHAR			szFree[16];
 	TCHAR			szFreeSpaceString[512];
 
-	if(GetDiskFreeSpaceEx(szPath,&BytesAvailableToCaller,
-	&TotalNumberOfBytes,&TotalNumberOfFreeBytes) == 0)
+	if (GetDiskFreeSpaceEx(szPath,&BytesAvailableToCaller,&TotalNumberOfBytes,&TotalNumberOfFreeBytes)==0)
 	{
 		szBuffer = NULL;
 		return -1;
@@ -631,10 +599,8 @@ int Explorerplusplus::CreateDriveFreeSpaceString(TCHAR *szPath,TCHAR *szBuffer,i
 	FormatSizeString(TotalNumberOfFreeBytes,szFreeSpace,
 		SIZEOF_ARRAY(szFreeSpace));
 
-	LoadString(g_hLanguageModule,IDS_GENERAL_FREE,szFree,SIZEOF_ARRAY(szFree));
-
-	StringCchPrintf(szFreeSpaceString,SIZEOF_ARRAY(szFreeSpace),
-	_T("%s %s (%.0f%%)"),szFreeSpace,szFree,TotalNumberOfFreeBytes.QuadPart * 100.0 / TotalNumberOfBytes.QuadPart);
+	StringCchPrintf(szFreeSpaceString,SIZEOF_ARRAY(szFreeSpace),_T("%s %s (%.0f%%)"),szFreeSpace,
+										_T("free"),TotalNumberOfFreeBytes.QuadPart * 100.0 / TotalNumberOfBytes.QuadPart);
 
 	if(nBuffer > lstrlen(szFreeSpaceString))
 		StringCchCopy(szBuffer,nBuffer,szFreeSpaceString);
@@ -644,29 +610,15 @@ int Explorerplusplus::CreateDriveFreeSpaceString(TCHAR *szPath,TCHAR *szBuffer,i
 	return lstrlen(szFreeSpaceString);
 }
 
-/*
- * Returns TRUE if there are any selected items
- * in the window that currently has focus; FALSE
- * otherwise.
- */
-BOOL Explorerplusplus::CheckItemSelection(void)
+bool Explorerplusplus::CheckItemSelection(void)
 {
-	HWND hFocus;
-
-	hFocus = GetFocus();
-
-	if(hFocus == m_hActiveListView)
-	{
-		if(ListView_GetSelectedCount(m_hActiveListView) > 0)
-			return TRUE;
-	}
-	else if(hFocus == m_hTreeView)
-	{
-		if(TreeView_GetSelection(m_hTreeView) != NULL)
-			return TRUE;
-	}
-
-	return FALSE;
+	HWND hFocus=GetFocus();
+	if (hFocus==m_hActiveListView && ListView_GetSelectedCount(m_hActiveListView)>0)
+		return true;
+	else if (hFocus==m_hTreeView && TreeView_GetSelection(m_hTreeView))
+		return true;
+	else
+	  return false;
 }
 
 int Explorerplusplus::LookupColumnNameStringIndex(int iColumnId)

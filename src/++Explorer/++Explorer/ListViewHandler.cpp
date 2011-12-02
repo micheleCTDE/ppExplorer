@@ -1428,7 +1428,7 @@ HRESULT Explorerplusplus::OnListViewCopy(BOOL bCopy)
 	int				iItem = -1;
 	HRESULT			hr;
 
-	if(!CanCutOrCopySelection())
+	if (!CanCutOrCopySelection())
 		return E_FAIL;
 
 	SetCursor(LoadCursor(NULL,IDC_WAIT));
@@ -1535,10 +1535,8 @@ void Explorerplusplus::OnListViewPaste(void)
 
 void Explorerplusplus::OnDropFile(const std::list<std::wstring> &PastedFileList,POINT *ppt)
 {
-	if(m_pActiveShellBrowser->QueryNumSelected() == 0)
-	{
+	if (!(m_pActiveShellBrowser->m_NumFilesSelected+m_pActiveShellBrowser->m_NumFoldersSelected))
 		m_pActiveShellBrowser->SelectItems(PastedFileList);
-	}
 }
 
 void Explorerplusplus::BuildListViewFileSelectionList(HWND hListView,

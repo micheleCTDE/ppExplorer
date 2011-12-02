@@ -61,15 +61,13 @@ CCustomMenu::CCustomMenu(HWND hwnd,HMENU hMenu,HIMAGELIST himl)
 
 CCustomMenu::~CCustomMenu(void)
 {
-
 }
 
 BOOL CCustomMenu::OnMeasureItem(WPARAM wParam,LPARAM lParam)
 {
-	MEASUREITEMSTRUCT	*pMeasureItem = NULL;
 	MENUITEMINFO		mii;
 
-	pMeasureItem = (MEASUREITEMSTRUCT *)lParam;
+	MEASUREITEMSTRUCT	*pMeasureItem=(MEASUREITEMSTRUCT *)lParam;
 
 	/* Only process if this notification is actually for a menu. */
 	if(pMeasureItem->CtlType == ODT_MENU)
