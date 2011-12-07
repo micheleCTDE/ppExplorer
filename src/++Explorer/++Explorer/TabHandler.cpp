@@ -1,5 +1,4 @@
 #include "stdafx.h"
-#include "../Helper/Controls.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
@@ -543,10 +542,13 @@ void Explorerplusplus::InitializeTabs(void)
 	TCHAR		szTabCloseTip[64];
 	HRESULT		hr;
 
-	/* The tab backing will hold the tab window. */
+	// The tab backing will hold the tab window
 	CreateTabBacking();
 
-	m_hTabCtrl = CreateTabControl(m_hTabBacking,TabCtrlStyles);
+	m_hTabCtrl=CreateWindowEx(0,WC_TABCONTROL,EMPTY_STRING,TabCtrlStyles,0,0,0,0,m_hTabBacking,NULL,GetModuleHandle(0),NULL);
+	HFONT hFont=CreateFont(15,0,0,0,FW_MEDIUM,FALSE,FALSE,FALSE,ANSI_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,
+												 PROOF_QUALITY,FF_DONTCARE,NULL);
+	SendMessage(m_hTabCtrl,WM_SETFONT,(WPARAM)hFont,(LPARAM)MAKELPARAM(TRUE,0));
 
 	himlSmall = ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,100);
 	AddDefaultTabIcons(himlSmall);

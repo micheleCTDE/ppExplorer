@@ -1,5 +1,4 @@
 #include "stdafx.h"
-#include "../Helper/Controls.h"
 #include "../Helper/ShellHelper.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
@@ -911,7 +910,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 	switch(HIWORD(wParam))
 	{
 		case CBN_DROPDOWN:
-			AddPathsToComboBoxEx(m_hAddressBar,m_CurrentDirectory);
+			AddPathsToAddressBar(m_hAddressBar,m_CurrentDirectory);
 			break;
 	}
 

@@ -241,8 +241,7 @@ HRESULT DecodeFriendlyPath(TCHAR *szFriendlyPath,TCHAR *szParsingPath)
 	SHGetFolderLocation(NULL,CSIDL_CONTROLS,NULL,0,&pidl);
 	GetDisplayName(pidl,szName,SHGDN_INFOLDER);
 	CoTaskMemFree(pidl);
-
-	if(lstrcmpi(szName,szFriendlyPath) == 0)
+	if (lstrcmpi(szName,szFriendlyPath)==0)
 	{
 		GetVirtualFolderParsingPath(CSIDL_CONTROLS,szParsingPath);
 		return S_OK;
@@ -308,68 +307,9 @@ HRESULT DecodeFriendlyPath(TCHAR *szFriendlyPath,TCHAR *szParsingPath)
 		return S_OK;
 	}
 
-	SHGetFolderLocation(NULL,CSIDL_MYPICTURES,NULL,0,&pidl);
-	GetDisplayName(pidl,szName,SHGDN_INFOLDER);
-	CoTaskMemFree(pidl);
-
-	if(lstrcmpi(szName,szFriendlyPath) == 0)
-	{
-		GetVirtualFolderParsingPath(CSIDL_MYPICTURES,szParsingPath);
-		return S_OK;
-	}
-
-	SHGetFolderLocation(NULL,CSIDL_MYMUSIC,NULL,0,&pidl);
-	GetDisplayName(pidl,szName,SHGDN_INFOLDER);
-	CoTaskMemFree(pidl);
-
-	if(lstrcmpi(szName,szFriendlyPath) == 0)
-	{
-		GetVirtualFolderParsingPath(CSIDL_MYMUSIC,szParsingPath);
-		return S_OK;
-	}
-
-	SHGetFolderLocation(NULL,CSIDL_MYVIDEO,NULL,0,&pidl);
-	GetDisplayName(pidl,szName,SHGDN_INFOLDER);
-	CoTaskMemFree(pidl);
-
-	if(lstrcmpi(szName,szFriendlyPath) == 0)
-	{
-		GetVirtualFolderParsingPath(CSIDL_MYVIDEO,szParsingPath);
-		return S_OK;
-	}
-
-	if(CompareString(LOCALE_INVARIANT,NORM_IGNORECASE,
-		FRIENDLY_NAME_DESKTOP,-1,szFriendlyPath,-1) == CSTR_EQUAL)
+	if (CompareString(LOCALE_INVARIANT,NORM_IGNORECASE,_T("Desktop"),-1,szFriendlyPath,-1)==CSTR_EQUAL)
 	{
 		GetVirtualFolderParsingPath(CSIDL_DESKTOP,szParsingPath);
-		return S_OK;
-	}
-
-	if(CompareString(LOCALE_INVARIANT,NORM_IGNORECASE,
-		FRIENDLY_NAME_PICTURES,-1,szFriendlyPath,-1) == CSTR_EQUAL)
-	{
-		GetVirtualFolderParsingPath(CSIDL_MYPICTURES,szParsingPath);
-		return S_OK;
-	}
-
-	if(CompareString(LOCALE_INVARIANT,NORM_IGNORECASE,
-		FRIENDLY_NAME_MUSIC,-1,szFriendlyPath,-1) == CSTR_EQUAL)
-	{
-		GetVirtualFolderParsingPath(CSIDL_MYMUSIC,szParsingPath);
-		return S_OK;
-	}
-
-	if(CompareString(LOCALE_INVARIANT,NORM_IGNORECASE,
-		FRIENDLY_NAME_VIDEOS,-1,szFriendlyPath,-1) == CSTR_EQUAL)
-	{
-		GetVirtualFolderParsingPath(CSIDL_MYVIDEO,szParsingPath);
-		return S_OK;
-	}
-
-	if(CompareString(LOCALE_INVARIANT,NORM_IGNORECASE,
-		FRIENDLY_NAME_DOCUMENTS,-1,szFriendlyPath,-1) == CSTR_EQUAL)
-	{
-		GetVirtualFolderParsingPath(CSIDL_MYDOCUMENTS,szParsingPath);
 		return S_OK;
 	}
 

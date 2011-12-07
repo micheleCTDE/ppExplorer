@@ -11,6 +11,11 @@
 #define WM_APP_COPYOPERATIONFINISHED	(WM_APP + 1)
 #define SUBCLASS_ID	10000
 
+/* See: http://msdn.microsoft.com/en-us/library/bb776902(v=VS.85).aspx#CFSTR_SHELLIDLIST */
+#define HIDA_GetPIDLFolder(pida) (LPCITEMIDLIST)(((LPBYTE)pida)+(pida)->aoffset[0])
+#define HIDA_GetPIDLItem(pida, i) (LPCITEMIDLIST)(((LPBYTE)pida)+(pida)->aoffset[i+1])
+
+
 struct HANDLETOMAPPINGS
 {
 	UINT			uNumberOfMappings;

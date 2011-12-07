@@ -1,5 +1,4 @@
 #include "stdafx.h"
-#include "../Helper/Controls.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
@@ -433,17 +432,11 @@ void Explorerplusplus::OpenFolderItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,B
 
 void Explorerplusplus::OpenFileItem(LPITEMIDLIST pidlItem,TCHAR *szParameters)
 {
-	TCHAR			szItemDirectory[MAX_PATH];
-	LPITEMIDLIST	pidlParent = NULL;
-
-	pidlParent = ILClone(pidlItem);
-
+	LPITEMIDLIST pidlParent=ILClone(pidlItem);
 	ILRemoveLastID(pidlParent);
-
+	TCHAR	szItemDirectory[MAX_PATH];
 	GetDisplayName(pidlParent,szItemDirectory,SHGDN_FORPARSING);
-
 	ExecuteFileAction(m_hContainer,EMPTY_STRING,szParameters,szItemDirectory,(LPCITEMIDLIST)pidlItem);
-
 	CoTaskMemFree(pidlParent);
 }
 
@@ -599,8 +592,10 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 	}
 
 
-	/* <---- Status bar ----> */
-	ResizeStatusBar(m_hStatusBar,MainWindowWidth,MainWindowHeight);
+	// Status bar
+	RECT rc_sb;
+	GetWindowRect(m_hStatusBar,&rc_sb);
+	SetWindowPos(m_hStatusBar,NULL,0,MainWindowHeight-(rc_sb.bottom-rc_sb.top),MainWindowWidth,24,SWP_NOZORDER);
 	SetStatusBarParts(MainWindowWidth);
 
 

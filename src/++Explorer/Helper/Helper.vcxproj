@@ -168,12 +168,6 @@
     <ClCompile Include="BaseDialog.cpp" />
     <ClCompile Include="Bookmark.cpp" />
     <ClCompile Include="ContextMenuManager.cpp" />
-    <ClCompile Include="Controls.c">
-      <CompileAs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CompileAsCpp</CompileAs>
-      <CompileAs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">CompileAsCpp</CompileAs>
-      <CompileAs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">CompileAsCpp</CompileAs>
-      <CompileAs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">CompileAsCpp</CompileAs>
-    </ClCompile>
     <ClCompile Include="CustomMenu.cpp" />
     <ClCompile Include="DialogSettings.cpp" />
     <ClCompile Include="DriveInfo.cpp" />
@@ -202,7 +196,6 @@
     <ClInclude Include="BaseDialog.h" />
     <ClInclude Include="Bookmark.h" />
     <ClInclude Include="ContextMenuManager.h" />
-    <ClInclude Include="Controls.h" />
     <ClInclude Include="CustomMenu.h" />
     <ClInclude Include="DialogSettings.h" />
     <ClInclude Include="DropHandler.h" />

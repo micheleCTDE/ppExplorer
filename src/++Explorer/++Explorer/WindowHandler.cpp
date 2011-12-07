@@ -1,5 +1,5 @@
 #include "stdafx.h"
-#include "../Helper/Controls.h"
+#include "../Helper/Helper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
 #include "++Explorer.h"
@@ -43,7 +43,11 @@ void Explorerplusplus::CreateFolderControls(void)
 	m_hHolder=CreateHolderWindow(m_hContainer,uStyle);
 	SetWindowSubclass(m_hHolder,TreeViewHolderProcStub,0,(DWORD_PTR)this);
 
-	m_hTreeView = CreateTreeView(m_hHolder,TreeViewStyles);
+	m_hTreeView=CreateWindow(WC_TREEVIEW,EMPTY_STRING,TreeViewStyles,0,0,0,0,m_hHolder,NULL,GetModuleHandle(0),NULL);
+	// Retrieve the small version of the system image list
+	HIMAGELIST SmallIcons;
+	Shell_GetImageLists(NULL,&SmallIcons);
+	TreeView_SetImageList(m_hTreeView,SmallIcons,TVSIL_NORMAL);
 
 	SetWindowTheme(m_hTreeView,_T("Explorer"),NULL);
 

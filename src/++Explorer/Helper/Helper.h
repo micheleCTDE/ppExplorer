@@ -1,9 +1,8 @@
 #ifndef HELPER_INCLUDED
 #define HELPER_INCLUDED
 
-#include <windows.h>
-#include <winioctl.h>
 #include <list>
+
 
 // Major version numbers for various versions of Windows
 #define WINDOWS_VISTA_SEVEN_MAJORVERSION	6
@@ -15,15 +14,6 @@
 #define DEFAULT_ICON_FOLDER		0
 #define DEFAULT_ICON_FILE			1
 
-#define FRIENDLY_NAME_DESKTOP	_T("Desktop")
-#define FRIENDLY_NAME_PICTURES	_T("Pictures")
-#define FRIENDLY_NAME_MUSIC		_T("Music")
-#define FRIENDLY_NAME_VIDEOS	_T("Videos")
-#define FRIENDLY_NAME_DOCUMENTS	_T("Documents")
-
-/* See: http://msdn.microsoft.com/en-us/library/bb776902(v=VS.85).aspx#CFSTR_SHELLIDLIST */
-#define HIDA_GetPIDLFolder(pida) (LPCITEMIDLIST)(((LPBYTE)pida)+(pida)->aoffset[0])
-#define HIDA_GetPIDLItem(pida, i) (LPCITEMIDLIST)(((LPBYTE)pida)+(pida)->aoffset[i+1])
 
 struct Column_t
 {
@@ -38,7 +28,11 @@ enum ReplaceExplorerModes_t
 	REPLACEEXPLORER_FILESYSTEM
 };
 
-/* Tab control helper functions. */
+
+// Toolbar helper functions
+HWND	CreateToolbar(HWND hParent,DWORD dwStyle,DWORD dwExStyle);
+
+// Tab control helper functions
 void			TabCtrl_SwapItems(HWND hTabCtrl,int iItem1,int iItem2);
 void			TabCtrl_SetItemText(HWND,int,TCHAR *);
 
@@ -86,7 +80,7 @@ HRESULT		GetFileInfoTip(HWND hwnd,LPCITEMIDLIST pidlDirectory,LPCITEMIDLIST *pri
 BOOL			GetFileNameFromUser(HWND hwnd,TCHAR *FullFileName,TCHAR *InitialDirectory);
 
 /* Device related. */
-TCHAR			*DecodePrinterStatus(DWORD dwStatus);
+TCHAR*    DecodePrinterStatus(DWORD dwStatus);
 
 /* Process helpers. */
 DWORD			GetCurrentProcessImageName(TCHAR *szImageName,DWORD nSize);

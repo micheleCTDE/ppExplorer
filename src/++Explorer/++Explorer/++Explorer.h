@@ -554,6 +554,7 @@ private:
 	void					SetListViewInitialPosition(HWND hListView);
 	void					AdjustFolderPanePosition(void);
 	void					SetAddressBarTitle(HWND CbEx,LPITEMIDLIST pidl,TCHAR *szDisplayText);
+	void					AddPathsToAddressBar(HWND CbEx,TCHAR *Path);
 	void					HandleToolbarItemStates(void);
 	HRESULT				HandleStatusText(void);
 	void					ToggleFolders(void);

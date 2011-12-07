@@ -1,6 +1,6 @@
 #include "stdafx.h"
 #include "++Explorer.h"
-#include "../Helper/Controls.h"
+#include "../Helper/Helper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
 

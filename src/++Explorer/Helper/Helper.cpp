@@ -4,6 +4,7 @@
 #include "Macros.h"
 #include "ShellHelper.h"
 
+
 #define DFM_COMMAND_NAME		_T("openin++explorer")
 #define DFM_MENU_NAME				_T("Open In ++Explorer")
 #define KEY_DIRECTORY_SHELL	_T("Directory\\shell")
@@ -802,6 +803,17 @@ BOOL GetFileNameFromUser(HWND hwnd,TCHAR *FullFileName,TCHAR *InitialDirectory)
 	return bRet;
 }
 
+HWND CreateToolbar(HWND hParent,DWORD dwStyle,DWORD dwExStyle)
+{
+	HWND hToolbar=CreateWindow(TOOLBARCLASSNAME,EMPTY_STRING,dwStyle,0,0,0,0,hParent,NULL,GetModuleHandle(NULL),NULL);
+	if (hToolbar)
+	{
+		/* Set the extended styles for the toolbar. */
+		SendMessage(hToolbar,TB_SETEXTENDEDSTYLE,0,dwExStyle);
+	}
+	return hToolbar;
+}
+
 void TabCtrl_SwapItems(HWND hTabCtrl,int iItem1,int iItem2)
 {
 	TCITEM tcItem;
@@ -997,7 +1009,7 @@ bool CheckWildcardMatchInternal(const TCHAR *szWildcard,const TCHAR *pszString,c
 		return (bCurrentMatch && (bPatternEnded || bTrailingStar));
 }
 
-TCHAR *DecodePrinterStatus(DWORD dwStatus)
+TCHAR* DecodePrinterStatus(DWORD dwStatus)
 {
 	if(dwStatus == 0)
 		return _T("Ready");

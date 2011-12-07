@@ -1,7 +1,6 @@
 #include "stdafx.h"
 #include <list>
 #include "ShellBrowser.h"
-#include "../Helper/Controls.h"
 #include "../Helper/Helper.h"
 #include "../Helper/FileOperations.h"
 #include "../Helper/ShellHelper.h"
