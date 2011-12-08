@@ -6,10 +6,11 @@
 #include <string>
 #include <regex>
 #include <unordered_map>
+#include "../Helper/AdvComboBox.h"
 #include "../Helper/BaseDialog.h"
 #include "../Helper/DialogSettings.h"
-#include "../Helper/ReferenceCount.h"
 #include "../Helper/FileContextMenuManager.h"
+#include "../Helper/ReferenceCount.h"
 
 #import <msxml3.dll> raw_interfaces_only
 
@@ -100,9 +101,9 @@ private:
 	BOOL				m_bSearchSubFolders;
 	BOOL				m_bUseStarFilenamePattern;
 
-	std::wregex			m_rxPattern;
+	std::wregex	m_rxPattern;
 
-	CRITICAL_SECTION	m_csStop;
+	CRITICAL_SECTION m_csStop;
 	BOOL				m_bStopSearching;
 
 	int					m_iFoldersFound;
@@ -171,6 +172,8 @@ private:
 	BOOL						m_bSearching;
 	BOOL						m_bStopSearching;
 	TCHAR						m_szSearchButton[32];
+	AdvComboBox			*m_pACBFilename;
+	AdvComboBox			*m_pACBDirectory;
 
 	CSearch				 *m_pSearch;
 

@@ -165,6 +165,7 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="AdvComboBox.cpp" />
     <ClCompile Include="BaseDialog.cpp" />
     <ClCompile Include="Bookmark.cpp" />
     <ClCompile Include="ContextMenuManager.cpp" />
@@ -193,6 +194,7 @@
     <ClCompile Include="XMLSettings.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AdvComboBox.h" />
     <ClInclude Include="BaseDialog.h" />
     <ClInclude Include="Bookmark.h" />
     <ClInclude Include="ContextMenuManager.h" />

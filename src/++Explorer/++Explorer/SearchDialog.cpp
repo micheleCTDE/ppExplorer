@@ -84,6 +84,8 @@ CSearchDialog::CSearchDialog(HINSTANCE hInstance,int iResource,HWND hParent,TCHA
 	m_SortMode=SORT_NONE;
 	m_bSortAscending=true;
 	m_hListView=NULL;
+	m_pACBFilename=NULL;
+	m_pACBDirectory=NULL;
 
 	m_sdps=&CSearchDialogPersistentSettings::GetInstance();
 }
@@ -106,12 +108,6 @@ CSearchDialog::~CSearchDialog()
 
 BOOL CSearchDialog::OnInitDialog()
 {
-	if (!m_sdps->m_SearchPatterns.empty())
-	{
-		SetDlgItemText(m_hDlg,IDC_COMBO_NAME,m_sdps->m_SearchPatterns.front().c_str());
-	}
-	SetDlgItemText(m_hDlg,IDC_COMBO_DIRECTORY,m_szSearchDirectory);
-
 	HIMAGELIST himl=ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
 	HBITMAP hBitmap=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(himl,hBitmap,NULL);
@@ -130,17 +126,14 @@ BOOL CSearchDialog::OnInitDialog()
 	ImageList_Destroy(himl);
 
 	m_hListView=GetDlgItem(m_hDlg,IDC_LISTVIEW_SEARCHRESULTS);
-
-	ListView_SetExtendedListViewStyleEx(m_hListView,LVS_EX_GRIDLINES|LVS_EX_DOUBLEBUFFER,
-									LVS_EX_GRIDLINES|LVS_EX_DOUBLEBUFFER);
+	ListView_SetExtendedListViewStyleEx(m_hListView,LVS_EX_GRIDLINES|LVS_EX_DOUBLEBUFFER,LVS_EX_GRIDLINES|LVS_EX_DOUBLEBUFFER);
 
 	HIMAGELIST himlSmall;
 	Shell_GetImageLists(NULL,&himlSmall);
 	ListView_SetImageList(m_hListView,himlSmall,LVSIL_SMALL);
+	SetWindowTheme(m_hListView,_T("Explorer"),NULL);
 
-	SetWindowTheme(m_hListView,L"Explorer",NULL);
-
-	int i = 0;
+	int i=0;
 	for each (auto ci in m_sdps->m_Columns)
 	{
 		TCHAR szTemp[128];
@@ -170,42 +163,18 @@ BOOL CSearchDialog::OnInitDialog()
 	lCheckDlgButton(m_hDlg,IDC_CHECK_USEREGULAREXPRESSIONS,m_sdps->m_bUseRegularExpressions);
 	lCheckDlgButton(m_hDlg,IDC_CHECK_USE_STAR_FILENAME_PATTERN,m_sdps->m_bUseStarFilenamePattern);
 
-	HWND hComboBoxEx = GetDlgItem(m_hDlg,IDC_COMBO_DIRECTORY);
-	HWND hComboBox = reinterpret_cast<HWND>(SendMessage(hComboBoxEx,CBEM_GETCOMBOCONTROL,0,0));
+	// Filename combobox
+	m_pACBFilename=new AdvComboBox(m_hDlg,IDC_COMBO_NAME);
+	m_pACBFilename->AddItemList(m_sdps->m_SearchPatterns,0);
+	m_pACBFilename->SetSelectedItem(0);
+	if (!m_sdps->m_SearchPatterns.empty())
+		m_pACBFilename->SetEditText(m_sdps->m_SearchPatterns.front().c_str());
 
-	int iItem=0;
-	for each(auto strDirectory in m_sdps->m_SearchDirectories)
-	{
-		TCHAR szDirectory[MAX_PATH*2];
-
-		StringCchCopy(szDirectory,SIZEOF_ARRAY(szDirectory),strDirectory.c_str());
-
-		COMBOBOXEXITEM cbi;
-		cbi.mask	= CBEIF_TEXT;
-		cbi.iItem	= iItem++;
-		cbi.pszText	= szDirectory;
-		SendMessage(hComboBoxEx,CBEM_INSERTITEM,0,reinterpret_cast<LPARAM>(&cbi));
-	}
-
-	ComboBox_SetCurSel(hComboBox,0);
-	hComboBoxEx = GetDlgItem(m_hDlg,IDC_COMBO_NAME);
-	hComboBox = reinterpret_cast<HWND>(SendMessage(hComboBoxEx,CBEM_GETCOMBOCONTROL,0,0));
-	iItem = 0;
-
-	for each(auto strPattern in m_sdps->m_SearchPatterns)
-	{
-		TCHAR szPattern[MAX_PATH];
-
-		StringCchCopy(szPattern,SIZEOF_ARRAY(szPattern),strPattern.c_str());
-
-		COMBOBOXEXITEM cbi;
-		cbi.mask	= CBEIF_TEXT;
-		cbi.iItem	= iItem++;
-		cbi.pszText	= szPattern;
-		SendMessage(hComboBoxEx,CBEM_INSERTITEM,0,reinterpret_cast<LPARAM>(&cbi));
-	}
-
-	ComboBox_SetCurSel(hComboBox,0);
+	// Directory combobox
+	m_pACBDirectory=new AdvComboBox(m_hDlg,IDC_COMBO_DIRECTORY);
+	m_pACBDirectory->AddItemList(m_sdps->m_SearchDirectories,0);
+	m_pACBDirectory->SetSelectedItem(0);
+	m_pACBDirectory->SetEditText(m_szSearchDirectory);
 
 	if (m_sdps->m_bStateSaved)
 	{
@@ -336,56 +305,46 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 			TCHAR szDirectory[MAX_PATH*2];
 			TCHAR szDisplayName[MAX_PATH];
 			TCHAR szParsingPath[MAX_PATH*2];
-			TCHAR szTitle[MAX_PATH];
 			TCHAR szTemp[MAX_PATH*2];
 			BOOL  bControlPressed = GetKeyState(VK_CONTROL) & 0x80;
 
-			LoadString(GetInstance(),IDS_SEARCHDIALOG_TITLE,szTitle,SIZEOF_ARRAY(szTitle));
+			m_pACBDirectory->GetEditText(szDirectory,SIZEOF_ARRAY(szDirectory));
 
-			GetDlgItemText(m_hDlg,IDC_COMBO_DIRECTORY,szDirectory,SIZEOF_ARRAY(szDirectory));
-
-			bool bMultiplePattern = FALSE;
+			bool bMultiplePattern=false;
 			int i;
-
 			for (i=0; i<lstrlen(szDirectory); ++i)
 			{
-				if (szDirectory[i] == '|')
+				if (szDirectory[i]=='|')
 				{
-					bMultiplePattern = TRUE;
+					bMultiplePattern=true;
 					break;
 				}
 			}
-
 			if (bMultiplePattern)
 				StringCchCopy(szTemp,i+1,szDirectory);
 			else
 				StringCchCopy(szTemp,SIZEOF_ARRAY(szTemp),szDirectory);
 
-			bi.hwndOwner		= m_hDlg;
-			bi.pidlRoot			= NULL;
-			bi.pszDisplayName	= szDisplayName;
-			bi.lpszTitle		= szTitle;
-			bi.ulFlags			= BIF_RETURNONLYFSDIRS|BIF_NEWDIALOGSTYLE;
-			bi.lpfn				= NSearchDialog::BrowseCallbackProc;
-			bi.lParam			= reinterpret_cast<LPARAM>(szTemp);
-			PIDLIST_ABSOLUTE pidl = SHBrowseForFolder(&bi);
-
-			if(pidl != NULL)
+			bi.hwndOwner=m_hDlg;
+			bi.pidlRoot=NULL;
+			bi.pszDisplayName=szDisplayName;
+			bi.lpszTitle=_T("Select a folder to search, then press OK");
+			bi.ulFlags=BIF_RETURNONLYFSDIRS|BIF_NEWDIALOGSTYLE;
+			bi.lpfn=NSearchDialog::BrowseCallbackProc;
+			bi.lParam=(LPARAM)(szTemp);
+			PIDLIST_ABSOLUTE pidl=SHBrowseForFolder(&bi);
+			if (pidl)
 			{
 				GetDisplayName(pidl,szParsingPath,SHGDN_FORPARSING);
 
 				if (!bControlPressed || !lstrlen(szDirectory))
-				{
-					SetDlgItemText(m_hDlg,IDC_COMBO_DIRECTORY,szParsingPath);
-				}
+					m_pACBDirectory->SetEditText(szParsingPath);
 				else
 				{
 					// CTRL was pressed, add selected folder to current path
-					StringCchPrintf(szTemp,SIZEOF_ARRAY(szTemp),
-						_T("%s|%s"),szDirectory,szParsingPath);
-					SetDlgItemText(m_hDlg,IDC_COMBO_DIRECTORY,szTemp);
+					StringCchPrintf(szTemp,SIZEOF_ARRAY(szTemp),_T("%s|%s"),szDirectory,szParsingPath);
+					m_pACBDirectory->SetEditText(szTemp);
 				}
-
 				CoTaskMemFree(pidl);
 			}
 		}
@@ -397,14 +356,7 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 				NExplorerplusplus::WINDOW_NAME, MB_ICONQUESTION|MB_YESNO)==IDYES)
 			{
 				m_sdps->m_SearchPatterns.clear();
-
-				HWND hComboBoxEx = GetDlgItem(m_hDlg,IDC_COMBO_NAME);
-				int nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
-
-				while (nRes != CB_ERR && nRes>0)
-				{
-					nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
-				}
+				m_pACBFilename->DeleteAllEntries();
 			}
 		}
 		break;
@@ -412,17 +364,10 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		case IDC_BUTTON_DIR_CLEAR_HISTORY:
 		{
 			if (MessageBox(m_hDlg, _T("Are you sure you want\nto delete all history entries?"),
-				NExplorerplusplus::WINDOW_NAME, MB_ICONQUESTION|MB_YESNO)==IDYES)
+					NExplorerplusplus::WINDOW_NAME, MB_ICONQUESTION|MB_YESNO)==IDYES)
 			{
 				m_sdps->m_SearchDirectories.clear();
-
-				HWND hComboBoxEx = GetDlgItem(m_hDlg,IDC_COMBO_DIRECTORY);
-				int nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
-
-				while (nRes != CB_ERR && nRes>0)
-				{
-					nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
-				}
+				m_pACBDirectory->DeleteAllEntries();
 			}
 		}
 		break;
@@ -470,10 +415,10 @@ void CSearchDialog::OnSearch()
 		TCHAR szBaseDirectory[MAX_PATH*2];
 		TCHAR szSearchPattern[MAX_PATH];
 
-		// Get the directory and name, and remove leading and trailing whitespace
-		GetDlgItemText(m_hDlg,IDC_COMBO_DIRECTORY,szBaseDirectory,SIZEOF_ARRAY(szBaseDirectory));
+		// Get the directory and filename and remove leading and trailing whitespace
+		m_pACBDirectory->GetEditText(szBaseDirectory,SIZEOF_ARRAY(szBaseDirectory));
 		PathRemoveBlanks(szBaseDirectory);
-		GetDlgItemText(m_hDlg,IDC_COMBO_NAME,szSearchPattern,SIZEOF_ARRAY(szSearchPattern));
+		m_pACBFilename->GetEditText(szSearchPattern,SIZEOF_ARRAY(szSearchPattern));
 		PathRemoveBlanks(szSearchPattern);
 
 		BOOL bSearchSubFolders=IsDlgButtonChecked(m_hDlg,IDC_CHECK_SEARCHSUBFOLDERS)==BST_CHECKED;
@@ -495,23 +440,18 @@ void CSearchDialog::OnSearch()
 		if (m_sdps->m_SearchDirectories.empty() ||
 			lstrcmp(szBaseDirectory,m_sdps->m_SearchDirectories.begin()->c_str()) != 0)
 		{
-			HWND hComboBoxEx = GetDlgItem(m_hDlg,IDC_COMBO_DIRECTORY);
-			HWND hComboBox = reinterpret_cast<HWND>(SendMessage(hComboBoxEx,CBEM_GETCOMBOCONTROL,0,0));
-
 			// Search against old entries
 			if (!m_sdps->m_SearchDirectories.empty())
 			{
 				std::list<std::wstring>::iterator itr;
-				
 				int j;
-				for (itr = m_sdps->m_SearchDirectories.begin(), j=0;
-				     itr != m_sdps->m_SearchDirectories.end(); itr++, j++)
+				for (itr=m_sdps->m_SearchDirectories.begin(),j=0; itr!=m_sdps->m_SearchDirectories.end(); itr++,j++)
 				{
-					if (lstrcmp(szBaseDirectory,itr->c_str()) == 0)
+					if (lstrcmp(szBaseDirectory,itr->c_str())==0)
 					{
 						// Remove old entry, since it will be pushed back at the beginning
 						m_sdps->m_SearchDirectories.erase(itr);
-						SendMessage(hComboBoxEx,CBEM_DELETEITEM,j,0);
+						m_pACBDirectory->DeleteEntry(j);
 						break;
 					}
 				}
@@ -519,36 +459,26 @@ void CSearchDialog::OnSearch()
 			
 			// Save
 			m_sdps->m_SearchDirectories.push_front(szBaseDirectory);
-
-			COMBOBOXEXITEM cbi;
-			cbi.mask	= CBEIF_TEXT;
-			cbi.iItem	= 0;
-			cbi.pszText	= szBaseDirectory;
-			SendMessage(hComboBoxEx,CBEM_INSERTITEM,0,reinterpret_cast<LPARAM>(&cbi));
-
-			ComboBox_SetCurSel(hComboBox,0);
+			m_pACBDirectory->AddItem(szBaseDirectory,0);
+			m_pACBDirectory->SetSelectedItem(0);
 		}
 
 		// Save the filename pattern. If it is already in the list, move the pattern to the first position
 		if (m_sdps->m_SearchPatterns.empty() || lstrcmp(szSearchPattern,m_sdps->m_SearchPatterns.begin()->c_str())!=0)
 		{
-			HWND hComboBoxEx=GetDlgItem(m_hDlg,IDC_COMBO_NAME);
-			HWND hComboBox=(HWND)SendMessage(hComboBoxEx,CBEM_GETCOMBOCONTROL,0,0);
-
 			// Search against old entries
 			if (!m_sdps->m_SearchPatterns.empty())
 			{
 				std::list<std::wstring>::iterator itr;
 				
 				int j;
-				for (itr = m_sdps->m_SearchPatterns.begin(), j=0;
-				     itr != m_sdps->m_SearchPatterns.end(); itr++, j++)
+				for (itr=m_sdps->m_SearchPatterns.begin(),j=0; itr!=m_sdps->m_SearchPatterns.end(); itr++,j++)
 				{
-					if (lstrcmp(szSearchPattern,itr->c_str()) == 0)
+					if (lstrcmp(szSearchPattern,itr->c_str())==0)
 					{
 						// Remove old entry, since it will be pushed back at the beginning
 						m_sdps->m_SearchPatterns.erase(itr);
-						SendMessage(hComboBoxEx,CBEM_DELETEITEM,j,0);
+						m_pACBFilename->DeleteEntry(j);
 						break;
 					}
 				}
@@ -556,32 +486,21 @@ void CSearchDialog::OnSearch()
 			
 			// Save
 			m_sdps->m_SearchPatterns.push_front(szSearchPattern);
-
-			COMBOBOXEXITEM cbi;
-			cbi.mask	= CBEIF_TEXT;
-			cbi.iItem	= 0;
-			cbi.pszText	= szSearchPattern;
-			SendMessage(hComboBoxEx,CBEM_INSERTITEM,0,(LPARAM)&cbi);
-
-			ComboBox_SetCurSel(hComboBox,0);
+			m_pACBFilename->AddItem(szSearchPattern,0);
+			m_pACBFilename->SetSelectedItem(0);
 		}
 
-		m_pSearch=new CSearch(m_hDlg,szBaseDirectory,szSearchPattern,
-			dwAttributes,bUseRegularExpressions,bCaseInsensitive,bSearchSubFolders,bUseStarFilenamePattern);
+		m_pSearch=new CSearch(m_hDlg,szBaseDirectory,szSearchPattern,dwAttributes,bUseRegularExpressions,
+													bCaseInsensitive,bSearchSubFolders,bUseStarFilenamePattern);
 		m_pSearch->AddRef();
 
 		GetDlgItemText(m_hDlg,IDSEARCH,m_szSearchButton,SIZEOF_ARRAY(m_szSearchButton));
+		SetDlgItemText(m_hDlg,IDSEARCH,_T("Stop"));
 
-		TCHAR szTemp[64];
+		m_bSearching=TRUE;
 
-		LoadString(GetInstance(),IDS_STOP,szTemp,SIZEOF_ARRAY(szTemp));
-		SetDlgItemText(m_hDlg,IDSEARCH,szTemp);
-
-		m_bSearching = TRUE;
-
-		/* Create a background thread, and search using it... */
-		HANDLE hThread = CreateThread(NULL,0,NSearchDialog::SearchThread,
-			reinterpret_cast<LPVOID>(m_pSearch),0,NULL);
+		// Create a background thread, and search using it...
+		HANDLE hThread = CreateThread(NULL,0,NSearchDialog::SearchThread,(LPVOID)(m_pSearch),0,NULL);
 		CloseHandle(hThread);
 	}
 	else
@@ -991,11 +910,7 @@ void CSearchDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 
 			pszDirectory = reinterpret_cast<TCHAR *>(wParam);
 
-			TCHAR szTemp[64];
-			LoadString(GetInstance(),IDS_SEARCHING,
-				szTemp,SIZEOF_ARRAY(szTemp));
-			StringCchPrintf(szStatus,SIZEOF_ARRAY(szStatus),szTemp,
-				pszDirectory);
+			StringCchPrintf(szStatus,SIZEOF_ARRAY(szStatus),_T("Searching %s..."),pszDirectory);
 			SetDlgItemText(m_hDlg,IDC_STATIC_STATUS,szStatus);
 		}
 		break;
@@ -1125,6 +1040,8 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 
 BOOL CSearchDialog::OnClose()
 {
+	delete m_pACBFilename;
+	delete m_pACBDirectory;
 	DestroyWindow(m_hDlg);
 	m_bShowingModelessDialog=FALSE;
 	return 0;

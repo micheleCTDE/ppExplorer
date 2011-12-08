@@ -56,8 +56,7 @@ INT_PTR CALLBACK BaseDialogProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lPa
 	return 0;
 }
 
-INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,
-	WPARAM wParam,LPARAM lParam)
+INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
 	/* Private message? */
 	if(uMsg > WM_APP && uMsg < 0xBFFF)
@@ -90,29 +89,23 @@ INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,
 
 				m_prd = new CResizableDialog(m_hDlg,ControlList);
 			}
-
 			return OnInitDialog();
 			break;
 
 		case WM_CTLCOLORSTATIC:
-			return OnCtlColorStatic(reinterpret_cast<HWND>(lParam),
-				reinterpret_cast<HDC>(wParam));
+			return OnCtlColorStatic((HWND)(lParam),(HDC)(wParam));
 			break;
 
 		case WM_CTLCOLOREDIT:
-			return OnCtlColorEdit(reinterpret_cast<HWND>(lParam),
-				reinterpret_cast<HDC>(wParam));
+			return OnCtlColorEdit((HWND)(lParam),(HDC)(wParam));
 			break;
 
 		case WM_APPCOMMAND:
-			return OnAppCommand(reinterpret_cast<HWND>(wParam),
-				GET_APPCOMMAND_LPARAM(lParam),
-				GET_DEVICE_LPARAM(lParam),
-				GET_KEYSTATE_LPARAM(lParam));
+			return OnAppCommand((HWND)(wParam),GET_APPCOMMAND_LPARAM(lParam),GET_DEVICE_LPARAM(lParam),GET_KEYSTATE_LPARAM(lParam));
 			break;
 
 		case WM_TIMER:
-			return OnTimer(static_cast<int>(wParam));
+			return OnTimer((int)(wParam));
 			break;
 
 		case WM_COMMAND:

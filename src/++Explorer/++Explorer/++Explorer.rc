@@ -930,10 +930,7 @@ BEGIN
     IDS_COLUMN_NAME_PRINTERMODEL "Model"
     IDS_COLORRULE_DELETE    "Are you sure you want to delete this color rule?"
     IDS_WILDCARDDESELECTION "Wildcard Deselection"
-    IDS_STOP                "Stop"
-    IDS_SEARCHING           "Searching %s..."
     IDS_GENERAL_NEWAPPLICATIONBUTTON "New Application Button"
-    IDS_SEARCHDIALOG_TITLE  "Select a folder to search, then press OK"
     IDS_SPLITFILEDIALOG_OUTPUTDIRECTORYERROR 
                             "Error - please enter an output directory"
     IDS_SPLITFILEDIALOG_SIZEERROR "Error - please enter a split size"
@@ -979,7 +976,6 @@ END
 
 STRINGTABLE
 BEGIN
-    IDS_SPLITFILEDIALOG_SPLITTING "Splitting file..."
     IDS_SPLITFILEDIALOG_FINISHED "Finished"
     IDS_SPLITFILEDIALOG_CANCELLED "Cancelled"
     IDS_SPLITFILEDIALOG_INPUTFILEINVALID 

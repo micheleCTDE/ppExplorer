@@ -406,22 +406,16 @@ void CSplitFileDialog::OnOk()
 			strOutputDirectory,uSplitSize);
 
 		GetDlgItemText(m_hDlg,IDOK,m_szOk,SIZEOF_ARRAY(m_szOk));
-
-		TCHAR szTemp[64];
-		LoadString(GetInstance(),IDS_STOP,szTemp,SIZEOF_ARRAY(szTemp));
-		SetDlgItemText(m_hDlg,IDOK,szTemp);
+		SetDlgItemText(m_hDlg,IDOK,_T("Stop"));
 
 		m_bSplittingFile = true;
 
 		m_uElapsedTime = 0;
 		SetTimer(m_hDlg,ELPASED_TIMER_ID,ELPASED_TIMER_TIMEOUT,NULL);
 
-		LoadString(GetInstance(),IDS_SPLITFILEDIALOG_SPLITTING,
-			szTemp,SIZEOF_ARRAY(szTemp));
-		SetDlgItemText(m_hDlg,IDC_SPLIT_STATIC_MESSAGE,szTemp);
+		SetDlgItemText(m_hDlg,IDC_SPLIT_STATIC_MESSAGE,_T("Splitting file..."));
 
-		HANDLE hThread = CreateThread(NULL,0,NSplitFileDialog::SplitFileThreadProcStub,
-			reinterpret_cast<LPVOID>(m_pSplitFile),0,NULL);
+		HANDLE hThread=CreateThread(NULL,0,NSplitFileDialog::SplitFileThreadProcStub,(LPVOID)(m_pSplitFile),0,NULL);
 		SetThreadPriority(hThread,THREAD_PRIORITY_LOWEST);
 		CloseHandle(hThread);
 	}
