@@ -18,6 +18,7 @@ public:
 
 	CBaseDialog(HINSTANCE hInstance,int iResource,HWND hParent,bool bResizable);
 	~CBaseDialog();
+	void SetBaseParameters(HINSTANCE hInstance,int iResource,HWND hParent,bool bResizable);
 
 	INT_PTR		ShowModalDialog();
 	HWND			ShowModelessDialog();

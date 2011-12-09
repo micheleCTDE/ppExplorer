@@ -851,18 +851,13 @@ void Explorerplusplus::SaveStateToRegistry(void)
 {
 	HKEY	hKey;
 	DWORD	Disposition;
-	LONG	ReturnValue;
-
-	ReturnValue = RegCreateKeyEx(HKEY_CURRENT_USER,REG_DIALOGS_KEY,
-		0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,
-		&Disposition);
-
-	if(ReturnValue == ERROR_SUCCESS)
+	LONG ReturnValue=RegCreateKeyEx(HKEY_CURRENT_USER,REG_DIALOGS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,&Disposition);
+	if (ReturnValue==ERROR_SUCCESS)
 	{
 		SaveAddBookmarkStateToRegistry(hKey);
 		SaveOrganizeBookmarksStateToRegistry(hKey);
 
-		CSearchDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
+		CSearchDialog::GetClassInstance().SaveRegistrySettings(hKey);
 		CWildcardSelectDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CSetFileAttributesDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CMassRenameDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
@@ -936,7 +931,7 @@ void Explorerplusplus::LoadStateFromRegistry(void)
 		LoadAddBookmarkStateFromRegistry(hKey);
 		LoadOrganizeBookmarksStateFromRegistry(hKey);
 
-		CSearchDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
+		CSearchDialog::GetClassInstance().LoadRegistrySettings(hKey);
 		CWildcardSelectDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CSetFileAttributesDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CMassRenameDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);

@@ -1,21 +1,7 @@
-/******************************************************************
- *
- * Project: Helper
- * File: BaseDialog.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Provides a degree of abstraction off a standard dialog.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include <unordered_map>
 #include "BaseDialog.h"
 #include "Helper.h"
-
 
 namespace
 {
@@ -28,17 +14,10 @@ INT_PTR CALLBACK BaseDialogProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lPa
 	{
 		case WM_INITDIALOG:
 		{
-			/* Store a mapping between window handles
-			and objects. This must be done, as each
-			dialog is managed by a separate object,
-			but all window calls come through this
-			function.
-			Since two or more dialogs may be
-			shown at once (as a dialog can be
-			modeless), this function needs to be able
-			to send the specified messages to the
-			correct object.
-			May also use thunks - see
+			/* Store a mapping between window handlesand objects. This must be done, as each
+			dialog is managed by a separate object, but all window calls come through this function.
+			Since two or more dialogs may beshown at once (as a dialog can be modeless), this function needs to be able
+			to send the specified messages to thecorrect object. May also use thunks - see
 			http://www.hackcraft.net/cpp/windowsThunk/ */
 			g_WindowMap.insert(std::tr1::unordered_map<HWND,CBaseDialog *>::
 				value_type(hDlg,reinterpret_cast<CBaseDialog *>(lParam)));
@@ -46,12 +25,9 @@ INT_PTR CALLBACK BaseDialogProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lPa
 		break;
 	}
 
-	auto itr = g_WindowMap.find(hDlg);
-
-	if(itr != g_WindowMap.end())
-	{
+	auto itr=g_WindowMap.find(hDlg);
+	if (itr!=g_WindowMap.end())
 		return itr->second->BaseDialogProc(hDlg,uMsg,wParam,lParam);
-	}
 
 	return 0;
 }
@@ -59,7 +35,7 @@ INT_PTR CALLBACK BaseDialogProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lPa
 INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
 	/* Private message? */
-	if(uMsg > WM_APP && uMsg < 0xBFFF)
+	if (uMsg>WM_APP && uMsg<0xBFFF)
 	{
 		OnPrivateMessage(uMsg,wParam,lParam);
 		return 0;
@@ -68,26 +44,24 @@ INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,WPARAM wParam,L
 	switch(uMsg)
 	{
 		case WM_INITDIALOG:
-			m_hDlg = hDlg;
+			m_hDlg=hDlg;
 
-			if(m_bResizable)
+			if (m_bResizable)
 			{
 				RECT rcMain;
 				GetWindowRect(m_hDlg,&rcMain);
 
-				/* Assume that the current width and height of
-				the dialog are the minimum width and height.
-				Note that at this point, the dialog has NOT
-				been initialized in any way, so it will not
+				/* Assume that the current width and height of the dialog are the minimum width and height.
+				Note that at this point, the dialog has NOT been initialized in any way, so it will not
 				have had a chance to be resized yet. */
-				m_iMinWidth = GetRectWidth(&rcMain);
-				m_iMinHeight = GetRectHeight(&rcMain);
+				m_iMinWidth=GetRectWidth(&rcMain);
+				m_iMinHeight=GetRectHeight(&rcMain);
 
 				std::list<CResizableDialog::Control_t> ControlList;
-				m_dsc = DIALOG_SIZE_CONSTRAINT_NONE;
+				m_dsc=DIALOG_SIZE_CONSTRAINT_NONE;
 				GetResizableControlInformation(m_dsc,ControlList);
 
-				m_prd = new CResizableDialog(m_hDlg,ControlList);
+				m_prd=new CResizableDialog(m_hDlg,ControlList);
 			}
 			return OnInitDialog();
 			break;
@@ -131,19 +105,15 @@ INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,WPARAM wParam,L
 		break;
 
 		case WM_GETMINMAXINFO:
-			if(m_bResizable)
+			if (m_bResizable)
 			{
-				LPMINMAXINFO pmmi = reinterpret_cast<LPMINMAXINFO>(lParam);
-
+				LPMINMAXINFO pmmi=(LPMINMAXINFO)(lParam);
 				pmmi->ptMinTrackSize.x=m_iMinWidth;
 				pmmi->ptMinTrackSize.y=m_iMinHeight;
-
-				if(m_dsc == DIALOG_SIZE_CONSTRAINT_X)
+				if (m_dsc==DIALOG_SIZE_CONSTRAINT_X)
 					pmmi->ptMaxTrackSize.y=m_iMinHeight;
-
-				if(m_dsc == DIALOG_SIZE_CONSTRAINT_Y)
+				if (m_dsc==DIALOG_SIZE_CONSTRAINT_Y)
 					pmmi->ptMaxTrackSize.x=m_iMinWidth;
-
 				return 0;
 			}
 
@@ -170,6 +140,7 @@ INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,WPARAM wParam,L
 				BOOL bRes=OnDestroy();
 				// Within WM_DESTROY, all child windows still exist
 				SaveState();
+				m_hDlg=NULL;
 				return bRes;
 			}
 			break;
@@ -185,20 +156,27 @@ INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,WPARAM wParam,L
 
 CBaseDialog::CBaseDialog(HINSTANCE hInstance,int iResource,HWND hParent,bool bResizable)
 {
-	m_hInstance = hInstance;
-	m_iResource = iResource;
-	m_hParent = hParent;
-	m_bResizable = bResizable;
-
-	m_prd = NULL;
-
-	m_bShowingModelessDialog = FALSE;
+	m_hInstance=hInstance;
+	m_iResource=iResource;
+	m_hParent=hParent;
+	m_bResizable=bResizable;
+	m_prd=NULL;
+	m_bShowingModelessDialog=FALSE;
 }
 
 CBaseDialog::~CBaseDialog()
 {
 	delete m_prd;
 }
+
+void CBaseDialog::SetBaseParameters(HINSTANCE hInstance,int iResource,HWND hParent,bool bResizable)
+{
+	m_hInstance=hInstance;
+	m_iResource=iResource;
+	m_hParent=hParent;
+	m_bResizable=bResizable;
+}
+
 
 HINSTANCE CBaseDialog::GetInstance() const
 {
@@ -207,13 +185,11 @@ HINSTANCE CBaseDialog::GetInstance() const
 
 INT_PTR CBaseDialog::ShowModalDialog()
 {
-	/* Explicitly disallow the creation of another dialog from this object while a modeless
-	dialog is been shown. */
+	// Explicitly disallow the creation of another dialog from this object while a modeless dialog is been shown
 	if (m_bShowingModelessDialog)
 		return -1;
 
-	return DialogBoxParam(m_hInstance,MAKEINTRESOURCE(m_iResource),
-		m_hParent,BaseDialogProcStub,reinterpret_cast<LPARAM>(this));
+	return DialogBoxParam(m_hInstance,MAKEINTRESOURCE(m_iResource),m_hParent,BaseDialogProcStub,(LPARAM)(this));
 }
 
 HWND CBaseDialog::ShowModelessDialog()
@@ -290,7 +266,6 @@ BOOL CBaseDialog::OnNcDestroy()
 
 void CBaseDialog::SaveState()
 {
-
 }
 
 void CBaseDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)

@@ -31,12 +31,9 @@ DWORD WINAPI Thread_IconFinder(LPVOID pParam)
 
 void CALLBACK IconThreadInitialization(ULONG_PTR dwParam)
 {
-	/* This will be balanced out by a corresponding
-	CoUninitialize() when the thread is ended.
-	It must be apartment threaded, or some icons (such
-	as those used for XML files) may not load properly.
-	It *may* be due to the fact that one or more of
-	the other threads in use do not initialize COM/
+	/* This will be balanced out by a corresponding CoUninitialize() when the thread is ended.
+	It must be apartment threaded, or some icons (such as those used for XML files) may not load properly.
+	It *may* be due to the fact that one or more of the other threads in use do not initialize COM/
 	use the same threading model. */
 	CoInitializeEx(NULL,COINIT_APARTMENTTHREADED);
 }
@@ -46,13 +43,7 @@ void CALLBACK QuitIconAPC(ULONG_PTR dwParam)
 	CoUninitialize();
 }
 
-/*
- * Main window creation.
- *
- * Settings are loaded very early on. Any
- * initial settings must be in place before
- * this.
- */
+// Main window creation. Settings are loaded very early on. Any initial settings must be in place before this
 void Explorerplusplus::OnWindowCreate(void)
 {
 	ILoadSave *pLoadSave;
@@ -70,9 +61,7 @@ void Explorerplusplus::OnWindowCreate(void)
 	SetThreadPriority(m_hTreeViewIconThread,THREAD_PRIORITY_BELOW_NORMAL);
 	QueueUserAPC(IconThreadInitialization,m_hTreeViewIconThread,NULL);
 
-	/* These need to occur after the language module
-	has been initialized, but before the tabs are
-	restored. */
+	// These need to occur after the language module has been initialized, but before the tabs are restored
 	SetMenu(m_hContainer,LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_MAINMENU)));
 	m_hSortBySubMenu						=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_SORTBYMENU)),0);
 	m_hRClickSortBySubMenu			=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_SORTBYMENU)),0);
@@ -84,7 +73,7 @@ void Explorerplusplus::OnWindowCreate(void)
 	m_hViewsMenu								=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_VIEWS_MENU)),0);
 	HBITMAP hb;
 
-	/* Large and small image lists for the main toolbar. */
+	// Large and small image lists for the main toolbar
 	m_himlToolbarSmall = ImageList_Create(TOOLBAR_IMAGE_SIZE_SMALL_X,TOOLBAR_IMAGE_SIZE_SMALL_Y,ILC_COLOR32|ILC_MASK,0,47);
 	hb = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(m_himlToolbarSmall,hb,NULL);

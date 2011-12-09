@@ -410,10 +410,10 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 	hAccl = LoadAccelerators(hInstance,MAKEINTRESOURCE(IDR_MAINACCELERATORS));
 
 	/* Enter the message loop... */
-	while(GetMessage(&msg,NULL,0,0) > 0)
+	while (GetMessage(&msg,NULL,0,0)>0)
 	{
-		CSearchDialog *pSD=CSearchDialog::GetExistingClassInstance();
-		if (!(pSD && IsDialogMessage(pSD->m_hDlg,&msg)) && !PropSheet_IsDialogMessage(g_hwndOptions,&msg))
+		CSearchDialog& sd=CSearchDialog::GetClassInstance();
+		if (!(sd.m_hDlg && IsDialogMessage(sd.m_hDlg,&msg)) && !PropSheet_IsDialogMessage(g_hwndOptions,&msg))
 		{
 			if(!TranslateAccelerator(hwnd,hAccl,&msg))
 			{

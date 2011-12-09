@@ -1334,7 +1334,7 @@ void Explorerplusplus::LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 					else if(lstrcmpi(bNodeValue,_T("CustomizeColors")) == 0)
 						CCustomizeColorsDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("Search")) == 0)
-						CSearchDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
+						CSearchDialog::GetClassInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("WildcardSelect")) == 0)
 						CWildcardSelectDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("MassRename")) == 0)
@@ -1363,15 +1363,14 @@ void Explorerplusplus::LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 	NXMLSettings::ReleaseNodeList(&pNodes);
 }
 
-void Explorerplusplus::SaveStateToXML(MSXML2::IXMLDOMDocument *pXMLDom,
-MSXML2::IXMLDOMElement *pRoot)
+void Explorerplusplus::SaveStateToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot)
 {
 	MSXML2::IXMLDOMElement	*pe = NULL;
 
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pRoot);
 	pXMLDom->createElement(_T("State"),&pe);
 
-	CSearchDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
+	CSearchDialog::GetClassInstance().SaveXMLSettings(pXMLDom,pe);
 	CWildcardSelectDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CSetFileAttributesDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CMassRenameDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
@@ -1402,8 +1401,7 @@ unsigned long hash_setting(unsigned char *str)
 }
 
 /* Maps attribute name to their corresponding internal variable. */
-void Explorerplusplus::MapAttributeToValue(MSXML2::IXMLDOMNode *pNode,
-WCHAR *wszName,WCHAR *wszValue)
+void Explorerplusplus::MapAttributeToValue(MSXML2::IXMLDOMNode *pNode,WCHAR *wszName,WCHAR *wszValue)
 {
 	unsigned char	szName[512];
 	unsigned long	uNameHash;

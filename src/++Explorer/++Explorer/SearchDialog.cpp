@@ -47,33 +47,64 @@ namespace NSearchDialog
 	int CALLBACK	BrowseCallbackProc(HWND hwnd,UINT uMsg,LPARAM lParam,LPARAM lpData);
 }
 
-const TCHAR CSearchDialogPersistentSettings::SETTINGS_KEY[] = _T("Search");
 
-CSearchDialog* CSearchDialog::s_pInstance=NULL; 
+const TCHAR CSearchDialog::SETTINGS_KEY[]=_T("Search");
 
-CSearchDialog* CSearchDialog::GetNewClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,
-																					TCHAR *szSearchDirectory,Explorerplusplus *pexpp)
+CSearchDialog& CSearchDialog::GetClassInstance()
 {
-	if (!s_pInstance)
-		s_pInstance=new CSearchDialog(hInstance,iResource,hParent,szSearchDirectory,pexpp);
-
-	return s_pInstance;
+	static CSearchDialog theInstance;
+	return theInstance;
 }
 
-// Used when need a pointer to the class, but the current dirrectory is unknown or not available
-CSearchDialog* CSearchDialog::GetExistingClassInstance()
+CSearchDialog& CSearchDialog::GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp)
 {
-	if (s_pInstance)
-		return s_pInstance;
-	else
-		return NULL;
+	CSearchDialog& sd=CSearchDialog::GetClassInstance();
+	sd.InitSearchDialogParameters(hInstance,iResource,hParent,szSearchDirectory,pexpp);
+	return sd;
 }
 
-CSearchDialog::CSearchDialog(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp) :
-														CBaseDialog(hInstance,iResource,hParent,true)
+CSearchDialog::CSearchDialog() : CBaseDialog(NULL,0,NULL,true), CDialogSettings(SETTINGS_KEY)
 {
+	m_bSearchSubFolders=TRUE;
+	m_bUseRegularExpressions=FALSE;
+	m_bCaseInsensitive=FALSE;
+	m_bUseStarFilenamePattern=FALSE;
+	m_bDirectory=FALSE;
+	m_bHidden=FALSE;
+	m_bReadOnly=FALSE;
+	m_bSystem=FALSE;
+	m_hDlg=NULL;
+
+	ColumnInfo_t ci;
+	ci.SortMode=SORT_NAME;
+	ci.uStringID=IDS_SEARCH_COLUMN_NAME;
+	ci.iWidth=-1;
+	m_Columns.push_back(ci);
+
+	ci.SortMode=SORT_TYPE;
+	ci.uStringID=IDS_SEARCH_COLUMN_TYPE;
+	ci.iWidth=-1;
+	m_Columns.push_back(ci);
+
+	ci.SortMode=SORT_PATH;
+	ci.uStringID=IDS_SEARCH_COLUMN_PATH;
+	ci.iWidth=-1;
+	m_Columns.push_back(ci);
+
+	ci.SortMode=SORT_DATE_MODIFIED;
+	ci.uStringID=IDS_SEARCH_COLUMN_DATE_MODIFIED;
+	ci.iWidth=-1;
+	m_Columns.push_back(ci);
+}
+
+CSearchDialog::~CSearchDialog()
+{
+}
+
+void CSearchDialog::InitSearchDialogParameters(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp)
+{
+	SetBaseParameters(hInstance,iResource,hParent,true);
 	StringCchCopy(m_szSearchDirectory,SIZEOF_ARRAY(m_szSearchDirectory),szSearchDirectory);
-
 	m_pexpp=pexpp;
 	m_bSearching=FALSE;
 	m_bStopSearching=FALSE;
@@ -86,24 +117,6 @@ CSearchDialog::CSearchDialog(HINSTANCE hInstance,int iResource,HWND hParent,TCHA
 	m_hListView=NULL;
 	m_pACBFilename=NULL;
 	m_pACBDirectory=NULL;
-
-	m_sdps=&CSearchDialogPersistentSettings::GetInstance();
-}
-
-CSearchDialog::~CSearchDialog()
-{
-	DestroyIcon(m_hDialogIcon);
-	DestroyIcon(m_hDirectoryIcon);
-	DestroyIcon(m_hDelHistoryIcon);
-
-	if (m_pSearch!=NULL)
-	{
-		m_pSearch->StopSearching();
-		m_pSearch->Release();
-	}
-
-	m_bShowingModelessDialog=FALSE;
-	s_pInstance=NULL;
 }
 
 BOOL CSearchDialog::OnInitDialog()
@@ -134,7 +147,7 @@ BOOL CSearchDialog::OnInitDialog()
 	SetWindowTheme(m_hListView,_T("Explorer"),NULL);
 
 	int i=0;
-	for each (auto ci in m_sdps->m_Columns)
+	for each (auto ci in m_Columns)
 	{
 		TCHAR szTemp[128];
 		LoadString(GetInstance(),ci.uStringID,szTemp,SIZEOF_ARRAY(szTemp));
@@ -154,21 +167,21 @@ BOOL CSearchDialog::OnInitDialog()
 	ListView_SetColumnWidth(m_hListView,2,(1.80/4.0)*GetRectWidth(&rc));
 	ListView_SetColumnWidth(m_hListView,3,(0.9/4.0)*GetRectWidth(&rc));
 
-	lCheckDlgButton(m_hDlg,IDC_CHECK_DIRECTORY,m_sdps->m_bDirectory);
-	lCheckDlgButton(m_hDlg,IDC_CHECK_HIDDEN,m_sdps->m_bHidden);
-	lCheckDlgButton(m_hDlg,IDC_CHECK_READONLY,m_sdps->m_bReadOnly);
-	lCheckDlgButton(m_hDlg,IDC_CHECK_SYSTEM,m_sdps->m_bSystem);
-	lCheckDlgButton(m_hDlg,IDC_CHECK_SEARCHSUBFOLDERS,m_sdps->m_bSearchSubFolders);
-	lCheckDlgButton(m_hDlg,IDC_CHECK_CASEINSENSITIVE,m_sdps->m_bCaseInsensitive);
-	lCheckDlgButton(m_hDlg,IDC_CHECK_USEREGULAREXPRESSIONS,m_sdps->m_bUseRegularExpressions);
-	lCheckDlgButton(m_hDlg,IDC_CHECK_USE_STAR_FILENAME_PATTERN,m_sdps->m_bUseStarFilenamePattern);
+	lCheckDlgButton(m_hDlg,IDC_CHECK_DIRECTORY,m_bDirectory);
+	lCheckDlgButton(m_hDlg,IDC_CHECK_HIDDEN,m_bHidden);
+	lCheckDlgButton(m_hDlg,IDC_CHECK_READONLY,m_bReadOnly);
+	lCheckDlgButton(m_hDlg,IDC_CHECK_SYSTEM,m_bSystem);
+	lCheckDlgButton(m_hDlg,IDC_CHECK_SEARCHSUBFOLDERS,m_bSearchSubFolders);
+	lCheckDlgButton(m_hDlg,IDC_CHECK_CASEINSENSITIVE,m_bCaseInsensitive);
+	lCheckDlgButton(m_hDlg,IDC_CHECK_USEREGULAREXPRESSIONS,m_bUseRegularExpressions);
+	lCheckDlgButton(m_hDlg,IDC_CHECK_USE_STAR_FILENAME_PATTERN,m_bUseStarFilenamePattern);
 
-	if (m_sdps->m_bStateSaved)
+	if (m_bStateSaved)
 	{
 		bool bFlag=true;
-		for (int i=0; i<m_sdps->m_Columns.size(); i++)
+		for (int i=0; i<m_Columns.size(); i++)
 		{
-			if (m_sdps->m_Columns[i].iWidth==-1)
+			if (m_Columns[i].iWidth==-1)
 			{
 				bFlag=false;
 				break;
@@ -177,24 +190,24 @@ BOOL CSearchDialog::OnInitDialog()
 
 		if (bFlag)
 		{
-			for (int i=0; i<m_sdps->m_Columns.size(); i++)
-				ListView_SetColumnWidth(m_hListView,i,m_sdps->m_Columns[i].iWidth);
+			for (int i=0; i<m_Columns.size(); i++)
+				ListView_SetColumnWidth(m_hListView,i,m_Columns[i].iWidth);
 		}
 	}
 
-	m_sdps->RestoreDialogPosition(m_hDlg,true);
+	RestoreDialogPosition(m_hDlg,true);
 	UpdateListViewHeader();
 
 	// Filename combobox
 	m_pACBFilename=new AdvComboBox(m_hDlg,IDC_COMBO_NAME);
-	m_pACBFilename->AddItemList(m_sdps->m_SearchPatterns,0);
+	m_pACBFilename->AddItemList(m_SearchPatterns,0);
 	m_pACBFilename->SetSelectedItem(0);
-	if (!m_sdps->m_SearchPatterns.empty())
-		m_pACBFilename->SetEditText(m_sdps->m_SearchPatterns.front().c_str());
+	if (!m_SearchPatterns.empty())
+		m_pACBFilename->SetEditText(m_SearchPatterns.front().c_str());
 
 	// Directory combobox
 	m_pACBDirectory=new AdvComboBox(m_hDlg,IDC_COMBO_DIRECTORY);
-	m_pACBDirectory->AddItemList(m_sdps->m_SearchDirectories,0);
+	m_pACBDirectory->AddItemList(m_SearchDirectories,0);
 	m_pACBDirectory->SetSelectedItem(0);
 	m_pACBDirectory->SetEditText(m_szSearchDirectory);
 
@@ -355,7 +368,7 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 			if (MessageBox(m_hDlg, _T("Are you sure you want\nto delete all history entries?"),
 				NExplorerplusplus::WINDOW_NAME, MB_ICONQUESTION|MB_YESNO)==IDYES)
 			{
-				m_sdps->m_SearchPatterns.clear();
+				m_SearchPatterns.clear();
 				m_pACBFilename->DeleteAllEntries();
 			}
 		}
@@ -366,7 +379,7 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 			if (MessageBox(m_hDlg, _T("Are you sure you want\nto delete all history entries?"),
 					NExplorerplusplus::WINDOW_NAME, MB_ICONQUESTION|MB_YESNO)==IDYES)
 			{
-				m_sdps->m_SearchDirectories.clear();
+				m_SearchDirectories.clear();
 				m_pACBDirectory->DeleteAllEntries();
 			}
 		}
@@ -437,20 +450,20 @@ void CSearchDialog::OnSearch()
 			dwAttributes|=FILE_ATTRIBUTE_SYSTEM;
 
 		// Save the directory pattern. If it is already in the list,move the pattern to the first position
-		if (m_sdps->m_SearchDirectories.empty() ||
-			lstrcmp(szBaseDirectory,m_sdps->m_SearchDirectories.begin()->c_str()) != 0)
+		if (m_SearchDirectories.empty() ||
+			lstrcmp(szBaseDirectory,m_SearchDirectories.begin()->c_str()) != 0)
 		{
 			// Search against old entries
-			if (!m_sdps->m_SearchDirectories.empty())
+			if (!m_SearchDirectories.empty())
 			{
 				std::list<std::wstring>::iterator itr;
 				int j;
-				for (itr=m_sdps->m_SearchDirectories.begin(),j=0; itr!=m_sdps->m_SearchDirectories.end(); itr++,j++)
+				for (itr=m_SearchDirectories.begin(),j=0; itr!=m_SearchDirectories.end(); itr++,j++)
 				{
 					if (lstrcmp(szBaseDirectory,itr->c_str())==0)
 					{
 						// Remove old entry, since it will be pushed back at the beginning
-						m_sdps->m_SearchDirectories.erase(itr);
+						m_SearchDirectories.erase(itr);
 						m_pACBDirectory->DeleteEntry(j);
 						break;
 					}
@@ -458,26 +471,26 @@ void CSearchDialog::OnSearch()
 			}
 			
 			// Save
-			m_sdps->m_SearchDirectories.push_front(szBaseDirectory);
+			m_SearchDirectories.push_front(szBaseDirectory);
 			m_pACBDirectory->AddItem(szBaseDirectory,0);
 			m_pACBDirectory->SetSelectedItem(0);
 		}
 
 		// Save the filename pattern. If it is already in the list, move the pattern to the first position
-		if (m_sdps->m_SearchPatterns.empty() || lstrcmp(szSearchPattern,m_sdps->m_SearchPatterns.begin()->c_str())!=0)
+		if (m_SearchPatterns.empty() || lstrcmp(szSearchPattern,m_SearchPatterns.begin()->c_str())!=0)
 		{
 			// Search against old entries
-			if (!m_sdps->m_SearchPatterns.empty())
+			if (!m_SearchPatterns.empty())
 			{
 				std::list<std::wstring>::iterator itr;
 				
 				int j;
-				for (itr=m_sdps->m_SearchPatterns.begin(),j=0; itr!=m_sdps->m_SearchPatterns.end(); itr++,j++)
+				for (itr=m_SearchPatterns.begin(),j=0; itr!=m_SearchPatterns.end(); itr++,j++)
 				{
 					if (lstrcmp(szSearchPattern,itr->c_str())==0)
 					{
 						// Remove old entry, since it will be pushed back at the beginning
-						m_sdps->m_SearchPatterns.erase(itr);
+						m_SearchPatterns.erase(itr);
 						m_pACBFilename->DeleteEntry(j);
 						break;
 					}
@@ -485,7 +498,7 @@ void CSearchDialog::OnSearch()
 			}
 			
 			// Save
-			m_sdps->m_SearchPatterns.push_front(szSearchPattern);
+			m_SearchPatterns.push_front(szSearchPattern);
 			m_pACBFilename->AddItem(szSearchPattern,0);
 			m_pACBFilename->SetSelectedItem(0);
 		}
@@ -533,7 +546,7 @@ void CSearchDialog::UpdateListViewHeader()
 	if (m_SortMode!=SORT_NONE)
 	{
 		int iColumn=0;
-		for each (auto ci in m_sdps->m_Columns)
+		for each (auto ci in m_Columns)
 		{
 			if (ci.SortMode==m_SortMode)
 				break;
@@ -742,33 +755,22 @@ BOOL CSearchDialog::OnNotify(NMHDR *pnmhdr)
 		{
 			if (pnmhdr->hwndFrom==m_hListView)
 			{
-				int iSelected = ListView_GetNextItem(m_hListView,-1,LVNI_ALL|LVNI_SELECTED);
-
-				if (iSelected != -1)
+				int iSelected=ListView_GetNextItem(m_hListView,-1,LVNI_ALL|LVNI_SELECTED);
+				if (iSelected!=-1)
 				{
 					LVITEM lvItem;
-
-					lvItem.mask		= LVIF_PARAM;
-					lvItem.iItem	= iSelected;
-					lvItem.iSubItem	= 0;
-
-					BOOL bRet = ListView_GetItem(m_hListView,&lvItem);
-
-					if(bRet)
+					lvItem.mask=LVIF_PARAM;
+					lvItem.iItem=iSelected;
+					lvItem.iSubItem=0;
+					if (ListView_GetItem(m_hListView,&lvItem))
 					{
-						auto itr = m_SearchFilesMap.find(static_cast<int>(lvItem.lParam));
-
-						/* Item should always exist. */
-						if (itr != m_SearchFilesMap.end())
+						auto itr=m_SearchFilesMap.find((int)(lvItem.lParam));
+						if (itr!=m_SearchFilesMap.end())
 						{
-							LPITEMIDLIST pidlFull = NULL;
-
-							HRESULT hr = GetIdlFromParsingName(itr->second.FullFilename.c_str(),&pidlFull);
-
-							if(hr == S_OK)
+							LPITEMIDLIST pidlFull=NULL;
+							if (GetIdlFromParsingName(itr->second.FullFilename.c_str(),&pidlFull)==S_OK)
 							{
 								m_pexpp->OpenItem(pidlFull,FALSE,FALSE);
-
 								CoTaskMemFree(pidlFull);
 							}
 						}
@@ -780,12 +782,10 @@ BOOL CSearchDialog::OnNotify(NMHDR *pnmhdr)
 
 		case NM_CLICK:
 		{
-			if(pnmhdr->hwndFrom == GetDlgItem(m_hDlg,IDC_LINK_STATUS))
+			if(pnmhdr->hwndFrom==GetDlgItem(m_hDlg,IDC_LINK_STATUS))
 			{
-				PNMLINK pnmlink = reinterpret_cast<PNMLINK>(pnmhdr);
-
-				ShellExecute(NULL,L"open",pnmlink->item.szUrl,
-					NULL,NULL,SW_SHOW);
+				PNMLINK pnmlink=(PNMLINK)(pnmhdr);
+				ShellExecute(NULL,L"open",pnmlink->item.szUrl,NULL,NULL,SW_SHOW);
 			}
 		}
 		break;
@@ -793,26 +793,21 @@ BOOL CSearchDialog::OnNotify(NMHDR *pnmhdr)
 		case NM_RCLICK:
 		{
 			if (pnmhdr->hwndFrom==m_hListView)
-			{
 				OnListRClick();
-			}
 		}
 		break;
 
 		case LVN_COLUMNCLICK:
 		{
 			// A listview header has been clicked, so sort by that column
-			NMLISTVIEW *pnmlv=reinterpret_cast<NMLISTVIEW *>(pnmhdr);
+			NMLISTVIEW *pnmlv=(NMLISTVIEW*)(pnmhdr);
 
-			/* If the column clicked matches the current sort mode,
-			flip the sort direction, else switch to that sort mode. */
-			if (m_sdps->m_Columns[pnmlv->iSubItem].SortMode==m_SortMode)
-			{
+			// If the column clicked matches the current sort mode, flip the sort direction, else switch to that sort mode
+			if (m_Columns[pnmlv->iSubItem].SortMode==m_SortMode)
 				m_bSortAscending=!m_bSortAscending;
-			}
 			else
 			{
-				m_SortMode=m_sdps->m_Columns[pnmlv->iSubItem].SortMode;
+				m_SortMode=m_Columns[pnmlv->iSubItem].SortMode;
 				m_bSortAscending=true;
 			}
 
@@ -827,13 +822,9 @@ BOOL CSearchDialog::OnNotify(NMHDR *pnmhdr)
 			if (lv_key->wVKey=='A')
 			{
 				if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80))
-				{
 					NListView::SelectAllItems(m_hListView,true);
-				}
 				else if ((GetKeyState(VK_CONTROL) & 0x80) && (GetKeyState(VK_SHIFT) & 0x80))
-				{
 					NListView::SelectAllItems(m_hListView,false);
-				}
 			}
 			else if (lv_key->wVKey==VK_DELETE)
 			{
@@ -1038,19 +1029,21 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 	return 0;
 }
 
-BOOL CSearchDialog::OnClose()
+BOOL CSearchDialog::OnDestroy()
 {
+	if (m_pSearch!=NULL)
+	{
+		m_pSearch->StopSearching();
+		m_pSearch->Release();
+	}
+
 	delete m_pACBFilename;
 	delete m_pACBDirectory;
-	DestroyWindow(m_hDlg);
 	m_bShowingModelessDialog=FALSE;
-	return 0;
-}
 
-BOOL CSearchDialog::OnNcDestroy()
-{
-	delete this;
-
+	DestroyIcon(m_hDialogIcon);
+	DestroyIcon(m_hDirectoryIcon);
+	DestroyIcon(m_hDelHistoryIcon);
 	return 0;
 }
 
@@ -1064,9 +1057,8 @@ DWORD WINAPI NSearchDialog::SearchThread(LPVOID pParam)
 	return 0;
 }
 
-CSearch::CSearch(HWND hDlg,TCHAR *szBaseDirectory,
-	TCHAR *szPattern,DWORD dwAttributes,BOOL bUseRegularExpressions,
-	BOOL bCaseInsensitive,BOOL bSearchSubFolders, BOOL bUseStarFilenamePattern)
+CSearch::CSearch(HWND hDlg,TCHAR *szBaseDirectory,TCHAR *szPattern,DWORD dwAttributes,BOOL bUseRegularExpressions,
+								 BOOL bCaseInsensitive,BOOL bSearchSubFolders, BOOL bUseStarFilenamePattern)
 {
 	m_hDlg = hDlg;
 	m_dwAttributes = dwAttributes;
@@ -1155,16 +1147,13 @@ void CSearch::StartSearching()
 		}
 	}
 
-	SendMessage(m_hDlg,NSearchDialog::WM_APP_SEARCHFINISHED,0,
-							MAKELPARAM(m_iFoldersFound,m_iFilesFound));
-
+	SendMessage(m_hDlg,NSearchDialog::WM_APP_SEARCHFINISHED,0,MAKELPARAM(m_iFoldersFound,m_iFilesFound));
 	Release();
 }
 
 void CSearch::SearchDirectory(const TCHAR *szDirectory)
 {
-	SendMessage(m_hDlg,NSearchDialog::WM_APP_SEARCHCHANGEDDIRECTORY,
-		reinterpret_cast<WPARAM>(szDirectory),0);
+	SendMessage(m_hDlg,NSearchDialog::WM_APP_SEARCHCHANGEDDIRECTORY,(WPARAM)(szDirectory),0);
 
 	std::list<std::wstring> SubFolderList;
 
@@ -1281,22 +1270,22 @@ void CSearch::StopSearching()
 
 void CSearchDialog::SaveState()
 {
-	m_sdps->SaveDialogPosition(m_hDlg);
+	SaveDialogPosition(m_hDlg);
 
-	m_sdps->m_bCaseInsensitive=IsDlgButtonChecked(m_hDlg,IDC_CHECK_CASEINSENSITIVE)==BST_CHECKED;
-	m_sdps->m_bUseRegularExpressions=IsDlgButtonChecked(m_hDlg,IDC_CHECK_USEREGULAREXPRESSIONS)==BST_CHECKED;
-	m_sdps->m_bSearchSubFolders=IsDlgButtonChecked(m_hDlg,IDC_CHECK_SEARCHSUBFOLDERS)==BST_CHECKED;
-	m_sdps->m_bUseStarFilenamePattern=IsDlgButtonChecked(m_hDlg,IDC_CHECK_USE_STAR_FILENAME_PATTERN)==BST_CHECKED;
+	m_bCaseInsensitive=IsDlgButtonChecked(m_hDlg,IDC_CHECK_CASEINSENSITIVE)==BST_CHECKED;
+	m_bUseRegularExpressions=IsDlgButtonChecked(m_hDlg,IDC_CHECK_USEREGULAREXPRESSIONS)==BST_CHECKED;
+	m_bSearchSubFolders=IsDlgButtonChecked(m_hDlg,IDC_CHECK_SEARCHSUBFOLDERS)==BST_CHECKED;
+	m_bUseStarFilenamePattern=IsDlgButtonChecked(m_hDlg,IDC_CHECK_USE_STAR_FILENAME_PATTERN)==BST_CHECKED;
 
-	m_sdps->m_bDirectory=(IsDlgButtonChecked(m_hDlg,IDC_CHECK_DIRECTORY)==BST_CHECKED);
-	m_sdps->m_bHidden   =(IsDlgButtonChecked(m_hDlg,IDC_CHECK_HIDDEN)==BST_CHECKED);
-	m_sdps->m_bReadOnly =(IsDlgButtonChecked(m_hDlg,IDC_CHECK_READONLY)==BST_CHECKED);
-	m_sdps->m_bSystem   =(IsDlgButtonChecked(m_hDlg,IDC_CHECK_SYSTEM)==BST_CHECKED);
+	m_bDirectory=(IsDlgButtonChecked(m_hDlg,IDC_CHECK_DIRECTORY)==BST_CHECKED);
+	m_bHidden   =(IsDlgButtonChecked(m_hDlg,IDC_CHECK_HIDDEN)==BST_CHECKED);
+	m_bReadOnly =(IsDlgButtonChecked(m_hDlg,IDC_CHECK_READONLY)==BST_CHECKED);
+	m_bSystem   =(IsDlgButtonChecked(m_hDlg,IDC_CHECK_SYSTEM)==BST_CHECKED);
 
-	for (int i=0; i<m_sdps->m_Columns.size(); i++)
-		m_sdps->m_Columns[i].iWidth=ListView_GetColumnWidth(m_hListView,i);
+	for (int i=0; i<m_Columns.size(); i++)
+		m_Columns[i].iWidth=ListView_GetColumnWidth(m_hListView,i);
 
-	m_sdps->m_bStateSaved=TRUE;
+	m_bStateSaved=TRUE;
 }
 
 void CSearchDialog::OnListRClick()
@@ -1357,51 +1346,7 @@ void CSearchDialog::OnListRClick()
 	} 
 }
 
-CSearchDialogPersistentSettings::CSearchDialogPersistentSettings() : CDialogSettings(SETTINGS_KEY)
-{
-	m_bSearchSubFolders=TRUE;
-	m_bUseRegularExpressions=FALSE;
-	m_bCaseInsensitive=FALSE;
-	m_bUseStarFilenamePattern=FALSE;
-	m_bDirectory=FALSE;
-	m_bHidden=FALSE;
-	m_bReadOnly=FALSE;
-	m_bSystem=FALSE;
-
-	ColumnInfo_t ci;
-	ci.SortMode=SORT_NAME;
-	ci.uStringID=IDS_SEARCH_COLUMN_NAME;
-	ci.iWidth=-1;
-	m_Columns.push_back(ci);
-
-	ci.SortMode=SORT_TYPE;
-	ci.uStringID=IDS_SEARCH_COLUMN_TYPE;
-	ci.iWidth=-1;
-	m_Columns.push_back(ci);
-
-	ci.SortMode=SORT_PATH;
-	ci.uStringID=IDS_SEARCH_COLUMN_PATH;
-	ci.iWidth=-1;
-	m_Columns.push_back(ci);
-
-	ci.SortMode=SORT_DATE_MODIFIED;
-	ci.uStringID=IDS_SEARCH_COLUMN_DATE_MODIFIED;
-	ci.iWidth=-1;
-	m_Columns.push_back(ci);
-}
-
-CSearchDialogPersistentSettings::~CSearchDialogPersistentSettings()
-{
-	
-}
-
-CSearchDialogPersistentSettings& CSearchDialogPersistentSettings::GetInstance()
-{
-	static CSearchDialogPersistentSettings sdps;
-	return sdps;
-}
-
-void CSearchDialogPersistentSettings::SaveExtraRegistrySettings(HKEY hKey)
+void CSearchDialog::SaveExtraRegistrySettings(HKEY hKey)
 {
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_COLUMN_WIDTH_0,m_Columns[0].iWidth);
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_COLUMN_WIDTH_1,m_Columns[1].iWidth);
@@ -1415,13 +1360,11 @@ void CSearchDialogPersistentSettings::SaveExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_ATTR_HIDDEN,m_bHidden);
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_ATTR_READONLY,m_bReadOnly);
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_ATTR_SYSTEM,m_bSystem);
-	NRegistrySettings::SaveStringListToRegistry(hKey, REG_SEARCH_DIRECTORY_KEY,
-						REG_SEARCH_DIRECTORY_ENTRY, m_SearchDirectories);
-	NRegistrySettings::SaveStringListToRegistry(hKey, REG_SEARCH_FILENAME_KEY,
-						REG_SEARCH_FILENAME_ENTRY, m_SearchPatterns);
+	NRegistrySettings::SaveStringListToRegistry(hKey,REG_SEARCH_DIRECTORY_KEY,REG_SEARCH_DIRECTORY_ENTRY,m_SearchDirectories);
+	NRegistrySettings::SaveStringListToRegistry(hKey,REG_SEARCH_FILENAME_KEY,REG_SEARCH_FILENAME_ENTRY,m_SearchPatterns);
 }
 
-void CSearchDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
+void CSearchDialog::LoadExtraRegistrySettings(HKEY hKey)
 {
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_COLUMN_WIDTH_0,(LPDWORD)(&m_Columns[0].iWidth));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_COLUMN_WIDTH_1,(LPDWORD)(&m_Columns[1].iWidth));
@@ -1439,8 +1382,7 @@ void CSearchDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::ReadStringListFromRegistry(hKey,REG_SEARCH_FILENAME_KEY,REG_SEARCH_FILENAME_ENTRY,m_SearchPatterns);
 }
 
-void CSearchDialogPersistentSettings::SaveExtraXMLSettings(
-	MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
+void CSearchDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
 {
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_0,NXMLSettings::EncodeIntValue(m_Columns[0].iWidth));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_1,NXMLSettings::EncodeIntValue(m_Columns[1].iWidth));
@@ -1454,80 +1396,47 @@ void CSearchDialogPersistentSettings::SaveExtraXMLSettings(
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_HIDDEN,NXMLSettings::EncodeBoolValue(m_bHidden));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_READONLY,NXMLSettings::EncodeBoolValue(m_bReadOnly));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_SYSTEM,NXMLSettings::EncodeBoolValue(m_bSystem));
-	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,REG_SEARCH_DIRECTORY_KEY,
-						REG_SEARCH_DIRECTORY_ENTRY,m_SearchDirectories,false);
-	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,REG_SEARCH_FILENAME_KEY,
-						REG_SEARCH_FILENAME_ENTRY,m_SearchPatterns,true);
+	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,REG_SEARCH_DIRECTORY_KEY,REG_SEARCH_DIRECTORY_ENTRY,m_SearchDirectories,false);
+	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,REG_SEARCH_FILENAME_KEY,REG_SEARCH_FILENAME_ENTRY,m_SearchPatterns,true);
 }
 
-void CSearchDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
+void CSearchDialog::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
-	if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_0) == 0)
-	{
+	if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_0)==0)
 		m_Columns[0].iWidth=NXMLSettings::DecodeIntValue(bstrValue);
-	}
 	else if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_1) == 0)
-	{
 		m_Columns[1].iWidth=NXMLSettings::DecodeIntValue(bstrValue);
-	}
 	else if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_2) == 0)
-	{
 		m_Columns[2].iWidth=NXMLSettings::DecodeIntValue(bstrValue);
-	}
 	else if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_3) == 0)
-	{
 		m_Columns[3].iWidth=NXMLSettings::DecodeIntValue(bstrValue);
-	}
 	else if (lstrcmpi(bstrName,REG_SEARCH_SUB_FOLDERS) == 0)
-	{
 		m_bSearchSubFolders=NXMLSettings::DecodeBoolValue(bstrValue);
-	}
 	else if (lstrcmpi(bstrName,REG_SEARCH_USE_REGEX) == 0)
-	{
 		m_bUseRegularExpressions=NXMLSettings::DecodeBoolValue(bstrValue);
-	}
 	else if (lstrcmpi(bstrName,REG_SEARCH_CASE_INSENSITIVE) == 0)
-	{
 		m_bCaseInsensitive=NXMLSettings::DecodeBoolValue(bstrValue);
-	}
 	else if (lstrcmpi(bstrName,REG_SEARCH_USESTARTFILENAME) == 0)
-	{
 		m_bUseStarFilenamePattern=NXMLSettings::DecodeBoolValue(bstrValue);
-	}
 	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_DIRECTORY) == 0)
-	{
 		m_bDirectory=NXMLSettings::DecodeBoolValue(bstrValue);
-	}
 	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_HIDDEN) == 0)
-	{
 		m_bHidden=NXMLSettings::DecodeBoolValue(bstrValue);
-	}
 	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_READONLY) == 0)
-	{
 		m_bReadOnly=NXMLSettings::DecodeBoolValue(bstrValue);
-	}
 	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_SYSTEM) == 0)
-	{
 		m_bSystem=NXMLSettings::DecodeBoolValue(bstrValue);
-	}
 	else if (CheckWildcardMatch(REG_SEARCH_DIRECTORY_PATTERN,bstrName,true,false))
-	{
 		m_SearchDirectories.push_back(bstrValue);
-	}
 	else if (CheckWildcardMatch(REG_SEARCH_FILENAME_PATTERN,bstrName,true,false))
-	{
 		m_SearchPatterns.push_back(bstrValue);
-	}
 }
 
-void CSearchDialogPersistentSettings::LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode)
+void CSearchDialog::LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode)
 {
 	BSTR bNodeName;
 	pNode->get_nodeName(&bNodeName);
-	if (lstrcmpi(bNodeName,REG_SEARCH_DIRECTORY_KEY)==0 ||
-	    lstrcmpi(bNodeName,REG_SEARCH_FILENAME_KEY)==0)
-	{
+	if (lstrcmpi(bNodeName,REG_SEARCH_DIRECTORY_KEY)==0 ||  lstrcmpi(bNodeName,REG_SEARCH_FILENAME_KEY)==0)
 		DecodeNodeAttributes(pNode);
-	}
 }
 

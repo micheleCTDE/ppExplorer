@@ -26,55 +26,6 @@ static enum SortMode_t
 	SORT_DATE_MODIFIED
 };
 
-/* Manages settings for the search dialog. */
-class CSearchDialogPersistentSettings : public CDialogSettings
-{
-public:
-
-	~CSearchDialogPersistentSettings();
-
-	static CSearchDialogPersistentSettings &GetInstance();
-
-protected:
-
-	void			SaveExtraRegistrySettings(HKEY hKey);
-	void			LoadExtraRegistrySettings(HKEY hKey);
-
-	void			SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode);
-	void			DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue);
-	void			LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode);
-
-private:
-
-	friend CSearchDialog;
-
-	static const TCHAR SETTINGS_KEY[];
-
-	struct ColumnInfo_t
-	{
-		SortMode_t SortMode;
-		UINT uStringID;
-		int iWidth;
-	};
-
-	CSearchDialogPersistentSettings();
-
-	CSearchDialogPersistentSettings(const CSearchDialogPersistentSettings &);
-	CSearchDialogPersistentSettings & operator=(const CSearchDialogPersistentSettings &);
-
-	std::list<std::wstring>	m_SearchDirectories;
-	std::list<std::wstring>	m_SearchPatterns;
-	std::vector<ColumnInfo_t> m_Columns;
-	BOOL m_bSearchSubFolders;
-	BOOL m_bUseRegularExpressions;
-	BOOL m_bCaseInsensitive;
-	BOOL m_bUseStarFilenamePattern;
-	BOOL m_bDirectory;
-	BOOL m_bHidden;
-	BOOL m_bReadOnly;
-	BOOL m_bSystem;
-};
-
 class CSearch : public CReferenceCount
 {
 public:
@@ -110,20 +61,21 @@ private:
 	int					m_iFilesFound;
 };
 
-class CSearchDialog : public CBaseDialog, public IFileContextMenuExternal
+class CSearchDialog : public CBaseDialog, public IFileContextMenuExternal, public CDialogSettings
 {
 public:
 
-	static CSearchDialog* GetNewClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp);
-	static CSearchDialog* GetExistingClassInstance();
-	~CSearchDialog();
+	static CSearchDialog& GetClassInstance();
+	static CSearchDialog& GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp);
+	void InitSearchDialogParameters(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp);
+	~CSearchDialog();  
 
-	/* IFileContextMenuExternal methods. */
-	void			AddMenuEntries(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,HMENU hMenu);
-	BOOL			HandleShellMenuItem(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,TCHAR *szCmd);
-	void			HandleCustomMenuItem(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,int iCmd);
+	// IFileContextMenuExternal methods
+	void	AddMenuEntries(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,HMENU hMenu);
+	BOOL	HandleShellMenuItem(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,TCHAR *szCmd);
+	void	HandleCustomMenuItem(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,int iCmd);
 
-	/* Sorting methods. */
+	// Sorting methods
 	int CALLBACK	SortResults(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK	SortResultsByName(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK	SortResultsByType(LPARAM lParam1,LPARAM lParam2);
@@ -136,21 +88,32 @@ protected:
 	BOOL	OnTimer(int iTimerID);
 	BOOL	OnCommand(WPARAM wParam,LPARAM lParam);
 	BOOL	OnNotify(NMHDR *pnmhdr);
-	BOOL	OnClose();
-	BOOL	OnNcDestroy();
+	BOOL	OnDestroy();
 
 	void	SaveState();
 	void	OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam);
 	void	GetResizableControlInformation(CBaseDialog::DialogSizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);
 	void	OnListRClick();
 
+	// CDialogSettings members
+	void	SaveExtraRegistrySettings(HKEY hKey);
+	void	LoadExtraRegistrySettings(HKEY hKey);
+	void	SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode);
+	void	DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue);
+	void	LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode);
+
 private:
 
-	static const int SEARCH_PROCESSITEMS_TIMER_ID = 0;
-	static const int SEARCH_PROCESSITEMS_TIMER_ELAPSED = 50;
-	static const int SEARCH_MAX_ITEMS_BATCH_PROCESS = 100;
+	CSearchDialog();
+	CSearchDialog(const CSearchDialog&);							// not defined
+	CSearchDialog& operator=(const CSearchDialog&);		// not defined
 
-	static const int MENU_ID_OPEN_FILE_LOCATION = (MAX_SHELL_MENU_ID + 1);
+
+	static const int SEARCH_PROCESSITEMS_TIMER_ID=0;
+	static const int SEARCH_PROCESSITEMS_TIMER_ELAPSED=50;
+	static const int SEARCH_MAX_ITEMS_BATCH_PROCESS=100;
+
+	static const int MENU_ID_OPEN_FILE_LOCATION=(MAX_SHELL_MENU_ID + 1);
 
 	struct SearchedFileInfo_t
 	{
@@ -159,25 +122,30 @@ private:
 		WIN32_FILE_ATTRIBUTE_DATA FileAttributeData;
 	};
 
-	CSearchDialog(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp);
+	struct ColumnInfo_t
+	{
+		SortMode_t SortMode;
+		UINT uStringID;
+		int iWidth;
+	};
 
 	void OnSearch();
 	void UpdateListViewHeader();
 
-	static CSearchDialog *s_pInstance; 
-	TCHAR						m_szSearchDirectory[MAX_PATH];
-	HICON						m_hDialogIcon;
-	HICON						m_hDirectoryIcon;
-	HICON						m_hDelHistoryIcon;
-	BOOL						m_bSearching;
-	BOOL						m_bStopSearching;
-	TCHAR						m_szSearchButton[32];
-	AdvComboBox			*m_pACBFilename;
-	AdvComboBox			*m_pACBDirectory;
 
-	CSearch				 *m_pSearch;
+	TCHAR	m_szSearchDirectory[MAX_PATH];
+	HICON	m_hDialogIcon;
+	HICON	m_hDirectoryIcon;
+	HICON	m_hDelHistoryIcon;
+	BOOL	m_bSearching;
+	BOOL	m_bStopSearching;
+	TCHAR	m_szSearchButton[32];
+	AdvComboBox	*m_pACBFilename;
+	AdvComboBox	*m_pACBDirectory;
 
-	/* Listview item information. */
+	CSearch	*m_pSearch;
+
+	// Listview item information
 	std::list<LPITEMIDLIST>	m_AwaitingSearchItems;
 	std::unordered_map<int,SearchedFileInfo_t> m_SearchFilesMap;
 	int	m_iInternalIndex;
@@ -186,9 +154,22 @@ private:
 	bool m_bSortAscending;
 	SortMode_t m_SortMode;
 	HWND m_hListView;
-
 	Explorerplusplus *m_pexpp;
-	CSearchDialogPersistentSettings	*m_sdps;
+
+	// Persistent members
+	static const TCHAR SETTINGS_KEY[];
+
+	std::list<std::wstring>	m_SearchDirectories;
+	std::list<std::wstring>	m_SearchPatterns;
+	std::vector<ColumnInfo_t> m_Columns;
+	BOOL m_bSearchSubFolders;
+	BOOL m_bUseRegularExpressions;
+	BOOL m_bCaseInsensitive;
+	BOOL m_bUseStarFilenamePattern;
+	BOOL m_bDirectory;
+	BOOL m_bHidden;
+	BOOL m_bReadOnly;
+	BOOL m_bSystem;
 };
 
 #endif
