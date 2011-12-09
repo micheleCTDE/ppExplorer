@@ -70,60 +70,38 @@ void CDialogSettings::SaveRegistrySettings(HKEY hParentKey)
 void CDialogSettings::LoadRegistrySettings(HKEY hParentKey)
 {
 	HKEY hKey;
-	LONG lRes;
-
-	lRes = RegOpenKeyEx(hParentKey,m_szSettingsKey,0,
-		KEY_READ,&hKey);
-
-	if(lRes == ERROR_SUCCESS)
+	LONG lRes=RegOpenKeyEx(hParentKey,m_szSettingsKey,0,KEY_READ,&hKey);
+	if (lRes==ERROR_SUCCESS)
 	{
-		if(m_bSavePosition)
+		if (m_bSavePosition)
 		{
-			DWORD dwSize = sizeof(POINT);
-			RegQueryValueEx(hKey,_T("Position"),
-				NULL,NULL,(LPBYTE)&m_ptDialog,&dwSize);
-
-			NRegistrySettings::ReadDwordFromRegistry(hKey,_T("Width"),
-				reinterpret_cast<DWORD *>(&m_iWidth));
-			NRegistrySettings::ReadDwordFromRegistry(hKey,_T("Height"),
-				reinterpret_cast<DWORD *>(&m_iHeight));
+			DWORD dwSize=sizeof(POINT);
+			RegQueryValueEx(hKey,_T("Position"),NULL,NULL,(LPBYTE)&m_ptDialog,&dwSize);
+			NRegistrySettings::ReadDwordFromRegistry(hKey,_T("Width"),(DWORD*)(&m_iWidth));
+			NRegistrySettings::ReadDwordFromRegistry(hKey,_T("Height"),(DWORD*)(&m_iHeight));
 		}
 
 		LoadExtraRegistrySettings(hKey);
-
-		m_bStateSaved = TRUE;
-
+		m_bStateSaved=TRUE;
 		RegCloseKey(hKey);
 	}
 }
 
-void CDialogSettings::SaveXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,
-	MSXML2::IXMLDOMElement *pe)
+void CDialogSettings::SaveXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pe)
 {
-	if(!m_bStateSaved)
-	{
+	if (!m_bStateSaved)
 		return;
-	}
 
-	MSXML2::IXMLDOMElement *pParentNode = NULL;
-	BSTR bstr_wsntt = SysAllocString(L"\n\t\t");
-
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-
+	MSXML2::IXMLDOMElement *pParentNode=NULL;
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pe);
 	NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("DialogState"),m_szSettingsKey);
-
-	if(m_bSavePosition)
+	if (m_bSavePosition)
 	{
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("PosX"),
-			NXMLSettings::EncodeIntValue(m_ptDialog.x));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("PosY"),
-			NXMLSettings::EncodeIntValue(m_ptDialog.y));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Width"),
-			NXMLSettings::EncodeIntValue(m_iWidth));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Height"),
-			NXMLSettings::EncodeIntValue(m_iHeight));
+		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("PosX"),NXMLSettings::EncodeIntValue(m_ptDialog.x));
+		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("PosY"),NXMLSettings::EncodeIntValue(m_ptDialog.y));
+		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Width"),NXMLSettings::EncodeIntValue(m_iWidth));
+		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Height"),NXMLSettings::EncodeIntValue(m_iHeight));
 	}
-
 	SaveExtraXMLSettings(pXMLDom,pParentNode);
 }
 

@@ -163,19 +163,6 @@ BOOL CSearchDialog::OnInitDialog()
 	lCheckDlgButton(m_hDlg,IDC_CHECK_USEREGULAREXPRESSIONS,m_sdps->m_bUseRegularExpressions);
 	lCheckDlgButton(m_hDlg,IDC_CHECK_USE_STAR_FILENAME_PATTERN,m_sdps->m_bUseStarFilenamePattern);
 
-	// Filename combobox
-	m_pACBFilename=new AdvComboBox(m_hDlg,IDC_COMBO_NAME);
-	m_pACBFilename->AddItemList(m_sdps->m_SearchPatterns,0);
-	m_pACBFilename->SetSelectedItem(0);
-	if (!m_sdps->m_SearchPatterns.empty())
-		m_pACBFilename->SetEditText(m_sdps->m_SearchPatterns.front().c_str());
-
-	// Directory combobox
-	m_pACBDirectory=new AdvComboBox(m_hDlg,IDC_COMBO_DIRECTORY);
-	m_pACBDirectory->AddItemList(m_sdps->m_SearchDirectories,0);
-	m_pACBDirectory->SetSelectedItem(0);
-	m_pACBDirectory->SetEditText(m_szSearchDirectory);
-
 	if (m_sdps->m_bStateSaved)
 	{
 		bool bFlag=true;
@@ -198,15 +185,28 @@ BOOL CSearchDialog::OnInitDialog()
 	m_sdps->RestoreDialogPosition(m_hDlg,true);
 	UpdateListViewHeader();
 
-	SetFocus(GetDlgItem(m_hDlg,IDC_COMBO_NAME));
+	// Filename combobox
+	m_pACBFilename=new AdvComboBox(m_hDlg,IDC_COMBO_NAME);
+	m_pACBFilename->AddItemList(m_sdps->m_SearchPatterns,0);
+	m_pACBFilename->SetSelectedItem(0);
+	if (!m_sdps->m_SearchPatterns.empty())
+		m_pACBFilename->SetEditText(m_sdps->m_SearchPatterns.front().c_str());
+
+	// Directory combobox
+	m_pACBDirectory=new AdvComboBox(m_hDlg,IDC_COMBO_DIRECTORY);
+	m_pACBDirectory->AddItemList(m_sdps->m_SearchDirectories,0);
+	m_pACBDirectory->SetSelectedItem(0);
+	m_pACBDirectory->SetEditText(m_szSearchDirectory);
+
+	m_pACBFilename->SetFocusOnControl();
 
 	return FALSE;
 }
 
 void CSearchDialog::GetResizableControlInformation(CBaseDialog::DialogSizeConstraint &dsc,
-	std::list<CResizableDialog::Control_t> &ControlList)
+																						std::list<CResizableDialog::Control_t> &ControlList)
 {
-	dsc = CBaseDialog::DIALOG_SIZE_CONSTRAINT_NONE;
+	dsc=CBaseDialog::DIALOG_SIZE_CONSTRAINT_NONE;
 
 	CResizableDialog::Control_t Control;
 

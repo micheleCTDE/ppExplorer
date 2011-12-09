@@ -42,7 +42,7 @@ void AdvComboBox::AddItem(TCHAR *pItem, const int iPos) const
 	SendMessage(m_hCB,CBEM_INSERTITEM,0,(LPARAM)(&cbi));
 }
 
-void AdvComboBox::AddItemList(const std::list<std::wstring> items, const int iStartPos) const
+void AdvComboBox::AddItemList(const std::list<std::wstring> &items, const int iStartPos) const
 {
 	TCHAR szDirectory[MAX_PATH*2];
 	COMBOBOXEXITEM cbi;
@@ -72,4 +72,9 @@ void AdvComboBox::DeleteAllEntries() const
 void AdvComboBox::DeleteEntry(const int iId) const
 {
 	SendMessage(m_hCBList,CBEM_DELETEITEM,iId,0);
+}
+
+void AdvComboBox::SetFocusOnControl() const
+{
+	SetFocus(m_hCB);
 }

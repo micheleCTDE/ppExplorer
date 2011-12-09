@@ -922,12 +922,12 @@ void CShellBrowser::ExportAllColumns(ColumnExport_t *pce)
 {
 	SaveColumnWidths();
 
-	pce->ControlPanelColumnList		 =m_ControlPanelColumnList;
-	pce->MyComputerColumnList		 =m_MyComputerColumnList;
-	pce->MyNetworkPlacesColumnList	 =m_MyNetworkPlacesColumnList;
+	pce->ControlPanelColumnList=m_ControlPanelColumnList;
+	pce->MyComputerColumnList=m_MyComputerColumnList;
+	pce->MyNetworkPlacesColumnList =m_MyNetworkPlacesColumnList;
 	pce->NetworkConnectionsColumnList=m_NetworkConnectionsColumnList;
-	pce->PrintersColumnList			 =m_PrintersColumnList;
-	pce->RealFolderColumnList		 =m_RealFolderColumnList;
+	pce->PrintersColumnList=m_PrintersColumnList;
+	pce->RealFolderColumnList=m_RealFolderColumnList;
 }
 
 void CShellBrowser::SaveColumnWidths(void)
