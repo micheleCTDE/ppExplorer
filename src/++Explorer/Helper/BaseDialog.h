@@ -16,9 +16,9 @@ public:
 		DIALOG_SIZE_CONSTRAINT_Y
 	};
 
-	CBaseDialog(HINSTANCE hInstance,int iResource,HWND hParent,bool bResizable);
+	CBaseDialog();
+	CBaseDialog(HINSTANCE hInstance,int iResource,HWND hParent,bool bResizable);  // MICHELE: to be removed when all dialogs have been converted
 	~CBaseDialog();
-	void SetBaseParameters(HINSTANCE hInstance,int iResource,HWND hParent,bool bResizable);
 
 	INT_PTR		ShowModalDialog();
 	HWND			ShowModelessDialog();
@@ -29,10 +29,9 @@ protected:
 
 	HINSTANCE		GetInstance() const;
 
+	virtual void  InitDialogParameters(HINSTANCE hInstance,int iResource,HWND hParent,bool bResizable);
 	virtual BOOL	OnInitDialog();
 	virtual BOOL	OnTimer(int iTimerID);
-	virtual INT_PTR	OnCtlColorStatic(HWND hwnd,HDC hdc);
-	virtual INT_PTR	OnCtlColorEdit(HWND hwnd,HDC hdc);
 	virtual BOOL	OnAppCommand(HWND hwnd,UINT uCmd,UINT uDevice,DWORD dwKeys);
 	virtual BOOL	OnCommand(WPARAM wParam,LPARAM lParam);
 	virtual BOOL	OnNotify(NMHDR *pnmhdr);
@@ -41,8 +40,9 @@ protected:
 	virtual BOOL	OnClose();
 	virtual BOOL	OnDestroy();
 	virtual BOOL	OnNcDestroy();
-
 	virtual void	SaveState();
+	virtual INT_PTR	OnCtlColorStatic(HWND hwnd,HDC hdc);
+	virtual INT_PTR	OnCtlColorEdit(HWND hwnd,HDC hdc);
 
 	// For private application messages in the range WM_APP (0x8000) - 0xBFFF
 	virtual void	OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam);

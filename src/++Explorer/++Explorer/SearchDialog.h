@@ -67,20 +67,22 @@ public:
 
 	static CSearchDialog& GetClassInstance();
 	static CSearchDialog& GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp);
-	void InitSearchDialogParameters(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp);
+	void InitDialogParameters(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp);
 	~CSearchDialog();  
 
-	// IFileContextMenuExternal methods
-	void	AddMenuEntries(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,HMENU hMenu);
-	BOOL	HandleShellMenuItem(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,TCHAR *szCmd);
-	void	HandleCustomMenuItem(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,int iCmd);
+	void SetSearchDirectory(TCHAR *szSearchDirectory);
+
+	// IFileContextMenuExternal methods (R-Click context menu)
+	void AddMenuEntries(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,HMENU hMenu);
+	BOOL HandleShellMenuItem(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,TCHAR *szCmd);
+	void HandleCustomMenuItem(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,int iCmd);
 
 	// Sorting methods
-	int CALLBACK	SortResults(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK	SortResultsByName(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK	SortResultsByType(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK	SortResultsByPath(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK	SortResultsByDateModified(LPARAM lParam1,LPARAM lParam2);
+	int CALLBACK SortResults(LPARAM lParam1,LPARAM lParam2);
+	int CALLBACK SortResultsByName(LPARAM lParam1,LPARAM lParam2);
+	int CALLBACK SortResultsByType(LPARAM lParam1,LPARAM lParam2);
+	int CALLBACK SortResultsByPath(LPARAM lParam1,LPARAM lParam2);
+	int CALLBACK SortResultsByDateModified(LPARAM lParam1,LPARAM lParam2);
 
 protected:
 

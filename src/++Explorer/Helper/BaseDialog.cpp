@@ -154,6 +154,17 @@ INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,WPARAM wParam,L
 	return 0;
 }
 
+CBaseDialog::CBaseDialog()
+{
+	m_hInstance=NULL;
+	m_iResource=0;
+	m_hParent=NULL;
+	m_bResizable=true;
+	m_prd=NULL;
+	m_bShowingModelessDialog=FALSE;
+}
+
+// MICHELE: to be removed when all dialogs have been converted
 CBaseDialog::CBaseDialog(HINSTANCE hInstance,int iResource,HWND hParent,bool bResizable)
 {
 	m_hInstance=hInstance;
@@ -169,7 +180,7 @@ CBaseDialog::~CBaseDialog()
 	delete m_prd;
 }
 
-void CBaseDialog::SetBaseParameters(HINSTANCE hInstance,int iResource,HWND hParent,bool bResizable)
+void CBaseDialog::InitDialogParameters(HINSTANCE hInstance,int iResource,HWND hParent,bool bResizable)
 {
 	m_hInstance=hInstance;
 	m_iResource=iResource;

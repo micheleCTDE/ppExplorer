@@ -59,11 +59,11 @@ CSearchDialog& CSearchDialog::GetClassInstance()
 CSearchDialog& CSearchDialog::GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp)
 {
 	CSearchDialog& sd=CSearchDialog::GetClassInstance();
-	sd.InitSearchDialogParameters(hInstance,iResource,hParent,szSearchDirectory,pexpp);
+	sd.InitDialogParameters(hInstance,iResource,hParent,szSearchDirectory,pexpp);
 	return sd;
 }
 
-CSearchDialog::CSearchDialog() : CBaseDialog(NULL,0,NULL,true), CDialogSettings(SETTINGS_KEY)
+CSearchDialog::CSearchDialog() : CDialogSettings(SETTINGS_KEY)
 {
 	m_bSearchSubFolders=TRUE;
 	m_bUseRegularExpressions=FALSE;
@@ -101,9 +101,9 @@ CSearchDialog::~CSearchDialog()
 {
 }
 
-void CSearchDialog::InitSearchDialogParameters(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp)
+void CSearchDialog::InitDialogParameters(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp)
 {
-	SetBaseParameters(hInstance,iResource,hParent,true);
+	CBaseDialog::InitDialogParameters(hInstance,iResource,hParent,true);
 	StringCchCopy(m_szSearchDirectory,SIZEOF_ARRAY(m_szSearchDirectory),szSearchDirectory);
 	m_pexpp=pexpp;
 	m_bSearching=FALSE;
@@ -118,6 +118,14 @@ void CSearchDialog::InitSearchDialogParameters(HINSTANCE hInstance,int iResource
 	m_pACBFilename=NULL;
 	m_pACBDirectory=NULL;
 }
+
+void CSearchDialog::SetSearchDirectory(TCHAR *szSearchDirectory)
+{
+	StringCchCopy(m_szSearchDirectory,SIZEOF_ARRAY(m_szSearchDirectory),szSearchDirectory);
+	if (m_hDlg)
+		m_pACBDirectory->SetEditText(szSearchDirectory);
+}
+
 
 BOOL CSearchDialog::OnInitDialog()
 {
