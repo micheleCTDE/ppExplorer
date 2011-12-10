@@ -3,15 +3,31 @@
 #include "Macros.h"
 
 
-AdvComboBox::AdvComboBox(HWND hParent, int iId) : m_hParent(hParent), m_iID(iId)
+AdvComboBox::AdvComboBox(void) : m_hParent(NULL), m_iID(0), m_hCB(NULL), m_hCBEdit(NULL), m_hCBList(NULL)
 {
-	m_hCB=GetDlgItem(m_hParent,m_iID);
-	m_hCBEdit=(HWND)(SendMessage(m_hCB,CBEM_GETEDITCONTROL,0,0));
-	m_hCBList=(HWND)(SendMessage(m_hCB,CBEM_GETCOMBOCONTROL,0,0));
 }
 
 AdvComboBox::~AdvComboBox(void)
 {
+}
+
+void AdvComboBox::InitGUIParameters(HWND hParent, int iId)
+{
+	m_hParent=hParent;
+	m_iID=iId;
+	m_hCB=GetDlgItem(m_hParent,m_iID);
+	m_hCBEdit=(HWND)(SendMessage(m_hCB,CBEM_GETEDITCONTROL,0,0));
+	m_hCBList=(HWND)(SendMessage(m_hCB,CBEM_GETCOMBOCONTROL,0,0));
+	GUILoadList(m_History,0);
+}
+
+void AdvComboBox::CancelGUIParameters()
+{
+	m_hParent=NULL;
+	m_iID=0;
+	m_hCB=NULL;
+	m_hCBEdit=NULL;
+	m_hCBList=NULL;
 }
 
 void AdvComboBox::GetEditText(TCHAR *pBuffer, const int iBufsize) const
@@ -33,8 +49,26 @@ void AdvComboBox::SetEditText(const TCHAR *pText) const
 	SendMessage(m_hCB,CBEM_SETITEM,0,(LPARAM)(&cbi));
 }
 
-void AdvComboBox::AddItem(TCHAR *pItem, const int iPos) const
+void AdvComboBox::AddItem(TCHAR *pItem, int iPos)
 {
+	DeleteItem(pItem); // Remove old entry if exists
+
+	if (m_History.empty() || iPos<0)
+	{
+		iPos=0;
+		m_History.push_front(pItem);
+	}
+	else
+	{
+		if (iPos>=m_History.size())
+			iPos=m_History.size();
+
+		auto itr=m_History.begin();
+		for (int i=0; i<iPos; i++)
+			itr++;
+		m_History.insert(itr,pItem);
+	}
+
 	COMBOBOXEXITEM cbi;
 	cbi.mask=CBEIF_TEXT;
 	cbi.iItem=iPos;
@@ -42,7 +76,7 @@ void AdvComboBox::AddItem(TCHAR *pItem, const int iPos) const
 	SendMessage(m_hCB,CBEM_INSERTITEM,0,(LPARAM)(&cbi));
 }
 
-void AdvComboBox::AddItemList(const std::list<std::wstring> &items, const int iStartPos) const
+void AdvComboBox::GUILoadList(const std::list<std::wstring> &items, const int iStartPos) const
 {
 	TCHAR szDirectory[MAX_PATH*2];
 	COMBOBOXEXITEM cbi;
@@ -62,16 +96,30 @@ void AdvComboBox::SetSelectedItem(const int iId) const
 	ComboBox_SetCurSel(m_hCBList,iId);
 }
 
-void AdvComboBox::DeleteAllEntries() const
+void AdvComboBox::DeleteHistory()
 {
+	m_History.clear();
 	int nRes=(int)(SendMessage(m_hCBList,CBEM_DELETEITEM,0,0));
 	while (nRes!=CB_ERR && nRes>0)
 		nRes=(int)(SendMessage(m_hCBList,CBEM_DELETEITEM,0,0));
 }
 
-void AdvComboBox::DeleteEntry(const int iId) const
+void AdvComboBox::DeleteItem(TCHAR *pItem)
 {
-	SendMessage(m_hCBList,CBEM_DELETEITEM,iId,0);
+	if (!m_History.empty())
+	{
+		int j=0;
+		for (auto itr=m_History.begin(); itr!=m_History.end(); itr++)
+		{
+			if (lstrcmp(pItem,itr->c_str())==0)
+			{
+				m_History.erase(itr);
+				SendMessage(m_hCBList,CBEM_DELETEITEM,j,0);
+				break;
+			}
+			++j;
+		}
+	}
 }
 
 void AdvComboBox::SetFocusOnControl() const

@@ -56,10 +56,10 @@ CSearchDialog& CSearchDialog::GetClassInstance()
 	return theInstance;
 }
 
-CSearchDialog& CSearchDialog::GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp)
+CSearchDialog& CSearchDialog::GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp)
 {
 	CSearchDialog& sd=CSearchDialog::GetClassInstance();
-	sd.InitDialogParameters(hInstance,iResource,hParent,szSearchDirectory,pexpp);
+	sd.InitDialogParameters(hInstance,iResource,hParent,pexpp);
 	return sd;
 }
 
@@ -101,10 +101,9 @@ CSearchDialog::~CSearchDialog()
 {
 }
 
-void CSearchDialog::InitDialogParameters(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp)
+void CSearchDialog::InitDialogParameters(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp)
 {
 	CBaseDialog::InitDialogParameters(hInstance,iResource,hParent,true);
-	StringCchCopy(m_szSearchDirectory,SIZEOF_ARRAY(m_szSearchDirectory),szSearchDirectory);
 	m_pexpp=pexpp;
 	m_bSearching=FALSE;
 	m_bStopSearching=FALSE;
@@ -115,15 +114,15 @@ void CSearchDialog::InitDialogParameters(HINSTANCE hInstance,int iResource,HWND 
 	m_SortMode=SORT_NONE;
 	m_bSortAscending=true;
 	m_hListView=NULL;
-	m_pACBFilename=NULL;
-	m_pACBDirectory=NULL;
+	m_ACBFilename.CancelGUIParameters();
+	m_ACBDirectory.CancelGUIParameters();
 }
 
 void CSearchDialog::SetSearchDirectory(TCHAR *szSearchDirectory)
 {
 	StringCchCopy(m_szSearchDirectory,SIZEOF_ARRAY(m_szSearchDirectory),szSearchDirectory);
 	if (m_hDlg)
-		m_pACBDirectory->SetEditText(szSearchDirectory);
+		m_ACBDirectory.SetEditText(szSearchDirectory);
 }
 
 
@@ -207,19 +206,17 @@ BOOL CSearchDialog::OnInitDialog()
 	UpdateListViewHeader();
 
 	// Filename combobox
-	m_pACBFilename=new AdvComboBox(m_hDlg,IDC_COMBO_NAME);
-	m_pACBFilename->AddItemList(m_SearchPatterns,0);
-	m_pACBFilename->SetSelectedItem(0);
-	if (!m_SearchPatterns.empty())
-		m_pACBFilename->SetEditText(m_SearchPatterns.front().c_str());
+	m_ACBFilename.InitGUIParameters(m_hDlg,IDC_COMBO_NAME);
+	m_ACBFilename.SetSelectedItem(0);
+	if (!m_ACBFilename.m_History.empty())
+		m_ACBFilename.SetEditText(m_ACBFilename.m_History.front().c_str());
 
 	// Directory combobox
-	m_pACBDirectory=new AdvComboBox(m_hDlg,IDC_COMBO_DIRECTORY);
-	m_pACBDirectory->AddItemList(m_SearchDirectories,0);
-	m_pACBDirectory->SetSelectedItem(0);
-	m_pACBDirectory->SetEditText(m_szSearchDirectory);
+	m_ACBDirectory.InitGUIParameters(m_hDlg,IDC_COMBO_DIRECTORY);
+	m_ACBDirectory.SetSelectedItem(0);
+	m_ACBDirectory.SetEditText(m_szSearchDirectory);
 
-	m_pACBFilename->SetFocusOnControl();
+	m_ACBFilename.SetFocusOnControl();
 
 	return FALSE;
 }
@@ -329,7 +326,7 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 			TCHAR szTemp[MAX_PATH*2];
 			BOOL  bControlPressed = GetKeyState(VK_CONTROL) & 0x80;
 
-			m_pACBDirectory->GetEditText(szDirectory,SIZEOF_ARRAY(szDirectory));
+			m_ACBDirectory.GetEditText(szDirectory,SIZEOF_ARRAY(szDirectory));
 
 			bool bMultiplePattern=false;
 			int i;
@@ -359,12 +356,12 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 				GetDisplayName(pidl,szParsingPath,SHGDN_FORPARSING);
 
 				if (!bControlPressed || !lstrlen(szDirectory))
-					m_pACBDirectory->SetEditText(szParsingPath);
+					m_ACBDirectory.SetEditText(szParsingPath);
 				else
 				{
 					// CTRL was pressed, add selected folder to current path
 					StringCchPrintf(szTemp,SIZEOF_ARRAY(szTemp),_T("%s|%s"),szDirectory,szParsingPath);
-					m_pACBDirectory->SetEditText(szTemp);
+					m_ACBDirectory.SetEditText(szTemp);
 				}
 				CoTaskMemFree(pidl);
 			}
@@ -372,25 +369,13 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		break;
 
 		case IDC_BUTTON_FILE_CLEAR_HISTORY:
-		{
-			if (MessageBox(m_hDlg, _T("Are you sure you want\nto delete all history entries?"),
-				NExplorerplusplus::WINDOW_NAME, MB_ICONQUESTION|MB_YESNO)==IDYES)
-			{
-				m_SearchPatterns.clear();
-				m_pACBFilename->DeleteAllEntries();
-			}
-		}
+			if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),NExplorerplusplus::WINDOW_NAME,MB_ICONQUESTION|MB_YESNO)==IDYES)
+				m_ACBFilename.DeleteHistory();
 		break;
 
 		case IDC_BUTTON_DIR_CLEAR_HISTORY:
-		{
-			if (MessageBox(m_hDlg, _T("Are you sure you want\nto delete all history entries?"),
-					NExplorerplusplus::WINDOW_NAME, MB_ICONQUESTION|MB_YESNO)==IDYES)
-			{
-				m_SearchDirectories.clear();
-				m_pACBDirectory->DeleteAllEntries();
-			}
-		}
+			if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),NExplorerplusplus::WINDOW_NAME,MB_ICONQUESTION|MB_YESNO)==IDYES)
+				m_ACBDirectory.DeleteHistory();
 		break;
 
 		case IDEXIT:
@@ -430,23 +415,12 @@ void CSearchDialog::OnSearch()
 		m_iInternalIndex=0;
 		m_SortMode=SORT_NONE;
 		UpdateListViewHeader();
-
 		ListView_DeleteAllItems(m_hListView);
-
-		TCHAR szBaseDirectory[MAX_PATH*2];
-		TCHAR szSearchPattern[MAX_PATH];
-
-		// Get the directory and filename and remove leading and trailing whitespace
-		m_pACBDirectory->GetEditText(szBaseDirectory,SIZEOF_ARRAY(szBaseDirectory));
-		PathRemoveBlanks(szBaseDirectory);
-		m_pACBFilename->GetEditText(szSearchPattern,SIZEOF_ARRAY(szSearchPattern));
-		PathRemoveBlanks(szSearchPattern);
 
 		BOOL bSearchSubFolders=IsDlgButtonChecked(m_hDlg,IDC_CHECK_SEARCHSUBFOLDERS)==BST_CHECKED;
 		BOOL bUseRegularExpressions=IsDlgButtonChecked(m_hDlg,IDC_CHECK_USEREGULAREXPRESSIONS)==BST_CHECKED;
 		BOOL bCaseInsensitive=IsDlgButtonChecked(m_hDlg,IDC_CHECK_CASEINSENSITIVE)==BST_CHECKED;
 		BOOL bUseStarFilenamePattern=IsDlgButtonChecked(m_hDlg,IDC_CHECK_USE_STAR_FILENAME_PATTERN)==BST_CHECKED;
-
 		DWORD dwAttributes=0;
 		if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_DIRECTORY)==BST_CHECKED)
 			dwAttributes|=FILE_ATTRIBUTE_DIRECTORY;
@@ -457,59 +431,19 @@ void CSearchDialog::OnSearch()
 		if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_SYSTEM)==BST_CHECKED)
 			dwAttributes|=FILE_ATTRIBUTE_SYSTEM;
 
-		// Save the directory pattern. If it is already in the list,move the pattern to the first position
-		if (m_SearchDirectories.empty() ||
-			lstrcmp(szBaseDirectory,m_SearchDirectories.begin()->c_str()) != 0)
-		{
-			// Search against old entries
-			if (!m_SearchDirectories.empty())
-			{
-				std::list<std::wstring>::iterator itr;
-				int j;
-				for (itr=m_SearchDirectories.begin(),j=0; itr!=m_SearchDirectories.end(); itr++,j++)
-				{
-					if (lstrcmp(szBaseDirectory,itr->c_str())==0)
-					{
-						// Remove old entry, since it will be pushed back at the beginning
-						m_SearchDirectories.erase(itr);
-						m_pACBDirectory->DeleteEntry(j);
-						break;
-					}
-				}
-			}
-			
-			// Save
-			m_SearchDirectories.push_front(szBaseDirectory);
-			m_pACBDirectory->AddItem(szBaseDirectory,0);
-			m_pACBDirectory->SetSelectedItem(0);
-		}
-
-		// Save the filename pattern. If it is already in the list, move the pattern to the first position
-		if (m_SearchPatterns.empty() || lstrcmp(szSearchPattern,m_SearchPatterns.begin()->c_str())!=0)
-		{
-			// Search against old entries
-			if (!m_SearchPatterns.empty())
-			{
-				std::list<std::wstring>::iterator itr;
-				
-				int j;
-				for (itr=m_SearchPatterns.begin(),j=0; itr!=m_SearchPatterns.end(); itr++,j++)
-				{
-					if (lstrcmp(szSearchPattern,itr->c_str())==0)
-					{
-						// Remove old entry, since it will be pushed back at the beginning
-						m_SearchPatterns.erase(itr);
-						m_pACBFilename->DeleteEntry(j);
-						break;
-					}
-				}
-			}
-			
-			// Save
-			m_SearchPatterns.push_front(szSearchPattern);
-			m_pACBFilename->AddItem(szSearchPattern,0);
-			m_pACBFilename->SetSelectedItem(0);
-		}
+		TCHAR szBaseDirectory[MAX_PATH*2];
+		TCHAR szSearchPattern[MAX_PATH];
+		// Get the directory and filename and remove leading and trailing whitespace
+		m_ACBDirectory.GetEditText(szBaseDirectory,SIZEOF_ARRAY(szBaseDirectory));
+		PathRemoveBlanks(szBaseDirectory);
+		m_ACBFilename.GetEditText(szSearchPattern,SIZEOF_ARRAY(szSearchPattern));
+		PathRemoveBlanks(szSearchPattern);
+		// Save the filename pattern. If it is already in the list, move it to the first position
+		m_ACBFilename.AddItem(szSearchPattern,0);
+		m_ACBFilename.SetSelectedItem(0);
+		// Save the directory pattern. If it is already in the list, move it to the first position
+		m_ACBDirectory.AddItem(szBaseDirectory,0);
+		m_ACBDirectory.SetSelectedItem(0);
 
 		m_pSearch=new CSearch(m_hDlg,szBaseDirectory,szSearchPattern,dwAttributes,bUseRegularExpressions,
 													bCaseInsensitive,bSearchSubFolders,bUseStarFilenamePattern);
@@ -1045,8 +979,8 @@ BOOL CSearchDialog::OnDestroy()
 		m_pSearch->Release();
 	}
 
-	delete m_pACBFilename;
-	delete m_pACBDirectory;
+	m_ACBFilename.CancelGUIParameters();
+	m_ACBDirectory.CancelGUIParameters();
 	m_bShowingModelessDialog=FALSE;
 
 	DestroyIcon(m_hDialogIcon);
@@ -1368,8 +1302,8 @@ void CSearchDialog::SaveExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_ATTR_HIDDEN,m_bHidden);
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_ATTR_READONLY,m_bReadOnly);
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_ATTR_SYSTEM,m_bSystem);
-	NRegistrySettings::SaveStringListToRegistry(hKey,REG_SEARCH_DIRECTORY_KEY,REG_SEARCH_DIRECTORY_ENTRY,m_SearchDirectories);
-	NRegistrySettings::SaveStringListToRegistry(hKey,REG_SEARCH_FILENAME_KEY,REG_SEARCH_FILENAME_ENTRY,m_SearchPatterns);
+	NRegistrySettings::SaveStringListToRegistry(hKey,REG_SEARCH_FILENAME_KEY,REG_SEARCH_FILENAME_ENTRY,m_ACBFilename.m_History);
+	NRegistrySettings::SaveStringListToRegistry(hKey,REG_SEARCH_DIRECTORY_KEY,REG_SEARCH_DIRECTORY_ENTRY,m_ACBDirectory.m_History);
 }
 
 void CSearchDialog::LoadExtraRegistrySettings(HKEY hKey)
@@ -1386,8 +1320,8 @@ void CSearchDialog::LoadExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_ATTR_HIDDEN,(LPDWORD)(&m_bHidden));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_ATTR_READONLY,(LPDWORD)(&m_bReadOnly));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_ATTR_SYSTEM,(LPDWORD)(&m_bSystem));
-	NRegistrySettings::ReadStringListFromRegistry(hKey,REG_SEARCH_DIRECTORY_KEY,REG_SEARCH_DIRECTORY_ENTRY,m_SearchDirectories);
-	NRegistrySettings::ReadStringListFromRegistry(hKey,REG_SEARCH_FILENAME_KEY,REG_SEARCH_FILENAME_ENTRY,m_SearchPatterns);
+	NRegistrySettings::ReadStringListFromRegistry(hKey,REG_SEARCH_FILENAME_KEY,REG_SEARCH_FILENAME_ENTRY,m_ACBFilename.m_History);
+	NRegistrySettings::ReadStringListFromRegistry(hKey,REG_SEARCH_DIRECTORY_KEY,REG_SEARCH_DIRECTORY_ENTRY,m_ACBDirectory.m_History);
 }
 
 void CSearchDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
@@ -1404,8 +1338,8 @@ void CSearchDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_HIDDEN,NXMLSettings::EncodeBoolValue(m_bHidden));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_READONLY,NXMLSettings::EncodeBoolValue(m_bReadOnly));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_SYSTEM,NXMLSettings::EncodeBoolValue(m_bSystem));
-	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,REG_SEARCH_DIRECTORY_KEY,REG_SEARCH_DIRECTORY_ENTRY,m_SearchDirectories,false);
-	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,REG_SEARCH_FILENAME_KEY,REG_SEARCH_FILENAME_ENTRY,m_SearchPatterns,true);
+	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,REG_SEARCH_FILENAME_KEY,REG_SEARCH_FILENAME_ENTRY,m_ACBFilename.m_History,true);
+	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,REG_SEARCH_DIRECTORY_KEY,REG_SEARCH_DIRECTORY_ENTRY,m_ACBDirectory.m_History,false);
 }
 
 void CSearchDialog::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
@@ -1434,10 +1368,10 @@ void CSearchDialog::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 		m_bReadOnly=NXMLSettings::DecodeBoolValue(bstrValue);
 	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_SYSTEM) == 0)
 		m_bSystem=NXMLSettings::DecodeBoolValue(bstrValue);
-	else if (CheckWildcardMatch(REG_SEARCH_DIRECTORY_PATTERN,bstrName,true,false))
-		m_SearchDirectories.push_back(bstrValue);
 	else if (CheckWildcardMatch(REG_SEARCH_FILENAME_PATTERN,bstrName,true,false))
-		m_SearchPatterns.push_back(bstrValue);
+		m_ACBFilename.m_History.push_back(bstrValue);
+	else if (CheckWildcardMatch(REG_SEARCH_DIRECTORY_PATTERN,bstrName,true,false))
+		m_ACBDirectory.m_History.push_back(bstrValue);
 }
 
 void CSearchDialog::LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode)

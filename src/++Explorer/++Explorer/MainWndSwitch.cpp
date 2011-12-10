@@ -784,17 +784,15 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDM_TOOLS_SEARCH:
 			{
-				CSearchDialog& sd=CSearchDialog::GetClassInstance();
 				TCHAR szCurrentDirectory[MAX_PATH];
 				m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(szCurrentDirectory),szCurrentDirectory);
+				CSearchDialog& sd=CSearchDialog::GetClassInstance();
+				sd.SetSearchDirectory(szCurrentDirectory);
 				if (sd.m_hDlg)
-				{
-					sd.SetSearchDirectory(szCurrentDirectory);
 					SetFocus(sd.m_hDlg);
-				}
 				else
 				{
-					sd.InitDialogParameters(g_hLanguageModule,IDD_SEARCH,hwnd,szCurrentDirectory,this);
+					sd.InitDialogParameters(g_hLanguageModule,IDD_SEARCH,hwnd,this);
 					sd.ShowModelessDialog();
 				}
 			}

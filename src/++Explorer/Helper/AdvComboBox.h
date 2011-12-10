@@ -6,20 +6,27 @@
 class AdvComboBox
 {
 public:
-	AdvComboBox(HWND hParent, int iId);
-	~AdvComboBox();
+			 AdvComboBox();
+			~AdvComboBox();
+	void InitGUIParameters(HWND hParent, int iId);
+	void CancelGUIParameters();
 
-	void AddItem(TCHAR *pItem, const int iPos) const;
-	void AddItemList(const std::list<std::wstring> &items, const int iStartPos) const;
-	void DeleteAllEntries() const;
-	void DeleteEntry(const int iId) const;
+	void AddItem(TCHAR *pItem, int iPos);
+	void DeleteHistory();
+	void DeleteItem(TCHAR *pItem);
 	void GetEditText(TCHAR *pBuffer, const int iBufsize) const;
 	void SetEditText(const TCHAR *pText) const;
 	void SetFocusOnControl() const;
 	void SetSelectedItem(const int iId) const;
 
+	// Persistent members
+	std::list<std::wstring>	m_History;
+
 private:
 
+	void GUILoadList(const std::list<std::wstring> &items, const int iStartPos) const;
+
+	// GUI parameters
 	int  m_iID;
 	HWND m_hParent;
 	HWND m_hCB;

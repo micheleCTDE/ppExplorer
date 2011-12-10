@@ -66,8 +66,8 @@ class CSearchDialog : public CBaseDialog, public IFileContextMenuExternal, publi
 public:
 
 	static CSearchDialog& GetClassInstance();
-	static CSearchDialog& GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp);
-	void InitDialogParameters(HINSTANCE hInstance,int iResource,HWND hParent,TCHAR *szSearchDirectory,Explorerplusplus *pexpp);
+	static CSearchDialog& GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp);
+	void InitDialogParameters(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp);
 	~CSearchDialog();  
 
 	void SetSearchDirectory(TCHAR *szSearchDirectory);
@@ -142,8 +142,6 @@ private:
 	BOOL	m_bSearching;
 	BOOL	m_bStopSearching;
 	TCHAR	m_szSearchButton[32];
-	AdvComboBox	*m_pACBFilename;
-	AdvComboBox	*m_pACBDirectory;
 
 	CSearch	*m_pSearch;
 
@@ -161,8 +159,8 @@ private:
 	// Persistent members
 	static const TCHAR SETTINGS_KEY[];
 
-	std::list<std::wstring>	m_SearchDirectories;
-	std::list<std::wstring>	m_SearchPatterns;
+	AdvComboBox	m_ACBFilename;
+	AdvComboBox	m_ACBDirectory;
 	std::vector<ColumnInfo_t> m_Columns;
 	BOOL m_bSearchSubFolders;
 	BOOL m_bUseRegularExpressions;
