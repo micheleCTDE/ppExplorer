@@ -60,7 +60,7 @@ void AdvComboBox::AddItem(TCHAR *pItem, int iPos)
 	}
 	else
 	{
-		if (iPos>=m_History.size())
+		if (iPos>m_History.size())
 			iPos=m_History.size();
 
 		auto itr=m_History.begin();

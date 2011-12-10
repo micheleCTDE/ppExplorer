@@ -324,7 +324,6 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 			TCHAR szDisplayName[MAX_PATH];
 			TCHAR szParsingPath[MAX_PATH*2];
 			TCHAR szTemp[MAX_PATH*2];
-			BOOL  bControlPressed = GetKeyState(VK_CONTROL) & 0x80;
 
 			m_ACBDirectory.GetEditText(szDirectory,SIZEOF_ARRAY(szDirectory));
 
@@ -354,8 +353,7 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 			if (pidl)
 			{
 				GetDisplayName(pidl,szParsingPath,SHGDN_FORPARSING);
-
-				if (!bControlPressed || !lstrlen(szDirectory))
+				if (!(GetKeyState(VK_CONTROL) & 0x80) || !lstrlen(szDirectory))
 					m_ACBDirectory.SetEditText(szParsingPath);
 				else
 				{
@@ -369,13 +367,31 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		break;
 
 		case IDC_BUTTON_FILE_CLEAR_HISTORY:
-			if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),NExplorerplusplus::WINDOW_NAME,MB_ICONQUESTION|MB_YESNO)==IDYES)
-				m_ACBFilename.DeleteHistory();
+			if ((GetKeyState(VK_CONTROL) & 0x80))
+			{
+				if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),NExplorerplusplus::WINDOW_NAME,MB_ICONQUESTION|MB_YESNO)==IDYES)
+					m_ACBFilename.DeleteHistory();
+			}
+			else
+			{
+				TCHAR szItem[MAX_PATH*2];
+				m_ACBFilename.GetEditText(szItem,SIZEOF_ARRAY(szItem));
+				m_ACBFilename.DeleteItem(szItem);
+			}
 		break;
 
 		case IDC_BUTTON_DIR_CLEAR_HISTORY:
-			if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),NExplorerplusplus::WINDOW_NAME,MB_ICONQUESTION|MB_YESNO)==IDYES)
-				m_ACBDirectory.DeleteHistory();
+			if ((GetKeyState(VK_CONTROL) & 0x80))
+			{
+				if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),NExplorerplusplus::WINDOW_NAME,MB_ICONQUESTION|MB_YESNO)==IDYES)
+					m_ACBDirectory.DeleteHistory();
+			}
+			else
+			{
+				TCHAR szItem[MAX_PATH*2];
+				m_ACBDirectory.GetEditText(szItem,SIZEOF_ARRAY(szItem));
+				m_ACBDirectory.DeleteItem(szItem);
+			}
 		break;
 
 		case IDEXIT:
