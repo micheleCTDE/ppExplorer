@@ -125,11 +125,12 @@
 #define IDC_STATIC_ATTRIBUTES           1216
 #define IDC_MRD_STANDARD_MORE           1219
 #define IDC_CHECK_SHOWAPPNAME           1222
+#define IDC_BUTTON_HIDE	                        1223
 #define IDC_COMBO_DIRECTORY             1224
 #define IDC_COMBO_NAME                  1225
 #define IDC_LISTVIEW_SEARCHRESULTS      1226
 #define IDSEARCH                        1227
-#define IDEXIT                          1228
+#define IDC_BUTTON_EXIT                          1228
 #define IDC_BUTTON_DIRECTORY            1229
 #define IDC_BUTTON_DIR_CLEAR_HISTORY    1230
 #define IDC_BUTTON_FILE_CLEAR_HISTORY   1231

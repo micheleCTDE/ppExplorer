@@ -789,7 +789,10 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 				CSearchDialog& sd=CSearchDialog::GetClassInstance();
 				sd.SetSearchDirectory(szCurrentDirectory);
 				if (sd.m_hDlg)
+				{
+					ShowWindow(sd.m_hDlg,SW_SHOW);
 					SetFocus(sd.m_hDlg);
+				}
 				else
 				{
 					sd.InitDialogParameters(g_hLanguageModule,IDD_SEARCH,hwnd,this);

@@ -293,12 +293,17 @@ void CSearchDialog::GetResizableControlInformation(CBaseDialog::DialogSizeConstr
 	Control.Constraint = CResizableDialog::CONSTRAINT_X;
 	ControlList.push_back(Control);
 
+	Control.iID = IDC_BUTTON_HIDE;
+	Control.Type = CResizableDialog::TYPE_MOVE;
+	Control.Constraint = CResizableDialog::CONSTRAINT_Y;
+	ControlList.push_back(Control);
+
 	Control.iID = IDSEARCH;
 	Control.Type = CResizableDialog::TYPE_MOVE;
 	Control.Constraint = CResizableDialog::CONSTRAINT_NONE;
 	ControlList.push_back(Control);
 
-	Control.iID = IDEXIT;
+	Control.iID = IDC_BUTTON_EXIT;
 	Control.Type = CResizableDialog::TYPE_MOVE;
 	Control.Constraint = CResizableDialog::CONSTRAINT_NONE;
 	ControlList.push_back(Control);
@@ -367,7 +372,7 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		break;
 
 		case IDC_BUTTON_FILE_CLEAR_HISTORY:
-			if ((GetKeyState(VK_CONTROL) & 0x80))
+			if (!(GetKeyState(VK_CONTROL) & 0x80))
 			{
 				if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),NExplorerplusplus::WINDOW_NAME,MB_ICONQUESTION|MB_YESNO)==IDYES)
 					m_ACBFilename.DeleteHistory();
@@ -381,7 +386,7 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		break;
 
 		case IDC_BUTTON_DIR_CLEAR_HISTORY:
-			if ((GetKeyState(VK_CONTROL) & 0x80))
+			if (!(GetKeyState(VK_CONTROL) & 0x80))
 			{
 				if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),NExplorerplusplus::WINDOW_NAME,MB_ICONQUESTION|MB_YESNO)==IDYES)
 					m_ACBDirectory.DeleteHistory();
@@ -394,7 +399,11 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 			}
 		break;
 
-		case IDEXIT:
+		case IDC_BUTTON_HIDE:
+			ShowWindow(m_hDlg,SW_HIDE);
+		break;
+
+		case IDC_BUTTON_EXIT:
 		case IDCANCEL:
 			DestroyWindow(m_hDlg);
 		break;
