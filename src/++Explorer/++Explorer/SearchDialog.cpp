@@ -128,6 +128,8 @@ void CSearchDialog::SetSearchDirectory(TCHAR *szSearchDirectory)
 
 BOOL CSearchDialog::OnInitDialog()
 {
+	SetWindowLong(m_hDlg,GWL_STYLE, GetWindowLong(m_hDlg,GWL_STYLE)|WS_MINIMIZEBOX|WS_MAXIMIZEBOX);
+
 	HIMAGELIST himl=ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
 	HBITMAP hBitmap=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(himl,hBitmap,NULL);
