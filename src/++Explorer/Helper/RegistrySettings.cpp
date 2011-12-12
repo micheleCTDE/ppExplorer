@@ -25,8 +25,7 @@ LONG NRegistrySettings::SaveDwordToRegistry(HKEY hKey,const TCHAR *szKey,DWORD d
 
 LONG NRegistrySettings::ReadDwordFromRegistry(HKEY hKey,const TCHAR *szKey,DWORD *pReturnValue)
 {
-	DWORD dwSize = sizeof(DWORD);
-
+	DWORD dwSize=sizeof(DWORD);
 	return RegQueryValueEx(hKey,szKey,0,0,reinterpret_cast<LPBYTE>(pReturnValue),&dwSize);
 }
 
@@ -38,29 +37,20 @@ LONG NRegistrySettings::SaveStringToRegistry(HKEY hKey,const TCHAR *szKey,const 
 
 LONG NRegistrySettings::ReadStringFromRegistry(HKEY hKey,const TCHAR *szKey,TCHAR *szOutput,DWORD BufferSize)
 {
-	LONG	lRes;
 	DWORD	dwType;
-	DWORD	dwBufSize;
+	DWORD dwBufSize=BufferSize-2;
+	LONG lRes=RegQueryValueEx(hKey,szKey,0,&dwType,reinterpret_cast<LPBYTE>(szOutput),&dwBufSize);
 
-	dwBufSize = BufferSize-2;
-
-	lRes = RegQueryValueEx(hKey,szKey,0,&dwType,reinterpret_cast<LPBYTE>(szOutput),&dwBufSize);
-
-	/* The returned buffer size includes any terminating
-	NULL bytes (if the string was stored with a NULL byte).
-	Therefore, if the string was stored with a NULL byte,
-	the returned character String[dwBufSize - 1] will be
-	a NULL byte; if a string was not stored with a NULL byte,
-	the size (and string) will not include any NULL bytes,
-	and a NULL byte must be placed at String[dwBufSize],
-	providing that buffer size is smaller than the size
+	/* The returned buffer size includes any terminating NULL bytes (if the string was stored with a NULL byte).
+	Therefore, if the string was stored with a NULL byte, the returned character String[dwBufSize - 1] will be
+	a NULL byte; if a string was not stored with a NULL byte, the size (and string) will not include any NULL bytes,
+	and a NULL byte must be placed at String[dwBufSize], providing that buffer size is smaller than the size
 	of the incoming buffer. */
 	if(dwBufSize == 0 || dwType != REG_SZ || dwBufSize>(BufferSize-2))
 	{
 		szOutput[0] = '\0';
 		szOutput[1] = '\0';  // Double null-terminated in case we are reading unicode strings
 	}
-
 	return lRes;
 }
 
@@ -77,8 +67,6 @@ LONG NRegistrySettings::ReadStringFromRegistry(HKEY hKey,std::wstring strKey,std
 	return lRes;
 }
 
-/* Saves a set of strings to the registry. Returns something other than ERROR_SUCCESS on failure. If this function does fail,
-any values that have been written will not be deleted (i.e. this function is not transactional). */
 LONG NRegistrySettings::SaveStringListToRegistry(HKEY hKey,const TCHAR *szKeyName,const TCHAR *szEntryName, 
 																								 const std::list<std::wstring> &strList)
 {

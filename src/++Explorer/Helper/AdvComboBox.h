@@ -19,6 +19,9 @@ public:
 	void SetFocusOnControl() const;
 	void SetSelectedItem(const int iId) const;
 
+	void LoadFromRegistry(HKEY hKey,const TCHAR *szKeyName,const TCHAR *szEntryName);
+	void SaveToRegistry(HKEY hKey,const TCHAR *szKeyName,const TCHAR *szEntryName);
+
 	// Persistent members
 	std::list<std::wstring>	m_History;
 

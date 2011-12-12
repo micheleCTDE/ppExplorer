@@ -1327,8 +1327,8 @@ void CSearchDialog::SaveExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_ATTR_HIDDEN,m_bHidden);
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_ATTR_READONLY,m_bReadOnly);
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_ATTR_SYSTEM,m_bSystem);
-	NRegistrySettings::SaveStringListToRegistry(hKey,REG_SEARCH_FILENAME_KEY,REG_SEARCH_FILENAME_ENTRY,m_ACBFilename.m_History);
-	NRegistrySettings::SaveStringListToRegistry(hKey,REG_SEARCH_DIRECTORY_KEY,REG_SEARCH_DIRECTORY_ENTRY,m_ACBDirectory.m_History);
+	m_ACBFilename.SaveToRegistry(hKey,REG_SEARCH_FILENAME_KEY,REG_SEARCH_FILENAME_ENTRY);
+	m_ACBDirectory.SaveToRegistry(hKey,REG_SEARCH_DIRECTORY_KEY,REG_SEARCH_DIRECTORY_ENTRY);
 }
 
 void CSearchDialog::LoadExtraRegistrySettings(HKEY hKey)
@@ -1345,8 +1345,8 @@ void CSearchDialog::LoadExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_ATTR_HIDDEN,(LPDWORD)(&m_bHidden));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_ATTR_READONLY,(LPDWORD)(&m_bReadOnly));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_ATTR_SYSTEM,(LPDWORD)(&m_bSystem));
-	NRegistrySettings::ReadStringListFromRegistry(hKey,REG_SEARCH_FILENAME_KEY,REG_SEARCH_FILENAME_ENTRY,m_ACBFilename.m_History);
-	NRegistrySettings::ReadStringListFromRegistry(hKey,REG_SEARCH_DIRECTORY_KEY,REG_SEARCH_DIRECTORY_ENTRY,m_ACBDirectory.m_History);
+	m_ACBFilename.LoadFromRegistry(hKey,REG_SEARCH_FILENAME_KEY,REG_SEARCH_FILENAME_ENTRY);
+	m_ACBDirectory.LoadFromRegistry(hKey,REG_SEARCH_DIRECTORY_KEY,REG_SEARCH_DIRECTORY_ENTRY);
 }
 
 void CSearchDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)

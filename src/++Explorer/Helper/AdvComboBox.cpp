@@ -1,7 +1,9 @@
 #include "StdAfx.h"
 #include "AdvComboBox.h"
 #include "Macros.h"
+#include <algorithm>
 
+#define STR_NUMBER_OF_ENTRIES  _T("__Number_of_entries__")
 
 AdvComboBox::AdvComboBox(void) : m_hParent(NULL), m_iID(0), m_hCB(NULL), m_hCBEdit(NULL), m_hCBList(NULL)
 {
@@ -61,7 +63,7 @@ void AdvComboBox::AddItem(TCHAR *pItem, int iPos)
 	else
 	{
 		if (iPos>m_History.size())
-			iPos=m_History.size();
+			iPos=(int)m_History.size();
 
 		auto itr=m_History.begin();
 		for (int i=0; i<iPos; i++)
@@ -126,3 +128,57 @@ void AdvComboBox::SetFocusOnControl() const
 {
 	SetFocus(m_hCB);
 }
+
+void AdvComboBox::SaveToRegistry(HKEY hKey,const TCHAR *szKeyName,const TCHAR *szEntryName)
+{
+	RegDeleteKey(hKey,szKeyName);  // Delete old entries
+
+	HKEY hTempKey;
+	if (RegCreateKeyEx(hKey,szKeyName,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hTempKey,NULL)==ERROR_SUCCESS)
+	{
+		// Save history
+		TCHAR szItemKey[128];
+		int i=0;
+		for each (auto entry in m_History)
+		{
+			StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%s%03d"),szEntryName,i);
+			if (RegSetValueEx(hTempKey,szItemKey,0,REG_SZ,(const BYTE*)(entry.c_str()),(DWORD)(entry.size())*sizeof(TCHAR))!=ERROR_SUCCESS)
+				break;
+			i++; 
+		}
+		// Save number of history elements
+		DWORD iHistSize=(DWORD)(m_History.size());
+		RegSetValueEx(hTempKey,STR_NUMBER_OF_ENTRIES,0,REG_DWORD,(const BYTE*)(&iHistSize),sizeof(iHistSize));
+		RegCloseKey(hTempKey);
+	}
+}
+
+void AdvComboBox::LoadFromRegistry(HKEY hKey,const TCHAR *szKeyName,const TCHAR *szEntryName)
+{
+	HKEY hTempKey;
+	if (RegCreateKeyEx(hKey,szKeyName,0,NULL,REG_OPTION_NON_VOLATILE,KEY_READ,NULL,&hTempKey,NULL)==ERROR_SUCCESS)
+	{
+		// First read number of entries stored
+		DWORD dwSize=sizeof(DWORD), dwNumEntries;
+		if (RegQueryValueEx(hTempKey,STR_NUMBER_OF_ENTRIES,0,0,(LPBYTE)(&dwNumEntries),&dwSize)!=ERROR_SUCCESS)
+			return;
+		int iNumEntries=(int)(dwNumEntries);
+		// Now read up to 'iNumEntries' entries
+		TCHAR szItemKey[128];
+		TCHAR szTemp[MAX_PATH*2*2];
+		DWORD	dwType;
+		for (int i=0; i<iNumEntries; i++)
+		{
+			StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%s%03d"),szEntryName,i);
+			dwSize=SIZEOF_ARRAY(szTemp);
+			if (RegQueryValueEx(hTempKey,szItemKey,0,&dwType,(LPBYTE)(szTemp),&dwSize)==ERROR_SUCCESS)
+			{
+				auto itr=std::find(m_History.begin(),m_History.end(),szTemp);
+				if (itr==m_History.end())
+					m_History.push_back(szTemp);
+			}
+		}
+		RegCloseKey(hTempKey);
+	}
+}
+
