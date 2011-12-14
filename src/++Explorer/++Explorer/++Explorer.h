@@ -131,10 +131,10 @@ private:
 	};
 
 	// Save/load interface. This allows multiple methods of saving/loading data
-	class ILoadSave
+	class CLoadSave
 	{
 	public:
-		virtual ~ILoadSave(){};
+		virtual ~CLoadSave(){};
 
 		/* Loading functions. */
 		virtual void	LoadGenericSettings() =0;
@@ -157,7 +157,7 @@ private:
 		virtual void	SaveState() =0;
 	};
 
-	class CLoadSaveRegistry : public ILoadSave
+	class CLoadSaveRegistry : public CLoadSave
 	{
 	public:
 
@@ -188,7 +188,7 @@ private:
 		Explorerplusplus *m_pContainer;
 	};
 
-	class CLoadSaveXML : public ILoadSave
+	class CLoadSaveXML : public CLoadSave
 	{
 	public:
 
@@ -357,7 +357,7 @@ private:
 	HRESULT				BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow);
 	int						DetermineListViewObjectIndex(HWND hListView);
 	void					OnLockToolbars(void);
-	void					LoadAllSettings(ILoadSave **pLoadSave);
+	void					LoadAllSettings(CLoadSave **pLoadSave);
 	void					OnShellNewItemCreated(LPARAM lParam);
 	void					OnCreateNewFolder(void);
 	void					OnPaste(void);
@@ -434,7 +434,7 @@ private:
 	HRESULT				CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex);
 	void					InsertNewTab(LPITEMIDLIST pidlDirectory,int iNewTabIndex,int iTabId);
 	void					CloseTab(const int TabNum);
-	HRESULT				RestoreTabs(ILoadSave *pLoadSave);
+	HRESULT				RestoreTabs(CLoadSave *pLoadSave);
 	void					RefreshTab(int iTabId);
 	void					RefreshCurrentTab();
 	void					RefreshAllTabs(void);

@@ -17,15 +17,11 @@
 #include "Macros.h"
 
 
-/* Helper function to create a DOM instance. */
 MSXML2::IXMLDOMDocument *NXMLSettings::DomFromCOM()
 {
-	HRESULT					hr;
-	MSXML2::IXMLDOMDocument	*pxmldoc = NULL;
+	MSXML2::IXMLDOMDocument	*pxmldoc=NULL;
 
-	hr = CoCreateInstance(__uuidof(MSXML2::DOMDocument30),NULL,CLSCTX_INPROC_SERVER,
-		__uuidof(MSXML2::IXMLDOMDocument),reinterpret_cast<LPVOID *>(&pxmldoc));
-
+	HRESULT hr=CoCreateInstance(__uuidof(MSXML2::DOMDocument30),NULL,CLSCTX_INPROC_SERVER,__uuidof(MSXML2::IXMLDOMDocument),(LPVOID*)(&pxmldoc));
 	if(SUCCEEDED(hr))
 	{
 		pxmldoc->put_async(VARIANT_FALSE);
@@ -33,13 +29,11 @@ MSXML2::IXMLDOMDocument *NXMLSettings::DomFromCOM()
 		pxmldoc->put_resolveExternals(VARIANT_FALSE);
 		pxmldoc->put_preserveWhiteSpace(VARIANT_TRUE);
 	}
-
 	return pxmldoc;
 }
 
-void NXMLSettings::WriteStandardSetting(MSXML2::IXMLDOMDocument *pXMLDom,
-MSXML2::IXMLDOMElement *pGrandparentNode,TCHAR *szElementName,
-TCHAR *szAttributeName,TCHAR *szAttributeValue)
+void NXMLSettings::WriteStandardSetting(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pGrandparentNode,TCHAR *szElementName,
+																				TCHAR *szAttributeName,TCHAR *szAttributeValue)
 {
 	MSXML2::IXMLDOMElement		*pParentNode = NULL;
 	MSXML2::IXMLDOMAttribute	*pa = NULL;
@@ -102,26 +96,15 @@ VARIANT NXMLSettings::VariantString(const WCHAR *str)
 	return var;
 }
 
-/* Helper function to append a whitespace text node to a
-specified element. */
-void NXMLSettings::AddWhiteSpaceToNode(MSXML2::IXMLDOMDocument* pDom,
-BSTR bstrWs,MSXML2::IXMLDOMNode *pNode)
+void NXMLSettings::AddWhiteSpaceToNode(MSXML2::IXMLDOMDocument* pDom,BSTR bstrWs,MSXML2::IXMLDOMNode *pNode)
 {
-	MSXML2::IXMLDOMText	*pws = NULL;
-	MSXML2::IXMLDOMNode	*pBuf = NULL;
-
+	MSXML2::IXMLDOMText	*pws;
+	MSXML2::IXMLDOMNode	*pBuf;
 	pDom->createTextNode(bstrWs,&pws);
 	pNode->appendChild(pws,&pBuf);
-
 	if(pws)
 		pws->Release();
-
-	pws = NULL;
-
-	if(pBuf)
-		pBuf->Release();
-
-	pBuf = NULL;
+	ReleaseNode(&pBuf);
 }
 
 /* Helper function to append a child to a parent node. */
@@ -170,32 +153,24 @@ const WCHAR *wszAttributeValue)
 }
 
 void NXMLSettings::AddStringListToNode(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode,
-					BSTR szKeyName,BSTR szEntryName,const std::list<std::wstring> &strList, bool bAddTabbing)
+																			 BSTR szKeyName,BSTR szEntryName,const std::list<std::wstring> &strList)
 {
 	MSXML2::IXMLDOMElement *pTempNode;
 	pXMLDom->createElement(szKeyName,&pTempNode);
-	TCHAR szNodeName[64];
-	int i = 0;
+	int i=0;
 	for each (auto str in strList)
 	{
+		TCHAR szNodeName[64];
 		StringCchPrintf(szNodeName,SIZEOF_ARRAY(szNodeName),_T("%s%03d"),szEntryName,i++);
 		NXMLSettings::AddAttributeToNode(pXMLDom,pTempNode,szNodeName,str.c_str());
 	}
-
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t\t"),pParentNode);
 	NXMLSettings::AppendChildToParent(pTempNode, pParentNode);
-
-	if (bAddTabbing)
-	{
-		NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pParentNode);
-	}
-
 	pTempNode->Release();
 }
 
-void NXMLSettings::CreateElementNode(MSXML2::IXMLDOMDocument *pXMLDom,
-MSXML2::IXMLDOMElement **pParentNode,
-MSXML2::IXMLDOMElement *pGrandparentNode,const WCHAR *szElementName,
+void NXMLSettings::CreateElementNode(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement **pParentNode,
+																		 MSXML2::IXMLDOMElement *pGrandparentNode,const WCHAR *szElementName,
 const WCHAR *szAttributeName)
 {
 	MSXML2::IXMLDOMAttribute	*pa = NULL;

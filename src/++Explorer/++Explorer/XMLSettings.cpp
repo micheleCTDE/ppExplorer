@@ -632,6 +632,7 @@ void Explorerplusplus::LoadBookmarksFromXMLInternal(MSXML2::IXMLDOMNode *pNode,v
 		return;
 
 	Bookmark_t NewBookmark;
+	NewBookmark.Type=0;
 	long nAttributeNodes;
 	am->get_length(&nAttributeNodes);
 	for (long i=0; i<nAttributeNodes; i++)

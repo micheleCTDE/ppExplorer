@@ -241,11 +241,10 @@ void CFilterDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::ReadStringListFromRegistry(hKey,REG_FILTER_PATTERN_KEY,REG_FILTER_PATTERN_ENTRY,m_FilterList);
 }
 
-void CFilterDialogPersistentSettings::SaveExtraXMLSettings(
-	MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
+void CFilterDialogPersistentSettings::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
 {
-	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,REG_FILTER_PATTERN_KEY,
-		          REG_FILTER_PATTERN_ENTRY,m_FilterList,true);
+	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,REG_FILTER_PATTERN_KEY,REG_FILTER_PATTERN_ENTRY,m_FilterList);
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pParentNode);
 }
 
 void CFilterDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)

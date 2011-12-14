@@ -210,8 +210,7 @@ BOOL CSearchDialog::OnInitDialog()
 	// Filename combobox
 	m_ACBFilename.InitGUIParameters(m_hDlg,IDC_COMBO_NAME);
 	m_ACBFilename.SetSelectedItem(0);
-	if (!m_ACBFilename.m_History.empty())
-		m_ACBFilename.SetEditText(m_ACBFilename.m_History.front().c_str());
+	m_ACBFilename.SetEditTextFromHistory(0);
 
 	// Directory combobox
 	m_ACBDirectory.InitGUIParameters(m_hDlg,IDC_COMBO_DIRECTORY);
@@ -1365,8 +1364,9 @@ void CSearchDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_HIDDEN,NXMLSettings::EncodeBoolValue(m_bHidden));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_READONLY,NXMLSettings::EncodeBoolValue(m_bReadOnly));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_SYSTEM,NXMLSettings::EncodeBoolValue(m_bSystem));
-	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,REG_SEARCH_FILENAME_KEY,REG_SEARCH_FILENAME_ENTRY,m_ACBFilename.m_History,true);
-	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,REG_SEARCH_DIRECTORY_KEY,REG_SEARCH_DIRECTORY_ENTRY,m_ACBDirectory.m_History,false);
+	m_ACBFilename.SaveToXML(pXMLDom,pParentNode,REG_SEARCH_FILENAME_KEY,REG_SEARCH_FILENAME_ENTRY);
+	m_ACBDirectory.SaveToXML(pXMLDom,pParentNode,REG_SEARCH_DIRECTORY_KEY,REG_SEARCH_DIRECTORY_ENTRY);
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pParentNode);
 }
 
 void CSearchDialog::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
@@ -1396,9 +1396,9 @@ void CSearchDialog::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_SYSTEM) == 0)
 		m_bSystem=NXMLSettings::DecodeBoolValue(bstrValue);
 	else if (CheckWildcardMatch(REG_SEARCH_FILENAME_PATTERN,bstrName,true,false))
-		m_ACBFilename.m_History.push_back(bstrValue);
+		m_ACBFilename.AddItemOnlyToHistory(bstrValue);
 	else if (CheckWildcardMatch(REG_SEARCH_DIRECTORY_PATTERN,bstrName,true,false))
-		m_ACBDirectory.m_History.push_back(bstrValue);
+		m_ACBDirectory.AddItemOnlyToHistory(bstrValue);
 }
 
 void CSearchDialog::LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode)

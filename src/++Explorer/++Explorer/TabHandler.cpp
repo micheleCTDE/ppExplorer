@@ -844,7 +844,7 @@ void Explorerplusplus::MoveTabToNewWindow(const int iTab)
 	CloseTab(iTab);
 }
 
-HRESULT Explorerplusplus::RestoreTabs(ILoadSave *pLoadSave)
+HRESULT Explorerplusplus::RestoreTabs(CLoadSave *pLoadSave)
 {
 	HRESULT hr;
 	int	nTabsCreated=0;

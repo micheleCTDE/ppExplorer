@@ -2,6 +2,7 @@
 #define ADVCOMBOBOX
 
 #include <list>
+#include "../Helper/XMLSettings.h"
 
 class AdvComboBox
 {
@@ -12,18 +13,19 @@ public:
 	void CancelGUIParameters();
 
 	void AddItem(TCHAR *pItem, int iPos);
+	void AddItemOnlyToHistory(TCHAR *pItem);
 	void DeleteHistory();
 	void DeleteItem(TCHAR *pItem);
 	void GetEditText(TCHAR *pBuffer, const int iBufsize) const;
 	void SetEditText(const TCHAR *pText) const;
+	void SetEditTextFromHistory(const int iPos) const;
 	void SetFocusOnControl() const;
 	void SetSelectedItem(const int iId) const;
 
 	void LoadFromRegistry(HKEY hKey,const TCHAR *szKeyName,const TCHAR *szEntryName);
 	void SaveToRegistry(HKEY hKey,const TCHAR *szKeyName,const TCHAR *szEntryName);
-
-	// Persistent members
-	std::list<std::wstring>	m_History;
+	void LoadFromXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode,TCHAR *szKeyName,TCHAR *szEntryName);
+	void SaveToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode,TCHAR *szKeyName,TCHAR *szEntryName);
 
 private:
 
@@ -36,6 +38,8 @@ private:
 	HWND m_hCBEdit;
 	HWND m_hCBList;
 
+	// Persistent members
+	std::list<std::wstring>	m_History;
 };
 
 #endif

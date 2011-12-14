@@ -46,7 +46,7 @@ void CALLBACK QuitIconAPC(ULONG_PTR dwParam)
 // Main window creation. Settings are loaded very early on. Any initial settings must be in place before this
 void Explorerplusplus::OnWindowCreate(void)
 {
-	ILoadSave *pLoadSave;
+	CLoadSave *pLoadSave;
 	LoadAllSettings(&pLoadSave);
 
 	ApplyToolbarSettings();
@@ -89,6 +89,7 @@ void Explorerplusplus::OnWindowCreate(void)
 	ResizeWindows();
 
 	RestoreTabs(pLoadSave);
+	delete pLoadSave;
 
 	SHChangeNotifyEntry shcne;
 
@@ -126,7 +127,7 @@ bool TestXMLConfigFileExistance(void)
 	return false;
 }
 
-void Explorerplusplus::LoadAllSettings(ILoadSave **pLoadSave)
+void Explorerplusplus::LoadAllSettings(CLoadSave **pLoadSave)
 {
 	if (TestXMLConfigFileExistance())
 	{
@@ -1654,8 +1655,7 @@ void Explorerplusplus::OnNavigateUp(void)
 
 void Explorerplusplus::SaveAllSettings(void)
 {
-	ILoadSave *pLoadSave;
-
+	CLoadSave *pLoadSave;
 	if(m_bSavePreferencesToXMLFile)
 		pLoadSave=new CLoadSaveXML(this,FALSE);
 	else
@@ -1669,4 +1669,6 @@ void Explorerplusplus::SaveAllSettings(void)
 	pLoadSave->SaveToolbarInformation();
 	pLoadSave->SaveColorRules();
 	pLoadSave->SaveState();
+
+	delete pLoadSave;
 }

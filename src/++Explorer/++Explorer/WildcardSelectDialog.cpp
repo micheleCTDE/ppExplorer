@@ -240,11 +240,10 @@ void CWildcardSelectDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKe
 	NRegistrySettings::ReadStringListFromRegistry(hKey,REG_WILDCARD_PATTERN_KEY,REG_WILDCARD_PATTERN_ENTRY,m_PatternList);
 }
 
-void CWildcardSelectDialogPersistentSettings::SaveExtraXMLSettings(
-	MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
+void CWildcardSelectDialogPersistentSettings::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
 {
-	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode, REG_WILDCARD_PATTERN_KEY,
-					REG_WILDCARD_PATTERN_ENTRY, m_PatternList,true);
+	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode, REG_WILDCARD_PATTERN_KEY,REG_WILDCARD_PATTERN_ENTRY, m_PatternList);
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pParentNode);
 }
 
 void CWildcardSelectDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)

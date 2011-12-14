@@ -51,6 +51,30 @@ void AdvComboBox::SetEditText(const TCHAR *pText) const
 	SendMessage(m_hCB,CBEM_SETITEM,0,(LPARAM)(&cbi));
 }
 
+void AdvComboBox::SetEditTextFromHistory(const int iPos) const
+{
+	if (m_History.empty() || iPos<0 || iPos>=m_History.size())
+		SetEditText(EMPTY_STRING);
+	else
+	{
+		TCHAR szText[MAX_PATH*2];
+		COMBOBOXEXITEM cbi;
+		cbi.mask=CBEIF_TEXT;
+		cbi.iItem=iPos;
+		cbi.pszText=szText;
+		cbi.cchTextMax=MAX_PATH*2;
+		SendMessage(m_hCB,CBEM_GETITEM,0,(LPARAM)(&cbi));
+		SetEditText(szText);
+	}
+}
+
+void AdvComboBox::AddItemOnlyToHistory(TCHAR *pItem)
+{
+	auto itr=std::find(m_History.begin(),m_History.end(),pItem);
+	if (itr==m_History.end())
+		m_History.push_back(pItem);
+}
+
 void AdvComboBox::AddItem(TCHAR *pItem, int iPos)
 {
 	DeleteItem(pItem); // Remove old entry if exists
@@ -172,13 +196,13 @@ void AdvComboBox::LoadFromRegistry(HKEY hKey,const TCHAR *szKeyName,const TCHAR 
 			StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%s%03d"),szEntryName,i);
 			dwSize=SIZEOF_ARRAY(szTemp);
 			if (RegQueryValueEx(hTempKey,szItemKey,0,&dwType,(LPBYTE)(szTemp),&dwSize)==ERROR_SUCCESS)
-			{
-				auto itr=std::find(m_History.begin(),m_History.end(),szTemp);
-				if (itr==m_History.end())
-					m_History.push_back(szTemp);
-			}
+				AddItemOnlyToHistory(szTemp);
 		}
 		RegCloseKey(hTempKey);
 	}
 }
 
+void AdvComboBox::SaveToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode,TCHAR *szKeyName,TCHAR *szEntryName)
+{
+	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,szKeyName,szEntryName,m_History);
+}
