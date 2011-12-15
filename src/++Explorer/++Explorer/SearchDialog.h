@@ -81,23 +81,24 @@ public:
 
 protected:
 
-	BOOL	OnInitDialog();
-	BOOL	OnTimer(int iTimerID);
-	BOOL	OnCommand(WPARAM wParam,LPARAM lParam);
-	BOOL	OnNotify(NMHDR *pnmhdr);
-	BOOL	OnDestroy();
-
-	void	SaveState();
-	void	OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam);
-	void	GetResizableControlInformation(CBaseDialog::DialogSizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);
-	void	OnListRClick();
+	BOOL OnInitDialog();
+	BOOL OnTimer(int iTimerID);
+	BOOL OnCommand(WPARAM wParam,LPARAM lParam);
+	BOOL OnNotify(NMHDR *pnmhdr);
+	BOOL OnDestroy();
+	void SaveState();
+	void OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam);
+	void GetResizableControlInformation(CBaseDialog::DialogSizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);
+	void OnListRClick();
+	void OnSearch();
+	void UpdateListViewHeader();
 
 	// CDialogSettings members
-	void	SaveExtraRegistrySettings(HKEY hKey);
-	void	LoadExtraRegistrySettings(HKEY hKey);
-	void	SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode);
-	void	DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue);
-	void	LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode);
+	void SaveExtraRegistrySettings(HKEY hKey);
+	void LoadExtraRegistrySettings(HKEY hKey);
+	void SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode);
+	void DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue);
+	void LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode);
 
 private:
 
@@ -105,11 +106,9 @@ private:
 	CSearchDialog(const CSearchDialog&);							// not defined
 	CSearchDialog& operator=(const CSearchDialog&);		// not defined
 
-
 	static const int SEARCH_PROCESSITEMS_TIMER_ID=0;
 	static const int SEARCH_PROCESSITEMS_TIMER_ELAPSED=50;
 	static const int SEARCH_MAX_ITEMS_BATCH_PROCESS=100;
-
 	static const int MENU_ID_OPEN_FILE_LOCATION=(MAX_SHELL_MENU_ID + 1);
 
 	struct SearchedFileInfo_t
@@ -126,10 +125,6 @@ private:
 		int iWidth;
 	};
 
-	void OnSearch();
-	void UpdateListViewHeader();
-
-
 	TCHAR	m_szSearchDirectory[MAX_PATH];
 	HICON	m_hDialogIcon;
 	HICON	m_hDirectoryIcon;
@@ -137,7 +132,6 @@ private:
 	BOOL	m_bSearching;
 	BOOL	m_bStopSearching;
 	TCHAR	m_szSearchButton[32];
-
 	CSearch	*m_pSearch;
 
 	// Listview item information
@@ -153,7 +147,6 @@ private:
 
 	// Persistent members
 	static const TCHAR SETTINGS_KEY[];
-
 	AdvComboBox	m_ACBFilename;
 	AdvComboBox	m_ACBDirectory;
 	std::vector<ColumnInfo_t> m_Columns;

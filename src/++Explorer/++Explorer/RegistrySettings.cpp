@@ -840,9 +840,10 @@ void Explorerplusplus::SaveStateToRegistry(void)
 		SaveOrganizeBookmarksStateToRegistry(hKey);
 
 		CSearchDialog::GetClassInstance().SaveRegistrySettings(hKey);
+		CFilterDialog::GetClassInstance().SaveRegistrySettings(hKey);
+		
 		CSetFileAttributesDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CMassRenameDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
-		CFilterDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CColorRuleDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CCustomizeColorsDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CSplitFileDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
@@ -913,9 +914,10 @@ void Explorerplusplus::LoadStateFromRegistry(void)
 		LoadOrganizeBookmarksStateFromRegistry(hKey);
 
 		CSearchDialog::GetClassInstance().LoadRegistrySettings(hKey);
+		CFilterDialog::GetClassInstance().LoadRegistrySettings(hKey);
+
 		CSetFileAttributesDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CMassRenameDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
-		CFilterDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CColorRuleDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CCustomizeColorsDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CSplitFileDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);

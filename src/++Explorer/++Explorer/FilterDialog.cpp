@@ -12,19 +12,37 @@
 #define REG_FILTER_PATTERN				_T("Pattern_*")
 
 
-const TCHAR CFilterDialogPersistentSettings::SETTINGS_KEY[] = _T("Filter");
+const TCHAR CFilterDialog::SETTINGS_KEY[] = _T("Filter");
 
-CFilterDialog::CFilterDialog(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp,ESelectMode mode) :
-														 CBaseDialog(hInstance,iResource,hParent,true)
+CFilterDialog& CFilterDialog::GetClassInstance()
 {
-	m_SelectMode=mode;
-	m_pexpp=pexpp;
-	m_pfdps=&CFilterDialogPersistentSettings::GetInstance();
+	static CFilterDialog theInstance;
+	return theInstance;
+}
+
+CFilterDialog& CFilterDialog::GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp,ESelectMode mode)
+{
+	CFilterDialog& fd=CFilterDialog::GetClassInstance();
+	fd.InitDialogParameters(hInstance,iResource,hParent,pexpp);
+	fd.m_SelectMode=mode;
+	return fd;
+}
+
+CFilterDialog::CFilterDialog() : CDialogSettings(SETTINGS_KEY)
+{
+	m_SelectMode=SM_FILTER;
+	m_pexpp=NULL;
 }
 
 CFilterDialog::~CFilterDialog()
 {
+}
 
+void CFilterDialog::InitDialogParameters(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp)
+{
+	CBaseDialog::InitDialogParameters(hInstance,iResource,hParent,true);
+	m_pexpp=pexpp;
+	m_ACBPattern.CancelGUIParameters();
 }
 
 BOOL CFilterDialog::OnInitDialog()
@@ -41,13 +59,10 @@ BOOL CFilterDialog::OnInitDialog()
 	DeleteObject(hBitmap);
 	ImageList_Destroy(himl);
 
-	HWND hComboBox=GetDlgItem(m_hDlg,IDC_FILTER_COMBOBOX);
-	SetFocus(hComboBox);
-	for each(auto strFilter in m_pfdps->m_FilterList)
-		SendMessage(hComboBox,CB_ADDSTRING,static_cast<WPARAM>(-1),(LPARAM)(strFilter.c_str()));
-
-	ComboBox_SetCurSel(hComboBox,0);
-	SendMessage(hComboBox,CB_SETEDITSEL,0,MAKELPARAM(0,-1));
+	m_ACBPattern.InitGUIParameters(m_hDlg,IDC_FILTER_COMBOBOX);
+	m_ACBPattern.SetSelectedItem(0);
+	m_ACBPattern.SetEditTextFromHistory(0);
+	m_ACBPattern.SetFocusOnControl();
 
 	switch (m_SelectMode)
 	{
@@ -71,7 +86,7 @@ BOOL CFilterDialog::OnInitDialog()
 	if (m_pexpp->m_pActiveShellBrowser->m_bFilterUseStarPattern)
 		CheckDlgButton(m_hDlg,IDC_FILTERS_USESTARPATTERN,BST_CHECKED);
 
-	m_pfdps->RestoreDialogPosition(m_hDlg,true);
+	RestoreDialogPosition(m_hDlg,true);
 	return 0;
 }
 
@@ -112,30 +127,26 @@ BOOL CFilterDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 {
 	switch(LOWORD(wParam))
 	{
-	case IDC_FILTER_CLEAR_HISTORY:
-		{
-			if (MessageBox(m_hDlg, _T("Are you sure you want\nto delete all history entries?"),
-				NExplorerplusplus::WINDOW_NAME, MB_ICONQUESTION|MB_YESNO)==IDYES)
+		case IDC_FILTER_CLEAR_HISTORY:
+			if (!(GetKeyState(VK_CONTROL) & 0x80))
 			{
-				m_pfdps->m_FilterList.clear();
-
-				HWND hComboBoxEx = GetDlgItem(m_hDlg,IDC_FILTER_COMBOBOX);
-				int nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
-
-				while (nRes != CB_ERR && nRes>0)
-				{
-					nRes = static_cast<int>(SendMessage(hComboBoxEx,CBEM_DELETEITEM,0,0));
-				}
+				if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),NExplorerplusplus::WINDOW_NAME,MB_ICONQUESTION|MB_YESNO)==IDYES)
+					m_ACBPattern.DeleteHistory();
 			}
-		}
+			else
+			{
+				TCHAR szItem[MAX_PATH*2];
+				m_ACBPattern.GetEditText(szItem,SIZEOF_ARRAY(szItem));
+				m_ACBPattern.DeleteItem(szItem);
+			}
 		break;
 
-	case IDOK:
-		OnOk();
+		case IDOK:
+			OnOk();
 		break;
 
-	case IDCANCEL:
-		EndDialog(m_hDlg,0);
+		case IDCANCEL:
+			EndDialog(m_hDlg,0);
 		break;
 	}
 
@@ -144,6 +155,7 @@ BOOL CFilterDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 
 BOOL CFilterDialog::OnDestroy()
 {
+	m_ACBPattern.CancelGUIParameters();
 	DestroyIcon(m_hDialogIcon);
 	DestroyIcon(m_hDelHistoryIcon);
 	return 0;
@@ -155,33 +167,14 @@ void CFilterDialog::OnOk()
 	m_pexpp->m_pActiveShellBrowser->m_bFilterUseRegex=IsDlgButtonChecked(m_hDlg,IDC_FILTERS_USEREGEX)==BST_CHECKED;
 	m_pexpp->m_pActiveShellBrowser->m_bFilterUseStarPattern=IsDlgButtonChecked(m_hDlg,IDC_FILTERS_USESTARPATTERN)==BST_CHECKED;
 
-	TCHAR szPattern[512];
-	GetDlgItemText(m_hDlg,IDC_FILTER_COMBOBOX,szPattern,SIZEOF_ARRAY(szPattern));
+	TCHAR szPattern[MAX_PATH*2];
+	m_ACBPattern.GetEditText(szPattern,SIZEOF_ARRAY(szPattern));
+	PathRemoveBlanks(szPattern);
 	if (lstrcmp(szPattern,EMPTY_STRING)!=0)
 	{
-		// Save the pattern. If it is already in the list, move the pattern to the first position
-		if (m_pfdps->m_FilterList.empty() || lstrcmp(szPattern,m_pfdps->m_FilterList.begin()->c_str())!=0)
-		{
-			// Search against old entries
-			if (!m_pfdps->m_FilterList.empty())
-			{
-				std::list<std::wstring>::iterator itr;
-				
-				for (itr = m_pfdps->m_FilterList.begin();
-				     itr != m_pfdps->m_FilterList.end(); itr++)
-				{
-					if (lstrcmp(szPattern,itr->c_str()) == 0)
-					{
-						// Remove old entry, since it will be pushed back at the beginning
-						m_pfdps->m_FilterList.erase(itr);
-						break;
-					}
-				}
-			}
-			
-			// Save
-			m_pfdps->m_FilterList.push_front(szPattern);
-		}
+		// Save the directory pattern. If it is already in the list, move it to the first position
+		m_ACBPattern.AddItem(szPattern,0);
+		m_ACBPattern.SetSelectedItem(0);
 
 		if (m_pexpp->m_pActiveShellBrowser->SetFilterPattern(szPattern))
 		{
@@ -219,55 +212,35 @@ void CFilterDialog::OnOk()
 
 void CFilterDialog::SaveState()
 {
-	m_pfdps->SaveDialogPosition(m_hDlg);
-	m_pfdps->m_bStateSaved=TRUE;
+	SaveDialogPosition(m_hDlg);
+	m_bStateSaved=TRUE;
 }
 
-CFilterDialogPersistentSettings::CFilterDialogPersistentSettings() :
-CDialogSettings(SETTINGS_KEY)
+void CFilterDialog::SaveExtraRegistrySettings(HKEY hKey)
 {
+	m_ACBPattern.SaveToRegistry(hKey,REG_FILTER_PATTERN_KEY,REG_FILTER_PATTERN_ENTRY);
 }
 
-CFilterDialogPersistentSettings::~CFilterDialogPersistentSettings()
+void CFilterDialog::LoadExtraRegistrySettings(HKEY hKey)
 {
+	m_ACBPattern.LoadFromRegistry(hKey,REG_FILTER_PATTERN_KEY,REG_FILTER_PATTERN_ENTRY);
 }
 
-CFilterDialogPersistentSettings& CFilterDialogPersistentSettings::GetInstance()
+void CFilterDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
 {
-	static CFilterDialogPersistentSettings sfadps;
-	return sfadps;
+	m_ACBPattern.SaveToXML(pXMLDom,pParentNode,REG_FILTER_PATTERN_KEY,REG_FILTER_PATTERN_ENTRY);
 }
 
-void CFilterDialogPersistentSettings::SaveExtraRegistrySettings(HKEY hKey)
-{
-	NRegistrySettings::SaveStringListToRegistry(hKey, REG_FILTER_PATTERN_KEY,
-						REG_FILTER_PATTERN_ENTRY, m_FilterList);
-}
-
-void CFilterDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
-{
-	NRegistrySettings::ReadStringListFromRegistry(hKey,REG_FILTER_PATTERN_KEY,REG_FILTER_PATTERN_ENTRY,m_FilterList);
-}
-
-void CFilterDialogPersistentSettings::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
-{
-	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,REG_FILTER_PATTERN_KEY,REG_FILTER_PATTERN_ENTRY,m_FilterList);
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pParentNode);
-}
-
-void CFilterDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
+void CFilterDialog::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
 	if (CheckWildcardMatch(REG_FILTER_PATTERN,bstrName,true,false))
-		m_FilterList.push_back(bstrValue);
+		m_ACBPattern.AddItemOnlyToHistory(bstrValue);
 }
 
-void CFilterDialogPersistentSettings::LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode)
+void CFilterDialog::LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode)
 {
 	BSTR bNodeName;
 	pNode->get_nodeName(&bNodeName);
-
-	if (lstrcmpi(bNodeName,REG_FILTER_PATTERN_KEY) == 0)
-	{
+	if (lstrcmpi(bNodeName,REG_FILTER_PATTERN_KEY)==0)
 		DecodeNodeAttributes(pNode);
-	}
 }

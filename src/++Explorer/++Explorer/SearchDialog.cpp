@@ -121,7 +121,6 @@ void CSearchDialog::SetSearchDirectory(TCHAR *szSearchDirectory)
 		m_ACBDirectory.SetEditText(szSearchDirectory);
 }
 
-
 BOOL CSearchDialog::OnInitDialog()
 {
 	SetWindowLong(m_hDlg,GWL_STYLE, GetWindowLong(m_hDlg,GWL_STYLE)|WS_MINIMIZEBOX|WS_MAXIMIZEBOX);
@@ -453,17 +452,16 @@ void CSearchDialog::OnSearch()
 		if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_SYSTEM)==BST_CHECKED)
 			dwAttributes|=FILE_ATTRIBUTE_SYSTEM;
 
-		TCHAR szBaseDirectory[MAX_PATH*2];
+		// Save the filename pattern. If it is already in the list, move it to the first position
 		TCHAR szSearchPattern[MAX_PATH];
-		// Get the directory and filename and remove leading and trailing whitespace
-		m_ACBDirectory.GetEditText(szBaseDirectory,SIZEOF_ARRAY(szBaseDirectory));
-		PathRemoveBlanks(szBaseDirectory);
 		m_ACBFilename.GetEditText(szSearchPattern,SIZEOF_ARRAY(szSearchPattern));
 		PathRemoveBlanks(szSearchPattern);
-		// Save the filename pattern. If it is already in the list, move it to the first position
 		m_ACBFilename.AddItem(szSearchPattern,0);
 		m_ACBFilename.SetSelectedItem(0);
 		// Save the directory pattern. If it is already in the list, move it to the first position
+		TCHAR szBaseDirectory[MAX_PATH*2];
+		m_ACBDirectory.GetEditText(szBaseDirectory,SIZEOF_ARRAY(szBaseDirectory));
+		PathRemoveBlanks(szBaseDirectory);
 		m_ACBDirectory.AddItem(szBaseDirectory,0);
 		m_ACBDirectory.SetSelectedItem(0);
 

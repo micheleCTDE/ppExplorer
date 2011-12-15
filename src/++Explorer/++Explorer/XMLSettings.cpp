@@ -1329,16 +1329,17 @@ void Explorerplusplus::LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 					pChildNode->get_text(&bNodeValue);    
 					NXMLSettings::ReleaseNode(&pChildNode);
 
-					if(lstrcmpi(bNodeValue,_T("ColorRules")) == 0)
+					if (lstrcmpi(bNodeValue,_T("Search"))==0)
+						CSearchDialog::GetClassInstance().LoadXMLSettings(pNode);
+					else if (lstrcmpi(bNodeValue,_T("Filter"))==0)
+						CFilterDialog::GetClassInstance().LoadXMLSettings(pNode);
+
+					else if(lstrcmpi(bNodeValue,_T("ColorRules")) == 0)
 						CColorRuleDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("CustomizeColors")) == 0)
 						CCustomizeColorsDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
-					else if(lstrcmpi(bNodeValue,_T("Search")) == 0)
-						CSearchDialog::GetClassInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("MassRename")) == 0)
 						CMassRenameDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
-					else if(lstrcmpi(bNodeValue,_T("Filter")) == 0)
-						CFilterDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("SplitFile")) == 0)
 						CSplitFileDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("DestroyFiles")) == 0)
@@ -1369,9 +1370,10 @@ void Explorerplusplus::SaveStateToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::I
 	pXMLDom->createElement(_T("State"),&pe);
 
 	CSearchDialog::GetClassInstance().SaveXMLSettings(pXMLDom,pe);
+	CFilterDialog::GetClassInstance().SaveXMLSettings(pXMLDom,pe);
+
 	CSetFileAttributesDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CMassRenameDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
-	CFilterDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CColorRuleDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CCustomizeColorsDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CSplitFileDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);

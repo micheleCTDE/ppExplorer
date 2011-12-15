@@ -280,641 +280,576 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 	{
 		case IDM_FILE_NEWTAB:
 			CreateNewTab();
-			break;
+		break;
 
 		case IDM_FILE_CLOSETAB:
 			CloseTab(TabCtrl_GetCurSel(m_hTabCtrl));
-			break;
+		break;
 
 		case IDM_FILE_CLONEWINDOW:
 			OnCloneWindow();
-			break;
+		break;
 
 		case IDM_FILE_SAVESETTINGS:
 			SaveAllSettings();
-			break;
+		break;
 
 		case IDM_FILE_SAVEDIRECTORYLISTING:
 			OnSaveDirectoryListing();
-			break;
+		break;
 
 		case TOOLBAR_SHOWCOMMANDPROMPT:
 		case IDM_FILE_SHOWCOMMANDPROMPT:
 			StartCommandPrompt(m_CurrentDirectory);
-			break;
+		break;
 
 		case IDM_FILE_COPYFOLDERPATH:
 			CopyTextToClipboard(m_CurrentDirectory);
-			break;
+		break;
 
 		case IDM_FILE_COPYITEMPATH:
 			OnCopyItemPath();
-			break;
+		break;
 
 		case IDM_FILE_COPYUNIVERSALFILEPATHS:
 			OnCopyUniversalPaths();
-			break;
+		break;
 
 		case IDM_FILE_SETFILEATTRIBUTES:
 			OnSetFileAttributes();
-			break;
+		break;
 
 		case IDM_FILE_DELETE:
 			OnFileDelete();
-			break;
+		break;
 
 		case IDM_FILE_RENAME:
 		case IDA_FILE_RENAME:
 			OnFileRename(wParam);
-			break;
+		break;
 
 		case IDM_FILE_PROPERTIES:
 		case IDM_RCLICK_PROPERTIES:
 			OnShowFileProperties();
-			break;
+		break;
 
 		case IDM_FILE_EXIT:
 			SendMessage(hwnd,WM_CLOSE,0,0);
-			break;
+		break;
 
 		case IDM_EDIT_UNDO:
 			m_FileActionHandler.Undo();
-			break;
+		break;
 
 		case IDM_EDIT_PASTE:
 			OnPaste();
-			break;
+		break;
 
 		case IDM_EDIT_PASTESHORTCUT:
 			PasteLinksToClipboardFiles(m_CurrentDirectory);
-			break;
+		break;
 
 		case IDM_EDIT_PASTEHARDLINK:
 			PasteHardLinks(m_CurrentDirectory);
-			break;
+		break;
 
 		case IDM_EDIT_SELECTALL:
 			m_bCountingUp=TRUE;
 			NListView::SelectAllItems(m_hActiveListView,true);
 			SetFocus(m_hActiveListView);
-			break;
+		break;
 
 		case IDM_EDIT_INVERTSELECTION:
 			m_bInverted=TRUE;
 			m_nSelectedOnInvert = m_nSelected;
 			NListView::InvertSelection(m_hActiveListView);
 			SetFocus(m_hActiveListView);
-			break;
+		break;
 
 		case IDM_EDIT_SELECTALLSAMETYPE:
 			HighlightSimilarFiles(m_hActiveListView);
 			SetFocus(m_hActiveListView);
-			break;
+		break;
 
 		case IDM_EDIT_SELECTNONE:
 			m_bCountingDown = TRUE;
 			NListView::SelectAllItems(m_hActiveListView,false);
 			SetFocus(m_hActiveListView);
-			break;
+		break;
 
 		case IDM_EDIT_WILDCARDSELECTION:
-			{
-				CFilterDialog FilterDialog(g_hLanguageModule,IDD_FILTER,hwnd,this,CFilterDialog::SM_SELECT);
-				FilterDialog.ShowModalDialog();
-			}
-			break;
+			CFilterDialog::GetClassInstance(g_hLanguageModule,IDD_FILTER,hwnd,this,CFilterDialog::SM_SELECT).ShowModalDialog();
+		break;
 
 		case IDM_EDIT_WILDCARDDESELECT:
-			{
-				CFilterDialog FilterDialog(g_hLanguageModule,IDD_FILTER,hwnd,this,CFilterDialog::SM_DESELECT);
-				FilterDialog.ShowModalDialog();
-			}
-			break;
+			CFilterDialog::GetClassInstance(g_hLanguageModule,IDD_FILTER,hwnd,this,CFilterDialog::SM_DESELECT).ShowModalDialog();
+		break;
 
 		case IDM_EDIT_SHOWFILESLACK:
 			OnSaveFileSlack();
-			break;
+		break;
 
 		case IDM_VIEW_FOLDERS:
 			ToggleFolders();
-			break;
+		break;
 
 		case IDM_TOOLBARS_ADDRESSBAR:
 			m_bShowAddressBar = !m_bShowAddressBar;
 			ShowMainRebarBand(m_hAddressBar,m_bShowAddressBar);
 			AdjustFolderPanePosition();
 			ResizeWindows();
-			break;
+		break;
 
 		case IDM_TOOLBARS_MAINTOOLBAR:
 			m_bShowMainToolbar = !m_bShowMainToolbar;
 			ShowMainRebarBand(m_hMainToolbar,m_bShowMainToolbar);
 			AdjustFolderPanePosition();
 			ResizeWindows();
-			break;
+		break;
 
 		case IDM_TOOLBARS_BOOKMARKSTOOLBAR:
 			m_bShowBookmarksToolbar = !m_bShowBookmarksToolbar;
 			ShowMainRebarBand(m_hBookmarksToolbar,m_bShowBookmarksToolbar);
 			AdjustFolderPanePosition();
 			ResizeWindows();
-			break;
+		break;
 
 		case IDM_TOOLBARS_DRIVES:
 			m_bShowDrivesToolbar=!m_bShowDrivesToolbar;
 			ShowMainRebarBand(m_pDrivesToolbar->GetHWND(),m_bShowDrivesToolbar);
 			AdjustFolderPanePosition();
 			ResizeWindows();
-			break;
+		break;
 
 		case IDM_TOOLBARS_APPLICATIONTOOLBAR:
 			m_bShowApplicationToolbar = !m_bShowApplicationToolbar;
 			ShowMainRebarBand(m_hApplicationToolbar,m_bShowApplicationToolbar);
 			AdjustFolderPanePosition();
 			ResizeWindows();
-			break;
+		break;
 
 		case IDM_TOOLBARS_LOCKTOOLBARS:
 			OnLockToolbars();
-			break;
+		break;
 
 		case IDM_TOOLBARS_CUSTOMIZE:
 			SendMessage(m_hMainToolbar,TB_CUSTOMIZE,0,0);
-			break;
+		break;
 
 		case IDM_VIEW_EXTRALARGEICONS:
 			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_EXTRALARGEICONS);
-			break;
+		break;
 
 		case IDM_VIEW_LARGEICONS:
 			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_LARGEICONS);
-			break;
+		break;
 
 		case IDM_VIEW_ICONS:
 			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_ICONS);
-			break;
+		break;
 
 		case IDM_VIEW_SMALLICONS:
 			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_SMALLICONS);
-			break;
+		break;
 
 		case IDM_VIEW_LIST:
 			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_LIST);
-			break;
+		break;
 
 		case IDM_VIEW_DETAILS:
 			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_DETAILS);
-			break;
+		break;
 
 		case IDM_VIEW_THUMBNAILS:
 			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_THUMBNAILS);
-			break;
+		break;
 
 		case IDM_VIEW_TILES:
 			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_TILES);
-			break;
+		break;
 
 		case IDM_FILTER_CHANGEFILTER:
 			if (!m_pActiveShellBrowser->GetFilterStatus())
 				ToggleFilterStatus();  // Reapply last filter if the folder is not filtered
 			else
-			{
-				CFilterDialog FilterDialog(g_hLanguageModule,IDD_FILTER,hwnd,this,CFilterDialog::SM_FILTER);
-				FilterDialog.ShowModalDialog();
-			}
-			break;
+				CFilterDialog::GetClassInstance(g_hLanguageModule,IDD_FILTER,hwnd,this,CFilterDialog::SM_FILTER).ShowModalDialog();
+		break;
 
 		case IDM_FILTER_APPLYFILTER:
 			if (!m_pActiveShellBrowser->GetFilterStatus())
-			{
-				CFilterDialog FilterDialog(g_hLanguageModule,IDD_FILTER,hwnd,this,CFilterDialog::SM_FILTER);
-				FilterDialog.ShowModalDialog();
-			}
+				CFilterDialog::GetClassInstance(g_hLanguageModule,IDD_FILTER,hwnd,this,CFilterDialog::SM_FILTER).ShowModalDialog();
 			else
 				ToggleFilterStatus();  // If the folder is already filtered, remove the filter
-			break;
+		break;
 
 		case TOOLBAR_APPLYFILTER:
 			if(m_pActiveShellBrowser->GetFilterStatus())
-			{
-				// If the folder is already filtered, remove the filter
-				ToggleFilterStatus();
-			}
+				ToggleFilterStatus();		// If the folder is already filtered, remove the filter
 			else
 			{
 				/* If the folder is not filtered, 
 				- open the "set filter" dialog if CTRL is not pressed
 				- reapply the last filter is CTRL is pressed */
 				if(!(GetKeyState(VK_CONTROL) & 0x80))
-				{
-					CFilterDialog FilterDialog(g_hLanguageModule,IDD_FILTER,hwnd,this,CFilterDialog::SM_FILTER);
-					FilterDialog.ShowModalDialog();
-				}
+					CFilterDialog::GetClassInstance(g_hLanguageModule,IDD_FILTER,hwnd,this,CFilterDialog::SM_FILTER).ShowModalDialog();
 				else
-				{
 					ToggleFilterStatus();
-				}
 			}
-			break;
+		break;
 
 		case IDM_SORTBY_NAME:
 			OnSortBy(FSM_NAME);
-			break;
+		break;
 
 		case IDM_SORTBY_SIZE:
 			OnSortBy(FSM_SIZE);
-			break;
+		break;
 
 		case IDM_SORTBY_TYPE:
 			OnSortBy(FSM_TYPE);
-			break;
+		break;
 
 		case IDM_SORTBY_DATEMODIFIED:
 			OnSortBy(FSM_DATEMODIFIED);
-			break;
+		break;
 
 		case IDM_SORTBY_TOTALSIZE:
 			OnSortBy(FSM_TOTALSIZE);
-			break;
+		break;
 
 		case IDM_SORTBY_FREESPACE:
 			OnSortBy(FSM_FREESPACE);
-			break;
+		break;
 
 		case IDM_SORTBY_ATTRIBUTES:
 			OnSortBy(FSM_ATTRIBUTES);
-			break;
+		break;
 
 		case IDM_SORTBY_SHORTNAME:
 			OnSortBy(FSM_SHORTNAME);
-			break;
+		break;
 
 		case IDM_SORTBY_OWNER:
 			OnSortBy(FSM_OWNER);
-			break;
+		break;
 
 		case IDM_SORTBY_VIRTUALCOMMENTS:
 			OnSortBy(FSM_VIRTUALCOMMENTS);
-			break;
+		break;
 
 		case IDM_SORTBY_FILESYSTEM:
 			OnSortBy(FSM_FILESYSTEM);
-			break;
+		break;
 
 		case IDM_SORTBY_VIRTUALTYPE:
 			OnSortBy(FSM_VIRTUALTYPE);
-			break;
+		break;
 
 		case IDM_SORTBY_NUMPRINTERDOCUMENTS:
 			OnSortBy(FSM_NUMPRINTERDOCUMENTS);
-			break;
+		break;
 
 		case IDM_SORTBY_PRINTERSTATUS:
 			OnSortBy(FSM_PRINTERSTATUS);
-			break;
+		break;
 
 		case IDM_SORTBY_PRINTERCOMMENTS:
 			OnSortBy(FSM_PRINTERCOMMENTS);
-			break;
+		break;
 
 		case IDM_SORTBY_PRINTERLOCATION:
 			OnSortBy(FSM_PRINTERLOCATION);
-			break;
+		break;
 
 		case IDM_SORTBY_NETWORKADAPTER_STATUS:
 			OnSortBy(FSM_NETWORKADAPTER_STATUS);
-			break;
+		break;
 
 		case IDM_ARRANGEICONSBY_ASCENDING:
 			OnSortByAscending(true);
-			break;
+		break;
 
 		case IDM_ARRANGEICONSBY_DESCENDING:
 			OnSortByAscending(false);
-			break;
+		break;
 			
 		case IDM_ARRANGEICONSBY_AUTOARRANGE:
 			m_pActiveShellBrowser->ToggleAutoArrange();
-			break;
+		break;
 
 		case IDM_VIEW_REFRESH:
 			OnRefresh();
-			break;
+		break;
 
 		case IDM_VIEW_SELECT_DEFAULT_COLUMNS:
 			OnSelectDefaultColumns();
-			break;
+		break;
 
 		case IDM_VIEW_AUTOSIZECOLUMNS:
 			OnAutoSizeColumns();
-			break;
+		break;
 
 		case IDM_VIEW_SAVECOLUMNLAYOUTASDEFAULT:
-			{
-				/* Dump the columns from the current tab, and save
-				them as the default columns for the appropriate folder type.. */
-				IShellFolder *pShellFolder = NULL;
-				std::list<Column_t> ActiveColumnList;
-				LPITEMIDLIST pidl = NULL;
-				LPITEMIDLIST pidlDrives = NULL;
-				LPITEMIDLIST pidlControls = NULL;
-				LPITEMIDLIST pidlPrinters = NULL;
-				LPITEMIDLIST pidlConnections = NULL;
-				LPITEMIDLIST pidlNetwork = NULL;
+		{
+			// Dump the columns from the current tab, and save them as the default columns for the appropriate folder type.
+			std::list<Column_t> ActiveColumnList;
+			m_pActiveShellBrowser->ExportCurrentColumns(ActiveColumnList);
+			LPITEMIDLIST pidl,pidlDrives,pidlControls,pidlPrinters,pidlConnections,pidlNetwork;
+			pidl=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+			SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidlDrives);
+			SHGetFolderLocation(NULL,CSIDL_CONTROLS,NULL,0,&pidlControls);
+			SHGetFolderLocation(NULL,CSIDL_PRINTERS,NULL,0,&pidlPrinters);
+			SHGetFolderLocation(NULL,CSIDL_CONNECTIONS,NULL,0,&pidlConnections);
+			SHGetFolderLocation(NULL,CSIDL_NETWORK,NULL,0,&pidlNetwork);
 
-				m_pActiveShellBrowser->ExportCurrentColumns(ActiveColumnList);
+			IShellFolder *pShellFolder;
+			SHGetDesktopFolder(&pShellFolder);
+			if (pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlDrives)==0)
+				m_MyComputerColumnList=ActiveColumnList;
+			else if (pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlControls)==0)
+				m_ControlPanelColumnList=ActiveColumnList;
+			else if (pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlPrinters)==0)
+				m_PrintersColumnList=ActiveColumnList;
+			else if (pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlConnections)==0)
+				m_NetworkConnectionsColumnList=ActiveColumnList;
+			else if (pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlNetwork)==0)
+				m_MyNetworkPlacesColumnList=ActiveColumnList;
+			else
+				m_RealFolderColumnList=ActiveColumnList;
 
-				pidl = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-
-				SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidlDrives);
-				SHGetFolderLocation(NULL,CSIDL_CONTROLS,NULL,0,&pidlControls);
-				SHGetFolderLocation(NULL,CSIDL_PRINTERS,NULL,0,&pidlPrinters);
-				SHGetFolderLocation(NULL,CSIDL_CONNECTIONS,NULL,0,&pidlConnections);
-				SHGetFolderLocation(NULL,CSIDL_NETWORK,NULL,0,&pidlNetwork);
-
-				SHGetDesktopFolder(&pShellFolder);
-
-				if(pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlDrives) == 0)
-				{
-					m_MyComputerColumnList=ActiveColumnList;
-				}
-				else if(pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlControls) == 0)
-				{
-					m_ControlPanelColumnList=ActiveColumnList;
-				}
-				else if(pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlPrinters) == 0)
-				{
-					m_PrintersColumnList=ActiveColumnList;
-				}
-				else if(pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlConnections) == 0)
-				{
-					m_NetworkConnectionsColumnList=ActiveColumnList;
-				}
-				else if(pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlNetwork) == 0)
-				{
-					m_MyNetworkPlacesColumnList=ActiveColumnList;
-				}
-				else
-				{
-					m_RealFolderColumnList=ActiveColumnList;
-				}
-
-				pShellFolder->Release();
-				CoTaskMemFree(pidl);
-			}
-			break;
+			pShellFolder->Release();
+			CoTaskMemFree(pidl);
+		}
+		break;
 
 		case IDM_ACTIONS_NEWFOLDER:
 			OnCreateNewFolder();
-			break;
+		break;
 
 		case IDM_ACTIONS_MERGEFILES:
+		{
+			TCHAR szCurrentDirectory[MAX_PATH];
+			m_pActiveShellBrowser->QueryCurrentDirectory(MAX_PATH,szCurrentDirectory);
+			std::list<std::wstring>	FullFilenameList;
+			int iItem=-1;
+			while ((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
 			{
-				TCHAR szCurrentDirectory[MAX_PATH];
-				m_pActiveShellBrowser->QueryCurrentDirectory(MAX_PATH,szCurrentDirectory);
-
-				std::list<std::wstring>	FullFilenameList;
-				int iItem = -1;
-
-				while((iItem = ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED)) != -1)
-				{
-					TCHAR szFullFilename[MAX_PATH];
-					m_pActiveShellBrowser->QueryFullItemName(iItem,szFullFilename);
-					FullFilenameList.push_back(szFullFilename);
-				}
-
-				CMergeFilesDialog CMergeFilesDialog(g_hLanguageModule,IDD_MERGEFILES,
-					m_hContainer,szCurrentDirectory,FullFilenameList);
-
-				CMergeFilesDialog.ShowModalDialog();
+				TCHAR szFullFilename[MAX_PATH];
+				m_pActiveShellBrowser->QueryFullItemName(iItem,szFullFilename);
+				FullFilenameList.push_back(szFullFilename);
 			}
-			break;
+			CMergeFilesDialog CMergeFilesDialog(g_hLanguageModule,IDD_MERGEFILES,m_hContainer,szCurrentDirectory,FullFilenameList);
+			CMergeFilesDialog.ShowModalDialog();
+		}
+		break;
 
 		case IDM_ACTIONS_SPLITFILE:
+		{
+			int iSelected=ListView_GetNextItem(m_hActiveListView,-1,LVNI_SELECTED);
+			if (iSelected!=-1)
 			{
-				int iSelected = ListView_GetNextItem(m_hActiveListView,-1,LVNI_SELECTED);
-
-				if(iSelected != -1)
-				{
-					TCHAR szFullFilename[MAX_PATH];
-					m_pActiveShellBrowser->QueryFullItemName(iSelected,szFullFilename);
-
-					CSplitFileDialog SplitFileDialog(g_hLanguageModule,IDD_SPLITFILE,hwnd,szFullFilename);
-
-					SplitFileDialog.ShowModalDialog();
-				}
+				TCHAR szFullFilename[MAX_PATH];
+				m_pActiveShellBrowser->QueryFullItemName(iSelected,szFullFilename);
+				CSplitFileDialog SplitFileDialog(g_hLanguageModule,IDD_SPLITFILE,hwnd,szFullFilename);
+				SplitFileDialog.ShowModalDialog();
 			}
-			break;
+		}
+		break;
 
 		case IDM_ACTIONS_DESTROYFILES:
+		{
+			std::list<std::wstring>	FullFilenameList;
+			int iItem=-1;
+			while ((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
 			{
-				std::list<std::wstring>	FullFilenameList;
-				int iItem = -1;
-
-				while((iItem = ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED)) != -1)
-				{
-					TCHAR szFullFilename[MAX_PATH];
-					m_pActiveShellBrowser->QueryFullItemName(iItem,szFullFilename);
-					FullFilenameList.push_back(szFullFilename);
-				}
-
-				CDestroyFilesDialog CDestroyFilesDialog(g_hLanguageModule,IDD_DESTROYFILES,
-					m_hContainer,FullFilenameList);
-
-				CDestroyFilesDialog.ShowModalDialog();
+				TCHAR szFullFilename[MAX_PATH];
+				m_pActiveShellBrowser->QueryFullItemName(iItem,szFullFilename);
+				FullFilenameList.push_back(szFullFilename);
 			}
-			break;
+			CDestroyFilesDialog CDestroyFilesDialog(g_hLanguageModule,IDD_DESTROYFILES,m_hContainer,FullFilenameList);
+			CDestroyFilesDialog.ShowModalDialog();
+		}
+		break;
 
 		case IDM_GO_BACK:
 		case TOOLBAR_BACK:
 			OnBrowseBack();
-			break;
+		break;
 
 		case IDM_GO_FORWARD:
 		case TOOLBAR_FORWARD:
 			OnBrowseForward();
-			break;
+		break;
 
 		case IDM_GO_UPONELEVEL:
 			OnNavigateUp();
-			break;
+		break;
 
 		case IDM_GO_CONTROLPANEL:
 			GotoFolder(CSIDL_CONTROLS);
-			break;
+		break;
 
 		case IDM_GO_PRINTERS:
 			GotoFolder(CSIDL_PRINTERS);
-			break;
+		break;
 
 		case IDM_GO_MYNETWORKPLACES:
 			GotoFolder(CSIDL_NETWORK);
-			break;
+		break;
 
 		case IDM_GO_NETWORKCONNECTIONS:
 			GotoFolder(CSIDL_CONNECTIONS);
-			break;
+		break;
 
 		case IDM_BOOKMARKS_BOOKMARKTHISTAB:
-			{
-				AddBookmarkInfo_t abi;
-
-				abi.pContainer		= (void *)this;
-				abi.pParentBookmark	= NULL;
-				abi.pidlDirectory	= m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-
-				DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_ADD_BOOKMARK),
-					hwnd,BookmarkTabDlgProcStub,(LPARAM)&abi);
-
-				CoTaskMemFree(abi.pidlDirectory);
-
-				/* It's possible the dialog may have been cancelled or closed, but that the bookmarks
-				menu still needsto be updated. This is the case when (for example), a new bookmark 
-				folder is created, and the dialog is cancelled. */
-				InsertBookmarksIntoMenu();
-			}
-			break;
+		{
+			AddBookmarkInfo_t abi;
+			abi.pContainer=(void *)this;
+			abi.pParentBookmark=NULL;
+			abi.pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+			DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_ADD_BOOKMARK),hwnd,BookmarkTabDlgProcStub,(LPARAM)&abi);
+			CoTaskMemFree(abi.pidlDirectory);
+			/* It's possible the dialog may have been cancelled or closed, but that the bookmarks
+			menu still needsto be updated. This is the case when (for example), a new bookmark 
+			folder is created, and the dialog is cancelled. */
+			InsertBookmarksIntoMenu();
+		}
+		break;
 
 		case IDM_BOOKMARKS_ORGANIZEBOOKMARKS:
-			DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_ORGANIZE_BOOKMARKS),
-				m_hContainer,OrganizeBookmarksStub,(LPARAM)this);
-			break;
+			DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_ORGANIZE_BOOKMARKS),m_hContainer,OrganizeBookmarksStub,(LPARAM)this);
+		break;
 
 		case IDM_TOOLS_MAPNETWORKDRIVE:
 			WNetConnectionDialog(m_hContainer, RESOURCETYPE_DISK);
-			break;
+		break;
 
 		case IDM_TOOLS_DISCONNECTNETWORKDRIVE:
 			WNetDisconnectDialog(m_hContainer, RESOURCETYPE_DISK);
-			break;
+		break;
 
 		case IDM_TOOLS_SEARCH:
+		{
+			TCHAR szCurrentDirectory[MAX_PATH];
+			m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(szCurrentDirectory),szCurrentDirectory);
+			CSearchDialog& sd=CSearchDialog::GetClassInstance();
+			sd.SetSearchDirectory(szCurrentDirectory);
+			if (sd.m_hDlg)
 			{
-				TCHAR szCurrentDirectory[MAX_PATH];
-				m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(szCurrentDirectory),szCurrentDirectory);
-				CSearchDialog& sd=CSearchDialog::GetClassInstance();
-				sd.SetSearchDirectory(szCurrentDirectory);
-				if (sd.m_hDlg)
-				{
-					ShowWindow(sd.m_hDlg,SW_SHOW);
-					SetFocus(sd.m_hDlg);
-				}
-				else
-				{
-					sd.InitDialogParameters(g_hLanguageModule,IDD_SEARCH,hwnd,this);
-					sd.ShowModelessDialog();
-				}
+				ShowWindow(sd.m_hDlg,SW_SHOW);
+				SetFocus(sd.m_hDlg);
 			}
-			break;
+			else
+			{
+				sd.InitDialogParameters(g_hLanguageModule,IDD_SEARCH,hwnd,this);
+				sd.ShowModelessDialog();
+			}
+		}
+		break;
 
 		case IDM_TOOLS_CUSTOMIZECOLORS:
-			{
-				CCustomizeColorsDialog CustomizeColorsDialog(g_hLanguageModule,IDD_CUSTOMIZECOLORS,hwnd,&m_ColorRuleList);
-
-				CustomizeColorsDialog.ShowModalDialog();
-
-				/* Causes the active listview to redraw (therefore
-				applying any updated color schemes). */
-				InvalidateRect(m_hActiveListView,NULL,FALSE);
-			}
-			break;
+		{
+			CCustomizeColorsDialog CustomizeColorsDialog(g_hLanguageModule,IDD_CUSTOMIZECOLORS,hwnd,&m_ColorRuleList);
+			CustomizeColorsDialog.ShowModalDialog();
+			// Causes the active listview to redraw (therefore applying any updated color schemes)
+			InvalidateRect(m_hActiveListView,NULL,FALSE);
+		}
+		break;
 
 		case IDM_TOOLS_OPTIONS:
 			if (!g_hwndOptions)
 				OnShowOptions();
 			else
 				SetFocus(g_hwndOptions);
-			break;
+		break;
 
 		case IDM_HELP_ABOUT:
-			{
-				CAboutDialog AboutDialog(g_hLanguageModule,IDD_ABOUT,hwnd);
-				AboutDialog.ShowModalDialog();
-			}
-			break;
+		{
+			CAboutDialog AboutDialog(g_hLanguageModule,IDD_ABOUT,hwnd);
+			AboutDialog.ShowModalDialog();
+		}
+		break;
 
 		case IDA_NEXTTAB:
 			SelectAdjacentTab(true);
-			break;
+		break;
 
 		case IDA_PREVIOUSTAB:
 			SelectAdjacentTab(false);
-			break;
+		break;
 
 		case IDA_ADDRESSBAR:
 			SetFocus(m_hAddressBar);
-			break;
+		break;
 
 		case IDA_COMBODROPDOWN:
 			SetFocus(m_hAddressBar);
 			SendMessage(m_hAddressBar,CB_SHOWDROPDOWN,TRUE,0);
-			break;
+		break;
 
 		case IDA_PREVIOUSWINDOW:
 			OnPreviousWindow();
-			break;
+		break;
 
 		case IDA_NEXTWINDOW:
 			OnNextWindow();
-			break;
+		break;
 
 		case IDA_RCLICK:
 			OnIdaRClick();
-			break;
+		break;
 
 		case IDA_TAB_DUPLICATETAB:
 			OnDuplicateTab(m_iCurrTabNum);
-			break;
+		break;
 
 		case TOOLBAR_VIEWS:
 			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_DETAILS);
-			break;
+		break;
 
-		/* Messages from the context menu that
-		is used with the bookmarks toolbar. */
 		case IDM_BT_OPEN:
 			BookmarkToolbarOpenItem(m_iSelectedRClick,FALSE);
-			break;
+		break;
 
 		case IDM_BT_OPENINNEWTAB:
 			BookmarkToolbarOpenItem(m_iSelectedRClick,TRUE);
-			break;
+		break;
 
 		case IDM_BT_DELETE:
 			BookmarkToolbarDeleteItem(m_iSelectedRClick);
-			break;
+		break;
 
 		case IDM_BT_PROPERTIES:
 			BookmarkToolbarShowItemProperties(m_iSelectedRClick);
-			break;
+		break;
 
 		case IDM_BT_NEWBOOKMARK:
 			BookmarkToolbarNewBookmark(m_iSelectedRClick);
-			break;
+		break;
 
 		case IDM_BT_NEWFOLDER:
 			BookmarkToolbarNewFolder(m_iSelectedRClick);
-			break;
+		break;
 
 		case IDM_APP_OPEN:
 			ApplicationToolbarOpenItem(m_iSelectedRClick,EMPTY_STRING);
-			break;
+		break;
 
 		case IDM_APP_NEW:
 			ApplicationToolbarNewButton();
-			break;
+		break;
 
 		case IDM_APP_ADD_SEP:
 			ApplicationToolbarAddSeparator();
-			break;
+		break;
 
 		case IDM_APP_DELETE:
 			ApplicationToolbarDeleteItem(m_iSelectedRClick);
-			break;
+		break;
 
 		case IDM_APP_PROPERTIES:
 			ApplicationToolbarShowItemProperties(m_iSelectedRClick);
-			break;
+		break;
 	}
 
 	switch(HIWORD(wParam))
