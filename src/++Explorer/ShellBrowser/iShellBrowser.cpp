@@ -77,7 +77,7 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 	m_bApplyFilter				=FALSE;
 	m_bFilterCaseSensitive=false;
 	m_bFilterUseRegex			=false;
-	m_bFilterUseStarFilenamePattern=true;
+	m_bFilterUseStarPattern=true;
 
 	/* Internal state. */
 	m_bColumnsPlaced		=false;
@@ -347,14 +347,14 @@ HRESULT CShellBrowser::InitializeDragDropHelpers(void)
 
 void CShellBrowser::SetUserOptions(InitialSettings_t *is)
 {
-	m_bAutoArrange				=is->bAutoArrange;
-	m_bSortAscending			=is->bSortAscending;
-	m_SortMode						=is->SortMode;
-	m_ViewMode						=is->ViewMode;
-	m_bApplyFilter				=is->bApplyFilter;
+	m_bAutoArrange=is->bAutoArrange;
+	m_bSortAscending=is->bSortAscending;
+	m_SortMode=is->SortMode;
+	m_ViewMode=is->ViewMode;
+	m_bApplyFilter=is->bApplyFilter;
 	m_bFilterCaseSensitive=is->bFilterCaseSensitive;
-	m_bFilterUseRegex			=is->bFilterUseRegex;
-	m_bFilterUseStarFilenamePattern=is->bFilterUseStarFilenamePattern;
+	m_bFilterUseRegex=is->bFilterUseRegex;
+	m_bFilterUseStarPattern=is->bFilterUseStarPattern;
 
 	StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),is->szFilterPattern);
 
@@ -497,20 +497,15 @@ void CShellBrowser::UpdateFileSelectionInfo(int iCacheIndex,BOOL Selected)
 	}
 }
 
-BOOL CShellBrowser::IsFilenameFiltered(TCHAR *FileName) const
+bool CShellBrowser::FilenameMatchPattern(TCHAR *FileName) const
 {
-	if (m_bFilterUseRegex)
-	{
-		if (regex_match(FileName,m_rxFilterPattern))
-			return FALSE;
-	}
-	else
-	{
-		if (CheckWildcardMatch(m_szFilterPattern,FileName,m_bFilterCaseSensitive,m_bFilterUseStarFilenamePattern))
-			return FALSE;
-	}
+	if (lstrcmp(m_szFilterPattern,EMPTY_STRING)==0)
+		return false;
 
-	return TRUE;
+	if (m_bFilterUseRegex)
+		return regex_match(FileName,m_rxFilterPattern);
+	else
+		return CheckWildcardMatch(m_szFilterPattern,FileName,m_bFilterCaseSensitive,m_bFilterUseStarPattern);
 }
 
 int CShellBrowser::QueryDisplayName(int iItem,UINT BufferSize,TCHAR *Buffer)
@@ -1363,7 +1358,8 @@ void CShellBrowser::FilterItems(void)
 		lvItem.iSubItem=0;
 		ListView_GetItem(m_hListView,&lvItem);
 
-		if(IsFilenameFiltered(m_pExtraItemInfo[(int)lvItem.lParam].szDisplayName))
+		// If the filename diesn't matches the filter pattern, it has to be hidden
+		if (!FilenameMatchPattern(m_pExtraItemInfo[(int)lvItem.lParam].szDisplayName))
 			FilterItem(i,(int)lvItem.lParam);
 	}
 
@@ -1372,29 +1368,15 @@ void CShellBrowser::FilterItems(void)
 
 void CShellBrowser::FilterItem(int iItem,int iItemInternal)
 {
-	ULARGE_INTEGER	ulFileSize;
+	ULARGE_INTEGER ulFileSize;
+	ulFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
+	ulFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
+	m_ulTotalDirSize.QuadPart-=ulFileSize.QuadPart;
+	if (ListView_GetItemState(m_hListView,iItem,LVIS_SELECTED)==LVIS_SELECTED)
+		m_ulFileSelectionSize.QuadPart-=ulFileSize.QuadPart;
 
-	if(ListView_GetItemState(m_hListView,iItem,LVIS_SELECTED)
-		== LVIS_SELECTED)
-	{
-		ulFileSize.LowPart = m_pwfdFiles[iItemInternal].nFileSizeLow;
-		ulFileSize.HighPart = m_pwfdFiles[iItemInternal].nFileSizeHigh;
-
-		m_ulFileSelectionSize.QuadPart -= ulFileSize.QuadPart;
-	}
-
-	/* Take the file size of the removed file away from the total
-	directory size. */
-	ulFileSize.LowPart = m_pwfdFiles[iItemInternal].nFileSizeLow;
-	ulFileSize.HighPart = m_pwfdFiles[iItemInternal].nFileSizeHigh;
-
-	m_ulTotalDirSize.QuadPart -= ulFileSize.QuadPart;
-
-	/* Remove the item from the m_hListView. */
 	ListView_DeleteItem(m_hListView,iItem);
-
 	m_nTotalItems--;
-
 	m_FilteredItemsList.push_back(iItemInternal);
 }
 
@@ -1404,7 +1386,7 @@ void CShellBrowser::DetermineFolderVirtual(LPITEMIDLIST pidlDirectory)
 	m_bVirtualFolder=!SHGetPathFromIDList(pidlDirectory,szParsingPath);
 }
 
-void CShellBrowser::SetFilterPattern(TCHAR *szFilterPattern)
+bool CShellBrowser::SetFilterPattern(TCHAR *szFilterPattern)
 {
 	StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),szFilterPattern);
 
@@ -1419,8 +1401,11 @@ void CShellBrowser::SetFilterPattern(TCHAR *szFilterPattern)
 		}
 		catch (...)
 		{
+			StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),EMPTY_STRING);
+			return false;
 		}
 	}
+	return true;
 }
 
 void CShellBrowser::GetFilterPattern(TCHAR *szFilterPattern,int cchMax)

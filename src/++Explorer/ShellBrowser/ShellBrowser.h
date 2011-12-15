@@ -64,7 +64,7 @@ struct InitialSettings_t
 	BOOL	bApplyFilter;
 	bool	bFilterCaseSensitive;
 	bool	bFilterUseRegex;
-	bool  bFilterUseStarFilenamePattern;
+	bool  bFilterUseStarPattern;
 	BOOL	bForceSize;
 	TCHAR	szFilterPattern[512];
 
@@ -301,7 +301,7 @@ public:
 
 	/* Filtering. */
 	void				GetFilterPattern(TCHAR *szFilterPattern,int cchMax);
-	void				SetFilterPattern(TCHAR *szFilterPattern);
+	bool				SetFilterPattern(TCHAR *szFilterPattern);
 	BOOL				GetFilterStatus(void);
 	void				ApplyFilter(BOOL bFilterStatus);
 
@@ -327,20 +327,22 @@ public:
 	BOOL				RemoveFromFolderQueue(int *iItem);
 
 	/* Listview sorting. */
-	int					SortItems(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByName(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortBySize(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByType(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByDateModified(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL bTotalSize);
-	int CALLBACK		SortByShortName(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByOwner(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK		SortByVirtualType(LPARAM lParam1,LPARAM lParam2);
+	int						SortItems(LPARAM lParam1,LPARAM lParam2);
+	int CALLBACK	SortByName(LPARAM lParam1,LPARAM lParam2);
+	int CALLBACK	SortBySize(LPARAM lParam1,LPARAM lParam2);
+	int CALLBACK	SortByType(LPARAM lParam1,LPARAM lParam2);
+	int CALLBACK	SortByDateModified(LPARAM lParam1,LPARAM lParam2);
+	int CALLBACK	SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL bTotalSize);
+	int CALLBACK	SortByShortName(LPARAM lParam1,LPARAM lParam2);
+	int CALLBACK	SortByOwner(LPARAM lParam1,LPARAM lParam2);
+	int CALLBACK	SortByVirtualType(LPARAM lParam1,LPARAM lParam2);
+	int CALLBACK	SortTemporary(LPARAM lParam1,LPARAM lParam2);
 
-	int CALLBACK		SortTemporary(LPARAM lParam1,LPARAM lParam2);
+	/* Filtering support. */
+	bool				FileToBeFiltered(int iItemInternal) const;
+	bool				FilenameMatchPattern(TCHAR *FileName) const;
 
 	void				SetTerminationStatus(void);
-
 	void				ColumnClicked(int iClickedColumn);
 	void				QueryCurrentSortModes(std::list<int> *pSortModes);
 	void				SetResourceModule(HINSTANCE hResourceModule);
@@ -364,7 +366,7 @@ public:
 	bool				m_bVirtualFolder;
 	bool				m_bFilterCaseSensitive;
 	bool				m_bFilterUseRegex;
-	bool				m_bFilterUseStarFilenamePattern;
+	bool				m_bFilterUseStarPattern;
 	bool				m_bAutoArrange;
 	bool				m_bNotifiedOfTermination;
 	int					m_nTotalItems;
@@ -436,8 +438,6 @@ private:
 	int					DetermineRelativeItemPositions(LPARAM lParam1,LPARAM lParam2);
 
 	/* Filtering support. */
-	bool				IsFileFiltered(int iItemInternal) const;
-	BOOL				IsFilenameFiltered(TCHAR *FileName) const;
 	void				FilterItems(void);
 	void				FilterItem(int iItem,int iItemInternal);
 	void				UnfilterAllItems(void);

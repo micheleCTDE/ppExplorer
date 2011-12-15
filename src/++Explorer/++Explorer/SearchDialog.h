@@ -26,7 +26,7 @@ class CSearch : public CReferenceCount
 public:
 	
 	CSearch(HWND hDlg,TCHAR *szBaseDirectory,TCHAR *szPattern,DWORD dwAttributes,BOOL bUseRegularExpressions,
-		    BOOL bCaseInsensitive,BOOL bSearchSubFolders, BOOL bUseStarFilenamePattern);
+		    BOOL bCaseInsensitive,BOOL bSearchSubFolders, BOOL bUseStarPattern);
 	~CSearch();
 
 	void				StartSearching();
@@ -45,7 +45,7 @@ private:
 	BOOL				m_bUseRegularExpressions;
 	BOOL				m_bCaseInsensitive;
 	BOOL				m_bSearchSubFolders;
-	BOOL				m_bUseStarFilenamePattern;
+	BOOL				m_bUseStarPattern;
 
 	std::wregex	m_rxPattern;
 
@@ -160,7 +160,7 @@ private:
 	BOOL m_bSearchSubFolders;
 	BOOL m_bUseRegularExpressions;
 	BOOL m_bCaseInsensitive;
-	BOOL m_bUseStarFilenamePattern;
+	BOOL m_bUseStarPattern;
 	BOOL m_bDirectory;
 	BOOL m_bHidden;
 	BOOL m_bReadOnly;

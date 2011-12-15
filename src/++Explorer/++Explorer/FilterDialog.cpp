@@ -68,8 +68,8 @@ BOOL CFilterDialog::OnInitDialog()
 		CheckDlgButton(m_hDlg,IDC_FILTERS_CASESENSITIVE,BST_CHECKED);
 	if (m_pexpp->m_pActiveShellBrowser->m_bFilterUseRegex)
 		CheckDlgButton(m_hDlg,IDC_FILTERS_USEREGEX,BST_CHECKED);
-	if (m_pexpp->m_pActiveShellBrowser->m_bFilterUseStarFilenamePattern)
-		CheckDlgButton(m_hDlg,IDC_FILTERS_USE_STAR_FILENAME_PATTERN,BST_CHECKED);
+	if (m_pexpp->m_pActiveShellBrowser->m_bFilterUseStarPattern)
+		CheckDlgButton(m_hDlg,IDC_FILTERS_USESTARPATTERN,BST_CHECKED);
 
 	m_pfdps->RestoreDialogPosition(m_hDlg,true);
 	return 0;
@@ -151,10 +151,12 @@ BOOL CFilterDialog::OnDestroy()
 
 void CFilterDialog::OnOk()
 {
+	m_pexpp->m_pActiveShellBrowser->m_bFilterCaseSensitive=IsDlgButtonChecked(m_hDlg,IDC_FILTERS_CASESENSITIVE)==BST_CHECKED;
+	m_pexpp->m_pActiveShellBrowser->m_bFilterUseRegex=IsDlgButtonChecked(m_hDlg,IDC_FILTERS_USEREGEX)==BST_CHECKED;
+	m_pexpp->m_pActiveShellBrowser->m_bFilterUseStarPattern=IsDlgButtonChecked(m_hDlg,IDC_FILTERS_USESTARPATTERN)==BST_CHECKED;
+
 	TCHAR szPattern[512];
-
 	GetDlgItemText(m_hDlg,IDC_FILTER_COMBOBOX,szPattern,SIZEOF_ARRAY(szPattern));
-
 	if (lstrcmp(szPattern,EMPTY_STRING)!=0)
 	{
 		// Save the pattern. If it is already in the list, move the pattern to the first position
@@ -181,38 +183,34 @@ void CFilterDialog::OnOk()
 			m_pfdps->m_FilterList.push_front(szPattern);
 		}
 
-		switch (m_SelectMode)
+		if (m_pexpp->m_pActiveShellBrowser->SetFilterPattern(szPattern))
 		{
-			case SM_FILTER:
-				// MICHELE : to be reviewed to handle wildselect as well
-				m_pexpp->m_pActiveShellBrowser->m_bFilterCaseSensitive=IsDlgButtonChecked(m_hDlg,IDC_FILTERS_CASESENSITIVE)==BST_CHECKED;
-				m_pexpp->m_pActiveShellBrowser->m_bFilterUseRegex=IsDlgButtonChecked(m_hDlg,IDC_FILTERS_USEREGEX)==BST_CHECKED;
-				m_pexpp->m_pActiveShellBrowser->m_bFilterUseStarFilenamePattern=
-																										IsDlgButtonChecked(m_hDlg,IDC_FILTERS_USE_STAR_FILENAME_PATTERN)==BST_CHECKED;
-
-				m_pexpp->m_pActiveShellBrowser->SetFilterPattern(szPattern);
-				m_pexpp->m_pActiveShellBrowser->ApplyFilter(TRUE);
-				// Needed. Otherwise after applying a new filter on an already filtered folder, the file details are not shown
-				m_pexpp->RefreshTab(m_pexpp->m_iCurrTabId); 
+			switch (m_SelectMode)
+			{
+				case SM_FILTER:
+					m_pexpp->m_pActiveShellBrowser->ApplyFilter(TRUE);
+					// Needed. Otherwise after applying a new filter on an already filtered folder, the file details are not shown
+					m_pexpp->RefreshTab(m_pexpp->m_iCurrTabId); 
 				break;
 
-			case SM_SELECT:
-			case SM_DESELECT:
-				HWND hListView=m_pexpp->m_hActiveListView;
-				int nItems=ListView_GetItemCount(hListView);
-				for (int i=0; i<nItems; i++)
-				{
-					TCHAR szFilename[MAX_PATH];
-					m_pexpp->m_pActiveShellBrowser->QueryDisplayName(i,SIZEOF_ARRAY(szFilename),szFilename);
-					if (CheckWildcardMatch(szPattern,szFilename,false,false))
+				case SM_SELECT:
+				case SM_DESELECT:
+					HWND hListView=m_pexpp->m_hActiveListView;
+					int nItems=ListView_GetItemCount(hListView);
+					for (int i=0; i<nItems; i++)
 					{
-						if (m_SelectMode==SM_SELECT)
-							NListView::SelectItem(hListView,i,true);
-						else
-							NListView::SelectItem(hListView,i,false); // Deselect
+						TCHAR szFilename[MAX_PATH];
+						m_pexpp->m_pActiveShellBrowser->QueryDisplayName(i,SIZEOF_ARRAY(szFilename),szFilename);
+						if (m_pexpp->m_pActiveShellBrowser->FilenameMatchPattern(szFilename)) 
+						{
+							if (m_SelectMode==SM_SELECT)
+								NListView::SelectItem(hListView,i,true);
+							else
+								NListView::SelectItem(hListView,i,false); // Deselect
+						}
 					}
-				}
 				break;
+			}
 		}
 	}
 

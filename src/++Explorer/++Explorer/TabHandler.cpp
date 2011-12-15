@@ -90,7 +90,7 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 		is.bApplyFilter				 =FALSE;
 		is.bFilterCaseSensitive=false;
 		is.bFilterUseRegex		 =false;
-		is.bFilterUseStarFilenamePattern=true;
+		is.bFilterUseStarPattern=true;
 		StringCchCopy(is.szFilterPattern,SIZEOF_ARRAY(is.szFilterPattern),EMPTY_STRING);
 
 		is.pControlPanelColumnList			=&m_ControlPanelColumnList;
@@ -266,17 +266,10 @@ void Explorerplusplus::CloseTab(const int TabNum)
 
 void Explorerplusplus::RefreshTab(int iTabId)
 {
-	LPITEMIDLIST pidlDirectory = NULL;
-	HRESULT hr;
-
-	pidlDirectory = m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
-
-	hr = m_pShellBrowser[iTabId]->BrowseFolder(pidlDirectory,
-		SBSP_SAMEBROWSER|SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
-
-	if(SUCCEEDED(hr))
+	LPITEMIDLIST pidlDirectory=m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
+	HRESULT hr=m_pShellBrowser[iTabId]->BrowseFolder(pidlDirectory,SBSP_SAMEBROWSER|SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
+	if (SUCCEEDED(hr))
 		OnDirChanged(iTabId);
-
 	CoTaskMemFree(pidlDirectory);
 }
 
@@ -285,11 +278,9 @@ void Explorerplusplus::RefreshCurrentTab()
 	RefreshTab(m_iCurrTabId);
 }
 
-LRESULT CALLBACK TabSubclassProcStub(HWND hwnd,UINT uMsg,
-WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
+LRESULT CALLBACK TabSubclassProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
-	Explorerplusplus *pContainer = (Explorerplusplus *)dwRefData;
-
+	Explorerplusplus *pContainer=(Explorerplusplus*)dwRefData;
 	return pContainer->TabSubclassProc(hwnd,uMsg,wParam,lParam);
 }
 

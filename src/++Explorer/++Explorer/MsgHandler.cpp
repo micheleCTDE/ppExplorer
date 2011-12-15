@@ -4,7 +4,6 @@
 #include "../Helper/ShellHelper.h"
 #include "../Helper/RegistrySettings.h"
 #include "++Explorer.h"
-#include "WildcardSelectDialog.h"
 
 
 UINT DirectoryWatchFlags	=	FILE_NOTIFY_CHANGE_FILE_NAME|FILE_NOTIFY_CHANGE_SIZE|

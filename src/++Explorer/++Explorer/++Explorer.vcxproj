@@ -298,7 +298,6 @@
     <ClCompile Include="TabDropHandler.cpp" />
     <ClCompile Include="TabHandler.cpp" />
     <ClCompile Include="TreeViewHandler.cpp" />
-    <ClCompile Include="WildcardSelectDialog.cpp" />
     <ClCompile Include="WindowHandler.cpp" />
     <ClCompile Include="WinMain.cpp" />
     <ClCompile Include="XMLSettings.cpp">
@@ -329,7 +328,6 @@
     <ClInclude Include="SetFileAttributesDialog.h" />
     <ClInclude Include="SplitFileDialog.h" />
     <ClInclude Include="stdafx.h" />
-    <ClInclude Include="WildcardSelectDialog.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="res\++Explorer Small.ico" />

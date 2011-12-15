@@ -297,7 +297,6 @@ private:
 	friend class CDrivesToolbar;
 	friend class CFilterDialog;
 	friend class CSearchDialog;
-	friend class CWildcardSelectDialog;
 	friend class CSetDefaultColumnsDialog;
 
 	int						m_iRefCount;

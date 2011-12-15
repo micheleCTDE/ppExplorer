@@ -37,8 +37,8 @@ HRESULT CShellBrowser::BrowseFolder(TCHAR *szPath,UINT wFlags)
 
 HRESULT CShellBrowser::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 {
-	TCHAR			szParsingPath[MAX_PATH];
-	BOOL			StoreHistory = TRUE;
+	TCHAR	szParsingPath[MAX_PATH];
+	BOOL StoreHistory=TRUE;
 
 	LPITEMIDLIST pidl=ILClone(pidlDirectory);
 	HRESULT hr=ParsePath(&pidl,wFlags,&StoreHistory);  // The path may not be absolute
@@ -142,7 +142,7 @@ void CShellBrowser::InsertAwaitingItems()
 
 	for(auto itr = m_AwaitingAddList.begin();itr != m_AwaitingAddList.end();itr++)
 	{
-		if (!IsFileFiltered(itr->iItemInternal))
+		if (!FileToBeFiltered(itr->iItemInternal))
 		{
 			lv.iItem	= itr->iItem;
 			lv.pszText	= m_pExtraItemInfo[itr->iItemInternal].szDisplayName;
@@ -259,9 +259,10 @@ void CShellBrowser::InsertAwaitingItems()
 	m_nAwaitingAdd = 0;
 }
 
-bool CShellBrowser::IsFileFiltered(int iItemInternal) const
+bool CShellBrowser::FileToBeFiltered(int iItemInternal) const
 {
-	if (m_bApplyFilter && IsFilenameFiltered(m_pExtraItemInfo[iItemInternal].szDisplayName))
+	// If the filename matches the filter pattern, it has to be shown
+	if (m_bApplyFilter && !FilenameMatchPattern(m_pExtraItemInfo[iItemInternal].szDisplayName))
 		return true;
 	// Hides $RECYCLE.BIN folder
 	if (lstrcmpi(m_pExtraItemInfo[iItemInternal].szDisplayName,_T("$RECYCLE.BIN"))==0 ||

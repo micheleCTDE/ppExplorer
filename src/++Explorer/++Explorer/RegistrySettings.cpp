@@ -1,20 +1,6 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: Settings.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Saves and loads all main program settings.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "++Explorer.h"
 #include "SearchDialog.h"
-#include "WildcardSelectDialog.h"
 #include "SetFileAttributesDialog.h"
 #include "MassRenameDialog.h"
 #include "FilterDialog.h"
@@ -351,14 +337,10 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 		{
 			TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
 
-			StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),
-				_T("%d"),i);
+			StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%d"),i);
+			ReturnValue=RegCreateKeyEx(hKey,szItemKey,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hTabKey,&Disposition);
 
-			ReturnValue = RegCreateKeyEx(hKey,szItemKey,0,NULL,
-				REG_OPTION_NON_VOLATILE,KEY_WRITE,
-				NULL,&hTabKey,&Disposition);
-
-			if(ReturnValue == ERROR_SUCCESS)
+			if (ReturnValue==ERROR_SUCCESS)
 			{
 				pidlDirectory = m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
 				RegSetValueEx(hTabKey,_T("Directory"),0,REG_BINARY,
@@ -376,7 +358,7 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("ApplyFilter"),m_pShellBrowser[(int)tcItem.lParam]->GetFilterStatus());
 				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("FilterCaseSensitive"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterCaseSensitive);
 				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("FilterUseRegex"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseRegex);
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("FilterUseStarFilenamePattern"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseStarFilenamePattern);
+				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("FilterUseStarPattern"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseStarPattern);
 				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("AutoArrange"),m_pShellBrowser[(int)tcItem.lParam]->m_bAutoArrange);
 
 				TCHAR szFilterPattern[512];
@@ -450,7 +432,7 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 			NRegistrySettings::ReadDwordFromRegistry(hTabKey,_T("ApplyFilter"),(LPDWORD)&Settings.bApplyFilter);
 			NRegistrySettings::ReadDwordFromRegistry(hTabKey,_T("FilterCaseSensitive"),(LPDWORD)&Settings.bFilterCaseSensitive);
 			NRegistrySettings::ReadDwordFromRegistry(hTabKey,_T("FilterUseRegex"),(LPDWORD)&Settings.bFilterUseRegex);
-			NRegistrySettings::ReadDwordFromRegistry(hTabKey,_T("FilterUseStarFilenamePattern"),(LPDWORD)&Settings.bFilterUseStarFilenamePattern);
+			NRegistrySettings::ReadDwordFromRegistry(hTabKey,_T("FilterUseStarPattern"),(LPDWORD)&Settings.bFilterUseStarPattern);
 			NRegistrySettings::ReadDwordFromRegistry(hTabKey,_T("AutoArrange"),(LPDWORD)&Settings.bAutoArrange);
 			NRegistrySettings::ReadStringFromRegistry(hTabKey,_T("FilterPattern"),Settings.szFilterPattern,SIZEOF_ARRAY(Settings.szFilterPattern));
 
@@ -858,7 +840,6 @@ void Explorerplusplus::SaveStateToRegistry(void)
 		SaveOrganizeBookmarksStateToRegistry(hKey);
 
 		CSearchDialog::GetClassInstance().SaveRegistrySettings(hKey);
-		CWildcardSelectDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CSetFileAttributesDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CMassRenameDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CFilterDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
@@ -932,7 +913,6 @@ void Explorerplusplus::LoadStateFromRegistry(void)
 		LoadOrganizeBookmarksStateFromRegistry(hKey);
 
 		CSearchDialog::GetClassInstance().LoadRegistrySettings(hKey);
-		CWildcardSelectDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CSetFileAttributesDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CMassRenameDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CFilterDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);

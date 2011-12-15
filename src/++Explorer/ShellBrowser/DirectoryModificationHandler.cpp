@@ -507,7 +507,7 @@ void CShellBrowser::RenameItem(int iItemInternal,TCHAR *szNewFileName)
 						/* Update the item in the listview. */
 						ListView_SetItem(m_hListView,&lvItem);
 
-						if (IsFileFiltered(iItemInternal))
+						if (FileToBeFiltered(iItemInternal))
 							FilterItem(iItem,iItemInternal);
 					}
 

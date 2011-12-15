@@ -61,9 +61,6 @@
     <ClCompile Include="ColorRuleDialog.cpp">
       <Filter>Source Files\Dialogs</Filter>
     </ClCompile>
-    <ClCompile Include="WildcardSelectDialog.cpp">
-      <Filter>Source Files\Dialogs</Filter>
-    </ClCompile>
     <ClCompile Include="AddressBarHandler.cpp">
       <Filter>Source Files\Handlers</Filter>
     </ClCompile>
@@ -149,9 +146,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="SearchDialog.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="WildcardSelectDialog.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="SetFileAttributesDialog.h">

@@ -1,7 +1,6 @@
 #include "stdafx.h"
 #include "++Explorer.h"
 #include "SearchDialog.h"
-#include "WildcardSelectDialog.h"
 #include "MassRenameDialog.h"
 #include "FilterDialog.h"
 #include "ColorRuleDialog.h"
@@ -476,8 +475,8 @@ void Explorerplusplus::SaveTabSettingsToXMLnternal(MSXML2::IXMLDOMDocument *pXML
 
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilterUseRegex"),
 			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseRegex));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilterUseStarFilenamePattern"),
-			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseStarFilenamePattern));
+		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilterUseStarPattern"),
+			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseStarPattern));
 
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("SortAscending"),
 			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->m_bSortAscending));
@@ -1336,8 +1335,6 @@ void Explorerplusplus::LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 						CCustomizeColorsDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("Search")) == 0)
 						CSearchDialog::GetClassInstance().LoadXMLSettings(pNode);
-					else if(lstrcmpi(bNodeValue,_T("WildcardSelect")) == 0)
-						CWildcardSelectDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("MassRename")) == 0)
 						CMassRenameDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("Filter")) == 0)
@@ -1372,7 +1369,6 @@ void Explorerplusplus::SaveStateToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::I
 	pXMLDom->createElement(_T("State"),&pe);
 
 	CSearchDialog::GetClassInstance().SaveXMLSettings(pXMLDom,pe);
-	CWildcardSelectDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CSetFileAttributesDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CMassRenameDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CFilterDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
@@ -1609,9 +1605,9 @@ InitialSettings_t *pSettings)
 	{
 		pSettings->bFilterUseRegex = NXMLSettings::DecodeBoolValue(wszValue);
 	}
-	else if(lstrcmp(wszName,_T("FilterUseStarFilenamePattern")) == 0)
+	else if(lstrcmp(wszName,_T("FilterUseStarPattern")) == 0)
 	{
-		pSettings->bFilterUseStarFilenamePattern = NXMLSettings::DecodeBoolValue(wszValue);
+		pSettings->bFilterUseStarPattern = NXMLSettings::DecodeBoolValue(wszValue);
 	}
 	else if(lstrcmp(wszName,_T("SortAscending")) == 0)
 	{

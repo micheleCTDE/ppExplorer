@@ -21,8 +21,8 @@
 #define REG_SEARCH_COLUMN_WIDTH_3			_T("ColumnWidth3")
 #define REG_SEARCH_SUB_FOLDERS				_T("SearchSubFolders")
 #define REG_SEARCH_USE_REGEX					_T("UseRegularExpressions")
-#define REG_SEARCH_CASE_INSENSITIVE		_T("CaseInsensitive")
-#define REG_SEARCH_USESTARTFILENAME		_T("UseStarFilenamePattern")
+#define REG_SEARCH_CASEINSENSITIVE		_T("CaseInsensitive")
+#define REG_SEARCH_USESTARPATTERN			_T("UseStarPattern")
 #define REG_SEARCH_ATTR_DIRECTORY			_T("Attr_Directory")
 #define REG_SEARCH_ATTR_HIDDEN				_T("Attr_Hidden")
 #define REG_SEARCH_ATTR_READONLY			_T("Attr_ReadOnly")
@@ -64,7 +64,7 @@ CSearchDialog::CSearchDialog() : CDialogSettings(SETTINGS_KEY)
 	m_bSearchSubFolders=TRUE;
 	m_bUseRegularExpressions=FALSE;
 	m_bCaseInsensitive=FALSE;
-	m_bUseStarFilenamePattern=FALSE;
+	m_bUseStarPattern=FALSE;
 	m_bDirectory=FALSE;
 	m_bHidden=FALSE;
 	m_bReadOnly=FALSE;
@@ -179,7 +179,7 @@ BOOL CSearchDialog::OnInitDialog()
 	lCheckDlgButton(m_hDlg,IDC_CHECK_SEARCHSUBFOLDERS,m_bSearchSubFolders);
 	lCheckDlgButton(m_hDlg,IDC_CHECK_CASEINSENSITIVE,m_bCaseInsensitive);
 	lCheckDlgButton(m_hDlg,IDC_CHECK_USEREGULAREXPRESSIONS,m_bUseRegularExpressions);
-	lCheckDlgButton(m_hDlg,IDC_CHECK_USE_STAR_FILENAME_PATTERN,m_bUseStarFilenamePattern);
+	lCheckDlgButton(m_hDlg,IDC_CHECK_USE_STARPATTERN,m_bUseStarPattern);
 
 	if (m_bStateSaved)
 	{
@@ -442,7 +442,7 @@ void CSearchDialog::OnSearch()
 		BOOL bSearchSubFolders=IsDlgButtonChecked(m_hDlg,IDC_CHECK_SEARCHSUBFOLDERS)==BST_CHECKED;
 		BOOL bUseRegularExpressions=IsDlgButtonChecked(m_hDlg,IDC_CHECK_USEREGULAREXPRESSIONS)==BST_CHECKED;
 		BOOL bCaseInsensitive=IsDlgButtonChecked(m_hDlg,IDC_CHECK_CASEINSENSITIVE)==BST_CHECKED;
-		BOOL bUseStarFilenamePattern=IsDlgButtonChecked(m_hDlg,IDC_CHECK_USE_STAR_FILENAME_PATTERN)==BST_CHECKED;
+		BOOL bUseStarPattern=IsDlgButtonChecked(m_hDlg,IDC_CHECK_USE_STARPATTERN)==BST_CHECKED;
 		DWORD dwAttributes=0;
 		if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_DIRECTORY)==BST_CHECKED)
 			dwAttributes|=FILE_ATTRIBUTE_DIRECTORY;
@@ -468,7 +468,7 @@ void CSearchDialog::OnSearch()
 		m_ACBDirectory.SetSelectedItem(0);
 
 		m_pSearch=new CSearch(m_hDlg,szBaseDirectory,szSearchPattern,dwAttributes,bUseRegularExpressions,
-													bCaseInsensitive,bSearchSubFolders,bUseStarFilenamePattern);
+													bCaseInsensitive,bSearchSubFolders,bUseStarPattern);
 		m_pSearch->AddRef();
 
 		GetDlgItemText(m_hDlg,IDSEARCH,m_szSearchButton,SIZEOF_ARRAY(m_szSearchButton));
@@ -1017,7 +1017,7 @@ void CSearchDialog::SaveState()
 	m_bCaseInsensitive=IsDlgButtonChecked(m_hDlg,IDC_CHECK_CASEINSENSITIVE)==BST_CHECKED;
 	m_bUseRegularExpressions=IsDlgButtonChecked(m_hDlg,IDC_CHECK_USEREGULAREXPRESSIONS)==BST_CHECKED;
 	m_bSearchSubFolders=IsDlgButtonChecked(m_hDlg,IDC_CHECK_SEARCHSUBFOLDERS)==BST_CHECKED;
-	m_bUseStarFilenamePattern=IsDlgButtonChecked(m_hDlg,IDC_CHECK_USE_STAR_FILENAME_PATTERN)==BST_CHECKED;
+	m_bUseStarPattern=IsDlgButtonChecked(m_hDlg,IDC_CHECK_USE_STARPATTERN)==BST_CHECKED;
 
 	m_bDirectory=(IsDlgButtonChecked(m_hDlg,IDC_CHECK_DIRECTORY)==BST_CHECKED);
 	m_bHidden   =(IsDlgButtonChecked(m_hDlg,IDC_CHECK_HIDDEN)==BST_CHECKED);
@@ -1096,8 +1096,8 @@ void CSearchDialog::SaveExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_COLUMN_WIDTH_3,m_Columns[3].iWidth);
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_SUB_FOLDERS,m_bSearchSubFolders);
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_USE_REGEX,m_bUseRegularExpressions);
-	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_CASE_INSENSITIVE,m_bCaseInsensitive);
-	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_USESTARTFILENAME,m_bUseStarFilenamePattern);
+	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_CASEINSENSITIVE,m_bCaseInsensitive);
+	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_USESTARPATTERN,m_bUseStarPattern);
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_ATTR_DIRECTORY,m_bDirectory);
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_ATTR_HIDDEN,m_bHidden);
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_ATTR_READONLY,m_bReadOnly);
@@ -1114,8 +1114,8 @@ void CSearchDialog::LoadExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_COLUMN_WIDTH_3,(LPDWORD)(&m_Columns[3].iWidth));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_SUB_FOLDERS,(LPDWORD)(&m_bSearchSubFolders));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_USE_REGEX,(LPDWORD)(&m_bUseRegularExpressions));
-	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_CASE_INSENSITIVE,(LPDWORD)(&m_bCaseInsensitive));
-	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_USESTARTFILENAME,(LPDWORD)(&m_bUseStarFilenamePattern));
+	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_CASEINSENSITIVE,(LPDWORD)(&m_bCaseInsensitive));
+	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_USESTARPATTERN,(LPDWORD)(&m_bUseStarPattern));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_ATTR_DIRECTORY,(LPDWORD)(&m_bDirectory));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_ATTR_HIDDEN,(LPDWORD)(&m_bHidden));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_ATTR_READONLY,(LPDWORD)(&m_bReadOnly));
@@ -1132,8 +1132,8 @@ void CSearchDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_3,NXMLSettings::EncodeIntValue(m_Columns[3].iWidth));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_SUB_FOLDERS,NXMLSettings::EncodeBoolValue(m_bSearchSubFolders));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_USE_REGEX,NXMLSettings::EncodeBoolValue(m_bUseRegularExpressions));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_CASE_INSENSITIVE,NXMLSettings::EncodeBoolValue(m_bCaseInsensitive));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_USESTARTFILENAME,NXMLSettings::EncodeBoolValue(m_bUseStarFilenamePattern));
+	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_CASEINSENSITIVE,NXMLSettings::EncodeBoolValue(m_bCaseInsensitive));
+	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_USESTARPATTERN,NXMLSettings::EncodeBoolValue(m_bUseStarPattern));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_DIRECTORY,NXMLSettings::EncodeBoolValue(m_bDirectory));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_HIDDEN,NXMLSettings::EncodeBoolValue(m_bHidden));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_READONLY,NXMLSettings::EncodeBoolValue(m_bReadOnly));
@@ -1157,10 +1157,10 @@ void CSearchDialog::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 		m_bSearchSubFolders=NXMLSettings::DecodeBoolValue(bstrValue);
 	else if (lstrcmpi(bstrName,REG_SEARCH_USE_REGEX) == 0)
 		m_bUseRegularExpressions=NXMLSettings::DecodeBoolValue(bstrValue);
-	else if (lstrcmpi(bstrName,REG_SEARCH_CASE_INSENSITIVE) == 0)
+	else if (lstrcmpi(bstrName,REG_SEARCH_CASEINSENSITIVE) == 0)
 		m_bCaseInsensitive=NXMLSettings::DecodeBoolValue(bstrValue);
-	else if (lstrcmpi(bstrName,REG_SEARCH_USESTARTFILENAME) == 0)
-		m_bUseStarFilenamePattern=NXMLSettings::DecodeBoolValue(bstrValue);
+	else if (lstrcmpi(bstrName,REG_SEARCH_USESTARPATTERN) == 0)
+		m_bUseStarPattern=NXMLSettings::DecodeBoolValue(bstrValue);
 	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_DIRECTORY) == 0)
 		m_bDirectory=NXMLSettings::DecodeBoolValue(bstrValue);
 	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_HIDDEN) == 0)
@@ -1184,14 +1184,14 @@ void CSearchDialog::LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode)
 }
 
 CSearch::CSearch(HWND hDlg,TCHAR *szBaseDirectory,TCHAR *szPattern,DWORD dwAttributes,BOOL bUseRegularExpressions,
-								 BOOL bCaseInsensitive,BOOL bSearchSubFolders, BOOL bUseStarFilenamePattern)
+								 BOOL bCaseInsensitive,BOOL bSearchSubFolders, BOOL bUseStarPattern)
 {
-	m_hDlg = hDlg;
-	m_dwAttributes = dwAttributes;
-	m_bUseRegularExpressions = bUseRegularExpressions;
-	m_bCaseInsensitive = bCaseInsensitive;
-	m_bSearchSubFolders = bSearchSubFolders;
-	m_bUseStarFilenamePattern = bUseStarFilenamePattern;
+	m_hDlg=hDlg;
+	m_dwAttributes=dwAttributes;
+	m_bUseRegularExpressions=bUseRegularExpressions;
+	m_bCaseInsensitive=bCaseInsensitive;
+	m_bSearchSubFolders=bSearchSubFolders;
+	m_bUseStarPattern=bUseStarPattern;
 
 	StringCchCopy(m_szBaseDirectory,SIZEOF_ARRAY(m_szBaseDirectory),szBaseDirectory);
 	StringCchCopy(m_szSearchPattern,SIZEOF_ARRAY(m_szSearchPattern),szPattern);
@@ -1207,72 +1207,53 @@ CSearch::~CSearch()
 
 void CSearch::StartSearching()
 {
-	m_iFoldersFound = 0;
-	m_iFilesFound = 0;
+	m_iFoldersFound=0;
+	m_iFilesFound=0;
 
 	if (lstrcmp(m_szSearchPattern,EMPTY_STRING)!=0 && m_bUseRegularExpressions)
 	{
 		try
 		{
 			if(m_bCaseInsensitive)
-			{
 				m_rxPattern.assign(m_szSearchPattern,std::regex_constants::icase);
-			}
 			else
-			{
 				m_rxPattern.assign(m_szSearchPattern);
-			}
 		}
 		catch(std::exception)
 		{
-			SendMessage(m_hDlg,NSearchDialog::WM_APP_REGULAREXPRESSIONINVALID,
-				0,0);
-
+			SendMessage(m_hDlg,NSearchDialog::WM_APP_REGULAREXPRESSIONINVALID,0,0);
 			return;
 		}
 	}
 
-	/* Handles search in multiple folders. If the directory path contains '|', 
-	split the path into multiple subpaths.
-	For example "C:\|D:\" would search both the C:\ and the D:\ folders */
+	// Handles search in multiple folders. If the directory path contains '|', split the path into multiple subpaths.
 	BOOL bMultipleFolders = FALSE;
-
 	for(int i = 0; i < lstrlen(m_szBaseDirectory); i++)
 	{
 		if(m_szBaseDirectory[i] == '|')
 		{
-			bMultipleFolders = TRUE;
+			bMultipleFolders=TRUE;
 			break;
 		}
 	}
 
 	if (!bMultipleFolders)
-	{
 		SearchDirectory(m_szBaseDirectory);
-	}
 	else
 	{
 		TCHAR szFolderPattern[MAX_PATH*2];
-		TCHAR *szSinglePattern = NULL;
-		TCHAR *szSearchPattern = NULL;
-		TCHAR *szRemainingPattern = NULL;
-
+		TCHAR *szSinglePattern, *szRemainingPattern;
 		StringCchCopy(szFolderPattern,SIZEOF_ARRAY(szFolderPattern),m_szBaseDirectory);
-
-		szSinglePattern = wcstok_s(szFolderPattern,_T("|"),&szRemainingPattern);
-		
+		szSinglePattern=wcstok_s(szFolderPattern,_T("|"),&szRemainingPattern);
 		PathRemoveBlanks(szSinglePattern);
-
-		while(szSinglePattern != NULL)
+		while (szSinglePattern)
 		{
 			SearchDirectory(szSinglePattern);
-
-			szSearchPattern = szRemainingPattern;
-			szSinglePattern = wcstok_s(szSearchPattern,_T("|"),&szRemainingPattern);
+			TCHAR *szSearchPattern=szRemainingPattern;
+			szSinglePattern=wcstok_s(szSearchPattern,_T("|"),&szRemainingPattern);
 			PathRemoveBlanks(szSinglePattern);
 		}
 	}
-
 	SendMessage(m_hDlg,NSearchDialog::WM_APP_SEARCHFINISHED,0,MAKELPARAM(m_iFoldersFound,m_iFilesFound));
 	Release();
 }
@@ -1332,7 +1313,7 @@ void CSearch::SearchDirectoryInternal(const TCHAR *szSearchDirectory,std::list<s
 					}
 					else
 					{
-						if (CheckWildcardMatch(m_szSearchPattern,wfd.cFileName,!m_bCaseInsensitive,m_bUseStarFilenamePattern))
+						if (CheckWildcardMatch(m_szSearchPattern,wfd.cFileName,!m_bCaseInsensitive,m_bUseStarPattern))
 							bMatchFileName=true; 
 					}
 				}
