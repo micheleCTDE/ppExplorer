@@ -115,8 +115,6 @@ private:
 	static const UINT_PTR ELPASED_TIMER_TIMEOUT = 1000;
 
 	void	OnOk();
-	void	OnCancel();
-	void	OnChangeOutputDirectory();
 	void	OnSplitFinished();
 
 	std::wstring	m_strFullFilename;

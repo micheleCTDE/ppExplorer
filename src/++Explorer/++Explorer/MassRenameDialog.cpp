@@ -224,7 +224,7 @@ BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 				break;
 
 			case IDCANCEL:
-				OnCancel();
+				EndDialog(m_hDlg,0);
 				break;
 		}
 	}
@@ -292,11 +292,6 @@ void CMassRenameDialog::OnOk()
 {
 	OnApply();
 	EndDialog(m_hDlg,1);
-}
-
-void CMassRenameDialog::OnCancel()
-{
-	EndDialog(m_hDlg,0);
 }
 
 void CMassRenameDialog::SaveState()

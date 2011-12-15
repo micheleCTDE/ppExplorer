@@ -186,7 +186,7 @@ BOOL CCustomizeColorsDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		break;
 
 	case IDCANCEL:
-		OnCancel();
+		EndDialog(m_hDlg,0);
 		break;
 	}
 
@@ -362,11 +362,6 @@ void CCustomizeColorsDialog::OnDelete()
 void CCustomizeColorsDialog::OnOk()
 {
 	EndDialog(m_hDlg,1);
-}
-
-void CCustomizeColorsDialog::OnCancel()
-{
-	EndDialog(m_hDlg,0);
 }
 
 CCustomizeColorsDialogPersistentSettings::CCustomizeColorsDialogPersistentSettings() :

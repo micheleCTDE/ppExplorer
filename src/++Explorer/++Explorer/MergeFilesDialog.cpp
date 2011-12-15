@@ -265,27 +265,35 @@ BOOL CMergeFilesDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 {
 	switch(LOWORD(wParam))
 	{
-	case IDC_MERGE_BUTTON_OUTPUT:
-		OnChangeOutputDirectory();
+		case IDC_MERGE_BUTTON_OUTPUT:
+		{
+			std::wstring strOutputFilename;
+			if (NFileOperations::CreateBrowseDialog(m_hDlg,_T("Select a destination folder"),strOutputFilename))
+				SetDlgItemText(m_hDlg,IDC_MERGE_EDIT_FILENAME,strOutputFilename.c_str());
+		}
 		break;
 
-	case IDC_MERGE_BUTTON_MOVEUP:
-		OnMove(true);
+		case IDC_MERGE_BUTTON_MOVEUP:
+			OnMove(true);
 		break;
 
-	case IDC_MERGE_BUTTON_MOVEDOWN:
-		OnMove(false);
+		case IDC_MERGE_BUTTON_MOVEDOWN:
+			OnMove(false);
 		break;
 
-	case IDOK:
-		OnOk();
+		case IDOK:
+			OnOk();
 		break;
 
-	case IDCANCEL:
-		OnCancel();
+		case IDCANCEL:
+		{
+			if (m_bMergingFiles)
+				m_bStopMerging=true;
+			else
+				EndDialog(m_hDlg,0);
+		}
 		break;
 	}
-
 	return 0;
 }
 
@@ -389,33 +397,6 @@ void CMergeFilesDialog::OnOk()
 		{
 			m_pMergeFiles->StopMerging();
 		}
-	}
-}
-
-void CMergeFilesDialog::OnCancel()
-{
-	if(m_bMergingFiles)
-	{
-		m_bStopMerging = true;
-	}
-	else
-	{
-		EndDialog(m_hDlg,0);
-	}
-}
-
-void CMergeFilesDialog::OnChangeOutputDirectory()
-{
-	TCHAR szTitle[128];
-	LoadString(GetInstance(),IDS_MERGE_SELECTDESTINATION,
-		szTitle,SIZEOF_ARRAY(szTitle));
-
-	std::wstring strOutputFilename;
-	BOOL bSucceeded = NFileOperations::CreateBrowseDialog(m_hDlg,szTitle,strOutputFilename);
-
-	if(bSucceeded)
-	{
-		SetDlgItemText(m_hDlg,IDC_MERGE_EDIT_FILENAME,strOutputFilename.c_str());
 	}
 }
 

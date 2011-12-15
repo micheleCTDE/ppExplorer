@@ -59,7 +59,6 @@ protected:
 private:
 
 	void	OnOk();
-	void	OnCancel();
 	void	OnConfirmDestroy();
 
 	std::list<std::wstring>	m_FullFilenameList;

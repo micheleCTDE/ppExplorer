@@ -58,7 +58,6 @@ private:
 	void	OnDelete();
 
 	void	OnOk();
-	void	OnCancel();
 
 	HICON	m_hDialogIcon;
 	std::vector<ColorRule_t>	*m_pColorRuleList;

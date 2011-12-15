@@ -69,7 +69,6 @@ private:
 
 	void	OnApply();
 	void	OnOk();
-	void	OnCancel();
 
 	void  OnPatternChange();
 	void  OnMoreButton();

@@ -2,13 +2,12 @@
 #define FILTERDIALOG_INCLUDED
 
 #include "../Helper/BaseDialog.h"
-#include "../Helper/ResizableDialog.h"
 #include "../Helper/DialogSettings.h"
 
-#import <msxml3.dll> raw_interfaces_only
-
 class Explorerplusplus;  // To access the main application class 
-class CFilterDialog;
+
+
+class CFilterDialog;		 // da eliminare dopo l'eliminazione di CFilterDialogPersistentSettings
 
 class CFilterDialogPersistentSettings : public CDialogSettings
 {
@@ -45,14 +44,20 @@ class CFilterDialog : public CBaseDialog
 {
 public:
 
-	CFilterDialog(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp);
+	enum ESelectMode
+	{
+		SM_FILTER=0,
+		SM_SELECT,
+		SM_DESELECT
+	};
+
+	CFilterDialog(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp,ESelectMode mode);
 	~CFilterDialog();
 
 protected:
 
 	BOOL				OnInitDialog();
 	BOOL				OnCommand(WPARAM wParam,LPARAM lParam);
-	BOOL				OnClose();
 	BOOL				OnDestroy();
 	void				SaveState();
 
@@ -61,9 +66,9 @@ protected:
 private:
 
 	void				OnOk();
-	void				OnCancel();
 
 	Explorerplusplus	*m_pexpp;
+	ESelectMode m_SelectMode;
 	HICON				m_hDialogIcon;
 	HICON				m_hDelHistoryIcon;
 

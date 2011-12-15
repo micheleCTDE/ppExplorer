@@ -507,14 +507,6 @@ void Explorerplusplus::OnSaveFileSlack(void)
 	}
 }
 
-void Explorerplusplus::OnWildcardSelect(BOOL bSelect)
-{
-	CWildcardSelectDialog WilcardSelectDialog(g_hLanguageModule,
-		IDD_WILDCARDSELECT,m_hContainer,bSelect,this);
-
-	WilcardSelectDialog.ShowModalDialog();
-}
-
 BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 {
 	RECT			rc;

@@ -174,7 +174,7 @@ BOOL CSetDefaultColumnsDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		break;
 
 	case IDCANCEL:
-		OnCancel();
+		EndDialog(m_hDlg,0);
 		break;
 	}
 
@@ -214,11 +214,6 @@ void CSetDefaultColumnsDialog::OnOk()
 	SaveCurrentColumnState(itr->second);
 
 	EndDialog(m_hDlg,1);
-}
-
-void CSetDefaultColumnsDialog::OnCancel()
-{
-	EndDialog(m_hDlg,0);
 }
 
 void CSetDefaultColumnsDialog::OnCbnSelChange()

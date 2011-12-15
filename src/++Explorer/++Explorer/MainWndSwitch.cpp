@@ -378,11 +378,17 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			break;
 
 		case IDM_EDIT_WILDCARDSELECTION:
-			OnWildcardSelect(TRUE);
+			{
+				CFilterDialog FilterDialog(g_hLanguageModule,IDD_FILTER,hwnd,this,CFilterDialog::SM_SELECT);
+				FilterDialog.ShowModalDialog();
+			}
 			break;
 
 		case IDM_EDIT_WILDCARDDESELECT:
-			OnWildcardSelect(FALSE);
+			{
+				CFilterDialog FilterDialog(g_hLanguageModule,IDD_FILTER,hwnd,this,CFilterDialog::SM_DESELECT);
+				FilterDialog.ShowModalDialog();
+			}
 			break;
 
 		case IDM_EDIT_SHOWFILESLACK:
@@ -473,7 +479,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 				ToggleFilterStatus();  // Reapply last filter if the folder is not filtered
 			else
 			{
-				CFilterDialog FilterDialog(g_hLanguageModule,IDD_FILTER,hwnd,this);
+				CFilterDialog FilterDialog(g_hLanguageModule,IDD_FILTER,hwnd,this,CFilterDialog::SM_FILTER);
 				FilterDialog.ShowModalDialog();
 			}
 			break;
@@ -481,7 +487,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		case IDM_FILTER_APPLYFILTER:
 			if (!m_pActiveShellBrowser->GetFilterStatus())
 			{
-				CFilterDialog FilterDialog(g_hLanguageModule,IDD_FILTER,hwnd,this);
+				CFilterDialog FilterDialog(g_hLanguageModule,IDD_FILTER,hwnd,this,CFilterDialog::SM_FILTER);
 				FilterDialog.ShowModalDialog();
 			}
 			else
@@ -501,7 +507,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 				- reapply the last filter is CTRL is pressed */
 				if(!(GetKeyState(VK_CONTROL) & 0x80))
 				{
-					CFilterDialog FilterDialog(g_hLanguageModule,IDD_FILTER,hwnd,this);
+					CFilterDialog FilterDialog(g_hLanguageModule,IDD_FILTER,hwnd,this,CFilterDialog::SM_FILTER);
 					FilterDialog.ShowModalDialog();
 				}
 				else

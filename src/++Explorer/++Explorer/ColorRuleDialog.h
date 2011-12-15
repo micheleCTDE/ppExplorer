@@ -57,7 +57,6 @@ protected:
 private:
 
 	void	OnOk();
-	void	OnCancel();
 	void	OnChangeColor(bool bFgColor);
 
 	BOOL				 m_bEdit;

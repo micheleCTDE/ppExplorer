@@ -60,7 +60,6 @@ protected:
 private:
 
 	void				OnOk();
-	void				OnCancel();
 
 	Explorerplusplus	*m_pexpp;
 	BOOL				m_bSelect;

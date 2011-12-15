@@ -72,8 +72,6 @@ protected:
 private:
 
 	void	OnOk();
-	void	OnCancel();
-	void	OnChangeOutputDirectory();
 	void	OnMove(bool bUp);
 	void	OnFinished();
 

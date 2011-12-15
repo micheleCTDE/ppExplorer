@@ -78,7 +78,6 @@ private:
 	void	InitializeDateFields();
 	void	OnDateReset(DateTimeType_t DateTimeType);
 	void	OnOk();
-	void	OnCancel();
 
 	std::list<SetFileAttributesInfo_t> m_FileList;
 	std::list<Attribute_t>	m_AttributeList;

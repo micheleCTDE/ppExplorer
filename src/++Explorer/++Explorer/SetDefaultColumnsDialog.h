@@ -72,7 +72,6 @@ protected:
 private:
 
 	void	OnOk();
-	void	OnCancel();
 	void	OnCbnSelChange();
 	void	OnMoveColumn(bool bUp);
 

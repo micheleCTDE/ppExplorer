@@ -170,7 +170,7 @@ BOOL CSetFileAttributesDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		break;
 
 	case IDCANCEL:
-		OnCancel();
+		EndDialog(m_hDlg,0);
 		break;
 	}
 
@@ -321,11 +321,6 @@ void CSetFileAttributesDialog::OnOk()
 	}
 
 	EndDialog(m_hDlg,1);
-}
-
-void CSetFileAttributesDialog::OnCancel()
-{
-	EndDialog(m_hDlg,0);
 }
 
 void CSetFileAttributesDialog::OnDateReset(DateTimeType_t DateTimeType)

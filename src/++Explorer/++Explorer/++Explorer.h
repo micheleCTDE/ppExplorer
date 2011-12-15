@@ -325,7 +325,6 @@ private:
 	void					OnComboBoxKeyDown(WPARAM wParam);
 	void					OnFileRename(WPARAM wParam);
 	void					OnFileDelete(void);
-	void					OnWildcardSelect(BOOL bSelect);
 	void					OnSaveFileSlack(void);
 	void					OnDirChanged(int iTabId);
 	void					OnTabCtrlGetDispInfo(LPARAM lParam);

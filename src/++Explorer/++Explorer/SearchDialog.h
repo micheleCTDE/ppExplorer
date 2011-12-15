@@ -3,19 +3,12 @@
 
 #include <list>
 #include <vector>
-#include <string>
-#include <regex>
 #include <unordered_map>
 #include "../Helper/AdvComboBox.h"
 #include "../Helper/BaseDialog.h"
 #include "../Helper/DialogSettings.h"
 #include "../Helper/FileContextMenuManager.h"
 #include "../Helper/ReferenceCount.h"
-
-#import <msxml3.dll> raw_interfaces_only
-
-class Explorerplusplus;  // To access the main application class 
-class CSearchDialog;
 
 static enum SortMode_t
 {
@@ -25,6 +18,8 @@ static enum SortMode_t
 	SORT_PATH,
 	SORT_DATE_MODIFIED
 };
+
+class Explorerplusplus;		// To access the main application class 
 
 class CSearch : public CReferenceCount
 {

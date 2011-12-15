@@ -7,7 +7,6 @@
 #include "../Helper/XMLSettings.h"
 #include "++Explorer_internal.h"
 #include "SplitFileDialog.h"
-#include "MainResource.h"
 
 
 namespace NSplitFileDialog
@@ -24,9 +23,8 @@ namespace NSplitFileDialog
 
 const TCHAR CSplitFileDialogPersistentSettings::SETTINGS_KEY[] = _T("SplitFile");
 
-CSplitFileDialog::CSplitFileDialog(HINSTANCE hInstance,
-	int iResource,HWND hParent,std::wstring strFullFilename) :
-CBaseDialog(hInstance,iResource,hParent,false)
+CSplitFileDialog::CSplitFileDialog(HINSTANCE hInstance,int iResource,HWND hParent,std::wstring strFullFilename) :
+																	 CBaseDialog(hInstance,iResource,hParent,false)
 {
 	m_strFullFilename	= strFullFilename;
 	m_bSplittingFile	= false;
@@ -205,7 +203,7 @@ BOOL CSplitFileDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 					hide the error message. */
 					SetDlgItemText(m_hDlg,IDC_SPLIT_STATIC_MESSAGE,EMPTY_STRING);
 
-					m_CurrentError = ERROR_NONE;
+					m_CurrentError=ERROR_NONE;
 				}
 			}
 			break;
@@ -215,16 +213,23 @@ BOOL CSplitFileDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 	{
 		switch(LOWORD(wParam))
 		{
-		case IDC_SPLIT_BUTTON_OUTPUT:
-			OnChangeOutputDirectory();
+			case IDC_SPLIT_BUTTON_OUTPUT:
+			{
+				std::wstring strOutputFilename;
+				if (NFileOperations::CreateBrowseDialog(m_hDlg,_T("Select a destination folder"),strOutputFilename))
+					SetDlgItemText(m_hDlg,IDC_SPLIT_EDIT_OUTPUT,strOutputFilename.c_str());
+			}
 			break;
 
-		case IDOK:
-			OnOk();
+			case IDOK:
+				OnOk();
 			break;
 
-		case IDCANCEL:
-			OnCancel();
+			case IDCANCEL:
+				if (m_bSplittingFile)
+					m_bStopSplitting=true;
+				else
+					EndDialog(m_hDlg,0);
 			break;
 		}
 	}
@@ -430,61 +435,25 @@ void CSplitFileDialog::OnOk()
 	}
 }
 
-void CSplitFileDialog::OnCancel()
-{
-	if(m_bSplittingFile)
-	{
-		m_bStopSplitting = true;
-	}
-	else
-	{
-		EndDialog(m_hDlg,0);
-	}
-}
-
-void CSplitFileDialog::OnChangeOutputDirectory()
-{
-	TCHAR szTitle[128];
-	LoadString(GetInstance(),IDS_SPLITFILEDIALOG_DIRECTORYTITLE,
-		szTitle,SIZEOF_ARRAY(szTitle));
-
-	std::wstring strOutputFilename;
-	BOOL bSucceeded = NFileOperations::CreateBrowseDialog(m_hDlg,szTitle,strOutputFilename);
-
-	if(bSucceeded)
-	{
-		SetDlgItemText(m_hDlg,IDC_SPLIT_EDIT_OUTPUT,strOutputFilename.c_str());
-	}
-}
-
 void CSplitFileDialog::OnSplitFinished()
 {
-	TCHAR szTemp[64];
-
-	if(!m_bStopSplitting)
-	{
-		LoadString(GetInstance(),IDS_SPLITFILEDIALOG_FINISHED,
-			szTemp,SIZEOF_ARRAY(szTemp));
-	}
+	if (!m_bStopSplitting)
+		SetDlgItemText(m_hDlg,IDC_SPLIT_STATIC_MESSAGE,_T("Finished"));
 	else
+		SetDlgItemText(m_hDlg,IDC_SPLIT_STATIC_MESSAGE,_T("Cancelled"));
+
+	if (m_pSplitFile)
 	{
-		LoadString(GetInstance(),IDS_SPLITFILEDIALOG_CANCELLED,
-			szTemp,SIZEOF_ARRAY(szTemp));
+		m_pSplitFile->Release();
+		m_pSplitFile=NULL;
 	}
 
-	SetDlgItemText(m_hDlg,IDC_SPLIT_STATIC_MESSAGE,szTemp);
-
-	assert(m_pSplitFile != NULL);
-
-	m_pSplitFile->Release();
-	m_pSplitFile = NULL;
-
-	m_bSplittingFile = false;
-	m_bStopSplitting = false;
+	m_bSplittingFile=false;
+	m_bStopSplitting=false;
 
 	KillTimer(m_hDlg,ELPASED_TIMER_ID);
 
-	int iHighLimit = static_cast<int>(SendDlgItemMessage(m_hDlg,IDC_SPLIT_PROGRESS,PBM_GETRANGE,FALSE,0));
+	int iHighLimit=(int)(SendDlgItemMessage(m_hDlg,IDC_SPLIT_PROGRESS,PBM_GETRANGE,FALSE,0));
 	SendDlgItemMessage(m_hDlg,IDC_SPLIT_PROGRESS,PBM_SETPOS,iHighLimit,0);
 
 	SetDlgItemText(m_hDlg,IDOK,m_szOk);

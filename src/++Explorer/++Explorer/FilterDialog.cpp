@@ -1,40 +1,25 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: FilterDialog.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles the 'Filter' dialog.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
-#include <list>
-#include "++Explorer.h"
-#include "++Explorer_internal.h"
-#include "FilterDialog.h"
-#include "MainResource.h"
 #include "../Helper/Helper.h"
+#include "../Helper/ListViewHelper.h"
+#include "../Helper/Macros.h"
 #include "../Helper/RegistrySettings.h"
 #include "../Helper/XMLSettings.h"
-#include "../Helper/Macros.h"
+#include "FilterDialog.h"
+#include "++Explorer.h"
 
 #define REG_FILTER_PATTERN_KEY		_T("Patterns")
 #define REG_FILTER_PATTERN_ENTRY	_T("Pattern_")
-#define REG_FILTER_PATTERN			_T("Pattern_*")
+#define REG_FILTER_PATTERN				_T("Pattern_*")
 
 
 const TCHAR CFilterDialogPersistentSettings::SETTINGS_KEY[] = _T("Filter");
 
-CFilterDialog::CFilterDialog(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp) :
-CBaseDialog(hInstance,iResource,hParent,true)
+CFilterDialog::CFilterDialog(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp,ESelectMode mode) :
+														 CBaseDialog(hInstance,iResource,hParent,true)
 {
-	m_pexpp = pexpp;
-
-	m_pfdps = &CFilterDialogPersistentSettings::GetInstance();
+	m_SelectMode=mode;
+	m_pexpp=pexpp;
+	m_pfdps=&CFilterDialogPersistentSettings::GetInstance();
 }
 
 CFilterDialog::~CFilterDialog()
@@ -44,29 +29,40 @@ CFilterDialog::~CFilterDialog()
 
 BOOL CFilterDialog::OnInitDialog()
 {
-	HIMAGELIST himl = ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
-	HBITMAP hBitmap = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
+	HIMAGELIST himl=ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
+	HBITMAP hBitmap=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(himl,hBitmap,NULL);
 
-	m_hDialogIcon = ImageList_GetIcon(himl,SHELLIMAGES_FILTER,ILD_NORMAL);
+	m_hDialogIcon=ImageList_GetIcon(himl,SHELLIMAGES_FILTER,ILD_NORMAL);
 	SetClassLongPtr(m_hDlg,GCLP_HICONSM,(LONG_PTR)(m_hDialogIcon));
-	m_hDelHistoryIcon = ImageList_GetIcon(himl,SHELLIMAGES_DELETE,ILD_NORMAL);
+	m_hDelHistoryIcon=ImageList_GetIcon(himl,SHELLIMAGES_DELETE,ILD_NORMAL);
 	SendMessage(GetDlgItem(m_hDlg,IDC_FILTER_CLEAR_HISTORY),BM_SETIMAGE,IMAGE_ICON,(LPARAM)(m_hDelHistoryIcon));
 
 	DeleteObject(hBitmap);
 	ImageList_Destroy(himl);
 
-	HWND hComboBox = GetDlgItem(m_hDlg,IDC_FILTER_COMBOBOX);
-
+	HWND hComboBox=GetDlgItem(m_hDlg,IDC_FILTER_COMBOBOX);
 	SetFocus(hComboBox);
-
 	for each(auto strFilter in m_pfdps->m_FilterList)
-	{
 		SendMessage(hComboBox,CB_ADDSTRING,static_cast<WPARAM>(-1),(LPARAM)(strFilter.c_str()));
-	}
 
 	ComboBox_SetCurSel(hComboBox,0);
 	SendMessage(hComboBox,CB_SETEDITSEL,0,MAKELPARAM(0,-1));
+
+	switch (m_SelectMode)
+	{
+		case SM_FILTER:
+			SetWindowText(m_hDlg,_T("Filter"));
+			break;
+
+		case SM_SELECT:
+			SetWindowText(m_hDlg,_T("Select"));
+			break;
+
+		case SM_DESELECT:
+			SetWindowText(m_hDlg,_T("Deselect"));
+			break;
+	}
 	
 	if (m_pexpp->m_pActiveShellBrowser->m_bFilterCaseSensitive)
 		CheckDlgButton(m_hDlg,IDC_FILTERS_CASESENSITIVE,BST_CHECKED);
@@ -139,23 +135,17 @@ BOOL CFilterDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		break;
 
 	case IDCANCEL:
-		OnCancel();
+		EndDialog(m_hDlg,0);
 		break;
 	}
 
 	return 0;
 }
 
-BOOL CFilterDialog::OnClose()
-{
-	EndDialog(m_hDlg,0);
-	return 0;
-}
-
 BOOL CFilterDialog::OnDestroy()
 {
 	DestroyIcon(m_hDialogIcon);
-
+	DestroyIcon(m_hDelHistoryIcon);
 	return 0;
 }
 
@@ -191,22 +181,42 @@ void CFilterDialog::OnOk()
 			m_pfdps->m_FilterList.push_front(szPattern);
 		}
 
-		m_pexpp->m_pActiveShellBrowser->m_bFilterCaseSensitive=IsDlgButtonChecked(m_hDlg,IDC_FILTERS_CASESENSITIVE)==BST_CHECKED;
-		m_pexpp->m_pActiveShellBrowser->m_bFilterUseRegex=IsDlgButtonChecked(m_hDlg,IDC_FILTERS_USEREGEX)==BST_CHECKED;
-		m_pexpp->m_pActiveShellBrowser->m_bFilterUseStarFilenamePattern=
-																								IsDlgButtonChecked(m_hDlg,IDC_FILTERS_USE_STAR_FILENAME_PATTERN)==BST_CHECKED;
-		m_pexpp->m_pActiveShellBrowser->SetFilterPattern(szPattern);
-		m_pexpp->m_pActiveShellBrowser->ApplyFilter(TRUE);
-		// Needed. Otherwise after applying a new filter on an already filtered folder, the file details are not shown
-		m_pexpp->RefreshTab(m_pexpp->m_iCurrTabId); 
+		switch (m_SelectMode)
+		{
+			case SM_FILTER:
+				// MICHELE : to be reviewed to handle wildselect as well
+				m_pexpp->m_pActiveShellBrowser->m_bFilterCaseSensitive=IsDlgButtonChecked(m_hDlg,IDC_FILTERS_CASESENSITIVE)==BST_CHECKED;
+				m_pexpp->m_pActiveShellBrowser->m_bFilterUseRegex=IsDlgButtonChecked(m_hDlg,IDC_FILTERS_USEREGEX)==BST_CHECKED;
+				m_pexpp->m_pActiveShellBrowser->m_bFilterUseStarFilenamePattern=
+																										IsDlgButtonChecked(m_hDlg,IDC_FILTERS_USE_STAR_FILENAME_PATTERN)==BST_CHECKED;
+
+				m_pexpp->m_pActiveShellBrowser->SetFilterPattern(szPattern);
+				m_pexpp->m_pActiveShellBrowser->ApplyFilter(TRUE);
+				// Needed. Otherwise after applying a new filter on an already filtered folder, the file details are not shown
+				m_pexpp->RefreshTab(m_pexpp->m_iCurrTabId); 
+				break;
+
+			case SM_SELECT:
+			case SM_DESELECT:
+				HWND hListView=m_pexpp->m_hActiveListView;
+				int nItems=ListView_GetItemCount(hListView);
+				for (int i=0; i<nItems; i++)
+				{
+					TCHAR szFilename[MAX_PATH];
+					m_pexpp->m_pActiveShellBrowser->QueryDisplayName(i,SIZEOF_ARRAY(szFilename),szFilename);
+					if (CheckWildcardMatch(szPattern,szFilename,false,false))
+					{
+						if (m_SelectMode==SM_SELECT)
+							NListView::SelectItem(hListView,i,true);
+						else
+							NListView::SelectItem(hListView,i,false); // Deselect
+					}
+				}
+				break;
+		}
 	}
 
 	EndDialog(m_hDlg,1);
-}
-
-void CFilterDialog::OnCancel()
-{
-	EndDialog(m_hDlg,0);
 }
 
 void CFilterDialog::SaveState()

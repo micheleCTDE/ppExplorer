@@ -90,7 +90,7 @@ BOOL CColorRuleDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 				break;
 
 			case IDCANCEL:
-				OnCancel();
+				EndDialog(m_hDlg,0);
 				break;
 		}
 	}
@@ -116,11 +116,6 @@ void CColorRuleDialog::OnOk()
 		m_pColorRule->dwFilterAttributes|=FILE_ATTRIBUTE_DIRECTORY;
 
 	EndDialog(m_hDlg,1);
-}
-
-void CColorRuleDialog::OnCancel()
-{
-	EndDialog(m_hDlg,0);
 }
 
 BOOL CColorRuleDialog::OnClose()

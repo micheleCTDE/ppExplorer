@@ -133,7 +133,7 @@ BOOL CWildcardSelectDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		break;
 
 	case IDCANCEL:
-		OnCancel();
+		EndDialog(m_hDlg,0);
 		break;
 	}
 
@@ -188,11 +188,6 @@ void CWildcardSelectDialog::OnOk()
 	}
 
 	EndDialog(m_hDlg,1);
-}
-
-void CWildcardSelectDialog::OnCancel()
-{
-	EndDialog(m_hDlg,0);
 }
 
 BOOL CWildcardSelectDialog::OnClose()
