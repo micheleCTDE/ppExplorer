@@ -33,6 +33,8 @@ CMassRenameDialog::~CMassRenameDialog()
 
 BOOL CMassRenameDialog::OnInitDialog()
 {
+	SetWindowLong(m_hDlg,GWL_STYLE, GetWindowLong(m_hDlg,GWL_STYLE)|WS_MINIMIZEBOX|WS_MAXIMIZEBOX);
+
 	HIMAGELIST himl = ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
 	HBITMAP hBitmap = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(himl,hBitmap,NULL);
@@ -288,8 +290,8 @@ void CMassRenameDialog::SaveState()
 	m_pmrdps->m_bStateSaved=TRUE;
 }
 
-void CMassRenameDialog::ApplyStandardTarget(const std::wstring &strTarget, const std::wstring &strFilename,
-																				int iFileIndex,std::wstring &strOutput)
+void CMassRenameDialog::ApplyStandardTarget(const std::wstring &strTarget, const std::wstring &strFilename,int iFileIndex,
+																						std::wstring &strOutput)
 {
 	TCHAR szBaseName[MAX_PATH];
 	StringCchCopy(szBaseName,MAX_PATH,strFilename.c_str());
@@ -337,8 +339,7 @@ void CMassRenameDialog::ApplyStandardTarget(const std::wstring &strTarget, const
 		strOutput.replace(iPos,2,pExt);
 }
 
-CMassRenameDialogPersistentSettings::CMassRenameDialogPersistentSettings() :
-						CDialogSettings(SETTINGS_KEY)
+CMassRenameDialogPersistentSettings::CMassRenameDialogPersistentSettings() : CDialogSettings(SETTINGS_KEY)
 {
 	m_iColumnWidth0=DEFAULT_MASS_RENAME_COLUMN_WIDTH;
 	m_iColumnWidth1=DEFAULT_MASS_RENAME_COLUMN_WIDTH;
@@ -461,13 +462,12 @@ void CMassRenameDialog::OnPatternChange()
 				PathStripPath(szFilename);
 			
 				// Regex match is done on ANSI string
-				CHAR szAnsiFilename[MAX_PATH];
+				CHAR szAnsiFilename[MAX_PATH*2];
 				WideCharToMultiByte(CP_ACP,0,szFilename,-1,szAnsiFilename,SIZEOF_ARRAY(szAnsiFilename),NULL,NULL);
 				std::string strAnsiFilename(szAnsiFilename);
 				std::string strAnsiNewFilename=boost::regex_replace(strAnsiFilename,rxMatch,szAnsiRegexReplace,boost::format_sed);
 				TCHAR szNewFilename[MAX_PATH];
-				MultiByteToWideChar(CP_ACP,MB_PRECOMPOSED,strAnsiNewFilename.c_str(),SIZEOF_ARRAY(strAnsiNewFilename),
-														szNewFilename,SIZEOF_ARRAY(szNewFilename));
+				MultiByteToWideChar(CP_ACP,0,strAnsiNewFilename.c_str(),strAnsiNewFilename.length()+1,szNewFilename,SIZEOF_ARRAY(szNewFilename));
 			
 				LVITEM lvItem;
 				lvItem.mask=LVIF_TEXT;
