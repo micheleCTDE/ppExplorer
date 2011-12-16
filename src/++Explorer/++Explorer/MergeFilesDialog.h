@@ -78,11 +78,9 @@ private:
 	std::wstring			m_strOutputDirectory;
 	std::list<std::wstring>	m_FullFilenameList;
 
-	CMergeFiles				*m_pMergeFiles;
+	CMergeFiles		*m_pMergeFiles;
 	bool					m_bMergingFiles;
 	bool					m_bStopMerging;
-	TCHAR					m_szOk[32];
-
 	HICON					m_hDialogIcon;
 	CMergeFilesDialogPersistentSettings	*m_pmfdps;
 };

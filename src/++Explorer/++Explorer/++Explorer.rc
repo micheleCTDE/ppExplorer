@@ -782,8 +782,6 @@ BEGIN
                             "Saves a directory listing for the current directory."
     IDS_MERGE_FILES_COLUMN_FILE "File"
     IDS_OK                  "OK"
-    IDS_MERGE_OUTPUTINVALID "The specified output file is invalid"
-    IDS_CANCEL              "Cancel"
     IDS_SORTBY_NAME         "Name"
     IDS_SORTBY_SIZE         "Size"
     IDS_SORTBY_TYPE         "Type"
@@ -922,8 +920,6 @@ END
 
 STRINGTABLE
 BEGIN
-    IDS_SEARCH_REGULAR_EXPRESSION_INVALID 
-                            "<a href=""http://msdn.microsoft.com/en-us/library/bb982727.aspx"">The form of the regular expression is incorrect</a>"
     IDS_MERGE_FILES_COLUMN_TYPE "Type"
     IDS_MERGE_FILES_COLUMN_SIZE "Size"
     IDS_MERGE_FILES_COLUMN_DATE_MODIFIED "Date Modified"

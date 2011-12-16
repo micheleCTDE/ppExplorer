@@ -36,11 +36,22 @@
 #define SEARCH_MAX_ITEMS_BATCH_PROCESS			100
 #define MENU_ID_OPEN_FILE_LOCATION					MAX_SHELL_MENU_ID+1
 
-#define WM_APP_SEARCHITEMFOUND							WM_APP+1
-#define WM_APP_SEARCHFINISHED								WM_APP+2
-#define WM_APP_SEARCHCHANGEDDIRECTORY				WM_APP+3
-#define WM_APP_REGULAREXPRESSIONINVALID			WM_APP+4
+static enum
+{
+	WM_APP_SEARCHITEMFOUND=WM_APP+1,
+	WM_APP_SEARCHFINISHED,
+	WM_APP_SEARCHCHANGEDDIRECTORY,
+	WM_APP_REGULAREXPRESSIONINVALID
+};
 
+static enum
+{
+	SORT_NONE=0,
+	SORT_NAME,
+	SORT_TYPE,
+	SORT_PATH,
+	SORT_DATE_MODIFIED
+};
 
 static int CALLBACK	SortResultsStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 static int CALLBACK	BrowseCallbackProc(HWND hwnd,UINT uMsg,LPARAM lParam,LPARAM lpData);
@@ -136,17 +147,15 @@ BOOL CSearchDialog::OnInitDialog()
 	ListView_SetImageList(m_hListView,himlSmall,LVSIL_SMALL);
 	SetWindowTheme(m_hListView,_T("Explorer"),NULL);
 
+	LVCOLUMN lvColumn;
+	lvColumn.mask=LVCF_TEXT;
 	int i=0;
 	for each (auto ci in m_Columns)
 	{
 		TCHAR szTemp[128];
 		LoadString(GetInstance(),ci.uStringID,szTemp,SIZEOF_ARRAY(szTemp));
-
-		LVCOLUMN lvColumn;
-		lvColumn.mask=LVCF_TEXT;
 		lvColumn.pszText=szTemp;
 		ListView_InsertColumn(m_hListView,i,&lvColumn);
-
 		i++;
 	}
 
@@ -251,16 +260,6 @@ void CSearchDialog::GetResizableControlInformation(CBaseDialog::DialogSizeConstr
 	ControlList.push_back(Control);
 
 	Control.iID = IDC_STATIC_STATUS;
-	Control.Type = CResizableDialog::TYPE_RESIZE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_X;
-	ControlList.push_back(Control);
-
-	Control.iID = IDC_LINK_STATUS;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_Y;
-	ControlList.push_back(Control);
-
-	Control.iID = IDC_LINK_STATUS;
 	Control.Type = CResizableDialog::TYPE_RESIZE;
 	Control.Constraint = CResizableDialog::CONSTRAINT_X;
 	ControlList.push_back(Control);
@@ -414,9 +413,6 @@ void CSearchDialog::OnSearch()
 {
 	if (!m_bSearching)
 	{
-		ShowWindow(GetDlgItem(m_hDlg,IDC_LINK_STATUS),SW_HIDE);
-		ShowWindow(GetDlgItem(m_hDlg,IDC_STATIC_STATUS),SW_SHOW);
-
 		m_AwaitingSearchItems.clear();
 		m_SearchFilesMap.clear();
 		m_iInternalIndex=0;
@@ -728,16 +724,6 @@ BOOL CSearchDialog::OnNotify(NMHDR *pnmhdr)
 		}
 		break;
 
-		case NM_CLICK:
-		{
-			if(pnmhdr->hwndFrom==GetDlgItem(m_hDlg,IDC_LINK_STATUS))
-			{
-				PNMLINK pnmlink=(PNMLINK)(pnmhdr);
-				ShellExecute(NULL,L"open",pnmlink->item.szUrl,NULL,NULL,SW_SHOW);
-			}
-		}
-		break;
-
 		case NM_RCLICK:
 		{
 			if (pnmhdr->hwndFrom==m_hListView)
@@ -796,11 +782,10 @@ void CSearchDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 		/* We won't actually process the item here. Instead, we'll
 		add it onto the list of current items, which will be processed
 		in batch. This is done to stop this message from blocking the
-		main GUI (also see http://www.flounder.com/iocompletion.htm). */
+		main GUI (also see http://www.flounder.com/iocompletion.htm) */
 		case WM_APP_SEARCHITEMFOUND:
 		{
-			m_AwaitingSearchItems.push_back(reinterpret_cast<LPITEMIDLIST>(wParam));
-
+			m_AwaitingSearchItems.push_back((LPITEMIDLIST)(wParam));
 			if(m_bSetSearchTimer)
 			{
 				SetTimer(m_hDlg,SEARCH_PROCESSITEMS_TIMER_ID,SEARCH_PROCESSITEMS_TIMER_ELAPSED,NULL);
@@ -845,25 +830,13 @@ void CSearchDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 
 		case WM_APP_REGULAREXPRESSIONINVALID:
 		{
-			/* The link/status controls are in the same position, and
-			have the same size. If one of the controls is showing text,
-			the other should not be visible. */
-			ShowWindow(GetDlgItem(m_hDlg,IDC_LINK_STATUS),SW_SHOW);
-			ShowWindow(GetDlgItem(m_hDlg,IDC_STATIC_STATUS),SW_HIDE);
-
-			/* The regular expression passed to the search
-			thread was invalid. Show the user an error message. */
-			TCHAR szTemp[128];
-			LoadString(GetInstance(),IDS_SEARCH_REGULAR_EXPRESSION_INVALID,szTemp,SIZEOF_ARRAY(szTemp));
-			SetDlgItemText(m_hDlg,IDC_LINK_STATUS,szTemp);
-
-			assert(m_pSearch != NULL);
-
-			m_pSearch->Release();
-			m_pSearch = NULL;
-
-			m_bSearching = FALSE;
-			m_bStopSearching = FALSE;
+			if (m_pSearch)
+			{
+				m_pSearch->Release();
+				m_pSearch = NULL;
+			}
+			m_bSearching=FALSE;
+			m_bStopSearching=FALSE;
 			SetDlgItemText(m_hDlg,IDSEARCH,m_szSearchButton);
 		}
 		break;

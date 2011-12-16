@@ -11,26 +11,34 @@
 #define REG_SPLITFILE_SIZE					_T("Size")
 #define REG_SPLITFILE_SIZEGROUP			_T("SizeGroup")
 
-#define ELAPSED_TIMER_ID								1
-#define ELAPSED_TIMER_TIMEOUT				 1000
-#define COUNTER_PATTERN					 _T("/N")
+#define COUNTER_PATTERN							_T("/N")
+#define ELAPSED_TIMER_ID						1
+#define ELAPSED_TIMER_TIMEOUT				1000
 
-#define POSITION_BYTES		0
-#define POSITION_KB				1
-#define POSITION_MB				2
-#define POSITION_GB				3
+static enum
+{
+	POSITION_BYTES=0,
+	POSITION_KB,
+	POSITION_MB,
+	POSITION_GB
+};
 
-#define	ERROR_NONE												0
-#define	ERROR_OUTPUT_FILENAME_EMPTY				1
-#define	ERROR_OUTPUT_FILENAME_CONSTANT		2
-#define	ERROR_OUTPUT_DIRECTORY_EMPTY			3
-#define	ERROR_SPLIT_SIZE									4
+static enum
+{
+	ERROR_NONE=0,
+	ERROR_OUTPUT_FILENAME_EMPTY,
+	ERROR_OUTPUT_FILENAME_CONSTANT,
+	ERROR_OUTPUT_DIRECTORY_EMPTY,
+	ERROR_SPLIT_SIZE
+};
 
-#define	WM_APP_SETTOTALSPLITCOUNT	   WM_APP+1
-#define	WM_APP_SETCURRENTSPLITCOUNT	 WM_APP+2
-#define	WM_APP_SPLITFINISHED				 WM_APP+3
-#define	WM_APP_INPUTFILEINVALID			 WM_APP+4
-
+static enum
+{
+	WM_APP_SETTOTALSPLITCOUNT=WM_APP+1,
+	WM_APP_SETCURRENTSPLITCOUNT,
+	WM_APP_SPLITFINISHED,
+	WM_APP_INPUTFILEINVALID
+};
 
 static DWORD WINAPI SplitFileThreadProcStub(LPVOID pParam);
 
@@ -236,7 +244,7 @@ void CSplitFileDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 			m_bSplittingFile=false;
 			m_bStopSplitting=false;
 			KillTimer(m_hDlg,ELAPSED_TIMER_ID);
-			SetDlgItemText(m_hDlg,IDOK,m_szOk);
+			SetDlgItemText(m_hDlg,IDOK,_T("Split"));
 		}
 		break;
 	}
@@ -304,7 +312,6 @@ void CSplitFileDialog::OnOk()
 			break;
 		}
 
-		GetDlgItemText(m_hDlg,IDOK,m_szOk,SIZEOF_ARRAY(m_szOk));
 		SetDlgItemText(m_hDlg,IDOK,_T("Stop"));
 		m_bSplittingFile=true;
 		m_uElapsedTime=0;
@@ -341,7 +348,7 @@ void CSplitFileDialog::OnSplitFinished()
 
 	int iHighLimit=(int)(SendDlgItemMessage(m_hDlg,IDC_SPLIT_PROGRESS,PBM_GETRANGE,FALSE,0));
 	SendDlgItemMessage(m_hDlg,IDC_SPLIT_PROGRESS,PBM_SETPOS,iHighLimit,0);
-	SetDlgItemText(m_hDlg,IDOK,m_szOk);
+	SetDlgItemText(m_hDlg,IDOK,_T("Split"));
 }
 
 DWORD WINAPI SplitFileThreadProcStub(LPVOID pParam)

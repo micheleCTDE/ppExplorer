@@ -10,7 +10,7 @@ class CDialogSettings
 {
 public:
 
-	CDialogSettings(const TCHAR *szSettingsKey,bool bSavePosition = true);
+	CDialogSettings(const TCHAR *szSettingsKey);
 	virtual ~CDialogSettings();
 
 	void			SaveRegistrySettings(HKEY hParentKey);
@@ -41,8 +41,6 @@ protected:
 private:
 
 	TCHAR			m_szSettingsKey[256];
-
-	bool			m_bSavePosition;
 };
 
 #endif

@@ -10,14 +10,6 @@
 #include "../Helper/FileContextMenuManager.h"
 #include "../Helper/ReferenceCount.h"
 
-static enum SortMode_t
-{
-	SORT_NONE=0,
-	SORT_NAME,
-	SORT_TYPE,
-	SORT_PATH,
-	SORT_DATE_MODIFIED
-};
 
 class Explorerplusplus;		// To access the main application class 
 
@@ -38,7 +30,6 @@ private:
 	void				SearchDirectoryInternal(const TCHAR *szSearchDirectory,std::list<std::wstring> *pSubFolderList);
 
 	HWND				m_hDlg;
-
 	TCHAR				m_szBaseDirectory[MAX_PATH*2];
 	TCHAR				m_szSearchPattern[MAX_PATH + 2];
 	DWORD				m_dwAttributes;
@@ -46,12 +37,9 @@ private:
 	BOOL				m_bCaseInsensitive;
 	BOOL				m_bSearchSubFolders;
 	BOOL				m_bUseStarPattern;
-
 	std::wregex	m_rxPattern;
-
 	CRITICAL_SECTION m_csStop;
 	BOOL				m_bStopSearching;
-
 	int					m_iFoldersFound;
 	int					m_iFilesFound;
 };
@@ -114,7 +102,7 @@ private:
 
 	struct ColumnInfo_t
 	{
-		SortMode_t SortMode;
+		int SortMode;
 		UINT uStringID;
 		int iWidth;
 	};
@@ -135,7 +123,7 @@ private:
 	int	m_iPreviousSelectedColumn;
 	BOOL m_bSetSearchTimer;
 	bool m_bSortAscending;
-	SortMode_t m_SortMode;
+	int m_SortMode;
 	HWND m_hListView;
 	Explorerplusplus *m_pexpp;
 

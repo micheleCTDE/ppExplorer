@@ -71,7 +71,6 @@ private:
 	std::wstring	m_strFullFilename;
 	CSplitFileOperation *m_pSFOperation;
 	HFONT	m_hHelperTextFont;
-	TCHAR	m_szOk[32];
 	UINT m_uElapsedTime;
 	int m_CurrentError;
 	bool m_bSplittingFile;

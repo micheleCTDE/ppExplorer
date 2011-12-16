@@ -25,10 +25,10 @@ void FormatSizeString(ULARGE_INTEGER lFileSize,TCHAR *pszFileSize,size_t cchBuf)
 
 	// fFileSize>=1000 is used to avoid displaying sizes just below 1024 as 4 digits
 	// (es: 1006 KB has to be displayed as 0.98 MB)
-	while (fFileSize/1024>1 || fFileSize>=1000)
+	while (fFileSize/SIZE_KB>1 || fFileSize>=1000)
 	{
-		fFileSize/=1024;
-		ulSizeBase*=1024;
+		fFileSize/=SIZE_KB;
+		ulSizeBase*=SIZE_KB;
 		iSizeIndex++;
 	}
 	if (iSizeIndex>=SIZEOF_ARRAY(pszSizeTypes))
@@ -1152,8 +1152,7 @@ DWORD GetCurrentProcessImageName(TCHAR *szImageName,DWORD nSize)
 	return dwRet;
 }
 
-void ReplaceCharacterWithString(TCHAR *szBaseString,TCHAR *szOutput,UINT cchMax,
-																TCHAR chToReplace,TCHAR *szReplacement)
+void ReplaceCharacterWithString(TCHAR *szBaseString,TCHAR *szOutput,UINT cchMax,TCHAR chToReplace,TCHAR *szReplacement)
 {
 	TCHAR szNewString[1024];
 	int iBase = 0;
@@ -1178,30 +1177,16 @@ void ReplaceCharacterWithString(TCHAR *szBaseString,TCHAR *szOutput,UINT cchMax,
 	StringCchCopy(szOutput,cchMax,szNewString);
 }
 
-/* Centers one window (hChild) with respect to
-another (hParent), as per the Windows UX
-Guidelines (2009).
-This means placing the child window 45% of the
-way from the top of the parent window (with 55%
-of the space left between the bottom of the
-child window and the bottom of the parent window).*/
 void CenterWindow(HWND hParent,HWND hChild)
 {
-	RECT rcParent;
-	RECT rcChild;
-	POINT ptOrigin;
-
+	RECT rcParent, rcChild;
 	GetClientRect(hParent,&rcParent);
 	GetClientRect(hChild,&rcChild);
-
-	/* Take the offset between the two windows, and map it back to the
-	desktop. */
-	ptOrigin.x = (GetRectWidth(&rcParent) - GetRectWidth(&rcChild)) / 2;
-	ptOrigin.y = (LONG)((GetRectHeight(&rcParent) - GetRectHeight(&rcChild)) * 0.45);
+	POINT ptOrigin;
+	ptOrigin.x=(GetRectWidth(&rcParent)-GetRectWidth(&rcChild))/2;
+	ptOrigin.y=(LONG)((GetRectHeight(&rcParent)-GetRectHeight(&rcChild))*0.45);
 	MapWindowPoints(hParent,HWND_DESKTOP,&ptOrigin,1);
-
-	SetWindowPos(hChild,NULL,ptOrigin.x,ptOrigin.y,
-		0,0,SWP_NOSIZE|SWP_SHOWWINDOW|SWP_NOZORDER);
+	SetWindowPos(hChild,NULL,ptOrigin.x,ptOrigin.y,0,0,SWP_NOSIZE|SWP_SHOWWINDOW|SWP_NOZORDER);
 }
 
 void UpdateToolbarBandSizing(HWND hRebar,HWND hToolbar)
@@ -1281,22 +1266,14 @@ BOOL lCheckDlgButton(HWND hDlg,int ButtonId,BOOL bCheck)
 	return CheckDlgButton(hDlg,ButtonId,uCheck);
 }
 
-void TrimStringLeft(std::wstring &str,const std::wstring &strWhitespace)
-{
-	size_t pos = str.find_first_not_of(strWhitespace);
-	str.erase(0,pos);
-}
-
-void TrimStringRight(std::wstring &str,const std::wstring &strWhitespace)
-{
-	size_t pos = str.find_last_not_of(strWhitespace);
-	str.erase(pos + 1);
-}
-
 void TrimString(std::wstring &str,const std::wstring &strWhitespace)
 {
-	TrimStringLeft(str,strWhitespace);
-	TrimStringRight(str,strWhitespace);
+	// Trim left
+	size_t pos=str.find_first_not_of(strWhitespace);
+	str.erase(0,pos);
+	// Trim left
+	pos=str.find_last_not_of(strWhitespace);
+	str.erase(pos+1);
 }
 
 Column_t* GetColumnFromId(std::list<Column_t> &ColumnList,const int id)

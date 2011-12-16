@@ -1,18 +1,3 @@
-/******************************************************************
- *
- * Project: Helper
- * File: DialogSettings.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Saves/loads settings for a dialog. Window position
- * is saved automatically (if required); all other
- * settings must be explicitly specified.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "DialogSettings.h"
 #include "RegistrySettings.h"
@@ -21,46 +6,29 @@
 #include "Macros.h"
 
 
-CDialogSettings::CDialogSettings(const TCHAR *szSettingsKey,bool bSavePosition)
+CDialogSettings::CDialogSettings(const TCHAR *szSettingsKey)
 {
 	StringCchCopy(m_szSettingsKey,SIZEOF_ARRAY(m_szSettingsKey),szSettingsKey);
-	m_bSavePosition=bSavePosition;
 	m_bStateSaved=FALSE;
 }
 
 CDialogSettings::~CDialogSettings()
 {
-
 }
 
 void CDialogSettings::SaveRegistrySettings(HKEY hParentKey)
 {
-	if(!m_bStateSaved)
-	{
+	if (!m_bStateSaved)
 		return;
-	}
 
 	HKEY hKey;
 	DWORD dwDisposition;
-
-	LONG lRes = RegCreateKeyEx(hParentKey,m_szSettingsKey,
-		0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,
-		&dwDisposition);
-
-	if(lRes == ERROR_SUCCESS)
+	if (RegCreateKeyEx(hParentKey,m_szSettingsKey,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,&dwDisposition)==ERROR_SUCCESS)
 	{
-		if(m_bSavePosition)
-		{
-			RegSetValueEx(hKey,_T("Position"),0,REG_BINARY,
-				reinterpret_cast<LPBYTE>(&m_ptDialog),
-				sizeof(m_ptDialog));
-
-			NRegistrySettings::SaveDwordToRegistry(hKey,_T("Width"),m_iWidth);
-			NRegistrySettings::SaveDwordToRegistry(hKey,_T("Height"),m_iHeight);
-		}
-
+		RegSetValueEx(hKey,_T("Position"),0,REG_BINARY,(LPBYTE)(&m_ptDialog),sizeof(m_ptDialog));
+		NRegistrySettings::SaveDwordToRegistry(hKey,_T("Width"),m_iWidth);
+		NRegistrySettings::SaveDwordToRegistry(hKey,_T("Height"),m_iHeight);
 		SaveExtraRegistrySettings(hKey);
-
 		RegCloseKey(hKey);
 	}
 }
@@ -68,17 +36,12 @@ void CDialogSettings::SaveRegistrySettings(HKEY hParentKey)
 void CDialogSettings::LoadRegistrySettings(HKEY hParentKey)
 {
 	HKEY hKey;
-	LONG lRes=RegOpenKeyEx(hParentKey,m_szSettingsKey,0,KEY_READ,&hKey);
-	if (lRes==ERROR_SUCCESS)
+	if (RegOpenKeyEx(hParentKey,m_szSettingsKey,0,KEY_READ,&hKey)==ERROR_SUCCESS)
 	{
-		if (m_bSavePosition)
-		{
-			DWORD dwSize=sizeof(POINT);
-			RegQueryValueEx(hKey,_T("Position"),NULL,NULL,(LPBYTE)&m_ptDialog,&dwSize);
-			NRegistrySettings::ReadDwordFromRegistry(hKey,_T("Width"),(DWORD*)(&m_iWidth));
-			NRegistrySettings::ReadDwordFromRegistry(hKey,_T("Height"),(DWORD*)(&m_iHeight));
-		}
-
+		DWORD dwSize=sizeof(POINT);
+		RegQueryValueEx(hKey,_T("Position"),NULL,NULL,(LPBYTE)&m_ptDialog,&dwSize);
+		NRegistrySettings::ReadDwordFromRegistry(hKey,_T("Width"),(DWORD*)(&m_iWidth));
+		NRegistrySettings::ReadDwordFromRegistry(hKey,_T("Height"),(DWORD*)(&m_iHeight));
 		LoadExtraRegistrySettings(hKey);
 		m_bStateSaved=TRUE;
 		RegCloseKey(hKey);
@@ -90,16 +53,13 @@ void CDialogSettings::SaveXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::I
 	if (!m_bStateSaved)
 		return;
 
-	MSXML2::IXMLDOMElement *pParentNode=NULL;
+	MSXML2::IXMLDOMElement *pParentNode;
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pe);
 	NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("DialogState"),m_szSettingsKey);
-	if (m_bSavePosition)
-	{
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("PosX"),NXMLSettings::EncodeIntValue(m_ptDialog.x));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("PosY"),NXMLSettings::EncodeIntValue(m_ptDialog.y));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Width"),NXMLSettings::EncodeIntValue(m_iWidth));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Height"),NXMLSettings::EncodeIntValue(m_iHeight));
-	}
+	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("PosX"),NXMLSettings::EncodeIntValue(m_ptDialog.x));
+	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("PosY"),NXMLSettings::EncodeIntValue(m_ptDialog.y));
+	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Width"),NXMLSettings::EncodeIntValue(m_iWidth));
+	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Height"),NXMLSettings::EncodeIntValue(m_iHeight));
 	SaveExtraXMLSettings(pXMLDom,pParentNode);
 }
 
@@ -154,37 +114,30 @@ void CDialogSettings::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXM
 
 void CDialogSettings::DecodeXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
-	bool bHandled = false;
-
-	if(m_bSavePosition)
+	bool bHandled=false;
+	if (lstrcmpi(bstrName,_T("PosX"))==0)
 	{
-		if(lstrcmpi(bstrName,_T("PosX")) == 0)
-		{
-			m_ptDialog.x = NXMLSettings::DecodeIntValue(bstrValue);
-			bHandled = true;
-		}
-		else if(lstrcmpi(bstrName,_T("PosY")) == 0)
-		{
-			m_ptDialog.y = NXMLSettings::DecodeIntValue(bstrValue);
-			bHandled = true;
-		}
-		else if(lstrcmpi(bstrName,_T("Width")) == 0)
-		{
-			m_iWidth = NXMLSettings::DecodeIntValue(bstrValue);
-			bHandled = true;
-		}
-		else if(lstrcmpi(bstrName,_T("Height")) == 0)
-		{
-			m_iHeight = NXMLSettings::DecodeIntValue(bstrValue);
-			bHandled = true;
-		}
+		m_ptDialog.x=NXMLSettings::DecodeIntValue(bstrValue);
+		bHandled=true;
+	}
+	else if (lstrcmpi(bstrName,_T("PosY"))==0)
+	{
+		m_ptDialog.y=NXMLSettings::DecodeIntValue(bstrValue);
+		bHandled=true;
+	}
+	else if (lstrcmpi(bstrName,_T("Width"))==0)
+	{
+		m_iWidth=NXMLSettings::DecodeIntValue(bstrValue);
+		bHandled=true;
+	}
+	else if (lstrcmpi(bstrName,_T("Height"))==0)
+	{
+		m_iHeight=NXMLSettings::DecodeIntValue(bstrValue);
+		bHandled=true;
 	}
 
 	if(!bHandled)
-	{
-		/* Pass the node name and value to any descendant class to handle. */
 		DecodeExtraXMLSettings(bstrName,bstrValue);
-	}
 }
 
 void CDialogSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)

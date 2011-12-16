@@ -16,13 +16,8 @@
 #define WM_USER_GETCOLUMNNAMEINDEX	(WM_APP + 203)
 #define WM_USER_DIRECTORYMODIFIED		(WM_APP + 204)
 
-#define KBYTE		1024
-#define MBYTE		1024*1024
-#define GBYTE		1024*1024*1024
-
-#define DEFAULT_MEM_ALLOC		 250
-
-#define MEM_ALLOCATION_LEVEL_LOW	1000
+#define DEFAULT_MEM_ALLOC						 250
+#define MEM_ALLOCATION_LEVEL_LOW		1000
 #define MEM_ALLOCATION_LEVEL_MEDIUM	5000
 
 /* Used for testing what version of Windows we're running on. */

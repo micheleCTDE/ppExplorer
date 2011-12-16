@@ -340,7 +340,7 @@ void CMergeFilesDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 			m_bMergingFiles = false;
 			m_bStopMerging = false;
 
-			SetDlgItemText(m_hDlg,IDOK,m_szOk);
+			SetDlgItemText(m_hDlg,IDOK,_T("Merge"));
 		}
 		break;
 	}
@@ -358,14 +358,9 @@ void CMergeFilesDialog::OnOk()
 	{
 		HWND hOutputFileName = GetDlgItem(m_hDlg,IDC_MERGE_EDIT_FILENAME);
 
-		if(GetWindowTextLength(hOutputFileName) == 0)
+		if (GetWindowTextLength(hOutputFileName)==0)
 		{
-			TCHAR szTemp[64];
-			LoadString(GetInstance(),IDS_MERGE_OUTPUTINVALID,
-				szTemp,SIZEOF_ARRAY(szTemp));
-
-			MessageBox(m_hDlg,szTemp,NExplorerplusplus::WINDOW_NAME,
-				MB_ICONWARNING|MB_OK);
+			MessageBox(m_hDlg,_T("The specified output file is invalid"),NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING|MB_OK);
 			return;
 		}
 
@@ -376,11 +371,7 @@ void CMergeFilesDialog::OnOk()
 
 		SendDlgItemMessage(m_hDlg,IDC_MERGE_PROGRESS,PBM_SETPOS,0,0);
 
-		GetDlgItemText(m_hDlg,IDOK,m_szOk,SIZEOF_ARRAY(m_szOk));
-
-		TCHAR szTemp[64];
-		LoadString(GetInstance(),IDS_CANCEL,szTemp,SIZEOF_ARRAY(szTemp));
-		SetDlgItemText(m_hDlg,IDOK,szTemp);
+		SetDlgItemText(m_hDlg,IDOK,_T("Cancel"));
 
 		m_bMergingFiles = true;
 
@@ -450,7 +441,7 @@ void CMergeFilesDialog::OnFinished()
 	int iHighLimit = static_cast<int>(SendDlgItemMessage(m_hDlg,IDC_MERGE_PROGRESS,PBM_GETRANGE,FALSE,0));
 	SendDlgItemMessage(m_hDlg,IDC_MERGE_PROGRESS,PBM_SETPOS,iHighLimit,0);
 
-	SetDlgItemText(m_hDlg,IDOK,m_szOk);
+	SetDlgItemText(m_hDlg,IDOK,_T("Merge"));
 }
 
 DWORD WINAPI NMergeFilesDialog::MergeFilesThread(LPVOID pParam)
