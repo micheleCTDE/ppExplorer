@@ -1,17 +1,3 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: MassRenameDialog.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Provides support for the mass renaming of files.
- * The following special characters are supported:
- * /N	- Counter
- * /F	- Filename
- * /B	- Basename (filename without extension)
- * /E	- Extension
- *****************************************************************/
-
 #include "stdafx.h"
 #include <list>
 #include <regex>
@@ -232,12 +218,6 @@ BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 	return 0;
 }
 
-BOOL CMassRenameDialog::OnClose()
-{
-	EndDialog(m_hDlg,0);
-	return 0;
-}
-
 BOOL CMassRenameDialog::OnDestroy()
 {
 	DestroyIcon(m_hMoreIcon);
@@ -319,7 +299,8 @@ void CMassRenameDialog::ApplyStandardTarget(const std::wstring &strTarget, const
 	size_t iPos;
 	strOutput=strTarget;
 	std::wregex rxPattern;
-	rxPattern.assign(_T("/[0]*N"));
+	// Recognizes counter patterns in the form of: /N[(precision[(fillchar)][,start[,step]])]
+	rxPattern.assign(_T("/N(\\((\\d+)(\\((\\D)\\))?(,(-?\\d+)(,(-?\\d+))?)?\\))?"),std::regex_constants::icase);  
 	bool bStop=false;
 	while (!bStop)
 	{
@@ -327,29 +308,33 @@ void CMassRenameDialog::ApplyStandardTarget(const std::wstring &strTarget, const
 		std::wstring::const_iterator itrStart=strOutput.begin();
 		std::wstring::const_iterator itrEnd=strOutput.end();
 
-		if(std::tr1::regex_search(itrStart,itrEnd,mr,rxPattern))
+		if (std::tr1::regex_search(itrStart,itrEnd,mr,rxPattern))
 		{
+			int iCntPrec=0,iCntStart=1,iCntStep=1;
+			std::wstring wFillChar(_T("0"));
+			if (mr[2].matched)
+				iCntPrec=_wtoi(std::wstring(mr[2]).c_str());
+			if (mr[4].matched)
+				wFillChar=mr[4];
+			if (mr[6].matched)
+				iCntStart=_wtoi(std::wstring(mr[6]).c_str());
+			if (mr[8].matched)
+				iCntStep=_wtoi(std::wstring(mr[8]).c_str());
+			
 			std::wstringstream ss;
-			/* The minimum length is the number of zeros present plus one. */
-			ss<<std::setfill(_T('0'))<<std::setw((mr.length()-2)+1)<<iFileIndex;
+			ss<<std::setfill(wFillChar[0])<<std::setw(iCntPrec)<<iCntStart+iFileIndex*iCntStep;
 			strOutput.replace(mr.position(),mr.length(),ss.str());
 		}
 		else
 			bStop=true;
 	}
 
-	while ((iPos=strOutput.find(_T("/F"))) !=std::wstring::npos)
-	{
+	while ((iPos=strOutput.find(_T("/F")))!=std::wstring::npos)
 		strOutput.replace(iPos,2,strFilename);
-	}
-	while ((iPos=strOutput.find(_T("/B"))) !=std::wstring::npos)
-	{
+	while ((iPos=strOutput.find(_T("/B")))!=std::wstring::npos)
 		strOutput.replace(iPos,2,szBaseName);
-	}
-	while ((iPos=strOutput.find(_T("/E"))) !=std::wstring::npos)
-	{
+	while ((iPos=strOutput.find(_T("/E")))!=std::wstring::npos)
 		strOutput.replace(iPos,2,pExt);
-	}
 }
 
 CMassRenameDialogPersistentSettings::CMassRenameDialogPersistentSettings() :

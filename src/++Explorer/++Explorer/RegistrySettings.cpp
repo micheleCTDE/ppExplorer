@@ -154,21 +154,17 @@ void DeleteKey(HKEY hKey)
 	LONG	ReturnValue;
 	int		i = 0;
 
-	/* Enumerate all the previous bookmarks keys and
-	delete them. */
-	if(RegQueryInfoKey(hKey,NULL,NULL,NULL,&nSubKeys,NULL,NULL,
-		NULL,NULL,NULL,NULL,NULL) == ERROR_SUCCESS)
+	// Enumerate all the previous bookmarks keys anddelete them
+	if (RegQueryInfoKey(hKey,NULL,NULL,NULL,&nSubKeys,NULL,NULL,NULL,NULL,NULL,NULL,NULL)==ERROR_SUCCESS)
 	{
 		for(i = nSubKeys - 1;i >= 0;i--)
 		{
 			dwName = SIZEOF_ARRAY(lpName);
 
-			if(RegEnumKeyEx(hKey,i,lpName,&dwName,
-				0,NULL,NULL,NULL) == ERROR_SUCCESS)
+			if (RegEnumKeyEx(hKey,i,lpName,&dwName,0,NULL,NULL,NULL)==ERROR_SUCCESS)
 			{
-				ReturnValue = RegCreateKeyEx(hKey,lpName,0,
-					NULL,REG_OPTION_NON_VOLATILE, KEY_WRITE | KEY_ENUMERATE_SUB_KEYS |
-					KEY_QUERY_VALUE | DELETE,NULL,&hChildKey,&Disposition);
+				ReturnValue=RegCreateKeyEx(hKey,lpName,0,NULL,REG_OPTION_NON_VOLATILE, KEY_WRITE | KEY_ENUMERATE_SUB_KEYS |
+																	 KEY_QUERY_VALUE | DELETE,NULL,&hChildKey,&Disposition);
 
 				if(ReturnValue == ERROR_SUCCESS)
 				{
@@ -222,8 +218,7 @@ void Explorerplusplus::SaveBookmarksToRegistryInternal(HKEY hKey,Bookmark_t *pBo
 	LONG		ReturnValue;
 
 	StringCchPrintf(szKeyName,SIZEOF_ARRAY(szKeyName),_T("%03d"),count);
-	ReturnValue=RegCreateKeyEx(hKey,szKeyName,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,
-														 &hKeyChild,NULL);
+	ReturnValue=RegCreateKeyEx(hKey,szKeyName,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKeyChild,NULL);
 
 	NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("Name"),pBookmark->szItemName);
 	NRegistrySettings::SaveDwordToRegistry(hKeyChild,_T("Type"),pBookmark->Type);
@@ -281,8 +276,7 @@ void Explorerplusplus::LoadBookmarksFromRegistryInternal(HKEY hBookmarks,void *P
 			Bookmark_t NewBookmark;
 			LONG lType=NRegistrySettings::ReadDwordFromRegistry(hKeyChild,_T("Type"),(LPDWORD)&NewBookmark.Type);
 			LONG lName=NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Name"),NewBookmark.szItemName,SIZEOF_ARRAY(NewBookmark.szItemName));
-			LONG lToolbar=NRegistrySettings::ReadDwordFromRegistry(hKeyChild,_T("ShowOnBookmarksToolbar"),
-																	(LPDWORD)&NewBookmark.bShowOnToolbar);
+			LONG lToolbar=NRegistrySettings::ReadDwordFromRegistry(hKeyChild,_T("ShowOnBookmarksToolbar"),(LPDWORD)&NewBookmark.bShowOnToolbar);
 			if (lType==ERROR_SUCCESS && lName==ERROR_SUCCESS && lToolbar==ERROR_SUCCESS)
 			{
 				if (NewBookmark.Type==BOOKMARK_TYPE_FOLDER)
@@ -292,8 +286,7 @@ void Explorerplusplus::LoadBookmarksFromRegistryInternal(HKEY hBookmarks,void *P
 				}
 				else
 				{
-					NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Location"),NewBookmark.szLocation,
-																	SIZEOF_ARRAY(NewBookmark.szLocation));
+					NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Location"),NewBookmark.szLocation,SIZEOF_ARRAY(NewBookmark.szLocation));
 					m_Bookmark.CreateNewBookmark(ParentFolder,&NewBookmark);
 				}
 			}
@@ -481,9 +474,7 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 			RegCloseKey(hTabKey);
 
 			i++;
-
-			StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),
-				_T("%d"),i);
+			StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%d"),i);
 
 			ReturnValue = RegOpenKeyEx(hKey,szItemKey,0,KEY_READ,&hTabKey);
 		}
@@ -507,8 +498,7 @@ void Explorerplusplus::SaveColumnToRegistry(HKEY hColumnsKey,TCHAR *szKeyName,st
 		iColumn++;
 	}
 
-	RegSetValueEx(hColumnsKey,szKeyName,0,REG_BINARY,
-		(LPBYTE)pColumnList,(DWORD)(pColumns->size()*sizeof(Column_t)));
+	RegSetValueEx(hColumnsKey,szKeyName,0,REG_BINARY,(LPBYTE)pColumnList,(DWORD)(pColumns->size()*sizeof(Column_t)));
 
 	free(pColumnList);
 }
@@ -805,12 +795,9 @@ void Explorerplusplus::LoadToolbarInformationFromRegistry(void)
 			if(m_ToolbarInformation[i].fStyle & RBBS_USECHEVRON)
 				bUseChevron = TRUE;
 
-			NRegistrySettings::ReadDwordFromRegistry(hToolbarKey,_T("id"),
-				(LPDWORD)&m_ToolbarInformation[i].wID);
-			NRegistrySettings::ReadDwordFromRegistry(hToolbarKey,_T("Style"),
-				(LPDWORD)&m_ToolbarInformation[i].fStyle);
-			NRegistrySettings::ReadDwordFromRegistry(hToolbarKey,_T("Length"),
-				(LPDWORD)&m_ToolbarInformation[i].cx);
+			NRegistrySettings::ReadDwordFromRegistry(hToolbarKey,_T("id"),(LPDWORD)&m_ToolbarInformation[i].wID);
+			NRegistrySettings::ReadDwordFromRegistry(hToolbarKey,_T("Style"),(LPDWORD)&m_ToolbarInformation[i].fStyle);
+			NRegistrySettings::ReadDwordFromRegistry(hToolbarKey,_T("Length"),(LPDWORD)&m_ToolbarInformation[i].cx);
 
 			if(bUseChevron)
 				m_ToolbarInformation[i].fStyle |= RBBS_USECHEVRON;

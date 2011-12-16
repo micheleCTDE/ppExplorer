@@ -227,10 +227,7 @@ BOOL NXMLSettings::DecodeBoolValue(WCHAR *wszValue)
 WCHAR *NXMLSettings::EncodeIntValue(int iValue)
 {
 	static WCHAR wszDest[64];
-
-	_itow_s(iValue,wszDest,
-		SIZEOF_ARRAY(wszDest),10);
-
+	_itow_s(iValue,wszDest,SIZEOF_ARRAY(wszDest),10);
 	return wszDest;
 }
 
