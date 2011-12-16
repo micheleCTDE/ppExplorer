@@ -22,13 +22,11 @@
 
 const TCHAR CSetFileAttributesDialogPersistentSettings::SETTINGS_KEY[] = _T("SetFileAttributes");
 
-CSetFileAttributesDialog::CSetFileAttributesDialog(HINSTANCE hInstance,int iResource,
-								HWND hParent,std::list<SetFileAttributesInfo_t> sfaiList) :
-CBaseDialog(hInstance,iResource,hParent,false)
+CSetFileAttributesDialog::CSetFileAttributesDialog(HINSTANCE hInstance,int iResource,HWND hParent,
+															std::list<SetFileAttributesInfo_t> sfaiList) : CBaseDialog(hInstance,iResource,hParent,false)
 {
-	assert(sfaiList.size() > 0);
-	m_FileList = sfaiList;
-	m_psfadps = &CSetFileAttributesDialogPersistentSettings::GetInstance();
+	m_FileList=sfaiList;
+	m_psfadps=&CSetFileAttributesDialogPersistentSettings::GetInstance();
 }
 
 CSetFileAttributesDialog::~CSetFileAttributesDialog()

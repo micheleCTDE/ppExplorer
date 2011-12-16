@@ -1109,7 +1109,8 @@ WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 
 DWORD WINAPI CopyDroppedFilesInternalAsyncStub(LPVOID lpParameter)
 {
-	assert(lpParameter != NULL);
+	if (!lpParameter)
+		return -1;
 
 	CoInitializeEx(0,COINIT_APARTMENTTHREADED);
 	PastedFilesInfo_t *ppfi = reinterpret_cast<PastedFilesInfo_t *>(lpParameter);

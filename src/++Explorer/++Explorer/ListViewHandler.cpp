@@ -1098,9 +1098,7 @@ HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType
 		FORMATETC ftc[2];
 		STGMEDIUM stg[2];
 
-		/* We'll export two formats:
-		CF_HDROP
-		CFSTR_SHELLIDLIST */
+		// We'll export two formats: CF_HDROP and CFSTR_SHELLIDLIST
 		BuildHDropList(&ftc[0],&stg[0],FilenameList);
 		BuildShellIDList(&ftc[1],&stg[1],pidlDirectory,ItemList);
 
@@ -1110,20 +1108,17 @@ HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType
 		hr = CreateDataObject(ftc,stg,&pDataObject,2);
 		pDataObject->QueryInterface(IID_IAsyncOperation,(void **)&pAsyncOperation);
 
-		assert(pAsyncOperation != NULL);
-
 		/* Docs mention setting the argument to VARIANT_TRUE/VARIANT_FALSE.
 		But the argument is a BOOL, so we'll go with regular TRUE/FALSE. */
-		pAsyncOperation->SetAsyncMode(TRUE);
+		if (pAsyncOperation)
+			pAsyncOperation->SetAsyncMode(TRUE);
 
-		hr = pDragSourceHelper->InitializeFromWindow(m_hActiveListView,&pt,pDataObject);
+		hr=pDragSourceHelper->InitializeFromWindow(m_hActiveListView,&pt,pDataObject);
 
 		m_pActiveShellBrowser->DragStarted(pnmlv->iItem,&pnmlv->ptAction);
 		m_bDragging = TRUE;
 
-		/* Need to remember which tab started the drag (as
-		it may be different from the tab in which the drag
-		finishes). */
+		// Need to remember which tab started the drag (as it may be different from the tab in which the drag finishes)
 		iDragStartObjectIndex = m_iCurrTabId;
 
 		DWORD dwEffect;

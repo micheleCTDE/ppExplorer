@@ -926,11 +926,6 @@ BEGIN
     IDS_SEARCH_OPEN_FILE_LOCATION "Open file location"
     IDS_SEARCH_OPEN_FOLDER_LOCATION "Open folder location"
     IDS_GENERAL_OPEN_IN_NEW_TAB "Open in New Tab"
-    IDS_MERGE_FILES_OUTPUTFILEINVALID "The output file could not be created"
-END
-
-STRINGTABLE
-BEGIN
     IDS_APPLICATIONBUTTON_NEW "New Application Button"
 END
 

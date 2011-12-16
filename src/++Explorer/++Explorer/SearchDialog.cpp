@@ -395,17 +395,12 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 
 int CALLBACK BrowseCallbackProc(HWND hwnd,UINT uMsg,LPARAM lParam,LPARAM lpData)
 {
-	assert(lpData != NULL);
-
-	TCHAR *szSearchPattern = reinterpret_cast<TCHAR *>(lpData);
-
-	switch(uMsg)
+	if (lpData)
 	{
-	case BFFM_INITIALIZED:
-		SendMessage(hwnd,BFFM_SETSELECTION,TRUE,reinterpret_cast<LPARAM>(szSearchPattern));
-		break;
+		TCHAR *szSearchPattern=(TCHAR*)(lpData);
+		if (uMsg==BFFM_INITIALIZED)
+			SendMessage(hwnd,BFFM_SETSELECTION,TRUE,(LPARAM)(szSearchPattern));
 	}
-
 	return 0;
 }
 
@@ -957,11 +952,11 @@ BOOL CSearchDialog::OnDestroy()
 
 DWORD WINAPI SearchThread(LPVOID pParam)
 {
-	assert(pParam != NULL);
-
-	CSearch *pSearch = reinterpret_cast<CSearch *>(pParam);
-	pSearch->StartSearching();
-
+	if (pParam)
+	{
+		CSearch *pSearch=(CSearch*)(pParam);
+		pSearch->StartSearching();
+	}
 	return 0;
 }
 

@@ -32,7 +32,6 @@
 #define IDD_SEARCH                      224
 #define IDR_APPTB_MORE_MENU             226
 #define IDD_CUSTOMIZECOLORS             228
-#define IDS_MERGE_FILES_OUTPUTFILEINVALID 250
 #define IDS_APPLICATIONBUTTON_NEW       265
 #define IDC_MODIFICATIONDATE            1043
 #define IDC_MODIFICATIONTIME            1048

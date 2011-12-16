@@ -313,33 +313,28 @@ void CMergeFilesDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
 	switch(uMsg)
 	{
-	case NMergeFilesDialog::WM_APP_SETTOTALMERGECOUNT:
-		SendDlgItemMessage(m_hDlg,IDC_MERGE_PROGRESS,PBM_SETRANGE32,0,wParam);
+		case NMergeFilesDialog::WM_APP_SETTOTALMERGECOUNT:
+			SendDlgItemMessage(m_hDlg,IDC_MERGE_PROGRESS,PBM_SETRANGE32,0,wParam);
 		break;
 
-	case NMergeFilesDialog::WM_APP_SETCURRENTMERGECOUNT:
-		SendDlgItemMessage(m_hDlg,IDC_MERGE_PROGRESS,PBM_SETPOS,wParam,0);
+		case NMergeFilesDialog::WM_APP_SETCURRENTMERGECOUNT:
+			SendDlgItemMessage(m_hDlg,IDC_MERGE_PROGRESS,PBM_SETPOS,wParam,0);
 		break;
 
-	case NMergeFilesDialog::WM_APP_MERGINGFINISHED:
-		OnFinished();
+		case NMergeFilesDialog::WM_APP_MERGINGFINISHED:
+			OnFinished();
 		break;
 
-	case NMergeFilesDialog::WM_APP_OUTPUTFILEINVALID:
+		case NMergeFilesDialog::WM_APP_OUTPUTFILEINVALID:
 		{
-			TCHAR szTemp[64];
-			LoadString(GetInstance(),IDS_MERGE_FILES_OUTPUTFILEINVALID,
-				szTemp,SIZEOF_ARRAY(szTemp));
-			MessageBox(m_hDlg,szTemp,NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING|MB_OK);
-
-			assert(m_pMergeFiles != NULL);
-
-			m_pMergeFiles->Release();
-			m_pMergeFiles = NULL;
-
-			m_bMergingFiles = false;
-			m_bStopMerging = false;
-
+			m_bMergingFiles=false;
+			m_bStopMerging=false;
+			if (m_pMergeFiles)
+			{
+				m_pMergeFiles->Release();
+				m_pMergeFiles=NULL;
+			}
+			MessageBox(m_hDlg,_T("The output file could not be created"),NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING|MB_OK);
 			SetDlgItemText(m_hDlg,IDOK,_T("Merge"));
 		}
 		break;
@@ -429,28 +424,25 @@ void CMergeFilesDialog::OnMove(bool bUp)
 
 void CMergeFilesDialog::OnFinished()
 {
-	assert(m_pMergeFiles != NULL);
-
-	m_pMergeFiles->Release();
-	m_pMergeFiles = NULL;
-
-	m_bMergingFiles = false;
-	m_bStopMerging = false;
-
-	/* Set the progress bar position to the end. */
-	int iHighLimit = static_cast<int>(SendDlgItemMessage(m_hDlg,IDC_MERGE_PROGRESS,PBM_GETRANGE,FALSE,0));
+	m_bMergingFiles=false;
+	m_bStopMerging=false;
+	if (m_pMergeFiles)
+	{
+		m_pMergeFiles->Release();
+		m_pMergeFiles=NULL;
+	}
+	int iHighLimit=(int)(SendDlgItemMessage(m_hDlg,IDC_MERGE_PROGRESS,PBM_GETRANGE,FALSE,0));
 	SendDlgItemMessage(m_hDlg,IDC_MERGE_PROGRESS,PBM_SETPOS,iHighLimit,0);
-
 	SetDlgItemText(m_hDlg,IDOK,_T("Merge"));
 }
 
 DWORD WINAPI NMergeFilesDialog::MergeFilesThread(LPVOID pParam)
 {
-	assert(pParam != NULL);
-
-	CMergeFiles *pMergeFiles = reinterpret_cast<CMergeFiles *>(pParam);
-	pMergeFiles->StartMerging();
-
+	if (pParam)
+	{
+		CMergeFiles *pMergeFiles=(CMergeFiles*)(pParam);
+		pMergeFiles->StartMerging();
+	}
 	return 0;
 }
 

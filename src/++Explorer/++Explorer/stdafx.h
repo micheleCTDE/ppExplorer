@@ -66,6 +66,5 @@
 #include <uxtheme.h>
 #include <wmsdk.h>
 #include <vfw.h>
-#include <assert.h>
 #include <iostream>
 #include <sstream>

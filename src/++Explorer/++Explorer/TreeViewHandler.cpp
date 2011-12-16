@@ -610,7 +610,7 @@ void Explorerplusplus::OnTreeViewPaste(void)
 
 	hItem = TreeView_GetSelection(m_hTreeView);
 
-	if(hItem != NULL)
+	if (hItem != NULL)
 	{
 		IDataObject *pClipboardObject = NULL;
 
@@ -622,15 +622,12 @@ void Explorerplusplus::OnTreeViewPaste(void)
 
 			pidl = m_pMyTreeView->BuildPath(hItem);
 
-			assert(pidl != NULL);
-
 			GetDisplayName(pidl,szFullFileName,SHGDN_FORPARSING);
 
 			/* Name must be double NULL terminated. */
 			szFullFileName[lstrlen(szFullFileName) + 1] = '\0';
 
-			pDropHandler->CopyClipboardData(pClipboardObject,
-						m_hTreeView,szFullFileName,NULL);
+			pDropHandler->CopyClipboardData(pClipboardObject,m_hTreeView,szFullFileName,NULL);
 
 			CoTaskMemFree(pidl);
 

@@ -161,11 +161,11 @@ LPCITEMIDLIST *ppidl,int nFiles)
 	return ExecuteActionFromContextMenu(pidlDirectory,ppidl,nFiles,_T("properties"),0);
 }
 
-HRESULT Explorerplusplus::ExecuteActionFromContextMenu(LPITEMIDLIST pidlDirectory,
-LPCITEMIDLIST *ppidl,int nFiles,TCHAR *szAction,DWORD fMask)
+HRESULT Explorerplusplus::ExecuteActionFromContextMenu(LPITEMIDLIST pidlDirectory,LPCITEMIDLIST *ppidl,int nFiles,TCHAR *szAction,
+																											 DWORD fMask)
 {
-	assert(pidlDirectory != NULL);
-	assert(szAction != NULL);
+	if (!pidlDirectory || !szAction)
+		return -1;
 
 	IShellFolder		*pDesktopFolder = NULL;
 	IShellFolder		*pShellParentFolder = NULL;
@@ -176,53 +176,39 @@ LPCITEMIDLIST *ppidl,int nFiles,TCHAR *szAction,DWORD fMask)
 	HRESULT				hr = S_FALSE;
 	char				szActionA[32];
 
-	if(nFiles == 0)
+	if (!nFiles)
 	{
-		hr = SHBindToParent(pidlDirectory,IID_IShellFolder,(void **)&pShellParentFolder,
-		(LPCITEMIDLIST *)&pidlRelative);
-
-		if(SUCCEEDED(hr))
+		hr=SHBindToParent(pidlDirectory,IID_IShellFolder,(void **)&pShellParentFolder,(LPCITEMIDLIST *)&pidlRelative);
+		if (SUCCEEDED(hr))
 		{
-			hr = pShellParentFolder->GetUIObjectOf(m_hContainer,1,
-				(LPCITEMIDLIST *)&pidlRelative,IID_IContextMenu,0,
-				(LPVOID *)&pContext);
-
+			hr=pShellParentFolder->GetUIObjectOf(m_hContainer,1,(LPCITEMIDLIST *)&pidlRelative,IID_IContextMenu,0,(LPVOID *)&pContext);
 			pShellParentFolder->Release();
-			pShellParentFolder = NULL;
+			pShellParentFolder=NULL;
 		}
 	}
 	else
 	{
-		hr = SHGetDesktopFolder(&pDesktopFolder);
-
+		hr=SHGetDesktopFolder(&pDesktopFolder);
 		if(SUCCEEDED(hr))
 		{
-			if(IsNamespaceRoot(pidlDirectory))
-			{
-				hr = pDesktopFolder->GetUIObjectOf(m_hContainer,nFiles,
-				(LPCITEMIDLIST *)ppidl,IID_IContextMenu,0,(LPVOID *)&pContext);
-			}
+			if (IsNamespaceRoot(pidlDirectory))
+				hr=pDesktopFolder->GetUIObjectOf(m_hContainer,nFiles,(LPCITEMIDLIST *)ppidl,IID_IContextMenu,0,(LPVOID *)&pContext);
 			else
 			{
-				hr = pDesktopFolder->BindToObject(pidlDirectory,NULL,
-				IID_IShellFolder,(LPVOID *)&pShellFolder);
-
-				if(SUCCEEDED(hr))
+				hr=pDesktopFolder->BindToObject(pidlDirectory,NULL,IID_IShellFolder,(LPVOID *)&pShellFolder);
+				if (SUCCEEDED(hr))
 				{
-					hr = pShellFolder->GetUIObjectOf(m_hContainer,nFiles,
-						(LPCITEMIDLIST *)ppidl,IID_IContextMenu,0,(LPVOID *)&pContext);
-
+					hr=pShellFolder->GetUIObjectOf(m_hContainer,nFiles,(LPCITEMIDLIST *)ppidl,IID_IContextMenu,0,(LPVOID *)&pContext);
 					pShellFolder->Release();
-					pShellFolder = NULL;
+					pShellFolder=NULL;
 				}
 			}
-
 			pDesktopFolder->Release();
-			pDesktopFolder = NULL;
+			pDesktopFolder=NULL;
 		}
 	}
 
-	if(pContext != NULL)
+	if (pContext!=NULL)
 	{
 		/* Action string MUST be ANSI. */
 		WideCharToMultiByte(CP_ACP,0,szAction,-1,szActionA,SIZEOF_ARRAY(szActionA),NULL,NULL);
@@ -243,20 +229,19 @@ LPCITEMIDLIST *ppidl,int nFiles,TCHAR *szAction,DWORD fMask)
 	return hr;
 }
 
-HRESULT Explorerplusplus::ProcessShellMenuCommand(IContextMenu *pContextMenu,
-	UINT CmdIDOffset,UINT iStartOffset)
+HRESULT Explorerplusplus::ProcessShellMenuCommand(IContextMenu *pContextMenu,UINT CmdIDOffset,UINT iStartOffset)
 {
-	assert(pContextMenu != NULL);
+	if (!pContextMenu)
+		return -1;
 
 	CMINVOKECOMMANDINFO	cmici;
-
-	cmici.cbSize		= sizeof(CMINVOKECOMMANDINFO);
-	cmici.fMask			= 0;
-	cmici.hwnd			= m_hContainer;
-	cmici.lpVerb		= (LPCSTR)MAKEWORD(CmdIDOffset - iStartOffset,0);
-	cmici.lpParameters	= NULL;
-	cmici.lpDirectory	= NULL;
-	cmici.nShow			= SW_SHOW;
+	cmici.cbSize=sizeof(CMINVOKECOMMANDINFO);
+	cmici.fMask=0;
+	cmici.hwnd=m_hContainer;
+	cmici.lpVerb=(LPCSTR)MAKEWORD(CmdIDOffset - iStartOffset,0);
+	cmici.lpParameters=NULL;
+	cmici.lpDirectory=NULL;
+	cmici.nShow=SW_SHOW;
 
 	return pContextMenu->InvokeCommand(&cmici);
 }
