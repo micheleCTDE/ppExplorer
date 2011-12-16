@@ -26,7 +26,7 @@ class CSearch : public CReferenceCount
 public:
 	
 	CSearch(HWND hDlg,TCHAR *szBaseDirectory,TCHAR *szPattern,DWORD dwAttributes,BOOL bUseRegularExpressions,
-		    BOOL bCaseInsensitive,BOOL bSearchSubFolders, BOOL bUseStarPattern);
+					BOOL bCaseInsensitive,BOOL bSearchSubFolders, BOOL bUseStarPattern);
 	~CSearch();
 
 	void				StartSearching();
@@ -62,7 +62,6 @@ public:
 
 	static CSearchDialog& GetClassInstance();
 	static CSearchDialog& GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp);
-	void InitDialogParameters(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp);
 	~CSearchDialog();  
 
 	void SetSearchDirectory(TCHAR *szSearchDirectory);
@@ -106,11 +105,6 @@ private:
 	CSearchDialog(const CSearchDialog&);							// not defined
 	CSearchDialog& operator=(const CSearchDialog&);		// not defined
 
-	static const int SEARCH_PROCESSITEMS_TIMER_ID=0;
-	static const int SEARCH_PROCESSITEMS_TIMER_ELAPSED=50;
-	static const int SEARCH_MAX_ITEMS_BATCH_PROCESS=100;
-	static const int MENU_ID_OPEN_FILE_LOCATION=(MAX_SHELL_MENU_ID + 1);
-
 	struct SearchedFileInfo_t
 	{
 		std::wstring FullFilename;  // including extension
@@ -146,7 +140,6 @@ private:
 	Explorerplusplus *m_pexpp;
 
 	// Persistent members
-	static const TCHAR SETTINGS_KEY[];
 	AdvComboBox	m_ACBFilename;
 	AdvComboBox	m_ACBDirectory;
 	std::vector<ColumnInfo_t> m_Columns;

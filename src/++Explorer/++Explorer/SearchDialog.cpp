@@ -9,6 +9,7 @@
 #include "SearchDialog.h"
 #include "++Explorer.h"
 
+#define REG_SEARCH_SETTINGS_KEY				_T("Search")
 #define REG_SEARCH_DIRECTORY_KEY			_T("Directories")
 #define REG_SEARCH_DIRECTORY_ENTRY		_T("Directory_")
 #define REG_SEARCH_DIRECTORY_PATTERN	_T("Directory_*")
@@ -30,21 +31,21 @@
 
 #define SEARCH_TYPE_FOLDER						_T("[Folder]")
 
-namespace NSearchDialog
-{
-	const int		WM_APP_SEARCHITEMFOUND = WM_APP + 1;
-	const int		WM_APP_SEARCHFINISHED = WM_APP + 2;
-	const int		WM_APP_SEARCHCHANGEDDIRECTORY = WM_APP + 3;
-	const int		WM_APP_REGULAREXPRESSIONINVALID = WM_APP + 4;
+#define SEARCH_PROCESSITEMS_TIMER_ID					0
+#define SEARCH_PROCESSITEMS_TIMER_ELAPSED		 50
+#define SEARCH_MAX_ITEMS_BATCH_PROCESS			100
+#define MENU_ID_OPEN_FILE_LOCATION					MAX_SHELL_MENU_ID+1
 
-	int CALLBACK	SortResultsStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-
-	DWORD WINAPI	SearchThread(LPVOID pParam);
-	int CALLBACK	BrowseCallbackProc(HWND hwnd,UINT uMsg,LPARAM lParam,LPARAM lpData);
-}
+#define WM_APP_SEARCHITEMFOUND							WM_APP+1
+#define WM_APP_SEARCHFINISHED								WM_APP+2
+#define WM_APP_SEARCHCHANGEDDIRECTORY				WM_APP+3
+#define WM_APP_REGULAREXPRESSIONINVALID			WM_APP+4
 
 
-const TCHAR CSearchDialog::SETTINGS_KEY[]=_T("Search");
+static int CALLBACK	SortResultsStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
+static int CALLBACK	BrowseCallbackProc(HWND hwnd,UINT uMsg,LPARAM lParam,LPARAM lpData);
+static DWORD WINAPI	SearchThread(LPVOID pParam);
+
 
 CSearchDialog& CSearchDialog::GetClassInstance()
 {
@@ -55,22 +56,24 @@ CSearchDialog& CSearchDialog::GetClassInstance()
 CSearchDialog& CSearchDialog::GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp)
 {
 	CSearchDialog& sd=CSearchDialog::GetClassInstance();
-	sd.InitDialogParameters(hInstance,iResource,hParent,pexpp);
+	sd.InitDialogParameters(hInstance,iResource,hParent,true);
+	sd.m_pexpp=pexpp;
+	sd.m_bSearching=FALSE;
+	sd.m_bStopSearching=FALSE;
+	sd.m_bSetSearchTimer=TRUE;
+	sd.m_iInternalIndex=0;
+	sd.m_iPreviousSelectedColumn=-1;
+	sd.m_pSearch=NULL;
+	sd.m_SortMode=SORT_NONE;
+	sd.m_bSortAscending=true;
+	sd.m_hListView=NULL;
+	sd.m_ACBFilename.CancelGUIParameters();
+	sd.m_ACBDirectory.CancelGUIParameters();
 	return sd;
 }
 
-CSearchDialog::CSearchDialog() : CDialogSettings(SETTINGS_KEY)
+CSearchDialog::CSearchDialog() : CDialogSettings(REG_SEARCH_SETTINGS_KEY)
 {
-	m_bSearchSubFolders=TRUE;
-	m_bUseRegularExpressions=FALSE;
-	m_bCaseInsensitive=FALSE;
-	m_bUseStarPattern=FALSE;
-	m_bDirectory=FALSE;
-	m_bHidden=FALSE;
-	m_bReadOnly=FALSE;
-	m_bSystem=FALSE;
-	m_hDlg=NULL;
-
 	ColumnInfo_t ci;
 	ci.SortMode=SORT_NAME;
 	ci.uStringID=IDS_SEARCH_COLUMN_NAME;
@@ -95,23 +98,6 @@ CSearchDialog::CSearchDialog() : CDialogSettings(SETTINGS_KEY)
 
 CSearchDialog::~CSearchDialog()
 {
-}
-
-void CSearchDialog::InitDialogParameters(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp)
-{
-	CBaseDialog::InitDialogParameters(hInstance,iResource,hParent,true);
-	m_pexpp=pexpp;
-	m_bSearching=FALSE;
-	m_bStopSearching=FALSE;
-	m_bSetSearchTimer=TRUE;
-	m_iInternalIndex=0;
-	m_iPreviousSelectedColumn=-1;
-	m_pSearch=NULL;
-	m_SortMode=SORT_NONE;
-	m_bSortAscending=true;
-	m_hListView=NULL;
-	m_ACBFilename.CancelGUIParameters();
-	m_ACBDirectory.CancelGUIParameters();
 }
 
 void CSearchDialog::SetSearchDirectory(TCHAR *szSearchDirectory)
@@ -348,7 +334,7 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 			bi.pszDisplayName=szDisplayName;
 			bi.lpszTitle=_T("Select a folder to search, then press OK");
 			bi.ulFlags=BIF_RETURNONLYFSDIRS|BIF_NEWDIALOGSTYLE;
-			bi.lpfn=NSearchDialog::BrowseCallbackProc;
+			bi.lpfn=BrowseCallbackProc;
 			bi.lParam=(LPARAM)(szTemp);
 			PIDLIST_ABSOLUTE pidl=SHBrowseForFolder(&bi);
 			if (pidl)
@@ -408,7 +394,7 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 	return 0;
 }
 
-int CALLBACK NSearchDialog::BrowseCallbackProc(HWND hwnd,UINT uMsg,LPARAM lParam,LPARAM lpData)
+int CALLBACK BrowseCallbackProc(HWND hwnd,UINT uMsg,LPARAM lParam,LPARAM lpData)
 {
 	assert(lpData != NULL);
 
@@ -475,7 +461,7 @@ void CSearchDialog::OnSearch()
 		m_bSearching=TRUE;
 
 		// Create a background thread, and search using it...
-		HANDLE hThread = CreateThread(NULL,0,NSearchDialog::SearchThread,(LPVOID)(m_pSearch),0,NULL);
+		HANDLE hThread = CreateThread(NULL,0,SearchThread,(LPVOID)(m_pSearch),0,NULL);
 		CloseHandle(hThread);
 	}
 	else
@@ -529,7 +515,7 @@ void CSearchDialog::UpdateListViewHeader()
 	}
 }
 
-int CALLBACK NSearchDialog::SortResultsStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
+int CALLBACK SortResultsStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 {
 	if (lParamSort)
 	{
@@ -773,7 +759,7 @@ BOOL CSearchDialog::OnNotify(NMHDR *pnmhdr)
 				m_bSortAscending=true;
 			}
 
-			ListView_SortItems(m_hListView,NSearchDialog::SortResultsStub,(LPARAM)(this));
+			ListView_SortItems(m_hListView,SortResultsStub,(LPARAM)(this));
 			UpdateListViewHeader();
 		}
 		break;
@@ -811,7 +797,7 @@ void CSearchDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 		add it onto the list of current items, which will be processed
 		in batch. This is done to stop this message from blocking the
 		main GUI (also see http://www.flounder.com/iocompletion.htm). */
-		case NSearchDialog::WM_APP_SEARCHITEMFOUND:
+		case WM_APP_SEARCHITEMFOUND:
 		{
 			m_AwaitingSearchItems.push_back(reinterpret_cast<LPITEMIDLIST>(wParam));
 
@@ -823,7 +809,7 @@ void CSearchDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 		}
 		break;
 
-		case NSearchDialog::WM_APP_SEARCHFINISHED:
+		case WM_APP_SEARCHFINISHED:
 		{
 			TCHAR szStatus[512];
 
@@ -845,7 +831,7 @@ void CSearchDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 		}
 		break;
 
-		case NSearchDialog::WM_APP_SEARCHCHANGEDDIRECTORY:
+		case WM_APP_SEARCHCHANGEDDIRECTORY:
 		{
 			TCHAR szStatus[512];
 			TCHAR *pszDirectory = NULL;
@@ -857,7 +843,7 @@ void CSearchDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 		}
 		break;
 
-		case NSearchDialog::WM_APP_REGULAREXPRESSIONINVALID:
+		case WM_APP_REGULAREXPRESSIONINVALID:
 		{
 			/* The link/status controls are in the same position, and
 			have the same size. If one of the controls is showing text,
@@ -890,9 +876,7 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 		return 1;
 
 	int nListViewItems=ListView_GetItemCount(m_hListView);
-
-	int nItems=min(static_cast<int>(m_AwaitingSearchItems.size()),SEARCH_MAX_ITEMS_BATCH_PROCESS);
-
+	int nItems=min((int)(m_AwaitingSearchItems.size()),SEARCH_MAX_ITEMS_BATCH_PROCESS);
 	auto itr=m_AwaitingSearchItems.begin();
 
 	int i=0;
@@ -998,7 +982,7 @@ BOOL CSearchDialog::OnDestroy()
 	return 0;
 }
 
-DWORD WINAPI NSearchDialog::SearchThread(LPVOID pParam)
+DWORD WINAPI SearchThread(LPVOID pParam)
 {
 	assert(pParam != NULL);
 
@@ -1219,14 +1203,14 @@ void CSearch::StartSearching()
 		}
 		catch(std::exception)
 		{
-			SendMessage(m_hDlg,NSearchDialog::WM_APP_REGULAREXPRESSIONINVALID,0,0);
+			SendMessage(m_hDlg,WM_APP_REGULAREXPRESSIONINVALID,0,0);
 			return;
 		}
 	}
 
 	// Handles search in multiple folders. If the directory path contains '|', split the path into multiple subpaths.
-	BOOL bMultipleFolders = FALSE;
-	for(int i = 0; i < lstrlen(m_szBaseDirectory); i++)
+	BOOL bMultipleFolders=FALSE;
+	for (int i=0; i<lstrlen(m_szBaseDirectory); i++)
 	{
 		if(m_szBaseDirectory[i] == '|')
 		{
@@ -1252,13 +1236,13 @@ void CSearch::StartSearching()
 			PathRemoveBlanks(szSinglePattern);
 		}
 	}
-	SendMessage(m_hDlg,NSearchDialog::WM_APP_SEARCHFINISHED,0,MAKELPARAM(m_iFoldersFound,m_iFilesFound));
+	SendMessage(m_hDlg,WM_APP_SEARCHFINISHED,0,MAKELPARAM(m_iFoldersFound,m_iFilesFound));
 	Release();
 }
 
 void CSearch::SearchDirectory(const TCHAR *szDirectory)
 {
-	SendMessage(m_hDlg,NSearchDialog::WM_APP_SEARCHCHANGEDDIRECTORY,(WPARAM)(szDirectory),0);
+	SendMessage(m_hDlg,WM_APP_SEARCHCHANGEDDIRECTORY,(WPARAM)(szDirectory),0);
 
 	std::list<std::wstring> SubFolderList;
 
@@ -1344,7 +1328,7 @@ void CSearch::SearchDirectoryInternal(const TCHAR *szSearchDirectory,std::list<s
 					PathCombine(szFullFileName,szSearchDirectory,wfd.cFileName);
 					LPITEMIDLIST pidl;
 					GetIdlFromParsingName(szFullFileName,&pidl);
-					PostMessage(m_hDlg,NSearchDialog::WM_APP_SEARCHITEMFOUND,
+					PostMessage(m_hDlg,WM_APP_SEARCHITEMFOUND,
 											reinterpret_cast<WPARAM>(ILClone(pidl)),0);
 					CoTaskMemFree(pidl);
 				}

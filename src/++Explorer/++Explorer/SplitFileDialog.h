@@ -7,131 +7,79 @@
 #include "../Helper/DialogSettings.h"
 #include "../Helper/ReferenceCount.h"
 
-class CSplitFileDialog;
+class Explorerplusplus;		// To access the main application class 
 
-class CSplitFileDialogPersistentSettings : public CDialogSettings
-{
-public:
-
-	~CSplitFileDialogPersistentSettings();
-
-	static CSplitFileDialogPersistentSettings &GetInstance();
-
-protected:
-
-	void			SaveExtraRegistrySettings(HKEY hKey);
-	void			LoadExtraRegistrySettings(HKEY hKey);
-
-	void			SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode);
-	void			DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue);
-
-private:
-
-	friend CSplitFileDialog;
-
-	static const TCHAR SETTINGS_KEY[];
-
-	CSplitFileDialogPersistentSettings();
-
-	CSplitFileDialogPersistentSettings(const CSplitFileDialogPersistentSettings &);
-	CSplitFileDialogPersistentSettings & operator=(const CSplitFileDialogPersistentSettings &);
-
-	std::wstring	m_strSplitSize;
-	std::wstring	m_strSplitGroup;
-};
-
-class CSplitFile : public CReferenceCount
+class CSplitFileOperation : public CReferenceCount
 {
 public:
 	
-	CSplitFile(HWND hDlg,std::wstring strFullFilename,std::wstring strOutputFilename,std::wstring strOutputDirectory,UINT uSplitSize);
-	~CSplitFile();
+	CSplitFileOperation(HWND hDlg,std::wstring strFullFilename,std::wstring strOutputFilename,std::wstring strOutputDirectory,UINT uSplitSize);
+	~CSplitFileOperation();
 
-	void	SplitFile();
-	void	StopSplitting();
+	void SplitFile();
+	void StopSplitting();
 
 private:
 
-	void				SplitFileInternal(HANDLE hInputFile,const LARGE_INTEGER &lFileSize);
-	void				ProcessFilename(int nSplitsMade,std::wstring &strOutputFullFilename);
+	void SplitFileInternal(HANDLE hInputFile,const LARGE_INTEGER &lFileSize);
+	void ProcessFilename(int nSplitsMade,std::wstring &strOutputFullFilename);
 
-	HWND				m_hDlg;
+	HWND m_hDlg;
 
-	std::wstring		m_strFullFilename;
-	std::wstring		m_strOutputFilename;
-	std::wstring		m_strOutputDirectory;
-	UINT				m_uSplitSize;
+	std::wstring m_strFullFilename;
+	std::wstring m_strOutputFilename;
+	std::wstring m_strOutputDirectory;
+	UINT m_uSplitSize;
 
-	CRITICAL_SECTION	m_csStop;
-	bool				m_bStopSplitting;
+	CRITICAL_SECTION m_csStop;
+	bool m_bStopSplitting;
 };
 
-class CSplitFileDialog : public CBaseDialog
+class CSplitFileDialog : public CBaseDialog, public CDialogSettings
 {
 public:
 
-	CSplitFileDialog(HINSTANCE hInstance,int iResource,HWND hParent,std::wstring strFullFilename);
-	~CSplitFileDialog();
+	static CSplitFileDialog& GetClassInstance();
+	static CSplitFileDialog& GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp,
+																						std::wstring strFullFilename);
+	~CSplitFileDialog();  
 
 protected:
 
-	BOOL	OnInitDialog();
-	BOOL	OnTimer(int iTimerID);
+	BOOL OnInitDialog();
+	BOOL OnTimer(int iTimerID);
+	BOOL OnCommand(WPARAM wParam,LPARAM lParam);
+	BOOL OnDestroy();
+	void OnOk();
+	void OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam);
+	void OnSplitFinished();
+	void SaveState();
 	INT_PTR	OnCtlColorStatic(HWND hwnd,HDC hdc);
-	BOOL	OnCommand(WPARAM wParam,LPARAM lParam);
-	BOOL	OnClose();
-	BOOL	OnDestroy();
 
-	void	SaveState();
-
-	void	OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam);
+	// CDialogSettings members
+	void SaveExtraRegistrySettings(HKEY hKey);
+	void LoadExtraRegistrySettings(HKEY hKey);
+	void SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode);
+	void DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue);
 
 private:
 
-	enum SizeType_t
-	{
-		SIZE_TYPE_BYTES,
-		SIZE_TYPE_KB,
-		SIZE_TYPE_MB,
-		SIZE_TYPE_GB,
-	};
-
-	enum ErrorType_t
-	{
-		ERROR_NONE,
-		ERROR_OUTPUT_FILENAME_EMPTY,
-		ERROR_OUTPUT_FILENAME_CONSTANT,
-		ERROR_OUTPUT_DIRECTORY_EMPTY,
-		ERROR_SPLIT_SIZE
-	};
-
-	static const COLORREF HELPER_TEXT_COLOR = RGB(120,120,120);
-
-	static const int KB = (1024);
-	static const int MB = (1024 * 1024);
-	static const int GB = (1024 * 1024 * 1024);
-
-	static const UINT_PTR ELPASED_TIMER_ID = 1;
-	static const UINT_PTR ELPASED_TIMER_TIMEOUT = 1000;
-
-	void	OnOk();
-	void	OnSplitFinished();
+	CSplitFileDialog();
+	CSplitFileDialog(const CSplitFileDialog&);							// not defined
+	CSplitFileDialog& operator=(const CSplitFileDialog&);		// not defined
 
 	std::wstring	m_strFullFilename;
-	bool			m_bSplittingFile;
-	bool			m_bStopSplitting;
+	CSplitFileOperation *m_pSFOperation;
+	HFONT	m_hHelperTextFont;
+	TCHAR	m_szOk[32];
+	UINT m_uElapsedTime;
+	int m_CurrentError;
+	bool m_bSplittingFile;
+	bool m_bStopSplitting;
 
-	std::tr1::unordered_map<int,SizeType_t>	m_SizeMap;
-
-	CSplitFile		*m_pSplitFile;
-	HFONT			m_hHelperTextFont;
-
-	TCHAR			m_szOk[32];
-	UINT			m_uElapsedTime;
-
-	ErrorType_t		m_CurrentError;
-
-	CSplitFileDialogPersistentSettings	*m_psfdps;
+	// Persistent members
+	std::wstring m_strSplitSize;
+	std::wstring m_strSplitGroup;
 };
 
 #endif

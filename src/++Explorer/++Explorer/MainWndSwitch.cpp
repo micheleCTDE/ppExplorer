@@ -650,8 +650,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			{
 				TCHAR szFullFilename[MAX_PATH];
 				m_pActiveShellBrowser->QueryFullItemName(iSelected,szFullFilename);
-				CSplitFileDialog SplitFileDialog(g_hLanguageModule,IDD_SPLITFILE,hwnd,szFullFilename);
-				SplitFileDialog.ShowModalDialog();
+				CSplitFileDialog::GetClassInstance(g_hLanguageModule,IDD_SPLITFILE,hwnd,this,szFullFilename).ShowModalDialog();
 			}
 		}
 		break;
@@ -740,10 +739,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 				SetFocus(sd.m_hDlg);
 			}
 			else
-			{
-				sd.InitDialogParameters(g_hLanguageModule,IDD_SEARCH,hwnd,this);
-				sd.ShowModelessDialog();
-			}
+				CSearchDialog::GetClassInstance(g_hLanguageModule,IDD_SEARCH,hwnd,this).ShowModelessDialog();
 		}
 		break;
 

@@ -162,6 +162,7 @@ CBaseDialog::CBaseDialog()
 	m_bResizable=true;
 	m_prd=NULL;
 	m_bShowingModelessDialog=FALSE;
+	m_hDlg=NULL;
 }
 
 // MICHELE: to be removed when all dialogs have been converted

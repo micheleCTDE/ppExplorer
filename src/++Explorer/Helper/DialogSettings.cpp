@@ -23,11 +23,9 @@
 
 CDialogSettings::CDialogSettings(const TCHAR *szSettingsKey,bool bSavePosition)
 {
-	StringCchCopy(m_szSettingsKey,SIZEOF_ARRAY(m_szSettingsKey),
-		szSettingsKey);
-	m_bSavePosition = bSavePosition;
-
-	m_bStateSaved = FALSE;
+	StringCchCopy(m_szSettingsKey,SIZEOF_ARRAY(m_szSettingsKey),szSettingsKey);
+	m_bSavePosition=bSavePosition;
+	m_bStateSaved=FALSE;
 }
 
 CDialogSettings::~CDialogSettings()

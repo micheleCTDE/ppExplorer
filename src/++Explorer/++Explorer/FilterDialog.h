@@ -20,7 +20,6 @@ public:
 
 	static CFilterDialog& GetClassInstance();
 	static CFilterDialog& GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp,ESelectMode mode);
-	void InitDialogParameters(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp);
 	~CFilterDialog();
 
 protected:
@@ -51,7 +50,6 @@ private:
 	HICON	m_hDelHistoryIcon;
 
 	// Persistent members
-	static const TCHAR SETTINGS_KEY[];
 	AdvComboBox	m_ACBPattern;
 };
 

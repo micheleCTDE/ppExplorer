@@ -7,12 +7,11 @@
 #include "FilterDialog.h"
 #include "++Explorer.h"
 
+#define REG_FILTER_SETTINGS_KEY		_T("Filter")
 #define REG_FILTER_PATTERN_KEY		_T("Patterns")
 #define REG_FILTER_PATTERN_ENTRY	_T("Pattern_")
 #define REG_FILTER_PATTERN				_T("Pattern_*")
 
-
-const TCHAR CFilterDialog::SETTINGS_KEY[] = _T("Filter");
 
 CFilterDialog& CFilterDialog::GetClassInstance()
 {
@@ -23,26 +22,19 @@ CFilterDialog& CFilterDialog::GetClassInstance()
 CFilterDialog& CFilterDialog::GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp,ESelectMode mode)
 {
 	CFilterDialog& fd=CFilterDialog::GetClassInstance();
-	fd.InitDialogParameters(hInstance,iResource,hParent,pexpp);
+	fd.InitDialogParameters(hInstance,iResource,hParent,true);
 	fd.m_SelectMode=mode;
+	fd.m_pexpp=pexpp;
+	fd.m_ACBPattern.CancelGUIParameters();
 	return fd;
 }
 
-CFilterDialog::CFilterDialog() : CDialogSettings(SETTINGS_KEY)
+CFilterDialog::CFilterDialog() : CDialogSettings(REG_FILTER_SETTINGS_KEY)
 {
-	m_SelectMode=SM_FILTER;
-	m_pexpp=NULL;
 }
 
 CFilterDialog::~CFilterDialog()
 {
-}
-
-void CFilterDialog::InitDialogParameters(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp)
-{
-	CBaseDialog::InitDialogParameters(hInstance,iResource,hParent,true);
-	m_pexpp=pexpp;
-	m_ACBPattern.CancelGUIParameters();
 }
 
 BOOL CFilterDialog::OnInitDialog()

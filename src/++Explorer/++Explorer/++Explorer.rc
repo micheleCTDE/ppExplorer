@@ -854,16 +854,9 @@ END
 
 STRINGTABLE
 BEGIN
-    IDS_SPLIT_FILE_SIZE_MB  "MB"
-    IDS_SPLIT_FILE_SIZE_GB  "GB"
     IDS_SEARCH_COLUMN_TYPE  "Type"
     IDS_SEARCH_COLUMN_DATE_MODIFIED "Date modified"
-    IDS_BOOKMARK_DELETE_SELECTITEM 
-                            "Please select an item to delete in the listview"
-END
-
-STRINGTABLE
-BEGIN
+    IDS_BOOKMARK_DELETE_SELECTITEM "Please select an item to delete in the listview"
     IDS_VIEW_SMALLICONS     "Small Icons"
     IDS_COLUMN_NAME_NAME    "Name"
     IDS_COLUMN_NAME_TYPE    "Type"
@@ -912,17 +905,6 @@ BEGIN
     IDS_COLUMN_NAME_PRINTERMODEL "Model"
     IDS_COLORRULE_DELETE    "Are you sure you want to delete this color rule?"
     IDS_GENERAL_NEWAPPLICATIONBUTTON "New Application Button"
-    IDS_SPLITFILEDIALOG_OUTPUTDIRECTORYERROR 
-                            "Error - please enter an output directory"
-    IDS_SPLITFILEDIALOG_SIZEERROR "Error - please enter a split size"
-END
-
-STRINGTABLE
-BEGIN
-    IDS_SPLITFILEDIALOG_OUTPUTFILENAMEERROR 
-                            "Error - please enter an output filename"
-    IDS_SPLITFILEDIALOG_OUTPUTFILENAMECONSTANTERROR 
-                            "Error - the output filename is constant. Please enter a variable component."
     IDS_MASS_RENAME_CURRENT_NAME "Current Name"
     IDS_MASS_RENAME_PREVIEW_NAME "Preview Name"
     IDS_DESTROY_FILES_CONFIRMATION 
@@ -948,9 +930,6 @@ BEGIN
     IDS_SEARCH_OPEN_FILE_LOCATION "Open file location"
     IDS_SEARCH_OPEN_FOLDER_LOCATION "Open folder location"
     IDS_GENERAL_OPEN_IN_NEW_TAB "Open in New Tab"
-    IDS_SPLIT_FILE_SIZE_BYTES "Bytes"
-    IDS_SPLIT_FILE_SIZE_KB  "KB"
-    IDS_SPLITFILEDIALOG_INPUTFILEINVALID "Error - the input file could not be opened"
     IDS_MERGE_FILES_OUTPUTFILEINVALID "The output file could not be created"
 END
 
