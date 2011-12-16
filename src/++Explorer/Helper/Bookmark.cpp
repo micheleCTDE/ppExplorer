@@ -216,7 +216,7 @@ void CBookmark::DeleteBookmark(void *pBookmarkHandle)
 		pChild = (BookmarkInternal_t *)pbiBookmark->FirstChild;
 
 		/* A bookmark folder may be empty. We need to check pChild as well,
-		otherwise E++ would crash. Also previous delete logic was incorrect */
+		otherwise ++E would crash. Also previous delete logic was incorrect */
 		while(pChild != NULL)
 		{
 			pSibling = (BookmarkInternal_t *)pChild->NextSibling;

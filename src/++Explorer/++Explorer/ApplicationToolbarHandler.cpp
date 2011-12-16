@@ -11,7 +11,7 @@ DWORD ApplicationToolbarStyles	=	WS_CHILD |WS_VISIBLE |WS_CLIPSIBLINGS |WS_CLIPC
 								TBSTYLE_FLAT | CCS_NODIVIDER| CCS_NORESIZE;
 
 // Application ToolBar Special ParameterS
-static const TCHAR* szAppTBSPS[] = {_T("/E++"),_T("/E++CD"),_T("/E++SI"),_T("/E++UI"),_T("/E++DI")};
+static const TCHAR* szAppTBSPS[] = {_T("/++"),_T("/++CD"),_T("/++SI"),_T("/++UI"),_T("/++DI")};
 
 static enum AppTBSPSEnum
 {
@@ -633,9 +633,9 @@ static void CheckBufferAndCopy(TCHAR *&szDestBuf,int &iDestBufLgh,int &iCurrentP
 void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int &iDestBufLgh,
 			const TCHAR *szParameters,const TCHAR *szDroppedParameters)
 {
-	/* Ignores special E++ parameters if additional parameters have been
+	/* Ignores special ++ parameters if additional parameters have been
 	provided (i.e. when dropping items to an application toolbar button)
-	and no special handling is specified (i.e. /E++DI not used) */
+	and no special handling is specified (i.e. /++DI not used) */
 	BOOL bIgnoreSpecialParameters = FALSE;
 
 	if(lstrlen(szDroppedParameters) > 0 &&
@@ -645,15 +645,15 @@ void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int 
 	}
 
 	/* 
-	If "bIgnoreSpecialParameters" is false, decode and replace E++'s 
+	If "bIgnoreSpecialParameters" is false, decode and replace ++'s 
 	application toolbar special parameters.
-	If "bIgnoreSpecialParameters" is true, remove and ignore E++'s 
+	If "bIgnoreSpecialParameters" is true, remove and ignore ++'s 
 	application toolbar special parameters. 
 
-	- /E++CD -> current directory
-	- /E++SI -> selected items in the current listview
-	- /E++UI -> unselected items in the current listview
-	- /E++DI -> items drag-n-dropped onto toolbar button
+	- /++CD -> current directory
+	- /++SI -> selected items in the current listview
+	- /++UI -> unselected items in the current listview
+	- /++DI -> items drag-n-dropped onto toolbar button
 	*/
 
 	const TCHAR *szParam = _tcsstr(szParameters,szAppTBSPS[AppTBSPS_Prefix]);

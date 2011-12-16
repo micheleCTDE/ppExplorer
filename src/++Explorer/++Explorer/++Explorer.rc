@@ -738,10 +738,10 @@ IDR_APPTB_MORE_MENU MENU
 BEGIN
     POPUP "Popup"
     BEGIN
-        MENUITEM "/E++CD\t&Current directory",  IDM_APPTB_MORE_CD
-        MENUITEM "/E++SI\t&Selected items",     IDM_APPTB_MORE_SI
-        MENUITEM "/E++UI\t&Unselected items",   IDM_APPTB_MORE_UI
-        MENUITEM "/E++DI\t&Drag-n-dropped items", IDM_APPTB_MORE_DI
+        MENUITEM "/++CD\t&Current directory",  IDM_APPTB_MORE_CD
+        MENUITEM "/++SI\t&Selected items",     IDM_APPTB_MORE_SI
+        MENUITEM "/++UI\t&Unselected items",   IDM_APPTB_MORE_UI
+        MENUITEM "/++DI\t&Drag-n-dropped items", IDM_APPTB_MORE_DI
     END
 END
 
