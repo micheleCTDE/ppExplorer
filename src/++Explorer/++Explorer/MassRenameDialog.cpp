@@ -230,7 +230,7 @@ BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 			case IDC_MRD_CLEAR_STANDARD:
 				if (!(GetKeyState(VK_CONTROL) & 0x80))
 				{
-					if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),NExplorerplusplus::WINDOW_NAME,MB_ICONQUESTION|MB_YESNOCANCEL)==IDYES)
+					if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),NExplorerplusplus::WINDOW_NAME,MB_ICONQUESTION|MB_YESNO)==IDYES)
 						m_ACBStandard.DeleteHistory();
 				}
 				else
