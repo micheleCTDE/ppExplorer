@@ -22,7 +22,6 @@ protected:
 	void	ApplyStandardTarget(const std::wstring &strTarget,const std::wstring &strFilename,int iFileIndex,std::wstring &strOutput);
 	void	GetResizableControlInformation(CBaseDialog::DialogSizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);
 	void	OnApply();
-	void  OnMoreButton();
 	void  OnPatternChange();
 	void	SaveState();
 	void  SetPatternTypeControls();
@@ -42,7 +41,7 @@ private:
 	std::list<std::wstring>	m_FullFilenameList;
 	CFileActionHandler *m_pFileActionHandler;
 	HICON	m_hDialogIcon;
-	HICON	m_hMoreIcon;
+	HICON	m_hDelHistoryIcon;
 	HWND m_hListView;
 
 	// Persistent members

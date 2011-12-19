@@ -57,9 +57,11 @@ BOOL CMassRenameDialog::OnInitDialog()
 	ImageList_Add(himl,hBitmap,NULL);
 
 	m_hDialogIcon=ImageList_GetIcon(himl,SHELLIMAGES_RENAME,ILD_NORMAL);
-	m_hMoreIcon=ImageList_GetIcon(himl,SHELLIMAGES_RIGHTARROW,ILD_NORMAL);
-	SetClassLongPtr(m_hDlg,GCLP_HICONSM,reinterpret_cast<LONG_PTR>(m_hDialogIcon));
-	SendDlgItemMessage(m_hDlg,IDC_MRD_STANDARD_MORE,BM_SETIMAGE,IMAGE_ICON,(LPARAM)(m_hMoreIcon));
+	SetClassLongPtr(m_hDlg,GCLP_HICONSM,(LONG_PTR)(m_hDialogIcon));
+	m_hDelHistoryIcon=ImageList_GetIcon(himl,SHELLIMAGES_DELETE,ILD_NORMAL);
+	SendMessage(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_STANDARD),BM_SETIMAGE,IMAGE_ICON,(LPARAM)(m_hDelHistoryIcon));
+	SendMessage(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_MATCH),BM_SETIMAGE,IMAGE_ICON,(LPARAM)(m_hDelHistoryIcon));
+	SendMessage(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_REPLACE),BM_SETIMAGE,IMAGE_ICON,(LPARAM)(m_hDelHistoryIcon));
 
 	DeleteObject(hBitmap);
 	ImageList_Destroy(himl);
@@ -146,7 +148,7 @@ void CMassRenameDialog::GetResizableControlInformation(CBaseDialog::DialogSizeCo
 	Control.Constraint=CResizableDialog::CONSTRAINT_X;
 	ControlList.push_back(Control);
 
-	Control.iID=IDC_MRD_STANDARD_MORE;
+	Control.iID=IDC_MRD_CLEAR_STANDARD;
 	Control.Type=CResizableDialog::TYPE_MOVE;
 	Control.Constraint=CResizableDialog::CONSTRAINT_X;
 	ControlList.push_back(Control);
@@ -156,8 +158,18 @@ void CMassRenameDialog::GetResizableControlInformation(CBaseDialog::DialogSizeCo
 	Control.Constraint=CResizableDialog::CONSTRAINT_X;
 	ControlList.push_back(Control);
 
+	Control.iID=IDC_MRD_CLEAR_MATCH;
+	Control.Type=CResizableDialog::TYPE_MOVE;
+	Control.Constraint=CResizableDialog::CONSTRAINT_X;
+	ControlList.push_back(Control);
+
 	Control.iID=IDC_MRD_REGEX_REPLACE;
 	Control.Type=CResizableDialog::TYPE_RESIZE;
+	Control.Constraint=CResizableDialog::CONSTRAINT_X;
+	ControlList.push_back(Control);
+
+	Control.iID=IDC_MRD_CLEAR_REPLACE;
+	Control.Type=CResizableDialog::TYPE_MOVE;
 	Control.Constraint=CResizableDialog::CONSTRAINT_X;
 	ControlList.push_back(Control);
 
@@ -198,10 +210,6 @@ BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 	{
 		switch (LOWORD(wParam))
 		{
-			case IDC_MRD_STANDARD_MORE:
-				OnMoreButton();
-			break;
-
 			case IDC_MRD_RB_STANDARD:
 			case IDC_MRD_RB_REGEX:
 				SetPatternTypeControls();
@@ -228,7 +236,7 @@ BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 
 BOOL CMassRenameDialog::OnDestroy()
 {
-	DestroyIcon(m_hMoreIcon);
+	DestroyIcon(m_hDelHistoryIcon);
 	DestroyIcon(m_hDialogIcon);
 	return 0;
 }
@@ -345,22 +353,26 @@ void CMassRenameDialog::SetPatternTypeControls()
 		m_iPatternType=MRD_STANDARD;
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_STANDARD_TARGET),true);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_TARGET),true);
-		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_MORE),true);
+		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_STANDARD),true);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_REGEX_MATCH),false);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_REGEX_MATCH),false);
+		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_MATCH),false);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_REGEX_REPLACE),false);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_REGEX_REPLACE),false);
+		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_REPLACE),false);
 	}
 	else
 	{
 		m_iPatternType=MRD_REGEX;
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_STANDARD_TARGET),false);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_TARGET),false);
-		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_MORE),false);
+		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_STANDARD),false);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_REGEX_MATCH),true);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_REGEX_MATCH),true);
+		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_MATCH),true);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_REGEX_REPLACE),true);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_REGEX_REPLACE),true);
+		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_REPLACE),true);
 	}
 }
 
@@ -432,32 +444,6 @@ void CMassRenameDialog::OnPatternChange()
 		{
 			// Do nothing. Only to prevent the program from crashing when still typing the expression in
 		}
-	}
-}
-
-void CMassRenameDialog::OnMoreButton()
-{
-	HMENU hMenu=GetSubMenu(LoadMenu(GetInstance(),MAKEINTRESOURCE(IDR_MASSRENAME_MENU)),0);
-	RECT rc;
-	GetWindowRect(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_MORE),&rc);
-	UINT uCmd=TrackPopupMenu(hMenu,TPM_LEFTALIGN|TPM_VERTICAL|TPM_RETURNCMD,rc.right,rc.top,0,m_hDlg,NULL);
-	switch (uCmd)
-	{
-		case IDM_MASSRENAME_FILENAME:
-			SendDlgItemMessage(m_hDlg,IDC_MRD_STANDARD_TARGET,EM_REPLACESEL,TRUE,(LPARAM)(_T("/F")));
-			break;
-
-		case IDM_MASSRENAME_BASENAME:
-			SendDlgItemMessage(m_hDlg,IDC_MRD_STANDARD_TARGET,EM_REPLACESEL,TRUE,(LPARAM)(_T("/B")));
-			break;
-
-		case IDM_MASSRENAME_EXTENSION:
-			SendDlgItemMessage(m_hDlg,IDC_MRD_STANDARD_TARGET,EM_REPLACESEL,TRUE,(LPARAM)(_T("/E")));
-			break;
-
-		case IDM_MASSRENAME_COUNTER:
-			SendDlgItemMessage(m_hDlg,IDC_MRD_STANDARD_TARGET,EM_REPLACESEL,TRUE,(LPARAM)(_T("/N")));
-			break;
 	}
 }
 
