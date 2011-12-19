@@ -52,8 +52,6 @@ BOOL CFilterDialog::OnInitDialog()
 	ImageList_Destroy(himl);
 
 	m_ACBPattern.InitGUIParameters(m_hDlg,IDC_FILTER_COMBOBOX);
-	m_ACBPattern.SetSelectedItem(0);
-	m_ACBPattern.SetEditTextFromHistory(0);
 	m_ACBPattern.SetFocusOnControl();
 
 	switch (m_SelectMode)
@@ -162,12 +160,9 @@ void CFilterDialog::OnOk()
 	TCHAR szPattern[MAX_PATH*2];
 	m_ACBPattern.GetEditText(szPattern,SIZEOF_ARRAY(szPattern));
 	PathRemoveBlanks(szPattern);
+	m_ACBPattern.AddItem(szPattern,0,true);  // Save the pattern
 	if (lstrcmp(szPattern,EMPTY_STRING)!=0)
 	{
-		// Save the directory pattern. If it is already in the list, move it to the first position
-		m_ACBPattern.AddItem(szPattern,0);
-		m_ACBPattern.SetSelectedItem(0);
-
 		if (m_pexpp->m_pActiveShellBrowser->SetFilterPattern(szPattern))
 		{
 			switch (m_SelectMode)

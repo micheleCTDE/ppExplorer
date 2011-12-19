@@ -206,15 +206,8 @@ BOOL CSearchDialog::OnInitDialog()
 	RestoreDialogPosition(m_hDlg,true);
 	UpdateListViewHeader();
 
-	// Filename combobox
 	m_ACBFilename.InitGUIParameters(m_hDlg,IDC_COMBO_NAME);
-	m_ACBFilename.SetSelectedItem(0);
-	m_ACBFilename.SetEditTextFromHistory(0);
-
-	// Directory combobox
 	m_ACBDirectory.InitGUIParameters(m_hDlg,IDC_COMBO_DIRECTORY);
-	m_ACBDirectory.SetSelectedItem(0);
-	m_ACBDirectory.SetEditText(m_szSearchDirectory);
 
 	m_ACBFilename.SetFocusOnControl();
 
@@ -438,18 +431,16 @@ void CSearchDialog::OnSearch()
 		if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_SYSTEM)==BST_CHECKED)
 			dwAttributes|=FILE_ATTRIBUTE_SYSTEM;
 
-		// Save the filename pattern. If it is already in the list, move it to the first position
-		TCHAR szSearchPattern[MAX_PATH];
+		// Save the filename pattern
+		TCHAR szSearchPattern[MAX_PATH*2];
 		m_ACBFilename.GetEditText(szSearchPattern,SIZEOF_ARRAY(szSearchPattern));
 		PathRemoveBlanks(szSearchPattern);
-		m_ACBFilename.AddItem(szSearchPattern,0);
-		m_ACBFilename.SetSelectedItem(0);
-		// Save the directory pattern. If it is already in the list, move it to the first position
+		m_ACBFilename.AddItem(szSearchPattern,0,true);  
+		// Save the directory pattern
 		TCHAR szBaseDirectory[MAX_PATH*2];
 		m_ACBDirectory.GetEditText(szBaseDirectory,SIZEOF_ARRAY(szBaseDirectory));
 		PathRemoveBlanks(szBaseDirectory);
-		m_ACBDirectory.AddItem(szBaseDirectory,0);
-		m_ACBDirectory.SetSelectedItem(0);
+		m_ACBDirectory.AddItem(szBaseDirectory,0,true);
 
 		m_pSearch=new CSearch(m_hDlg,szBaseDirectory,szSearchPattern,dwAttributes,bUseRegularExpressions,
 													bCaseInsensitive,bSearchSubFolders,bUseStarPattern);
@@ -1138,7 +1129,7 @@ void CSearchDialog::LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode)
 {
 	BSTR bNodeName;
 	pNode->get_nodeName(&bNodeName);
-	if (lstrcmpi(bNodeName,REG_SEARCH_DIRECTORY_KEY)==0 ||  lstrcmpi(bNodeName,REG_SEARCH_FILENAME_KEY)==0)
+	if (lstrcmpi(bNodeName,REG_SEARCH_DIRECTORY_KEY)==0 || lstrcmpi(bNodeName,REG_SEARCH_FILENAME_KEY)==0)
 		DecodeNodeAttributes(pNode);
 }
 

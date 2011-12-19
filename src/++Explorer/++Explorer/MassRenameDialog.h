@@ -1,6 +1,7 @@
 #ifndef MASSRENAMEDIALOG_INCLUDED
 #define MASSRENAMEDIALOG_INCLUDED
 
+#include "../Helper/AdvComboBox.h"
 #include "../Helper/BaseDialog.h"
 #include "../Helper/DialogSettings.h"
 #include "../Helper/FileActionHandler.h"
@@ -31,6 +32,7 @@ protected:
 	void LoadExtraRegistrySettings(HKEY hKey);
 	void SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode);
 	void DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue);
+	void LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode);
 
 private:
 
@@ -45,6 +47,9 @@ private:
 	HWND m_hListView;
 
 	// Persistent members
+	AdvComboBox	m_ACBStandard;
+	AdvComboBox	m_ACBMatch;
+	AdvComboBox	m_ACBReplace;
 	int m_iPatternType;
 	int	m_iColumnWidth0;
 	int	m_iColumnWidth1;

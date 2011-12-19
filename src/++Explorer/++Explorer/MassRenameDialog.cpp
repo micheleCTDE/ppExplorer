@@ -8,10 +8,19 @@
 #include "MassRenameDialog.h"
 #include "++Explorer.h"
 
-#define REG_MRD_SETTINGS_KEY				_T("MassRename")
-#define REG_MRD_COLUMN_WIDTH_0			_T("ColumnWidth0")
-#define REG_MRD_COLUMN_WIDTH_1			_T("ColumnWidth1")
-#define REG_MRD_PATTERN_TYPE				_T("PatternType")
+#define REG_MRD_SETTINGS_KEY			_T("MassRename")
+#define REG_MRD_COLUMN_WIDTH_0		_T("ColumnWidth0")
+#define REG_MRD_COLUMN_WIDTH_1		_T("ColumnWidth1")
+#define REG_MRD_PATTERN_TYPE			_T("PatternType")
+#define REG_MRD_STANDARD_KEY			_T("Standards")
+#define REG_MRD_STANDARD_ENTRY		_T("Standard_")
+#define REG_MRD_STANDARD					_T("Standard_*")
+#define REG_MRD_MATCH_KEY					_T("Matches")
+#define REG_MRD_MATCH_ENTRY				_T("Match_")
+#define REG_MRD_MATCH							_T("Match_*")
+#define REG_MRD_REPLACE_KEY				_T("Replaces")
+#define REG_MRD_REPLACE_ENTRY			_T("Replace_")
+#define REG_MRD_REPLACE						_T("Replace_*")
 
 static enum
 {
@@ -34,6 +43,9 @@ CMassRenameDialog& CMassRenameDialog::GetClassInstance(HINSTANCE hInstance,int i
 	mrd.m_FullFilenameList=FullFilenameList;
 	mrd.m_pFileActionHandler=pFileActionHandler;
 	mrd.m_hListView=NULL;
+	mrd.m_ACBStandard.CancelGUIParameters();
+	mrd.m_ACBMatch.CancelGUIParameters();
+	mrd.m_ACBReplace.CancelGUIParameters();
 	return mrd;
 }
 
@@ -70,13 +82,12 @@ BOOL CMassRenameDialog::OnInitDialog()
 		CheckDlgButton(m_hDlg,IDC_MRD_RB_STANDARD,BST_CHECKED);
 	else
 		CheckDlgButton(m_hDlg,IDC_MRD_RB_REGEX,BST_CHECKED);
-	SetPatternTypeControls();
 	
 	m_hListView=GetDlgItem(m_hDlg,IDC_MASSRENAME_FILELISTVIEW);
 	LONG Style=GetWindowLong(m_hListView,GWL_STYLE);
 	SetWindowLongPtr(m_hListView,GWL_STYLE,Style|LVS_SHAREIMAGELISTS);
 
-	SetWindowTheme(m_hListView,L"Explorer",NULL);
+	SetWindowTheme(m_hListView,_T("Explorer"),NULL);
 	ListView_SetExtendedListViewStyleEx(m_hListView,
 						LVS_EX_DOUBLEBUFFER|LVS_EX_SUBITEMIMAGES|LVS_EX_FULLROWSELECT|LVS_EX_GRIDLINES,
 						LVS_EX_DOUBLEBUFFER|LVS_EX_SUBITEMIMAGES|LVS_EX_FULLROWSELECT|LVS_EX_GRIDLINES);
@@ -124,9 +135,15 @@ BOOL CMassRenameDialog::OnInitDialog()
 		iItem++;
 	}
 
-	SetDlgItemText(m_hDlg,IDC_MRD_STANDARD_TARGET,_T("/F"));
-	SendMessage(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_TARGET),EM_SETSEL,0,-1);
-	SetFocus(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_TARGET));
+	m_ACBStandard.InitGUIParameters(m_hDlg,IDC_MRD_STANDARD_TARGET);
+	m_ACBMatch.InitGUIParameters(m_hDlg,IDC_MRD_REGEX_MATCH);
+	m_ACBReplace.InitGUIParameters(m_hDlg,IDC_MRD_REGEX_REPLACE);
+	if (m_iPatternType==MRD_STANDARD)
+		m_ACBStandard.SetFocusOnControl();
+	else
+		m_ACBMatch.SetFocusOnControl();
+
+	SetPatternTypeControls();
 	RestoreDialogPosition(m_hDlg,true);
 	return 0;
 }
@@ -203,13 +220,55 @@ BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 {
 	if (HIWORD(wParam))
 	{
-		if (HIWORD(wParam)==EN_CHANGE)
+		if (HIWORD(wParam)==CBN_EDITCHANGE)
 			OnPatternChange();
 	}
 	else
 	{
 		switch (LOWORD(wParam))
 		{
+			case IDC_MRD_CLEAR_STANDARD:
+				if (!(GetKeyState(VK_CONTROL) & 0x80))
+				{
+					if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),NExplorerplusplus::WINDOW_NAME,MB_ICONQUESTION|MB_YESNOCANCEL)==IDYES)
+						m_ACBStandard.DeleteHistory();
+				}
+				else
+				{
+					TCHAR szItem[MAX_PATH*2];
+					m_ACBStandard.GetEditText(szItem,SIZEOF_ARRAY(szItem));
+					m_ACBStandard.DeleteItem(szItem);
+				}
+			break;
+
+			case IDC_MRD_CLEAR_MATCH:
+				if (!(GetKeyState(VK_CONTROL) & 0x80))
+				{
+					if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),NExplorerplusplus::WINDOW_NAME,MB_ICONQUESTION|MB_YESNO)==IDYES)
+						m_ACBMatch.DeleteHistory();
+				}
+				else
+				{
+					TCHAR szItem[MAX_PATH*2];
+					m_ACBMatch.GetEditText(szItem,SIZEOF_ARRAY(szItem));
+					m_ACBMatch.DeleteItem(szItem);
+				}
+			break;
+
+			case IDC_MRD_CLEAR_REPLACE:
+				if (!(GetKeyState(VK_CONTROL) & 0x80))
+				{
+					if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),NExplorerplusplus::WINDOW_NAME,MB_ICONQUESTION|MB_YESNO)==IDYES)
+						m_ACBReplace.DeleteHistory();
+				}
+				else
+				{
+					TCHAR szItem[MAX_PATH*2];
+					m_ACBReplace.GetEditText(szItem,SIZEOF_ARRAY(szItem));
+					m_ACBReplace.DeleteItem(szItem);
+				}
+			break;
+
 			case IDC_MRD_RB_STANDARD:
 			case IDC_MRD_RB_REGEX:
 				SetPatternTypeControls();
@@ -236,6 +295,9 @@ BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 
 BOOL CMassRenameDialog::OnDestroy()
 {
+	m_ACBStandard.CancelGUIParameters();
+	m_ACBMatch.CancelGUIParameters();
+	m_ACBReplace.CancelGUIParameters();
 	DestroyIcon(m_hDelHistoryIcon);
 	DestroyIcon(m_hDialogIcon);
 	return 0;
@@ -243,6 +305,25 @@ BOOL CMassRenameDialog::OnDestroy()
 
 void CMassRenameDialog::OnApply()
 {
+	// Save search patterns
+	TCHAR szPattern[MAX_PATH*2];
+	if (m_iPatternType==MRD_STANDARD)
+	{
+		m_ACBStandard.GetEditText(szPattern,SIZEOF_ARRAY(szPattern));
+		PathRemoveBlanks(szPattern);
+		m_ACBStandard.AddItem(szPattern,0,true);  
+	}
+	else
+	{
+		m_ACBMatch.GetEditText(szPattern,SIZEOF_ARRAY(szPattern));
+		PathRemoveBlanks(szPattern);
+		m_ACBMatch.AddItem(szPattern,0,true);  
+
+		m_ACBReplace.GetEditText(szPattern,SIZEOF_ARRAY(szPattern));
+		PathRemoveBlanks(szPattern);
+		m_ACBReplace.AddItem(szPattern,0,true);  
+	}
+
 	std::list<std::wstring>	NewFilenameList;
 	std::list<CFileActionHandler::RenamedItem_t> RenamedItemList;
 	int iItem=0;
@@ -352,26 +433,26 @@ void CMassRenameDialog::SetPatternTypeControls()
 	{
 		m_iPatternType=MRD_STANDARD;
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_STANDARD_TARGET),true);
-		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_TARGET),true);
+		m_ACBStandard.EnableGUIControl(true);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_STANDARD),true);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_REGEX_MATCH),false);
-		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_REGEX_MATCH),false);
+		m_ACBMatch.EnableGUIControl(false);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_MATCH),false);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_REGEX_REPLACE),false);
-		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_REGEX_REPLACE),false);
+		m_ACBReplace.EnableGUIControl(false);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_REPLACE),false);
 	}
 	else
 	{
 		m_iPatternType=MRD_REGEX;
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_STANDARD_TARGET),false);
-		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_TARGET),false);
+		m_ACBStandard.EnableGUIControl(false);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_STANDARD),false);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_REGEX_MATCH),true);
-		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_REGEX_MATCH),true);
+		m_ACBMatch.EnableGUIControl(true);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_MATCH),true);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_REGEX_REPLACE),true);
-		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_REGEX_REPLACE),true);
+		m_ACBReplace.EnableGUIControl(true);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_REPLACE),true);
 	}
 }
@@ -381,7 +462,7 @@ void CMassRenameDialog::OnPatternChange()
 	if (m_iPatternType==MRD_STANDARD)
 	{
 		TCHAR szStandardTarget[MAX_PATH];
-		GetDlgItemText(m_hDlg,IDC_MRD_STANDARD_TARGET,szStandardTarget,SIZEOF_ARRAY(szStandardTarget));
+		m_ACBStandard.GetEditText(szStandardTarget,SIZEOF_ARRAY(szStandardTarget));
 		int iItem=0;
 		for each (auto strFilename in m_FullFilenameList)
 		{
@@ -408,8 +489,8 @@ void CMassRenameDialog::OnPatternChange()
 		try 
 		{
 			TCHAR szRegexMatch[MAX_PATH], szRegexReplace[MAX_PATH];
-			GetDlgItemText(m_hDlg,IDC_MRD_REGEX_MATCH,szRegexMatch,SIZEOF_ARRAY(szRegexMatch));
-			GetDlgItemText(m_hDlg,IDC_MRD_REGEX_REPLACE,szRegexReplace,SIZEOF_ARRAY(szRegexReplace));
+			m_ACBMatch.GetEditText(szRegexMatch,SIZEOF_ARRAY(szRegexMatch));
+			m_ACBReplace.GetEditText(szRegexReplace,SIZEOF_ARRAY(szRegexReplace));
 			// Regex match is done on ANSI string
 			char szAnsiRegexMatch[MAX_PATH],szAnsiRegexReplace[MAX_PATH];
 			WideCharToMultiByte(CP_ACP,0,szRegexMatch,-1,szAnsiRegexMatch,SIZEOF_ARRAY(szAnsiRegexMatch),NULL,NULL);
@@ -424,7 +505,7 @@ void CMassRenameDialog::OnPatternChange()
 				PathStripPath(szFilename);
 			
 				// Regex match is done on ANSI string
-				CHAR szAnsiFilename[MAX_PATH*2];
+				CHAR szAnsiFilename[MAX_PATH];
 				WideCharToMultiByte(CP_ACP,0,szFilename,-1,szAnsiFilename,SIZEOF_ARRAY(szAnsiFilename),NULL,NULL);
 				std::string strAnsiFilename(szAnsiFilename);
 				std::string strAnsiNewFilename=boost::regex_replace(strAnsiFilename,rxMatch,szAnsiRegexReplace,boost::format_sed);
@@ -452,6 +533,9 @@ void CMassRenameDialog::SaveExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_MRD_PATTERN_TYPE,m_iPatternType);
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_MRD_COLUMN_WIDTH_0,m_iColumnWidth0);
 	NRegistrySettings::SaveDwordToRegistry(hKey,REG_MRD_COLUMN_WIDTH_1,m_iColumnWidth1);
+	m_ACBStandard.SaveToRegistry(hKey,REG_MRD_STANDARD_KEY,REG_MRD_STANDARD_ENTRY);
+	m_ACBMatch.SaveToRegistry(hKey,REG_MRD_MATCH_KEY,REG_MRD_MATCH_ENTRY);
+	m_ACBReplace.SaveToRegistry(hKey,REG_MRD_REPLACE_KEY,REG_MRD_REPLACE_ENTRY);
 }
 
 void CMassRenameDialog::LoadExtraRegistrySettings(HKEY hKey)
@@ -459,6 +543,9 @@ void CMassRenameDialog::LoadExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_MRD_PATTERN_TYPE,(DWORD*)(&m_iPatternType));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_MRD_COLUMN_WIDTH_0,(DWORD*)(&m_iColumnWidth0));
 	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_MRD_COLUMN_WIDTH_1,(DWORD*)(&m_iColumnWidth1));
+	m_ACBStandard.LoadFromRegistry(hKey,REG_MRD_STANDARD_KEY,REG_MRD_STANDARD_ENTRY);
+	m_ACBMatch.LoadFromRegistry(hKey,REG_MRD_MATCH_KEY,REG_MRD_MATCH_ENTRY);
+	m_ACBReplace.LoadFromRegistry(hKey,REG_MRD_REPLACE_KEY,REG_MRD_REPLACE_ENTRY);
 }
 
 void CMassRenameDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
@@ -466,6 +553,9 @@ void CMassRenameDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MS
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_MRD_PATTERN_TYPE,NXMLSettings::EncodeIntValue(m_iPatternType));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_MRD_COLUMN_WIDTH_0,NXMLSettings::EncodeIntValue(m_iColumnWidth0));
 	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_MRD_COLUMN_WIDTH_1,NXMLSettings::EncodeIntValue(m_iColumnWidth1));
+	m_ACBStandard.SaveToXML(pXMLDom,pParentNode,REG_MRD_STANDARD_KEY,REG_MRD_STANDARD_ENTRY);
+	m_ACBMatch.SaveToXML(pXMLDom,pParentNode,REG_MRD_MATCH_KEY,REG_MRD_MATCH_ENTRY);
+	m_ACBReplace.SaveToXML(pXMLDom,pParentNode,REG_MRD_REPLACE_KEY,REG_MRD_REPLACE_ENTRY);
 }
 
 void CMassRenameDialog::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
@@ -476,5 +566,19 @@ void CMassRenameDialog::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 		m_iColumnWidth0=NXMLSettings::DecodeIntValue(bstrValue);
 	else if (lstrcmpi(bstrName,REG_MRD_COLUMN_WIDTH_1)==0)
 		m_iColumnWidth1=NXMLSettings::DecodeIntValue(bstrValue);
+	else if (CheckWildcardMatch(REG_MRD_STANDARD,bstrName,true,false))
+		m_ACBStandard.AddItemOnlyToHistory(bstrValue);
+	else if (CheckWildcardMatch(REG_MRD_MATCH,bstrName,true,false))
+		m_ACBMatch.AddItemOnlyToHistory(bstrValue);
+	else if (CheckWildcardMatch(REG_MRD_REPLACE,bstrName,true,false))
+		m_ACBReplace.AddItemOnlyToHistory(bstrValue);
 }
  
+void CMassRenameDialog::LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode)
+{
+	BSTR bNodeName;
+	pNode->get_nodeName(&bNodeName);
+	if (lstrcmpi(bNodeName,REG_MRD_STANDARD_KEY)==0 || lstrcmpi(bNodeName,REG_MRD_MATCH_KEY)==0 || 
+			lstrcmpi(bNodeName,REG_MRD_REPLACE_KEY)==0)
+		DecodeNodeAttributes(pNode);
+}

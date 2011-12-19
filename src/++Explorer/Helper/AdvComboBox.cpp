@@ -21,6 +21,8 @@ void AdvComboBox::InitGUIParameters(HWND hParent, int iId)
 	m_hCBEdit=(HWND)(SendMessage(m_hCB,CBEM_GETEDITCONTROL,0,0));
 	m_hCBList=(HWND)(SendMessage(m_hCB,CBEM_GETCOMBOCONTROL,0,0));
 	GUILoadList(m_History,0);
+	SetSelectedItem(0);
+	SetEditTextFromHistory(0);
 }
 
 void AdvComboBox::CancelGUIParameters()
@@ -75,8 +77,11 @@ void AdvComboBox::AddItemOnlyToHistory(TCHAR *pItem)
 		m_History.push_back(pItem);
 }
 
-void AdvComboBox::AddItem(TCHAR *pItem, int iPos)
+void AdvComboBox::AddItem(TCHAR *pItem, int iPos, bool bSelect)
 {
+	if (lstrcmp(pItem,EMPTY_STRING)==0)
+		return;
+
 	DeleteItem(pItem); // Remove old entry if exists
 
 	if (m_History.empty() || iPos<0)
@@ -100,6 +105,9 @@ void AdvComboBox::AddItem(TCHAR *pItem, int iPos)
 	cbi.iItem=iPos;
 	cbi.pszText=pItem;
 	SendMessage(m_hCB,CBEM_INSERTITEM,0,(LPARAM)(&cbi));
+
+	if (bSelect)
+		SetSelectedItem(iPos);
 }
 
 void AdvComboBox::GUILoadList(const std::list<std::wstring> &items, const int iStartPos) const
@@ -146,6 +154,11 @@ void AdvComboBox::DeleteItem(TCHAR *pItem)
 			++j;
 		}
 	}
+}
+
+void AdvComboBox::EnableGUIControl(bool bEnable) const
+{
+	EnableWindow(m_hCB,bEnable);
 }
 
 void AdvComboBox::SetFocusOnControl() const

@@ -9,10 +9,12 @@ class AdvComboBox
 public:
 			 AdvComboBox();
 			~AdvComboBox();
-	void InitGUIParameters(HWND hParent, int iId);
-	void CancelGUIParameters();
 
-	void AddItem(TCHAR *pItem, int iPos);
+	void CancelGUIParameters();
+	void InitGUIParameters(HWND hParent, int iId);
+	void EnableGUIControl(bool bEnable) const;
+
+	void AddItem(TCHAR *pItem, int iPos, bool bSelect);
 	void AddItemOnlyToHistory(TCHAR *pItem);
 	void DeleteHistory();
 	void DeleteItem(TCHAR *pItem);
