@@ -5,7 +5,7 @@
 #include "../Helper/RegistrySettings.h"
 #include "../Helper/XMLSettings.h"
 #include "SplitFileDialog.h"
-#include "++Explorer_internal.h"
+#include "++Explorer.h"
 
 #define REG_SPLITFILE_SETTINGS_KEY	_T("SplitFile")
 #define REG_SPLITFILE_SIZE					_T("Size")
@@ -62,6 +62,8 @@ CSplitFileDialog& CSplitFileDialog::GetClassInstance(HINSTANCE hInstance,int iRe
 
 CSplitFileDialog::CSplitFileDialog() : CDialogSettings(REG_SPLITFILE_SETTINGS_KEY)
 {
+	m_strSplitSize=EMPTY_STRING;
+	m_strSplitGroup=EMPTY_STRING;
 }
 
 CSplitFileDialog::~CSplitFileDialog()

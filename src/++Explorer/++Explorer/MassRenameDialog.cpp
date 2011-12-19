@@ -1,30 +1,47 @@
 #include "stdafx.h"
-#include <list>
-#include <regex>
-#include <boost/regex.hpp>
 #include <iomanip>
-#include "++Explorer_internal.h"
-#include "MassRenameDialog.h"
-#include "MainResource.h"
+#include <list>
+#include <boost/regex.hpp>
+#include "../Helper/Macros.h"
 #include "../Helper/RegistrySettings.h"
 #include "../Helper/XMLSettings.h"
-#include "../Helper/Macros.h"
+#include "MassRenameDialog.h"
+#include "++Explorer.h"
 
+#define REG_MRD_SETTINGS_KEY				_T("MassRename")
 #define REG_MRD_COLUMN_WIDTH_0			_T("ColumnWidth0")
 #define REG_MRD_COLUMN_WIDTH_1			_T("ColumnWidth1")
 #define REG_MRD_PATTERN_TYPE				_T("PatternType")
 
-
-const TCHAR CMassRenameDialogPersistentSettings::SETTINGS_KEY[] = _T("MassRename");
-
-CMassRenameDialog::CMassRenameDialog(HINSTANCE hInstance,int iResource,HWND hParent,
-					std::list<std::wstring> FullFilenameList,CFileActionHandler *pFileActionHandler) :
-CBaseDialog(hInstance,iResource,hParent,true)
+static enum
 {
-	m_FullFilenameList=FullFilenameList;
-	m_pFileActionHandler=pFileActionHandler;
-	m_pmrdps=&CMassRenameDialogPersistentSettings::GetInstance();
-	m_hListView=NULL;
+	MRD_STANDARD,
+	MRD_REGEX
+};
+
+
+CMassRenameDialog& CMassRenameDialog::GetClassInstance()
+{
+	static CMassRenameDialog theInstance;
+	return theInstance;
+}
+
+CMassRenameDialog& CMassRenameDialog::GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,
+																						std::list<std::wstring> FullFilenameList,CFileActionHandler *pFileActionHandler)
+{
+	CMassRenameDialog& mrd=CMassRenameDialog::GetClassInstance();
+	mrd.InitDialogParameters(hInstance,iResource,hParent,true);
+	mrd.m_FullFilenameList=FullFilenameList;
+	mrd.m_pFileActionHandler=pFileActionHandler;
+	mrd.m_hListView=NULL;
+	return mrd;
+}
+
+CMassRenameDialog::CMassRenameDialog() : CDialogSettings(REG_MRD_SETTINGS_KEY)
+{
+	m_iPatternType=MRD_STANDARD;
+	m_iColumnWidth0=250;
+	m_iColumnWidth1=250;
 }
 
 CMassRenameDialog::~CMassRenameDialog()
@@ -35,21 +52,19 @@ BOOL CMassRenameDialog::OnInitDialog()
 {
 	SetWindowLong(m_hDlg,GWL_STYLE, GetWindowLong(m_hDlg,GWL_STYLE)|WS_MINIMIZEBOX|WS_MAXIMIZEBOX);
 
-	HIMAGELIST himl = ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
-	HBITMAP hBitmap = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
+	HIMAGELIST himl=ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
+	HBITMAP hBitmap=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(himl,hBitmap,NULL);
 
-	m_hDialogIcon = ImageList_GetIcon(himl,SHELLIMAGES_RENAME,ILD_NORMAL);
+	m_hDialogIcon=ImageList_GetIcon(himl,SHELLIMAGES_RENAME,ILD_NORMAL);
+	m_hMoreIcon=ImageList_GetIcon(himl,SHELLIMAGES_RIGHTARROW,ILD_NORMAL);
 	SetClassLongPtr(m_hDlg,GCLP_HICONSM,reinterpret_cast<LONG_PTR>(m_hDialogIcon));
-
-	m_hMoreIcon = ImageList_GetIcon(himl,SHELLIMAGES_RIGHTARROW,ILD_NORMAL);
-	SendDlgItemMessage(m_hDlg,IDC_MRD_STANDARD_MORE,BM_SETIMAGE,IMAGE_ICON,
-		reinterpret_cast<LPARAM>(m_hMoreIcon));
+	SendDlgItemMessage(m_hDlg,IDC_MRD_STANDARD_MORE,BM_SETIMAGE,IMAGE_ICON,(LPARAM)(m_hMoreIcon));
 
 	DeleteObject(hBitmap);
 	ImageList_Destroy(himl);
 
-	if (m_pmrdps->m_iPatternType==MRD_STANDARD)
+	if (m_iPatternType==MRD_STANDARD)
 		CheckDlgButton(m_hDlg,IDC_MRD_RB_STANDARD,BST_CHECKED);
 	else
 		CheckDlgButton(m_hDlg,IDC_MRD_RB_REGEX,BST_CHECKED);
@@ -69,29 +84,24 @@ BOOL CMassRenameDialog::OnInitDialog()
 	ListView_SetImageList(m_hListView,himlSmall,LVSIL_SMALL);
 
 	LVCOLUMN lvCol;
-	TCHAR szTemp[64];
+	lvCol.mask=LVCF_TEXT;
+	lvCol.pszText=_T("Current Name");
+	ListView_InsertColumn(m_hListView,0,&lvCol);
 
-	LoadString(GetInstance(),IDS_MASS_RENAME_CURRENT_NAME,szTemp,SIZEOF_ARRAY(szTemp));
-	lvCol.mask		= LVCF_TEXT;
-	lvCol.pszText	= szTemp;
+	lvCol.mask=LVCF_TEXT;
+	lvCol.pszText=_T("Preview Name");
 	ListView_InsertColumn(m_hListView,1,&lvCol);
 
-	LoadString(GetInstance(),IDS_MASS_RENAME_PREVIEW_NAME,szTemp,SIZEOF_ARRAY(szTemp));
-	lvCol.mask		= LVCF_TEXT;
-	lvCol.pszText	= szTemp;
-	ListView_InsertColumn(m_hListView,2,&lvCol);
-
-	SendMessage(m_hListView,LVM_SETCOLUMNWIDTH,0,m_pmrdps->m_iColumnWidth0);
-	SendMessage(m_hListView,LVM_SETCOLUMNWIDTH,1,m_pmrdps->m_iColumnWidth1);
-
-	LVITEM lvItem;
-	SHFILEINFO shfi;
-	TCHAR szFilename[MAX_PATH];
-	int iItem = 0;
+	SendMessage(m_hListView,LVM_SETCOLUMNWIDTH,0,m_iColumnWidth0);
+	SendMessage(m_hListView,LVM_SETCOLUMNWIDTH,1,m_iColumnWidth1);
 
 	// Add each file to the listview, along with its icon
-	for each(auto strFilename in m_FullFilenameList)
+	int iItem=0;
+	for each (auto strFilename in m_FullFilenameList)
 	{
+		LVITEM lvItem;
+		SHFILEINFO shfi;
+		TCHAR szFilename[MAX_PATH];
 		SHGetFileInfo(strFilename.c_str(),0,&shfi,sizeof(SHFILEINFO),SHGFI_SYSICONINDEX);
 		StringCchCopy(szFilename,SIZEOF_ARRAY(szFilename),strFilename.c_str());
 		PathStripPath(szFilename);
@@ -115,14 +125,14 @@ BOOL CMassRenameDialog::OnInitDialog()
 	SetDlgItemText(m_hDlg,IDC_MRD_STANDARD_TARGET,_T("/F"));
 	SendMessage(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_TARGET),EM_SETSEL,0,-1);
 	SetFocus(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_TARGET));
-	m_pmrdps->RestoreDialogPosition(m_hDlg,true);
+	RestoreDialogPosition(m_hDlg,true);
 	return 0;
 }
 
 void CMassRenameDialog::GetResizableControlInformation(CBaseDialog::DialogSizeConstraint &dsc,
-	std::list<CResizableDialog::Control_t> &ControlList)
+																											 std::list<CResizableDialog::Control_t> &ControlList)
 {
-	dsc = CBaseDialog::DIALOG_SIZE_CONSTRAINT_NONE;
+	dsc=CBaseDialog::DIALOG_SIZE_CONSTRAINT_NONE;
 
 	CResizableDialog::Control_t Control;
 
@@ -181,12 +191,8 @@ BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 {
 	if (HIWORD(wParam))
 	{
-		switch (HIWORD(wParam))
-		{
-			case EN_CHANGE:
-				OnPatternChange();
-				break;
-		}
+		if (HIWORD(wParam)==EN_CHANGE)
+			OnPatternChange();
 	}
 	else
 	{
@@ -194,29 +200,29 @@ BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		{
 			case IDC_MRD_STANDARD_MORE:
 				OnMoreButton();
-				break;
+			break;
 
 			case IDC_MRD_RB_STANDARD:
 			case IDC_MRD_RB_REGEX:
 				SetPatternTypeControls();
 				OnPatternChange();
-				break;
+			break;
 
 			case IDC_MRD_BUTTON_APPLY:
 				OnApply();
 				OnPatternChange();
-				break;
+			break;
 
 			case IDOK:
-				OnOk();
-				break;
+				OnApply();
+				EndDialog(m_hDlg,1);
+			break;
 
 			case IDCANCEL:
 				EndDialog(m_hDlg,0);
-				break;
+			break;
 		}
 	}
-
 	return 0;
 }
 
@@ -260,9 +266,8 @@ void CMassRenameDialog::OnApply()
 			ListView_SetItem(m_hListView,&lvItem);
 		}
 		else
-		{
 			NewFilenameList.push_back(strOldFilename);
-		}
+
 		iItem++;
 	}
 	m_pFileActionHandler->RenameFiles(RenamedItemList);
@@ -270,24 +275,18 @@ void CMassRenameDialog::OnApply()
 	m_FullFilenameList=NewFilenameList;
 }
 
-void CMassRenameDialog::OnOk()
-{
-	OnApply();
-	EndDialog(m_hDlg,1);
-}
-
 void CMassRenameDialog::SaveState()
 {
-	m_pmrdps->SaveDialogPosition(m_hDlg);
+	SaveDialogPosition(m_hDlg);
 
 	if(IsDlgButtonChecked(m_hDlg,IDC_MRD_RB_STANDARD)==BST_CHECKED)
-		m_pmrdps->m_iPatternType=MRD_STANDARD;
+		m_iPatternType=MRD_STANDARD;
 	else
-		m_pmrdps->m_iPatternType=MRD_REGEX;
-	m_pmrdps->m_iColumnWidth0=ListView_GetColumnWidth(m_hListView,0);
-	m_pmrdps->m_iColumnWidth1=ListView_GetColumnWidth(m_hListView,1);
+		m_iPatternType=MRD_REGEX;
+	m_iColumnWidth0=ListView_GetColumnWidth(m_hListView,0);
+	m_iColumnWidth1=ListView_GetColumnWidth(m_hListView,1);
 
-	m_pmrdps->m_bStateSaved=TRUE;
+	m_bStateSaved=TRUE;
 }
 
 void CMassRenameDialog::ApplyStandardTarget(const std::wstring &strTarget, const std::wstring &strFilename,int iFileIndex,
@@ -339,60 +338,11 @@ void CMassRenameDialog::ApplyStandardTarget(const std::wstring &strTarget, const
 		strOutput.replace(iPos,2,pExt);
 }
 
-CMassRenameDialogPersistentSettings::CMassRenameDialogPersistentSettings() : CDialogSettings(SETTINGS_KEY)
+void CMassRenameDialog::SetPatternTypeControls()
 {
-	m_iColumnWidth0=DEFAULT_MASS_RENAME_COLUMN_WIDTH;
-	m_iColumnWidth1=DEFAULT_MASS_RENAME_COLUMN_WIDTH;
-	m_iPatternType=CMassRenameDialog::MRD_STANDARD;
-}
-
-CMassRenameDialogPersistentSettings::~CMassRenameDialogPersistentSettings()
-{
-}
-
-CMassRenameDialogPersistentSettings& CMassRenameDialogPersistentSettings::GetInstance()
-{
-	static CMassRenameDialogPersistentSettings sfadps;
-	return sfadps;
-}
-
-void CMassRenameDialogPersistentSettings::SaveExtraRegistrySettings(HKEY hKey)
-{
-	NRegistrySettings::SaveDwordToRegistry(hKey,REG_MRD_PATTERN_TYPE,m_iPatternType);
-	NRegistrySettings::SaveDwordToRegistry(hKey,REG_MRD_COLUMN_WIDTH_0,m_iColumnWidth0);
-	NRegistrySettings::SaveDwordToRegistry(hKey,REG_MRD_COLUMN_WIDTH_1,m_iColumnWidth1);
-}
-
-void CMassRenameDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
-{
-	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_MRD_PATTERN_TYPE,(DWORD*)(&m_iPatternType));
-	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_MRD_COLUMN_WIDTH_0,(DWORD*)(&m_iColumnWidth0));
-	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_MRD_COLUMN_WIDTH_1,(DWORD*)(&m_iColumnWidth1));
-}
-
-void CMassRenameDialogPersistentSettings::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,
-	MSXML2::IXMLDOMElement *pParentNode)
-{
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_MRD_PATTERN_TYPE,NXMLSettings::EncodeIntValue(m_iPatternType));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_MRD_COLUMN_WIDTH_0,NXMLSettings::EncodeIntValue(m_iColumnWidth0));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_MRD_COLUMN_WIDTH_1,NXMLSettings::EncodeIntValue(m_iColumnWidth1));
-}
-
-void CMassRenameDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
-{
-	if (lstrcmpi(bstrName,REG_MRD_PATTERN_TYPE)==0)
-		m_iPatternType=NXMLSettings::DecodeIntValue(bstrValue);
-	else if (lstrcmpi(bstrName,REG_MRD_COLUMN_WIDTH_0)==0)
-		m_iColumnWidth0=NXMLSettings::DecodeIntValue(bstrValue);
-	else if (lstrcmpi(bstrName,REG_MRD_COLUMN_WIDTH_1)==0)
-		m_iColumnWidth1=NXMLSettings::DecodeIntValue(bstrValue);
-}
- 
-void CMassRenameDialog::SetPatternTypeControls() const
-{
-	if(IsDlgButtonChecked(m_hDlg,IDC_MRD_RB_STANDARD)==BST_CHECKED)
+	if (IsDlgButtonChecked(m_hDlg,IDC_MRD_RB_STANDARD)==BST_CHECKED)
 	{
-		m_pmrdps->m_iPatternType=MRD_STANDARD;
+		m_iPatternType=MRD_STANDARD;
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_STANDARD_TARGET),true);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_TARGET),true);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_MORE),true);
@@ -403,7 +353,7 @@ void CMassRenameDialog::SetPatternTypeControls() const
 	}
 	else
 	{
-		m_pmrdps->m_iPatternType=MRD_REGEX;
+		m_iPatternType=MRD_REGEX;
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_STANDARD_TARGET),false);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_TARGET),false);
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_STANDARD_MORE),false);
@@ -416,7 +366,7 @@ void CMassRenameDialog::SetPatternTypeControls() const
 
 void CMassRenameDialog::OnPatternChange()
 {
-	if (m_pmrdps->m_iPatternType==MRD_STANDARD)
+	if (m_iPatternType==MRD_STANDARD)
 	{
 		TCHAR szStandardTarget[MAX_PATH];
 		GetDlgItemText(m_hDlg,IDC_MRD_STANDARD_TARGET,szStandardTarget,SIZEOF_ARRAY(szStandardTarget));
@@ -467,7 +417,7 @@ void CMassRenameDialog::OnPatternChange()
 				std::string strAnsiFilename(szAnsiFilename);
 				std::string strAnsiNewFilename=boost::regex_replace(strAnsiFilename,rxMatch,szAnsiRegexReplace,boost::format_sed);
 				TCHAR szNewFilename[MAX_PATH];
-				MultiByteToWideChar(CP_ACP,0,strAnsiNewFilename.c_str(),strAnsiNewFilename.length()+1,szNewFilename,SIZEOF_ARRAY(szNewFilename));
+				MultiByteToWideChar(CP_ACP,0,strAnsiNewFilename.c_str(),(int)strAnsiNewFilename.length()+1,szNewFilename,SIZEOF_ARRAY(szNewFilename));
 			
 				LVITEM lvItem;
 				lvItem.mask=LVIF_TEXT;
@@ -510,3 +460,35 @@ void CMassRenameDialog::OnMoreButton()
 			break;
 	}
 }
+
+void CMassRenameDialog::SaveExtraRegistrySettings(HKEY hKey)
+{
+	NRegistrySettings::SaveDwordToRegistry(hKey,REG_MRD_PATTERN_TYPE,m_iPatternType);
+	NRegistrySettings::SaveDwordToRegistry(hKey,REG_MRD_COLUMN_WIDTH_0,m_iColumnWidth0);
+	NRegistrySettings::SaveDwordToRegistry(hKey,REG_MRD_COLUMN_WIDTH_1,m_iColumnWidth1);
+}
+
+void CMassRenameDialog::LoadExtraRegistrySettings(HKEY hKey)
+{
+	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_MRD_PATTERN_TYPE,(DWORD*)(&m_iPatternType));
+	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_MRD_COLUMN_WIDTH_0,(DWORD*)(&m_iColumnWidth0));
+	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_MRD_COLUMN_WIDTH_1,(DWORD*)(&m_iColumnWidth1));
+}
+
+void CMassRenameDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
+{
+	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_MRD_PATTERN_TYPE,NXMLSettings::EncodeIntValue(m_iPatternType));
+	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_MRD_COLUMN_WIDTH_0,NXMLSettings::EncodeIntValue(m_iColumnWidth0));
+	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_MRD_COLUMN_WIDTH_1,NXMLSettings::EncodeIntValue(m_iColumnWidth1));
+}
+
+void CMassRenameDialog::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
+{
+	if (lstrcmpi(bstrName,REG_MRD_PATTERN_TYPE)==0)
+		m_iPatternType=NXMLSettings::DecodeIntValue(bstrValue);
+	else if (lstrcmpi(bstrName,REG_MRD_COLUMN_WIDTH_0)==0)
+		m_iColumnWidth0=NXMLSettings::DecodeIntValue(bstrValue);
+	else if (lstrcmpi(bstrName,REG_MRD_COLUMN_WIDTH_1)==0)
+		m_iColumnWidth1=NXMLSettings::DecodeIntValue(bstrValue);
+}
+ 

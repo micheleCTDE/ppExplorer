@@ -83,7 +83,7 @@ BOOL CFilterDialog::OnInitDialog()
 }
 
 void CFilterDialog::GetResizableControlInformation(CBaseDialog::DialogSizeConstraint &dsc,
-	std::list<CResizableDialog::Control_t> &ControlList)
+																									 std::list<CResizableDialog::Control_t> &ControlList)
 {
 	dsc = CBaseDialog::DIALOG_SIZE_CONSTRAINT_X;
 

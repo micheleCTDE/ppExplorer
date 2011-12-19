@@ -1335,13 +1335,13 @@ void Explorerplusplus::LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 						CFilterDialog::GetClassInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("SplitFile"))==0)
 						CSplitFileDialog::GetClassInstance().LoadXMLSettings(pNode);
+					else if(lstrcmpi(bNodeValue,_T("MassRename")) == 0)
+						CMassRenameDialog::GetClassInstance().LoadXMLSettings(pNode);
 
 					else if(lstrcmpi(bNodeValue,_T("ColorRules")) == 0)
 						CColorRuleDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("CustomizeColors")) == 0)
 						CCustomizeColorsDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
-					else if(lstrcmpi(bNodeValue,_T("MassRename")) == 0)
-						CMassRenameDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("DestroyFiles")) == 0)
 						CDestroyFilesDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("MergeFiles")) == 0)
@@ -1372,9 +1372,9 @@ void Explorerplusplus::SaveStateToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::I
 	CSearchDialog::GetClassInstance().SaveXMLSettings(pXMLDom,pe);
 	CFilterDialog::GetClassInstance().SaveXMLSettings(pXMLDom,pe);
 	CSplitFileDialog::GetClassInstance().SaveXMLSettings(pXMLDom,pe);
+	CMassRenameDialog::GetClassInstance().SaveXMLSettings(pXMLDom,pe);
 
 	CSetFileAttributesDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
-	CMassRenameDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CColorRuleDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CCustomizeColorsDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CDestroyFilesDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);

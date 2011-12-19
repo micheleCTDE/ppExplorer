@@ -2,85 +2,53 @@
 #define MASSRENAMEDIALOG_INCLUDED
 
 #include "../Helper/BaseDialog.h"
-#include "../Helper/ResizableDialog.h"
 #include "../Helper/DialogSettings.h"
 #include "../Helper/FileActionHandler.h"
 
-class CMassRenameDialog;
-
-class CMassRenameDialogPersistentSettings : public CDialogSettings
+class CMassRenameDialog : public CBaseDialog, public CDialogSettings
 {
 public:
 
-	~CMassRenameDialogPersistentSettings();
-
-	static CMassRenameDialogPersistentSettings &GetInstance();
-
-protected:
-
-	void			SaveExtraRegistrySettings(HKEY hKey);
-	void			LoadExtraRegistrySettings(HKEY hKey);
-
-	void			SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode);
-	void			DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue);
-
-private:
-
-	friend CMassRenameDialog;
-
-	static const TCHAR SETTINGS_KEY[];
-	static const int DEFAULT_MASS_RENAME_COLUMN_WIDTH = 250;
-
-	CMassRenameDialogPersistentSettings();
-
-	CMassRenameDialogPersistentSettings(const CMassRenameDialogPersistentSettings &);
-	CMassRenameDialogPersistentSettings & operator=(const CMassRenameDialogPersistentSettings &);
-
-	int m_iPatternType;
-	int	m_iColumnWidth0;
-	int	m_iColumnWidth1;
-};
-
-class CMassRenameDialog : public CBaseDialog
-{
-public:
-
-	enum E_MRDPatternType
-	{
-		MRD_STANDARD,
-		MRD_REGEX
-	};
-
-	CMassRenameDialog(HINSTANCE hInstance,int iResource,HWND hParent,std::list<std::wstring> FullFilenameList,CFileActionHandler *pFileActionHandler);
-	~CMassRenameDialog();
+	static CMassRenameDialog& GetClassInstance();
+	static CMassRenameDialog& GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,std::list<std::wstring> FullFilenameList,
+																						 CFileActionHandler *pFileActionHandler);
+	~CMassRenameDialog();  
 
 protected:
 
 	BOOL	OnInitDialog();
 	BOOL	OnCommand(WPARAM wParam,LPARAM lParam);
 	BOOL	OnDestroy();
-
-	void	SaveState();
-
+	void	ApplyStandardTarget(const std::wstring &strTarget,const std::wstring &strFilename,int iFileIndex,std::wstring &strOutput);
 	void	GetResizableControlInformation(CBaseDialog::DialogSizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);
+	void	OnApply();
+	void  OnMoreButton();
+	void  OnPatternChange();
+	void	SaveState();
+	void  SetPatternTypeControls();
+
+	// CDialogSettings members
+	void SaveExtraRegistrySettings(HKEY hKey);
+	void LoadExtraRegistrySettings(HKEY hKey);
+	void SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode);
+	void DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue);
 
 private:
 
-	void	OnApply();
-	void	OnOk();
-
-	void  OnPatternChange();
-	void  OnMoreButton();
-	void	ApplyStandardTarget(const std::wstring &strTarget,const std::wstring &strFilename,int iFileIndex,std::wstring &strOutput);
-	void  SetPatternTypeControls() const;
+	CMassRenameDialog();
+	CMassRenameDialog(const CMassRenameDialog&);							// not defined
+	CMassRenameDialog& operator=(const CMassRenameDialog&);		// not defined
 
 	std::list<std::wstring>	m_FullFilenameList;
+	CFileActionHandler *m_pFileActionHandler;
 	HICON	m_hDialogIcon;
 	HICON	m_hMoreIcon;
-	CFileActionHandler *m_pFileActionHandler;
 	HWND m_hListView;
 
-	CMassRenameDialogPersistentSettings	*m_pmrdps;
+	// Persistent members
+	int m_iPatternType;
+	int	m_iColumnWidth0;
+	int	m_iColumnWidth1;
 };
 
 #endif

@@ -1274,9 +1274,8 @@ void Explorerplusplus::OnListViewFileRename(void)
 			}
 		}
 
-		CMassRenameDialog CMassRenameDialog(g_hLanguageModule,IDD_MASSRENAME,m_hContainer,
-																				FullFilenameList,&m_FileActionHandler);
-		CMassRenameDialog.ShowModalDialog();
+		CMassRenameDialog::GetClassInstance(g_hLanguageModule,IDD_MASSRENAME,m_hContainer,FullFilenameList,
+																				&m_FileActionHandler).ShowModalDialog();
 	}
 }
 

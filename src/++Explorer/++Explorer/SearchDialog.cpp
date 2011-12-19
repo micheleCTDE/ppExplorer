@@ -85,6 +85,15 @@ CSearchDialog& CSearchDialog::GetClassInstance(HINSTANCE hInstance,int iResource
 
 CSearchDialog::CSearchDialog() : CDialogSettings(REG_SEARCH_SETTINGS_KEY)
 {
+	m_bSearchSubFolders=TRUE;
+	m_bUseRegularExpressions=FALSE;
+	m_bCaseInsensitive=TRUE;
+	m_bUseStarPattern=TRUE;
+	m_bDirectory=FALSE;
+	m_bHidden=FALSE;
+	m_bReadOnly=FALSE;
+	m_bSystem=FALSE;
+
 	ColumnInfo_t ci;
 	ci.SortMode=SORT_NAME;
 	ci.uStringID=IDS_SEARCH_COLUMN_NAME;
@@ -213,7 +222,7 @@ BOOL CSearchDialog::OnInitDialog()
 }
 
 void CSearchDialog::GetResizableControlInformation(CBaseDialog::DialogSizeConstraint &dsc,
-																						std::list<CResizableDialog::Control_t> &ControlList)
+																									 std::list<CResizableDialog::Control_t> &ControlList)
 {
 	dsc=CBaseDialog::DIALOG_SIZE_CONSTRAINT_NONE;
 

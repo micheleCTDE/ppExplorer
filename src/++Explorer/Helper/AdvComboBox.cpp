@@ -109,7 +109,7 @@ void AdvComboBox::GUILoadList(const std::list<std::wstring> &items, const int iS
 	cbi.mask=CBEIF_TEXT;
 	cbi.pszText=szDirectory;
 	int iItem=iStartPos;
-	for each(auto item in items)
+	for each (auto item in items)
 	{
 		StringCchCopy(szDirectory,SIZEOF_ARRAY(szDirectory),item.c_str());
 		cbi.iItem=iItem++;
