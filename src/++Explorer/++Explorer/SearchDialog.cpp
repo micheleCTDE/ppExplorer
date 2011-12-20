@@ -1076,18 +1076,18 @@ void CSearchDialog::LoadExtraRegistrySettings(HKEY hKey)
 
 void CSearchDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
 {
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_0,NXMLSettings::EncodeIntValue(m_Columns[0].iWidth));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_1,NXMLSettings::EncodeIntValue(m_Columns[1].iWidth));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_2,NXMLSettings::EncodeIntValue(m_Columns[2].iWidth));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_3,NXMLSettings::EncodeIntValue(m_Columns[3].iWidth));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_SUB_FOLDERS,NXMLSettings::EncodeBoolValue(m_bSearchSubFolders));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_USE_REGEX,NXMLSettings::EncodeBoolValue(m_bUseRegularExpressions));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_CASEINSENSITIVE,NXMLSettings::EncodeBoolValue(m_bCaseInsensitive));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_USESTARPATTERN,NXMLSettings::EncodeBoolValue(m_bUseStarPattern));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_DIRECTORY,NXMLSettings::EncodeBoolValue(m_bDirectory));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_HIDDEN,NXMLSettings::EncodeBoolValue(m_bHidden));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_READONLY,NXMLSettings::EncodeBoolValue(m_bReadOnly));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_SYSTEM,NXMLSettings::EncodeBoolValue(m_bSystem));
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_0,m_Columns[0].iWidth);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_1,m_Columns[1].iWidth);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_2,m_Columns[2].iWidth);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_3,m_Columns[3].iWidth);
+	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_SUB_FOLDERS,m_bSearchSubFolders);
+	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_USE_REGEX,m_bUseRegularExpressions);
+	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_CASEINSENSITIVE,m_bCaseInsensitive);
+	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_USESTARPATTERN,m_bUseStarPattern);
+	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_DIRECTORY,m_bDirectory);
+	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_HIDDEN,m_bHidden);
+	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_READONLY,m_bReadOnly);
+	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_SYSTEM,m_bSystem);
 	m_ACBFilename.SaveToXML(pXMLDom,pParentNode,REG_SEARCH_FILENAME_KEY,REG_SEARCH_FILENAME_ENTRY);
 	m_ACBDirectory.SaveToXML(pXMLDom,pParentNode,REG_SEARCH_DIRECTORY_KEY,REG_SEARCH_DIRECTORY_ENTRY);
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pParentNode);
@@ -1104,21 +1104,21 @@ void CSearchDialog::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 	else if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_3) == 0)
 		m_Columns[3].iWidth=_wtoi(bstrValue);
 	else if (lstrcmpi(bstrName,REG_SEARCH_SUB_FOLDERS) == 0)
-		m_bSearchSubFolders=NXMLSettings::DecodeBoolValue(bstrValue);
+		m_bSearchSubFolders=(lstrcmp(bstrValue,_T("1"))==0);
 	else if (lstrcmpi(bstrName,REG_SEARCH_USE_REGEX) == 0)
-		m_bUseRegularExpressions=NXMLSettings::DecodeBoolValue(bstrValue);
+		m_bUseRegularExpressions=(lstrcmp(bstrValue,_T("1"))==0);
 	else if (lstrcmpi(bstrName,REG_SEARCH_CASEINSENSITIVE) == 0)
-		m_bCaseInsensitive=NXMLSettings::DecodeBoolValue(bstrValue);
+		m_bCaseInsensitive=(lstrcmp(bstrValue,_T("1"))==0);
 	else if (lstrcmpi(bstrName,REG_SEARCH_USESTARPATTERN) == 0)
-		m_bUseStarPattern=NXMLSettings::DecodeBoolValue(bstrValue);
+		m_bUseStarPattern=(lstrcmp(bstrValue,_T("1"))==0);
 	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_DIRECTORY) == 0)
-		m_bDirectory=NXMLSettings::DecodeBoolValue(bstrValue);
+		m_bDirectory=(lstrcmp(bstrValue,_T("1"))==0);
 	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_HIDDEN) == 0)
-		m_bHidden=NXMLSettings::DecodeBoolValue(bstrValue);
+		m_bHidden=(lstrcmp(bstrValue,_T("1"))==0);
 	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_READONLY) == 0)
-		m_bReadOnly=NXMLSettings::DecodeBoolValue(bstrValue);
+		m_bReadOnly=(lstrcmp(bstrValue,_T("1"))==0);
 	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_SYSTEM) == 0)
-		m_bSystem=NXMLSettings::DecodeBoolValue(bstrValue);
+		m_bSystem=(lstrcmp(bstrValue,_T("1"))==0);
 	else if (CheckWildcardMatch(REG_SEARCH_FILENAME_PATTERN,bstrName,true,false))
 		m_ACBFilename.AddItemOnlyToHistory(bstrValue);
 	else if (CheckWildcardMatch(REG_SEARCH_DIRECTORY_PATTERN,bstrName,true,false))

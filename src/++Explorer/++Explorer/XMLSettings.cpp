@@ -23,33 +23,6 @@
 #define COLUMN_TYPE_NETWORK				4
 #define COLUMN_TYPE_NETWORKPLACES	5
 
-/* These represent the pre-hashed values of attribute
-names. They are used to avoid string comparisons
-on each attribute. If the hash function or any of
-the attribute names change in any way, these values
-will need to be changed correspondingly. */
-#define HASH_ALWAYSSHOWSIZESINBYTES	1986148483
-#define HASH_LASTSELECTEDTAB				1712438393
-#define HASH_SHOWADDRESSBAR					3302864385
-#define HASH_SHOWBOOKMARKSTOOLBAR		1216493954
-#define HASH_SHOWDRIVESTOOLBAR			899091590
-#define HASH_SHOWFOLDERS						948345109
-#define HASH_SHOWTOOLBAR						1852868921
-#define HASH_TOOLBARSTATE						3436473849
-#define HASH_TREEVIEWWIDTH					4257779536
-#define HASH_POSITION								3300187802
-#define HASH_LOCKTOOLBARS						3842965076
-#define HASH_NEWTABDIRECTORY				3570078203
-#define HASH_SHOWAPPLICATIONTOOLBAR	101571053
-#define HASH_REPLACEEXPLORERMODE		2422294263
-#define HASH_ONECLICKACTIVATE				1118178238
-#define HASH_ONECLICKACTIVATEHOVERTIME	3023373873
-#define HASH_SYNCHRONIZETREEVIEWUNCPATH	3000075327
-#define HASH_DOUBLECLICKTAB					2498028029
-#define HASH_MIDDLECLICKTAB					2558322353
-#define HASH_DOUBLECLICKBAR					2498008443
-#define HASH_MIDDLECLICKBAR					2558302767
-
 struct ColumnXMLSaveData
 {
 	TCHAR szName[64];
@@ -65,68 +38,41 @@ static ColumnXMLSaveData ColumnData[] =
 {_T("FreeSpace"),CM_FREESPACE},{_T("FileSystem"),CM_FILESYSTEM},
 {_T("Documents"),CM_NUMPRINTERDOCUMENTS},{_T("Status"),CM_PRINTERSTATUS}};
 
-unsigned long hash_setting(unsigned char *str);
 
 void Explorerplusplus::LoadGenericSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 {
-	BSTR						bstr = NULL;
-	MSXML2::IXMLDOMNodeList		*pNodes = NULL;
-	MSXML2::IXMLDOMNode			*pNode = NULL;
-	MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
-	MSXML2::IXMLDOMNode			*pNodeAttribute = NULL;
-	BSTR						bstrName;
-	BSTR						bstrValue;
-	HRESULT						hr;
-	long						length;
+	if (!pXMLDom)
+		return;
+	MSXML2::IXMLDOMNodeList	*pNodes;
+	pXMLDom->selectNodes(_T("//Settings"),&pNodes);
+	if (!pNodes)
+		return;
 
-	if(pXMLDom == NULL)
-		goto clean;
-
-	bstr = SysAllocString(L"//Settings/*");
-	pXMLDom->selectNodes(bstr,&pNodes);
-
-	if(!pNodes)
+	MSXML2::IXMLDOMNode *pNode;
+	pNodes->get_item(0,&pNode);
+	if (pNode)
 	{
-		goto clean;
-	}
-	else
-	{
-		pNodes->get_length(&length);
-
-		for(long i = 0;i < length;i++)
+		MSXML2::IXMLDOMNamedNodeMap	*am;
+		pNode->get_attributes(&am);
+		if (am)
 		{
-			pNodes->get_item(i,&pNode);
-
-			hr = pNode->get_attributes(&am);
-
-			if(SUCCEEDED(hr))
+			long lAttribNum;
+			am->get_length(&lAttribNum);
+			for (int i=0; i<lAttribNum; i++)
 			{
-				hr = am->get_item(0,&pNodeAttribute);
-
-				if(SUCCEEDED(hr))
-				{
-					/* Element name. */
-					pNodeAttribute->get_text(&bstrName);
-
-					/* Element value. */
-					pNode->get_text(&bstrValue);
-
-					/* Map the external attribute and value to an
-					internal variable. */
-					MapAttributeToValue(pNode,bstrName,bstrValue);
-
-					pNodeAttribute->Release();
-					pNodeAttribute = NULL;
-				}
+				BSTR bAttribName, bAttribVal;
+				MSXML2::IXMLDOMNode *pAttribNode;
+				am->get_item(i,&pAttribNode);
+				pAttribNode->get_nodeName(&bAttribName);
+				pAttribNode->get_text(&bAttribVal);
+				MapAttributeToValue(bAttribName,bAttribVal);
+				ReleasePointer<MSXML2::IXMLDOMNode>(pAttribNode);
 			}
-
-			pNode->Release();
-			pNode = NULL;
+			ReleasePointer<MSXML2::IXMLDOMNamedNodeMap>(am);
 		}
+		ReleasePointer<MSXML2::IXMLDOMNode>(pNode);
 	}
-
-clean:
-	return;
+	ReleasePointer<MSXML2::IXMLDOMNodeList>(pNodes);
 }
 
 void Explorerplusplus::SaveGenericSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot)
@@ -134,46 +80,28 @@ void Explorerplusplus::SaveGenericSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom
 	MSXML2::IXMLDOMElement *pe;
 	pXMLDom->createElement(_T("Settings"),&pe);
 
-	WCHAR	szValue[32];
-	TCHAR *szTabs=_T("\n\t\t");
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szTabs,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DoubleClickBar"),NXMLSettings::EncodeIntValue(m_DoubleClickBar));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szTabs,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("DoubleClickTab"),NXMLSettings::EncodeIntValue(m_DoubleClickTab));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szTabs,pe);
-	_itow_s(m_iLastSelectedTab,szValue,SIZEOF_ARRAY(szValue),10);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("LastSelectedTab"),szValue);
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szTabs,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("LockToolbars"),NXMLSettings::EncodeBoolValue(m_bLockToolbars));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szTabs,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("MiddleClickBar"),NXMLSettings::EncodeIntValue(m_MiddleClickBar));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szTabs,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("MiddleClickTab"),NXMLSettings::EncodeIntValue(m_MiddleClickTab));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szTabs,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("NewTabDirectory"),m_DefaultTabDirectory);
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szTabs,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("OneClickActivate"),NXMLSettings::EncodeBoolValue(m_bOneClickActivate));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szTabs,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("OneClickActivateHoverTime"),NXMLSettings::EncodeIntValue(m_OneClickActivateHoverTime));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szTabs,pe);
-	_itow_s(m_ReplaceExplorerMode,szValue,SIZEOF_ARRAY(szValue),10);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ReplaceExplorerMode"),szValue);
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szTabs,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowAddressBar"),NXMLSettings::EncodeBoolValue(m_bShowAddressBar));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szTabs,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowApplicationToolbar"),NXMLSettings::EncodeBoolValue(m_bShowApplicationToolbar));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szTabs,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowBookmarksToolbar"),NXMLSettings::EncodeBoolValue(m_bShowBookmarksToolbar));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szTabs,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowDrivesToolbar"),NXMLSettings::EncodeBoolValue(m_bShowDrivesToolbar));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szTabs,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowFolders"),NXMLSettings::EncodeBoolValue(m_bShowFolders));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szTabs,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("ShowToolbar"),NXMLSettings::EncodeBoolValue(m_bShowMainToolbar));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szTabs,pe);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("SynchronizeTreeviewUNCPath"),NXMLSettings::EncodeBoolValue(m_bSynchronizeTreeviewUNCPath));
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szTabs,pe);
-	MSXML2::IXMLDOMElement *pParentNode;
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pe);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pe,_T("DoubleClickBar"),m_DoubleClickBar);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pe,_T("DoubleClickTab"),m_DoubleClickTab);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pe,_T("LastSelectedTab"),m_iLastSelectedTab);
+	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pe,_T("LockToolbars"),m_bLockToolbars);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pe,_T("MiddleClickBar"),m_MiddleClickBar);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pe,_T("MiddleClickTab"),m_MiddleClickTab);
+	NXMLSettings::AddAttributeToNode(pXMLDom,pe,_T("NewTabDirectory"),m_DefaultTabDirectory);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pe,_T("OneClickActivate"),m_bOneClickActivate);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pe,_T("OneClickActivateHoverTime"),m_OneClickActivateHoverTime);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pe,_T("ReplaceExplorerMode"),m_ReplaceExplorerMode);
+	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pe,_T("ShowAddressBar"),m_bShowAddressBar);
+	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pe,_T("ShowApplicationToolbar"),m_bShowApplicationToolbar);
+	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pe,_T("ShowBookmarksToolbar"),m_bShowBookmarksToolbar);
+	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pe,_T("ShowDrivesToolbar"),m_bShowDrivesToolbar);
+	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pe,_T("ShowFolders"),m_bShowFolders);
+	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pe,_T("ShowToolbar"),m_bShowMainToolbar);
+	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pe,_T("SynchronizeTreeviewUNCPath"),m_bSynchronizeTreeviewUNCPath);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pe,_T("TreeViewWidth"),m_TreeViewWidth);
+
+// MICHELE : da sistemare
+/*	MSXML2::IXMLDOMElement *pParentNode;
 	NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("Setting"),_T("ToolbarState"));
 	int nButtons=(int)SendMessage(m_hMainToolbar,TB_BUTTONCOUNT,0,0);
 	for (int i=0; i<nButtons; i++)
@@ -192,12 +120,8 @@ void Explorerplusplus::SaveGenericSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,szButtonAttributeName,szButtonName);
 	}
 	ReleasePointer<MSXML2::IXMLDOMElement>(pParentNode);
-
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szTabs,pe);
-	_itow_s(m_TreeViewWidth,szValue,SIZEOF_ARRAY(szValue),10);
-	NXMLSettings::WriteStandardSetting(pXMLDom,pe,_T("Setting"),_T("TreeViewWidth"),szValue);
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szTabs,pe);
-
+*/
 	pRoot->appendChild(pe,NULL);
 	ReleasePointer<MSXML2::IXMLDOMElement>(pe);
 	SaveWindowPositionToXML(pXMLDom,pRoot);
@@ -413,24 +337,17 @@ void Explorerplusplus::SaveTabSettingsToXMLnternal(MSXML2::IXMLDOMDocument *pXML
 		TCHAR szTabDirectory[MAX_PATH];
 		m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectory(MAX_PATH,szTabDirectory);
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Directory"),szTabDirectory);
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ApplyFilter"),
-			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->GetFilterStatus()));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("AutoArrange"),
-			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->m_bAutoArrange));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilterCaseSensitive"),
-			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->m_bFilterCaseSensitive));
+		NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,_T("ApplyFilter"),m_pShellBrowser[(int)tcItem.lParam]->GetFilterStatus());
+		NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,_T("AutoArrange"),m_pShellBrowser[(int)tcItem.lParam]->m_bAutoArrange);
+		NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,_T("FilterCaseSensitive"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterCaseSensitive);
 		TCHAR szFilterPattern[512];
 		m_pShellBrowser[(int)tcItem.lParam]->GetFilterPattern(szFilterPattern,SIZEOF_ARRAY(szFilterPattern));
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilterPattern"),szFilterPattern);
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilterUseRegex"),
-			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseRegex));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FilterUseStarPattern"),
-			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseStarPattern));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("SortAscending"),
-			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->m_bSortAscending));
-		int SortMode=m_pShellBrowser[(int)tcItem.lParam]->m_SortMode;
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("SortMode"),NXMLSettings::EncodeIntValue(SortMode));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ViewMode"),NXMLSettings::EncodeIntValue(m_pShellBrowser[(int)tcItem.lParam]->m_ViewMode));
+		NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,_T("FilterUseRegex"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseRegex);
+		NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,_T("FilterUseStarPattern"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseStarPattern);
+		NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,_T("SortAscending"),m_pShellBrowser[(int)tcItem.lParam]->m_bSortAscending);
+		NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("SortMode"),m_pShellBrowser[(int)tcItem.lParam]->m_SortMode);
+		NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("ViewMode"),m_pShellBrowser[(int)tcItem.lParam]->m_ViewMode);
 
 		MSXML2::IXMLDOMElement *pColumnsNode;
 		pXMLDom->createElement(_T("Columns"),&pColumnsNode);
@@ -512,7 +429,7 @@ int Explorerplusplus::LoadColumnFromXML(MSXML2::IXMLDOMNode *pNode,std::list<Col
 				if(lstrcmp(bstrName,ColumnData[j].szName) == 0)
 				{
 					Column.id=ColumnData[j].id;
-					Column.bChecked=NXMLSettings::DecodeBoolValue(bstrValue);
+					Column.bChecked=(lstrcmp(bstrValue,_T("1"))==0);
 					pColumns->push_back(Column);
 					break;
 				}
@@ -575,7 +492,7 @@ void Explorerplusplus::LoadBookmarksFromXMLInternal(MSXML2::IXMLDOMNode *pNode,v
 		else if (lstrcmpi(bstrName,_T("Type"))==0)
 			NewBookmark.Type=_wtoi(bstrValue);
 		else if (lstrcmpi(bstrName,_T("ShowOnBookmarksToolbar"))==0)
-			NewBookmark.bShowOnToolbar=NXMLSettings::DecodeBoolValue(bstrValue);
+			NewBookmark.bShowOnToolbar=(lstrcmp(bstrValue,_T("1"))==0);
 
 		ReleasePointer<MSXML2::IXMLDOMNode>(pAttributeNode);
 	}
@@ -638,8 +555,8 @@ void Explorerplusplus::SaveBookmarksToXMLInternal(MSXML2::IXMLDOMDocument *pXMLD
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pe);
 	MSXML2::IXMLDOMElement *pParentNode;
 	NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("Bookmark"),pBookmark->szItemName);
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Type"),NXMLSettings::EncodeIntValue(pBookmark->Type));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ShowOnBookmarksToolbar"),NXMLSettings::EncodeBoolValue(pBookmark->bShowOnToolbar));
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("Type"),pBookmark->Type);
+	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,_T("ShowOnBookmarksToolbar"),pBookmark->bShowOnToolbar);
 
 	if (pBookmark->Type==BOOKMARK_TYPE_BOOKMARK)
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Location"),pBookmark->szLocation);
@@ -787,10 +704,10 @@ void Explorerplusplus::SaveColumnToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::
 			}
 		}
 
-		NXMLSettings::AddAttributeToNode(pXMLDom,pColumnNode,pszColumnSaveName,NXMLSettings::EncodeBoolValue(itr->bChecked));
+		NXMLSettings::AddBoolAttributeToNode(pXMLDom,pColumnNode,pszColumnSaveName,itr->bChecked);
 
 		StringCchPrintf(szWidth,SIZEOF_ARRAY(szWidth),_T("%s_Width"),pszColumnSaveName);
-		NXMLSettings::AddAttributeToNode(pXMLDom,pColumnNode,szWidth,NXMLSettings::EncodeIntValue(itr->iWidth));
+		NXMLSettings::AddIntAttributeToNode(pXMLDom,pColumnNode,szWidth,itr->iWidth);
 	}
 
 	SysFreeString(bstr_indent);
@@ -807,8 +724,7 @@ void Explorerplusplus::SaveWindowPositionToXML(MSXML2::IXMLDOMDocument *pXMLDom,
 	ReleasePointer<MSXML2::IXMLDOMElement>(pWndPosNode);
 }
 
-void Explorerplusplus::SaveWindowPositionToXMLInternal(MSXML2::IXMLDOMDocument *pXMLDom,
-MSXML2::IXMLDOMElement *pWndPosNode)
+void Explorerplusplus::SaveWindowPositionToXMLInternal(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pWndPosNode)
 {
 	MSXML2::IXMLDOMElement	*pParentNode = NULL;
 	WINDOWPLACEMENT			wndpl;
@@ -820,16 +736,16 @@ MSXML2::IXMLDOMElement *pWndPosNode)
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pWndPosNode);
 
 	NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pWndPosNode,_T("Setting"),_T("Position"));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Flags"),NXMLSettings::EncodeIntValue(wndpl.flags));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ShowCmd"),NXMLSettings::EncodeIntValue(wndpl.showCmd));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("MinPositionX"),NXMLSettings::EncodeIntValue(wndpl.ptMinPosition.x));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("MinPositionY"),NXMLSettings::EncodeIntValue(wndpl.ptMinPosition.y));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("MaxPositionX"),NXMLSettings::EncodeIntValue(wndpl.ptMaxPosition.x));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("MaxPositionY"),NXMLSettings::EncodeIntValue(wndpl.ptMaxPosition.y));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("NormalPositionLeft"),NXMLSettings::EncodeIntValue(wndpl.rcNormalPosition.left));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("NormalPositionTop"),NXMLSettings::EncodeIntValue(wndpl.rcNormalPosition.top));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("NormalPositionRight"),NXMLSettings::EncodeIntValue(wndpl.rcNormalPosition.right));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("NormalPositionBottom"),NXMLSettings::EncodeIntValue(wndpl.rcNormalPosition.bottom));
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("Flags"),wndpl.flags);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("ShowCmd"),wndpl.showCmd);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("MinPositionX"),wndpl.ptMinPosition.x);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("MinPositionY"),wndpl.ptMinPosition.y);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("MaxPositionX"),wndpl.ptMaxPosition.x);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("MaxPositionY"),wndpl.ptMaxPosition.y);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("NormalPositionLeft"),wndpl.rcNormalPosition.left);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("NormalPositionTop"),wndpl.rcNormalPosition.top);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("NormalPositionRight"),wndpl.rcNormalPosition.right);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("NormalPositionBottom"),wndpl.rcNormalPosition.bottom);
 
 	pParentNode->Release();
 	pParentNode = NULL;
@@ -893,7 +809,7 @@ void Explorerplusplus::LoadApplicationToolbarFromXML(MSXML2::IXMLDOMDocument *pX
 						}
 						else if(lstrcmpi(bAttribName,L"ShowNameOnToolbar")==0)
 						{
-							bShowNameOnToolbar=NXMLSettings::DecodeBoolValue(bAttribValue);
+							bShowNameOnToolbar=(lstrcmp(bAttribValue,_T("1"))==0);
 							bShowOnTB=true;
 						}
 						ReleasePointer<MSXML2::IXMLDOMNode>(pAttribNode);
@@ -925,7 +841,7 @@ void Explorerplusplus::SaveApplicationToolbarToXML(MSXML2::IXMLDOMDocument *pXML
 			NXMLSettings::CreateElementNode(pXMLDom,&pNode,pe,_T("ApplicationButton"),pab->szName);
 			NXMLSettings::AddAttributeToNode(pXMLDom,pNode,_T("Command"),pab->szCommand);
 			NXMLSettings::AddAttributeToNode(pXMLDom,pNode,_T("Parameters"),pab->szParameters);
-			NXMLSettings::AddAttributeToNode(pXMLDom,pNode,_T("ShowNameOnToolbar"),NXMLSettings::EncodeBoolValue(pab->bShowNameOnToolbar));
+			NXMLSettings::AddBoolAttributeToNode(pXMLDom,pNode,_T("ShowNameOnToolbar"),pab->bShowNameOnToolbar);
 			ReleasePointer<MSXML2::IXMLDOMElement>(pNode);
 			pab=pab->pNext;
 		}
@@ -1018,13 +934,13 @@ void Explorerplusplus::SaveColorRulesToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXM
 		NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("ColorRule"),szNodeName);
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Description"),ColorRule.strDescription.c_str());
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Pattern"),ColorRule.strFilterPattern.c_str());
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Attributes"),NXMLSettings::EncodeIntValue(ColorRule.dwFilterAttributes));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FgColorR"),NXMLSettings::EncodeIntValue(GetRValue(ColorRule.fgColor)));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FgColorG"),NXMLSettings::EncodeIntValue(GetGValue(ColorRule.fgColor)));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FgColorB"),NXMLSettings::EncodeIntValue(GetBValue(ColorRule.fgColor)));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("BgColorR"),NXMLSettings::EncodeIntValue(GetRValue(ColorRule.bgColor)));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("BgColorG"),NXMLSettings::EncodeIntValue(GetGValue(ColorRule.bgColor)));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("BgColorB"),NXMLSettings::EncodeIntValue(GetBValue(ColorRule.bgColor)));
+		NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("Attributes"),ColorRule.dwFilterAttributes);
+		NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("FgColorR"),GetRValue(ColorRule.fgColor));
+		NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("FgColorG"),GetGValue(ColorRule.fgColor));
+		NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("FgColorB"),GetBValue(ColorRule.fgColor));
+		NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("BgColorR"),GetRValue(ColorRule.bgColor));
+		NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("BgColorG"),GetGValue(ColorRule.bgColor));
+		NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("BgColorB"),GetBValue(ColorRule.bgColor));
 		ReleasePointer<MSXML2::IXMLDOMElement>(pParentNode);
 	}
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pe);
@@ -1152,13 +1068,9 @@ void Explorerplusplus::SaveToolbarInformationToXMLnternal(MSXML2::IXMLDOMDocumen
 
 		wsprintf(szNodeName,_T("%d"),i);
 		NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("Toolbar"),szNodeName);
-
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("id"),
-			NXMLSettings::EncodeIntValue(rbi.wID));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Style"),
-			NXMLSettings::EncodeIntValue(rbi.fStyle));
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Length"),
-			NXMLSettings::EncodeIntValue(rbi.cx));
+		NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("id"),rbi.wID);
+		NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("Style"),rbi.fStyle);
+		NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("Length"),rbi.cx);
 
 		pParentNode->Release();
 		pParentNode = NULL;
@@ -1254,95 +1166,47 @@ void Explorerplusplus::SaveStateToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::I
 	ReleasePointer<MSXML2::IXMLDOMElement>(pe);
 }
 
-unsigned long hash_setting(unsigned char *str)
+void Explorerplusplus::MapAttributeToValue(WCHAR *wszName,WCHAR *wszValue)
 {
-	unsigned long hash = 5381;
-	int c;
-
-	while((c = *str++) != '\0')
-		hash = ((hash << 5) + hash) + c;
-
-	return hash;
-}
-
-/* Maps attribute name to their corresponding internal variable. */
-void Explorerplusplus::MapAttributeToValue(MSXML2::IXMLDOMNode *pNode,WCHAR *wszName,WCHAR *wszValue)
-{
-	unsigned char	szName[512];
-	unsigned long	uNameHash;
-
-	WideCharToMultiByte(CP_ACP,0,wszName,-1,(LPSTR)szName,
-		SIZEOF_ARRAY(szName),NULL,NULL);
-
-	uNameHash = hash_setting(szName);
-
-	switch(uNameHash)
-	{
-	case HASH_LASTSELECTEDTAB:
-		m_iLastSelectedTab = _wtoi(wszValue);
-		break;
-
-	case HASH_LOCKTOOLBARS:
-		m_bLockToolbars = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_ONECLICKACTIVATE:
-		m_bOneClickActivate = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_ONECLICKACTIVATEHOVERTIME:
-		m_OneClickActivateHoverTime = _wtoi(wszValue);
-		break;
-
-	case HASH_REPLACEEXPLORERMODE:
-		m_ReplaceExplorerMode=(ReplaceExplorerModes_t)(_wtoi(wszValue));
-		break;
-
-	case HASH_SHOWADDRESSBAR:
-		m_bShowAddressBar = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_SHOWAPPLICATIONTOOLBAR:
-		m_bShowApplicationToolbar = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_SHOWBOOKMARKSTOOLBAR:
-		m_bShowBookmarksToolbar = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_SHOWDRIVESTOOLBAR:
-		m_bShowDrivesToolbar = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_SHOWFOLDERS:
-		m_bShowFolders = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_SHOWTOOLBAR:
-		m_bShowMainToolbar=NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_DOUBLECLICKTAB:
-		m_DoubleClickTab=_wtoi(wszValue);
-		break;
-
-	case HASH_MIDDLECLICKTAB:
-		m_MiddleClickTab=_wtoi(wszValue);
-		break;
-
-	case HASH_DOUBLECLICKBAR:
+	if (lstrcmpi(wszName,_T("DoubleClickBar"))==0)
 		m_DoubleClickBar=_wtoi(wszValue);
-		break;
-
-	case HASH_MIDDLECLICKBAR:
+	else if (lstrcmpi(wszName,_T("DoubleClickTab"))==0)
+		m_DoubleClickTab=_wtoi(wszValue);
+	else if (lstrcmpi(wszName,_T("LastSelectedTab"))==0)
+		m_iLastSelectedTab=_wtoi(wszValue);
+	else if (lstrcmpi(wszName,_T("LockToolbars"))==0)
+		m_bLockToolbars=_wtoi(wszValue);
+	else if (lstrcmpi(wszName,_T("MiddleClickBar"))==0)
 		m_MiddleClickBar=_wtoi(wszValue);
-		break;
+	else if (lstrcmpi(wszName,_T("MiddleClickTab"))==0)
+		m_MiddleClickTab=_wtoi(wszValue);
+	else if (lstrcmpi(wszName,_T("NewTabDirectory"))==0)
+		StringCchCopy(m_DefaultTabDirectory,SIZEOF_ARRAY(m_DefaultTabDirectory),wszValue);
+	else if (lstrcmpi(wszName,_T("OneClickActivate"))==0)
+		m_bOneClickActivate=(lstrcmp(wszValue,_T("1"))==0);
+	else if (lstrcmpi(wszName,_T("OneClickActivateHoverTime"))==0)
+		m_OneClickActivateHoverTime=_wtoi(wszValue);
+	else if (lstrcmpi(wszName,_T("ReplaceExplorerMode"))==0)
+		m_ReplaceExplorerMode=(ReplaceExplorerModes_t)(_wtoi(wszValue));
+	else if (lstrcmpi(wszName,_T("ShowAddressBar"))==0)
+		m_bShowAddressBar=(lstrcmp(wszValue,_T("1"))==0);
+	else if (lstrcmpi(wszName,_T("ShowApplicationToolbar"))==0)
+		m_bShowApplicationToolbar=(lstrcmp(wszValue,_T("1"))==0);
+	else if (lstrcmpi(wszName,_T("ShowBookmarksToolbar"))==0)
+		m_bShowBookmarksToolbar=(lstrcmp(wszValue,_T("1"))==0);
+	else if (lstrcmpi(wszName,_T("ShowDrivesToolbar"))==0)
+		m_bShowDrivesToolbar=(lstrcmp(wszValue,_T("1"))==0);
+	else if (lstrcmpi(wszName,_T("ShowFolders"))==0)
+		m_bShowFolders=(lstrcmp(wszValue,_T("1"))==0);
+	else if (lstrcmpi(wszName,_T("ShowToolbar"))==0)
+		m_bShowMainToolbar=(lstrcmp(wszValue,_T("1"))==0);
+	else if (lstrcmpi(wszName,_T("SynchronizeTreeviewUNCPath"))==0)
+		m_bSynchronizeTreeviewUNCPath=(lstrcmp(wszValue,_T("1"))==0);
+	else if (lstrcmpi(wszName,_T("TreeViewWidth"))==0)
+		m_TreeViewWidth=_wtoi(wszValue);
 
-	case HASH_SYNCHRONIZETREEVIEWUNCPATH:
-		m_bSynchronizeTreeviewUNCPath = NXMLSettings::DecodeBoolValue(wszValue);
-		break;
-
-	case HASH_TOOLBARSTATE:
+	//MICHELE da sistemare
+/*	case HASH_TOOLBARSTATE:
 		{
 			MSXML2::IXMLDOMNode	*pChildNode = NULL;
 			MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
@@ -1357,18 +1221,17 @@ void Explorerplusplus::MapAttributeToValue(MSXML2::IXMLDOMNode *pNode,WCHAR *wsz
 			long lChildNodes;
 			long j = 0;
 
-			/* Retrieve the total number of attributes
-			attached to this node. */
+			// Retrieve the total number of attributes attached to this node
 			am->get_length(&lChildNodes);
 
 			for(j = 1;j < lChildNodes;j++)
 			{
 				am->get_item(j, &pChildNode);
 
-				/* Element name. */
+				// Element name
 				pChildNode->get_nodeName(&bstrName);
 
-				/* Element value. */
+				// Element value
 				pChildNode->get_text(&bstrValue);
 
 				if(lstrcmpi(bstrValue,L"Separator") == 0)
@@ -1388,136 +1251,45 @@ void Explorerplusplus::MapAttributeToValue(MSXML2::IXMLDOMNode *pNode,WCHAR *wsz
 			}
 		}
 		break;
-
-	case HASH_TREEVIEWWIDTH:
-		m_TreeViewWidth = _wtoi(wszValue);
-		break;
-
-	case HASH_POSITION:
-		{
-			MSXML2::IXMLDOMNode	*pChildNode = NULL;
-			MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
-			WINDOWPLACEMENT wndpl;
-			BSTR		bstrName;
-			BSTR		bstrValue;
-			BOOL		bMaximized = FALSE;
-
-			pNode->get_attributes(&am);
-
-			long lChildNodes;
-			long j = 0;
-
-			/* Retrieve the total number of attributes
-			attached to this node. */
-			am->get_length(&lChildNodes);
-
-			for(j = 1;j < lChildNodes;j++)
-			{
-				am->get_item(j, &pChildNode);
-
-				/* Element name. */
-				pChildNode->get_nodeName(&bstrName);
-
-				/* Element value. */
-				pChildNode->get_text(&bstrValue);
-
-				if(lstrcmp(bstrName,L"Left") == 0)
-					wndpl.rcNormalPosition.left = _wtoi(bstrValue);
-				else if(lstrcmp(bstrName,L"Top") == 0)
-					wndpl.rcNormalPosition.top = _wtoi(bstrValue);
-				else if(lstrcmp(bstrName,L"Right") == 0)
-					wndpl.rcNormalPosition.right = _wtoi(bstrValue);
-				else if(lstrcmp(bstrName,L"Bottom") == 0)
-					wndpl.rcNormalPosition.bottom = _wtoi(bstrValue);
-				else if(lstrcmp(bstrName,L"Maximized") == 0)
-					bMaximized = NXMLSettings::DecodeBoolValue(bstrValue);
-			}
-
-			wndpl.length	= sizeof(WINDOWPLACEMENT);
-			wndpl.showCmd	= SW_HIDE;
-
-			if(bMaximized)
-				wndpl.showCmd |= SW_MAXIMIZE;
-
-			SetWindowPlacement(m_hContainer,&wndpl);
-		}
-		break;
-
-	case HASH_NEWTABDIRECTORY:
-		StringCchCopy(m_DefaultTabDirectory,SIZEOF_ARRAY(m_DefaultTabDirectory),wszValue);
-		break;
-	}
+*/
 }
 
-void Explorerplusplus::MapTabAttributeValue(WCHAR *wszName,WCHAR *wszValue,
-InitialSettings_t *pSettings)
+void Explorerplusplus::MapTabAttributeValue(WCHAR *wszName,WCHAR *wszValue,InitialSettings_t *pSettings)
 {
-	if(lstrcmp(wszName,_T("ApplyFilter")) == 0)
-	{
-		pSettings->bApplyFilter = NXMLSettings::DecodeBoolValue(wszValue);
-	}
-	else if(lstrcmp(wszName,_T("AutoArrange")) == 0)
-	{
-		pSettings->bAutoArrange = NXMLSettings::DecodeBoolValue(wszValue);
-	}
-	else if(lstrcmp(wszName,_T("FilterCaseSensitive"))==0)
-	{
-		pSettings->bFilterCaseSensitive=NXMLSettings::DecodeBoolValue(wszValue);
-	}
-	else if(lstrcmp(wszName,_T("FilterPattern")) == 0)
-	{
-		StringCchCopy(pSettings->szFilterPattern,SIZEOF_ARRAY(pSettings->szFilterPattern),
-			wszValue);
-	}
-	else if(lstrcmp(wszName,_T("FilterUseRegex")) == 0)
-	{
-		pSettings->bFilterUseRegex = NXMLSettings::DecodeBoolValue(wszValue);
-	}
-	else if(lstrcmp(wszName,_T("FilterUseStarPattern")) == 0)
-	{
-		pSettings->bFilterUseStarPattern = NXMLSettings::DecodeBoolValue(wszValue);
-	}
-	else if(lstrcmp(wszName,_T("SortAscending")) == 0)
-	{
-		pSettings->bSortAscending = NXMLSettings::DecodeBoolValue(wszValue);
-	}
-	else if(lstrcmp(wszName,_T("SortMode")) == 0)
-	{
-		pSettings->SortMode = _wtoi(wszValue);
-	}
-	else if(lstrcmp(wszName,_T("ViewMode")) == 0)
-	{
-		pSettings->ViewMode = _wtoi(wszValue);
-	}
+	if (lstrcmp(wszName,_T("ApplyFilter"))==0)
+		pSettings->bApplyFilter=(lstrcmp(wszValue,_T("1"))==0);
+	else if (lstrcmp(wszName,_T("AutoArrange"))==0)
+		pSettings->bAutoArrange=(lstrcmp(wszValue,_T("1"))==0);
+	else if (lstrcmp(wszName,_T("FilterCaseSensitive"))==0)
+		pSettings->bFilterCaseSensitive=(lstrcmp(wszValue,_T("1"))==0);
+	else if (lstrcmp(wszName,_T("FilterPattern"))==0)
+		StringCchCopy(pSettings->szFilterPattern,SIZEOF_ARRAY(pSettings->szFilterPattern),wszValue);
+	else if (lstrcmp(wszName,_T("FilterUseRegex"))==0)
+		pSettings->bFilterUseRegex=(lstrcmp(wszValue,_T("1"))==0);
+	else if (lstrcmp(wszName,_T("FilterUseStarPattern"))==0)
+		pSettings->bFilterUseStarPattern=(lstrcmp(wszValue,_T("1"))==0);
+	else if (lstrcmp(wszName,_T("SortAscending"))==0)
+		pSettings->bSortAscending=(lstrcmp(wszValue,_T("1"))==0);
+	else if (lstrcmp(wszName,_T("SortMode"))==0)
+		pSettings->SortMode=_wtoi(wszValue);
+	else if (lstrcmp(wszName,_T("ViewMode"))==0)
+		pSettings->ViewMode=_wtoi(wszValue);
 }
 
 Explorerplusplus::CLoadSaveXML::CLoadSaveXML(Explorerplusplus *pContainer,BOOL bLoad)
 {
-	m_pContainer = pContainer;
-	m_bLoad = bLoad;
-
+	m_pContainer=pContainer;
+	m_bLoad=bLoad;
 	if(bLoad)
-	{
-		// Load the configuration file)
-		InitializeLoadEnvironment();
-	}
+		InitializeLoadEnvironment();		// Load the configuration file
 	else
-	{
-		// Initialize the save environment
-		InitializeSaveEnvironment();
-	}
+		InitializeSaveEnvironment();		// Initialize the save environment
 }
 
 Explorerplusplus::CLoadSaveXML::~CLoadSaveXML()
 {
 	if (m_bLoad)
-	{
-		if (m_pXMLDom)
-		{
-			m_pXMLDom->Release();
-			m_pXMLDom=NULL;
-		}
-	}
+		ReleasePointer<MSXML2::IXMLDOMDocument>(m_pXMLDom);
 	else
 		ReleaseSaveEnvironment();
 }

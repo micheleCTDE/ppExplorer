@@ -550,9 +550,9 @@ void CMassRenameDialog::LoadExtraRegistrySettings(HKEY hKey)
 
 void CMassRenameDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
 {
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_MRD_PATTERN_TYPE,NXMLSettings::EncodeIntValue(m_iPatternType));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_MRD_COLUMN_WIDTH_0,NXMLSettings::EncodeIntValue(m_iColumnWidth0));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,REG_MRD_COLUMN_WIDTH_1,NXMLSettings::EncodeIntValue(m_iColumnWidth1));
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,REG_MRD_PATTERN_TYPE,m_iPatternType);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,REG_MRD_COLUMN_WIDTH_0,m_iColumnWidth0);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,REG_MRD_COLUMN_WIDTH_1,m_iColumnWidth1);
 	m_ACBStandard.SaveToXML(pXMLDom,pParentNode,REG_MRD_STANDARD_KEY,REG_MRD_STANDARD_ENTRY);
 	m_ACBMatch.SaveToXML(pXMLDom,pParentNode,REG_MRD_MATCH_KEY,REG_MRD_MATCH_ENTRY);
 	m_ACBReplace.SaveToXML(pXMLDom,pParentNode,REG_MRD_REPLACE_KEY,REG_MRD_REPLACE_ENTRY);

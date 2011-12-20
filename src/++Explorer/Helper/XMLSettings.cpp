@@ -18,24 +18,6 @@ MSXML2::IXMLDOMDocument *NXMLSettings::DomFromCOM()
 	return pxmldoc;
 }
 
-void NXMLSettings::WriteStandardSetting(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pGrandparentNode,TCHAR *szElementName,
-																				TCHAR *szAttributeName,TCHAR *szAttributeValue)
-{
-	MSXML2::IXMLDOMElement *pParentNode;
-	pXMLDom->createElement(szElementName,&pParentNode);
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pParentNode);
-	VARIANT var=NXMLSettings::VariantString(szAttributeName);
-	MSXML2::IXMLDOMAttribute *pa;
-	pXMLDom->createAttribute(_T("name"),&pa);
-	pa->put_value(var);
-	pParentNode->setAttributeNode(pa,NULL);
-	ReleasePointer<MSXML2::IXMLDOMAttribute>(pa);
-	VariantClear(&var);
-	pParentNode->put_text(szAttributeValue);
-	pGrandparentNode->appendChild(pParentNode,NULL);
-	ReleasePointer<MSXML2::IXMLDOMElement>(pParentNode);
-}
-
 VARIANT NXMLSettings::VariantString(const WCHAR *str)
 {
 	VARIANT	var;
@@ -98,26 +80,18 @@ void NXMLSettings::CreateElementNode(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IX
 	pGrandparentNode->appendChild(*pParentNode,NULL);
 }
 
-WCHAR *NXMLSettings::EncodeBoolValue(BOOL bValue)
+void NXMLSettings::AddBoolAttributeToNode(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pNode,const WCHAR *wszAttrName,bool bVal)
 {
-	static WCHAR yes[]=_T("yes");
-	static WCHAR no[]=_T("no");
-	if(bValue)
-		return yes;
-	return no;
+	if (bVal)
+		AddAttributeToNode(pXMLDom,pNode,wszAttrName,_T("1"));
+	else
+		AddAttributeToNode(pXMLDom,pNode,wszAttrName,_T("0"));
 }
 
-BOOL NXMLSettings::DecodeBoolValue(WCHAR *wszValue)
-{
-	if (lstrcmp(wszValue,L"yes")==0)
-		return TRUE;
-	return FALSE;
-}
-
-WCHAR *NXMLSettings::EncodeIntValue(int iValue)
+void NXMLSettings::AddIntAttributeToNode(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pNode,const WCHAR *wszAttrName,int iVal)
 {
 	static WCHAR wszDest[64];
-	_itow_s(iValue,wszDest,SIZEOF_ARRAY(wszDest),10);
-	return wszDest;
+	_itow_s(iVal,wszDest,SIZEOF_ARRAY(wszDest),10);
+	AddAttributeToNode(pXMLDom,pNode,wszAttrName,wszDest);
 }
 

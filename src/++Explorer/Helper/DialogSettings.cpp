@@ -56,10 +56,10 @@ void CDialogSettings::SaveXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::I
 	MSXML2::IXMLDOMElement *pParentNode;
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pe);
 	NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("DialogState"),m_szSettingsKey);
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("PosX"),NXMLSettings::EncodeIntValue(m_ptDialog.x));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("PosY"),NXMLSettings::EncodeIntValue(m_ptDialog.y));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Width"),NXMLSettings::EncodeIntValue(m_iWidth));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("Height"),NXMLSettings::EncodeIntValue(m_iHeight));
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("PosX"),m_ptDialog.x);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("PosY"),m_ptDialog.y);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("Width"),m_iWidth);
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("Height"),m_iHeight);
 	SaveExtraXMLSettings(pXMLDom,pParentNode);
 }
 
@@ -71,7 +71,6 @@ void CDialogSettings::LoadXMLSettings(MSXML2::IXMLDOMNode *pDialogNode)
 	// Load children subnodes
 	MSXML2::IXMLDOMNodeList *pChildrenNodes = NULL;
 	pDialogNode->get_childNodes(&pChildrenNodes);
-
 	if (pChildrenNodes)
 	{
 		long lChildrenNum;
@@ -147,7 +146,7 @@ void CDialogSettings::DecodeNodeAttributes(MSXML2::IXMLDOMNode *pNode)
 {
 	MSXML2::IXMLDOMNamedNodeMap	*am;
 	pNode->get_attributes(&am);
-	if(am)
+	if (am)
 	{
 		long lAttribNum;
 		am->get_length(&lAttribNum);

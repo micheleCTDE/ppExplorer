@@ -47,8 +47,7 @@ struct AsyncOperationInfo_t
 
 DWORD WINAPI CopyDroppedFilesInternalAsyncStub(LPVOID lpParameter);
 BOOL CopyDroppedFilesInternalAsync(PastedFilesInfo_t *ppfi);
-LRESULT CALLBACK DropWindowSubclass(HWND hwnd,UINT uMsg,WPARAM wParam,
-					LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
+LRESULT CALLBACK DropWindowSubclass(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
 
 
 CDropSource::CDropSource(DragTypes_t DragType)
@@ -1066,9 +1065,7 @@ void CDropHandler::CopyDroppedFilesInternal(const std::list<std::wstring> &FullF
 		once it has finished. This notification however, needs to occur on
 		the thread that the object was created in. */
 		SetWindowSubclass(m_hwndDrop,DropWindowSubclass,SUBCLASS_ID,NULL);
-
-		HANDLE hThread = CreateThread(NULL,0,CopyDroppedFilesInternalAsyncStub,
-			reinterpret_cast<LPVOID>(ppfi),0,NULL);
+		HANDLE hThread=CreateThread(NULL,0,CopyDroppedFilesInternalAsyncStub,(LPVOID)(ppfi),0,NULL);
 		CloseHandle(hThread);
 	}
 	else
@@ -1110,45 +1107,35 @@ WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 DWORD WINAPI CopyDroppedFilesInternalAsyncStub(LPVOID lpParameter)
 {
 	if (!lpParameter)
-		return -1;
+		return (DWORD)(-1);
 
 	CoInitializeEx(0,COINIT_APARTMENTTHREADED);
 	PastedFilesInfo_t *ppfi = reinterpret_cast<PastedFilesInfo_t *>(lpParameter);
-	BOOL bRes = CopyDroppedFilesInternalAsync(ppfi);
+	BOOL bRes=CopyDroppedFilesInternalAsync(ppfi);
 	CoUninitialize();
 
 	AsyncOperationInfo_t aoi;
+	aoi.pao=ppfi->pao;
 
-	aoi.pao = ppfi->pao;
-
-	if(bRes)
+	if (bRes)
 	{
-		aoi.hr = S_OK;
-
+		aoi.hr=S_OK;
 		if(ppfi->bCopy)
-		{
-			aoi.dwEffect = FO_COPY;
-		}
+			aoi.dwEffect=FO_COPY;
 		else
-		{
-			aoi.dwEffect = FO_MOVE;
-		}
+			aoi.dwEffect=FO_MOVE;
 	}
 	else
 	{
-		aoi.hr = E_FAIL;
-		aoi.dwEffect = DROPEFFECT_NONE;
+		aoi.hr=E_FAIL;
+		aoi.dwEffect=DROPEFFECT_NONE;
 	}
 
 	/* Signal back to the main thread. We can't call EndOperation()
 	from here, as it needs to be called on the original thread. */
-	SendMessage(ppfi->hwnd,WM_APP_COPYOPERATIONFINISHED,
-		reinterpret_cast<WPARAM>(&aoi),NULL);
-
+	SendMessage(ppfi->hwnd,WM_APP_COPYOPERATIONFINISHED,(WPARAM)(&aoi),NULL);
 	ppfi->pReferenceCount->Release();
-
 	delete ppfi;
-
 	return 0;
 }
 

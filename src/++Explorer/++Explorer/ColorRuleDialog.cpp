@@ -231,21 +231,21 @@ void CColorRuleDialogPersistentSettings::SaveExtraXMLSettings(
 {
 	TCHAR szNode[32];
 
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FgInitColor_r"),NXMLSettings::EncodeIntValue(GetRValue(m_FgInitColor)));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FgInitColor_g"),NXMLSettings::EncodeIntValue(GetGValue(m_FgInitColor)));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("FgInitColor_b"),NXMLSettings::EncodeIntValue(GetBValue(m_FgInitColor)));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("BgInitColor_r"),NXMLSettings::EncodeIntValue(GetRValue(m_BgInitColor)));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("BgInitColor_g"),NXMLSettings::EncodeIntValue(GetGValue(m_BgInitColor)));
-	NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("BgInitColor_b"),NXMLSettings::EncodeIntValue(GetBValue(m_BgInitColor)));
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("FgInitColor_r"),GetRValue(m_FgInitColor));
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("FgInitColor_g"),GetGValue(m_FgInitColor));
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("FgInitColor_b"),GetBValue(m_FgInitColor));
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("BgInitColor_r"),GetRValue(m_BgInitColor));
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("BgInitColor_g"),GetGValue(m_BgInitColor));
+	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("BgInitColor_b"),GetBValue(m_BgInitColor));
 
 	for(int i = 0;i < SIZEOF_ARRAY(m_cfCustomColors);i++)
 	{
 		StringCchPrintf(szNode,SIZEOF_ARRAY(szNode),_T("r%d"),i);
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,szNode,NXMLSettings::EncodeIntValue(GetRValue(m_cfCustomColors[i])));
+		NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,szNode,GetRValue(m_cfCustomColors[i]));
 		StringCchPrintf(szNode,SIZEOF_ARRAY(szNode),_T("g%d"),i);
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,szNode,NXMLSettings::EncodeIntValue(GetGValue(m_cfCustomColors[i])));
+		NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,szNode,GetGValue(m_cfCustomColors[i]));
 		StringCchPrintf(szNode,SIZEOF_ARRAY(szNode),_T("b%d"),i);
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,szNode,NXMLSettings::EncodeIntValue(GetBValue(m_cfCustomColors[i])));
+		NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,szNode,GetBValue(m_cfCustomColors[i]));
 	}
 }
 
