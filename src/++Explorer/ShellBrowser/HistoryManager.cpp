@@ -53,13 +53,6 @@ LPITEMIDLIST CHistoryManager::RetrievePath(int iIndex)
 	return ILClone(ppidlList[m_iCurrent-1]);
 }
 
-LPITEMIDLIST CHistoryManager::RetrievePathWithoutUpdate(int iIndex)
-{
-	if ((m_iCurrent+iIndex)<0 || (m_iCurrent+iIndex)>m_nTotal)
-		return NULL;
-	return ILClone(ppidlList[m_iCurrent+iIndex-1]);
-}
-
 LPITEMIDLIST CHistoryManager::RetrieveAndValidateIdl(int iIndex)
 {
 	if ((m_iCurrent+iIndex)<0 || (m_iCurrent+iIndex)>m_nTotal)

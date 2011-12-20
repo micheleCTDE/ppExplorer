@@ -121,8 +121,3 @@ WCHAR *NXMLSettings::EncodeIntValue(int iValue)
 	return wszDest;
 }
 
-int NXMLSettings::DecodeIntValue(WCHAR *wszValue)
-{
-	return _wtoi(wszValue);
-}
-

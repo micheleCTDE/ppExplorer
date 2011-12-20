@@ -17,7 +17,6 @@ namespace NXMLSettings
 	WCHAR*	EncodeBoolValue(BOOL bValue);
 	BOOL		DecodeBoolValue(WCHAR *wszValue);
 	WCHAR*	EncodeIntValue(int iValue);
-	int			DecodeIntValue(WCHAR *wszValue);
 }
 
 #endif

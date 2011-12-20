@@ -40,7 +40,6 @@ public:
 	HTREEITEM			LocateItemByPath(TCHAR *szItemPath,BOOL bExpand);
 	HTREEITEM			LocateItemOnDesktopTree(TCHAR *szFullFileName);
 	void					MonitorDrivePublic(TCHAR *szDrive);
-	BOOL					QueryDragging(void);
 	void					RefreshAllIcons(void);
 	void					RefreshNode(HTREEITEM hItem);
 	void					RefreshNode(const TCHAR *pszParsingPath);
@@ -66,6 +65,7 @@ public:
 	// --- Public members ---
 	int					m_iProcessing;
 	HTREEITEM		m_hDragOverItem;
+	BOOL				m_bDragging;
 
 
 private:
@@ -177,7 +177,6 @@ private:
 	IDragSourceHelper	*m_pDragSourceHelper;
 	IDropTargetHelper	*m_pDropTargetHelper;
 	IDataObject			*m_pDataObject;
-	BOOL				m_bDragging;
 	BOOL				m_bDragCancelled;
 	BOOL				m_bDragAllowed;
 	BOOL				m_bDataAccept;

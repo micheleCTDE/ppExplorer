@@ -18,7 +18,6 @@ public:
 	void GetForwardHistory(std::list<LPITEMIDLIST> *lHistory);
 	void StoreIdl(LPITEMIDLIST pidl);
 	LPITEMIDLIST RetrievePath(int iIndex);
-	LPITEMIDLIST RetrievePathWithoutUpdate(int iIndex);
 	LPITEMIDLIST RetrieveAndValidateIdl(int iIndex);
 
 private:

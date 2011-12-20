@@ -561,11 +561,11 @@ void CMassRenameDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MS
 void CMassRenameDialog::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
 	if (lstrcmpi(bstrName,REG_MRD_PATTERN_TYPE)==0)
-		m_iPatternType=NXMLSettings::DecodeIntValue(bstrValue);
+		m_iPatternType=_wtoi(bstrValue);
 	else if (lstrcmpi(bstrName,REG_MRD_COLUMN_WIDTH_0)==0)
-		m_iColumnWidth0=NXMLSettings::DecodeIntValue(bstrValue);
+		m_iColumnWidth0=_wtoi(bstrValue);
 	else if (lstrcmpi(bstrName,REG_MRD_COLUMN_WIDTH_1)==0)
-		m_iColumnWidth1=NXMLSettings::DecodeIntValue(bstrValue);
+		m_iColumnWidth1=_wtoi(bstrValue);
 	else if (CheckWildcardMatch(REG_MRD_STANDARD,bstrName,true,false))
 		m_ACBStandard.AddItemOnlyToHistory(bstrValue);
 	else if (CheckWildcardMatch(REG_MRD_MATCH,bstrName,true,false))

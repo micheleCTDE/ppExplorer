@@ -381,8 +381,6 @@ void CSetDefaultColumnsDialogPersistentSettings::SaveExtraXMLSettings(MSXML2::IX
 
 void CSetDefaultColumnsDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
-	if(lstrcmpi(bstrName,_T("Folder")) == 0)
-	{
-		m_FolderType = static_cast<FolderType_t>(NXMLSettings::DecodeIntValue(bstrValue));
-	}
+	if (lstrcmpi(bstrName,_T("Folder")) == 0)
+		m_FolderType=(FolderType_t)(_wtoi(bstrValue));
 }

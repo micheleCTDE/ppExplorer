@@ -839,10 +839,7 @@ void CShellBrowser::ColumnClicked(int iClickedColumn)
 {
 	std::list<Column_t>::iterator itr=GetColumnFromLVPosition(*m_pActiveColumnList,iClickedColumn);
 	if (m_iPreviousSortedColumnId==itr->id)
-	{
-		ToggleSortAscending();
-	}
-
+		m_bSortAscending=!m_bSortAscending;
 	SortFolder(itr->id);
 }
 

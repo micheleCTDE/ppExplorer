@@ -511,20 +511,15 @@ int Explorerplusplus::LoadColumnFromXML(MSXML2::IXMLDOMNode *pNode,std::list<Col
 
 				if(lstrcmp(bstrName,ColumnData[j].szName) == 0)
 				{
-					Column.id = ColumnData[j].id;
-
-					Column.bChecked	= NXMLSettings::DecodeBoolValue(bstrValue);
-
+					Column.id=ColumnData[j].id;
+					Column.bChecked=NXMLSettings::DecodeBoolValue(bstrValue);
 					pColumns->push_back(Column);
 					break;
 				}
 				else if(lstrcmp(bstrName,szWidth) == 0)
 				{
 					if(pColumns->size() > 0)
-					{
-						pColumns->back().iWidth = NXMLSettings::DecodeIntValue(bstrValue);
-					}
-
+						pColumns->back().iWidth=_wtoi(bstrValue);
 					break;
 				}
 			}
@@ -980,19 +975,19 @@ void Explorerplusplus::LoadColorRulesFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 					else if (lstrcmpi(bstrName,_T("Pattern"))==0)
 						ColorRule.strFilterPattern=_bstr_t(bstrValue);
 					else if (lstrcmpi(bstrName,L"Attributes")==0)
-						ColorRule.dwFilterAttributes=NXMLSettings::DecodeIntValue(bstrValue);
+						ColorRule.dwFilterAttributes=_wtoi(bstrValue);
 					else if (lstrcmpi(bstrName,L"FgColorR")==0)
-						FgR=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
+						FgR=(BYTE)_wtoi(bstrValue);
 					else if (lstrcmpi(bstrName,L"FgColorG")==0)
-						FgG=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
+						FgG=(BYTE)_wtoi(bstrValue);
 					else if (lstrcmpi(bstrName,L"FgColorB")==0)
-						FgB=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
+						FgB=(BYTE)_wtoi(bstrValue);
 					else if (lstrcmpi(bstrName,L"BgColorR")==0)
-						BgR=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
+						BgR=(BYTE)_wtoi(bstrValue);
 					else if (lstrcmpi(bstrName,L"BgColorG")==0)
-						BgG=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
+						BgG=(BYTE)_wtoi(bstrValue);
 					else if (lstrcmpi(bstrName,L"BgColorB")==0)
-						BgB=(BYTE)NXMLSettings::DecodeIntValue(bstrValue);
+						BgB=(BYTE)_wtoi(bstrValue);
 
 					ReleasePointer<MSXML2::IXMLDOMNode>(pAttributeNode);
 				}
@@ -1101,11 +1096,11 @@ void Explorerplusplus::LoadToolbarInformationFromXML(MSXML2::IXMLDOMDocument *pX
 						pChildNode->get_text(&bstrValue);
 
 						if(lstrcmp(bstrName,L"id") == 0)
-							m_ToolbarInformation[i].wID = NXMLSettings::DecodeIntValue(bstrValue);
+							m_ToolbarInformation[i].wID = _wtoi(bstrValue);
 						else if(lstrcmp(bstrName,L"Style") == 0)
-							m_ToolbarInformation[i].fStyle = NXMLSettings::DecodeIntValue(bstrValue);
+							m_ToolbarInformation[i].fStyle = _wtoi(bstrValue);
 						else if(lstrcmp(bstrName,L"Length") == 0)
-							m_ToolbarInformation[i].cx = NXMLSettings::DecodeIntValue(bstrValue);
+							m_ToolbarInformation[i].cx = _wtoi(bstrValue);
 					}
 
 					if(bUseChevron)
@@ -1284,7 +1279,7 @@ void Explorerplusplus::MapAttributeToValue(MSXML2::IXMLDOMNode *pNode,WCHAR *wsz
 	switch(uNameHash)
 	{
 	case HASH_LASTSELECTEDTAB:
-		m_iLastSelectedTab = NXMLSettings::DecodeIntValue(wszValue);
+		m_iLastSelectedTab = _wtoi(wszValue);
 		break;
 
 	case HASH_LOCKTOOLBARS:
@@ -1296,11 +1291,11 @@ void Explorerplusplus::MapAttributeToValue(MSXML2::IXMLDOMNode *pNode,WCHAR *wsz
 		break;
 
 	case HASH_ONECLICKACTIVATEHOVERTIME:
-		m_OneClickActivateHoverTime = NXMLSettings::DecodeIntValue(wszValue);
+		m_OneClickActivateHoverTime = _wtoi(wszValue);
 		break;
 
 	case HASH_REPLACEEXPLORERMODE:
-		m_ReplaceExplorerMode=(ReplaceExplorerModes_t)(NXMLSettings::DecodeIntValue(wszValue));
+		m_ReplaceExplorerMode=(ReplaceExplorerModes_t)(_wtoi(wszValue));
 		break;
 
 	case HASH_SHOWADDRESSBAR:
@@ -1328,19 +1323,19 @@ void Explorerplusplus::MapAttributeToValue(MSXML2::IXMLDOMNode *pNode,WCHAR *wsz
 		break;
 
 	case HASH_DOUBLECLICKTAB:
-		m_DoubleClickTab=NXMLSettings::DecodeIntValue(wszValue);
+		m_DoubleClickTab=_wtoi(wszValue);
 		break;
 
 	case HASH_MIDDLECLICKTAB:
-		m_MiddleClickTab=NXMLSettings::DecodeIntValue(wszValue);
+		m_MiddleClickTab=_wtoi(wszValue);
 		break;
 
 	case HASH_DOUBLECLICKBAR:
-		m_DoubleClickBar=NXMLSettings::DecodeIntValue(wszValue);
+		m_DoubleClickBar=_wtoi(wszValue);
 		break;
 
 	case HASH_MIDDLECLICKBAR:
-		m_MiddleClickBar=NXMLSettings::DecodeIntValue(wszValue);
+		m_MiddleClickBar=_wtoi(wszValue);
 		break;
 
 	case HASH_SYNCHRONIZETREEVIEWUNCPATH:
@@ -1395,7 +1390,7 @@ void Explorerplusplus::MapAttributeToValue(MSXML2::IXMLDOMNode *pNode,WCHAR *wsz
 		break;
 
 	case HASH_TREEVIEWWIDTH:
-		m_TreeViewWidth = NXMLSettings::DecodeIntValue(wszValue);
+		m_TreeViewWidth = _wtoi(wszValue);
 		break;
 
 	case HASH_POSITION:
@@ -1427,13 +1422,13 @@ void Explorerplusplus::MapAttributeToValue(MSXML2::IXMLDOMNode *pNode,WCHAR *wsz
 				pChildNode->get_text(&bstrValue);
 
 				if(lstrcmp(bstrName,L"Left") == 0)
-					wndpl.rcNormalPosition.left = NXMLSettings::DecodeIntValue(bstrValue);
+					wndpl.rcNormalPosition.left = _wtoi(bstrValue);
 				else if(lstrcmp(bstrName,L"Top") == 0)
-					wndpl.rcNormalPosition.top = NXMLSettings::DecodeIntValue(bstrValue);
+					wndpl.rcNormalPosition.top = _wtoi(bstrValue);
 				else if(lstrcmp(bstrName,L"Right") == 0)
-					wndpl.rcNormalPosition.right = NXMLSettings::DecodeIntValue(bstrValue);
+					wndpl.rcNormalPosition.right = _wtoi(bstrValue);
 				else if(lstrcmp(bstrName,L"Bottom") == 0)
-					wndpl.rcNormalPosition.bottom = NXMLSettings::DecodeIntValue(bstrValue);
+					wndpl.rcNormalPosition.bottom = _wtoi(bstrValue);
 				else if(lstrcmp(bstrName,L"Maximized") == 0)
 					bMaximized = NXMLSettings::DecodeBoolValue(bstrValue);
 			}
@@ -1488,11 +1483,11 @@ InitialSettings_t *pSettings)
 	}
 	else if(lstrcmp(wszName,_T("SortMode")) == 0)
 	{
-		pSettings->SortMode = NXMLSettings::DecodeIntValue(wszValue);
+		pSettings->SortMode = _wtoi(wszValue);
 	}
 	else if(lstrcmp(wszName,_T("ViewMode")) == 0)
 	{
-		pSettings->ViewMode = NXMLSettings::DecodeIntValue(wszValue);
+		pSettings->ViewMode = _wtoi(wszValue);
 	}
 }
 
@@ -1732,25 +1727,25 @@ BOOL LoadWindowPositionFromXML(WINDOWPLACEMENT *pwndpl)
 					pChildNode->get_text(&bstrValue);
 
 					if(lstrcmp(bstrName,_T("Flags")) == 0)
-						pwndpl->flags = NXMLSettings::DecodeIntValue(bstrValue);
+						pwndpl->flags = _wtoi(bstrValue);
 					else if(lstrcmp(bstrName,_T("ShowCmd")) == 0)
-						pwndpl->showCmd = NXMLSettings::DecodeIntValue(bstrValue);
+						pwndpl->showCmd = _wtoi(bstrValue);
 					else if(lstrcmp(bstrName,_T("MinPositionX")) == 0)
-						pwndpl->ptMinPosition.x = NXMLSettings::DecodeIntValue(bstrValue);
+						pwndpl->ptMinPosition.x = _wtoi(bstrValue);
 					else if(lstrcmp(bstrName,_T("MinPositionY")) == 0)
-						pwndpl->ptMinPosition.y = NXMLSettings::DecodeIntValue(bstrValue);
+						pwndpl->ptMinPosition.y = _wtoi(bstrValue);
 					else if(lstrcmp(bstrName,_T("MaxPositionX")) == 0)
-						pwndpl->ptMaxPosition.x = NXMLSettings::DecodeIntValue(bstrValue);
+						pwndpl->ptMaxPosition.x = _wtoi(bstrValue);
 					else if(lstrcmp(bstrName,_T("MaxPositionY")) == 0)
-						pwndpl->ptMaxPosition.y = NXMLSettings::DecodeIntValue(bstrValue);
+						pwndpl->ptMaxPosition.y = _wtoi(bstrValue);
 					else if(lstrcmp(bstrName,_T("NormalPositionLeft")) == 0)
-						pwndpl->rcNormalPosition.left = NXMLSettings::DecodeIntValue(bstrValue);
+						pwndpl->rcNormalPosition.left = _wtoi(bstrValue);
 					else if(lstrcmp(bstrName,_T("NormalPositionTop")) == 0)
-						pwndpl->rcNormalPosition.top = NXMLSettings::DecodeIntValue(bstrValue);
+						pwndpl->rcNormalPosition.top = _wtoi(bstrValue);
 					else if(lstrcmp(bstrName,_T("NormalPositionRight")) == 0)
-						pwndpl->rcNormalPosition.right = NXMLSettings::DecodeIntValue(bstrValue);
+						pwndpl->rcNormalPosition.right = _wtoi(bstrValue);
 					else if(lstrcmp(bstrName,_T("NormalPositionBottom")) == 0)
-						pwndpl->rcNormalPosition.bottom = NXMLSettings::DecodeIntValue(bstrValue);
+						pwndpl->rcNormalPosition.bottom = _wtoi(bstrValue);
 				}
 			}
 

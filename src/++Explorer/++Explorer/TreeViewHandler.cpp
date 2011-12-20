@@ -369,27 +369,18 @@ void Explorerplusplus::OnTreeViewHolderWindowTimer(void)
 
 void Explorerplusplus::OnTreeViewSelChanged(LPARAM lParam)
 {
-	NMTREEVIEW	*pnmtv = NULL;
-	TVITEM		*tvItem = NULL;
-
-	/* Check whether the selection was changed because a new directory
-	was browsed to, or if the treeview control is involved in a
+	/* Check whether the selection was changed because a new directory was browsed to, or if the treeview control is involved in a
 	drag and drop operation. */
-	if (!m_bSelectingTreeViewDirectory && !m_bTreeViewRightClick && !m_pMyTreeView->QueryDragging())
+	if (!m_bSelectingTreeViewDirectory && !m_bTreeViewRightClick && !m_pMyTreeView->m_bDragging)
 	{
-			pnmtv = (LPNMTREEVIEW)lParam;
-
-			tvItem = &pnmtv->itemNew;
-
-			g_NewSelectionItem = tvItem->hItem;
-
+			NMTREEVIEW *pnmtv=(LPNMTREEVIEW)lParam;
+			TVITEM *tvItem=&pnmtv->itemNew;
+			g_NewSelectionItem=tvItem->hItem;
 			// The treeview delay is disabled. For simplicity, just set a timer of length 0
 			SetTimer(m_hHolder,0,0,NULL);
 	}
 	else
-	{
 		m_bSelectingTreeViewDirectory=false;
-	}
 }
 
 int Explorerplusplus::OnTreeViewBeginLabelEdit(LPARAM lParam)

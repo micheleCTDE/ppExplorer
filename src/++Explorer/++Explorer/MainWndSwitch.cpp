@@ -1112,11 +1112,8 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 								case ID_BOOKMARKSTOOLBAR:
 									{
 										Bookmark_t	Bookmark;
-										int			iIndex;
-
-										iIndex = (int)SendMessage(m_hBookmarksToolbar,TB_COMMANDTOINDEX,tbButton.idCommand,0);
-
-										if(iIndex != -1)
+										int iIndex=(int)SendMessage(m_hBookmarksToolbar,TB_COMMANDTOINDEX,tbButton.idCommand,0);
+										if (iIndex!=-1)
 										{
 											SendMessage(m_hBookmarksToolbar,TB_GETBUTTON,iIndex,(LPARAM)&tbButton);
 
@@ -1171,58 +1168,31 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 				}
 
 				POINT ptMenu;
-
-				ptMenu.x = pnmrc->rc.left;
-				ptMenu.y = pnmrc->rc.bottom;
-
+				ptMenu.x=pnmrc->rc.left;
+				ptMenu.y=pnmrc->rc.bottom;
 				ClientToScreen(m_hMainRebar,&ptMenu);
-
-				UINT uFlags = TPM_LEFTALIGN|TPM_RETURNCMD;
-				int iCmd;
-
-				iCmd = TrackPopupMenu(hMenu,uFlags,
-					ptMenu.x,ptMenu.y,0,m_hMainRebar,NULL);
-
-				if(iCmd != 0)
+				int iCmd=TrackPopupMenu(hMenu,TPM_LEFTALIGN|TPM_RETURNCMD,ptMenu.x,ptMenu.y,0,m_hMainRebar,NULL);
+				if (iCmd!=0)
 				{
-					/* We'll handle the back and forward buttons
-					in place, and send the rest of the messages
-					back to the main window. */
-					if((iCmd >= ID_REBAR_MENU_BACK_START &&
-						iCmd <= ID_REBAR_MENU_BACK_END) ||
-						(iCmd >= ID_REBAR_MENU_FORWARD_START &&
-						iCmd <= ID_REBAR_MENU_FORWARD_END))
+					// We'll handle the back and forward buttons in place, and send the rest of the messages back to the main window
+					if ((iCmd>=ID_REBAR_MENU_BACK_START && iCmd<=ID_REBAR_MENU_BACK_END) ||
+						  (iCmd>=ID_REBAR_MENU_FORWARD_START &&	iCmd<=ID_REBAR_MENU_FORWARD_END))
 					{
-						LPITEMIDLIST pidl = NULL;
-
-						if(iCmd >= ID_REBAR_MENU_BACK_START &&
-							iCmd <= ID_REBAR_MENU_BACK_END)
-						{
-							iCmd = -(iCmd - ID_REBAR_MENU_BACK_START);
-						}
+						if (iCmd>=ID_REBAR_MENU_BACK_START && iCmd<=ID_REBAR_MENU_BACK_END)
+							iCmd=-(iCmd-ID_REBAR_MENU_BACK_START);
 						else
-						{
-							iCmd = iCmd - ID_REBAR_MENU_FORWARD_START;
-						}
-
-						pidl = m_pActiveShellBrowser->RetrieveHistoryItem(iCmd);
-
+							iCmd=iCmd-ID_REBAR_MENU_FORWARD_START;
+						LPITEMIDLIST pidl=m_pActiveShellBrowser->m_pHistoryManager->RetrievePath(iCmd);
 						BrowseFolder(pidl,SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
-
 						CoTaskMemFree(pidl);
 					}
 					else
-					{
 						SendMessage(m_hContainer,WM_COMMAND,MAKEWPARAM(iCmd,0),0);
-					}
 				}
-
 				DestroyMenu(hMenu);
-
-				himlMenu = himlBackup;
+				himlMenu=himlBackup;
 			}
 			break;
 	}
-
 	return 0;
 }

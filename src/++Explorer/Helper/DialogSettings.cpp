@@ -112,22 +112,22 @@ void CDialogSettings::DecodeXMLSettings(BSTR bstrName,BSTR bstrValue)
 	bool bHandled=false;
 	if (lstrcmpi(bstrName,_T("PosX"))==0)
 	{
-		m_ptDialog.x=NXMLSettings::DecodeIntValue(bstrValue);
+		m_ptDialog.x=_wtoi(bstrValue);
 		bHandled=true;
 	}
 	else if (lstrcmpi(bstrName,_T("PosY"))==0)
 	{
-		m_ptDialog.y=NXMLSettings::DecodeIntValue(bstrValue);
+		m_ptDialog.y=_wtoi(bstrValue);
 		bHandled=true;
 	}
 	else if (lstrcmpi(bstrName,_T("Width"))==0)
 	{
-		m_iWidth=NXMLSettings::DecodeIntValue(bstrValue);
+		m_iWidth=_wtoi(bstrValue);
 		bHandled=true;
 	}
 	else if (lstrcmpi(bstrName,_T("Height"))==0)
 	{
-		m_iHeight=NXMLSettings::DecodeIntValue(bstrValue);
+		m_iHeight=_wtoi(bstrValue);
 		bHandled=true;
 	}
 

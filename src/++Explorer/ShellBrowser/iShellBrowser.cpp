@@ -169,7 +169,7 @@ CShellBrowser::~CShellBrowser()
 	free(m_pwfdFiles);
 }
 
-void CShellBrowser::SetCurrentViewMode(DWORD ViewMode)
+void CShellBrowser::SetCurrentViewMode(int ViewMode)
 {
 	if (ViewMode==m_ViewMode)
 		return;
@@ -455,12 +455,10 @@ void CShellBrowser::SetTileViewItemInfo(int iItem,int iItemInternal)
 
 void CShellBrowser::UpdateFileSelectionInfo(int iCacheIndex,BOOL Selected)
 {
-	bool IsFolder=m_pwfdFiles[iCacheIndex].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY;
-
-	ULARGE_INTEGER	ulFileSize;
-	ulFileSize.LowPart = m_pwfdFiles[iCacheIndex].nFileSizeLow;
-	ulFileSize.HighPart = m_pwfdFiles[iCacheIndex].nFileSizeHigh;
-
+	ULARGE_INTEGER ulFileSize;
+	ulFileSize.LowPart=m_pwfdFiles[iCacheIndex].nFileSizeLow;
+	ulFileSize.HighPart=m_pwfdFiles[iCacheIndex].nFileSizeHigh;
+	bool IsFolder=(m_pwfdFiles[iCacheIndex].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)!=0;
 	if (Selected)
 	{
 		m_ulFileSelectionSize.QuadPart+=ulFileSize.QuadPart;
@@ -471,7 +469,7 @@ void CShellBrowser::UpdateFileSelectionInfo(int iCacheIndex,BOOL Selected)
 	}
 	else
 	{
-		m_ulFileSelectionSize.QuadPart -= ulFileSize.QuadPart;
+		m_ulFileSelectionSize.QuadPart-=ulFileSize.QuadPart;
 		if (IsFolder)
 			m_NumFoldersSelected--;
 		else
@@ -493,14 +491,11 @@ bool CShellBrowser::FilenameMatchPattern(TCHAR *FileName) const
 int CShellBrowser::QueryDisplayName(int iItem,UINT BufferSize,TCHAR *Buffer)
 {
 	LVITEM lvItem;
-
-	lvItem.mask		= LVIF_PARAM;
-	lvItem.iItem	= iItem;
-	lvItem.iSubItem	= 0;
+	lvItem.mask=LVIF_PARAM;
+	lvItem.iItem=iItem;
+	lvItem.iSubItem=0;
 	ListView_GetItem(m_hListView,&lvItem);
-
 	StringCchCopy(Buffer,BufferSize,m_pwfdFiles[(int)lvItem.lParam].cFileName);
-
 	return lstrlen(Buffer);
 }
 
@@ -540,26 +535,6 @@ bool CShellBrowser::CreateHistoryPopup(HWND hParent,LPITEMIDLIST *pidl,POINT *pt
 		iSel=-iSel;
 	*pidl=m_pHistoryManager->RetrievePath(iSel);
 	return true;
-}
-
-void CShellBrowser::GetForwardHistory(std::list<LPITEMIDLIST> *lHistory)
-{
-	return m_pHistoryManager->GetForwardHistory(lHistory);
-}
-
-LPITEMIDLIST CShellBrowser::RetrieveHistoryItemWithoutUpdate(int iItem)
-{
-	return m_pHistoryManager->RetrievePathWithoutUpdate(iItem);
-}
-
-LPITEMIDLIST CShellBrowser::RetrieveHistoryItem(int iItem)
-{
-	return m_pHistoryManager->RetrievePath(iItem);
-}
-
-BOOL CShellBrowser::CanBrowseUp(void)
-{
-	return !IsNamespaceRoot(m_pidlDirectory);
 }
 
 int CShellBrowser::SelectFiles(TCHAR *FileNamePattern)
@@ -1460,17 +1435,10 @@ void CShellBrowser::VerifySortMode(void)
 
 }
 
-BOOL CShellBrowser::ToggleSortAscending(void)
+void CShellBrowser::ToggleAutoArrange(void)
 {
-	m_bSortAscending = !m_bSortAscending;
-	return m_bSortAscending;
-}
-
-BOOL CShellBrowser::ToggleAutoArrange(void)
-{
-	m_bAutoArrange = !m_bAutoArrange;
+	m_bAutoArrange=!m_bAutoArrange;
 	NListView::SetAutoArrange(m_hListView,m_bAutoArrange);
-	return m_bAutoArrange;
 }
 
 void CShellBrowser::ResetFolderMemoryAllocations(void)
@@ -1528,11 +1496,6 @@ void CShellBrowser::ResetFolderMemoryAllocations(void)
 
 	m_FilteredItemsList.clear();
 	m_AwaitingAddList.clear();
-}
-
-BOOL CShellBrowser::QueryDragging(void)
-{
-	return m_bPerformingDrag;
 }
 
 void CShellBrowser::SetTerminationStatus(void)

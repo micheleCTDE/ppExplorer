@@ -1096,13 +1096,13 @@ void CSearchDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2
 void CSearchDialog::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
 	if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_0)==0)
-		m_Columns[0].iWidth=NXMLSettings::DecodeIntValue(bstrValue);
+		m_Columns[0].iWidth=_wtoi(bstrValue);
 	else if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_1) == 0)
-		m_Columns[1].iWidth=NXMLSettings::DecodeIntValue(bstrValue);
+		m_Columns[1].iWidth=_wtoi(bstrValue);
 	else if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_2) == 0)
-		m_Columns[2].iWidth=NXMLSettings::DecodeIntValue(bstrValue);
+		m_Columns[2].iWidth=_wtoi(bstrValue);
 	else if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_3) == 0)
-		m_Columns[3].iWidth=NXMLSettings::DecodeIntValue(bstrValue);
+		m_Columns[3].iWidth=_wtoi(bstrValue);
 	else if (lstrcmpi(bstrName,REG_SEARCH_SUB_FOLDERS) == 0)
 		m_bSearchSubFolders=NXMLSettings::DecodeBoolValue(bstrValue);
 	else if (lstrcmpi(bstrName,REG_SEARCH_USE_REGEX) == 0)

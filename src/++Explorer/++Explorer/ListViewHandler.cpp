@@ -386,51 +386,39 @@ LRESULT Explorerplusplus::OnListViewKeyDown(LPARAM lParam)
 
 void Explorerplusplus::OnListViewItemChanged(LPARAM lParam)
 {
-	NMLISTVIEW	*ItemChanged = NULL;
-	int			iObjectIndex;
-	BOOL		Selected;
-
-	ItemChanged = (NM_LISTVIEW FAR *)lParam;
-
-	iObjectIndex = DetermineListViewObjectIndex(ItemChanged->hdr.hwndFrom);
-
-	if(iObjectIndex == -1)
+	NMLISTVIEW *ItemChanged=(NM_LISTVIEW FAR *)lParam;
+	int iObjectIndex=DetermineListViewObjectIndex(ItemChanged->hdr.hwndFrom);
+	if(iObjectIndex==-1)
+		return;
+	if (m_pShellBrowser[iObjectIndex]->m_bPerformingDrag)
 		return;
 
-	if(m_pShellBrowser[iObjectIndex]->QueryDragging())
-		return;
-
-	if(ItemChanged->uChanged == LVIF_STATE &&
-		((LVIS_STATEIMAGEMASK & ItemChanged->uNewState) >> 12) != 0 &&
-		((LVIS_STATEIMAGEMASK & ItemChanged->uOldState) >> 12) != 0)
+	if (ItemChanged->uChanged==LVIF_STATE &&
+		  ((LVIS_STATEIMAGEMASK & ItemChanged->uNewState)>>12)!=0 &&
+		  ((LVIS_STATEIMAGEMASK & ItemChanged->uOldState)>>12)!=0)
 	{
-		if(ListView_GetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem))
-		{
+		if (ListView_GetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem))
 			NListView::SelectItem(m_hListView[iObjectIndex],ItemChanged->iItem,TRUE);
-		}
 		else
-		{
 			NListView::SelectItem(m_hListView[iObjectIndex],ItemChanged->iItem,FALSE);
-		}
-
 		return;
 	}
 
-	if((ItemChanged->uNewState & LVIS_SELECTED) &&
-	(ItemChanged->uOldState & LVIS_SELECTED))
+	if ((ItemChanged->uNewState & LVIS_SELECTED) && (ItemChanged->uOldState & LVIS_SELECTED))
 		return;
 
-	/* Only proceed if an item was selected or deselected. */
-	if(ItemChanged->uNewState & LVIS_SELECTED)
-		Selected = TRUE;
+	// Only proceed if an item was selected or deselected
+	bool bSelected;
+	if (ItemChanged->uNewState & LVIS_SELECTED)
+		bSelected=true;
 	else if(ItemChanged->uOldState & LVIS_SELECTED)
-		Selected  = FALSE;
+		bSelected=false;
 	else
 		return;
 
-	if(Selected)
+	if (bSelected)
 	{
-		if(ListView_GetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem) == 0)
+		if(ListView_GetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem)==0)
 			ListView_SetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem,TRUE);
 	}
 	else
@@ -439,32 +427,26 @@ void Explorerplusplus::OnListViewItemChanged(LPARAM lParam)
 			ListView_SetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem,FALSE);
 	}
 
-	/* Only update internal selection info
-	if the listview that sent the change
-	notification is active. */
-	if(iObjectIndex == m_iCurrTabId)
+	// Only update internal selection info if the listview that sent the change notification is active
+	if (iObjectIndex==m_iCurrTabId)
 	{
-		if(Selected)
+		if (bSelected)
 		{
 			m_nSelected++;
-
-			if(m_nSelected == ListView_GetItemCount(m_hActiveListView))
-				m_bCountingUp = FALSE;
+			if(m_nSelected==ListView_GetItemCount(m_hActiveListView))
+				m_bCountingUp=FALSE;
 		}
 		else
 		{
 			m_nSelected--;
-
-			if(m_nSelected <= 1)
-				m_bCountingDown = FALSE;
+			if(m_nSelected<=1)
+				m_bCountingDown=FALSE;
 		}
 	}
 
-	m_pShellBrowser[iObjectIndex]->UpdateFileSelectionInfo(
-	(int)ItemChanged->lParam,Selected);
-
-	if((ListView_GetItemCount(m_hActiveListView) - m_nSelected) == m_nSelectedOnInvert)
-		m_bInverted = FALSE;
+	m_pShellBrowser[iObjectIndex]->UpdateFileSelectionInfo((int)ItemChanged->lParam,bSelected);
+	if ((ListView_GetItemCount(m_hActiveListView)-m_nSelected)==m_nSelectedOnInvert)
+		m_bInverted=FALSE;
 
 	if(m_bCountingUp || m_bCountingDown || m_bInverted)
 		return;

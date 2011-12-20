@@ -1715,19 +1715,12 @@ ULONG __stdcall CMyTreeView::AddRef(void)
 ULONG __stdcall CMyTreeView::Release(void)
 {
 	m_iRefCount--;
-	
-	if(m_iRefCount == 0)
+	if (m_iRefCount==0)
 	{
 		delete this;
 		return 0;
 	}
-
 	return m_iRefCount;
-}
-
-BOOL CMyTreeView::QueryDragging(void)
-{
-	return m_bDragging;
 }
 
 void CMyTreeView::RefreshAllIcons(void)

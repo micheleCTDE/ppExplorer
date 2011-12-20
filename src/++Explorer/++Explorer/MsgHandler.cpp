@@ -1600,9 +1600,8 @@ int Explorerplusplus::GetViewModeMenuStringId(UINT uViewMode)
 void Explorerplusplus::OnSortBy(const int iSortMode)
 {
 	int iCurrentSortMode=m_pShellBrowser[m_iCurrTabId]->m_SortMode;
-	if(iSortMode==iCurrentSortMode)
-		m_pActiveShellBrowser->ToggleSortAscending();
-
+	if (iSortMode==iCurrentSortMode)
+		m_pShellBrowser[m_iCurrTabId]->m_bSortAscending=!m_pShellBrowser[m_iCurrTabId]->m_bSortAscending;
 	m_pShellBrowser[m_iCurrTabId]->SortFolder(iSortMode);
 }
 

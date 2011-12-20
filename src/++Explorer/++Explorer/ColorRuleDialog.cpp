@@ -270,7 +270,7 @@ void CColorRuleDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BS
 			return;
 
 		COLORREF clr=m_cfCustomColors[iIndex];
-		BYTE c=static_cast<BYTE>(NXMLSettings::DecodeIntValue(bstrValue));
+		BYTE c=(BYTE)(_wtoi(bstrValue));
 		if (CheckWildcardMatch(_T("r*"),bstrName,true,false))
 			m_cfCustomColors[iIndex]=RGB(c,GetGValue(clr),GetBValue(clr));
 		else if (CheckWildcardMatch(_T("g*"),bstrName,true,false))
@@ -280,7 +280,7 @@ void CColorRuleDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BS
 	}
 	else
 	{
-		BYTE c=(BYTE)(NXMLSettings::DecodeIntValue(bstrValue));
+		BYTE c=(BYTE)(_wtoi(bstrValue));
 		if (lstrcmpi(_T("FgInitColor_r"),bstrName)==0)
 			m_FgInitColor=RGB(c,GetGValue(m_FgInitColor),GetBValue(m_FgInitColor));
 		else if (lstrcmpi(_T("FgInitColor_g"),bstrName)==0)

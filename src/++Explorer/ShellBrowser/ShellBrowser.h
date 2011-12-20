@@ -259,13 +259,8 @@ public:
 	LPITEMIDLIST	QueryCurrentDirectoryIdl(void);
 	UINT				QueryCurrentDirectory(int BufferSize,TCHAR *Buffer);
 	HRESULT			SortFolder(UINT SortMode);
-	void				SetCurrentViewMode(DWORD ViewMode);
-	BOOL				ToggleSortAscending(void);
-	BOOL				ToggleAutoArrange(void);
-	void				GetForwardHistory(std::list<LPITEMIDLIST> *lHistory);
-	LPITEMIDLIST	RetrieveHistoryItemWithoutUpdate(int iItem);
-	LPITEMIDLIST	RetrieveHistoryItem(int iItem);
-	BOOL				CanBrowseUp(void);
+	void				SetCurrentViewMode(int ViewMode);
+	void				ToggleAutoArrange(void);
 
 	/* Settings. */
 	void				SetUserOptions(InitialSettings_t *is);
@@ -350,9 +345,6 @@ public:
 	void				RemoveDrive(TCHAR *szDrive);
 	void				UpdateDriveIcon(TCHAR *szDrive);
 	
-	// Dragging support
-	BOOL				QueryDragging(void);
-
 	// --- Public members ---
 	int					m_ID;
 	int					m_SortMode;
@@ -363,6 +355,7 @@ public:
 	bool				m_bFilterUseStarPattern;
 	bool				m_bAutoArrange;
 	bool				m_bNotifiedOfTermination;
+	bool				m_bPerformingDrag;
 	int					m_nTotalItems;
 	int					m_NumFilesSelected;
 	int					m_NumFoldersSelected;
@@ -468,7 +461,6 @@ private:
 	int					m_iRefCount;
 	HWND				m_hListView;
 	HWND				m_hOwner;
-	BOOL				m_bPerformingDrag;
 	HIMAGELIST			m_hListViewImageList;
 
 	// Stores a WIN32_FIND_DATA structure for each file. Only valid for 'real' files

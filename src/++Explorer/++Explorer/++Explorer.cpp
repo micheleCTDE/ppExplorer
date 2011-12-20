@@ -198,9 +198,8 @@ HMENU Explorerplusplus::CreateRebarHistoryMenu(BOOL bBack)
 	}
 	else
 	{
-		m_pActiveShellBrowser->GetForwardHistory(&lHistory);
-
-		iBase = ID_REBAR_MENU_FORWARD_START;
+		m_pActiveShellBrowser->m_pHistoryManager->GetForwardHistory(&lHistory);
+		iBase=ID_REBAR_MENU_FORWARD_START;
 	}
 
 	if(lHistory.size() > 0)
