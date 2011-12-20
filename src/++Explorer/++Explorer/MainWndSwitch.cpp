@@ -890,15 +890,10 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 
 		case LVN_ITEMCHANGING:
 			{
-				UINT uViewMode;
-				m_pShellBrowser[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
-				if(uViewMode == VM_LIST)
+				if (m_pShellBrowser[m_iCurrTabId]->m_ViewMode==VM_LIST && m_bBlockNext)
 				{
-					if(m_bBlockNext)
-					{
-						m_bBlockNext = FALSE;
-						return TRUE;
-					}
+					m_bBlockNext=FALSE;
+					return TRUE;
 				}
 			}
 			break;

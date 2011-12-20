@@ -525,89 +525,36 @@ HRESULT Explorerplusplus::HandleStatusText(void)
 	}
 	SendMessage(m_hStatusBar,SB_SETTEXT,(WPARAM)1|0,(LPARAM)lpszSizeBuffer);
 
-	if (CreateDriveFreeSpaceString(m_CurrentDirectory,szBuffer,SIZEOF_ARRAY(szBuffer))==-1)
+	if (!CreateDriveFreeSpaceString(m_CurrentDirectory,szBuffer,SIZEOF_ARRAY(szBuffer)))
 		StringCchCopy(szBuffer,SIZEOF_ARRAY(szBuffer),EMPTY_STRING);
 	SendMessage(m_hStatusBar,SB_SETTEXT,(WPARAM)2|0,(LPARAM)szBuffer);
 
 	return S_OK;
 }
 
-/*
-RUNS IN CONTEXT OF DIRECTORY MOINTORING WORKER THREAD.
-Possible bugs:
- - The tab may exist at the point of call that checks
-   whether or not the tab index has been freed. However,
-   it's possible it may not exist directly after.
-   Therefore, use a critical section to ensure a tab cannot
-   be freed until at least this call completes.
-
-   If this runs before the tab is freed, the tab existence
-   check will succeed, the shell browser function will be called
-   and this function will exit.
-   If this runs after the tab is freed, the tab existence
-   check will fail, and the shell browser function won't be called.
-*/
 void Explorerplusplus::DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,void *pData)
 {
-	DirectoryAltered_t	*pDirectoryAltered = NULL;
-	Explorerplusplus			*pContainer = NULL;
-
 	EnterCriticalSection(&g_csDirMonCallback);
-
-	pDirectoryAltered = (DirectoryAltered_t *)pData;
-	pContainer = (Explorerplusplus *)pDirectoryAltered->pData;
-
-	/* Does this tab still exist? */
-	if (pContainer->m_bTabsMap[pDirectoryAltered->iIndex])
-	{
-		pContainer->m_pShellBrowser[pDirectoryAltered->iIndex]->FilesModified(dwAction,
-			szFileName,pDirectoryAltered->iIndex,pDirectoryAltered->iFolderIndex);
-	}
-
+	DirectoryAltered_t *pDirectoryAltered=(DirectoryAltered_t*)pData;
+	Explorerplusplus *pContainer=(Explorerplusplus*)pDirectoryAltered->pData;
+	if (pContainer->m_bTabsMap[pDirectoryAltered->iIndex])	// Does this tab still exist?
+		pContainer->m_pShellBrowser[pDirectoryAltered->iIndex]->FilesModified(dwAction,szFileName,pDirectoryAltered->iIndex,pDirectoryAltered->iFolderIndex);
 	LeaveCriticalSection(&g_csDirMonCallback);
 }
 
-void Explorerplusplus::CreateViewsMenu(POINT *ptOrigin)
+bool Explorerplusplus::CreateDriveFreeSpaceString(TCHAR *szPath,TCHAR *szBuffer,int nBuffer)
 {
-	UINT	uViewMode;
-	int		ItemToCheck;
-
-	m_pShellBrowser[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
-
-	ItemToCheck = GetViewModeMenuId(uViewMode);
-	CheckMenuRadioItem(m_hViewsMenu,IDM_VIEW_THUMBNAILS,IDM_VIEW_EXTRALARGEICONS,
-		ItemToCheck,MF_BYCOMMAND);
-
-	TrackPopupMenu(m_hViewsMenu,TPM_LEFTALIGN,ptOrigin->x,ptOrigin->y,
-		0,m_hContainer,NULL);
-}
-
-int Explorerplusplus::CreateDriveFreeSpaceString(TCHAR *szPath,TCHAR *szBuffer,int nBuffer)
-{
-	ULARGE_INTEGER	TotalNumberOfBytes;
-	ULARGE_INTEGER	TotalNumberOfFreeBytes;
-	ULARGE_INTEGER	BytesAvailableToCaller;
-	TCHAR			szFreeSpace[32];
-	TCHAR			szFreeSpaceString[512];
-
+	ULARGE_INTEGER TotalNumberOfBytes, TotalNumberOfFreeBytes, BytesAvailableToCaller;
 	if (GetDiskFreeSpaceEx(szPath,&BytesAvailableToCaller,&TotalNumberOfBytes,&TotalNumberOfFreeBytes)==0)
-	{
-		szBuffer = NULL;
-		return -1;
-	}
+		return false;
 
-	FormatSizeString(TotalNumberOfFreeBytes,szFreeSpace,
-		SIZEOF_ARRAY(szFreeSpace));
-
+	TCHAR	szFreeSpace[32], szFreeSpaceString[512];
+	FormatSizeString(TotalNumberOfFreeBytes,szFreeSpace,SIZEOF_ARRAY(szFreeSpace));
 	StringCchPrintf(szFreeSpaceString,SIZEOF_ARRAY(szFreeSpace),_T("%s %s (%.0f%%)"),szFreeSpace,
-										_T("free"),TotalNumberOfFreeBytes.QuadPart * 100.0 / TotalNumberOfBytes.QuadPart);
+									_T("free"),TotalNumberOfFreeBytes.QuadPart*100.0/TotalNumberOfBytes.QuadPart);
 
-	if(nBuffer > lstrlen(szFreeSpaceString))
-		StringCchCopy(szBuffer,nBuffer,szFreeSpaceString);
-	else
-		szBuffer = NULL;
-
-	return lstrlen(szFreeSpaceString);
+	StringCchCopy(szBuffer,nBuffer,szFreeSpaceString);
+	return true;
 }
 
 bool Explorerplusplus::CheckItemSelection(void)

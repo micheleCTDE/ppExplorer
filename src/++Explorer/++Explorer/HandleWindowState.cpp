@@ -23,9 +23,7 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	LONG WindowStyle;
 	UINT ItemToCheck;
 	UINT ListViewStyle;
-	UINT uViewMode;
-
-	m_pShellBrowser[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
+	UINT uViewMode=m_pShellBrowser[m_iCurrTabId]->m_ViewMode;
 
 	lEnableMenuItem(hProgramMenu,IDM_FILE_COPYITEMPATH,CheckItemSelection());
 	lEnableMenuItem(hProgramMenu,IDM_FILE_COPYUNIVERSALFILEPATHS,CheckItemSelection());

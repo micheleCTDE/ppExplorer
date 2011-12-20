@@ -169,23 +169,21 @@ CShellBrowser::~CShellBrowser()
 	free(m_pwfdFiles);
 }
 
-HRESULT CShellBrowser::SetCurrentViewMode(DWORD ViewMode)
+void CShellBrowser::SetCurrentViewMode(DWORD ViewMode)
 {
-	if(ViewMode == m_ViewMode)
-		return S_FALSE;
+	if (ViewMode==m_ViewMode)
+		return;
 
-	if(m_ViewMode == VM_THUMBNAILS && ViewMode != VM_THUMBNAILS)
+	if (m_ViewMode==VM_THUMBNAILS && ViewMode!=VM_THUMBNAILS)
 		RemoveThumbnailsView();
 
 	SetCurrentViewModeInternal(ViewMode);
-
 	switch(ViewMode)
 	{
 		case VM_DETAILS:
 			{
 				for(int i=0; i<m_nTotalItems; i++)
 					m_pColumnInfoList.push_back(i);
-
 				this->AddRef();
 				QueueUserAPC(SetAllColumnDataAPC,m_hThread,(ULONG_PTR)this);
 			}
@@ -195,8 +193,6 @@ HRESULT CShellBrowser::SetCurrentViewMode(DWORD ViewMode)
 			SetTileViewInfo();
 			break;
 	}
-
-	return S_OK;
 }
 
 /* Explicitly sets the view mode within in the listview.
@@ -302,26 +298,12 @@ void CShellBrowser::SetCurrentViewModeInternal(DWORD ViewMode)
 	SendMessage(m_hListView,LVM_SETVIEW,dwStyle,0);
 }
 
-HRESULT CShellBrowser::GetCurrentViewMode(UINT *pViewMode)
-{
-	if(pViewMode == NULL)
-		return E_INVALIDARG;
-
-	*pViewMode = m_ViewMode;
-
-	return S_OK;
-}
-
 void CShellBrowser::InitializeItemMap(int iStart,int iEnd)
 {
-	int i = 0;
+	for (int i=iStart; i<iEnd;i++)
+		m_pItemMap[i]=0;
 
-	for(i = iStart;i < iEnd;i++)
-	{
-		m_pItemMap[i] = 0;
-	}
-
-	m_iCachedPosition = 0;
+	m_iCachedPosition=0;
 }
 
 HRESULT CShellBrowser::InitializeDragDropHelpers(void)
@@ -375,7 +357,7 @@ void CShellBrowser::AllocateInitialItemMemory(void)
 
 void CShellBrowser::SetResourceModule(HINSTANCE hResourceModule)
 {
-	m_hResourceModule = hResourceModule;
+	m_hResourceModule=hResourceModule;
 }
 
 void CShellBrowser::InsertTileViewColumns(void)

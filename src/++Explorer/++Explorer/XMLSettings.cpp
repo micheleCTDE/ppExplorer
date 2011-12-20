@@ -430,9 +430,7 @@ void Explorerplusplus::SaveTabSettingsToXMLnternal(MSXML2::IXMLDOMDocument *pXML
 			NXMLSettings::EncodeBoolValue(m_pShellBrowser[(int)tcItem.lParam]->m_bSortAscending));
 		int SortMode=m_pShellBrowser[(int)tcItem.lParam]->m_SortMode;
 		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("SortMode"),NXMLSettings::EncodeIntValue(SortMode));
-		UINT ViewMode;
-		m_pShellBrowser[(int)tcItem.lParam]->GetCurrentViewMode(&ViewMode);
-		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ViewMode"),NXMLSettings::EncodeIntValue(ViewMode));
+		NXMLSettings::AddAttributeToNode(pXMLDom,pParentNode,_T("ViewMode"),NXMLSettings::EncodeIntValue(m_pShellBrowser[(int)tcItem.lParam]->m_ViewMode));
 
 		MSXML2::IXMLDOMElement *pColumnsNode;
 		pXMLDom->createElement(_T("Columns"),&pColumnsNode);

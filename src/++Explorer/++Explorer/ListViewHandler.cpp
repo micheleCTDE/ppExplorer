@@ -49,77 +49,60 @@ LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,W
 	{
 		case WM_MENUSELECT:
 			SendMessage(m_hContainer,WM_MENUSELECT,wParam,lParam);
-			break;
+		break;
 
 		case WM_SETFOCUS:
-			m_hLastActiveWindow = ListView;
+			m_hLastActiveWindow=ListView;
 			HandleToolbarItemStates();
-			break;
+		break;
 
 		case WM_LBUTTONDOWN:
 			return OnListViewLButtonDown(wParam,lParam);
-			break;
+		break;
 
 		case WM_RBUTTONDOWN:
-			if((wParam & MK_RBUTTON) && !(wParam & MK_LBUTTON)
-				&& !(wParam & MK_MBUTTON))
+			if ((wParam & MK_RBUTTON) && !(wParam & MK_LBUTTON)	&& !(wParam & MK_MBUTTON))
 			{
 				LV_HITTESTINFO lvhti;
-
-				lvhti.pt.x	= LOWORD(lParam);
-				lvhti.pt.y	= HIWORD(lParam);
-
-				/* Test to see if the mouse click was
-				on an item or not. */
+				lvhti.pt.x=LOWORD(lParam);
+				lvhti.pt.y=HIWORD(lParam);
 				ListView_HitTest(m_hActiveListView,&lvhti);
 
-				HDC hdc;
-				TCHAR szText[MAX_PATH];
-				RECT rc;
-				SIZE sz;
-				UINT uViewMode;
-				m_pShellBrowser[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
-				if(uViewMode == VM_LIST)
+				if (m_pShellBrowser[m_iCurrTabId]->m_ViewMode==VM_LIST)
 				{
-					if(!(lvhti.flags & LVHT_NOWHERE) && lvhti.iItem != -1)
+					if (!(lvhti.flags & LVHT_NOWHERE) && lvhti.iItem!=-1)
 					{
+						RECT rc;
+						TCHAR szText[MAX_PATH];
 						ListView_GetItemRect(m_hActiveListView,lvhti.iItem,&rc,LVIR_LABEL);
 						ListView_GetItemText(m_hActiveListView,lvhti.iItem,0,szText,MAX_PATH);
-
-						hdc = GetDC(m_hActiveListView);
+						HDC hdc=GetDC(m_hActiveListView);
+						SIZE sz;
 						GetTextExtentPoint32(hdc,szText,lstrlen(szText),&sz);
 						ReleaseDC(m_hActiveListView,hdc);
-
-						rc.right = rc.left + sz.cx;
-
-						if(!PtInRect(&rc,lvhti.pt))
-						{
-							m_bBlockNext = TRUE;
-						}
+						rc.right=rc.left+sz.cx;
+						if (!PtInRect(&rc,lvhti.pt))
+							m_bBlockNext=TRUE;
 					}
 				}
-
-				if(!(lvhti.flags & LVHT_NOWHERE))
-				{
-					m_bDragAllowed = TRUE;
-				}
+				if (!(lvhti.flags & LVHT_NOWHERE))
+					m_bDragAllowed=TRUE;
 			}
-			break;
+		break;
 
 		case WM_RBUTTONUP:
-			m_bDragCancelled = FALSE;
-			m_bDragAllowed = FALSE;
-
-			m_bBlockNext = FALSE;
-			break;
+			m_bDragCancelled=FALSE;
+			m_bDragAllowed=FALSE;
+			m_bBlockNext=FALSE;
+		break;
 
 		case WM_MBUTTONDOWN:
 			OnListViewMButtonDown(wParam,lParam);
-			break;
+		break;
 
 		case WM_MBUTTONUP:
 			OnListViewMButtonUp(wParam,lParam);
-			break;
+		break;
 
 		/* If no item is currently been dragged, and the last drag
 		has not just finished (i.e. item was dragged, but was cancelled
@@ -166,23 +149,23 @@ LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,W
 					}
 				}
 			}
-			break;
+		break;
 
 		case WM_MOUSEWHEEL:
 			if(OnMouseWheel(MOUSEWHEEL_SOURCE_LISTVIEW,wParam,lParam))
 			{
 				return 0;
 			}
-			break;
+		break;
 
 		case WM_NOTIFY:
 			switch(((LPNMHDR)lParam)->code)
 			{
-			case HDN_BEGINDRAG:
-				return false;
+				case HDN_BEGINDRAG:
+					return false;
 				break;
 
-			case HDN_ENDDRAG:
+				case HDN_ENDDRAG:
 				{
 					NMHEADER *pnmHeader=(NMHEADER*)lParam;
 
@@ -207,7 +190,7 @@ LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,W
 				}
 				break;
 			}
-			break;
+		break;
 	}
 
 	return CallWindowProc(DefaultListViewProc,ListView,msg,wParam,lParam);
@@ -969,26 +952,21 @@ HMENU Explorerplusplus::InitializeRightClickMenu(void)
 {
 	HMENU hMenu=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_MAINMENU_RCLICK)),0);
 	MENUITEMINFO mii;
-
-	for each(auto ViewMode in m_ViewModes)
+	for each (auto ViewMode in m_ViewModes)
 	{
 		TCHAR szTemp[64];
-		LoadString(g_hLanguageModule,GetViewModeMenuStringId(ViewMode.uViewMode),
-			szTemp,SIZEOF_ARRAY(szTemp));
-
-		mii.cbSize		= sizeof(mii);
-		mii.fMask		= MIIM_ID|MIIM_STRING;
-		mii.wID			= GetViewModeMenuId(ViewMode.uViewMode);
-		mii.dwTypeData	= szTemp;
+		LoadString(g_hLanguageModule,GetViewModeMenuStringId(ViewMode),szTemp,SIZEOF_ARRAY(szTemp));
+		mii.cbSize=sizeof(mii);
+		mii.fMask=MIIM_ID|MIIM_STRING;
+		mii.wID=GetViewModeMenuId(ViewMode);
+		mii.dwTypeData=szTemp;
 		InsertMenuItem(hMenu,IDM_RCLICK_VIEW_PLACEHOLDER,FALSE,&mii);
 	}
 	DeleteMenu(hMenu,IDM_RCLICK_VIEW_PLACEHOLDER,MF_BYCOMMAND);
-
-	mii.cbSize		= sizeof(mii);
-	mii.fMask		= MIIM_SUBMENU;
-	mii.hSubMenu	= m_hRClickSortBySubMenu;
+	mii.cbSize=sizeof(mii);
+	mii.fMask=MIIM_SUBMENU;
+	mii.hSubMenu=m_hRClickSortBySubMenu;
 	SetMenuItemInfo(hMenu,IDM_POPUP_SORTBY,FALSE,&mii);
-
 	return hMenu;
 }
 

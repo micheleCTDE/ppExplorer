@@ -48,11 +48,9 @@ VARIANT NXMLSettings::VariantString(const WCHAR *str)
 void NXMLSettings::AddWhiteSpaceToNode(MSXML2::IXMLDOMDocument* pDom,BSTR bstrWs,MSXML2::IXMLDOMNode *pNode)
 {
 	MSXML2::IXMLDOMText	*pws;
-	MSXML2::IXMLDOMNode	*pBuf;
 	pDom->createTextNode(bstrWs,&pws);
-	pNode->appendChild(pws,&pBuf);
+	pNode->appendChild(pws,NULL);
 	ReleasePointer<MSXML2::IXMLDOMText>(pws);
-	ReleasePointer<MSXML2::IXMLDOMNode>(pBuf);
 }
 
 void NXMLSettings::AddAttributeToNode(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode,

@@ -259,8 +259,7 @@ public:
 	LPITEMIDLIST	QueryCurrentDirectoryIdl(void);
 	UINT				QueryCurrentDirectory(int BufferSize,TCHAR *Buffer);
 	HRESULT			SortFolder(UINT SortMode);
-	HRESULT			SetCurrentViewMode(DWORD ViewMode);
-	HRESULT			GetCurrentViewMode(UINT *pViewMode);
+	void				SetCurrentViewMode(DWORD ViewMode);
 	BOOL				ToggleSortAscending(void);
 	BOOL				ToggleAutoArrange(void);
 	void				GetForwardHistory(std::list<LPITEMIDLIST> *lHistory);
@@ -367,6 +366,7 @@ public:
 	int					m_nTotalItems;
 	int					m_NumFilesSelected;
 	int					m_NumFoldersSelected;
+	int					m_ViewMode;
 	ULARGE_INTEGER	m_ulTotalDirSize;
 	ULARGE_INTEGER	m_ulFileSelectionSize;
 	CHistoryManager *	m_pHistoryManager;		// Manages browsing history
@@ -484,7 +484,6 @@ private:
 	HINSTANCE		m_hResourceModule;
 	HANDLE			m_hIconEvent;
 	TCHAR				m_CurDir[MAX_PATH];
-	UINT				m_ViewMode;
 	BOOL				m_bFolderVisited;
 	int					m_iCurrentAllocation;
 	int					m_iCachedPosition;

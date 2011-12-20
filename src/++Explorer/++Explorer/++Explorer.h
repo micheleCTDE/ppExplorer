@@ -59,12 +59,6 @@ typedef struct
 	int iItemID;
 } ToolbarButton_t;
 
-// Describes the view modes and their order (as they differ on Windows XP and Vista/7)
-typedef struct
-{
-	UINT uViewMode;
-} ViewMode_t;
-
 typedef struct
 {
 	int		iIndex;
@@ -714,7 +708,6 @@ private:
 
 	/* Miscellaneous. */
 	void					OnShowOptions(void);
-	void					CreateViewsMenu(POINT *ptOrigin);
 	void					SetMenuItemBitmap(HMENU hMenu,UINT ItemID,int iBitmap);
 	void					SetMenuOwnerDraw(HMENU hMenu);
 	void					SetMenuOwnerDrawInternal(HMENU hMenu,int nMenus);
@@ -730,7 +723,7 @@ private:
 	void					AddDefaultTabIcons(HIMAGELIST himlTab);
 	void					InitializeMenus(void);
 	void					SetGoMenuName(HMENU hMenu,UINT uMenuID,UINT csidl);
-	int						CreateDriveFreeSpaceString(TCHAR *szPath,TCHAR *szBuffer,int nBuffer);
+	bool					CreateDriveFreeSpaceString(TCHAR *szPath,TCHAR *szBuffer,int nBuffer);
 	bool					CheckItemSelection(void);
 	void					ShowMainRebarBand(HWND hwnd,BOOL bShow);
 	BOOL					OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM wParam,LPARAM lParam);
@@ -788,11 +781,10 @@ private:
 	bool					m_bTabsMap[MAX_TABS];
 	int						m_iCurrTabNum;								// Tab number within backing control
 	int						m_iCurrTabId;									// Internal tab id (for memory structures)
-	std::list<int>	m_TabIdHistory;							// Use tab id
 	std::stack<ClosedTabInfo_t>	m_ClosedTabs; 
 	int						m_iLastSelectedTab;
-
-	std::list<ViewMode_t>	m_ViewModes;
+	std::list<int> m_TabIdHistory;							// Use tab id
+	std::list<int> m_ViewModes;
 
 	/* User options variables. */
 	BOOL					m_bShowFolders;

@@ -845,76 +845,47 @@ void Explorerplusplus::OnAutoSizeColumns(void)
 
 BOOL Explorerplusplus::OnDrawItem(WPARAM wParam,LPARAM lParam)
 {
-	DRAWITEMSTRUCT	*pDrawItem = NULL;
-
-	pDrawItem = (DRAWITEMSTRUCT *)lParam;
-
-	if(pDrawItem->CtlType == ODT_MENU)
-	{
+	DRAWITEMSTRUCT *pDrawItem=(DRAWITEMSTRUCT*)lParam;
+	if (pDrawItem->CtlType== ODT_MENU)
 		return m_pCustomMenu->OnDrawItem(wParam,lParam);
-	}
-
 	return TRUE;
 }
 
 void Explorerplusplus::CycleViewState(BOOL bCycleForward)
 {
-	UINT	uViewMode;
-	UINT	uNewViewMode;
-
-	m_pShellBrowser[m_iCurrTabId]->GetCurrentViewMode(&uViewMode);
-
-	std::list<ViewMode_t>::iterator itr;
-
-	for(itr = m_ViewModes.begin();itr != m_ViewModes.end();itr++)
+	std::list<int>::iterator itr;
+	for (itr=m_ViewModes.begin(); itr!=m_ViewModes.end(); itr++)
 	{
-		if(itr->uViewMode == uViewMode)
+		if (*itr==m_pShellBrowser[m_iCurrTabId]->m_ViewMode)
 			break;
 	}
-
-	if(bCycleForward)
+	if (bCycleForward)
 	{
-		std::list<ViewMode_t>::iterator itrEnd;
-
-		itrEnd = m_ViewModes.end();
-		itrEnd--;
-
-		if(itr == itrEnd)
-			itr = m_ViewModes.begin();
-		else
-			itr++;
+		itr++;
+		if (itr==m_ViewModes.end())
+			itr=m_ViewModes.begin();
 	}
 	else
 	{
-		if(itr == m_ViewModes.begin())
-		{
-			itr = m_ViewModes.end();
-			itr--;
-		}
-		else
-		{
-			itr--;
-		}
+		if (itr==m_ViewModes.begin())
+			itr=m_ViewModes.end();
+		itr--;
 	}
-
-	uNewViewMode = itr->uViewMode;
-
-	m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(uNewViewMode);
+	m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(*itr);
 }
 
 void Explorerplusplus::ShowToolbarViewsDropdown(void)
 {
-	POINT	ptOrigin;
-	RECT	rcButton;
-
+	RECT rcButton;
 	SendMessage(m_hMainToolbar,TB_GETRECT,(WPARAM)TOOLBAR_VIEWS,(LPARAM)&rcButton);
-
-	ptOrigin.x	= rcButton.left;
-	ptOrigin.y	= rcButton.bottom;
-
+	POINT	ptOrigin;
+	ptOrigin.x=rcButton.left;
+	ptOrigin.y=rcButton.bottom;
 	ClientToScreen(m_hMainToolbar,&ptOrigin);
+	int	ItemToCheck=GetViewModeMenuId(m_pShellBrowser[m_iCurrTabId]->m_ViewMode);
+	CheckMenuRadioItem(m_hViewsMenu,IDM_VIEW_THUMBNAILS,IDM_VIEW_EXTRALARGEICONS,ItemToCheck,MF_BYCOMMAND);
+	TrackPopupMenu(m_hViewsMenu,TPM_LEFTALIGN,ptOrigin.x,ptOrigin.y,0,m_hContainer,NULL);
 
-	CreateViewsMenu(&ptOrigin);
 }
 
 void Explorerplusplus::OnSortByAscending(bool bSortAscending)

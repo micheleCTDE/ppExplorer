@@ -304,29 +304,19 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 	TCITEM	tcItem;
 	TCHAR	szItemKey[128];
 	LPITEMIDLIST	pidlDirectory = NULL;
-	UINT	ViewMode;
 	DWORD	Disposition;
 	LONG	ReturnValue;
-	int		iNumTabs;
-	int		i = 0;
 
-	/* First, delete all current tab keys. If these keys
-	are not deleted beforehand, then they may be opened
-	again on the next program run, even when they were
-	closed. */
+	// First, delete all current tab keys
 	SHDeleteKey(HKEY_CURRENT_USER,REG_TABS_KEY);
 
-	ReturnValue = RegCreateKeyEx(HKEY_CURRENT_USER,REG_TABS_KEY,
-		0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,
-		&Disposition);
-
-	if(ReturnValue == ERROR_SUCCESS)
+	ReturnValue=RegCreateKeyEx(HKEY_CURRENT_USER,REG_TABS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,&Disposition);
+	if(ReturnValue==ERROR_SUCCESS)
 	{
-		iNumTabs = TabCtrl_GetItemCount(m_hTabCtrl);
+		int iNumTabs=TabCtrl_GetItemCount(m_hTabCtrl);
+		tcItem.mask=TCIF_PARAM;
 
-		tcItem.mask = TCIF_PARAM;
-
-		for(i = 0;i < iNumTabs;i++)
+		for (int i=0; i<iNumTabs; i++)
 		{
 			TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
 
@@ -336,17 +326,13 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 			if (ReturnValue==ERROR_SUCCESS)
 			{
 				pidlDirectory = m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
-				RegSetValueEx(hTabKey,_T("Directory"),0,REG_BINARY,
-					(LPBYTE)pidlDirectory,ILGetSize(pidlDirectory));
+				RegSetValueEx(hTabKey,_T("Directory"),0,REG_BINARY,(LPBYTE)pidlDirectory,ILGetSize(pidlDirectory));
 				CoTaskMemFree((LPVOID)pidlDirectory);
 
-				m_pShellBrowser[(int)tcItem.lParam]->GetCurrentViewMode(&ViewMode);
-
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("ViewMode"),ViewMode);
+				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("ViewMode"),m_pShellBrowser[(int)tcItem.lParam]->m_ViewMode);
 
 				int SortMode=m_pShellBrowser[(int)tcItem.lParam]->m_SortMode;
 				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("SortMode"),SortMode);
-
 				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("SortAscending"),m_pShellBrowser[(int)tcItem.lParam]->m_bSortAscending);
 				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("ApplyFilter"),m_pShellBrowser[(int)tcItem.lParam]->GetFilterStatus());
 				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("FilterCaseSensitive"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterCaseSensitive);

@@ -21,26 +21,18 @@ void Explorerplusplus::InitializeBookmarks(void)
 
 void Explorerplusplus::InitializeMenus(void)
 {
-	HBITMAP	hBitmap;
-	int		nTopLevelMenus;
-	int		i = 0;
-
-	HMENU hMenu = GetMenu(m_hContainer);
-
+	HMENU hMenu=GetMenu(m_hContainer);
 	/* Insert the view mode (icons, small icons, details, etc) menus in. */
-	MENUITEMINFO mii;
-	std::list<ViewMode_t>::iterator itr;
-	TCHAR szText[64];
-
-	for(itr = m_ViewModes.begin();itr != m_ViewModes.end();itr++)
+	std::list<int>::iterator itr;
+	for (itr=m_ViewModes.begin(); itr!=m_ViewModes.end(); itr++)
 	{
-		LoadString(g_hLanguageModule,GetViewModeMenuStringId(itr->uViewMode),
-			szText,SIZEOF_ARRAY(szText));
-
-		mii.cbSize		= sizeof(mii);
-		mii.fMask		= MIIM_ID|MIIM_STRING;
-		mii.wID			= GetViewModeMenuId(itr->uViewMode);
-		mii.dwTypeData	= szText;
+		MENUITEMINFO mii;
+		TCHAR szText[64];
+		LoadString(g_hLanguageModule,GetViewModeMenuStringId(*itr),szText,SIZEOF_ARRAY(szText));
+		mii.cbSize=sizeof(mii);
+		mii.fMask=MIIM_ID|MIIM_STRING;
+		mii.wID=GetViewModeMenuId(*itr);
+		mii.dwTypeData=szText;
 		InsertMenuItem(hMenu,IDM_VIEW_PLACEHOLDER,FALSE,&mii);				// Main menu view
 		InsertMenuItem(m_hViewsMenu,IDM_VIEW_PLACEHOLDER,FALSE,&mii);		// Toolbar view
 	}
@@ -59,21 +51,15 @@ void Explorerplusplus::InitializeMenus(void)
 	SetMenuItemInfo(hArrangeMenu,IDM_VIEW_SORTBY,FALSE,&mi);
 	SetMenuOwnerDraw(m_hSortBySubMenu);
 
-	nTopLevelMenus=GetMenuItemCount(hMenu);
-
-	/* Loop through each of the top level menus, setting
-	all sub menus to owner drawn. Don't set top-level
-	parent menus to owner drawn. */
-	for(i = 0;i < nTopLevelMenus;i++)
-	{
+	// Loop through each of the top level menus, setting all sub menus to owner drawn. Don't set top-level parent menus to owner drawn
+	int nTopLevelMenus=GetMenuItemCount(hMenu);
+	for (int i=0; i<nTopLevelMenus; i++)
 		SetMenuOwnerDraw(GetSubMenu(hMenu,i));
-	}
 
-	himlMenu = ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
+	himlMenu=ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
 
 	/* Contains all images used on the menus. */
-	hBitmap = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
-
+	HBITMAP	hBitmap=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(himlMenu,hBitmap,NULL);
 
 	/* <---- Associate menu items with a particular image ----> */
