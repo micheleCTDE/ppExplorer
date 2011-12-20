@@ -76,25 +76,20 @@ void CDialogSettings::LoadXMLSettings(MSXML2::IXMLDOMNode *pDialogNode)
 	{
 		long lChildrenNum;
 		pChildrenNodes->get_length(&lChildrenNum);
-
 		for (int i=0; i<lChildrenNum; i++)
 		{
-			MSXML2::IXMLDOMNode *pNode = NULL;
-			pChildrenNodes->get_item(i, &pNode);
-
+			MSXML2::IXMLDOMNode *pNode;
+			pChildrenNodes->get_item(i,&pNode);
 			if (pNode)
 			{
 				LoadChildrenXMLSettings(pNode);
-
-				NXMLSettings::ReleaseNode(&pNode);
+				ReleasePointer<MSXML2::IXMLDOMNode>(pNode);
 			}
 		}
-
-		NXMLSettings::ReleaseNodeList(&pChildrenNodes);
+		ReleasePointer<MSXML2::IXMLDOMNodeList>(pChildrenNodes);
 	}
-
 	//Load completed
-	m_bStateSaved = TRUE;
+	m_bStateSaved=TRUE;
 }
 
 /* No extra values are saved or loaded by default.
@@ -150,30 +145,23 @@ void CDialogSettings::LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode)
 
 void CDialogSettings::DecodeNodeAttributes(MSXML2::IXMLDOMNode *pNode)
 {
-	MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
+	MSXML2::IXMLDOMNamedNodeMap	*am;
 	pNode->get_attributes(&am);
-
 	if(am)
 	{
 		long lAttribNum;
 		am->get_length(&lAttribNum);
-
 		for (int i=0; i<lAttribNum; i++)
 		{
 			BSTR bAttribName, bAttribVal;
-			MSXML2::IXMLDOMNode *pAttribNode = NULL;
-
+			MSXML2::IXMLDOMNode *pAttribNode;
 			am->get_item(i,&pAttribNode);
-
 			pAttribNode->get_nodeName(&bAttribName);
 			pAttribNode->get_text(&bAttribVal);
-
 			DecodeXMLSettings(bAttribName,bAttribVal);
-
-			NXMLSettings::ReleaseNode(&pAttribNode);
+			ReleasePointer<MSXML2::IXMLDOMNode>(pAttribNode);
 		}
-
-		NXMLSettings::ReleaseNamedNodeMap(&am);
+		ReleasePointer<MSXML2::IXMLDOMNamedNodeMap>(am);
 	}
 }
 

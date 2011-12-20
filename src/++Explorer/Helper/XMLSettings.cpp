@@ -1,17 +1,3 @@
-/******************************************************************
- *
- * Project: Helper
- * File: XMLSettings.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * XML helper functions. Intended to be used when
- * reading from/writing to an XML file.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "XMLSettings.h"
 #include "Macros.h"
@@ -35,64 +21,27 @@ MSXML2::IXMLDOMDocument *NXMLSettings::DomFromCOM()
 void NXMLSettings::WriteStandardSetting(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pGrandparentNode,TCHAR *szElementName,
 																				TCHAR *szAttributeName,TCHAR *szAttributeValue)
 {
-	MSXML2::IXMLDOMElement		*pParentNode = NULL;
-	MSXML2::IXMLDOMAttribute	*pa = NULL;
-	MSXML2::IXMLDOMAttribute	*pa1 = NULL;
-	BSTR						bstr = NULL;
-	BSTR						bstr_wsntt = SysAllocString(L"\n\t\t");
-	VARIANT						var;
-
-	bstr = SysAllocString(szElementName);
-	pXMLDom->createElement(bstr,&pParentNode);
-	SysFreeString(bstr);
-	bstr = NULL;
-
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pParentNode);
-
-	/* This will form an attribute of the form:
-	name="AttributeName" */
-	bstr = SysAllocString(L"name");
-
-	var = NXMLSettings::VariantString(szAttributeName);
-
-	pXMLDom->createAttribute(bstr,&pa);
+	MSXML2::IXMLDOMElement *pParentNode;
+	pXMLDom->createElement(szElementName,&pParentNode);
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pParentNode);
+	VARIANT var=NXMLSettings::VariantString(szAttributeName);
+	MSXML2::IXMLDOMAttribute *pa;
+	pXMLDom->createAttribute(_T("name"),&pa);
 	pa->put_value(var);
-	pParentNode->setAttributeNode(pa,&pa1);
-	SysFreeString(bstr);
-	bstr = NULL;
-
-	if (pa1)
-	{
-		pa1->Release();
-		pa1 = NULL;
-	}
-
-	pa->Release();
-	pa = NULL;
+	pParentNode->setAttributeNode(pa,NULL);
+	ReleasePointer<MSXML2::IXMLDOMAttribute>(pa);
 	VariantClear(&var);
-
-	bstr = SysAllocString(szAttributeValue);
-	pParentNode->put_text(bstr);
-	SysFreeString(bstr);
-	bstr = NULL;
-
-	SysFreeString(bstr_wsntt);
-	bstr_wsntt = NULL;
-
-	NXMLSettings::AppendChildToParent(pParentNode,pGrandparentNode);
-
-	pParentNode->Release();
-	pParentNode = NULL;
+	pParentNode->put_text(szAttributeValue);
+	pGrandparentNode->appendChild(pParentNode,NULL);
+	ReleasePointer<MSXML2::IXMLDOMElement>(pParentNode);
 }
 
 VARIANT NXMLSettings::VariantString(const WCHAR *str)
 {
 	VARIANT	var;
-
 	VariantInit(&var);
-	V_BSTR(&var) = SysAllocString(str);
-	V_VT(&var) = VT_BSTR;
-
+	V_BSTR(&var)=SysAllocString(str);
+	V_VT(&var)=VT_BSTR;
 	return var;
 }
 
@@ -102,53 +51,21 @@ void NXMLSettings::AddWhiteSpaceToNode(MSXML2::IXMLDOMDocument* pDom,BSTR bstrWs
 	MSXML2::IXMLDOMNode	*pBuf;
 	pDom->createTextNode(bstrWs,&pws);
 	pNode->appendChild(pws,&pBuf);
-	if(pws)
-		pws->Release();
-	ReleaseNode(&pBuf);
+	ReleasePointer<MSXML2::IXMLDOMText>(pws);
+	ReleasePointer<MSXML2::IXMLDOMNode>(pBuf);
 }
 
-/* Helper function to append a child to a parent node. */
-void NXMLSettings::AppendChildToParent(MSXML2::IXMLDOMNode *pChild, MSXML2::IXMLDOMNode *pParent)
+void NXMLSettings::AddAttributeToNode(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode,
+																			const WCHAR *wszAttributeName,const WCHAR *wszAttributeValue)
 {
-	MSXML2::IXMLDOMNode	*pNode = NULL;
-
-	pParent->appendChild(pChild, &pNode);
-
-	if(pNode)
-		pNode->Release();
-
-	pNode = NULL;
-}
-
-void NXMLSettings::AddAttributeToNode(MSXML2::IXMLDOMDocument *pXMLDom,
-MSXML2::IXMLDOMElement *pParentNode,const WCHAR *wszAttributeName,
-const WCHAR *wszAttributeValue)
-{
-	MSXML2::IXMLDOMAttribute	*pa = NULL;
-	MSXML2::IXMLDOMAttribute	*pa1 = NULL;
-	BSTR						bstr = NULL;
-	VARIANT						var;
-
-	bstr = SysAllocString(wszAttributeName);
-
-	var = VariantString(wszAttributeValue);
-
+	BSTR bstr=SysAllocString(wszAttributeName);
+	VARIANT var=VariantString(wszAttributeValue);
+	MSXML2::IXMLDOMAttribute *pa;
 	pXMLDom->createAttribute(bstr,&pa);
 	pa->put_value(var);
-	pParentNode->setAttributeNode(pa,&pa1);
-
+	pParentNode->setAttributeNode(pa,NULL);
+	ReleasePointer<MSXML2::IXMLDOMAttribute>(pa);
 	SysFreeString(bstr);
-	bstr = NULL;
-
-	if(pa1)
-	{
-		pa1->Release();
-		pa1 = NULL;
-	}
-
-	pa->Release();
-	pa = NULL;
-
 	VariantClear(&var);
 }
 
@@ -165,47 +82,22 @@ void NXMLSettings::AddStringListToNode(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::
 		NXMLSettings::AddAttributeToNode(pXMLDom,pTempNode,szNodeName,str.c_str());
 	}
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t\t"),pParentNode);
-	NXMLSettings::AppendChildToParent(pTempNode, pParentNode);
-	pTempNode->Release();
+	pParentNode->appendChild(pTempNode,NULL);
+	ReleasePointer<MSXML2::IXMLDOMElement>(pTempNode);
 }
 
 void NXMLSettings::CreateElementNode(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement **pParentNode,
-																		 MSXML2::IXMLDOMElement *pGrandparentNode,const WCHAR *szElementName,
-const WCHAR *szAttributeName)
+																		 MSXML2::IXMLDOMElement *pGrandparentNode,const WCHAR *szElementName,const WCHAR *szAttributeName)
 {
-	MSXML2::IXMLDOMAttribute	*pa = NULL;
-	MSXML2::IXMLDOMAttribute	*pa1 = NULL;
-	BSTR						bstr = NULL;
-	VARIANT						var;
-
-	bstr = SysAllocString(szElementName);
-	pXMLDom->createElement(bstr,pParentNode);
-	SysFreeString(bstr);
-	bstr = NULL;
-
-	bstr = SysAllocString(L"name");
-
-	var = VariantString(szAttributeName);
-
-	pXMLDom->createAttribute(bstr,&pa);
+	pXMLDom->createElement(BSTR(szElementName),pParentNode);
+	VARIANT var=VariantString(szAttributeName);
+	MSXML2::IXMLDOMAttribute *pa;
+	pXMLDom->createAttribute(_T("name"),&pa);
 	pa->put_value(var);
-	(*pParentNode)->setAttributeNode(pa,&pa1);
-
-	SysFreeString(bstr);
-	bstr = NULL;
-
-	if (pa1)
-	{
-		pa1->Release();
-		pa1 = NULL;
-	}
-
-	pa->Release();
-	pa = NULL;
-
+	(*pParentNode)->setAttributeNode(pa,NULL);
+	ReleasePointer<MSXML2::IXMLDOMAttribute>(pa);
 	VariantClear(&var);
-
-	AppendChildToParent(*pParentNode,pGrandparentNode);
+	pGrandparentNode->appendChild(*pParentNode,NULL);
 }
 
 WCHAR *NXMLSettings::EncodeBoolValue(BOOL bValue)
@@ -234,41 +126,5 @@ WCHAR *NXMLSettings::EncodeIntValue(int iValue)
 int NXMLSettings::DecodeIntValue(WCHAR *wszValue)
 {
 	return _wtoi(wszValue);
-}
-
-void NXMLSettings::ReleaseDOMElement(MSXML2::IXMLDOMElement **ppDOMElement)
-{
-	if (ppDOMElement && *ppDOMElement)
-	{
-		(*ppDOMElement)->Release();
-		*ppDOMElement = NULL;
-	}
-}
-
-void NXMLSettings::ReleaseNode(MSXML2::IXMLDOMNode **ppNode)
-{
-	if (ppNode && *ppNode)
-	{
-		(*ppNode)->Release();
-		*ppNode = NULL;
-	}
-}
-
-void NXMLSettings::ReleaseNodeList(MSXML2::IXMLDOMNodeList **ppNodeList)
-{
-	if (ppNodeList && *ppNodeList)
-	{
-		(*ppNodeList)->Release();
-		*ppNodeList = NULL;
-	}
-}
-
-void NXMLSettings::ReleaseNamedNodeMap(MSXML2::IXMLDOMNamedNodeMap **ppNamedNodeMap)
-{
-	if (ppNamedNodeMap && *ppNamedNodeMap)
-	{
-		(*ppNamedNodeMap)->Release();
-		*ppNamedNodeMap = NULL;
-	}
 }
 
