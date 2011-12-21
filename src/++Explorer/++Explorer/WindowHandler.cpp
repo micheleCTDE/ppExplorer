@@ -157,24 +157,16 @@ void Explorerplusplus::CreateMainControls(void)
 void Explorerplusplus::CreateMainToolbar(void)
 {
 	m_hMainToolbar=CreateToolbar(m_hMainRebar,MainToolbarStyles,
-								 TBSTYLE_EX_MIXEDBUTTONS|TBSTYLE_EX_DRAWDDARROWS|
-								 TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS);
+															 TBSTYLE_EX_MIXEDBUTTONS|TBSTYLE_EX_DRAWDDARROWS|
+															 TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS);
 
 	int cx=TOOLBAR_IMAGE_SIZE_SMALL_X;
 	int cy=TOOLBAR_IMAGE_SIZE_SMALL_Y;
-
 	SendMessage(m_hMainToolbar,TB_SETBITMAPSIZE,0,MAKELONG(cx,cy));	
 	SendMessage(m_hMainToolbar,TB_BUTTONSTRUCTSIZE,(WPARAM)sizeof(TBBUTTON),0);
 	SendMessage(m_hMainToolbar,TB_SETIMAGELIST,0,(LPARAM)m_himlToolbarSmall);
-
 	AddStringsToMainToolbar();
 	InsertToolbarButtons();
-
-	TBSAVEPARAMS tbSave;
-	tbSave.hkr=HKEY_CURRENT_USER;
-	tbSave.pszSubKey=REG_SETTINGS_KEY;
-	tbSave.pszValueName=_T("ToolbarState");
-	SendMessage(m_hMainToolbar,TB_SAVERESTORE,FALSE,(LPARAM)&tbSave);
 }
 
 void Explorerplusplus::CreateAddressBar(void)

@@ -1614,7 +1614,6 @@ void Explorerplusplus::SaveAllSettings(void)
 		pLoadSave=new CLoadSaveXML(this,FALSE);
 	else
 		pLoadSave=new CLoadSaveRegistry(this);
-
 	pLoadSave->SaveGenericSettings();
 	pLoadSave->SaveTabs();
 	pLoadSave->SaveDefaultColumns();
@@ -1623,6 +1622,5 @@ void Explorerplusplus::SaveAllSettings(void)
 	pLoadSave->SaveToolbarInformation();
 	pLoadSave->SaveColorRules();
 	pLoadSave->SaveState();
-
 	delete pLoadSave;
 }

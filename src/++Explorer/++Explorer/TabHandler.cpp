@@ -40,16 +40,13 @@ int Explorerplusplus::GenerateUniqueTabId(void)
 	return -1;
 }
 
-HRESULT Explorerplusplus::CreateNewTab(TCHAR *TabDirectory,InitialSettings_t *pSettings,
-											BOOL bSwitchToNewTab,int *pTabObjectIndex)
+HRESULT Explorerplusplus::CreateNewTab(TCHAR *TabDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex)
 {
 	// Expand the path (in the event that it contains embedded environment variables)
 	TCHAR szExpandedPath[MAX_PATH];
 	BOOL bRet=MyExpandEnvironmentStrings(TabDirectory,szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
 	if (!bRet)
-	{
 		StringCchCopy(szExpandedPath,SIZEOF_ARRAY(szExpandedPath),TabDirectory);
-	}
 
 	LPITEMIDLIST pidl;
 	if (!SUCCEEDED(GetIdlFromParsingName(szExpandedPath,&pidl)))
@@ -863,9 +860,7 @@ HRESULT Explorerplusplus::RestoreTabs(CLoadSave *pLoadSave)
 		}
 	}
 	else
-	{
 		nTabsCreated=pLoadSave->LoadPreviousTabs();
-	}
 
 	if (nTabsCreated==0)
 	{

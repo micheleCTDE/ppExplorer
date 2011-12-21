@@ -132,53 +132,36 @@ void Explorerplusplus::ValidateSingleColumnSet(int iColumnSet,std::list<Column_t
 
 void Explorerplusplus::ApplyToolbarSettings(void)
 {
-	BOOL bVisible = FALSE;
-	int i = 0;
-
-	/* Set the state of the toolbars contained within
-	the main rebar. */
-	for(i = 0;i < NUM_MAIN_TOOLBARS;i++)
+	for (int i=0; i<NUM_MAIN_TOOLBARS; i++)
 	{
-		switch(m_ToolbarInformation[i].wID)
+		bool bVisible=false;
+		switch (m_ToolbarInformation[i].wID)
 		{
-		case ID_MAINTOOLBAR:
-			bVisible = m_bShowMainToolbar;
+			case ID_MAINTOOLBAR:
+				bVisible=m_bShowMainToolbar;  //MICHELE -> fare struct for toolbar info + show toolbar flag
 			break;
 
-		case ID_ADDRESSTOOLBAR:
-			bVisible = m_bShowAddressBar;
+			case ID_ADDRESSTOOLBAR:
+				bVisible=m_bShowAddressBar;
 			break;
 
-		case ID_BOOKMARKSTOOLBAR:
-			bVisible = m_bShowBookmarksToolbar;
+			case ID_BOOKMARKSTOOLBAR:
+				bVisible=m_bShowBookmarksToolbar;
 			break;
 
-		case ID_DRIVESTOOLBAR:
-			bVisible = m_bShowDrivesToolbar;
+			case ID_DRIVESTOOLBAR:
+				bVisible=m_bShowDrivesToolbar;
 			break;
 
-		case ID_APPLICATIONSTOOLBAR:
-			bVisible = m_bShowApplicationToolbar;
+			case ID_APPLICATIONSTOOLBAR:
+				bVisible=m_bShowApplicationToolbar;
 			break;
 		}
-
-		if(!bVisible)
-			AddStyleToToolbar(&m_ToolbarInformation[i].fStyle,RBBS_HIDDEN);
+		if (!bVisible)
+			m_ToolbarInformation[i].fStyle|=RBBS_HIDDEN;
+		if (m_bLockToolbars)
+			m_ToolbarInformation[i].fStyle|=RBBS_NOGRIPPER;
 	}
-
-	if(m_bLockToolbars)
-	{
-		for(i = 0;i < NUM_MAIN_TOOLBARS;i++)
-		{
-			AddStyleToToolbar(&m_ToolbarInformation[i].fStyle,RBBS_NOGRIPPER);
-		}
-	}
-}
-
-void Explorerplusplus::AddStyleToToolbar(UINT *fStyle,UINT fStyleToAdd)
-{
-	if((*fStyle & fStyleToAdd) != fStyleToAdd)
-		*fStyle |= fStyleToAdd;
 }
 
 void Explorerplusplus::AdjustFolderPanePosition(void)

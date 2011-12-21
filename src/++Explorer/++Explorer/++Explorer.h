@@ -503,7 +503,6 @@ private:
 	void					ValidateColumns(void);
 	void					ValidateSingleColumnSet(int iColumnSet,std::list<Column_t> &ColumnList);
 	void					ApplyToolbarSettings(void);
-	void					AddStyleToToolbar(UINT *fStyle,UINT fStyleToAdd);
 	void					SetDefaultValues(void);
 	void					SaveTabSettingsToRegistry(void);
 	int						LoadTabSettingsFromRegistry(void);

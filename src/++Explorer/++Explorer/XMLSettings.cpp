@@ -141,199 +141,152 @@ void Explorerplusplus::SaveGenericSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom
 
 int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 {
-	MSXML2::IXMLDOMNodeList		*pNodes = NULL;
-	MSXML2::IXMLDOMNode			*pNode = NULL;
-	MSXML2::IXMLDOMNode			*pColumnsNode = NULL;
-	MSXML2::IXMLDOMNode			*pColumnNode = NULL;
-	MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
-	MSXML2::IXMLDOMNode			*pChildNode = NULL;
-	BSTR						bstrName;
-	BSTR						bstrValue;
-	BSTR						bstr = NULL;
-	HRESULT						hr;
-	InitialSettings_t			*pSettings = NULL;
-	TCHAR						**szDirectory = NULL;
-	std::list<Column_t>			RealFolderColumnList;
-	std::list<Column_t>			MyComputerColumnList;
-	std::list<Column_t>			ControlPanelColumnList;
-	std::list<Column_t>			PrintersColumnList;
-	std::list<Column_t>			NetworkConnectionsColumnList;
-	std::list<Column_t>			MyNetworkPlacesColumnList;
-	long						length;
-	long						lChildNodes;
-	long						j = 0;
-	int							nTabsCreated = 0;
+	if (!pXMLDom)
+		return 0;
 
-	if(pXMLDom == NULL)
-		goto clean;
+	// Toolbar information
+	MSXML2::IXMLDOMNodeList	*pNodes;
+	MSXML2::IXMLDOMNode *pNode;
+	pXMLDom->selectNodes(_T("//Tabs/*"),&pNodes);
+	if (!pNodes)
+		return 0;
+	long nTabs;
+	int nTabsCreated=0;
+	pNodes->get_length(&nTabs);
 
-	bstr = SysAllocString(L"//Tabs/*");
-	pXMLDom->selectNodes(bstr,&pNodes);
+	InitialSettings_t *pSettings=(InitialSettings_t*)malloc(sizeof(InitialSettings_t)*nTabs);
+	TCHAR **szDirectory=(TCHAR**)malloc(sizeof(TCHAR*)*nTabs);
+	for (long i=0; i<nTabs; i++)
+		szDirectory[i]=(TCHAR*)malloc(MAX_PATH*sizeof(TCHAR));
 
-	if(!pNodes)
+	std::list<Column_t>	RealFolderColumnList;
+	std::list<Column_t>	MyComputerColumnList;
+	std::list<Column_t>	ControlPanelColumnList;
+	std::list<Column_t>	PrintersColumnList;
+	std::list<Column_t>	NetworkConnectionsColumnList;
+	std::list<Column_t>	MyNetworkPlacesColumnList;
+	for (long i=0; i<nTabs; i++)
 	{
-		goto clean;
-	}
-	else
-	{
-		pNodes->get_length(&length);
-		szDirectory = (TCHAR **)malloc(sizeof(TCHAR *) * length);
+		RealFolderColumnList.clear();
+		MyComputerColumnList.clear();
+		ControlPanelColumnList.clear();
+		PrintersColumnList.clear();
+		NetworkConnectionsColumnList.clear();
+		MyNetworkPlacesColumnList.clear();
 
-		for(long i = 0; i < length; i++)
-			szDirectory[i] = (TCHAR *)malloc(MAX_PATH * sizeof(TCHAR));
-
-		pSettings = (InitialSettings_t *)malloc(sizeof(InitialSettings_t) * length);
-
-		for(long i = 0;i < length;i++)
+		pNodes->get_item(i,&pNode);
+		if (pNode)
 		{
-			/* This should never fail, as the number
-			of nodes has already been counted (so
-			they must exist). */
-			hr = pNodes->get_item(i,&pNode);
-
-			RealFolderColumnList.clear();
-			MyComputerColumnList.clear();
-			ControlPanelColumnList.clear();
-			PrintersColumnList.clear();
-			NetworkConnectionsColumnList.clear();
-			MyNetworkPlacesColumnList.clear();
-
-			if(SUCCEEDED(hr))
+			MSXML2::IXMLDOMNamedNodeMap	*am;
+			pNode->get_attributes(&am);
+			if (am)
 			{
-				hr = pNode->get_attributes(&am);
-
-				if(SUCCEEDED(hr))
+				// Tab attributes
+				long lAttribNum;
+				am->get_length(&lAttribNum);
+				for (long j=0; j<lAttribNum; j++)
 				{
-					/* Retrieve the total number of attributes
-					attached to this node. */
-					am->get_length(&lChildNodes);
+					BSTR bAttribName, bAttribVal;
+					MSXML2::IXMLDOMNode *pAttribNode;
+					am->get_item(j,&pAttribNode);
+					pAttribNode->get_nodeName(&bAttribName);
+					pAttribNode->get_text(&bAttribVal);
 
-					/* For each tab, the first attribute will just be
-					a tab number (0,1,2...). This number can be safely
-					ignored. */
-					for(j = 1;j < lChildNodes;j++)
-					{
-						am->get_item(j,&pChildNode);
+					if(lstrcmp(bAttribName,L"Directory")==0)
+						StringCchCopy(szDirectory[i],MAX_PATH,bAttribVal);
+					else if (lstrcmp(bAttribName,_T("ApplyFilter"))==0)
+						pSettings[i].bApplyFilter=(lstrcmp(bAttribVal,_T("1"))==0);
+					else if (lstrcmp(bAttribName,_T("AutoArrange"))==0)
+						pSettings[i].bAutoArrange=(lstrcmp(bAttribVal,_T("1"))==0);
+					else if (lstrcmp(bAttribName,_T("FilterCaseSensitive"))==0)
+						pSettings[i].bFilterCaseSensitive=(lstrcmp(bAttribVal,_T("1"))==0);
+					else if (lstrcmp(bAttribName,_T("FilterPattern"))==0)
+						StringCchCopy(pSettings[i].szFilterPattern,SIZEOF_ARRAY(pSettings[i].szFilterPattern),bAttribVal);
+					else if (lstrcmp(bAttribName,_T("FilterUseRegex"))==0)
+						pSettings[i].bFilterUseRegex=(lstrcmp(bAttribVal,_T("1"))==0);
+					else if (lstrcmp(bAttribName,_T("FilterUseStarPattern"))==0)
+						pSettings[i].bFilterUseStarPattern=(lstrcmp(bAttribVal,_T("1"))==0);
+					else if (lstrcmp(bAttribName,_T("SortAscending"))==0)
+						pSettings[i].bSortAscending=(lstrcmp(bAttribVal,_T("1"))==0);
+					else if (lstrcmp(bAttribName,_T("SortMode"))==0)
+						pSettings[i].SortMode=_wtoi(bAttribVal);
+					else if (lstrcmp(bAttribName,_T("ViewMode"))==0)
+						pSettings[i].ViewMode=_wtoi(bAttribVal);					
 
-						/* Element name. */
-						pChildNode->get_nodeName(&bstrName);
+					ReleasePointer<MSXML2::IXMLDOMNode>(pAttribNode);
+				}
+				ReleasePointer<MSXML2::IXMLDOMNamedNodeMap>(am);
 
-						/* Element value. */
-						pChildNode->get_text(&bstrValue);
-
-						if(lstrcmp(bstrName,L"Directory") == 0)
-							StringCchCopy(szDirectory[i],MAX_PATH,bstrValue);
-						else
-						{
-							if (lstrcmp(bstrName,_T("ApplyFilter"))==0)
-								pSettings->bApplyFilter=(lstrcmp(bstrValue,_T("1"))==0);
-							else if (lstrcmp(bstrName,_T("AutoArrange"))==0)
-								pSettings->bAutoArrange=(lstrcmp(bstrValue,_T("1"))==0);
-							else if (lstrcmp(bstrName,_T("FilterCaseSensitive"))==0)
-								pSettings->bFilterCaseSensitive=(lstrcmp(bstrValue,_T("1"))==0);
-							else if (lstrcmp(bstrName,_T("FilterPattern"))==0)
-								StringCchCopy(pSettings->szFilterPattern,SIZEOF_ARRAY(pSettings->szFilterPattern),bstrValue);
-							else if (lstrcmp(bstrName,_T("FilterUseRegex"))==0)
-								pSettings->bFilterUseRegex=(lstrcmp(bstrValue,_T("1"))==0);
-							else if (lstrcmp(bstrName,_T("FilterUseStarPattern"))==0)
-								pSettings->bFilterUseStarPattern=(lstrcmp(bstrValue,_T("1"))==0);
-							else if (lstrcmp(bstrName,_T("SortAscending"))==0)
-								pSettings->bSortAscending=(lstrcmp(bstrValue,_T("1"))==0);
-							else if (lstrcmp(bstrName,_T("SortMode"))==0)
-								pSettings->SortMode=_wtoi(bstrValue);
-							else if (lstrcmp(bstrName,_T("ViewMode"))==0)
-								pSettings->ViewMode=_wtoi(bstrValue);						
-						}
-					}
-
-					hr = pNode->get_firstChild(&pColumnsNode);
-
-					if(hr == S_OK)
-					{
-						hr = pColumnsNode->get_nextSibling(&pColumnsNode);
-
-						if(hr == S_OK)
-						{
-							hr = pColumnsNode->get_firstChild(&pColumnNode);
-
-							if(hr == S_OK)
+				// Tab columns
+				MSXML2::IXMLDOMNode	*pColumnsNode1, *pColumnsNode2;
+				pNode->get_firstChild(&pColumnsNode1);
+				if (pColumnsNode1 && pColumnsNode1->get_nextSibling(&pColumnsNode2))
+					if (pColumnsNode2 && pColumnsNode2->get_firstChild(&pColumnsNode1))
+						if (pColumnsNode1 && pColumnsNode1->get_nextSibling(&pColumnsNode2))
+							if (pColumnsNode2)
 							{
-								pColumnNode->get_nextSibling(&pColumnNode);
-
 								std::list<Column_t> Column;
 								int iColumnType;
-
-								while(pColumnNode != NULL)
+								while (pColumnsNode2)
 								{
-									iColumnType = LoadColumnFromXML(pColumnNode,&Column);
-
-									switch(iColumnType)
+									iColumnType=LoadColumnFromXML(pColumnsNode2,&Column);
+									switch (iColumnType)
 									{
-									case COLUMN_TYPE_GENERIC:
-										RealFolderColumnList = Column;
+										case COLUMN_TYPE_GENERIC:
+											RealFolderColumnList=Column;
 										break;
 
-									case COLUMN_TYPE_MYCOMPUTER:
-										MyComputerColumnList = Column;
+										case COLUMN_TYPE_MYCOMPUTER:
+											MyComputerColumnList=Column;
+											break;
+
+										case COLUMN_TYPE_CONTROLPANEL:
+											ControlPanelColumnList=Column;
 										break;
 
-									case COLUMN_TYPE_CONTROLPANEL:
-										ControlPanelColumnList = Column;
+										case COLUMN_TYPE_PRINTERS:
+											PrintersColumnList=Column;
 										break;
 
-									case COLUMN_TYPE_PRINTERS:
-										PrintersColumnList = Column;
+										case COLUMN_TYPE_NETWORK:
+											NetworkConnectionsColumnList=Column;
 										break;
 
-									case COLUMN_TYPE_NETWORK:
-										NetworkConnectionsColumnList = Column;
-										break;
-
-									case COLUMN_TYPE_NETWORKPLACES:
-										MyNetworkPlacesColumnList = Column;
+										case COLUMN_TYPE_NETWORKPLACES:
+											MyNetworkPlacesColumnList=Column;
 										break;
 									}
-
-									pColumnNode->get_nextSibling(&pColumnNode);
-									pColumnNode->get_nextSibling(&pColumnNode);
+									pColumnsNode2->get_nextSibling(&pColumnsNode1);
+									pColumnsNode1->get_nextSibling(&pColumnsNode2);
 								}
 							}
-						}
-					}
 
-					pSettings[i].pRealFolderColumnList = &RealFolderColumnList;
-					pSettings[i].pMyComputerColumnList = &MyComputerColumnList;
-					pSettings[i].pControlPanelColumnList = &ControlPanelColumnList;
-					pSettings[i].pPrintersColumnList = &PrintersColumnList;
-					pSettings[i].pNetworkConnectionsColumnList = &NetworkConnectionsColumnList;
-					pSettings[i].pMyNetworkPlacesColumnList = &MyNetworkPlacesColumnList;
+				pSettings[i].pRealFolderColumnList=&RealFolderColumnList;
+				pSettings[i].pMyComputerColumnList=&MyComputerColumnList;
+				pSettings[i].pControlPanelColumnList=&ControlPanelColumnList;
+				pSettings[i].pPrintersColumnList=&PrintersColumnList;
+				pSettings[i].pNetworkConnectionsColumnList=&NetworkConnectionsColumnList;
+				pSettings[i].pMyNetworkPlacesColumnList=&MyNetworkPlacesColumnList;
 
-					ValidateSingleColumnSet(VALIDATE_REALFOLDER_COLUMNS,*pSettings[i].pRealFolderColumnList);
-					ValidateSingleColumnSet(VALIDATE_CONTROLPANEL_COLUMNS,*pSettings[i].pControlPanelColumnList);
-					ValidateSingleColumnSet(VALIDATE_MYCOMPUTER_COLUMNS,*pSettings[i].pMyComputerColumnList);
-					ValidateSingleColumnSet(VALIDATE_PRINTERS_COLUMNS,*pSettings[i].pPrintersColumnList);
-					ValidateSingleColumnSet(VALIDATE_NETWORKCONNECTIONS_COLUMNS,*pSettings[i].pNetworkConnectionsColumnList);
-					ValidateSingleColumnSet(VALIDATE_MYNETWORKPLACES_COLUMNS,*pSettings[i].pMyNetworkPlacesColumnList);
-				}
+				ValidateSingleColumnSet(VALIDATE_REALFOLDER_COLUMNS,*pSettings[i].pRealFolderColumnList);
+				ValidateSingleColumnSet(VALIDATE_CONTROLPANEL_COLUMNS,*pSettings[i].pControlPanelColumnList);
+				ValidateSingleColumnSet(VALIDATE_MYCOMPUTER_COLUMNS,*pSettings[i].pMyComputerColumnList);
+				ValidateSingleColumnSet(VALIDATE_PRINTERS_COLUMNS,*pSettings[i].pPrintersColumnList);
+				ValidateSingleColumnSet(VALIDATE_NETWORKCONNECTIONS_COLUMNS,*pSettings[i].pNetworkConnectionsColumnList);
+				ValidateSingleColumnSet(VALIDATE_MYNETWORKPLACES_COLUMNS,*pSettings[i].pMyNetworkPlacesColumnList);
 			}
-
-			hr = CreateNewTab(szDirectory[i],&pSettings[i],TRUE,NULL);
-
-			if(hr == S_OK)
+			if (CreateNewTab(szDirectory[i],&pSettings[i],TRUE,NULL)==S_OK)
 				nTabsCreated++;
 
-			pNode->Release();
-			pNode = NULL;
-		}
-
-		free(pSettings);
+			ReleasePointer<MSXML2::IXMLDOMNode>(pNode);
+		}	
 	}
+	ReleasePointer<MSXML2::IXMLDOMNodeList>(pNodes);
 
-clean:
-	if (bstr) SysFreeString(bstr);
-	if (pNodes) pNodes->Release();
-	if (pNode) pNode->Release();
-
+	for (long i=0; i<nTabs; i++)
+		free(szDirectory[i]);
+	free(szDirectory);
+	free(pSettings);
 	return nTabsCreated;
 }
 
@@ -388,7 +341,7 @@ void Explorerplusplus::SaveTabSettingsToXMLnternal(MSXML2::IXMLDOMDocument *pXML
 		SaveColumnToXML(pXMLDom,pColumnsNode,&ce.PrintersColumnList,_T("Printers"),TAB_INDENT);
 		SaveColumnToXML(pXMLDom,pColumnsNode,&ce.NetworkConnectionsColumnList,_T("Network"),TAB_INDENT);
 		SaveColumnToXML(pXMLDom,pColumnsNode,&ce.MyNetworkPlacesColumnList,_T("NetworkPlaces"),TAB_INDENT);
-
+		NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t\t"),pParentNode);
 		NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t\t"),pColumnsNode);
 		pParentNode->appendChild(pColumnsNode,NULL);
 		NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pParentNode);
@@ -968,15 +921,14 @@ void Explorerplusplus::LoadToolbarInformationFromXML(MSXML2::IXMLDOMDocument *pX
 
 	// Toolbar information
 	MSXML2::IXMLDOMNodeList	*pNodes;
+	MSXML2::IXMLDOMNode *pNode;
 	pXMLDom->selectNodes(_T("//Toolbars/Toolbar"),&pNodes);
 	if (!pNodes)
 		return;
-
 	long nToolbar;
 	pNodes->get_length(&nToolbar);
 	for (long i=0; i<nToolbar; i++)
 	{
-		MSXML2::IXMLDOMNode *pNode;
 		pNodes->get_item(i,&pNode);
 		if (pNode)
 		{
@@ -1008,54 +960,52 @@ void Explorerplusplus::LoadToolbarInformationFromXML(MSXML2::IXMLDOMDocument *pX
 			ReleasePointer<MSXML2::IXMLDOMNode>(pNode);
 		}	
 	}
+	ReleasePointer<MSXML2::IXMLDOMNodeList>(pNodes);
 
 	// Main toolbar buttons
-/*	case HASH_TOOLBARSTATE:
+	m_tbInitial.clear();
+	pXMLDom->selectNodes(_T("//Toolbars/MainToolbarButtons"),&pNodes);
+	if (!pNodes)
+		return;
+	pNodes->get_item(0,&pNode);
+	if (pNode)
+	{
+		MSXML2::IXMLDOMNamedNodeMap	*am;
+		pNode->get_attributes(&am);
+		if (am)
 		{
-			MSXML2::IXMLDOMNode	*pChildNode = NULL;
-			MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
-			ToolbarButton_t	tb;
-			BSTR		bstrName;
-			BSTR		bstrValue;
-
-			m_tbInitial.clear();
-
-			pNode->get_attributes(&am);
-
-			long lChildNodes;
-			long j = 0;
-
-			// Retrieve the total number of attributes attached to this node
-			am->get_length(&lChildNodes);
-
-			for(j = 1;j < lChildNodes;j++)
+			long lAttribNum;
+			am->get_length(&lAttribNum);
+			for (long i=0; i<lAttribNum; i++)
 			{
-				am->get_item(j, &pChildNode);
+				BSTR bAttribName, bAttribVal;
+				MSXML2::IXMLDOMNode *pAttribNode;
+				am->get_item(i,&pAttribNode);
+				pAttribNode->get_nodeName(&bAttribName);
+				pAttribNode->get_text(&bAttribVal);
 
-				// Element name
-				pChildNode->get_nodeName(&bstrName);
-
-				// Element value
-				pChildNode->get_text(&bstrValue);
-
-				if(lstrcmpi(bstrValue,L"Separator") == 0)
-					tb.iItemID = TOOLBAR_SEPARATOR;
-				else if(lstrcmpi(bstrValue,L"Back") == 0)
-					tb.iItemID = TOOLBAR_BACK;
-				else if(lstrcmpi(bstrValue,L"Forward") == 0)
-					tb.iItemID = TOOLBAR_FORWARD;
-				else if(lstrcmpi(bstrValue,L"Views") == 0)
-					tb.iItemID = TOOLBAR_VIEWS;
-				else if(lstrcmpi(bstrValue,L"Apply Filter") == 0)
-					tb.iItemID = TOOLBAR_APPLYFILTER;
-				else if(lstrcmpi(bstrValue,L"Show Command Prompt") == 0)
-					tb.iItemID = TOOLBAR_SHOWCOMMANDPROMPT;
+				ToolbarButton_t tb;
+				if (lstrcmpi(bAttribVal,_T("Separator"))==0)
+					tb.iItemID=TOOLBAR_SEPARATOR;
+				else if (lstrcmpi(bAttribVal,_T("Back"))==0)
+					tb.iItemID=TOOLBAR_BACK;
+				else if (lstrcmpi(bAttribVal,_T("Forward"))==0)
+					tb.iItemID=TOOLBAR_FORWARD;
+				else if (lstrcmpi(bAttribVal,_T("Views"))==0)
+					tb.iItemID=TOOLBAR_VIEWS;
+				else if (lstrcmpi(bAttribVal,_T("Apply Filter"))==0)
+					tb.iItemID=TOOLBAR_APPLYFILTER;
+				else if (lstrcmpi(bAttribVal,_T("Show Command Prompt"))==0)
+					tb.iItemID=TOOLBAR_SHOWCOMMANDPROMPT;
 
 				m_tbInitial.push_back(tb);
+				ReleasePointer<MSXML2::IXMLDOMNode>(pAttribNode);
 			}
+			ReleasePointer<MSXML2::IXMLDOMNamedNodeMap>(am);
 		}
-		break;
-*/
+		ReleasePointer<MSXML2::IXMLDOMNode>(pNode);
+	}
+	ReleasePointer<MSXML2::IXMLDOMNodeList>(pNodes);
 }
 
 void Explorerplusplus::SaveToolbarInformationToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot)
@@ -1073,12 +1023,11 @@ void Explorerplusplus::SaveToolbarInformationToXML(MSXML2::IXMLDOMDocument *pXML
 	{
 		NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pe);
 		SendMessage(m_hMainRebar,RB_GETBANDINFO,i,(LPARAM)&rbi);
-		TCHAR szNodeName[32];
-		wsprintf(szNodeName,_T("%d"),i);
-		NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("Toolbar"),szNodeName);
+		pXMLDom->createElement(_T("Toolbar"),&pParentNode);
 		NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("id"),rbi.wID);
 		NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("Style"),rbi.fStyle);
 		NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("Length"),rbi.cx);
+		pe->appendChild(pParentNode,NULL);
 		ReleasePointer<MSXML2::IXMLDOMElement>(pParentNode);
 	}
 
