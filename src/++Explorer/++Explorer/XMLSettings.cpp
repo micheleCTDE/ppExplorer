@@ -58,14 +58,51 @@ void Explorerplusplus::LoadGenericSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLD
 		{
 			long lAttribNum;
 			am->get_length(&lAttribNum);
-			for (int i=0; i<lAttribNum; i++)
+			for (long i=0; i<lAttribNum; i++)
 			{
 				BSTR bAttribName, bAttribVal;
 				MSXML2::IXMLDOMNode *pAttribNode;
 				am->get_item(i,&pAttribNode);
 				pAttribNode->get_nodeName(&bAttribName);
 				pAttribNode->get_text(&bAttribVal);
-				MapAttributeToValue(bAttribName,bAttribVal);
+
+				if (lstrcmpi(bAttribName,_T("DoubleClickBar"))==0)
+					m_DoubleClickBar=_wtoi(bAttribVal);
+				else if (lstrcmpi(bAttribName,_T("DoubleClickTab"))==0)
+					m_DoubleClickTab=_wtoi(bAttribVal);
+				else if (lstrcmpi(bAttribName,_T("LastSelectedTab"))==0)
+					m_iLastSelectedTab=_wtoi(bAttribVal);
+				else if (lstrcmpi(bAttribName,_T("LockToolbars"))==0)
+					m_bLockToolbars=_wtoi(bAttribVal);
+				else if (lstrcmpi(bAttribName,_T("MiddleClickBar"))==0)
+					m_MiddleClickBar=_wtoi(bAttribVal);
+				else if (lstrcmpi(bAttribName,_T("MiddleClickTab"))==0)
+					m_MiddleClickTab=_wtoi(bAttribVal);
+				else if (lstrcmpi(bAttribName,_T("NewTabDirectory"))==0)
+					StringCchCopy(m_DefaultTabDirectory,SIZEOF_ARRAY(m_DefaultTabDirectory),bAttribVal);
+				else if (lstrcmpi(bAttribName,_T("OneClickActivate"))==0)
+					m_bOneClickActivate=(lstrcmp(bAttribVal,_T("1"))==0);
+				else if (lstrcmpi(bAttribName,_T("OneClickActivateHoverTime"))==0)
+					m_OneClickActivateHoverTime=_wtoi(bAttribVal);
+				else if (lstrcmpi(bAttribName,_T("ReplaceExplorerMode"))==0)
+					m_ReplaceExplorerMode=(ReplaceExplorerModes_t)(_wtoi(bAttribVal));
+				else if (lstrcmpi(bAttribName,_T("ShowAddressBar"))==0)
+					m_bShowAddressBar=(lstrcmp(bAttribVal,_T("1"))==0);
+				else if (lstrcmpi(bAttribName,_T("ShowApplicationToolbar"))==0)
+					m_bShowApplicationToolbar=(lstrcmp(bAttribVal,_T("1"))==0);
+				else if (lstrcmpi(bAttribName,_T("ShowBookmarksToolbar"))==0)
+					m_bShowBookmarksToolbar=(lstrcmp(bAttribVal,_T("1"))==0);
+				else if (lstrcmpi(bAttribName,_T("ShowDrivesToolbar"))==0)
+					m_bShowDrivesToolbar=(lstrcmp(bAttribVal,_T("1"))==0);
+				else if (lstrcmpi(bAttribName,_T("ShowFolders"))==0)
+					m_bShowFolders=(lstrcmp(bAttribVal,_T("1"))==0);
+				else if (lstrcmpi(bAttribName,_T("ShowToolbar"))==0)
+					m_bShowMainToolbar=(lstrcmp(bAttribVal,_T("1"))==0);
+				else if (lstrcmpi(bAttribName,_T("SynchronizeTreeviewUNCPath"))==0)
+					m_bSynchronizeTreeviewUNCPath=(lstrcmp(bAttribVal,_T("1"))==0);
+				else if (lstrcmpi(bAttribName,_T("TreeViewWidth"))==0)
+					m_TreeViewWidth=_wtoi(bAttribVal);
+
 				ReleasePointer<MSXML2::IXMLDOMNode>(pAttribNode);
 			}
 			ReleasePointer<MSXML2::IXMLDOMNamedNodeMap>(am);
@@ -79,7 +116,6 @@ void Explorerplusplus::SaveGenericSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom
 {
 	MSXML2::IXMLDOMElement *pe;
 	pXMLDom->createElement(_T("Settings"),&pe);
-
 	NXMLSettings::AddIntAttribute(pXMLDom,pe,_T("DoubleClickBar"),m_DoubleClickBar);
 	NXMLSettings::AddIntAttribute(pXMLDom,pe,_T("DoubleClickTab"),m_DoubleClickTab);
 	NXMLSettings::AddIntAttribute(pXMLDom,pe,_T("LastSelectedTab"),m_iLastSelectedTab);
@@ -98,29 +134,6 @@ void Explorerplusplus::SaveGenericSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom
 	NXMLSettings::AddBoolAttribute(pXMLDom,pe,_T("ShowToolbar"),m_bShowMainToolbar);
 	NXMLSettings::AddBoolAttribute(pXMLDom,pe,_T("SynchronizeTreeviewUNCPath"),m_bSynchronizeTreeviewUNCPath);
 	NXMLSettings::AddIntAttribute(pXMLDom,pe,_T("TreeViewWidth"),m_TreeViewWidth);
-
-// MICHELE : da sistemare
-/*	MSXML2::IXMLDOMElement *pParentNode;
-	NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("Setting"),_T("ToolbarState"));
-	int nButtons=(int)SendMessage(m_hMainToolbar,TB_BUTTONCOUNT,0,0);
-	for (int i=0; i<nButtons; i++)
-	{
-		TBBUTTON tbButton;
-		SendMessage(m_hMainToolbar,TB_GETBUTTON,i,(LPARAM)&tbButton);
-		int idCommand;
-		if (tbButton.idCommand==0)
-			idCommand=TOOLBAR_SEPARATOR;
-		else
-			idCommand=tbButton.idCommand;
-		TCHAR szButtonAttributeName[32];
-		StringCchPrintf(szButtonAttributeName,SIZEOF_ARRAY(szButtonAttributeName),_T("Button%d"),i);
-		TCHAR szButtonName[256];
-		LoadString(GetModuleHandle(0),LookupToolbarButtonTextID(idCommand),szButtonName,SIZEOF_ARRAY(szButtonName));
-		NXMLSettings::AddAttribute(pXMLDom,pParentNode,szButtonAttributeName,szButtonName);
-	}
-	ReleasePointer<MSXML2::IXMLDOMElement>(pParentNode);
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szTabs,pe);
-*/
 	pRoot->appendChild(pe,NULL);
 	ReleasePointer<MSXML2::IXMLDOMElement>(pe);
 	SaveWindowPositionToXML(pXMLDom,pRoot);
@@ -164,13 +177,10 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 	else
 	{
 		pNodes->get_length(&length);
-
 		szDirectory = (TCHAR **)malloc(sizeof(TCHAR *) * length);
 
 		for(long i = 0; i < length; i++)
-		{
 			szDirectory[i] = (TCHAR *)malloc(MAX_PATH * sizeof(TCHAR));
-		}
 
 		pSettings = (InitialSettings_t *)malloc(sizeof(InitialSettings_t) * length);
 
@@ -214,7 +224,26 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 						if(lstrcmp(bstrName,L"Directory") == 0)
 							StringCchCopy(szDirectory[i],MAX_PATH,bstrValue);
 						else
-							MapTabAttributeValue(bstrName,bstrValue,&pSettings[i]);
+						{
+							if (lstrcmp(bstrName,_T("ApplyFilter"))==0)
+								pSettings->bApplyFilter=(lstrcmp(bstrValue,_T("1"))==0);
+							else if (lstrcmp(bstrName,_T("AutoArrange"))==0)
+								pSettings->bAutoArrange=(lstrcmp(bstrValue,_T("1"))==0);
+							else if (lstrcmp(bstrName,_T("FilterCaseSensitive"))==0)
+								pSettings->bFilterCaseSensitive=(lstrcmp(bstrValue,_T("1"))==0);
+							else if (lstrcmp(bstrName,_T("FilterPattern"))==0)
+								StringCchCopy(pSettings->szFilterPattern,SIZEOF_ARRAY(pSettings->szFilterPattern),bstrValue);
+							else if (lstrcmp(bstrName,_T("FilterUseRegex"))==0)
+								pSettings->bFilterUseRegex=(lstrcmp(bstrValue,_T("1"))==0);
+							else if (lstrcmp(bstrName,_T("FilterUseStarPattern"))==0)
+								pSettings->bFilterUseStarPattern=(lstrcmp(bstrValue,_T("1"))==0);
+							else if (lstrcmp(bstrName,_T("SortAscending"))==0)
+								pSettings->bSortAscending=(lstrcmp(bstrValue,_T("1"))==0);
+							else if (lstrcmp(bstrName,_T("SortMode"))==0)
+								pSettings->SortMode=_wtoi(bstrValue);
+							else if (lstrcmp(bstrName,_T("ViewMode"))==0)
+								pSettings->ViewMode=_wtoi(bstrValue);						
+						}
 					}
 
 					hr = pNode->get_firstChild(&pColumnsNode);
@@ -447,7 +476,7 @@ int Explorerplusplus::LoadColumnFromXML(MSXML2::IXMLDOMNode *pNode,std::list<Col
 
 void Explorerplusplus::LoadBookmarksFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 {
-	if(!pXMLDom)
+	if (!pXMLDom)
 		return;
 
 	MSXML2::IXMLDOMNode	*pNode;
@@ -934,134 +963,150 @@ void Explorerplusplus::SaveColorRulesToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXM
 
 void Explorerplusplus::LoadToolbarInformationFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 {
-	MSXML2::IXMLDOMNodeList		*pNodes = NULL;
-	MSXML2::IXMLDOMNode			*pNode = NULL;
-	MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
-	MSXML2::IXMLDOMNode			*pChildNode = NULL;
-	BSTR						bstrName;
-	BSTR						bstrValue;
-	BSTR						bstr = NULL;
-	HRESULT						hr;
-	long						length;
-	long						lChildNodes;
-	long						j = 0;
+	if (!pXMLDom)
+		return;
 
-	if(pXMLDom == NULL)
-		goto clean;
+	// Toolbar information
+	MSXML2::IXMLDOMNodeList	*pNodes;
+	pXMLDom->selectNodes(_T("//Toolbars/Toolbar"),&pNodes);
+	if (!pNodes)
+		return;
 
-	bstr = SysAllocString(L"//Toolbars/*");
-	pXMLDom->selectNodes(bstr,&pNodes);
-
-	if(!pNodes)
+	long nToolbar;
+	pNodes->get_length(&nToolbar);
+	for (long i=0; i<nToolbar; i++)
 	{
-		goto clean;
-	}
-	else
-	{
-		pNodes->get_length(&length);
-
-		for(long i = 0;i < length;i++)
+		MSXML2::IXMLDOMNode *pNode;
+		pNodes->get_item(i,&pNode);
+		if (pNode)
 		{
-			/* This should never fail, as the number
-			of nodes has already been counted (so
-			they must exist). */
-			hr = pNodes->get_item(i,&pNode);
-
-			if(SUCCEEDED(hr))
+			MSXML2::IXMLDOMNamedNodeMap	*am;
+			pNode->get_attributes(&am);
+			if (am)
 			{
-				hr = pNode->get_attributes(&am);
-
-				if(SUCCEEDED(hr))
+				long lAttribNum;
+				am->get_length(&lAttribNum);
+				for (long j=0; j<lAttribNum; j++)
 				{
-					BOOL bUseChevron = FALSE;
+					BSTR bAttribName, bAttribVal;
+					MSXML2::IXMLDOMNode *pAttribNode;
+					am->get_item(j,&pAttribNode);
+					pAttribNode->get_nodeName(&bAttribName);
+					pAttribNode->get_text(&bAttribVal);
 
-					if(m_ToolbarInformation[i].fStyle & RBBS_USECHEVRON)
-						bUseChevron = TRUE;
+					if (lstrcmp(bAttribName,_T("id"))==0)
+						m_ToolbarInformation[i].wID=_wtoi(bAttribVal);
+					else if (lstrcmp(bAttribName,_T("Style"))==0)
+						m_ToolbarInformation[i].fStyle=_wtoi(bAttribVal);
+					else if (lstrcmp(bAttribName,_T("Length"))==0)
+						m_ToolbarInformation[i].cx=_wtoi(bAttribVal);
 
-					/* Retrieve the total number of attributes
-					attached to this node. */
-					am->get_length(&lChildNodes);
-
-					/* For each tab, the first attribute will just be
-					a toolbar number (0,1,2...). This number can be safely
-					ignored. */
-					for(j = 1;j < lChildNodes;j++)
-					{
-						am->get_item(j,&pChildNode);
-
-						/* Element name. */
-						pChildNode->get_nodeName(&bstrName);
-
-						/* Element value. */
-						pChildNode->get_text(&bstrValue);
-
-						if(lstrcmp(bstrName,L"id") == 0)
-							m_ToolbarInformation[i].wID = _wtoi(bstrValue);
-						else if(lstrcmp(bstrName,L"Style") == 0)
-							m_ToolbarInformation[i].fStyle = _wtoi(bstrValue);
-						else if(lstrcmp(bstrName,L"Length") == 0)
-							m_ToolbarInformation[i].cx = _wtoi(bstrValue);
-					}
-
-					if(bUseChevron)
-						m_ToolbarInformation[i].fStyle |= RBBS_USECHEVRON;
+					ReleasePointer<MSXML2::IXMLDOMNode>(pAttribNode);
 				}
+				ReleasePointer<MSXML2::IXMLDOMNamedNodeMap>(am);
 			}
-
-			pNode->Release();
-			pNode = NULL;
-		}
+			ReleasePointer<MSXML2::IXMLDOMNode>(pNode);
+		}	
 	}
 
-clean:
-	if (bstr) SysFreeString(bstr);
-	if (pNodes) pNodes->Release();
-	if (pNode) pNode->Release();
+	// Main toolbar buttons
+/*	case HASH_TOOLBARSTATE:
+		{
+			MSXML2::IXMLDOMNode	*pChildNode = NULL;
+			MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
+			ToolbarButton_t	tb;
+			BSTR		bstrName;
+			BSTR		bstrValue;
+
+			m_tbInitial.clear();
+
+			pNode->get_attributes(&am);
+
+			long lChildNodes;
+			long j = 0;
+
+			// Retrieve the total number of attributes attached to this node
+			am->get_length(&lChildNodes);
+
+			for(j = 1;j < lChildNodes;j++)
+			{
+				am->get_item(j, &pChildNode);
+
+				// Element name
+				pChildNode->get_nodeName(&bstrName);
+
+				// Element value
+				pChildNode->get_text(&bstrValue);
+
+				if(lstrcmpi(bstrValue,L"Separator") == 0)
+					tb.iItemID = TOOLBAR_SEPARATOR;
+				else if(lstrcmpi(bstrValue,L"Back") == 0)
+					tb.iItemID = TOOLBAR_BACK;
+				else if(lstrcmpi(bstrValue,L"Forward") == 0)
+					tb.iItemID = TOOLBAR_FORWARD;
+				else if(lstrcmpi(bstrValue,L"Views") == 0)
+					tb.iItemID = TOOLBAR_VIEWS;
+				else if(lstrcmpi(bstrValue,L"Apply Filter") == 0)
+					tb.iItemID = TOOLBAR_APPLYFILTER;
+				else if(lstrcmpi(bstrValue,L"Show Command Prompt") == 0)
+					tb.iItemID = TOOLBAR_SHOWCOMMANDPROMPT;
+
+				m_tbInitial.push_back(tb);
+			}
+		}
+		break;
+*/
 }
 
 void Explorerplusplus::SaveToolbarInformationToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot)
 {
-	MSXML2::IXMLDOMElement *pe;
+	MSXML2::IXMLDOMElement *pe, *pParentNode;
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pRoot);
 	pXMLDom->createElement(_T("Toolbars"),&pe);
-	SaveToolbarInformationToXMLnternal(pXMLDom,pe);
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pe);
-	pRoot->appendChild(pe,NULL);
-	ReleasePointer<MSXML2::IXMLDOMElement>(pe);
-}
 
-void Explorerplusplus::SaveToolbarInformationToXMLnternal(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pe)
-{
-	MSXML2::IXMLDOMElement	*pParentNode = NULL;
-	BSTR					bstr_wsntt = SysAllocString(L"\n\t\t");
-	BSTR					bstr_wsnttt = SysAllocString(L"\n\t\t\t");
-	REBARBANDINFO			rbi;
-	TCHAR					szNodeName[32];
-	int						nBands;
-	int						i = 0;
-
-	nBands = (int)SendMessage(m_hMainRebar,RB_GETBANDCOUNT,0,0);
-
-	for(i = 0;i < nBands;i++)
+	// Toolbar information
+	REBARBANDINFO	rbi;
+	rbi.cbSize=sizeof(rbi);
+	rbi.fMask=RBBIM_ID|RBBIM_CHILD|RBBIM_SIZE|RBBIM_STYLE;
+	int nBands=(int)SendMessage(m_hMainRebar,RB_GETBANDCOUNT,0,0);
+	for (int i=0; i<nBands;i++)
 	{
-		NXMLSettings::AddWhiteSpaceToNode(pXMLDom,bstr_wsntt,pe);
-
-		rbi.cbSize = sizeof(rbi);
-		rbi.fMask = RBBIM_ID|RBBIM_CHILD|RBBIM_SIZE|RBBIM_STYLE;
+		NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pe);
 		SendMessage(m_hMainRebar,RB_GETBANDINFO,i,(LPARAM)&rbi);
-
+		TCHAR szNodeName[32];
 		wsprintf(szNodeName,_T("%d"),i);
 		NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("Toolbar"),szNodeName);
 		NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("id"),rbi.wID);
 		NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("Style"),rbi.fStyle);
 		NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("Length"),rbi.cx);
-
-		pParentNode->Release();
-		pParentNode = NULL;
+		ReleasePointer<MSXML2::IXMLDOMElement>(pParentNode);
 	}
 
-	SysFreeString(bstr_wsntt);
-	SysFreeString(bstr_wsnttt);
+	// Main toolbar buttons
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pe);
+	pXMLDom->createElement(_T("MainToolbarButtons"),&pParentNode);
+	int nButtons=(int)SendMessage(m_hMainToolbar,TB_BUTTONCOUNT,0,0);
+	for (int i=0; i<nButtons; i++)
+	{
+		TBBUTTON tbButton;
+		SendMessage(m_hMainToolbar,TB_GETBUTTON,i,(LPARAM)&tbButton);
+		int idCommand;
+		if (tbButton.idCommand==0)
+			idCommand=TOOLBAR_SEPARATOR;
+		else
+			idCommand=tbButton.idCommand;
+		TCHAR szButtonAttributeName[32];
+		StringCchPrintf(szButtonAttributeName,SIZEOF_ARRAY(szButtonAttributeName),_T("Button%d"),i);
+		TCHAR szButtonName[256];
+		LoadString(GetModuleHandle(0),LookupToolbarButtonTextID(idCommand),szButtonName,SIZEOF_ARRAY(szButtonName));
+		NXMLSettings::AddAttribute(pXMLDom,pParentNode,szButtonAttributeName,szButtonName);
+	}
+	pe->appendChild(pParentNode,NULL);
+	ReleasePointer<MSXML2::IXMLDOMElement>(pParentNode);
+
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pe);
+	pRoot->appendChild(pe,NULL);
+	ReleasePointer<MSXML2::IXMLDOMElement>(pe);
 }
 
 void Explorerplusplus::LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
@@ -1148,116 +1193,6 @@ void Explorerplusplus::SaveStateToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::I
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pe);
 	pRoot->appendChild(pe,NULL);
 	ReleasePointer<MSXML2::IXMLDOMElement>(pe);
-}
-
-void Explorerplusplus::MapAttributeToValue(WCHAR *wszName,WCHAR *wszValue)
-{
-	if (lstrcmpi(wszName,_T("DoubleClickBar"))==0)
-		m_DoubleClickBar=_wtoi(wszValue);
-	else if (lstrcmpi(wszName,_T("DoubleClickTab"))==0)
-		m_DoubleClickTab=_wtoi(wszValue);
-	else if (lstrcmpi(wszName,_T("LastSelectedTab"))==0)
-		m_iLastSelectedTab=_wtoi(wszValue);
-	else if (lstrcmpi(wszName,_T("LockToolbars"))==0)
-		m_bLockToolbars=_wtoi(wszValue);
-	else if (lstrcmpi(wszName,_T("MiddleClickBar"))==0)
-		m_MiddleClickBar=_wtoi(wszValue);
-	else if (lstrcmpi(wszName,_T("MiddleClickTab"))==0)
-		m_MiddleClickTab=_wtoi(wszValue);
-	else if (lstrcmpi(wszName,_T("NewTabDirectory"))==0)
-		StringCchCopy(m_DefaultTabDirectory,SIZEOF_ARRAY(m_DefaultTabDirectory),wszValue);
-	else if (lstrcmpi(wszName,_T("OneClickActivate"))==0)
-		m_bOneClickActivate=(lstrcmp(wszValue,_T("1"))==0);
-	else if (lstrcmpi(wszName,_T("OneClickActivateHoverTime"))==0)
-		m_OneClickActivateHoverTime=_wtoi(wszValue);
-	else if (lstrcmpi(wszName,_T("ReplaceExplorerMode"))==0)
-		m_ReplaceExplorerMode=(ReplaceExplorerModes_t)(_wtoi(wszValue));
-	else if (lstrcmpi(wszName,_T("ShowAddressBar"))==0)
-		m_bShowAddressBar=(lstrcmp(wszValue,_T("1"))==0);
-	else if (lstrcmpi(wszName,_T("ShowApplicationToolbar"))==0)
-		m_bShowApplicationToolbar=(lstrcmp(wszValue,_T("1"))==0);
-	else if (lstrcmpi(wszName,_T("ShowBookmarksToolbar"))==0)
-		m_bShowBookmarksToolbar=(lstrcmp(wszValue,_T("1"))==0);
-	else if (lstrcmpi(wszName,_T("ShowDrivesToolbar"))==0)
-		m_bShowDrivesToolbar=(lstrcmp(wszValue,_T("1"))==0);
-	else if (lstrcmpi(wszName,_T("ShowFolders"))==0)
-		m_bShowFolders=(lstrcmp(wszValue,_T("1"))==0);
-	else if (lstrcmpi(wszName,_T("ShowToolbar"))==0)
-		m_bShowMainToolbar=(lstrcmp(wszValue,_T("1"))==0);
-	else if (lstrcmpi(wszName,_T("SynchronizeTreeviewUNCPath"))==0)
-		m_bSynchronizeTreeviewUNCPath=(lstrcmp(wszValue,_T("1"))==0);
-	else if (lstrcmpi(wszName,_T("TreeViewWidth"))==0)
-		m_TreeViewWidth=_wtoi(wszValue);
-
-	//MICHELE da sistemare
-/*	case HASH_TOOLBARSTATE:
-		{
-			MSXML2::IXMLDOMNode	*pChildNode = NULL;
-			MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
-			ToolbarButton_t	tb;
-			BSTR		bstrName;
-			BSTR		bstrValue;
-
-			m_tbInitial.clear();
-
-			pNode->get_attributes(&am);
-
-			long lChildNodes;
-			long j = 0;
-
-			// Retrieve the total number of attributes attached to this node
-			am->get_length(&lChildNodes);
-
-			for(j = 1;j < lChildNodes;j++)
-			{
-				am->get_item(j, &pChildNode);
-
-				// Element name
-				pChildNode->get_nodeName(&bstrName);
-
-				// Element value
-				pChildNode->get_text(&bstrValue);
-
-				if(lstrcmpi(bstrValue,L"Separator") == 0)
-					tb.iItemID = TOOLBAR_SEPARATOR;
-				else if(lstrcmpi(bstrValue,L"Back") == 0)
-					tb.iItemID = TOOLBAR_BACK;
-				else if(lstrcmpi(bstrValue,L"Forward") == 0)
-					tb.iItemID = TOOLBAR_FORWARD;
-				else if(lstrcmpi(bstrValue,L"Views") == 0)
-					tb.iItemID = TOOLBAR_VIEWS;
-				else if(lstrcmpi(bstrValue,L"Apply Filter") == 0)
-					tb.iItemID = TOOLBAR_APPLYFILTER;
-				else if(lstrcmpi(bstrValue,L"Show Command Prompt") == 0)
-					tb.iItemID = TOOLBAR_SHOWCOMMANDPROMPT;
-
-				m_tbInitial.push_back(tb);
-			}
-		}
-		break;
-*/
-}
-
-void Explorerplusplus::MapTabAttributeValue(WCHAR *wszName,WCHAR *wszValue,InitialSettings_t *pSettings)
-{
-	if (lstrcmp(wszName,_T("ApplyFilter"))==0)
-		pSettings->bApplyFilter=(lstrcmp(wszValue,_T("1"))==0);
-	else if (lstrcmp(wszName,_T("AutoArrange"))==0)
-		pSettings->bAutoArrange=(lstrcmp(wszValue,_T("1"))==0);
-	else if (lstrcmp(wszName,_T("FilterCaseSensitive"))==0)
-		pSettings->bFilterCaseSensitive=(lstrcmp(wszValue,_T("1"))==0);
-	else if (lstrcmp(wszName,_T("FilterPattern"))==0)
-		StringCchCopy(pSettings->szFilterPattern,SIZEOF_ARRAY(pSettings->szFilterPattern),wszValue);
-	else if (lstrcmp(wszName,_T("FilterUseRegex"))==0)
-		pSettings->bFilterUseRegex=(lstrcmp(wszValue,_T("1"))==0);
-	else if (lstrcmp(wszName,_T("FilterUseStarPattern"))==0)
-		pSettings->bFilterUseStarPattern=(lstrcmp(wszValue,_T("1"))==0);
-	else if (lstrcmp(wszName,_T("SortAscending"))==0)
-		pSettings->bSortAscending=(lstrcmp(wszValue,_T("1"))==0);
-	else if (lstrcmp(wszName,_T("SortMode"))==0)
-		pSettings->SortMode=_wtoi(wszValue);
-	else if (lstrcmp(wszName,_T("ViewMode"))==0)
-		pSettings->ViewMode=_wtoi(wszValue);
 }
 
 Explorerplusplus::CLoadSaveXML::CLoadSaveXML(Explorerplusplus *pContainer,BOOL bLoad)
