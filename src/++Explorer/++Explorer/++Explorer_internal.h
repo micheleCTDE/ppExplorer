@@ -200,8 +200,8 @@ extern HWND g_hwndOptions;
 
 
 bool TestXMLConfigFileExistance(void);
-BOOL LoadWindowPosition(WINDOWPLACEMENT *pwndpl);
-BOOL LoadWindowPositionFromXML(WINDOWPLACEMENT *pwndpl);
+bool LoadWindowPositionFromRegistry(WINDOWPLACEMENT *pwndpl);
+bool LoadWindowPositionFromXML(WINDOWPLACEMENT *pwndpl);
 
 LRESULT CALLBACK TreeViewHolderProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
 LRESULT CALLBACK BookmarksToolbarSubclassStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);

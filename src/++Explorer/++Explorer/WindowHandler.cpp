@@ -170,7 +170,7 @@ void Explorerplusplus::CreateMainToolbar(void)
 	AddStringsToMainToolbar();
 	InsertToolbarButtons();
 
-	TBSAVEPARAMS	tbSave;
+	TBSAVEPARAMS tbSave;
 	tbSave.hkr=HKEY_CURRENT_USER;
 	tbSave.pszSubKey=REG_SETTINGS_KEY;
 	tbSave.pszValueName=_T("ToolbarState");

@@ -496,8 +496,8 @@ private:
 
 	/* Settings. */
 	void					SaveAllSettings(void);
-	LONG					SaveSettings();
-	LONG					LoadSettings(LPCTSTR);
+	void					SaveSettings();
+	void					LoadSettings(LPCTSTR);
 	void					ValidateLoadedSettings(void);
 	void					ValidateToolbarSettings(void);
 	void					ValidateColumns(void);
@@ -693,7 +693,6 @@ private:
 	void					SaveDefaultColumnsToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
 	void					SaveDefaultColumnsToXMLInternal(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pColumnsNode);
 	void					SaveWindowPositionToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
-	void					SaveWindowPositionToXMLInternal(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pWndPosNode);
 	void					LoadApplicationToolbarFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
 	void					SaveApplicationToolbarToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
 	void					LoadColorRulesFromXML(MSXML2::IXMLDOMDocument *pXMLDom);

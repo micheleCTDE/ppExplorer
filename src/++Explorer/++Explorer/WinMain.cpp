@@ -179,26 +179,13 @@ A minidump has been saved to:\n%s\nPlease report this to the developer."),szFile
 
 int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,int nCmdShow)
 {
-	HMODULE			hRichEditLib;
-	HWND			hwnd;
-	HACCEL			hAccl;
 	OSVERSIONINFO	VersionInfo;
-	HANDLE			hMutex = NULL;
-	TCHAR			*pCommandLine	= NULL;
-	MSG				msg;
-	BOOL			bExit = FALSE;
-
-	VersionInfo.dwOSVersionInfoSize	= sizeof(OSVERSIONINFO);
-
-	if(GetVersionEx(&VersionInfo) != 0)
+	VersionInfo.dwOSVersionInfoSize=sizeof(OSVERSIONINFO);
+	if (GetVersionEx(&VersionInfo)!=0)
 	{
-		/* Are we running on at least Windows XP? If not, show an error message and exit. */
-		if(VersionInfo.dwMajorVersion < WINDOWS_XP_MAJORVERSION)
+		if(VersionInfo.dwMajorVersion<WINDOWS_XP_MAJORVERSION)
 		{
-			MessageBox(NULL,
-				_T("This application needs at least Windows XP or above to run properly."),
-				_T("++Explorer"),MB_ICONERROR | MB_OK);
-
+			MessageBox(NULL,_T("This application needs Windows XP or above to run properly."),_T("++Explorer"),MB_ICONERROR|MB_OK);
 			return 0;
 		}
 	}
@@ -206,146 +193,88 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 	/* Initialize OLE, as well as the various window classes that
 	will be needed (listview, TreeView, comboboxex, etc.). */
 	INITCOMMONCONTROLSEX	ccEx;
-	ccEx.dwSize	= sizeof(INITCOMMONCONTROLSEX);
-	ccEx.dwICC	= dwControlClasses;
+	ccEx.dwSize=sizeof(INITCOMMONCONTROLSEX);
+	ccEx.dwICC=dwControlClasses;
 	InitCommonControlsEx(&ccEx);
-
 	OleInitialize(NULL);
 
-	pCommandLine = GetCommandLine();
+	TCHAR *pCommandLine=GetCommandLine();
+	BOOL bExit=ProcessCommandLine(pCommandLine);
 
-	bExit = ProcessCommandLine(pCommandLine);
-
-	/* Can't open folders that are children of the
-	control panel. If the command line only refers
-	to folders that are children of the control panel,
-	pass those folders to Windows Explorer, then exit. */
-	if(g_TabDirs.size() > 0)
+	/* Can't open folders that are children of the control panel. If the command line only refers
+	to folders that are children of the control panel, pass those folders to Windows Explorer, then exit. */
+	if (g_TabDirs.size()>0)
 	{
-		LPITEMIDLIST pidlControlPanel = NULL;
-		LPITEMIDLIST pidl = NULL;
-
-		HRESULT hr = SHGetFolderLocation(NULL,
-			CSIDL_CONTROLS,NULL,0,&pidlControlPanel);
-
-		if(SUCCEEDED(hr))
+		LPITEMIDLIST pidlControlPanel;
+		if (SUCCEEDED(SHGetFolderLocation(NULL,CSIDL_CONTROLS,NULL,0,&pidlControlPanel)))
 		{
-			auto itr = g_TabDirs.begin();
-
-			BOOL bControlPanelChild = FALSE;
-
-			while(itr != g_TabDirs.end())
+			auto itr=g_TabDirs.begin();
+			while (itr!=g_TabDirs.end())
 			{
-				/* This could fail on a 64-bit version of
-				Vista or Windows 7 if the executable is 32-bit,
-				and the folder is 64-bit specific (as is the
-				case with some of the folders under the control
-				panel). */
-				hr = GetIdlFromParsingName(itr->c_str(),&pidl);
-
-				bControlPanelChild = FALSE;
-
-				if(SUCCEEDED(hr))
+				LPITEMIDLIST pidl;
+				BOOL bControlPanelChild=FALSE;
+				if (SUCCEEDED(GetIdlFromParsingName(itr->c_str(),&pidl)))
 				{
-					if(ILIsParent(pidlControlPanel,pidl,FALSE) &&
-						!CompareIdls(pidlControlPanel,pidl))
-					{
-						bControlPanelChild = TRUE;
-					}
+					if(ILIsParent(pidlControlPanel,pidl,FALSE) && !CompareIdls(pidlControlPanel,pidl))
+						bControlPanelChild=TRUE;
 					else
 					{
-						VersionInfo.dwOSVersionInfoSize	= sizeof(OSVERSIONINFO);
-
-						if(GetVersionEx(&VersionInfo) != 0)
+						if (VersionInfo.dwMajorVersion>=WINDOWS_VISTA_SEVEN_MAJORVERSION)
 						{
-							if(VersionInfo.dwMajorVersion >= WINDOWS_VISTA_SEVEN_MAJORVERSION)
+							LPITEMIDLIST pidlControlPanelCategory;
+							if (SUCCEEDED(GetIdlFromParsingName(CONTROL_PANEL_CATEGORY_VIEW,&pidlControlPanelCategory)))
 							{
-								LPITEMIDLIST pidlControlPanelCategory = NULL;
-
-								hr = GetIdlFromParsingName(CONTROL_PANEL_CATEGORY_VIEW,
-									&pidlControlPanelCategory);
-
-								if(SUCCEEDED(hr))
-								{
-									if(ILIsParent(pidlControlPanelCategory,pidl,FALSE) &&
-										!CompareIdls(pidlControlPanelCategory,pidl))
-									{
-										bControlPanelChild = TRUE;
-									}
-
-									CoTaskMemFree(pidlControlPanelCategory);
-								}
+								if(ILIsParent(pidlControlPanelCategory,pidl,FALSE) && !CompareIdls(pidlControlPanelCategory,pidl))
+									bControlPanelChild=TRUE;
+								CoTaskMemFree(pidlControlPanelCategory);
 							}
 						}
 					}
-
-					if(bControlPanelChild)
+					if (bControlPanelChild)
 					{
+						// This is a child of the control panel, so send it to Windows Explorer to open directly
 						TCHAR szExplorerPath[MAX_PATH];
-
-						MyExpandEnvironmentStrings(_T("%windir%\\explorer.exe"),
-							szExplorerPath,SIZEOF_ARRAY(szExplorerPath));
-
-						/* This is a child of the control panel,
-						so send it to Windows Explorer to open
-						directly. */
-						ShellExecute(NULL,_T("open"),szExplorerPath,
-							itr->c_str(),NULL,SW_SHOWNORMAL);
-
-						itr = g_TabDirs.erase(itr);
+						MyExpandEnvironmentStrings(_T("%windir%\\explorer.exe"),szExplorerPath,SIZEOF_ARRAY(szExplorerPath));
+						ShellExecute(NULL,_T("open"),szExplorerPath,itr->c_str(),NULL,SW_SHOWNORMAL);
+						itr=g_TabDirs.erase(itr);
 					}
-
 					CoTaskMemFree(pidl);
 				}
-
-
 				if(!bControlPanelChild)
-				{
 					itr++;
-				}
 			}
-
-			if(g_TabDirs.size() == 0)
-			{
-				bExit = TRUE;
-			}
+			if (g_TabDirs.size()==0)
+				bExit=TRUE;
 
 			CoTaskMemFree(pidlControlPanel);
 		}
 	}
-
-	if(bExit)
-	{
+	if (bExit)
 		return 0;
-	}
 
-	hMutex = CreateMutex(NULL,TRUE,_T("++Explorer"));
+	HANDLE hMutex=CreateMutex(NULL,TRUE,_T("++Explorer"));
 
 	/* This dll is needed to create a richedit control. */
-	hRichEditLib = LoadLibrary(_T("Riched20.dll"));
+	HMODULE	hRichEditLib;
+	hRichEditLib=LoadLibrary(_T("Riched20.dll"));
 
 	// Registers the main window class.
 	WNDCLASSEX wcex;
-
-	/* Prepare the structure needed to create the main window. */
-	wcex.cbSize			= sizeof(wcex);
-	wcex.style			= 0;
-	wcex.lpfnWndProc	= WndProcStub;
-	wcex.cbClsExtra		= 0;
-	wcex.cbWndExtra		= sizeof(Explorerplusplus *);
-	wcex.hInstance		= hInstance;
-	wcex.hIcon			= (HICON)LoadImage(hInstance,MAKEINTRESOURCE(IDI_MAIN),IMAGE_ICON,48,48,LR_VGACOLOR);
-	wcex.hIconSm		= (HICON)LoadImage(hInstance,MAKEINTRESOURCE(IDI_MAIN_SMALL),IMAGE_ICON,16,16,LR_VGACOLOR);
-	wcex.hCursor		= LoadCursor(NULL,IDC_ARROW);
-	wcex.hbrBackground	= (HBRUSH)NULL;
-	wcex.lpszMenuName	= NULL;
-	wcex.lpszClassName	= NExplorerplusplus::CLASS_NAME;
-
+	wcex.cbSize			=sizeof(wcex);
+	wcex.style			=0;
+	wcex.lpfnWndProc=WndProcStub;
+	wcex.cbClsExtra	=0;
+	wcex.cbWndExtra	=sizeof(Explorerplusplus*);
+	wcex.hInstance	=hInstance;
+	wcex.hIcon			=(HICON)LoadImage(hInstance,MAKEINTRESOURCE(IDI_MAIN),IMAGE_ICON,48,48,LR_VGACOLOR);
+	wcex.hIconSm		=(HICON)LoadImage(hInstance,MAKEINTRESOURCE(IDI_MAIN_SMALL),IMAGE_ICON,16,16,LR_VGACOLOR);
+	wcex.hCursor		=LoadCursor(NULL,IDC_ARROW);
+	wcex.hbrBackground=(HBRUSH)NULL;
+	wcex.lpszMenuName	=NULL;
+	wcex.lpszClassName=NExplorerplusplus::CLASS_NAME;
 	if (!RegisterClassEx(&wcex))
 	{
-		MessageBox(NULL,_T("Could not register class"),NExplorerplusplus::WINDOW_NAME,
-			MB_OK|MB_ICONERROR);
-
+		MessageBox(NULL,_T("Could not register class"),NExplorerplusplus::WINDOW_NAME,MB_OK|MB_ICONERROR);
 		FreeLibrary(hRichEditLib);
 		OleUninitialize();
 		return 0;
@@ -354,39 +283,26 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 	SetUnhandledExceptionFilter(MyUnhandledExceptionFilter);
 
 	// Create the main window
-	hwnd = CreateWindow(NExplorerplusplus::CLASS_NAME, NExplorerplusplus::WINDOW_NAME,
-						WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
-						CW_USEDEFAULT, NULL, NULL, hInstance, NULL);
-
+	HWND hwnd=CreateWindow(NExplorerplusplus::CLASS_NAME,NExplorerplusplus::WINDOW_NAME,WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,
+												 CW_USEDEFAULT,	CW_USEDEFAULT, NULL, NULL, hInstance, NULL);
 	if (!hwnd)
 	{
-		MessageBox(NULL,_T("Could not create main window."),NExplorerplusplus::WINDOW_NAME,
-			MB_OK|MB_ICONERROR);
-
+		MessageBox(NULL,_T("Could not create main window."),NExplorerplusplus::WINDOW_NAME,MB_OK|MB_ICONERROR);
 		FreeLibrary(hRichEditLib);
 		OleUninitialize();
 		return 0;
 	}
 
 	WINDOWPLACEMENT	wndpl;
-	BOOL bWindowPosLoaded = FALSE;
-
+	bool bWindowPosLoaded=false;
 	if (TestXMLConfigFileExistance())
-	{
 		bWindowPosLoaded=LoadWindowPositionFromXML(&wndpl);
-	}
 	else
-	{
-		bWindowPosLoaded=LoadWindowPosition(&wndpl);
-	}
-
-	// If no window position was loaded, use the default position
+		bWindowPosLoaded=LoadWindowPositionFromRegistry(&wndpl);
 	if (!bWindowPosLoaded)
 	{
-		wndpl.length=sizeof(wndpl);
 		wndpl.showCmd=nCmdShow;
 		wndpl.flags=0;
-
 		wndpl.ptMinPosition.x=0;
 		wndpl.ptMinPosition.y=0;
 		wndpl.ptMaxPosition.x=-1;
@@ -396,44 +312,36 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 		wndpl.rcNormalPosition.right=wndpl.rcNormalPosition.left+GetSystemMetrics(SM_CXSCREEN)-1;
 		wndpl.rcNormalPosition.bottom=wndpl.rcNormalPosition.top+GetSystemMetrics(SM_CYSCREEN)-1;
 	}
-
-	/* If the incoming state (nCmdShow) is minimized
-	or maximized, use that state, instead of the saved state. */
-	if (nCmdShow == SW_MINIMIZE || nCmdShow == SW_SHOWMINIMIZED || nCmdShow == SW_MAXIMIZE)
-	{
-		wndpl.showCmd = nCmdShow;
-	}
-
+	// If the incoming state (nCmdShow) is minimized or maximized, use that state instead of the saved state
+	if (nCmdShow==SW_MINIMIZE || nCmdShow==SW_SHOWMINIMIZED || nCmdShow==SW_MAXIMIZE)
+		wndpl.showCmd=nCmdShow;
+	wndpl.length=sizeof(wndpl);
 	SetWindowPlacement(hwnd,&wndpl);
 	UpdateWindow(hwnd);
 
-	hAccl = LoadAccelerators(hInstance,MAKEINTRESOURCE(IDR_MAINACCELERATORS));
-
-	/* Enter the message loop... */
+	HACCEL hAccl=LoadAccelerators(hInstance,MAKEINTRESOURCE(IDR_MAINACCELERATORS));
+	MSG	msg;
 	while (GetMessage(&msg,NULL,0,0)>0)
 	{
 		CSearchDialog& sd=CSearchDialog::GetClassInstance();
 		if (!(sd.m_hDlg && IsDialogMessage(sd.m_hDlg,&msg)) && !PropSheet_IsDialogMessage(g_hwndOptions,&msg))
 		{
-			if(!TranslateAccelerator(hwnd,hAccl,&msg))
+			if (!TranslateAccelerator(hwnd,hAccl,&msg))
 			{
 				TranslateMessage(&msg);
 				DispatchMessage(&msg);
 			}
 		}
-
-		if(PropSheet_GetCurrentPageHwnd(g_hwndOptions) == NULL)
+		if (PropSheet_GetCurrentPageHwnd(g_hwndOptions)==NULL)
 		{
 			DestroyWindow(g_hwndOptions);
-			g_hwndOptions = NULL;
+			g_hwndOptions=NULL;
 		}
 	}
 
 	FreeLibrary(hRichEditLib);
 	OleUninitialize();
-
-	if(hMutex != NULL)
+	if (hMutex)
 		CloseHandle(hMutex);
-
 	return (int)msg.wParam;
 }

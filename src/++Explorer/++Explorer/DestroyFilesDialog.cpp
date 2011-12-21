@@ -315,7 +315,7 @@ void CDestroyFilesDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
 
 void CDestroyFilesDialogPersistentSettings::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
 {
-	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("OverwriteMethod"),m_uOverwriteMethod);
+	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("OverwriteMethod"),m_uOverwriteMethod);
 }
 
 void CDestroyFilesDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)

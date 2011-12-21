@@ -376,7 +376,7 @@ void CSetDefaultColumnsDialogPersistentSettings::LoadExtraRegistrySettings(HKEY 
 void CSetDefaultColumnsDialogPersistentSettings::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,
 	MSXML2::IXMLDOMElement *pParentNode)
 {
-	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("Folder"),m_FolderType);
+	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("Folder"),m_FolderType);
 }
 
 void CSetDefaultColumnsDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)

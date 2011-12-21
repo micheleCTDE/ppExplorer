@@ -1076,18 +1076,18 @@ void CSearchDialog::LoadExtraRegistrySettings(HKEY hKey)
 
 void CSearchDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
 {
-	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_0,m_Columns[0].iWidth);
-	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_1,m_Columns[1].iWidth);
-	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_2,m_Columns[2].iWidth);
-	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_3,m_Columns[3].iWidth);
-	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_SUB_FOLDERS,m_bSearchSubFolders);
-	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_USE_REGEX,m_bUseRegularExpressions);
-	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_CASEINSENSITIVE,m_bCaseInsensitive);
-	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_USESTARPATTERN,m_bUseStarPattern);
-	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_DIRECTORY,m_bDirectory);
-	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_HIDDEN,m_bHidden);
-	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_READONLY,m_bReadOnly);
-	NXMLSettings::AddBoolAttributeToNode(pXMLDom,pParentNode,REG_SEARCH_ATTR_SYSTEM,m_bSystem);
+	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_0,m_Columns[0].iWidth);
+	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_1,m_Columns[1].iWidth);
+	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_2,m_Columns[2].iWidth);
+	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_3,m_Columns[3].iWidth);
+	NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,REG_SEARCH_SUB_FOLDERS,m_bSearchSubFolders);
+	NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,REG_SEARCH_USE_REGEX,m_bUseRegularExpressions);
+	NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,REG_SEARCH_CASEINSENSITIVE,m_bCaseInsensitive);
+	NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,REG_SEARCH_USESTARPATTERN,m_bUseStarPattern);
+	NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,REG_SEARCH_ATTR_DIRECTORY,m_bDirectory);
+	NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,REG_SEARCH_ATTR_HIDDEN,m_bHidden);
+	NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,REG_SEARCH_ATTR_READONLY,m_bReadOnly);
+	NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,REG_SEARCH_ATTR_SYSTEM,m_bSystem);
 	m_ACBFilename.SaveToXML(pXMLDom,pParentNode,REG_SEARCH_FILENAME_KEY,REG_SEARCH_FILENAME_ENTRY);
 	m_ACBDirectory.SaveToXML(pXMLDom,pParentNode,REG_SEARCH_DIRECTORY_KEY,REG_SEARCH_DIRECTORY_ENTRY);
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pParentNode);

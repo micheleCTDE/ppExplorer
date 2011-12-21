@@ -1,78 +1,54 @@
 #include "stdafx.h"
+#include "../Helper/Macros.h"
+#include "../Helper/RegistrySettings.h"
 #include "++Explorer.h"
-#include "SearchDialog.h"
-#include "SetFileAttributesDialog.h"
-#include "MassRenameDialog.h"
-#include "FilterDialog.h"
 #include "ColorRuleDialog.h"
 #include "CustomizeColorsDialog.h"
+#include "FilterDialog.h"
 #include "SplitFileDialog.h"
 #include "DestroyFilesDialog.h"
+#include "MassRenameDialog.h"
 #include "MergeFilesDialog.h"
+#include "SearchDialog.h"
 #include "SetDefaultColumnsDialog.h"
-#include "../Helper/RegistrySettings.h"
-#include "../Helper/Macros.h"
+#include "SetFileAttributesDialog.h"
 
 
 #define REG_BOOKMARKS_KEY			_T("Software\\++Explorer\\Bookmarks")
-#define REG_TABS_KEY				_T("Software\\++Explorer\\Tabs")
+#define REG_TABS_KEY					_T("Software\\++Explorer\\Tabs")
 #define REG_TOOLBARS_KEY			_T("Software\\++Explorer\\Toolbars")
 #define REG_COLUMNS_KEY				_T("Software\\++Explorer\\DefaultColumns")
-#define REG_APPLICATIONS_KEY		_T("Software\\++Explorer\\ApplicationToolbar")
+#define REG_APPLICATIONS_KEY	_T("Software\\++Explorer\\ApplicationToolbar")
 #define REG_DIALOGS_KEY				_T("Software\\++Explorer\\Dialogs")
 #define REG_COLORS_KEY				_T("Software\\++Explorer\\ColorRules")
 
-TCHAR pszDirectoriesKey[]	= _T("Directories");
-TCHAR pszCustomDirsKey[]	= _T("Custom Directories");
-
 extern DWORD g_Language;
 
-BOOL LoadWindowPosition(WINDOWPLACEMENT *pwndpl)
+bool LoadWindowPositionFromRegistry(WINDOWPLACEMENT *pwndpl)
 {
 	HKEY hSettingsKey;
-	BOOL bRes = FALSE;
-
-	LONG lRes = RegOpenKeyEx(HKEY_CURRENT_USER,REG_SETTINGS_KEY,0,
-		KEY_READ,&hSettingsKey);
-
-	if(lRes == ERROR_SUCCESS)
+	if (RegOpenKeyEx(HKEY_CURRENT_USER,REG_SETTINGS_KEY,0,KEY_READ,&hSettingsKey)==ERROR_SUCCESS)
 	{
-		DWORD dwSize = sizeof(WINDOWPLACEMENT);
-
-		RegQueryValueEx(hSettingsKey,_T("Position"),NULL,NULL,
-			(LPBYTE)pwndpl,&dwSize);
-
-		if(dwSize == sizeof(WINDOWPLACEMENT) &&
-			pwndpl->length == sizeof(WINDOWPLACEMENT))
-		{
-			bRes = TRUE;
-		}
+		DWORD dwSize=sizeof(WINDOWPLACEMENT);
+		RegQueryValueEx(hSettingsKey,_T("Position"),NULL,NULL,(LPBYTE)pwndpl,&dwSize);
+		if (dwSize==sizeof(WINDOWPLACEMENT) &&	pwndpl->length==sizeof(WINDOWPLACEMENT))
+			return true;
 	}
-
-	return bRes;
+	return false;
 }
 
-LONG Explorerplusplus::SaveSettings(void)
+void Explorerplusplus::SaveSettings(void)
 {
-	HKEY			hSettingsKey;
-	DWORD			Disposition;
-	LONG			ReturnValue;
-	TBSAVEPARAMS	tbSave;
-
-	/* Open/Create the main key that is used to store data. */
-	ReturnValue = RegCreateKeyEx(HKEY_CURRENT_USER,REG_SETTINGS_KEY,0,NULL,
-	REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hSettingsKey,&Disposition);
-
-	if(ReturnValue == ERROR_SUCCESS)
+	HKEY hSettingsKey;
+	DWORD	Disposition;
+	if (RegCreateKeyEx(HKEY_CURRENT_USER,REG_SETTINGS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hSettingsKey,
+			&Disposition)==ERROR_SUCCESS)
 	{
+		// Window position
 		WINDOWPLACEMENT wndpl;
-
-		wndpl.length = sizeof(WINDOWPLACEMENT);
+		wndpl.length=sizeof(WINDOWPLACEMENT);
 		GetWindowPlacement(m_hContainer,&wndpl);
-
-		/* Window position. */
-		RegSetValueEx(hSettingsKey,_T("Position"),0,REG_BINARY,
-			(LPBYTE)&wndpl,sizeof(wndpl));
+		RegSetValueEx(hSettingsKey,_T("Position"),0,REG_BINARY,(LPBYTE)&wndpl,sizeof(wndpl));
 
 		/* User settings. */
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("LastSelectedTab"),m_iLastSelectedTab);
@@ -94,29 +70,21 @@ LONG Explorerplusplus::SaveSettings(void)
 		NRegistrySettings::SaveStringToRegistry(hSettingsKey,_T("NewTabDirectory"),m_DefaultTabDirectory);
 		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("SynchronizeTreeviewUNCPath"),m_bSynchronizeTreeviewUNCPath);
 
-		tbSave.hkr			= HKEY_CURRENT_USER;
-		tbSave.pszSubKey	= REG_SETTINGS_KEY;
-		tbSave.pszValueName	= _T("ToolbarState");
-
+		TBSAVEPARAMS tbSave;
+		tbSave.hkr=HKEY_CURRENT_USER;
+		tbSave.pszSubKey=REG_SETTINGS_KEY;
+		tbSave.pszValueName=_T("ToolbarState");
 		SendMessage(m_hMainToolbar,TB_SAVERESTORE,TRUE,(LPARAM)&tbSave);
 
 		RegCloseKey(hSettingsKey);
 	}
-
-	return ReturnValue;
 }
 
-LONG Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
+void Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
 {
-	HKEY			hSettingsKey;
-	LONG			ReturnValue;
-
-	/* Open/Create the main key that is used to store data. */
-	ReturnValue = RegOpenKeyEx(HKEY_CURRENT_USER,REG_SETTINGS_KEY,0,KEY_READ,&hSettingsKey);
-
-	if(ReturnValue == ERROR_SUCCESS)
+	HKEY hSettingsKey;
+	if (RegOpenKeyEx(HKEY_CURRENT_USER,REG_SETTINGS_KEY,0,KEY_READ,&hSettingsKey)==ERROR_SUCCESS)
 	{
-		/* User setiings. */
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("LastSelectedTab"),(LPDWORD)&m_iLastSelectedTab);
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("ShowFolders"),(LPDWORD)&m_bShowFolders);
 		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("ShowAddressBar"),(LPDWORD)&m_bShowAddressBar);
@@ -137,10 +105,7 @@ LONG Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
 		NRegistrySettings::ReadStringFromRegistry(hSettingsKey,_T("NewTabDirectory"),m_DefaultTabDirectory,SIZEOF_ARRAY(m_DefaultTabDirectory));
 		RegCloseKey(hSettingsKey);
 	}
-
 	SetInitialToolbarButtons();
-
-	return ReturnValue;
 }
 
 void DeleteKey(HKEY hKey)

@@ -56,10 +56,10 @@ void CDialogSettings::SaveXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::I
 	MSXML2::IXMLDOMElement *pParentNode;
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pe);
 	NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("DialogState"),m_szSettingsKey);
-	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("PosX"),m_ptDialog.x);
-	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("PosY"),m_ptDialog.y);
-	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("Width"),m_iWidth);
-	NXMLSettings::AddIntAttributeToNode(pXMLDom,pParentNode,_T("Height"),m_iHeight);
+	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("PosX"),m_ptDialog.x);
+	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("PosY"),m_ptDialog.y);
+	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("Width"),m_iWidth);
+	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("Height"),m_iHeight);
 	SaveExtraXMLSettings(pXMLDom,pParentNode);
 }
 

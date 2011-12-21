@@ -6,9 +6,8 @@
 MSXML2::IXMLDOMDocument *NXMLSettings::DomFromCOM()
 {
 	MSXML2::IXMLDOMDocument	*pxmldoc=NULL;
-
 	HRESULT hr=CoCreateInstance(__uuidof(MSXML2::DOMDocument30),NULL,CLSCTX_INPROC_SERVER,__uuidof(MSXML2::IXMLDOMDocument),(LPVOID*)(&pxmldoc));
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
 		pxmldoc->put_async(VARIANT_FALSE);
 		pxmldoc->put_validateOnParse(VARIANT_FALSE);
@@ -35,7 +34,7 @@ void NXMLSettings::AddWhiteSpaceToNode(MSXML2::IXMLDOMDocument* pDom,BSTR bstrWs
 	ReleasePointer<MSXML2::IXMLDOMText>(pws);
 }
 
-void NXMLSettings::AddAttributeToNode(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode,
+void NXMLSettings::AddAttribute(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode,
 																			const WCHAR *wszAttributeName,const WCHAR *wszAttributeValue)
 {
 	BSTR bstr=SysAllocString(wszAttributeName);
@@ -59,7 +58,7 @@ void NXMLSettings::AddStringListToNode(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::
 	{
 		TCHAR szNodeName[64];
 		StringCchPrintf(szNodeName,SIZEOF_ARRAY(szNodeName),_T("%s%03d"),szEntryName,i++);
-		NXMLSettings::AddAttributeToNode(pXMLDom,pTempNode,szNodeName,str.c_str());
+		NXMLSettings::AddAttribute(pXMLDom,pTempNode,szNodeName,str.c_str());
 	}
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t\t"),pParentNode);
 	pParentNode->appendChild(pTempNode,NULL);
@@ -80,18 +79,18 @@ void NXMLSettings::CreateElementNode(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IX
 	pGrandparentNode->appendChild(*pParentNode,NULL);
 }
 
-void NXMLSettings::AddBoolAttributeToNode(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pNode,const WCHAR *wszAttrName,bool bVal)
+void NXMLSettings::AddBoolAttribute(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pNode,const WCHAR *wszAttrName,bool bVal)
 {
 	if (bVal)
-		AddAttributeToNode(pXMLDom,pNode,wszAttrName,_T("1"));
+		AddAttribute(pXMLDom,pNode,wszAttrName,_T("1"));
 	else
-		AddAttributeToNode(pXMLDom,pNode,wszAttrName,_T("0"));
+		AddAttribute(pXMLDom,pNode,wszAttrName,_T("0"));
 }
 
-void NXMLSettings::AddIntAttributeToNode(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pNode,const WCHAR *wszAttrName,int iVal)
+void NXMLSettings::AddIntAttribute(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pNode,const WCHAR *wszAttrName,int iVal)
 {
 	static WCHAR wszDest[64];
 	_itow_s(iVal,wszDest,SIZEOF_ARRAY(wszDest),10);
-	AddAttributeToNode(pXMLDom,pNode,wszAttrName,wszDest);
+	AddAttribute(pXMLDom,pNode,wszAttrName,wszDest);
 }
 
