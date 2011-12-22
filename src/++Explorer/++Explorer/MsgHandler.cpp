@@ -193,51 +193,26 @@ void Explorerplusplus::SetMenuItemOwnerDrawn(HMENU hMenu,int iItem)
 	SetMenuItemInfo(hMenu,iItem,TRUE,&mi);
 }
 
-/*
- * Sets the bitmap for an owner drawn menu.
- * The menu MUST have already been marked as
- * owner drawn (so that the owner drawn menu
- * structure is in place).
- */
 void Explorerplusplus::SetMenuItemBitmap(HMENU hMenu,UINT ItemID,int iBitmap)
 {
-	MENUITEMINFO		mi;
-	CustomMenuInfo_t	*pcmi = NULL;
-
-	BOOL bRes;
-
-	mi.cbSize		= sizeof(mi);
-	mi.fMask		= MIIM_DATA;
-	bRes = GetMenuItemInfo(hMenu,ItemID,FALSE,&mi);
-
-	if(bRes)
+	MENUITEMINFO mi;
+	mi.cbSize=sizeof(mi);
+	mi.fMask=MIIM_DATA;
+	if (GetMenuItemInfo(hMenu,ItemID,FALSE,&mi))
 	{
-		pcmi = (CustomMenuInfo_t *)mi.dwItemData;
-
+		CustomMenuInfo_t *pcmi=(CustomMenuInfo_t*)mi.dwItemData;
 		if (pcmi)
 		{
-			pcmi->bUseImage = TRUE;
-			pcmi->iImage	= iBitmap;
+			pcmi->bUseImage=TRUE;
+			pcmi->iImage=iBitmap;
 		}
-	}
-}
-
-void Explorerplusplus::OnComboBoxKeyDown(WPARAM wParam)
-{
-	switch(wParam)
-	{
-		case VK_RETURN:
-			OnAddressBarGo();
-			break;
 	}
 }
 
 void Explorerplusplus::GotoFolder(int FolderCSIDL)
 {
 	LPITEMIDLIST pidl;
-	HRESULT hr=SHGetFolderLocation(NULL,FolderCSIDL,NULL,0,&pidl);
-
-	if (hr==S_OK)
+	if (SHGetFolderLocation(NULL,FolderCSIDL,NULL,0,&pidl)==S_OK)
 	{
 		BrowseFolder(pidl,SBSP_SAMEBROWSER|SBSP_ABSOLUTE);
 		CoTaskMemFree(pidl);
@@ -434,12 +409,12 @@ void Explorerplusplus::OnMainToolbarRClick(void)
 	POINT ptCursor;
 	DWORD dwPos;
 
-	lCheckMenuItem(m_hToolbarRightClickMenu,IDM_TOOLBARS_ADDRESSBAR,m_bShowAddressBar);
-	lCheckMenuItem(m_hToolbarRightClickMenu,IDM_TOOLBARS_MAINTOOLBAR,m_bShowMainToolbar);
-	lCheckMenuItem(m_hToolbarRightClickMenu,IDM_TOOLBARS_BOOKMARKSTOOLBAR,m_bShowBookmarksToolbar);
-	lCheckMenuItem(m_hToolbarRightClickMenu,IDM_TOOLBARS_DRIVES,m_bShowDrivesToolbar);
-	lCheckMenuItem(m_hToolbarRightClickMenu,IDM_TOOLBARS_APPLICATIONTOOLBAR,m_bShowApplicationToolbar);
-	lCheckMenuItem(m_hToolbarRightClickMenu,IDM_TOOLBARS_LOCKTOOLBARS,m_bLockToolbars);
+	SetMenuItem_Check(m_hToolbarRightClickMenu,IDM_TOOLBARS_ADDRESSBAR,m_bShowAddressBar);
+	SetMenuItem_Check(m_hToolbarRightClickMenu,IDM_TOOLBARS_MAINTOOLBAR,m_bShowMainToolbar);
+	SetMenuItem_Check(m_hToolbarRightClickMenu,IDM_TOOLBARS_BOOKMARKSTOOLBAR,m_bShowBookmarksToolbar);
+	SetMenuItem_Check(m_hToolbarRightClickMenu,IDM_TOOLBARS_DRIVES,m_bShowDrivesToolbar);
+	SetMenuItem_Check(m_hToolbarRightClickMenu,IDM_TOOLBARS_APPLICATIONTOOLBAR,m_bShowApplicationToolbar);
+	SetMenuItem_Check(m_hToolbarRightClickMenu,IDM_TOOLBARS_LOCKTOOLBARS,m_bLockToolbars);
 
 	SetFocus(m_hMainToolbar);
 	dwPos = GetMessagePos();

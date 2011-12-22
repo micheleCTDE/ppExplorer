@@ -214,7 +214,7 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 				case PSN_APPLY:
 					{
 						ReplaceExplorerModes_t ReplaceExplorerMode;
-						if (IsDlgButtonChecked(hDlg,IDC_OPTION_REPLACEEXPLORER_NONE)==BST_CHECKED)
+						if (GetDlgButtonStatus(hDlg,IDC_OPTION_REPLACEEXPLORER_NONE))
 							ReplaceExplorerMode=REPLACEEXPLORER_NONE;
 						else 
 							ReplaceExplorerMode=REPLACEEXPLORER_FILESYSTEM;
@@ -227,7 +227,7 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 								SetAsDefaultFileManagerFileSystem();
 						}
 
-						m_bSavePreferencesToXMLFile=(IsDlgButtonChecked(hDlg,IDC_OPTION_XML)==BST_CHECKED);
+						m_bSavePreferencesToXMLFile=GetDlgButtonStatus(hDlg,IDC_OPTION_XML);
 
 						TCHAR szNewTabDir[MAX_PATH];
 						TCHAR szVirtualParsingPath[MAX_PATH];
@@ -314,8 +314,8 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 					break;
 
 				case IDC_SETTINGS_CHECK_SINGLECLICK:
-					EnableWindow(GetDlgItem(hDlg,IDC_OPTIONS_HOVER_TIME),IsDlgButtonChecked(hDlg,LOWORD(wParam)) == BST_CHECKED);
-					EnableWindow(GetDlgItem(hDlg,IDC_LABEL_HOVER_TIME),IsDlgButtonChecked(hDlg,LOWORD(wParam)) == BST_CHECKED);
+					EnableWindow(GetDlgItem(hDlg,IDC_OPTIONS_HOVER_TIME),GetDlgButtonStatus(hDlg,LOWORD(wParam)));
+					EnableWindow(GetDlgItem(hDlg,IDC_LABEL_HOVER_TIME),GetDlgButtonStatus(hDlg,LOWORD(wParam)));
 					PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 					break;
 			}
@@ -330,9 +330,9 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 				{
 				case PSN_APPLY:
 					{
-						m_bOneClickActivate=(IsDlgButtonChecked(hDlg,IDC_SETTINGS_CHECK_SINGLECLICK)==BST_CHECKED);
+						m_bOneClickActivate=GetDlgButtonStatus(hDlg,IDC_SETTINGS_CHECK_SINGLECLICK);
 						m_OneClickActivateHoverTime=GetDlgItemInt(hDlg,IDC_OPTIONS_HOVER_TIME,NULL,FALSE);
-						m_bSynchronizeTreeviewUNCPath=(IsDlgButtonChecked(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH)==BST_CHECKED);
+						m_bSynchronizeTreeviewUNCPath=GetDlgButtonStatus(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH);
 
 						// Now, push each of the required settings to the individual tabs...
 						int nTabs=TabCtrl_GetItemCount(m_hTabCtrl);

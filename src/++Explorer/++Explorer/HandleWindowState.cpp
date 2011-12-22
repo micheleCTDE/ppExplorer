@@ -25,39 +25,39 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	UINT ListViewStyle;
 	UINT uViewMode=m_pShellBrowser[m_iCurrTabId]->m_ViewMode;
 
-	lEnableMenuItem(hProgramMenu,IDM_FILE_COPYITEMPATH,CheckItemSelection());
-	lEnableMenuItem(hProgramMenu,IDM_FILE_COPYUNIVERSALFILEPATHS,CheckItemSelection());
-	lEnableMenuItem(hProgramMenu,IDM_FILE_SETFILEATTRIBUTES,CheckItemSelection());
-	lEnableMenuItem(hProgramMenu,IDM_FILE_SHOWCOMMANDPROMPT,!m_pActiveShellBrowser->m_bVirtualFolder);
-	lEnableMenuItem(hProgramMenu,IDM_FILE_SAVEDIRECTORYLISTING,!m_pActiveShellBrowser->m_bVirtualFolder);
+	SetMenuItem_Enable(hProgramMenu,IDM_FILE_COPYITEMPATH,CheckItemSelection());
+	SetMenuItem_Enable(hProgramMenu,IDM_FILE_COPYUNIVERSALFILEPATHS,CheckItemSelection());
+	SetMenuItem_Enable(hProgramMenu,IDM_FILE_SETFILEATTRIBUTES,CheckItemSelection());
+	SetMenuItem_Enable(hProgramMenu,IDM_FILE_SHOWCOMMANDPROMPT,!m_pActiveShellBrowser->m_bVirtualFolder);
+	SetMenuItem_Enable(hProgramMenu,IDM_FILE_SAVEDIRECTORYLISTING,!m_pActiveShellBrowser->m_bVirtualFolder);
 
-	lEnableMenuItem(hProgramMenu,IDM_FILE_RENAME,IsRenamePossible());
-	lEnableMenuItem(hProgramMenu,IDM_FILE_DELETE,IsDeletionPossible());
-	lEnableMenuItem(hProgramMenu,IDM_FILE_PROPERTIES,CanShowFileProperties());
+	SetMenuItem_Enable(hProgramMenu,IDM_FILE_RENAME,IsRenamePossible());
+	SetMenuItem_Enable(hProgramMenu,IDM_FILE_DELETE,IsDeletionPossible());
+	SetMenuItem_Enable(hProgramMenu,IDM_FILE_PROPERTIES,CanShowFileProperties());
 
-	lEnableMenuItem(hProgramMenu,IDM_EDIT_UNDO,m_FileActionHandler.CanUndo());
-	lEnableMenuItem(hProgramMenu,IDM_EDIT_PASTESHORTCUT,CanPaste());
-	lEnableMenuItem(hProgramMenu,IDM_EDIT_PASTEHARDLINK,CanPaste());
+	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_UNDO,m_FileActionHandler.CanUndo());
+	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_PASTESHORTCUT,CanPaste());
+	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_PASTEHARDLINK,CanPaste());
 
 	/* The following menu items are only enabled when one
 	or more files are selected (they represent file actions, cut/copy, etc). */
-	lEnableMenuItem(hProgramMenu,IDM_EDIT_WILDCARDDESELECT,m_nSelected);
-	lEnableMenuItem(hProgramMenu,IDM_EDIT_SELECTNONE,m_nSelected);
-	lEnableMenuItem(hProgramMenu,IDM_EDIT_SHOWFILESLACK,m_nSelected);
+	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_WILDCARDDESELECT,m_nSelected);
+	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_SELECTNONE,m_nSelected);
+	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_SHOWFILESLACK,m_nSelected);
 
-	lCheckMenuItem(hProgramMenu,IDM_VIEW_FOLDERS,m_bShowFolders);
-	lCheckMenuItem(hProgramMenu,IDM_TOOLBARS_ADDRESSBAR,m_bShowAddressBar);
-	lCheckMenuItem(hProgramMenu,IDM_TOOLBARS_MAINTOOLBAR,m_bShowMainToolbar);
-	lCheckMenuItem(hProgramMenu,IDM_TOOLBARS_BOOKMARKSTOOLBAR,m_bShowBookmarksToolbar);
-	lCheckMenuItem(hProgramMenu,IDM_TOOLBARS_DRIVES,m_bShowDrivesToolbar);
-	lCheckMenuItem(hProgramMenu,IDM_TOOLBARS_APPLICATIONTOOLBAR,m_bShowApplicationToolbar);
-	lCheckMenuItem(hProgramMenu,IDM_TOOLBARS_LOCKTOOLBARS,m_bLockToolbars);
-	lCheckMenuItem(hProgramMenu,IDM_FILTER_APPLYFILTER,m_pActiveShellBrowser->GetFilterStatus());
+	SetMenuItem_Check(hProgramMenu,IDM_VIEW_FOLDERS,m_bShowFolders);
+	SetMenuItem_Check(hProgramMenu,IDM_TOOLBARS_ADDRESSBAR,m_bShowAddressBar);
+	SetMenuItem_Check(hProgramMenu,IDM_TOOLBARS_MAINTOOLBAR,m_bShowMainToolbar);
+	SetMenuItem_Check(hProgramMenu,IDM_TOOLBARS_BOOKMARKSTOOLBAR,m_bShowBookmarksToolbar);
+	SetMenuItem_Check(hProgramMenu,IDM_TOOLBARS_DRIVES,m_bShowDrivesToolbar);
+	SetMenuItem_Check(hProgramMenu,IDM_TOOLBARS_APPLICATIONTOOLBAR,m_bShowApplicationToolbar);
+	SetMenuItem_Check(hProgramMenu,IDM_TOOLBARS_LOCKTOOLBARS,m_bLockToolbars);
+	SetMenuItem_Check(hProgramMenu,IDM_FILTER_APPLYFILTER,m_pActiveShellBrowser->GetFilterStatus());
 
-	lEnableMenuItem(hProgramMenu,IDM_ACTIONS_NEWFOLDER,!m_pActiveShellBrowser->m_bVirtualFolder);
-	lEnableMenuItem(hProgramMenu,IDM_ACTIONS_SPLITFILE,(m_pActiveShellBrowser->m_NumFilesSelected==1) && !m_pActiveShellBrowser->m_bVirtualFolder);
-	lEnableMenuItem(hProgramMenu,IDM_ACTIONS_MERGEFILES,m_nSelected > 1);
-	lEnableMenuItem(hProgramMenu,IDM_ACTIONS_DESTROYFILES,m_nSelected);
+	SetMenuItem_Enable(hProgramMenu,IDM_ACTIONS_NEWFOLDER,!m_pActiveShellBrowser->m_bVirtualFolder);
+	SetMenuItem_Enable(hProgramMenu,IDM_ACTIONS_SPLITFILE,(m_pActiveShellBrowser->m_NumFilesSelected==1) && !m_pActiveShellBrowser->m_bVirtualFolder);
+	SetMenuItem_Enable(hProgramMenu,IDM_ACTIONS_MERGEFILES,m_nSelected > 1);
+	SetMenuItem_Enable(hProgramMenu,IDM_ACTIONS_DESTROYFILES,m_nSelected);
 
 	WindowStyle = GetWindowLong(m_hActiveListView,GWL_STYLE);
 	ListViewStyle = (WindowStyle & LVS_TYPEMASK);
@@ -65,19 +65,19 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	ItemToCheck = GetViewModeMenuId(uViewMode);
 	CheckMenuRadioItem(hProgramMenu,IDM_VIEW_THUMBNAILS,IDM_VIEW_EXTRALARGEICONS,ItemToCheck,MF_BYCOMMAND);
 
-	lEnableMenuItem(hProgramMenu,IDM_FILE_CLOSETAB,TabCtrl_GetItemCount(m_hTabCtrl));
-	lEnableMenuItem(hProgramMenu,IDM_VIEW_AUTOSIZECOLUMNS,uViewMode == VM_DETAILS);
+	SetMenuItem_Enable(hProgramMenu,IDM_FILE_CLOSETAB,TabCtrl_GetItemCount(m_hTabCtrl));
+	SetMenuItem_Enable(hProgramMenu,IDM_VIEW_AUTOSIZECOLUMNS,uViewMode == VM_DETAILS);
 
 	if (uViewMode==VM_DETAILS || uViewMode==VM_LIST)
 	{
 		/* Disable auto arrange menu item. */
-		lEnableMenuItem(hProgramMenu,IDM_ARRANGEICONSBY_AUTOARRANGE,FALSE);
-		lCheckMenuItem(hProgramMenu,IDM_ARRANGEICONSBY_AUTOARRANGE,FALSE);
+		SetMenuItem_Enable(hProgramMenu,IDM_ARRANGEICONSBY_AUTOARRANGE,FALSE);
+		SetMenuItem_Check(hProgramMenu,IDM_ARRANGEICONSBY_AUTOARRANGE,FALSE);
 	}
 	else
 	{
-		lEnableMenuItem(hProgramMenu,IDM_ARRANGEICONSBY_AUTOARRANGE,TRUE);
-		lCheckMenuItem(hProgramMenu,IDM_ARRANGEICONSBY_AUTOARRANGE,m_pActiveShellBrowser->m_bAutoArrange);
+		SetMenuItem_Enable(hProgramMenu,IDM_ARRANGEICONSBY_AUTOARRANGE,TRUE);
+		SetMenuItem_Check(hProgramMenu,IDM_ARRANGEICONSBY_AUTOARRANGE,m_pActiveShellBrowser->m_bAutoArrange);
 	}
 
 	SetArrangeMenuItemStates(hProgramMenu);
@@ -111,10 +111,10 @@ void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
 	uFirst = SORTBY_BASE;
 	uLast = SORTBY_END;
 
-	lEnableMenuItem(m_hSortBySubMenu,IDM_ARRANGEICONSBY_ASCENDING,TRUE);
-	lEnableMenuItem(m_hSortBySubMenu,IDM_ARRANGEICONSBY_DESCENDING,TRUE);
-	lEnableMenuItem(m_hRClickSortBySubMenu,IDM_ARRANGEICONSBY_ASCENDING,TRUE);
-	lEnableMenuItem(m_hRClickSortBySubMenu,IDM_ARRANGEICONSBY_DESCENDING,TRUE);
+	SetMenuItem_Enable(m_hSortBySubMenu,IDM_ARRANGEICONSBY_ASCENDING,TRUE);
+	SetMenuItem_Enable(m_hSortBySubMenu,IDM_ARRANGEICONSBY_DESCENDING,TRUE);
+	SetMenuItem_Enable(m_hRClickSortBySubMenu,IDM_ARRANGEICONSBY_ASCENDING,TRUE);
+	SetMenuItem_Enable(m_hRClickSortBySubMenu,IDM_ARRANGEICONSBY_DESCENDING,TRUE);
 
 	CheckMenuRadioItem(hMenu,uFirst,uLast,ItemToCheck,MF_BYCOMMAND);
 	CheckMenuRadioItem(hMenuRClick,uFirst,uLast,ItemToCheck,MF_BYCOMMAND);

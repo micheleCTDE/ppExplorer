@@ -315,7 +315,6 @@ private:
 	void					OnSetFileAttributes(void);
 	void					OnShowFileProperties(void);
 	void					OnWindowCreate(void);
-	void					OnComboBoxKeyDown(WPARAM wParam);
 	void					OnFileRename(WPARAM wParam);
 	void					OnFileDelete(void);
 	void					OnSaveFileSlack(void);
@@ -683,12 +682,12 @@ private:
 	void					SaveTabSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
 	int						LoadColumnFromXML(MSXML2::IXMLDOMNode *pNode,std::list<Column_t> *pColumns);
 	void					SaveColumnToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pColumnsNode,std::list<Column_t> *pColumns,
-																TCHAR *szColumnSet,TCHAR *szIndent);
+																TCHAR *szColumnSetName,TCHAR *szIndent);
 	void					LoadBookmarksFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
 	void					LoadBookmarksFromXMLInternal(MSXML2::IXMLDOMNode *pNode,void *pParentFolder);
 	void					SaveBookmarksToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
 	void					SaveBookmarksToXMLInternal(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pe,Bookmark_t *pBookmark);
-	int						LoadDefaultColumnsFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
+	void					LoadDefaultColumnsFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
 	void					SaveDefaultColumnsToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
 	void					SaveWindowPositionToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
 	void					LoadApplicationToolbarFromXML(MSXML2::IXMLDOMDocument *pXMLDom);

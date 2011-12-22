@@ -531,73 +531,48 @@ void Explorerplusplus::SaveBookmarksToXMLInternal(MSXML2::IXMLDOMDocument *pXMLD
 	ReleasePointer<MSXML2::IXMLDOMElement>(pParentNode);
 }
 
-int Explorerplusplus::LoadDefaultColumnsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
+void Explorerplusplus::LoadDefaultColumnsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 {
-	MSXML2::IXMLDOMNodeList		*pNodes = NULL;
-	MSXML2::IXMLDOMNode			*pNode = NULL;
-	BSTR						bstr = NULL;
-	std::list<Column_t>			ColumnSet;
-	long						length;
-	int							iColumnType;
+	if (!pXMLDom)
+		return;
 
-	if(!pXMLDom)
-		goto clean;
-
-	bstr = SysAllocString(L"//DefaultColumns/*");
-	pXMLDom->selectNodes(bstr,&pNodes);
-
-	if(!pNodes)
+	MSXML2::IXMLDOMNodeList	*pColumnsNodes;
+	MSXML2::IXMLDOMNode *pColumnsNode;
+	pXMLDom->selectNodes(_T("//DefaultColumns/*"),&pColumnsNodes);
+	long nColumns=0;
+	if (pColumnsNodes)
+		pColumnsNodes->get_length(&nColumns);
+	for (long j=0; j<nColumns; j++)
 	{
-		goto clean;
-	}
-	else
-	{
-		pNodes->get_length(&length);
-
-		for(long i = 0; i < length; i++)
+		std::list<Column_t> Column;
+		pColumnsNodes->get_item(j,&pColumnsNode);
+		switch (LoadColumnFromXML(pColumnsNode,&Column))
 		{
-			pNodes->get_item(i, &pNode);
-
-			iColumnType = LoadColumnFromXML(pNode,&ColumnSet);
-
-			switch(iColumnType)
-			{
 			case COLUMN_TYPE_GENERIC:
-				m_RealFolderColumnList = ColumnSet;
-				break;
+				m_RealFolderColumnList=Column;
+			break;
 
 			case COLUMN_TYPE_MYCOMPUTER:
-				m_MyComputerColumnList = ColumnSet;
+				m_MyComputerColumnList=Column;
 				break;
 
 			case COLUMN_TYPE_CONTROLPANEL:
-				m_ControlPanelColumnList = ColumnSet;
-				break;
+				m_ControlPanelColumnList=Column;
+			break;
 
 			case COLUMN_TYPE_PRINTERS:
-				m_PrintersColumnList = ColumnSet;
-				break;
+				m_PrintersColumnList=Column;
+			break;
 
 			case COLUMN_TYPE_NETWORK:
-				m_NetworkConnectionsColumnList = ColumnSet;
-				break;
+				m_NetworkConnectionsColumnList=Column;
+			break;
 
 			case COLUMN_TYPE_NETWORKPLACES:
-				m_MyNetworkPlacesColumnList = ColumnSet;
-				break;
-			}
-
-			pNode->Release();
-			pNode = NULL;
+				m_MyNetworkPlacesColumnList=Column;
+			break;
 		}
 	}
-
-clean:
-	if (bstr) SysFreeString(bstr);
-	if (pNodes) pNodes->Release();
-	if (pNode) pNode->Release();
-
-	return 0;
 }
 
 void Explorerplusplus::SaveDefaultColumnsToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot)
@@ -618,11 +593,11 @@ void Explorerplusplus::SaveDefaultColumnsToXML(MSXML2::IXMLDOMDocument *pXMLDom,
 }
 
 void Explorerplusplus::SaveColumnToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pColumnsNode,
-																			 std::list<Column_t> *pColumns,TCHAR *szColumnSet,TCHAR *szIndent)
+																			 std::list<Column_t> *pColumns,TCHAR *szColumnSetName,TCHAR *szIndent)
 {
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,szIndent,pColumnsNode);
 	MSXML2::IXMLDOMElement *pColumnNode;
-	NXMLSettings::CreateElementNode(pXMLDom,&pColumnNode,pColumnsNode,_T("ColumnSet"),szColumnSet);
+	NXMLSettings::CreateElementNode(pXMLDom,&pColumnNode,pColumnsNode,_T("ColumnSet"),szColumnSetName);
 	for (auto itr=pColumns->begin(); itr!=pColumns->end(); itr++)
 	{
 		for (int i=0; i<SIZEOF_ARRAY(ColumnData); i++)

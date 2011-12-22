@@ -217,7 +217,7 @@ void Explorerplusplus::CloseTab(const int TabNum)
 	ClosedTabInfo_t closedTabInfo;
 	m_pShellBrowser[iTabId]->QueryCurrentDirectory(MAX_PATH,closedTabInfo.szDirectory);
 	m_ClosedTabs.push(closedTabInfo);
-	lEnableMenuItem(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,TRUE);
+	SetMenuItem_Enable(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,TRUE);
 
 	m_pDirMon->StopDirectoryMonitor(m_pShellBrowser[iTabId]->GetDirMonitorId());
 	m_pShellBrowser[iTabId]->SetTerminationStatus();
@@ -467,7 +467,7 @@ void Explorerplusplus::OnTabCtrlRButtonUp(WPARAM wParam,LPARAM lParam)
 		m_iTabMenuItem = iTabHit;
 
 		if (m_ClosedTabs.size() == 0)
-			lEnableMenuItem(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,FALSE);
+			SetMenuItem_Enable(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,FALSE);
 
 		Command = TrackPopupMenu(m_hTabRightClickMenu,
 						TPM_LEFTALIGN | TPM_RIGHTBUTTON | TPM_VERTICAL | TPM_RETURNCMD,
@@ -798,7 +798,7 @@ void Explorerplusplus::ReopenClosedTab(void)
 		BrowseFolder(closedTab.szDirectory,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
 	}
 	if (m_ClosedTabs.size()==0)
-		lEnableMenuItem(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,FALSE);
+		SetMenuItem_Enable(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,FALSE);
 }
 
 void Explorerplusplus::CreateNewTab(void)

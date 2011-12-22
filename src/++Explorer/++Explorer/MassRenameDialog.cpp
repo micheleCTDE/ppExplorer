@@ -368,7 +368,7 @@ void CMassRenameDialog::SaveState()
 {
 	SaveDialogPosition(m_hDlg);
 
-	if(IsDlgButtonChecked(m_hDlg,IDC_MRD_RB_STANDARD)==BST_CHECKED)
+	if (GetDlgButtonStatus(m_hDlg,IDC_MRD_RB_STANDARD))
 		m_iPatternType=MRD_STANDARD;
 	else
 		m_iPatternType=MRD_REGEX;
@@ -429,7 +429,7 @@ void CMassRenameDialog::ApplyStandardTarget(const std::wstring &strTarget, const
 
 void CMassRenameDialog::SetPatternTypeControls()
 {
-	if (IsDlgButtonChecked(m_hDlg,IDC_MRD_RB_STANDARD)==BST_CHECKED)
+	if (GetDlgButtonStatus(m_hDlg,IDC_MRD_RB_STANDARD))
 	{
 		m_iPatternType=MRD_STANDARD;
 		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_STANDARD_TARGET),true);

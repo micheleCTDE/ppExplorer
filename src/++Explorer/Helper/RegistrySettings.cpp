@@ -20,26 +20,25 @@
 
 LONG NRegistrySettings::SaveDwordToRegistry(HKEY hKey,const TCHAR *szKey,DWORD dwValue)
 {
-	return RegSetValueEx(hKey,szKey,0,REG_DWORD,reinterpret_cast<const BYTE *>(&dwValue),sizeof(dwValue));
+	return RegSetValueEx(hKey,szKey,0,REG_DWORD,(const BYTE*)(&dwValue),sizeof(dwValue));
 }
 
 LONG NRegistrySettings::ReadDwordFromRegistry(HKEY hKey,const TCHAR *szKey,DWORD *pReturnValue)
 {
 	DWORD dwSize=sizeof(DWORD);
-	return RegQueryValueEx(hKey,szKey,0,0,reinterpret_cast<LPBYTE>(pReturnValue),&dwSize);
+	return RegQueryValueEx(hKey,szKey,0,0,(LPBYTE)(pReturnValue),&dwSize);
 }
 
 LONG NRegistrySettings::SaveStringToRegistry(HKEY hKey,const TCHAR *szKey,const TCHAR *szValue)
 {
-	return RegSetValueEx(hKey,szKey,0,REG_SZ,reinterpret_cast<const BYTE *>(szValue),
-		lstrlen(szValue) * sizeof(TCHAR));
+	return RegSetValueEx(hKey,szKey,0,REG_SZ,(const BYTE*)(szValue),lstrlen(szValue)*sizeof(TCHAR));
 }
 
 LONG NRegistrySettings::ReadStringFromRegistry(HKEY hKey,const TCHAR *szKey,TCHAR *szOutput,DWORD BufferSize)
 {
 	DWORD	dwType;
 	DWORD dwBufSize=BufferSize-2;
-	LONG lRes=RegQueryValueEx(hKey,szKey,0,&dwType,reinterpret_cast<LPBYTE>(szOutput),&dwBufSize);
+	LONG lRes=RegQueryValueEx(hKey,szKey,0,&dwType,(LPBYTE)(szOutput),&dwBufSize);
 
 	/* The returned buffer size includes any terminating NULL bytes (if the string was stored with a NULL byte).
 	Therefore, if the string was stored with a NULL byte, the returned character String[dwBufSize - 1] will be

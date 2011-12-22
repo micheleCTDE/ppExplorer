@@ -500,34 +500,24 @@ void Explorerplusplus::OnApplicationButtonPropertiesOk(HWND hDlg)
 	is longer than the storage space, it will be clipped anyway. */
 	if (m_bAppTBNewButton)
 	{
-		ApplicationButton_t	*pab = NULL;
-		TCHAR				szName[512];
-		TCHAR				szCommand[512];
-		TCHAR				szParameters[512];
-
+		TCHAR	szName[512];
+		TCHAR	szCommand[512];
+		TCHAR	szParameters[512];
 		GetWindowText(hEditName,szName,SIZEOF_ARRAY(szName));
 		GetWindowText(hEditCommand,szCommand,SIZEOF_ARRAY(szCommand));
 		GetWindowText(hEditParameters,szParameters,SIZEOF_ARRAY(szParameters));
 
-		pab = ApplicationToolbarAddItem(szName,szCommand,szParameters,
-			IsDlgButtonChecked(hDlg,IDC_CHECK_SHOWAPPNAME) == BST_CHECKED);
+		ApplicationButton_t	*pab=ApplicationToolbarAddItem(szName,szCommand,szParameters,GetDlgButtonStatus(hDlg,IDC_CHECK_SHOWAPPNAME));
 
 		/* Add the application button to the toolbar. */
 		ApplicationToolbarAddButtonToToolbar(pab);
 	}
 	else
 	{
-		GetWindowText(hEditName,m_pAppButtonSelected->szName,
-			SIZEOF_ARRAY(m_pAppButtonSelected->szName));
-
-		GetWindowText(hEditCommand,m_pAppButtonSelected->szCommand,
-			SIZEOF_ARRAY(m_pAppButtonSelected->szCommand));
-
-		GetWindowText(hEditParameters,m_pAppButtonSelected->szParameters,
-			SIZEOF_ARRAY(m_pAppButtonSelected->szParameters));
-
-		m_pAppButtonSelected->bShowNameOnToolbar = IsDlgButtonChecked(hDlg,
-			IDC_CHECK_SHOWAPPNAME) == BST_CHECKED;
+		GetWindowText(hEditName,m_pAppButtonSelected->szName,SIZEOF_ARRAY(m_pAppButtonSelected->szName));
+		GetWindowText(hEditCommand,m_pAppButtonSelected->szCommand,	SIZEOF_ARRAY(m_pAppButtonSelected->szCommand));
+		GetWindowText(hEditParameters,m_pAppButtonSelected->szParameters,SIZEOF_ARRAY(m_pAppButtonSelected->szParameters));
+		m_pAppButtonSelected->bShowNameOnToolbar=GetDlgButtonStatus(hDlg,IDC_CHECK_SHOWAPPNAME);
 
 		/* Refresh the button on the toolbar. */
 		ApplicationToolbarRefreshButton(m_iSelectedRClick);

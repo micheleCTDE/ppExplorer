@@ -106,13 +106,13 @@ void CColorRuleDialog::OnOk()
 	m_pColorRule->bgColor=m_BgColor;
 
 	m_pColorRule->dwFilterAttributes=0;
-	if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_HIDDEN)==BST_CHECKED)
+	if (GetDlgButtonStatus(m_hDlg,IDC_CHECK_HIDDEN))
 		m_pColorRule->dwFilterAttributes|=FILE_ATTRIBUTE_HIDDEN;
-	if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_READONLY)==BST_CHECKED)
+	if (GetDlgButtonStatus(m_hDlg,IDC_CHECK_READONLY))
 		m_pColorRule->dwFilterAttributes|=FILE_ATTRIBUTE_READONLY;
-	if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_SYSTEM)==BST_CHECKED)
+	if (GetDlgButtonStatus(m_hDlg,IDC_CHECK_SYSTEM))
 		m_pColorRule->dwFilterAttributes|=FILE_ATTRIBUTE_SYSTEM;
-	if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_DIRECTORY)==BST_CHECKED)
+	if (GetDlgButtonStatus(m_hDlg,IDC_CHECK_DIRECTORY))
 		m_pColorRule->dwFilterAttributes|=FILE_ATTRIBUTE_DIRECTORY;
 
 	EndDialog(m_hDlg,1);

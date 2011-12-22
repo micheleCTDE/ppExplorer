@@ -538,21 +538,19 @@ void Explorerplusplus::OnOrganizeBookmarksInitMenu(HWND hDlg,WPARAM wParam)
 
 	hListView = GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
 
-	if((HMENU)wParam == g_hBookmarkMenu)
+	if ((HMENU)wParam == g_hBookmarkMenu)
 	{
-		if(g_iMenuItem != -1)
+		if (g_iMenuItem != -1)
 		{
 			lvItem.mask		= LVIF_PARAM;
 			lvItem.iItem	= g_iMenuItem;
 			lvItem.iSubItem	= 0;
 			bRes = ListView_GetItem(hListView,&lvItem);
 
-			if(bRes)
+			if (bRes)
 			{
 				m_Bookmark.RetrieveBookmark((void *)lvItem.lParam,&Bookmark);
-
-				lCheckMenuItem(g_hBookmarkMenu,IDM_BOOKMARK_SHOWONTOOLBAR,
-					Bookmark.bShowOnToolbar);
+				SetMenuItem_Check(g_hBookmarkMenu,IDM_BOOKMARK_SHOWONTOOLBAR,Bookmark.bShowOnToolbar);
 			}
 		}
 	}

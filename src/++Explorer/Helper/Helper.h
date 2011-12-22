@@ -57,32 +57,14 @@ int				ReadFileProperty(TCHAR *lpszFileName,DWORD dwPropertyId,TCHAR *lpszProper
 HRESULT		GetItemAttributes(TCHAR *szItemParsingPath,SFGAOF *pItemAttributes);
 HRESULT		GetItemAttributes(LPCITEMIDLIST pidl,SFGAOF *pItemAttributes);
 BOOL			ExecuteFileAction(HWND hwnd,TCHAR *szVerb,TCHAR *szParameters,TCHAR *szStartDirectory,LPCITEMIDLIST pidl);
-
-/* Menu helpers. */
-BOOL			lCheckMenuItem(HMENU hMenu,UINT ItemID,BOOL bCheck);
-BOOL			lEnableMenuItem(HMENU hMenu,UINT ItemID,BOOL bEnable);
-
-/* Time helpers. */
 BOOL			LocalSystemTimeToFileTime(LPSYSTEMTIME lpLocalTime,LPFILETIME lpFileTime);
 BOOL			FileTimeToLocalSystemTime(LPFILETIME lpFileTime,LPSYSTEMTIME lpLocalTime);
-
-/* File slack. */
 void			WriteFileSlack(TCHAR *szFileName,void *pData,int iDataSize);
 int				ReadFileSlack(TCHAR *FileName,TCHAR *pszSlack,int iBufferLen);
-
-/* Default icon indices. */
 int				GetDefaultIcon(int iIconType);
-
-/* Infotips. */
 HRESULT		GetFileInfoTip(HWND hwnd,LPCITEMIDLIST pidlDirectory,LPCITEMIDLIST *pridl,TCHAR *szInfoTip,UINT cchMax);
-
-/* User interaction. */
 BOOL			GetFileNameFromUser(HWND hwnd,TCHAR *FullFileName,TCHAR *InitialDirectory);
-
-/* Device related. */
 TCHAR*    DecodePrinterStatus(DWORD dwStatus);
-
-/* Process helpers. */
 DWORD			GetCurrentProcessImageName(TCHAR *szImageName,DWORD nSize);
 void			SetAsDefaultFileManagerFileSystem();
 void			RemoveAsDefaultFileManagerFileSystem();
@@ -108,10 +90,31 @@ void			CenterWindow(HWND hParent,HWND hChild);
 void			UpdateToolbarBandSizing(HWND hRebar,HWND hToolbar);
 void			MergeDateTime(SYSTEMTIME *pstOutput,SYSTEMTIME *pstDate,SYSTEMTIME *pstTime);
 void			GetWindowString(HWND hwnd,std::wstring &str);
-BOOL			lCheckDlgButton(HWND hDlg,int ButtonId,BOOL bCheck);
 void			TrimString(std::wstring &str,const std::wstring &strWhitespace);
 
 Column_t*		GetColumnFromId(std::list<Column_t> &ColumnList,const int id);
 std::list<Column_t>::iterator GetColumnFromLVPosition(std::list<Column_t> &ColumnList,const int columnPos);
+
+
+// ----- Inline functions -----
+inline void SetDlgButtonStatus(HWND hDlg,int ButtonId,bool bCheck)
+{
+	CheckDlgButton(hDlg,ButtonId,(bCheck ? BST_CHECKED : BST_UNCHECKED));
+}
+
+inline bool GetDlgButtonStatus(HWND hDlg,int ButtonId)
+{
+	return IsDlgButtonChecked(hDlg,ButtonId)==BST_CHECKED;
+}
+
+inline void SetMenuItem_Check(HMENU hMenu,UINT ItemID,bool bCheck)
+{
+	CheckMenuItem(hMenu,ItemID,(bCheck ? MF_CHECKED : MF_UNCHECKED));
+}
+
+inline void SetMenuItem_Enable(HMENU hMenu,UINT ItemID,bool bCheck)
+{
+	EnableMenuItem(hMenu,ItemID,(bCheck ? MF_ENABLED : MF_GRAYED));
+}
 
 #endif

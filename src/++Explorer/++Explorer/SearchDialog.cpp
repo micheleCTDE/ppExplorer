@@ -85,14 +85,14 @@ CSearchDialog& CSearchDialog::GetClassInstance(HINSTANCE hInstance,int iResource
 
 CSearchDialog::CSearchDialog() : CDialogSettings(REG_SEARCH_SETTINGS_KEY)
 {
-	m_bSearchSubFolders=TRUE;
-	m_bUseRegularExpressions=FALSE;
-	m_bCaseInsensitive=TRUE;
-	m_bUseStarPattern=TRUE;
-	m_bDirectory=FALSE;
-	m_bHidden=FALSE;
-	m_bReadOnly=FALSE;
-	m_bSystem=FALSE;
+	m_bSearchSubFolders=true;
+	m_bUseRegularExpressions=false;
+	m_bCaseInsensitive=true;
+	m_bUseStarPattern=true;
+	m_bDirectory=false;
+	m_bHidden=false;
+	m_bReadOnly=false;
+	m_bSystem=false;
 
 	ColumnInfo_t ci;
 	ci.SortMode=SORT_NAME;
@@ -175,14 +175,14 @@ BOOL CSearchDialog::OnInitDialog()
 	ListView_SetColumnWidth(m_hListView,2,(1.80/4.0)*GetRectWidth(&rc));
 	ListView_SetColumnWidth(m_hListView,3,(0.9/4.0)*GetRectWidth(&rc));
 
-	lCheckDlgButton(m_hDlg,IDC_CHECK_DIRECTORY,m_bDirectory);
-	lCheckDlgButton(m_hDlg,IDC_CHECK_HIDDEN,m_bHidden);
-	lCheckDlgButton(m_hDlg,IDC_CHECK_READONLY,m_bReadOnly);
-	lCheckDlgButton(m_hDlg,IDC_CHECK_SYSTEM,m_bSystem);
-	lCheckDlgButton(m_hDlg,IDC_CHECK_SEARCHSUBFOLDERS,m_bSearchSubFolders);
-	lCheckDlgButton(m_hDlg,IDC_CHECK_CASEINSENSITIVE,m_bCaseInsensitive);
-	lCheckDlgButton(m_hDlg,IDC_CHECK_USEREGULAREXPRESSIONS,m_bUseRegularExpressions);
-	lCheckDlgButton(m_hDlg,IDC_CHECK_USE_STARPATTERN,m_bUseStarPattern);
+	SetDlgButtonStatus(m_hDlg,IDC_CHECK_DIRECTORY,m_bDirectory);
+	SetDlgButtonStatus(m_hDlg,IDC_CHECK_HIDDEN,m_bHidden);
+	SetDlgButtonStatus(m_hDlg,IDC_CHECK_READONLY,m_bReadOnly);
+	SetDlgButtonStatus(m_hDlg,IDC_CHECK_SYSTEM,m_bSystem);
+	SetDlgButtonStatus(m_hDlg,IDC_CHECK_SEARCHSUBFOLDERS,m_bSearchSubFolders);
+	SetDlgButtonStatus(m_hDlg,IDC_CHECK_CASEINSENSITIVE,m_bCaseInsensitive);
+	SetDlgButtonStatus(m_hDlg,IDC_CHECK_USEREGULAREXPRESSIONS,m_bUseRegularExpressions);
+	SetDlgButtonStatus(m_hDlg,IDC_CHECK_USE_STARPATTERN,m_bUseStarPattern);
 
 	if (m_bStateSaved)
 	{
@@ -417,18 +417,18 @@ void CSearchDialog::OnSearch()
 		UpdateListViewHeader();
 		ListView_DeleteAllItems(m_hListView);
 
-		BOOL bSearchSubFolders=IsDlgButtonChecked(m_hDlg,IDC_CHECK_SEARCHSUBFOLDERS)==BST_CHECKED;
-		BOOL bUseRegularExpressions=IsDlgButtonChecked(m_hDlg,IDC_CHECK_USEREGULAREXPRESSIONS)==BST_CHECKED;
-		BOOL bCaseInsensitive=IsDlgButtonChecked(m_hDlg,IDC_CHECK_CASEINSENSITIVE)==BST_CHECKED;
-		BOOL bUseStarPattern=IsDlgButtonChecked(m_hDlg,IDC_CHECK_USE_STARPATTERN)==BST_CHECKED;
+		bool bSearchSubFolders=GetDlgButtonStatus(m_hDlg,IDC_CHECK_SEARCHSUBFOLDERS);
+		bool bUseRegularExpressions=GetDlgButtonStatus(m_hDlg,IDC_CHECK_USEREGULAREXPRESSIONS);
+		bool bCaseInsensitive=GetDlgButtonStatus(m_hDlg,IDC_CHECK_CASEINSENSITIVE);
+		bool bUseStarPattern=GetDlgButtonStatus(m_hDlg,IDC_CHECK_USE_STARPATTERN);
 		DWORD dwAttributes=0;
-		if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_DIRECTORY)==BST_CHECKED)
+		if (GetDlgButtonStatus(m_hDlg,IDC_CHECK_DIRECTORY))
 			dwAttributes|=FILE_ATTRIBUTE_DIRECTORY;
-		if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_HIDDEN)==BST_CHECKED)
+		if (GetDlgButtonStatus(m_hDlg,IDC_CHECK_HIDDEN))
 			dwAttributes|=FILE_ATTRIBUTE_HIDDEN;
-		if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_READONLY)==BST_CHECKED)
+		if (GetDlgButtonStatus(m_hDlg,IDC_CHECK_READONLY))
 			dwAttributes|=FILE_ATTRIBUTE_READONLY;
-		if(IsDlgButtonChecked(m_hDlg,IDC_CHECK_SYSTEM)==BST_CHECKED)
+		if (GetDlgButtonStatus(m_hDlg,IDC_CHECK_SYSTEM))
 			dwAttributes|=FILE_ATTRIBUTE_SYSTEM;
 
 		// Save the filename pattern
@@ -964,15 +964,15 @@ void CSearchDialog::SaveState()
 {
 	SaveDialogPosition(m_hDlg);
 
-	m_bCaseInsensitive=IsDlgButtonChecked(m_hDlg,IDC_CHECK_CASEINSENSITIVE)==BST_CHECKED;
-	m_bUseRegularExpressions=IsDlgButtonChecked(m_hDlg,IDC_CHECK_USEREGULAREXPRESSIONS)==BST_CHECKED;
-	m_bSearchSubFolders=IsDlgButtonChecked(m_hDlg,IDC_CHECK_SEARCHSUBFOLDERS)==BST_CHECKED;
-	m_bUseStarPattern=IsDlgButtonChecked(m_hDlg,IDC_CHECK_USE_STARPATTERN)==BST_CHECKED;
+	m_bCaseInsensitive=GetDlgButtonStatus(m_hDlg,IDC_CHECK_CASEINSENSITIVE);
+	m_bUseRegularExpressions=GetDlgButtonStatus(m_hDlg,IDC_CHECK_USEREGULAREXPRESSIONS);
+	m_bSearchSubFolders=GetDlgButtonStatus(m_hDlg,IDC_CHECK_SEARCHSUBFOLDERS);
+	m_bUseStarPattern=GetDlgButtonStatus(m_hDlg,IDC_CHECK_USE_STARPATTERN);
 
-	m_bDirectory=(IsDlgButtonChecked(m_hDlg,IDC_CHECK_DIRECTORY)==BST_CHECKED);
-	m_bHidden   =(IsDlgButtonChecked(m_hDlg,IDC_CHECK_HIDDEN)==BST_CHECKED);
-	m_bReadOnly =(IsDlgButtonChecked(m_hDlg,IDC_CHECK_READONLY)==BST_CHECKED);
-	m_bSystem   =(IsDlgButtonChecked(m_hDlg,IDC_CHECK_SYSTEM)==BST_CHECKED);
+	m_bDirectory=GetDlgButtonStatus(m_hDlg,IDC_CHECK_DIRECTORY);
+	m_bHidden   =GetDlgButtonStatus(m_hDlg,IDC_CHECK_HIDDEN);
+	m_bReadOnly =GetDlgButtonStatus(m_hDlg,IDC_CHECK_READONLY);
+	m_bSystem   =GetDlgButtonStatus(m_hDlg,IDC_CHECK_SYSTEM);
 
 	for (int i=0; i<m_Columns.size(); i++)
 		m_Columns[i].iWidth=ListView_GetColumnWidth(m_hListView,i);
@@ -1133,8 +1133,8 @@ void CSearchDialog::LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode)
 		DecodeNodeAttributes(pNode);
 }
 
-CSearch::CSearch(HWND hDlg,TCHAR *szBaseDirectory,TCHAR *szPattern,DWORD dwAttributes,BOOL bUseRegularExpressions,
-								 BOOL bCaseInsensitive,BOOL bSearchSubFolders, BOOL bUseStarPattern)
+CSearch::CSearch(HWND hDlg,TCHAR *szBaseDirectory,TCHAR *szPattern,DWORD dwAttributes,bool bUseRegularExpressions,
+								 bool bCaseInsensitive,bool bSearchSubFolders, bool bUseStarPattern)
 {
 	m_hDlg=hDlg;
 	m_dwAttributes=dwAttributes;
@@ -1213,7 +1213,6 @@ void CSearch::SearchDirectory(const TCHAR *szDirectory)
 	SendMessage(m_hDlg,WM_APP_SEARCHCHANGEDDIRECTORY,(WPARAM)(szDirectory),0);
 
 	std::list<std::wstring> SubFolderList;
-
 	SearchDirectoryInternal(szDirectory,&SubFolderList);
 
 	bool bStop=false;
@@ -1225,13 +1224,9 @@ void CSearch::SearchDirectory(const TCHAR *szDirectory)
 	if (bStop)
 		return;
 
-	if(m_bSearchSubFolders)
-	{
-		for each(auto strSubFolder in SubFolderList)
-		{
+	if (m_bSearchSubFolders)
+		for each (auto strSubFolder in SubFolderList)
 			SearchDirectory(strSubFolder.c_str());
-		}
-	}
 }
 
 /* Can't recurse, as it would overflow the stack. */

@@ -229,16 +229,12 @@ void CDestroyFilesDialog::SaveState()
 {
 	m_pdfdps->SaveDialogPosition(m_hDlg);
 
-	if(IsDlgButtonChecked(m_hDlg,IDC_DESTROYFILES_RADIO_ONEPASS) == BST_CHECKED)
-	{
-		m_pdfdps->m_uOverwriteMethod = NFileOperations::OVERWRITE_ONEPASS;
-	}
+	if (GetDlgButtonStatus(m_hDlg,IDC_DESTROYFILES_RADIO_ONEPASS))
+		m_pdfdps->m_uOverwriteMethod=NFileOperations::OVERWRITE_ONEPASS;
 	else
-	{
-		m_pdfdps->m_uOverwriteMethod = NFileOperations::OVERWRITE_THREEPASS;
-	}
+		m_pdfdps->m_uOverwriteMethod=NFileOperations::OVERWRITE_THREEPASS;
 
-	m_pdfdps->m_bStateSaved = TRUE;
+	m_pdfdps->m_bStateSaved=TRUE;
 }
 
 void CDestroyFilesDialog::OnOk()
@@ -267,34 +263,24 @@ void CDestroyFilesDialog::OnOk()
 void CDestroyFilesDialog::OnConfirmDestroy()
 {
 	NFileOperations::OverwriteMethod_t OverwriteMethod;
-
-	if(IsDlgButtonChecked(m_hDlg,IDC_DESTROYFILES_RADIO_ONEPASS) == BST_CHECKED)
-	{
-		OverwriteMethod = NFileOperations::OVERWRITE_ONEPASS;
-	}
+	if (GetDlgButtonStatus(m_hDlg,IDC_DESTROYFILES_RADIO_ONEPASS))
+		OverwriteMethod=NFileOperations::OVERWRITE_ONEPASS;
 	else
-	{
-		OverwriteMethod = NFileOperations::OVERWRITE_THREEPASS;
-	}
+		OverwriteMethod=NFileOperations::OVERWRITE_THREEPASS;
 
 	/* TODO: Perform in background thread. */
 	for each(auto strFullFilename in m_FullFilenameList)
-	{
 		DeleteFileSecurely(strFullFilename,OverwriteMethod);
-	}
-
 	EndDialog(m_hDlg,1);
 }
 
-CDestroyFilesDialogPersistentSettings::CDestroyFilesDialogPersistentSettings() :
-CDialogSettings(SETTINGS_KEY)
+CDestroyFilesDialogPersistentSettings::CDestroyFilesDialogPersistentSettings() : CDialogSettings(SETTINGS_KEY)
 {
-	m_uOverwriteMethod = NFileOperations::OVERWRITE_ONEPASS;
+	m_uOverwriteMethod=NFileOperations::OVERWRITE_ONEPASS;
 }
 
 CDestroyFilesDialogPersistentSettings::~CDestroyFilesDialogPersistentSettings()
 {
-	
 }
 
 CDestroyFilesDialogPersistentSettings& CDestroyFilesDialogPersistentSettings::GetInstance()

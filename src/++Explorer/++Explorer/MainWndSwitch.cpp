@@ -20,34 +20,28 @@ extern HIMAGELIST himlMenu;
 
 LRESULT CALLBACK WndProcStub(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam)
 {
-	Explorerplusplus *pContainer = (Explorerplusplus *)GetWindowLongPtr(hwnd,GWLP_USERDATA);
-
-	switch(Msg)
+	Explorerplusplus *pContainer=NULL;
+	if (Msg==WM_NCCREATE)
 	{
-		case WM_NCCREATE:
-			/* Create a new Explorerplusplus object to assign to this window. */
-			pContainer = new Explorerplusplus(hwnd);
-
-			if(!pContainer)
-			{
-				PostQuitMessage(0);
-				return 0;
-			}
-
-			/* Store the Explorerplusplus object pointer into the extra window bytes
-			for this window. */
-			SetWindowLongPtr(hwnd,GWLP_USERDATA,(LONG_PTR)pContainer);
-			break;
+		// Create a new Explorerplusplus object to assign to this window
+		pContainer=new Explorerplusplus(hwnd);
+		if (!pContainer)
+		{
+			PostQuitMessage(0);
+			return 0;
+		}
+		// Store the Explorerplusplus object pointer into the extra window bytes for this window
+		SetWindowLongPtr(hwnd,GWLP_USERDATA,(LONG_PTR)pContainer);
 	}
+	else
+		pContainer=(Explorerplusplus*)GetWindowLongPtr(hwnd,GWLP_USERDATA);
 
-	/* Jump across to the member window function (will handle all requests). */
-	if(pContainer != NULL)
+	if (pContainer)
 		return pContainer->WindowProcedure(hwnd,Msg,wParam,lParam);
 	else
 		return DefWindowProc(hwnd,Msg,wParam,lParam);
 }
 
-// Main window procedure.
 LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam)
 {
 	switch(Msg)
@@ -62,7 +56,8 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 			break;
 
 		case CBN_KEYDOWN:
-			OnComboBoxKeyDown(wParam);
+			if (wParam==VK_RETURN)
+				OnAddressBarGo();
 			break;
 
 		case WM_INITMENU:

@@ -153,9 +153,9 @@ BOOL CFilterDialog::OnDestroy()
 
 void CFilterDialog::OnOk()
 {
-	m_pexpp->m_pActiveShellBrowser->m_bFilterCaseSensitive=IsDlgButtonChecked(m_hDlg,IDC_FILTERS_CASESENSITIVE)==BST_CHECKED;
-	m_pexpp->m_pActiveShellBrowser->m_bFilterUseRegex=IsDlgButtonChecked(m_hDlg,IDC_FILTERS_USEREGEX)==BST_CHECKED;
-	m_pexpp->m_pActiveShellBrowser->m_bFilterUseStarPattern=IsDlgButtonChecked(m_hDlg,IDC_FILTERS_USESTARPATTERN)==BST_CHECKED;
+	m_pexpp->m_pActiveShellBrowser->m_bFilterCaseSensitive=GetDlgButtonStatus(m_hDlg,IDC_FILTERS_CASESENSITIVE);
+	m_pexpp->m_pActiveShellBrowser->m_bFilterUseRegex=GetDlgButtonStatus(m_hDlg,IDC_FILTERS_USEREGEX);
+	m_pexpp->m_pActiveShellBrowser->m_bFilterUseStarPattern=GetDlgButtonStatus(m_hDlg,IDC_FILTERS_USESTARPATTERN);
 
 	TCHAR szPattern[MAX_PATH*2];
 	m_ACBPattern.GetEditText(szPattern,SIZEOF_ARRAY(szPattern));

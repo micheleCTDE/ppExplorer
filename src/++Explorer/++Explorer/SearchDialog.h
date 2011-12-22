@@ -17,8 +17,8 @@ class CSearch : public CReferenceCount
 {
 public:
 	
-	CSearch(HWND hDlg,TCHAR *szBaseDirectory,TCHAR *szPattern,DWORD dwAttributes,BOOL bUseRegularExpressions,
-					BOOL bCaseInsensitive,BOOL bSearchSubFolders, BOOL bUseStarPattern);
+	CSearch(HWND hDlg,TCHAR *szBaseDirectory,TCHAR *szPattern,DWORD dwAttributes,bool bUseRegularExpressions,
+					bool bCaseInsensitive,bool bSearchSubFolders, bool bUseStarPattern);
 	~CSearch();
 
 	void				StartSearching();
@@ -33,13 +33,13 @@ private:
 	TCHAR				m_szBaseDirectory[MAX_PATH*2];
 	TCHAR				m_szSearchPattern[MAX_PATH + 2];
 	DWORD				m_dwAttributes;
-	BOOL				m_bUseRegularExpressions;
-	BOOL				m_bCaseInsensitive;
-	BOOL				m_bSearchSubFolders;
-	BOOL				m_bUseStarPattern;
+	bool				m_bUseRegularExpressions;
+	bool				m_bCaseInsensitive;
+	bool				m_bSearchSubFolders;
+	bool				m_bUseStarPattern;
+	bool				m_bStopSearching;
 	std::wregex	m_rxPattern;
 	CRITICAL_SECTION m_csStop;
-	BOOL				m_bStopSearching;
 	int					m_iFoldersFound;
 	int					m_iFilesFound;
 };
@@ -131,14 +131,14 @@ private:
 	AdvComboBox	m_ACBFilename;
 	AdvComboBox	m_ACBDirectory;
 	std::vector<ColumnInfo_t> m_Columns;
-	BOOL m_bSearchSubFolders;
-	BOOL m_bUseRegularExpressions;
-	BOOL m_bCaseInsensitive;
-	BOOL m_bUseStarPattern;
-	BOOL m_bDirectory;
-	BOOL m_bHidden;
-	BOOL m_bReadOnly;
-	BOOL m_bSystem;
+	bool m_bSearchSubFolders;
+	bool m_bUseRegularExpressions;
+	bool m_bCaseInsensitive;
+	bool m_bUseStarPattern;
+	bool m_bDirectory;
+	bool m_bHidden;
+	bool m_bReadOnly;
+	bool m_bSystem;
 };
 
 #endif

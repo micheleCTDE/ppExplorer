@@ -90,47 +90,22 @@ void Explorerplusplus::OnBookmarkPropertiesInit(HWND hDlg,LPARAM lParam)
 
 void Explorerplusplus::OnBookmarkPropertiesOk(HWND hDlg)
 {
-	HWND	hEditName;
-	HWND	hEditLocation;
-	Bookmark_t	Bookmark;
-	UINT	uChecked;
-
-	hEditName = GetDlgItem(hDlg,IDC_BP_EDIT_NAME);
-	hEditLocation = GetDlgItem(hDlg,IDC_BP_EDIT_LOCATION);
-
-	SendMessage(hEditName,WM_GETTEXT,SIZEOF_ARRAY(Bookmark.szItemName),
-		(LPARAM)Bookmark.szItemName);
-
-	SendMessage(hEditLocation,WM_GETTEXT,SIZEOF_ARRAY(Bookmark.szLocation),
-		(LPARAM)Bookmark.szLocation);
-
-	uChecked = IsDlgButtonChecked(hDlg,IDC_BP_SHOWONTOOLBAR);
-
-	Bookmark.bShowOnToolbar = (uChecked == BST_CHECKED);
-
+	Bookmark_t Bookmark;
+	HWND hEditName=GetDlgItem(hDlg,IDC_BP_EDIT_NAME);
+	HWND hEditLocation=GetDlgItem(hDlg,IDC_BP_EDIT_LOCATION);
+	SendMessage(hEditName,WM_GETTEXT,SIZEOF_ARRAY(Bookmark.szItemName),(LPARAM)Bookmark.szItemName);
+	SendMessage(hEditLocation,WM_GETTEXT,SIZEOF_ARRAY(Bookmark.szLocation),(LPARAM)Bookmark.szLocation);
+	Bookmark.bShowOnToolbar=GetDlgButtonStatus(hDlg,IDC_BP_SHOWONTOOLBAR);
 	m_Bookmark.UpdateBookmark(g_pBookmarkHandle,&Bookmark);
-
-	if(Bookmark.bShowOnToolbar != g_bShownOnToolbar)
+	if (Bookmark.bShowOnToolbar!=g_bShownOnToolbar)
 	{
-		/* Toolbar status has changed. Either remove
-		the item from the toolbar, or add it. */
-
-		if(Bookmark.bShowOnToolbar)
-		{
-			/* Insert the bookmark onto the toolbar. */
+		if (Bookmark.bShowOnToolbar)
 			InsertBookmarkIntoToolbar(&Bookmark,GenerateUniqueBookmarkToolbarId());
-		}
 		else
-		{
-			/* Find the item and remove it. */
 			RemoveItemFromBookmarksToolbar(Bookmark.pHandle);
-		}
 	}
 	else if(Bookmark.bShowOnToolbar)
-	{
 		UpdateToolbarButton(&Bookmark);
-	}
-
 	EndDialog(hDlg,1);
 }
 
@@ -212,37 +187,17 @@ void Explorerplusplus::OnBookmarkFolderPropertiesInit(HWND hDlg,LPARAM lParam)
 
 void Explorerplusplus::OnBookmarkFolderPropertiesOk(HWND hDlg)
 {
-	HWND		hEditName;
-	Bookmark_t	Bookmark;
-	UINT		uChecked;
-
-	hEditName = GetDlgItem(hDlg,IDC_BFP_NAME);
-
-	SendMessage(hEditName,WM_GETTEXT,SIZEOF_ARRAY(Bookmark.szItemName),
-		(LPARAM)Bookmark.szItemName);
-
-	uChecked = IsDlgButtonChecked(hDlg,IDC_BFP_SHOWONTOOLBAR);
-
-	Bookmark.bShowOnToolbar = (uChecked == BST_CHECKED);
-
+	Bookmark_t Bookmark;
+	HWND hEditName=GetDlgItem(hDlg,IDC_BFP_NAME);
+	SendMessage(hEditName,WM_GETTEXT,SIZEOF_ARRAY(Bookmark.szItemName),(LPARAM)Bookmark.szItemName);
+	Bookmark.bShowOnToolbar=GetDlgButtonStatus(hDlg,IDC_BFP_SHOWONTOOLBAR);
 	m_Bookmark.UpdateBookmark(g_pBookmarkHandle,&Bookmark);
-
-	if(Bookmark.bShowOnToolbar != g_bShownOnToolbar)
+	if (Bookmark.bShowOnToolbar!=g_bShownOnToolbar)
 	{
-		/* Toolbar status has changed. Either remove
-		the item from the toolbar, or add it. */
-
-		if(Bookmark.bShowOnToolbar)
-		{
-			/* Insert the bookmark onto the toolbar. */
+		if (Bookmark.bShowOnToolbar)
 			InsertBookmarkIntoToolbar(&Bookmark,GenerateUniqueBookmarkToolbarId());
-		}
 		else
-		{
-			/* Find the item and remove it. */
 			RemoveItemFromBookmarksToolbar(Bookmark.pHandle);
-		}
 	}
-
 	EndDialog(hDlg,1);
 }

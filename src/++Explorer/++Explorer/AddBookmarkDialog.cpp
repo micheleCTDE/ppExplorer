@@ -145,7 +145,6 @@ void Explorerplusplus::OnAddBookmarkOk(HWND hDlg)
 	COMBOBOXEXITEM	cbexItem;
 	TCHAR			*pszBookmarkName = NULL;
 	TCHAR			*pszLocation = NULL;
-	UINT			ToolbarCheckState;
 	int				iBufSize;
 	int				iSel;
 
@@ -155,25 +154,19 @@ void Explorerplusplus::OnAddBookmarkOk(HWND hDlg)
 
 	iBufSize = GetWindowTextLength(hEditName);
 	pszBookmarkName = (TCHAR *)malloc((iBufSize + 1) * sizeof(TCHAR));
-	if(pszBookmarkName != NULL)
-	{
+	if (pszBookmarkName)
 		SendMessage(hEditName,WM_GETTEXT,iBufSize + 1,(LPARAM)pszBookmarkName);
-	}
 
 	iBufSize = GetWindowTextLength(hLocation);
 	pszLocation = (TCHAR *)malloc((iBufSize + 1) * sizeof(TCHAR));
-	if(pszLocation != NULL)
-	{
+	if (pszLocation)
 		SendMessage(hLocation,WM_GETTEXT,iBufSize + 1,(LPARAM)pszLocation);
-	}
 
-	iSel = (int)SendMessage(hCreateIn,CB_GETCURSEL,0,0);
+	iSel=(int)SendMessage(hCreateIn,CB_GETCURSEL,0,0);
 
 	cbexItem.iItem	= iSel;
 	cbexItem.mask	= CBEIF_LPARAM;
 	SendMessage(hCreateIn,CBEM_GETITEM,0,(LPARAM)&cbexItem);
-
-	ToolbarCheckState = IsDlgButtonChecked(hDlg,IDC_BOOKMARK_TOOLBAR);
 
 	Bookmark_t NewBookmark;
 
@@ -191,20 +184,16 @@ void Explorerplusplus::OnAddBookmarkOk(HWND hDlg)
 		StringCchCopy(NewBookmark.szLocation,SIZEOF_ARRAY(NewBookmark.szLocation),pszLocation);
 
 	NewBookmark.Type = BOOKMARK_TYPE_BOOKMARK;
-	NewBookmark.bShowOnToolbar = (ToolbarCheckState == BST_CHECKED);
+	NewBookmark.bShowOnToolbar=GetDlgButtonStatus(hDlg,IDC_BOOKMARK_TOOLBAR);
 	m_Bookmark.CreateNewBookmark((void *)cbexItem.lParam,&NewBookmark);
 
 	free(pszBookmarkName);
 	free(pszLocation);
 
-	/* If the 'Show On Bookmarks Toolbar' control
-	is checked, add the bookmark to the bookmarks
-	toolbar. */
-	if(ToolbarCheckState == BST_CHECKED)
+	if (GetDlgButtonStatus(hDlg,IDC_BOOKMARK_TOOLBAR))
 		InsertBookmarkIntoToolbar(&NewBookmark,GenerateUniqueBookmarkToolbarId());
 
 	AddBookmarkSaveState(hDlg);
-
 	EndDialog(hDlg,1);
 }
 

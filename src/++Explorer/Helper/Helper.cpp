@@ -143,34 +143,6 @@ HINSTANCE StartCommandPrompt(TCHAR *Directory)
 	return hNewInstance;
 }
 
-BOOL lCheckMenuItem(HMENU hMenu,UINT ItemID,BOOL bCheck)
-{
-	if(bCheck)
-	{
-		CheckMenuItem(hMenu,ItemID,MF_CHECKED);
-		return TRUE;
-	}
-	else
-	{
-		CheckMenuItem(hMenu,ItemID,MF_UNCHECKED);
-		return FALSE;
-	}
-}
-
-BOOL lEnableMenuItem(HMENU hMenu,UINT ItemID,BOOL bEnable)
-{
-	if(bEnable)
-	{
-		EnableMenuItem(hMenu,ItemID,MF_ENABLED);
-		return TRUE;
-	}
-	else
-	{
-		EnableMenuItem(hMenu,ItemID,MF_GRAYED);
-		return FALSE;
-	}
-}
-
 BOOL GetRealFileSize(const std::wstring &strFilename,PLARGE_INTEGER lpRealFileSize)
 {
 	LARGE_INTEGER lFileSize;
@@ -1248,22 +1220,6 @@ void GetWindowString(HWND hwnd,std::wstring &str)
 	str = szTemp;
 
 	delete[] szTemp;
-}
-
-BOOL lCheckDlgButton(HWND hDlg,int ButtonId,BOOL bCheck)
-{
-	UINT uCheck;
-
-	if(bCheck)
-	{
-		uCheck = BST_CHECKED;
-	}
-	else
-	{
-		uCheck = BST_UNCHECKED;
-	}
-
-	return CheckDlgButton(hDlg,ButtonId,uCheck);
 }
 
 void TrimString(std::wstring &str,const std::wstring &strWhitespace)
