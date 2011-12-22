@@ -290,50 +290,27 @@ void Explorerplusplus::OnOrganizeBookmarksProperties(HWND hDlg)
 
 void Explorerplusplus::ShowBookmarkProperties(HWND hDlg,HWND hListView,int iItem)
 {
-	LVITEM						lvItem;
-	Bookmark_t					Bookmark;
-	BookmarkPropertiesInfo_t	bpi;
-	INT_PTR						nResult = 0;
-	BOOL						bOnToolbar;
-
-	lvItem.mask		= LVIF_PARAM;
-	lvItem.iItem	= iItem;
-	lvItem.iSubItem	= 0;
+	LVITEM lvItem;
+	lvItem.mask=LVIF_PARAM;
+	lvItem.iItem=iItem;
+	lvItem.iSubItem=0;
 	ListView_GetItem(hListView,&lvItem);
+	Bookmark_t Bookmark;
+	m_Bookmark.RetrieveBookmark((void*)lvItem.lParam,&Bookmark);
 
-	m_Bookmark.RetrieveBookmark((void *)lvItem.lParam,&Bookmark);
-
-	bpi.pContainer		= this;
-	bpi.pBookmarkHandle	= (void *)lvItem.lParam;
-
-	bOnToolbar = Bookmark.bShowOnToolbar;
-
-	/* Which dialog is shown depends on whether
-	this item is a (bookmark) folder or a bookmark. */
-	if(Bookmark.Type == BOOKMARK_TYPE_FOLDER)
-	{
-		nResult = DialogBoxParam(g_hLanguageModule,
-			MAKEINTRESOURCE(IDD_BOOKMARKFOLDER_PROPERTIES),
-			hDlg,BookmarkFolderPropertiesProcStub,
-			(LPARAM)&bpi);
-	}
+	BookmarkPropertiesInfo_t bpi;
+	bpi.pContainer=this;
+	bpi.pBookmarkHandle=(void *)lvItem.lParam;
+	INT_PTR	nResult=0;
+	if (Bookmark.Type==BOOKMARK_TYPE_FOLDER)
+		nResult=DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_BOOKMARKFOLDER_PROPERTIES),hDlg,BookmarkFolderPropertiesProcStub,(LPARAM)&bpi);
 	else
-	{
-		nResult = DialogBoxParam(g_hLanguageModule,
-			MAKEINTRESOURCE(IDD_BOOKMARK_PROPERTIES),
-			hDlg,BookmarkPropertiesProcStub,
-			(LPARAM)&bpi);
-	}
-
-	/* Ok was pressed. Need to update the information
-	for this bookmark. */
-	if(nResult == 1)
+		nResult=DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_BOOKMARK_PROPERTIES),hDlg,BookmarkPropertiesProcStub,(LPARAM)&bpi);
+	if (nResult==1)
 	{
 		OrganizeBookmarksRefreshItem(hDlg,iItem);
-
-		g_bBookmarksAltered = TRUE;
+		g_bBookmarksAltered=TRUE;
 	}
-
 	SetFocus(hListView);
 }
 
@@ -497,9 +474,7 @@ void Explorerplusplus::OnOrganizeBookmarksDelete(HWND hDlg)
 		'no'. */
 		if(bDeleted)
 		{
-			/* If the bookmark is on the toolbar,
-			remove it. */
-			if(Bookmark.bShowOnToolbar)
+			if (Bookmark.bShowOnToolbar)
 				RemoveItemFromBookmarksToolbar(Bookmark.pHandle);
 
 			g_bBookmarksAltered = TRUE;
@@ -558,37 +533,22 @@ void Explorerplusplus::OnOrganizeBookmarksInitMenu(HWND hDlg,WPARAM wParam)
 
 void Explorerplusplus::OnOrganizeBookmarksShowOnToolbar(HWND hDlg)
 {
-	HWND		hListView;
-	LVITEM		lvItem;
-	Bookmark_t	Bookmark;
-	BOOL		bRes;
-
-	hListView = GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
-
-	if(g_iMenuItem != -1)
+	HWND hListView=GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
+	if (g_iMenuItem!=-1)
 	{
-		lvItem.mask		= LVIF_PARAM;
-		lvItem.iItem	= g_iMenuItem;
-		lvItem.iSubItem	= 0;
-		bRes = ListView_GetItem(hListView,&lvItem);
-
-		if(bRes)
+		LVITEM lvItem;
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=g_iMenuItem;
+		lvItem.iSubItem=0;
+		if (ListView_GetItem(hListView,&lvItem))
 		{
+			Bookmark_t Bookmark;
 			m_Bookmark.RetrieveBookmark((void *)lvItem.lParam,&Bookmark);
-
-			Bookmark.bShowOnToolbar = !Bookmark.bShowOnToolbar;
-
-			if(Bookmark.bShowOnToolbar)
-			{
-				/* Insert the bookmark onto the toolbar. */
+			Bookmark.bShowOnToolbar=!Bookmark.bShowOnToolbar;
+			if (Bookmark.bShowOnToolbar)
 				InsertBookmarkIntoToolbar(&Bookmark,GenerateUniqueBookmarkToolbarId());
-			}
 			else
-			{
-				/* Find the item and remove it. */
 				RemoveItemFromBookmarksToolbar(Bookmark.pHandle);
-			}
-
 			m_Bookmark.UpdateBookmark(Bookmark.pHandle,&Bookmark);
 		}
 	}

@@ -117,7 +117,7 @@ void CShellBrowser::InsertAwaitingItems()
 
 	if((nPrevItems + m_nAwaitingAdd) == 0)
 	{
-		if(m_bApplyFilter)
+		if (m_bApplyFilter)
 			SendMessage(m_hOwner,WM_USER_FILTERINGAPPLIED,m_ID,TRUE);
 		else
 			SendMessage(m_hOwner,WM_USER_FOLDEREMPTY,m_ID,TRUE);
@@ -126,10 +126,8 @@ void CShellBrowser::InsertAwaitingItems()
 
 		return;
 	}
-	else if(!m_bApplyFilter)
-	{
+	else if (!m_bApplyFilter)
 		SendMessage(m_hOwner,WM_USER_FOLDEREMPTY,m_ID,FALSE);
-	}
 
 	// Make the listview allocate space for all the items at once, rather than individually
 	ListView_SetItemCount(m_hListView,m_nAwaitingAdd + nPrevItems);
@@ -323,10 +321,8 @@ void CShellBrowser::RemoveItem(int iItemInternal)
 
 	m_nTotalItems--;
 
-	if(nItems == 0 && !m_bApplyFilter)
-	{
+	if (nItems==0 && !m_bApplyFilter)
 		SendMessage(m_hOwner,WM_USER_FOLDEREMPTY,m_ID,TRUE);
-	}
 }
 
 HRESULT CShellBrowser::ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,BOOL *bStoreHistory)
@@ -426,17 +422,12 @@ int CShellBrowser::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 
 	hr = SHGetDesktopFolder(&pDesktopFolder);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		if(IsNamespaceRoot(pidlDirectory))
-		{
-			hr = SHGetDesktopFolder(&pShellFolder);
-		}
+		if (IsNamespaceRoot(pidlDirectory))
+			hr=SHGetDesktopFolder(&pShellFolder);
 		else
-		{
-			hr = pDesktopFolder->BindToObject(pidlDirectory,NULL,
-			IID_IShellFolder,(LPVOID *)&pShellFolder);
-		}
+			hr=pDesktopFolder->BindToObject(pidlDirectory,NULL,IID_IShellFolder,(LPVOID *)&pShellFolder);
 
 		m_pidlDirectory = ILClone(pidlDirectory);
 
@@ -469,8 +460,7 @@ int CShellBrowser::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 					/* If we are browsing the desktop folder, do not add the item
 					"::{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}" which is the control panel,
 					since it is already added as "Control panel" */
-					if(!(IsNamespaceRoot(pidlDirectory) &&
-						 !lstrcmp(str.pOleStr,_T("::{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}"))) )
+					if (!(IsNamespaceRoot(pidlDirectory) && !lstrcmp(str.pOleStr,_T("::{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}"))) )
 					{
 						if(SUCCEEDED(hr))
 						{

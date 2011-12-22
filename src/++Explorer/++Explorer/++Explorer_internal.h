@@ -167,7 +167,7 @@ struct ApplicationButton_t
 	TCHAR	szName[512];
 	TCHAR	szCommand[512];
 	TCHAR	szParameters[512];
-	BOOL	bShowNameOnToolbar;
+	bool	bShowNameOnToolbar;
 
 	/* Internal. */
 	ApplicationButton_t *pNext;

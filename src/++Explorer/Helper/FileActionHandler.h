@@ -19,7 +19,7 @@ public:
 	bool	RenameFiles(const std::list<RenamedItem_t> &ItemList);
 
 	void	Undo();
-	BOOL	CanUndo();
+	inline bool	CanUndo();
 
 private:
 
@@ -40,5 +40,12 @@ private:
 
 	std::stack<UndoOperation_t> stackFileActions;
 };
+
+
+// ----- Inline functions definition -----
+inline bool CFileActionHandler::CanUndo()
+{
+	return !stackFileActions.empty();
+}
 
 #endif

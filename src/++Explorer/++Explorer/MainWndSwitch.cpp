@@ -472,7 +472,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		break;
 
 		case TOOLBAR_APPLYFILTER:
-			if(m_pActiveShellBrowser->GetFilterStatus())
+			if (m_pActiveShellBrowser->GetFilterStatus())
 				ToggleFilterStatus();		// If the folder is already filtered, remove the filter
 			else
 			{

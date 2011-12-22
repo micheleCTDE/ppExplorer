@@ -370,7 +370,7 @@ void CSetDefaultColumnsDialogPersistentSettings::SaveExtraRegistrySettings(HKEY 
 
 void CSetDefaultColumnsDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
 {
-	NRegistrySettings::ReadDword(hKey,_T("Folder"),reinterpret_cast<DWORD *>(&m_FolderType));
+	NRegistrySettings::ReadDword(hKey,_T("Folder"),(DWORD*)(&m_FolderType));
 }
 
 void CSetDefaultColumnsDialogPersistentSettings::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,

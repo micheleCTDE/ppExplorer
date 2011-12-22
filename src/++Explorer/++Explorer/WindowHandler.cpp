@@ -36,8 +36,7 @@ LRESULT CALLBACK RebarSubclassStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lPar
 void Explorerplusplus::CreateFolderControls(void)
 {
 	UINT uStyle=WS_CHILD|WS_CLIPSIBLINGS|WS_CLIPCHILDREN;
-
-	if(m_bShowFolders)
+	if (m_bShowFolders)
 		uStyle|=WS_VISIBLE;
 
 	m_hHolder=CreateHolderWindow(m_hContainer,uStyle);
@@ -372,8 +371,8 @@ void Explorerplusplus::SetListViewInitialPosition(HWND hListView)
 void Explorerplusplus::ToggleFolders(void)
 {
 	m_bShowFolders=!m_bShowFolders;
-	lShowWindow(m_hHolder,m_bShowFolders);
-	lShowWindow(m_hTreeView,m_bShowFolders);
+	ShowWindow(m_hHolder,(m_bShowFolders ? SW_SHOW : SW_HIDE));
+	ShowWindow(m_hTreeView,(m_bShowFolders ? SW_SHOW : SW_HIDE));
 	ResizeWindows();
 }
 

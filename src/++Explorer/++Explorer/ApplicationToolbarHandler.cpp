@@ -64,54 +64,34 @@ void Explorerplusplus::ApplicationToolbarNewButton(void)
 		m_hContainer,ApplicationButtonPropertiesProcStub,(LPARAM)this);
 }
 
-ApplicationButton_t *Explorerplusplus::ApplicationToolbarAddItem(TCHAR *szName,TCHAR *szCommand,
-			TCHAR *szParameters,BOOL bShowNameOnToolbar)
+ApplicationButton_t *Explorerplusplus::ApplicationToolbarAddItem(TCHAR *szName,TCHAR *szCommand,TCHAR *szParameters,bool bShowNameOnToolbar)
 {
-	ApplicationButton_t *pAppButton = NULL;
-	ApplicationButton_t *pAppButtons = NULL;
-
-	pAppButton = (ApplicationButton_t *)malloc(sizeof(ApplicationButton_t));
-
-	if(pAppButton)
+	ApplicationButton_t *pAppButton=(ApplicationButton_t *)malloc(sizeof(ApplicationButton_t));
+	if (pAppButton)
 	{
-		StringCchCopy(pAppButton->szName,
-			SIZEOF_ARRAY(pAppButton->szName),
-			szName);
-
-		StringCchCopy(pAppButton->szCommand,
-			SIZEOF_ARRAY(pAppButton->szCommand),
-			szCommand);
-
-		StringCchCopy(pAppButton->szParameters,
-			SIZEOF_ARRAY(pAppButton->szParameters),
-			szParameters);
-
-		pAppButton->bShowNameOnToolbar = bShowNameOnToolbar;
-
-		pAppButton->pNext = NULL;
+		StringCchCopy(pAppButton->szName,SIZEOF_ARRAY(pAppButton->szName),szName);
+		StringCchCopy(pAppButton->szCommand,SIZEOF_ARRAY(pAppButton->szCommand),szCommand);
+		StringCchCopy(pAppButton->szParameters,SIZEOF_ARRAY(pAppButton->szParameters),szParameters);
+		pAppButton->bShowNameOnToolbar=bShowNameOnToolbar;
+		pAppButton->pNext=NULL;
 
 		/* Have any buttons been added yet? */
-		if(!m_pAppButtons)
+		ApplicationButton_t *pAppButtons=NULL;
+		if (!m_pAppButtons)
 		{
-			pAppButton->pPrevious = NULL;
-			m_pAppButtons = pAppButton;
+			pAppButton->pPrevious=NULL;
+			m_pAppButtons=pAppButton;
 		}
 		else
 		{
-			pAppButtons = m_pAppButtons;
-			
-			while(pAppButtons->pNext != NULL)
-			{
-				pAppButtons = pAppButtons->pNext;
-			}
-
-			pAppButton->pPrevious = pAppButtons;
-			pAppButtons->pNext = pAppButton;
+			pAppButtons=m_pAppButtons;
+			while (pAppButtons->pNext)
+				pAppButtons=pAppButtons->pNext;
+			pAppButton->pPrevious=pAppButtons;
+			pAppButtons->pNext=pAppButton;
 		}
-
 		m_nAppButtons++;
 	}
-
 	return pAppButton;
 }
 
@@ -276,10 +256,10 @@ void Explorerplusplus::ApplicationToolbarAddButtonToToolbar(ApplicationButton_t 
 		tbButton.dwData		= (DWORD_PTR)pab;
 		tbButton.iString	= NULL;
 
-		if(pab->bShowNameOnToolbar)
+		if (pab->bShowNameOnToolbar)
 		{
-			tbButton.fsStyle	|= BTNS_SHOWTEXT;
-			tbButton.iString	= (INT_PTR)pab->szName;
+			tbButton.fsStyle|=BTNS_SHOWTEXT;
+			tbButton.iString=(INT_PTR)pab->szName;
 		}
 
 		m_iAppIdOffset++;
@@ -431,57 +411,32 @@ INT_PTR CALLBACK Explorerplusplus::ApplicationButtonPropertiesProc(HWND hDlg,UIN
 
 void Explorerplusplus::OnApplicationButtonPropertiesInit(HWND hDlg)
 {
-	HWND hEditName;
-	HWND hEditCommand;
-	HWND hEditParameters;
-	UINT uCheck;
-
-	hEditName		= GetDlgItem(hDlg,IDC_APP_EDIT_NAME);
-	hEditCommand	= GetDlgItem(hDlg,IDC_APP_EDIT_COMMAND);
-	hEditParameters = GetDlgItem(hDlg,IDC_APP_EDIT_PARAMETERS);
-
-	if(m_bAppTBNewButton)
+	HWND hEditName=GetDlgItem(hDlg,IDC_APP_EDIT_NAME);
+	HWND hEditCommand=GetDlgItem(hDlg,IDC_APP_EDIT_COMMAND);
+	HWND hEditParameters=GetDlgItem(hDlg,IDC_APP_EDIT_PARAMETERS);
+	if (m_bAppTBNewButton)
 	{
-		TCHAR szTemp[64];
-
-		LoadString(g_hLanguageModule,IDS_GENERAL_NEWAPPLICATIONBUTTON,
-			szTemp,SIZEOF_ARRAY(szTemp));
-
-		SetWindowText(hDlg,szTemp);
-
-		uCheck = BST_CHECKED;
+		SetWindowText(hDlg,_T("New Application Button"));
+		CheckDlgButton(hDlg,IDC_CHECK_SHOWAPPNAME,BST_CHECKED);
 	}
 	else
 	{
 		SetWindowText(hEditName,m_pAppButtonSelected->szName);
 		SetWindowText(hEditCommand,m_pAppButtonSelected->szCommand);
 		SetWindowText(hEditParameters,m_pAppButtonSelected->szParameters);
-
-		if(m_pAppButtonSelected->bShowNameOnToolbar)
-			uCheck = BST_CHECKED;
-		else
-			uCheck = BST_UNCHECKED;
+		SetDlgButtonStatus(hDlg,IDC_CHECK_SHOWAPPNAME,m_pAppButtonSelected->bShowNameOnToolbar);
 	}
 
-	CheckDlgButton(hDlg,IDC_CHECK_SHOWAPPNAME,uCheck);
-
 	// Set "more" button's icon
-	HIMAGELIST himl = ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
-	HBITMAP hBitmap = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
-
+	HIMAGELIST himl=ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
+	HBITMAP hBitmap=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(himl,hBitmap,NULL);
-
-	m_hAppPropMoreIcon = ImageList_GetIcon(himl,SHELLIMAGES_RIGHTARROW,ILD_NORMAL);
-	SendDlgItemMessage(hDlg,IDC_APP_BUTTON_MORE,BM_SETIMAGE,IMAGE_ICON,
-		reinterpret_cast<LPARAM>(m_hAppPropMoreIcon));
-
+	m_hAppPropMoreIcon=ImageList_GetIcon(himl,SHELLIMAGES_RIGHTARROW,ILD_NORMAL);
+	SendDlgItemMessage(hDlg,IDC_APP_BUTTON_MORE,BM_SETIMAGE,IMAGE_ICON,(LPARAM)(m_hAppPropMoreIcon));
 	DeleteObject(hBitmap);
 	ImageList_Destroy(himl);
 
-	/* Select all the text in the 'Name' edit field. */
 	SendMessage(hEditName,EM_SETSEL,0,-1);
-
-	/* Set the focus to the 'Name' edit field. */
 	SetFocus(hEditName);
 }
 

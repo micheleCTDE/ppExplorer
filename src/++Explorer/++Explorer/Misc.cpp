@@ -185,7 +185,7 @@ void Explorerplusplus::AdjustFolderPanePosition(void)
 	GetWindowRect(m_hStatusBar,&m_hStatusBarRect);
 	IndentBottom+=m_hStatusBarRect.bottom-m_hStatusBarRect.top;
 
-	if(m_bShowFolders)
+	if (m_bShowFolders)
 	{
 		RECT rc;
 		GetClientRect(m_hHolder,&rc);
@@ -313,73 +313,45 @@ HRESULT Explorerplusplus::TestTreeViewSelectionAttributes(SFGAOF *pItemAttribute
 	return hr;
 }
 
-BOOL Explorerplusplus::IsRenamePossible(void)
+bool Explorerplusplus::IsRenamePossible(void)
 {
-	SFGAOF	ItemAttributes;
-	HRESULT	hr;
-
-	ItemAttributes = SFGAO_CANRENAME;
-
-	hr = GetSelectionAttributes(&ItemAttributes);
-
-	if(SUCCEEDED(hr))
-		return (ItemAttributes & SFGAO_CANRENAME) == SFGAO_CANRENAME;
-
-	return FALSE;
+	SFGAOF ItemAttributes=SFGAO_CANRENAME;
+	if (SUCCEEDED(GetSelectionAttributes(&ItemAttributes)))
+		return (ItemAttributes & SFGAO_CANRENAME)==SFGAO_CANRENAME;
+	return false;
 }
 
-BOOL Explorerplusplus::IsDeletionPossible(void)
+bool Explorerplusplus::IsDeletionPossible(void)
 {
-	SFGAOF	ItemAttributes;
-	HRESULT	hr;
-
-	ItemAttributes = SFGAO_CANDELETE;
-
-	hr = GetSelectionAttributes(&ItemAttributes);
-
-	if(SUCCEEDED(hr))
-		return (ItemAttributes & SFGAO_CANDELETE) == SFGAO_CANDELETE;
-
-	return FALSE;
+	SFGAOF ItemAttributes=SFGAO_CANDELETE;
+	if (SUCCEEDED(GetSelectionAttributes(&ItemAttributes)))
+		return (ItemAttributes & SFGAO_CANDELETE)==SFGAO_CANDELETE;
+	return false;
 }
 
 HRESULT Explorerplusplus::GetSelectionAttributes(SFGAOF *pItemAttributes)
 {
-	HWND	hFocus;
-	HRESULT	hr = E_FAIL;
-
-	hFocus = GetFocus();
-
-	if(hFocus == m_hActiveListView)
-		hr = TestListViewSelectionAttributes(pItemAttributes);
-	else if(hFocus == m_hTreeView)
-		hr = TestTreeViewSelectionAttributes(pItemAttributes);
-
-	return hr;
+	HWND hFocus=GetFocus();
+	if (hFocus==m_hActiveListView)
+		return TestListViewSelectionAttributes(pItemAttributes);
+	else if (hFocus==m_hTreeView)
+		return TestTreeViewSelectionAttributes(pItemAttributes);
+	return E_FAIL;
 }
 
-BOOL Explorerplusplus::CanShowFileProperties(void)
+bool Explorerplusplus::CanShowFileProperties(void)
 {
-	SFGAOF	ItemAttributes;
-	HRESULT	hr;
-
-	ItemAttributes = SFGAO_HASPROPSHEET;
-
-	hr = GetSelectionAttributes(&ItemAttributes);
-
-	if(SUCCEEDED(hr))
-		return (ItemAttributes & SFGAO_HASPROPSHEET) == SFGAO_HASPROPSHEET;
-
-	return FALSE;
+	SFGAOF ItemAttributes=SFGAO_HASPROPSHEET;
+	if (SUCCEEDED(GetSelectionAttributes(&ItemAttributes)))
+		return (ItemAttributes & SFGAO_HASPROPSHEET)==SFGAO_HASPROPSHEET;
+	return false;
 }
 
 bool Explorerplusplus::CanCutOrCopySelection(void)
 {
 	HWND hFocus=GetFocus();
 	if (hFocus==m_hActiveListView)
-	{
 		return AreAllSelectedFilesReal();
-	}
 	else if (hFocus==m_hTreeView)
 	{
 		HTREEITEM hItem=TreeView_GetSelection(m_hTreeView);
@@ -396,55 +368,38 @@ bool Explorerplusplus::CanCutOrCopySelection(void)
 	return false;
 }
 
-BOOL Explorerplusplus::CanPaste(void)
+bool Explorerplusplus::CanPaste(void)
 {
-	HWND hFocus = GetFocus();
-
+	// Check whether the drop source has the type of data that is needed for this drag operation
 	std::list<FORMATETC> ftcList;
 	CDropHandler::GetDropFormats(ftcList);
-
-	BOOL bDataAvailable = FALSE;
-
-	/* Check whether the drop source has the type of data
-	that is needed for this drag operation. */
-	for each(auto ftc in ftcList)
+	bool bDataAvailable=false;
+	for each (auto ftc in ftcList)
 	{
-		if(IsClipboardFormatAvailable(ftc.cfFormat))
+		if (IsClipboardFormatAvailable(ftc.cfFormat))
 		{
-			bDataAvailable = TRUE;
+			bDataAvailable=TRUE;
 			break;
 		}
 	}
 
-	if(hFocus == m_hActiveListView)
-	{
+	HWND hFocus=GetFocus();
+	if (hFocus==m_hActiveListView)
 		return bDataAvailable && m_pActiveShellBrowser->CanCreate();
-	}
-	else if(hFocus == m_hTreeView)
+	else if (hFocus==m_hTreeView)
 	{
-		HTREEITEM		hItem;
-		LPITEMIDLIST	pidl = NULL;
-		SFGAOF			Attributes;
-		HRESULT			hr;
-
-		hItem = TreeView_GetSelection(m_hTreeView);
-
-		if(hItem != NULL)
+		HTREEITEM hItem=TreeView_GetSelection(m_hTreeView);
+		if (hItem)
 		{
-			pidl = m_pMyTreeView->BuildPath(hItem);
-
-			Attributes = SFGAO_FILESYSTEM;
-
-			hr = GetItemAttributes(pidl,&Attributes);
-
+			LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(hItem);
+			SFGAOF Attributes=SFGAO_FILESYSTEM;
+			HRESULT hr=GetItemAttributes(pidl,&Attributes);
 			CoTaskMemFree(pidl);
-
-			if(hr == S_OK)
+			if (hr==S_OK)
 				return bDataAvailable;
 		}
 	}
-
-	return FALSE;
+	return false;
 }
 
 bool Explorerplusplus::AreAllSelectedFilesReal(void)

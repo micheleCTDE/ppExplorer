@@ -35,12 +35,10 @@ CBookmark::~CBookmark(void)
 
 void CBookmark::GetRoot(Bookmark_t *pRoot)
 {
-	StringCchCopy(pRoot->szItemName,SIZEOF_ARRAY(pRoot->szItemName),
-		m_Root.szItemName);
-
-	pRoot->Type				= m_Root.Type;
-	pRoot->bShowOnToolbar	= m_Root.bShowOnToolbar;
-	pRoot->pHandle			= (void *)&m_Root;
+	StringCchCopy(pRoot->szItemName,SIZEOF_ARRAY(pRoot->szItemName),m_Root.szItemName);
+	pRoot->Type=m_Root.Type;
+	pRoot->bShowOnToolbar=m_Root.bShowOnToolbar;
+	pRoot->pHandle=(void *)&m_Root;
 }
 
 bool CBookmark::GetChild(Bookmark_t *pParent,Bookmark_t *pChild)
@@ -123,15 +121,13 @@ bool CBookmark::GetNextFolderSibling(Bookmark_t *pParent,Bookmark_t *pFolderSibl
 
 void CBookmark::ImportBookmarkInternal(BookmarkInternal_t *pbi,Bookmark_t *pBookmark)
 {
-	StringCchCopy(pbi->szItemName,SIZEOF_ARRAY(pbi->szItemName),
-		pBookmark->szItemName);
+	StringCchCopy(pbi->szItemName,SIZEOF_ARRAY(pbi->szItemName),pBookmark->szItemName);
 
-	pbi->Type			= pBookmark->Type;
-	pbi->bShowOnToolbar	= pBookmark->bShowOnToolbar;
-	pbi->FirstChild		= NULL;
-	pbi->NextSibling	= NULL;
-
-	if(pBookmark->Type == BOOKMARK_TYPE_BOOKMARK)
+	pbi->Type=pBookmark->Type;
+	pbi->bShowOnToolbar=pBookmark->bShowOnToolbar;
+	pbi->FirstChild=NULL;
+	pbi->NextSibling=NULL;
+	if (pBookmark->Type==BOOKMARK_TYPE_BOOKMARK)
 	{
 		/* If this is a bookmark, also copy
 		across its location. The calling code
@@ -146,11 +142,9 @@ void CBookmark::ImportBookmarkInternal(BookmarkInternal_t *pbi,Bookmark_t *pBook
 void CBookmark::ExportBookmarkInternal(BookmarkInternal_t *pbi,Bookmark_t *pBookmark)
 {
 	StringCchCopy(pBookmark->szItemName,SIZEOF_ARRAY(pBookmark->szItemName),pbi->szItemName);
-
-	pBookmark->Type				= pbi->Type;
-	pBookmark->bShowOnToolbar	= pbi->bShowOnToolbar;
-
-	if(pbi->Type == BOOKMARK_TYPE_BOOKMARK)
+	pBookmark->Type=pbi->Type;
+	pBookmark->bShowOnToolbar=pbi->bShowOnToolbar;
+	if (pbi->Type==BOOKMARK_TYPE_BOOKMARK)
 	{
 		/* If this is a bookmark, also copy
 		across its location. The calling code
@@ -254,25 +248,13 @@ void CBookmark::DeleteBookmark(void *pBookmarkHandle)
 
 void CBookmark::UpdateBookmark(void *pBookmarkHandle,Bookmark_t *pUpdatedBookmark)
 {
-	BookmarkInternal_t *pbi;
-
-	pbi = (BookmarkInternal_t *)pBookmarkHandle;
-
-	StringCchCopy(pbi->szItemName,SIZEOF_ARRAY(pbi->szItemName),
-		pUpdatedBookmark->szItemName);
-
-	pbi->bShowOnToolbar	= pUpdatedBookmark->bShowOnToolbar;
-
-	if(pbi->Type == BOOKMARK_TYPE_BOOKMARK)
-	{
-		/* If this is a bookmark, also copy
-		across its location. */
-		StringCchCopy(pbi->szLocation,SIZEOF_ARRAY(pbi->szLocation),
-			pUpdatedBookmark->szLocation);
-	}
-
-	pUpdatedBookmark->Type		= pbi->Type;
-	pUpdatedBookmark->pHandle	= pBookmarkHandle;
+	BookmarkInternal_t *pbi = (BookmarkInternal_t *)pBookmarkHandle;
+	StringCchCopy(pbi->szItemName,SIZEOF_ARRAY(pbi->szItemName),pUpdatedBookmark->szItemName);
+	pbi->bShowOnToolbar=pUpdatedBookmark->bShowOnToolbar;
+	if (pbi->Type==BOOKMARK_TYPE_BOOKMARK)
+		StringCchCopy(pbi->szLocation,SIZEOF_ARRAY(pbi->szLocation),pUpdatedBookmark->szLocation);
+	pUpdatedBookmark->Type=pbi->Type;
+	pUpdatedBookmark->pHandle=pBookmarkHandle;
 }
 
 void CBookmark::SwapBookmarks(Bookmark_t *pBookmark1,Bookmark_t *pBookmark2)
@@ -288,32 +270,26 @@ void CBookmark::SwapBookmarks(Bookmark_t *pBookmark1,Bookmark_t *pBookmark2)
 	DO NOT need to be altered, since the members in each
 	element are simply been swapped. */
 
-	StringCchCopy(biTemp.szItemName,SIZEOF_ARRAY(biTemp.szItemName),
-		pbi1->szItemName);
-	StringCchCopy(biTemp.szLocation,SIZEOF_ARRAY(biTemp.szLocation),
-		pbi1->szLocation);
-	biTemp.bShowOnToolbar	= pbi1->bShowOnToolbar;
-	biTemp.Type				= pbi1->Type;
-	biTemp.Parent			= pbi1->Parent;
-	biTemp.FirstChild		= pbi1->FirstChild;
+	StringCchCopy(biTemp.szItemName,SIZEOF_ARRAY(biTemp.szItemName),pbi1->szItemName);
+	StringCchCopy(biTemp.szLocation,SIZEOF_ARRAY(biTemp.szLocation),pbi1->szLocation);
+	biTemp.bShowOnToolbar=pbi1->bShowOnToolbar;
+	biTemp.Type=pbi1->Type;
+	biTemp.Parent=pbi1->Parent;
+	biTemp.FirstChild=pbi1->FirstChild;
 
-	StringCchCopy(pbi1->szItemName,SIZEOF_ARRAY(pbi1->szItemName),
-		pbi2->szItemName);
-	StringCchCopy(pbi1->szLocation,SIZEOF_ARRAY(pbi1->szLocation),
-		pbi2->szLocation);
-	pbi1->bShowOnToolbar	= pbi2->bShowOnToolbar;
-	pbi1->Type				= pbi2->Type;
-	pbi1->Parent			= pbi2->Parent;
-	pbi1->FirstChild		= pbi2->FirstChild;
+	StringCchCopy(pbi1->szItemName,SIZEOF_ARRAY(pbi1->szItemName),pbi2->szItemName);
+	StringCchCopy(pbi1->szLocation,SIZEOF_ARRAY(pbi1->szLocation),pbi2->szLocation);
+	pbi1->bShowOnToolbar=pbi2->bShowOnToolbar;
+	pbi1->Type=pbi2->Type;
+	pbi1->Parent=pbi2->Parent;
+	pbi1->FirstChild=pbi2->FirstChild;
 
-	StringCchCopy(pbi2->szItemName,SIZEOF_ARRAY(pbi2->szItemName),
-		biTemp.szItemName);
-	StringCchCopy(pbi2->szLocation,SIZEOF_ARRAY(pbi2->szLocation),
-		biTemp.szLocation);
-	pbi2->bShowOnToolbar	= biTemp.bShowOnToolbar;
-	pbi2->Type				= biTemp.Type;
-	pbi2->Parent			= biTemp.Parent;
-	pbi2->FirstChild		= biTemp.FirstChild;
+	StringCchCopy(pbi2->szItemName,SIZEOF_ARRAY(pbi2->szItemName),biTemp.szItemName);
+	StringCchCopy(pbi2->szLocation,SIZEOF_ARRAY(pbi2->szLocation),	biTemp.szLocation);
+	pbi2->bShowOnToolbar=biTemp.bShowOnToolbar;
+	pbi2->Type=biTemp.Type;
+	pbi2->Parent=biTemp.Parent;
+	pbi2->FirstChild=biTemp.FirstChild;
 }
 
 UINT Bookmark::m_IDCounter = 0;

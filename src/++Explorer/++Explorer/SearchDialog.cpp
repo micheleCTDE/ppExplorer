@@ -1062,14 +1062,14 @@ void CSearchDialog::LoadExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::ReadDword(hKey,REG_SEARCH_COLUMN_WIDTH_1,(LPDWORD)(&m_Columns[1].iWidth));
 	NRegistrySettings::ReadDword(hKey,REG_SEARCH_COLUMN_WIDTH_2,(LPDWORD)(&m_Columns[2].iWidth));
 	NRegistrySettings::ReadDword(hKey,REG_SEARCH_COLUMN_WIDTH_3,(LPDWORD)(&m_Columns[3].iWidth));
-	NRegistrySettings::ReadDword(hKey,REG_SEARCH_SUB_FOLDERS,(LPDWORD)(&m_bSearchSubFolders));
-	NRegistrySettings::ReadDword(hKey,REG_SEARCH_USE_REGEX,(LPDWORD)(&m_bUseRegularExpressions));
-	NRegistrySettings::ReadDword(hKey,REG_SEARCH_CASEINSENSITIVE,(LPDWORD)(&m_bCaseInsensitive));
-	NRegistrySettings::ReadDword(hKey,REG_SEARCH_USESTARPATTERN,(LPDWORD)(&m_bUseStarPattern));
-	NRegistrySettings::ReadDword(hKey,REG_SEARCH_ATTR_DIRECTORY,(LPDWORD)(&m_bDirectory));
-	NRegistrySettings::ReadDword(hKey,REG_SEARCH_ATTR_HIDDEN,(LPDWORD)(&m_bHidden));
-	NRegistrySettings::ReadDword(hKey,REG_SEARCH_ATTR_READONLY,(LPDWORD)(&m_bReadOnly));
-	NRegistrySettings::ReadDword(hKey,REG_SEARCH_ATTR_SYSTEM,(LPDWORD)(&m_bSystem));
+	m_bSearchSubFolders=NRegistrySettings::ReadBool(hKey,REG_SEARCH_SUB_FOLDERS);
+	m_bUseRegularExpressions=NRegistrySettings::ReadBool(hKey,REG_SEARCH_USE_REGEX);
+	m_bCaseInsensitive=NRegistrySettings::ReadBool(hKey,REG_SEARCH_CASEINSENSITIVE);
+	m_bUseStarPattern=NRegistrySettings::ReadBool(hKey,REG_SEARCH_USESTARPATTERN);
+	m_bDirectory=NRegistrySettings::ReadBool(hKey,REG_SEARCH_ATTR_DIRECTORY);
+	m_bHidden=NRegistrySettings::ReadBool(hKey,REG_SEARCH_ATTR_HIDDEN);
+	m_bReadOnly=NRegistrySettings::ReadBool(hKey,REG_SEARCH_ATTR_READONLY);
+	m_bSystem=NRegistrySettings::ReadBool(hKey,REG_SEARCH_ATTR_SYSTEM);
 	m_ACBFilename.LoadFromRegistry(hKey,REG_SEARCH_FILENAME_KEY,REG_SEARCH_FILENAME_ENTRY);
 	m_ACBDirectory.LoadFromRegistry(hKey,REG_SEARCH_DIRECTORY_KEY,REG_SEARCH_DIRECTORY_ENTRY);
 }

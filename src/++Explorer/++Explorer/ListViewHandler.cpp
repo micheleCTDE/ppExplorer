@@ -604,29 +604,17 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 
 BOOL Explorerplusplus::OnListViewBeginLabelEdit(LPARAM lParam)
 {
-	HWND			hEdit;
-	NMLVDISPINFO	*pnmdi = NULL;
-
-	if(!IsRenamePossible())
+	if (!IsRenamePossible())
 		return TRUE;
-
-	pnmdi = (NMLVDISPINFO *)lParam;
-
-	hEdit = ListView_GetEditControl(m_hActiveListView);
-
-	/* Subclass the edit window. The only reason this is
-	done is so that when the listview item is put into
-	edit mode, any extension the file has will not be
-	selected along with the rest of the text. Although
-	selection works directly from here in Windows Vista,
-	it does not work in Windows XP. */
+	NMLVDISPINFO *pnmdi=(NMLVDISPINFO*)lParam;
+	HWND hEdit=ListView_GetEditControl(m_hActiveListView);
+	/* Subclass the edit window. The only reason this is done is so that when the listview item is put into
+	edit mode, any extension the file has will not be selected along with the rest of the text. Although
+	selection works directly from here in Windows Vista, it does not work in Windows XP. */
 	SetWindowSubclass(hEdit,ListViewEditProcStub,0,(DWORD_PTR)this);
-
-	m_iItemEditing = pnmdi->item.iItem;
-
-	m_bListViewRenaming = TRUE;
-	m_bRenamingBeginRename = TRUE;
-
+	m_iItemEditing=pnmdi->item.iItem;
+	m_bListViewRenaming=TRUE;
+	m_bRenamingBeginRename=TRUE;
 	return FALSE;
 }
 
@@ -892,16 +880,13 @@ void Explorerplusplus::OnListViewBackgroundRClick(POINT *pCursorPos)
 	IShellFolder *pShellFolder = NULL;
 	HRESULT hr;
 
-	if(IsNamespaceRoot(pidlParent))
-	{
-		hr = SHGetDesktopFolder(&pShellFolder);
-	}
+	if (IsNamespaceRoot(pidlParent))
+		hr=SHGetDesktopFolder(&pShellFolder);
 	else
 	{
 		IShellFolder *pDesktopFolder = NULL;
 		SHGetDesktopFolder(&pDesktopFolder);
-		hr = pDesktopFolder->BindToObject(pidlParent,NULL,
-			IID_IShellFolder,reinterpret_cast<void **>(&pShellFolder));
+		hr=pDesktopFolder->BindToObject(pidlParent,NULL,IID_IShellFolder,reinterpret_cast<void **>(&pShellFolder));
 		pDesktopFolder->Release();
 	}
 

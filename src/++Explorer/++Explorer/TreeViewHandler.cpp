@@ -1,17 +1,3 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: TreeViewHandler.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles messages asscoiated with the main
- * treeview control.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "++Explorer.h"
 #include "SetFileAttributesDialog.h"
@@ -385,28 +371,17 @@ void Explorerplusplus::OnTreeViewSelChanged(LPARAM lParam)
 
 int Explorerplusplus::OnTreeViewBeginLabelEdit(LPARAM lParam)
 {
-	HWND		  hEdit;
-	NMTVDISPINFO *pdi	= NULL;
-	LPITEMIDLIST  pidl	= NULL;
-
-	if(!IsRenamePossible())
+	if (!IsRenamePossible())
 		return TRUE;
-
-	pdi	  = (NMTVDISPINFO *)lParam;
-	pidl  = m_pMyTreeView->BuildPath(pdi->item.hItem);
-
-	hEdit = TreeView_GetEditControl(m_hTreeView);
-
+	NMTVDISPINFO *pdi=(NMTVDISPINFO*)lParam;
+	LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(pdi->item.hItem);
+	HWND hEdit=TreeView_GetEditControl(m_hTreeView);
 	/* Subclass the edit window */
 	SetWindowSubclass(hEdit,TreeViewEditProcStub,0,(DWORD_PTR)this);
-
-	/* Save the old filename, in the case that the file
-	needs to be renamed. */
+	// Save the old filename, in the case that the file needs to be renamed
 	GetDisplayName(pidl,m_OldTreeViewFileName,SHGDN_FORPARSING);
-
-	m_bTreeViewRenaming = TRUE;
-	m_bRenamingBeginRename = TRUE;
-	
+	m_bTreeViewRenaming=TRUE;
+	m_bRenamingBeginRename=TRUE;
 	return FALSE;
 }
 

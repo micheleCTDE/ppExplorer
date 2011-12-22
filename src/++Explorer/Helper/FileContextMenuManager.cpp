@@ -63,10 +63,8 @@ CFileContextMenuManager::CFileContextMenuManager(HWND hwnd,
 	{
 		IShellFolder *pShellFolder = NULL;
 
-		if(IsNamespaceRoot(pidlParent))
-		{
-			hr = SHGetDesktopFolder(&pShellFolder);
-		}
+		if (IsNamespaceRoot(pidlParent))
+			hr=SHGetDesktopFolder(&pShellFolder);
 		else
 		{
 			IShellFolder *pDesktopFolder = NULL;

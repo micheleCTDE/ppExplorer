@@ -84,7 +84,7 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 		is.bAutoArrange				 =true;
 		is.SortMode						 =FSM_NAME;
 		is.ViewMode						 =VM_DETAILS;
-		is.bApplyFilter				 =FALSE;
+		is.bApplyFilter				 =false;
 		is.bFilterCaseSensitive=false;
 		is.bFilterUseRegex		 =false;
 		is.bFilterUseStarPattern=true;
@@ -102,7 +102,7 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 
 	m_pShellBrowser[iTabId]=CShellBrowser::CreateNew(m_hContainer,m_hListView[iTabId],pSettings,m_hIconThread);
 
-	if(pSettings->bApplyFilter)
+	if (pSettings->bApplyFilter)
 		NListView::SetBackgroundImage(m_hListView[iTabId],IDB_FILTERINGAPPLIED);
 
 	ListViewInfo_t *plvi=(ListViewInfo_t *)malloc(sizeof(ListViewInfo_t));

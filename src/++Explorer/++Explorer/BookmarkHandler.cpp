@@ -203,12 +203,10 @@ void Explorerplusplus::InsertToolbarButtonsInternal(Bookmark_t *pBookmark)
 	bool bFlag=m_Bookmark.GetChild(pBookmark,&CurrentBookmark);
 	while (bFlag)
 	{
-		if(CurrentBookmark.bShowOnToolbar)
-		{
+		if (CurrentBookmark.bShowOnToolbar)
 			InsertBookmarkIntoToolbar(&CurrentBookmark,GenerateUniqueBookmarkToolbarId());
-		}
 
-		if(CurrentBookmark.Type == BOOKMARK_TYPE_FOLDER)
+		if (CurrentBookmark.Type==BOOKMARK_TYPE_FOLDER)
 		{
 			if (m_Bookmark.GetChild(&CurrentBookmark,&ChildBookmark))
 			{

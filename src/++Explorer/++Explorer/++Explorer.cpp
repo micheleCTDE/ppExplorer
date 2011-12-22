@@ -167,9 +167,8 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_MiddleClickTab=0;
 	m_DoubleClickBar=0;
 	m_MiddleClickBar=0;
-	m_bSynchronizeTreeviewUNCPath=FALSE;
-
-	m_bShowFolders=TRUE;
+	m_bSynchronizeTreeviewUNCPath=false;
+	m_bShowFolders=true;
 	m_bShowMainToolbar=true;
 	m_bShowBookmarksToolbar=true;
 	m_bShowDrivesToolbar=true;

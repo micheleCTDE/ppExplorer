@@ -6,9 +6,8 @@
 /* A handle to the bookmark been updated. */
 void *g_pBookmarkHandle;
 
-/* Remembers whether the item been updated
-was originally shown on the bookmarks toolbar. */
-BOOL g_bShownOnToolbar;
+// Remembers whether the item been updated was originally shown on the bookmarks toolbar
+bool g_bShownOnToolbar;
 
 INT_PTR CALLBACK BookmarkPropertiesProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
@@ -70,8 +69,8 @@ void Explorerplusplus::OnBookmarkPropertiesInit(HWND hDlg,LPARAM lParam)
 
 	m_Bookmark.RetrieveBookmark(pbpi->pBookmarkHandle,&Bookmark);
 
-	g_pBookmarkHandle = Bookmark.pHandle;
-	g_bShownOnToolbar = Bookmark.bShowOnToolbar;
+	g_pBookmarkHandle=Bookmark.pHandle;
+	g_bShownOnToolbar=Bookmark.bShowOnToolbar;
 
 	hEditName = GetDlgItem(hDlg,IDC_BP_EDIT_NAME);
 	hEditLocation = GetDlgItem(hDlg,IDC_BP_EDIT_LOCATION);
@@ -79,7 +78,7 @@ void Explorerplusplus::OnBookmarkPropertiesInit(HWND hDlg,LPARAM lParam)
 	SetWindowText(hEditName,Bookmark.szItemName);
 	SetWindowText(hEditLocation,Bookmark.szLocation);
 
-	if(Bookmark.bShowOnToolbar)
+	if (Bookmark.bShowOnToolbar)
 		CheckDlgButton(hDlg,IDC_BP_SHOWONTOOLBAR,BST_CHECKED);
 
 	SetFocus(hEditName);
@@ -104,7 +103,7 @@ void Explorerplusplus::OnBookmarkPropertiesOk(HWND hDlg)
 		else
 			RemoveItemFromBookmarksToolbar(Bookmark.pHandle);
 	}
-	else if(Bookmark.bShowOnToolbar)
+	else if (Bookmark.bShowOnToolbar)
 		UpdateToolbarButton(&Bookmark);
 	EndDialog(hDlg,1);
 }
@@ -160,28 +159,16 @@ INT_PTR CALLBACK Explorerplusplus::BookmarkFolderPropertiesProc(HWND hDlg,UINT u
 
 void Explorerplusplus::OnBookmarkFolderPropertiesInit(HWND hDlg,LPARAM lParam)
 {
-	HWND		hEditName;
 	Bookmark_t	Bookmark;
-
-	BookmarkPropertiesInfo_t	*pbpi = NULL;
-
-	pbpi = (BookmarkPropertiesInfo_t *)lParam;
-
+	BookmarkPropertiesInfo_t *pbpi=(BookmarkPropertiesInfo_t *)lParam;
 	m_Bookmark.RetrieveBookmark(pbpi->pBookmarkHandle,&Bookmark);
-
-	g_pBookmarkHandle = Bookmark.pHandle;
-	g_bShownOnToolbar = Bookmark.bShowOnToolbar;
-
-	hEditName = GetDlgItem(hDlg,IDC_BFP_NAME);
-
+	g_pBookmarkHandle=Bookmark.pHandle;
+	g_bShownOnToolbar=Bookmark.bShowOnToolbar;
+	HWND hEditName=GetDlgItem(hDlg,IDC_BFP_NAME);
 	SetWindowText(hEditName,Bookmark.szItemName);
-
-	if(Bookmark.bShowOnToolbar)
+	if (Bookmark.bShowOnToolbar)
 		CheckDlgButton(hDlg,IDC_BFP_SHOWONTOOLBAR,BST_CHECKED);
-
 	SetFocus(hEditName);
-
-	/* Select all the text in the name edit control. */
 	SendMessage(hEditName,EM_SETSEL,0,-1);
 }
 

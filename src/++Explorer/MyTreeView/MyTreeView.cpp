@@ -291,25 +291,18 @@ HRESULT CMyTreeView::AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory)
 
 	hr = SHGetDesktopFolder(&pDesktopFolder);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		if(IsNamespaceRoot(pidlDirectory))
-		{
-			hr = SHGetDesktopFolder(&pShellFolder);
-		}
+		if (IsNamespaceRoot(pidlDirectory))
+			hr=SHGetDesktopFolder(&pShellFolder);
 		else
-		{
-			hr = pDesktopFolder->BindToObject(pidlDirectory,NULL,
-			IID_IShellFolder,(LPVOID *)&pShellFolder);
-		}
+			hr=pDesktopFolder->BindToObject(pidlDirectory,NULL,IID_IShellFolder,(LPVOID *)&pShellFolder);
 
-		if(SUCCEEDED(hr))
+		if (SUCCEEDED(hr))
 		{
 			AddDirectoryInternal(pShellFolder,pidlDirectory,hParent);
-
 			pShellFolder->Release();
 		}
-
 		pDesktopFolder->Release();
 	}
 
@@ -523,15 +516,12 @@ void CMyTreeView::AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST p
 	TVINSERTSTRUCT	tvis;
 	TVITEMEX		tvItem;
 	HRESULT			hr;
-	BOOL			bVirtualFolder;
 	BOOL			bMyComputer = FALSE;
 
-	bVirtualFolder = !SHGetPathFromIDList(pidlDirectory,szDirectory);
+	BOOL bVirtualFolder=!SHGetPathFromIDList(pidlDirectory,szDirectory);
 
-	if(IsNamespaceRoot(pidlDirectory))
-	{
-		bVirtualFolder = TRUE;
-	}
+	if (IsNamespaceRoot(pidlDirectory))
+		bVirtualFolder=TRUE;
 
 	GetDisplayName(pidlDirectory,szDirectory,SHGDN_FORPARSING);
 	GetDisplayName(pidlDirectory,szDirectory2,SHGDN_FORPARSING);

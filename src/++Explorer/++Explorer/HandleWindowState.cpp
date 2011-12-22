@@ -41,9 +41,9 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 
 	/* The following menu items are only enabled when one
 	or more files are selected (they represent file actions, cut/copy, etc). */
-	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_WILDCARDDESELECT,m_nSelected);
-	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_SELECTNONE,m_nSelected);
-	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_SHOWFILESLACK,m_nSelected);
+	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_WILDCARDDESELECT,m_nSelected!=0);
+	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_SELECTNONE,m_nSelected!=0);
+	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_SHOWFILESLACK,m_nSelected!=0);
 
 	SetMenuItem_Check(hProgramMenu,IDM_VIEW_FOLDERS,m_bShowFolders);
 	SetMenuItem_Check(hProgramMenu,IDM_TOOLBARS_MAINTOOLBAR,m_bShowMainToolbar);
@@ -55,8 +55,8 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 
 	SetMenuItem_Enable(hProgramMenu,IDM_ACTIONS_NEWFOLDER,!m_pActiveShellBrowser->m_bVirtualFolder);
 	SetMenuItem_Enable(hProgramMenu,IDM_ACTIONS_SPLITFILE,(m_pActiveShellBrowser->m_NumFilesSelected==1) && !m_pActiveShellBrowser->m_bVirtualFolder);
-	SetMenuItem_Enable(hProgramMenu,IDM_ACTIONS_MERGEFILES,m_nSelected > 1);
-	SetMenuItem_Enable(hProgramMenu,IDM_ACTIONS_DESTROYFILES,m_nSelected);
+	SetMenuItem_Enable(hProgramMenu,IDM_ACTIONS_MERGEFILES,m_nSelected>1);
+	SetMenuItem_Enable(hProgramMenu,IDM_ACTIONS_DESTROYFILES,m_nSelected!=0);
 
 	WindowStyle = GetWindowLong(m_hActiveListView,GWL_STYLE);
 	ListViewStyle = (WindowStyle & LVS_TYPEMASK);
@@ -64,8 +64,8 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	ItemToCheck = GetViewModeMenuId(uViewMode);
 	CheckMenuRadioItem(hProgramMenu,IDM_VIEW_THUMBNAILS,IDM_VIEW_EXTRALARGEICONS,ItemToCheck,MF_BYCOMMAND);
 
-	SetMenuItem_Enable(hProgramMenu,IDM_FILE_CLOSETAB,TabCtrl_GetItemCount(m_hTabCtrl));
-	SetMenuItem_Enable(hProgramMenu,IDM_VIEW_AUTOSIZECOLUMNS,uViewMode == VM_DETAILS);
+	SetMenuItem_Enable(hProgramMenu,IDM_FILE_CLOSETAB,TabCtrl_GetItemCount(m_hTabCtrl)!=0);
+	SetMenuItem_Enable(hProgramMenu,IDM_VIEW_AUTOSIZECOLUMNS,uViewMode==VM_DETAILS);
 
 	if (uViewMode==VM_DETAILS || uViewMode==VM_LIST)
 	{

@@ -88,26 +88,17 @@ HRESULT GetItemAttributes(TCHAR *szItemParsingPath,SFGAOF *pItemAttributes)
 
 HRESULT GetItemAttributes(LPCITEMIDLIST pidl,SFGAOF *pItemAttributes)
 {
-	if(pidl == NULL ||
-		pItemAttributes == NULL)
-	{
+	if (!pidl || !pItemAttributes)
 		return E_FAIL;
-	}
 
-	IShellFolder	*pShellFolder = NULL;
-	LPITEMIDLIST	pidlRelative = NULL;
-	HRESULT			hr;
-
-	hr = SHBindToParent(pidl,IID_IShellFolder,(void **)&pShellFolder,
-	(LPCITEMIDLIST *)&pidlRelative);
-
-	if(SUCCEEDED(hr))
+	IShellFolder *pShellFolder;
+	LPITEMIDLIST pidlRelative;
+	HRESULT	hr=SHBindToParent(pidl,IID_IShellFolder,(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
+	if (SUCCEEDED(hr))
 	{
-		hr = pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&pidlRelative,pItemAttributes);
-
+		hr=pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&pidlRelative,pItemAttributes);
 		pShellFolder->Release();
 	}
-
 	return hr;
 }
 
@@ -177,34 +168,25 @@ bool CompareVirtualFolders(const TCHAR *pDir, const UINT uFolderCSIDL)
 
 HRESULT GetVirtualParentPath(LPITEMIDLIST pidlDirectory,LPITEMIDLIST *pidlParent)
 {
-	if(IsNamespaceRoot(pidlDirectory))
-	{
-		*pidlParent = NULL;
-	}
+	if (IsNamespaceRoot(pidlDirectory))
+		*pidlParent=NULL;
 	else
 	{
 		ILRemoveLastID(pidlDirectory);
-		*pidlParent = ILClone(pidlDirectory);
+		*pidlParent=ILClone(pidlDirectory);
 	}
-
 	return S_OK;
 }
 
-BOOL IsNamespaceRoot(LPCITEMIDLIST pidl)
+bool IsNamespaceRoot(LPCITEMIDLIST pidl)
 {
-	LPITEMIDLIST pidlDesktop	= NULL;
-	BOOL bNamespaceRoot			= FALSE;
-	HRESULT hr;
-
-	hr = SHGetFolderLocation(NULL,CSIDL_DESKTOP,NULL,0,&pidlDesktop);
-
-	if(SUCCEEDED(hr))
+	bool bNamespaceRoot=false;
+	LPITEMIDLIST pidlDesktop;
+	if (SUCCEEDED(SHGetFolderLocation(NULL,CSIDL_DESKTOP,NULL,0,&pidlDesktop)))
 	{
-		bNamespaceRoot = CompareIdls(pidl,pidlDesktop);
-
+		bNamespaceRoot=CompareIdls(pidl,pidlDesktop);
 		CoTaskMemFree(pidlDesktop);
 	}
-
 	return bNamespaceRoot;
 }
 
@@ -413,17 +395,12 @@ TCHAR *szInfoTip,UINT cchMax)
 
 	hr = SHGetDesktopFolder(&pDesktopFolder);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		if(IsNamespaceRoot(pidlDirectory))
-		{
-			hr = SHGetDesktopFolder(&pShellFolder);
-		}
+		if (IsNamespaceRoot(pidlDirectory))
+			hr=SHGetDesktopFolder(&pShellFolder);
 		else
-		{
-			hr = pDesktopFolder->BindToObject(pidlDirectory,NULL,
-				IID_IShellFolder,(void **)&pShellFolder);
-		}
+			hr=pDesktopFolder->BindToObject(pidlDirectory,NULL,IID_IShellFolder,(void **)&pShellFolder);
 
 		if(SUCCEEDED(hr))
 		{
@@ -754,32 +731,19 @@ HRESULT BuildShellIDList(OUT FORMATETC *pftc,OUT STGMEDIUM *pstg,
 
 HRESULT BindToShellFolder(LPCITEMIDLIST pidlDirectory,IShellFolder **pShellFolder)
 {
-	if(pidlDirectory == NULL ||
-		pShellFolder == NULL)
-	{
+	if (!pidlDirectory || !pShellFolder)
 		return E_FAIL;
-	}
 
-	IShellFolder *pDesktopFolder = NULL;
-	HRESULT hr;
-
-	*pShellFolder = NULL;
-
-	hr = SHGetDesktopFolder(&pDesktopFolder);
-
-	if(SUCCEEDED(hr))
+	*pShellFolder=NULL;
+	IShellFolder *pDesktopFolder;
+	HRESULT hr=SHGetDesktopFolder(&pDesktopFolder);
+	if (SUCCEEDED(hr))
 	{
-		if(IsNamespaceRoot(pidlDirectory))
-		{
-			hr = SHGetDesktopFolder(pShellFolder);
-		}
+		if (IsNamespaceRoot(pidlDirectory))
+			hr=SHGetDesktopFolder(pShellFolder);
 		else
-		{
-			hr = pDesktopFolder->BindToObject(pidlDirectory,NULL,
-				IID_IShellFolder,(LPVOID *)pShellFolder);
-		}
+			hr=pDesktopFolder->BindToObject(pidlDirectory,NULL,IID_IShellFolder,(LPVOID *)pShellFolder);
 	}
-
 	return hr;
 }
 
@@ -898,48 +862,30 @@ void DecodePath(TCHAR *szInitialPath,TCHAR *szCurrentDirectory,TCHAR *szParsingP
 	}
 }
 
-BOOL CompareIdls(LPCITEMIDLIST pidl1,LPCITEMIDLIST pidl2)
+bool CompareIdls(LPCITEMIDLIST pidl1,LPCITEMIDLIST pidl2)
 {
-	if(pidl1 == NULL || pidl2 == NULL)
+	if (!pidl1 || !pidl2)
+		return false;
+	bool ret=false;
+	IShellFolder *pDesktopFolder;
+	if (SUCCEEDED(SHGetDesktopFolder(&pDesktopFolder)))
 	{
-		return FALSE;
-	}
-
-	IShellFolder *pDesktopFolder = NULL;
-	HRESULT hr;
-	BOOL ret = FALSE;
-
-	hr = SHGetDesktopFolder(&pDesktopFolder);
-
-	if(SUCCEEDED(hr))
-	{
-		hr = pDesktopFolder->CompareIDs(0,pidl1,pidl2);
-
-		if(short(HRESULT_CODE(hr) == 0))
-		{
-			ret = TRUE;
-		}
-
+		if (short(HRESULT_CODE(pDesktopFolder->CompareIDs(0,pidl1,pidl2))==0))
+			ret=true;
 		pDesktopFolder->Release();
 	}
-
 	return ret;
 }
 
-void SetFORMATETC(FORMATETC *pftc,CLIPFORMAT cfFormat,
-	DVTARGETDEVICE *ptd,DWORD dwAspect,LONG lindex,
-	DWORD tymed)
+void SetFORMATETC(FORMATETC *pftc,CLIPFORMAT cfFormat,DVTARGETDEVICE *ptd,DWORD dwAspect,LONG lindex,DWORD tymed)
 {
-	if(pftc == NULL)
-	{
+	if (!pftc)
 		return;
-	}
-
-	pftc->cfFormat	= cfFormat;
-	pftc->tymed		= tymed;
-	pftc->lindex	= lindex;
-	pftc->dwAspect	= dwAspect;
-	pftc->ptd		= ptd;
+	pftc->cfFormat=cfFormat;
+	pftc->tymed=tymed;
+	pftc->lindex=lindex;
+	pftc->dwAspect=dwAspect;
+	pftc->ptd	=ptd;
 }
 
 

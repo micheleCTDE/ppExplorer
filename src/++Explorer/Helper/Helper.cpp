@@ -323,18 +323,6 @@ TCHAR *PrintCommaLargeNum(LARGE_INTEGER lPrint)
 	return p;
 }
 
-BOOL lShowWindow(HWND hwnd,BOOL bShowWindow)
-{
-	int WindowShowState;
-
-	if(bShowWindow)
-		WindowShowState = SW_SHOW;
-	else
-		WindowShowState = SW_HIDE;
-
-	return ShowWindow(hwnd,WindowShowState);
-}
-
 int GetRectHeight(RECT *rc)
 {
 	return rc->bottom-rc->top;

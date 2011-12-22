@@ -246,7 +246,7 @@ DWORD grfKeyState,POINTL pt,DWORD *pdwEffect)
 					StringCchCopy(NewBookmark.szLocation,SIZEOF_ARRAY(NewBookmark.szLocation),szFullFileName);
 
 					NewBookmark.Type = BOOKMARK_TYPE_BOOKMARK;
-					NewBookmark.bShowOnToolbar = TRUE;
+					NewBookmark.bShowOnToolbar=true;
 
 					/* Create the bookmark. */
 					m_pContainer->m_Bookmark.CreateNewBookmark((void *)RootBookmark.pHandle,&NewBookmark);

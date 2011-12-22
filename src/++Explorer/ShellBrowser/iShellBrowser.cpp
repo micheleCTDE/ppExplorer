@@ -74,7 +74,7 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 	m_bSortAscending			=TRUE;
 	m_bAutoArrange				=true;
 	m_bFolderVisited			=FALSE;
-	m_bApplyFilter				=FALSE;
+	m_bApplyFilter				=false;
 	m_bFilterCaseSensitive=false;
 	m_bFilterUseRegex			=false;
 	m_bFilterUseStarPattern=true;
@@ -872,21 +872,15 @@ LPITEMIDLIST CShellBrowser::QueryItemRelativeIdl(int iItem)
 	return NULL;
 }
 
-BOOL CShellBrowser::CanCreate(void)
+bool CShellBrowser::CanCreate(void)
 {
-	LPITEMIDLIST	pidl = NULL;
-	HRESULT			hr;
-	BOOL			bCanCreate = FALSE;
-
-	hr = SHGetFolderLocation(NULL,CSIDL_DESKTOP,NULL,0,&pidl);
-
-	if(SUCCEEDED(hr))
+	bool bCanCreate=false;
+	LPITEMIDLIST pidl;
+	if (SUCCEEDED(SHGetFolderLocation(NULL,CSIDL_DESKTOP,NULL,0,&pidl)))
 	{
-		bCanCreate = !m_bVirtualFolder || CompareIdls(m_pidlDirectory,pidl);
-
+		bCanCreate=!m_bVirtualFolder || CompareIdls(m_pidlDirectory,pidl);
 		CoTaskMemFree(pidl);
 	}
-
 	return bCanCreate;
 }
 
@@ -1370,12 +1364,12 @@ void CShellBrowser::GetFilterPattern(TCHAR *szFilterPattern,int cchMax)
 	StringCchCopy(szFilterPattern,cchMax,m_szFilterPattern);
 }
 
-BOOL CShellBrowser::GetFilterStatus(void)
+bool CShellBrowser::GetFilterStatus(void)
 {
 	return m_bApplyFilter;
 }
 
-void CShellBrowser::ApplyFilter(BOOL bFilterStatus)
+void CShellBrowser::ApplyFilter(bool bFilterStatus)
 {
 	m_bApplyFilter=bFilterStatus;
 

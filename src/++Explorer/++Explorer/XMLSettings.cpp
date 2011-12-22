@@ -73,7 +73,7 @@ void Explorerplusplus::LoadGenericSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLD
 				else if (lstrcmpi(bAttribName,_T("LastSelectedTab"))==0)
 					m_iLastSelectedTab=_wtoi(bAttribVal);
 				else if (lstrcmpi(bAttribName,_T("LockToolbars"))==0)
-					m_bLockToolbars=_wtoi(bAttribVal);
+					m_bLockToolbars=(lstrcmp(bAttribVal,_T("1"))==0);
 				else if (lstrcmpi(bAttribName,_T("MiddleClickBar"))==0)
 					m_MiddleClickBar=_wtoi(bAttribVal);
 				else if (lstrcmpi(bAttribName,_T("MiddleClickTab"))==0)
@@ -601,7 +601,7 @@ void Explorerplusplus::SaveColumnToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::
 		{
 			if (ColumnData[i].id==itr->id)
 			{
-				NXMLSettings::AddBoolAttribute(pXMLDom,pColumnNode,ColumnData[i].szName,itr->bChecked);
+				NXMLSettings::AddBoolAttribute(pXMLDom,pColumnNode,ColumnData[i].szName,itr->bChecked!=0);
 				TCHAR	szWidth[32];
 				StringCchPrintf(szWidth,SIZEOF_ARRAY(szWidth),_T("%s_Width"),ColumnData[i].szName);
 				NXMLSettings::AddIntAttribute(pXMLDom,pColumnNode,szWidth,itr->iWidth);
@@ -660,21 +660,18 @@ void Explorerplusplus::LoadApplicationToolbarFromXML(MSXML2::IXMLDOMDocument *pX
 				am->get_length(&nAttributeNodes);
 
 				TCHAR szName[512], szCommand[512], szParameters[512];
-				BOOL bShowNameOnToolbar = FALSE;
 				bool bName=false, bCommand=false; 
-				bool bParameters=false, bShowOnTB=false;
+				bool bParameters=false, bShowNameOnToolbar=false;
 				for (int i=0; i<nAttributeNodes; i++)
 				{
-					MSXML2::IXMLDOMNode *pAttribNode = NULL;
-					am->get_item(i, &pAttribNode);
+					MSXML2::IXMLDOMNode *pAttribNode;
+					am->get_item(i,&pAttribNode);
 					if (pAttribNode)
 					{
 						BSTR bAttribName;
 						BSTR bAttribValue;
-
 						pAttribNode->get_nodeName(&bAttribName);
 						pAttribNode->get_text(&bAttribValue);
-
 						if(lstrcmpi(bAttribName,L"Name")==0)
 						{
 							StringCchCopy(szName,SIZEOF_ARRAY(szName),bAttribValue);
@@ -691,14 +688,11 @@ void Explorerplusplus::LoadApplicationToolbarFromXML(MSXML2::IXMLDOMDocument *pX
 							bParameters=true;
 						}
 						else if(lstrcmpi(bAttribName,L"ShowNameOnToolbar")==0)
-						{
 							bShowNameOnToolbar=(lstrcmp(bAttribValue,_T("1"))==0);
-							bShowOnTB=true;
-						}
 						ReleasePointer<MSXML2::IXMLDOMNode>(pAttribNode);
 					}
 				}
-				if (bName && bCommand && bParameters && bShowOnTB)
+				if (bName && bCommand && bParameters)
 					ApplicationToolbarAddItem(szName,szCommand,szParameters,bShowNameOnToolbar);
 
 				ReleasePointer<MSXML2::IXMLDOMNamedNodeMap>(am);

@@ -85,8 +85,3 @@ void CFileActionHandler::UndoRenameOperation(const std::list<RenamedItem_t> &Ren
 	}
 	RenameFiles(UndoList);
 }
-
-BOOL CFileActionHandler::CanUndo()
-{
-	return !stackFileActions.empty();
-}

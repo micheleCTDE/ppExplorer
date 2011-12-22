@@ -56,7 +56,7 @@ struct InitialSettings_t
 	UINT	ViewMode;
 	bool	bSortAscending;
 	bool	bAutoArrange;
-	BOOL	bApplyFilter;
+	bool	bApplyFilter;
 	bool	bFilterCaseSensitive;
 	bool	bFilterUseRegex;
 	bool  bFilterUseStarPattern;
@@ -291,8 +291,8 @@ public:
 	/* Filtering. */
 	void				GetFilterPattern(TCHAR *szFilterPattern,int cchMax);
 	bool				SetFilterPattern(TCHAR *szFilterPattern);
-	BOOL				GetFilterStatus(void);
-	void				ApplyFilter(BOOL bFilterStatus);
+	bool				GetFilterStatus(void);
+	void				ApplyFilter(bool bFilterStatus);
 
 	void				UpdateFileSelectionInfo(int,BOOL);
 	bool				CreateHistoryPopup(HWND hParent,LPITEMIDLIST *pidl,POINT *pt,bool bBackOrForward);
@@ -305,7 +305,7 @@ public:
 	void				EmptyIconFinderQueue(void);
 	void				AddToThumbnailFinderQueue(LPARAM lParam);
 	void				EmptyThumbnailsQueue(void);
-	BOOL				CanCreate(void);
+	bool				CanCreate(void);
 
 	/* Column queueing. */
 	void				EmptyColumnQueue(void);
@@ -548,7 +548,7 @@ private:
 	std::list<int>m_FilteredItemsList;
 	TCHAR				m_szFilterPattern[512];
 	std::wregex	m_rxFilterPattern;
-	BOOL				m_bApplyFilter;
+	bool				m_bApplyFilter;
 	BOOL 				m_bBrowsing;
 };
 

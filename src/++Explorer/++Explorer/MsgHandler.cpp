@@ -904,7 +904,7 @@ void Explorerplusplus::OnNextWindow(void)
 			SetFocus(m_hActiveListView);
 		else if (hFocus==(HWND)SendMessage(m_hAddressBar,CBEM_GETEDITCONTROL,0,0))
 		{
-			if(m_bShowFolders)
+			if (m_bShowFolders)
 				SetFocus(m_hTreeView);
 			else
 				SetFocus(m_hActiveListView);

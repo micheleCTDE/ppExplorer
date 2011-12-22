@@ -75,7 +75,6 @@ HINSTANCE	StartCommandPrompt(TCHAR *Directory);
 BOOL			SetProcessTokenPrivilege(DWORD ProcessId,TCHAR *PrivilegeName,BOOL bEnablePrivilege);
 int				GetRectHeight(RECT *rc);
 int				GetRectWidth(RECT *rc);
-BOOL			lShowWindow(HWND hwnd,BOOL bShowWindow);
 TCHAR*		PrintComma(unsigned long nPrint);
 TCHAR*		PrintCommaLargeNum(LARGE_INTEGER lPrint);
 bool			CheckWildcardMatch(const TCHAR *szWildcard,const TCHAR *szString,const bool bCaseSensitive, const bool bStarPattern);

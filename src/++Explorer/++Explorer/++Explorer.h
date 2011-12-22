@@ -464,7 +464,7 @@ private:
 	/* Application toolbar. */
 	void					InitializeApplicationToolbar(void);
 	void					ApplicationToolbarNewButton(void);
-	ApplicationButton_t		*ApplicationToolbarAddItem(TCHAR *szName,TCHAR *szCommand,TCHAR *szParameters,BOOL bShowNameOnToolbar);
+	ApplicationButton_t		*ApplicationToolbarAddItem(TCHAR *szName,TCHAR *szCommand,TCHAR *szParameters,bool bShowNameOnToolbar);
 	void					ApplicationToolbarAddButtonsToToolbar(void);
 	void					ApplicationToolbarAddButtonToToolbar(ApplicationButton_t *pab);
 	void					ApplicationToolbarAddSeparator(void);
@@ -583,15 +583,15 @@ private:
 
 	/* Listview selection file tests. */
 	void					BuildListViewFileSelectionList(HWND hListView,std::list<std::wstring> *pFileSelectionList);
-	HRESULT					TestListViewSelectionAttributes(SFGAOF *pItemAttributes);
-	HRESULT					TestTreeViewSelectionAttributes(SFGAOF *pItemAttributes);	
-	HRESULT					GetSelectionAttributes(SFGAOF *pItemAttributes);
-	BOOL					IsRenamePossible(void);
-	BOOL					IsDeletionPossible(void);
-	BOOL					CanShowFileProperties(void);
+	HRESULT				TestListViewSelectionAttributes(SFGAOF *pItemAttributes);
+	HRESULT				TestTreeViewSelectionAttributes(SFGAOF *pItemAttributes);	
+	HRESULT				GetSelectionAttributes(SFGAOF *pItemAttributes);
+	bool					IsRenamePossible(void);
+	bool					IsDeletionPossible(void);
+	bool					CanShowFileProperties(void);
 	bool					CanCutOrCopySelection(void);
 	bool					AreAllSelectedFilesReal(void);
-	BOOL					CanPaste(void);
+	bool					CanPaste(void);
 
 	/* Tab drag and drop. */
 	void					GetSourceFileName(IDataObject *pDataObject);
@@ -788,15 +788,15 @@ private:
 	bool m_bShowBookmarksToolbar;
 	bool m_bShowDrivesToolbar;
 	bool m_bShowMainToolbar;
-	BOOL					m_bShowFolders;
-	BOOL					m_bSavePreferencesToXMLFile;
-	BOOL					m_bOneClickActivate;
-	UINT					m_OneClickActivateHoverTime;
-	BOOL					m_bSynchronizeTreeviewUNCPath;
-	UINT					m_DoubleClickTab;
-	UINT					m_MiddleClickTab;
-	UINT					m_DoubleClickBar;
-	UINT					m_MiddleClickBar;
+	bool m_bShowFolders;
+	bool m_bSynchronizeTreeviewUNCPath;
+	BOOL m_bSavePreferencesToXMLFile;
+	BOOL m_bOneClickActivate;
+	UINT m_OneClickActivateHoverTime;
+	UINT m_DoubleClickTab;
+	UINT m_MiddleClickTab;
+	UINT m_DoubleClickBar;
+	UINT m_MiddleClickBar;
 	ReplaceExplorerModes_t	m_ReplaceExplorerMode;
 
 	/* Undo support. */

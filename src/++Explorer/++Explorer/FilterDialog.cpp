@@ -168,7 +168,7 @@ void CFilterDialog::OnOk()
 			switch (m_SelectMode)
 			{
 				case SM_FILTER:
-					m_pexpp->m_pActiveShellBrowser->ApplyFilter(TRUE);
+					m_pexpp->m_pActiveShellBrowser->ApplyFilter(true);
 					// Needed. Otherwise after applying a new filter on an already filtered folder, the file details are not shown
 					m_pexpp->RefreshTab(m_pexpp->m_iCurrTabId); 
 				break;
