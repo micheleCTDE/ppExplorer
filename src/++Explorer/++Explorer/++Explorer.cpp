@@ -160,7 +160,6 @@ void Explorerplusplus::InitializeMainToolbars(void)
 
 void Explorerplusplus::SetDefaultValues(void)
 {
-	/* User options. */
 	m_ReplaceExplorerMode=REPLACEEXPLORER_NONE;
 	m_bOneClickActivate=FALSE;
 	m_OneClickActivateHoverTime=DEFAULT_LISTVIEW_HOVER_TIME;
@@ -170,15 +169,13 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_MiddleClickBar=0;
 	m_bSynchronizeTreeviewUNCPath=FALSE;
 
-	/* Window states. */
-	m_bShowFolders						=TRUE;
-	m_bShowAddressBar					=TRUE;
-	m_bShowMainToolbar				=TRUE;
-	m_bShowBookmarksToolbar		=FALSE;
-	m_bShowDrivesToolbar			=TRUE;
-	m_bShowApplicationToolbar	=FALSE;
-	m_bLockToolbars						=TRUE;
-	m_TreeViewWidth						=DEFAULT_TREEVIEW_WIDTH;
+	m_bShowFolders=TRUE;
+	m_bShowMainToolbar=true;
+	m_bShowBookmarksToolbar=true;
+	m_bShowDrivesToolbar=true;
+	m_bShowApplicationToolbar=true;
+	m_bLockToolbars=true;
+	m_TreeViewWidth=DEFAULT_TREEVIEW_WIDTH;
 }
 
 HMENU Explorerplusplus::CreateRebarHistoryMenu(BOOL bBack)

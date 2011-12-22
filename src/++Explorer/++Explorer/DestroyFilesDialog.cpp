@@ -291,12 +291,12 @@ CDestroyFilesDialogPersistentSettings& CDestroyFilesDialogPersistentSettings::Ge
 
 void CDestroyFilesDialogPersistentSettings::SaveExtraRegistrySettings(HKEY hKey)
 {
-	NRegistrySettings::SaveDwordToRegistry(hKey,_T("OverwriteMethod"),m_uOverwriteMethod);
+	NRegistrySettings::SaveDword(hKey,_T("OverwriteMethod"),m_uOverwriteMethod);
 }
 
 void CDestroyFilesDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
 {
-	NRegistrySettings::ReadDwordFromRegistry(hKey,_T("OverwriteMethod"),reinterpret_cast<LPDWORD>(&m_uOverwriteMethod));
+	NRegistrySettings::ReadDword(hKey,_T("OverwriteMethod"),reinterpret_cast<LPDWORD>(&m_uOverwriteMethod));
 }
 
 void CDestroyFilesDialogPersistentSettings::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)

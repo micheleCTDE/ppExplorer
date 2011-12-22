@@ -1059,53 +1059,6 @@ TCHAR *GetToken(TCHAR *ptr,TCHAR *Buffer,TCHAR *BufferLength)
 	return p;
 }
 
-void AddGripperStyle(UINT *fStyle,BOOL bAddGripper)
-{
-	if(bAddGripper)
-	{
-		/* Remove the no-gripper style (if present). */
-		if((*fStyle & RBBS_NOGRIPPER) == RBBS_NOGRIPPER)
-			*fStyle &= ~RBBS_NOGRIPPER;
-
-		/* Only add the gripper style if it isn't already present. */
-		if((*fStyle & RBBS_GRIPPERALWAYS) != RBBS_GRIPPERALWAYS)
-			*fStyle |= RBBS_GRIPPERALWAYS;
-	}
-	else
-	{
-		/* Remove the gripper style (if present). */
-		if((*fStyle & RBBS_GRIPPERALWAYS) == RBBS_GRIPPERALWAYS)
-			*fStyle &= ~RBBS_GRIPPERALWAYS;
-
-		/* Only add the gripper style if it isn't already present. */
-		if((*fStyle & RBBS_NOGRIPPER) != RBBS_NOGRIPPER)
-			*fStyle |= RBBS_NOGRIPPER;
-	}
-}
-
-/* Adds or removes the specified window style from a window. */
-void AddWindowStyle(HWND hwnd,UINT fStyle,BOOL bAdd)
-{
-	LONG_PTR fCurrentStyle;
-
-	fCurrentStyle = GetWindowLongPtr(hwnd,GWL_STYLE);
-
-	if(bAdd)
-	{
-		/* Only add the style if it isn't already present. */
-		if((fCurrentStyle & fStyle) != fStyle)
-			fCurrentStyle |= fStyle;
-	}
-	else
-	{
-		/* Only remove the style if it is present. */
-		if((fCurrentStyle & fStyle) == fStyle)
-			fCurrentStyle &= ~fStyle;
-	}
-
-	SetWindowLongPtr(hwnd,GWL_STYLE,fCurrentStyle);
-}
-
 DWORD GetCurrentProcessImageName(TCHAR *szImageName,DWORD nSize)
 {
 	HANDLE	hProcess;

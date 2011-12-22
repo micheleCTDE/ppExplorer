@@ -449,14 +449,14 @@ void CSplitFileOperation::StopSplitting()
 
 void CSplitFileDialog::SaveExtraRegistrySettings(HKEY hKey)
 {
-	NRegistrySettings::SaveStringToRegistry(hKey,REG_SPLITFILE_SIZE,m_strSplitSize.c_str());
-	NRegistrySettings::SaveStringToRegistry(hKey,REG_SPLITFILE_SIZEGROUP,m_strSplitGroup.c_str());
+	NRegistrySettings::SaveString(hKey,REG_SPLITFILE_SIZE,m_strSplitSize.c_str());
+	NRegistrySettings::SaveString(hKey,REG_SPLITFILE_SIZEGROUP,m_strSplitGroup.c_str());
 }
 
 void CSplitFileDialog::LoadExtraRegistrySettings(HKEY hKey)
 {
-	NRegistrySettings::ReadStringFromRegistry(hKey,REG_SPLITFILE_SIZE,m_strSplitSize);
-	NRegistrySettings::ReadStringFromRegistry(hKey,REG_SPLITFILE_SIZEGROUP,m_strSplitGroup);
+	NRegistrySettings::ReadString(hKey,REG_SPLITFILE_SIZE,m_strSplitSize);
+	NRegistrySettings::ReadString(hKey,REG_SPLITFILE_SIZEGROUP,m_strSplitGroup);
 }
 
 void CSplitFileDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)

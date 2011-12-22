@@ -406,10 +406,6 @@ void Explorerplusplus::OpenFileItem(LPITEMIDLIST pidlItem,TCHAR *szParameters)
 
 void Explorerplusplus::OnMainToolbarRClick(void)
 {
-	POINT ptCursor;
-	DWORD dwPos;
-
-	SetMenuItem_Check(m_hToolbarRightClickMenu,IDM_TOOLBARS_ADDRESSBAR,m_bShowAddressBar);
 	SetMenuItem_Check(m_hToolbarRightClickMenu,IDM_TOOLBARS_MAINTOOLBAR,m_bShowMainToolbar);
 	SetMenuItem_Check(m_hToolbarRightClickMenu,IDM_TOOLBARS_BOOKMARKSTOOLBAR,m_bShowBookmarksToolbar);
 	SetMenuItem_Check(m_hToolbarRightClickMenu,IDM_TOOLBARS_DRIVES,m_bShowDrivesToolbar);
@@ -417,12 +413,11 @@ void Explorerplusplus::OnMainToolbarRClick(void)
 	SetMenuItem_Check(m_hToolbarRightClickMenu,IDM_TOOLBARS_LOCKTOOLBARS,m_bLockToolbars);
 
 	SetFocus(m_hMainToolbar);
-	dwPos = GetMessagePos();
-	ptCursor.x = GET_X_LPARAM(dwPos);
-	ptCursor.y = GET_Y_LPARAM(dwPos);
-
-	TrackPopupMenu(m_hToolbarRightClickMenu,TPM_LEFTALIGN,
-		ptCursor.x,ptCursor.y,0,m_hMainRebar,NULL);
+	DWORD dwPos=GetMessagePos();
+	POINT ptCursor;
+	ptCursor.x=GET_X_LPARAM(dwPos);
+	ptCursor.y=GET_Y_LPARAM(dwPos);
+	TrackPopupMenu(m_hToolbarRightClickMenu,TPM_LEFTALIGN,ptCursor.x,ptCursor.y,0,m_hMainRebar,NULL);
 }
 
 void Explorerplusplus::OnBookmarksToolbarRClick(int iItem)
@@ -878,83 +873,41 @@ void Explorerplusplus::OnSortByAscending(bool bSortAscending)
 void Explorerplusplus::OnPreviousWindow(void)
 {
 	if (m_bListViewRenaming)
-	{
-		SendMessage(ListView_GetEditControl(m_hActiveListView),
-			WM_USER_KEYDOWN,VK_TAB,VK_SHIFT);
-	}
+		SendMessage(ListView_GetEditControl(m_hActiveListView),WM_USER_KEYDOWN,VK_TAB,VK_SHIFT);
 	else
 	{
 		HWND hFocus=GetFocus();
-
 		if (hFocus==m_hActiveListView)
 		{
-			if(m_bShowFolders)
+			if (m_bShowFolders)
 				SetFocus(m_hTreeView);
 			else
-			{
-				if(m_bShowAddressBar)
-					SetFocus(m_hAddressBar);
-			}
+				SetFocus(m_hAddressBar);
 		}
 		else if (hFocus==m_hTreeView)
-		{
-			if(m_bShowAddressBar)
-				SetFocus(m_hAddressBar);
-			else
-				SetFocus(m_hActiveListView);
-		}
+			SetFocus(m_hAddressBar);
 		else if (hFocus==(HWND)SendMessage(m_hAddressBar,CBEM_GETEDITCONTROL,0,0))
-		{
 			SetFocus(m_hActiveListView);
-		}
 	}
 }
 
 void Explorerplusplus::OnNextWindow(void)
 {
 	if(m_bListViewRenaming)
-	{
-		SendMessage(ListView_GetEditControl(m_hActiveListView),
-			WM_USER_KEYDOWN,VK_TAB,0);
-	}
+		SendMessage(ListView_GetEditControl(m_hActiveListView),WM_USER_KEYDOWN,VK_TAB,0);
 	else
 	{
-		HWND	hFocus;
-
-		hFocus = GetFocus();
-
-		/* Check if the next target window is visible.
-		If it is, select it, else select the next
-		window in the chain. */
-		if(hFocus == m_hActiveListView)
-		{
-			if(m_bShowAddressBar)
-			{
-				SetFocus(m_hAddressBar);
-			}
-			else
-			{
-				if(m_bShowFolders)
-				{
-					SetFocus(m_hTreeView);
-				}
-			}
-		}
-		else if(hFocus == m_hTreeView)
-		{
-			/* Always shown. */
+		HWND hFocus=GetFocus();
+		if (hFocus==m_hActiveListView)
+			SetFocus(m_hAddressBar);
+		else if (hFocus==m_hTreeView)
 			SetFocus(m_hActiveListView);
-		}
-		else if(hFocus == (HWND)SendMessage(m_hAddressBar,CBEM_GETEDITCONTROL,0,0))
+		else if (hFocus==(HWND)SendMessage(m_hAddressBar,CBEM_GETEDITCONTROL,0,0))
 		{
 			if(m_bShowFolders)
-			{
 				SetFocus(m_hTreeView);
-			}
 			else
-			{
 				SetFocus(m_hActiveListView);
-			}
 		}
 	}
 }
@@ -1162,43 +1115,25 @@ void Explorerplusplus::SetDefaultMyNetworkPlacesColumns(std::list<Column_t> &Col
 
 void Explorerplusplus::OnLockToolbars(void)
 {
-	REBARBANDINFO	rbbi;
-	UINT			nBands;
-	UINT			i = 0;
-
-	m_bLockToolbars = !m_bLockToolbars;
-
-	nBands = (UINT)SendMessage(m_hMainRebar,RB_GETBANDCOUNT,0,0);
-
-	for(i = 0;i < nBands;i++)
+	m_bLockToolbars=!m_bLockToolbars;
+	int nBands=(int)SendMessage(m_hMainRebar,RB_GETBANDCOUNT,0,0);
+	for (int i=0; i<nBands; i++)
 	{
-		/* First, retrieve the current style for this band. */
-		rbbi.cbSize	= sizeof(REBARBANDINFO);
-		rbbi.fMask	= RBBIM_STYLE;
+		REBARBANDINFO	rbbi;
+		rbbi.cbSize=sizeof(REBARBANDINFO);
+		rbbi.fMask=RBBIM_STYLE;
 		SendMessage(m_hMainRebar,RB_GETBANDINFO,i,(LPARAM)&rbbi);
-
-		/* Add the gripper style. */
-		AddGripperStyle(&rbbi.fStyle,!m_bLockToolbars);
-
-		/* Now, set the new style. */
+		if (m_bLockToolbars)
+		{
+			rbbi.fStyle&=~RBBS_GRIPPERALWAYS;
+			rbbi.fStyle|=RBBS_NOGRIPPER;
+		}
+		else
+		{
+			rbbi.fStyle&=~RBBS_NOGRIPPER;
+			rbbi.fStyle|=RBBS_GRIPPERALWAYS;
+		}
 		SendMessage(m_hMainRebar,RB_SETBANDINFO,i,(LPARAM)&rbbi);
-	}
-
-	// If the rebar is locked, prevent items from been rearranged
-	AddWindowStyle(m_hMainRebar,RBS_FIXEDORDER,m_bLockToolbars);
-}
-
-void Explorerplusplus::OnShellNewItemCreated(LPARAM lParam)
-{
-	HWND	hEdit;
-	int		iRenamedItem;
-
-	iRenamedItem = (int)lParam;
-
-	if(iRenamedItem != -1)
-	{
-		/* Start editing the label for this item. */
-		hEdit = ListView_EditLabel(m_hActiveListView,iRenamedItem);
 	}
 }
 
@@ -1235,11 +1170,7 @@ void Explorerplusplus::OnCreateNewFolder(void)
 
 void Explorerplusplus::OnAppCommand(WPARAM wParam,LPARAM lParam)
 {
-	UINT	cmd;
-
-	cmd = GET_APPCOMMAND_LPARAM(lParam);
-
-	switch(cmd)
+	switch (GET_APPCOMMAND_LPARAM(lParam))
 	{
 	case APPCOMMAND_BROWSER_BACKWARD:
 		// This will cancel any menu that may be shown at the moment

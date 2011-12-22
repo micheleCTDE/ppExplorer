@@ -1,16 +1,3 @@
-/******************************************************************
- *
- * Project: Helper
- * File: RegistrySettings.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Provides various registry functionality.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include <list>
 #include <string>
@@ -18,23 +5,7 @@
 #include "Macros.h"
 
 
-LONG NRegistrySettings::SaveDwordToRegistry(HKEY hKey,const TCHAR *szKey,DWORD dwValue)
-{
-	return RegSetValueEx(hKey,szKey,0,REG_DWORD,(const BYTE*)(&dwValue),sizeof(dwValue));
-}
-
-LONG NRegistrySettings::ReadDwordFromRegistry(HKEY hKey,const TCHAR *szKey,DWORD *pReturnValue)
-{
-	DWORD dwSize=sizeof(DWORD);
-	return RegQueryValueEx(hKey,szKey,0,0,(LPBYTE)(pReturnValue),&dwSize);
-}
-
-LONG NRegistrySettings::SaveStringToRegistry(HKEY hKey,const TCHAR *szKey,const TCHAR *szValue)
-{
-	return RegSetValueEx(hKey,szKey,0,REG_SZ,(const BYTE*)(szValue),lstrlen(szValue)*sizeof(TCHAR));
-}
-
-LONG NRegistrySettings::ReadStringFromRegistry(HKEY hKey,const TCHAR *szKey,TCHAR *szOutput,DWORD BufferSize)
+LONG NRegistrySettings::ReadString(HKEY hKey,const TCHAR *szKey,TCHAR *szOutput,DWORD BufferSize)
 {
 	DWORD	dwType;
 	DWORD dwBufSize=BufferSize-2;
@@ -45,7 +16,7 @@ LONG NRegistrySettings::ReadStringFromRegistry(HKEY hKey,const TCHAR *szKey,TCHA
 	a NULL byte; if a string was not stored with a NULL byte, the size (and string) will not include any NULL bytes,
 	and a NULL byte must be placed at String[dwBufSize], providing that buffer size is smaller than the size
 	of the incoming buffer. */
-	if(dwBufSize == 0 || dwType != REG_SZ || dwBufSize>(BufferSize-2))
+	if (dwBufSize==0 || dwType!=REG_SZ || dwBufSize>(BufferSize-2))
 	{
 		szOutput[0] = '\0';
 		szOutput[1] = '\0';  // Double null-terminated in case we are reading unicode strings
@@ -53,15 +24,19 @@ LONG NRegistrySettings::ReadStringFromRegistry(HKEY hKey,const TCHAR *szKey,TCHA
 	return lRes;
 }
 
-LONG NRegistrySettings::ReadStringFromRegistry(HKEY hKey,std::wstring strKey,std::wstring &strOutput)
+LONG NRegistrySettings::ReadString(HKEY hKey,std::wstring strKey,std::wstring &strOutput)
 {
 	TCHAR szTemp[MAX_PATH*2*2];
-	LONG lRes = NRegistrySettings::ReadStringFromRegistry(hKey,strKey.c_str(),szTemp,SIZEOF_ARRAY(szTemp));
-
-	if(lRes == ERROR_SUCCESS)
-	{
-		strOutput = szTemp;
-	}
-
+	LONG lRes=NRegistrySettings::ReadString(hKey,strKey.c_str(),szTemp,SIZEOF_ARRAY(szTemp));
+	if (lRes==ERROR_SUCCESS)
+		strOutput=szTemp;
 	return lRes;
+}
+
+bool NRegistrySettings::ReadBool(HKEY hKey,const TCHAR *szKey)
+{
+	DWORD dwSize=sizeof(DWORD), pReturnValue;
+	if (RegQueryValueEx(hKey,szKey,0,0,(LPBYTE)(&pReturnValue),&dwSize)==ERROR_SUCCESS)
+		return (pReturnValue!=0);
+	return false;
 }

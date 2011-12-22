@@ -533,7 +533,6 @@ BEGIN
         MENUITEM "Fol&ders",                    IDM_VIEW_FOLDERS
         POPUP "&Toolbars"
         BEGIN
-            MENUITEM "&Address Bar",                IDM_TOOLBARS_ADDRESSBAR
             MENUITEM "&Main Toolbar",               IDM_TOOLBARS_MAINTOOLBAR
             MENUITEM "&Bookmarks",                  IDM_TOOLBARS_BOOKMARKSTOOLBAR
             MENUITEM "&Drives",                     IDM_TOOLBARS_DRIVES
@@ -667,7 +666,6 @@ IDR_TOOLBAR_MENU MENU
 BEGIN
     POPUP "Popup"
     BEGIN
-        MENUITEM "&Address Bar",                IDM_TOOLBARS_ADDRESSBAR
         MENUITEM "&Main Toolbar",               IDM_TOOLBARS_MAINTOOLBAR
         MENUITEM "&Bookmarks",                  IDM_TOOLBARS_BOOKMARKSTOOLBAR
         MENUITEM "&Drives",                     IDM_TOOLBARS_DRIVES

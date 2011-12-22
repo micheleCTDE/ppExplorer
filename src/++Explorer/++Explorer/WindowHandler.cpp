@@ -65,18 +65,12 @@ void Explorerplusplus::CreateMainControls(void)
 	SIZE	sz;
 	RECT	rc;
 	DWORD	ToolbarSize;
-	int		i = 0;
-
-	// If the rebar is locked, prevent bands from been rearranged
-	if(m_bLockToolbars)
-		RebarStyles |= RBS_FIXEDORDER;
 
 	// Create and subclass the main rebar control
-	m_hMainRebar = CreateWindowEx(0,REBARCLASSNAME,EMPTY_STRING,RebarStyles,
-								  0,0,0,0,m_hContainer,NULL,GetModuleHandle(0),NULL);
+	m_hMainRebar=CreateWindowEx(0,REBARCLASSNAME,EMPTY_STRING,RebarStyles,0,0,0,0,m_hContainer,NULL,GetModuleHandle(0),NULL);
 	SetWindowSubclass(m_hMainRebar,RebarSubclassStub,0,(DWORD_PTR)this);
 
-	for(i = 0;i < NUM_MAIN_TOOLBARS;i++)
+	for (int i=0; i<NUM_MAIN_TOOLBARS; i++)
 	{
 		switch(m_ToolbarInformation[i].wID)
 		{

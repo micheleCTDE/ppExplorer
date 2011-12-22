@@ -1040,36 +1040,36 @@ void CSearchDialog::OnListRClick()
 
 void CSearchDialog::SaveExtraRegistrySettings(HKEY hKey)
 {
-	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_COLUMN_WIDTH_0,m_Columns[0].iWidth);
-	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_COLUMN_WIDTH_1,m_Columns[1].iWidth);
-	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_COLUMN_WIDTH_2,m_Columns[2].iWidth);
-	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_COLUMN_WIDTH_3,m_Columns[3].iWidth);
-	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_SUB_FOLDERS,m_bSearchSubFolders);
-	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_USE_REGEX,m_bUseRegularExpressions);
-	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_CASEINSENSITIVE,m_bCaseInsensitive);
-	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_USESTARPATTERN,m_bUseStarPattern);
-	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_ATTR_DIRECTORY,m_bDirectory);
-	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_ATTR_HIDDEN,m_bHidden);
-	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_ATTR_READONLY,m_bReadOnly);
-	NRegistrySettings::SaveDwordToRegistry(hKey,REG_SEARCH_ATTR_SYSTEM,m_bSystem);
+	NRegistrySettings::SaveDword(hKey,REG_SEARCH_COLUMN_WIDTH_0,m_Columns[0].iWidth);
+	NRegistrySettings::SaveDword(hKey,REG_SEARCH_COLUMN_WIDTH_1,m_Columns[1].iWidth);
+	NRegistrySettings::SaveDword(hKey,REG_SEARCH_COLUMN_WIDTH_2,m_Columns[2].iWidth);
+	NRegistrySettings::SaveDword(hKey,REG_SEARCH_COLUMN_WIDTH_3,m_Columns[3].iWidth);
+	NRegistrySettings::SaveDword(hKey,REG_SEARCH_SUB_FOLDERS,m_bSearchSubFolders);
+	NRegistrySettings::SaveDword(hKey,REG_SEARCH_USE_REGEX,m_bUseRegularExpressions);
+	NRegistrySettings::SaveDword(hKey,REG_SEARCH_CASEINSENSITIVE,m_bCaseInsensitive);
+	NRegistrySettings::SaveDword(hKey,REG_SEARCH_USESTARPATTERN,m_bUseStarPattern);
+	NRegistrySettings::SaveDword(hKey,REG_SEARCH_ATTR_DIRECTORY,m_bDirectory);
+	NRegistrySettings::SaveDword(hKey,REG_SEARCH_ATTR_HIDDEN,m_bHidden);
+	NRegistrySettings::SaveDword(hKey,REG_SEARCH_ATTR_READONLY,m_bReadOnly);
+	NRegistrySettings::SaveDword(hKey,REG_SEARCH_ATTR_SYSTEM,m_bSystem);
 	m_ACBFilename.SaveToRegistry(hKey,REG_SEARCH_FILENAME_KEY,REG_SEARCH_FILENAME_ENTRY);
 	m_ACBDirectory.SaveToRegistry(hKey,REG_SEARCH_DIRECTORY_KEY,REG_SEARCH_DIRECTORY_ENTRY);
 }
 
 void CSearchDialog::LoadExtraRegistrySettings(HKEY hKey)
 {
-	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_COLUMN_WIDTH_0,(LPDWORD)(&m_Columns[0].iWidth));
-	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_COLUMN_WIDTH_1,(LPDWORD)(&m_Columns[1].iWidth));
-	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_COLUMN_WIDTH_2,(LPDWORD)(&m_Columns[2].iWidth));
-	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_COLUMN_WIDTH_3,(LPDWORD)(&m_Columns[3].iWidth));
-	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_SUB_FOLDERS,(LPDWORD)(&m_bSearchSubFolders));
-	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_USE_REGEX,(LPDWORD)(&m_bUseRegularExpressions));
-	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_CASEINSENSITIVE,(LPDWORD)(&m_bCaseInsensitive));
-	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_USESTARPATTERN,(LPDWORD)(&m_bUseStarPattern));
-	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_ATTR_DIRECTORY,(LPDWORD)(&m_bDirectory));
-	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_ATTR_HIDDEN,(LPDWORD)(&m_bHidden));
-	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_ATTR_READONLY,(LPDWORD)(&m_bReadOnly));
-	NRegistrySettings::ReadDwordFromRegistry(hKey,REG_SEARCH_ATTR_SYSTEM,(LPDWORD)(&m_bSystem));
+	NRegistrySettings::ReadDword(hKey,REG_SEARCH_COLUMN_WIDTH_0,(LPDWORD)(&m_Columns[0].iWidth));
+	NRegistrySettings::ReadDword(hKey,REG_SEARCH_COLUMN_WIDTH_1,(LPDWORD)(&m_Columns[1].iWidth));
+	NRegistrySettings::ReadDword(hKey,REG_SEARCH_COLUMN_WIDTH_2,(LPDWORD)(&m_Columns[2].iWidth));
+	NRegistrySettings::ReadDword(hKey,REG_SEARCH_COLUMN_WIDTH_3,(LPDWORD)(&m_Columns[3].iWidth));
+	NRegistrySettings::ReadDword(hKey,REG_SEARCH_SUB_FOLDERS,(LPDWORD)(&m_bSearchSubFolders));
+	NRegistrySettings::ReadDword(hKey,REG_SEARCH_USE_REGEX,(LPDWORD)(&m_bUseRegularExpressions));
+	NRegistrySettings::ReadDword(hKey,REG_SEARCH_CASEINSENSITIVE,(LPDWORD)(&m_bCaseInsensitive));
+	NRegistrySettings::ReadDword(hKey,REG_SEARCH_USESTARPATTERN,(LPDWORD)(&m_bUseStarPattern));
+	NRegistrySettings::ReadDword(hKey,REG_SEARCH_ATTR_DIRECTORY,(LPDWORD)(&m_bDirectory));
+	NRegistrySettings::ReadDword(hKey,REG_SEARCH_ATTR_HIDDEN,(LPDWORD)(&m_bHidden));
+	NRegistrySettings::ReadDword(hKey,REG_SEARCH_ATTR_READONLY,(LPDWORD)(&m_bReadOnly));
+	NRegistrySettings::ReadDword(hKey,REG_SEARCH_ATTR_SYSTEM,(LPDWORD)(&m_bSystem));
 	m_ACBFilename.LoadFromRegistry(hKey,REG_SEARCH_FILENAME_KEY,REG_SEARCH_FILENAME_ENTRY);
 	m_ACBDirectory.LoadFromRegistry(hKey,REG_SEARCH_DIRECTORY_KEY,REG_SEARCH_DIRECTORY_ENTRY);
 }

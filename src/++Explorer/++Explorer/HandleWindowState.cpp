@@ -46,7 +46,6 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_SHOWFILESLACK,m_nSelected);
 
 	SetMenuItem_Check(hProgramMenu,IDM_VIEW_FOLDERS,m_bShowFolders);
-	SetMenuItem_Check(hProgramMenu,IDM_TOOLBARS_ADDRESSBAR,m_bShowAddressBar);
 	SetMenuItem_Check(hProgramMenu,IDM_TOOLBARS_MAINTOOLBAR,m_bShowMainToolbar);
 	SetMenuItem_Check(hProgramMenu,IDM_TOOLBARS_BOOKMARKSTOOLBAR,m_bShowBookmarksToolbar);
 	SetMenuItem_Check(hProgramMenu,IDM_TOOLBARS_DRIVES,m_bShowDrivesToolbar);

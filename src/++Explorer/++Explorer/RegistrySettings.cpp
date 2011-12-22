@@ -51,24 +51,23 @@ void Explorerplusplus::SaveSettings(void)
 		RegSetValueEx(hSettingsKey,_T("Position"),0,REG_BINARY,(LPBYTE)&wndpl,sizeof(wndpl));
 
 		/* User settings. */
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("LastSelectedTab"),m_iLastSelectedTab);
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("ShowFolders"),m_bShowFolders);
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("ShowAddressBar"),m_bShowAddressBar);
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("ShowToolbar"),m_bShowMainToolbar);
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("ShowBookmarksToolbar"),m_bShowBookmarksToolbar);
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("ShowDrivesToolbar"),m_bShowDrivesToolbar);
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("ShowApplicationToolbar"),m_bShowApplicationToolbar);
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("TreeViewWidth"),m_TreeViewWidth);
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("LockToolbars"),m_bLockToolbars);
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("ReplaceExplorerMode"),m_ReplaceExplorerMode);
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("OneClickActivate"),m_bOneClickActivate);
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("OneClickActivateHoverTime"),m_OneClickActivateHoverTime);
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("DoubleClickTab"),m_DoubleClickTab);
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("MiddleClickTab"),m_MiddleClickTab);
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("DoubleClickBar"),m_DoubleClickBar);
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("MiddleClickBar"),m_MiddleClickBar);
-		NRegistrySettings::SaveStringToRegistry(hSettingsKey,_T("NewTabDirectory"),m_DefaultTabDirectory);
-		NRegistrySettings::SaveDwordToRegistry(hSettingsKey,_T("SynchronizeTreeviewUNCPath"),m_bSynchronizeTreeviewUNCPath);
+		NRegistrySettings::SaveBool(hSettingsKey,_T("LockToolbars"),m_bLockToolbars);
+		NRegistrySettings::SaveBool(hSettingsKey,_T("ShowApplicationToolbar"),m_bShowApplicationToolbar);
+		NRegistrySettings::SaveBool(hSettingsKey,_T("ShowBookmarksToolbar"),m_bShowBookmarksToolbar);
+		NRegistrySettings::SaveBool(hSettingsKey,_T("ShowDrivesToolbar"),m_bShowDrivesToolbar);
+		NRegistrySettings::SaveBool(hSettingsKey,_T("ShowMainToolbar"),m_bShowMainToolbar);
+		NRegistrySettings::SaveDword(hSettingsKey,_T("LastSelectedTab"),m_iLastSelectedTab);
+		NRegistrySettings::SaveDword(hSettingsKey,_T("ShowFolders"),m_bShowFolders);
+		NRegistrySettings::SaveDword(hSettingsKey,_T("TreeViewWidth"),m_TreeViewWidth);
+		NRegistrySettings::SaveDword(hSettingsKey,_T("ReplaceExplorerMode"),m_ReplaceExplorerMode);
+		NRegistrySettings::SaveDword(hSettingsKey,_T("OneClickActivate"),m_bOneClickActivate);
+		NRegistrySettings::SaveDword(hSettingsKey,_T("OneClickActivateHoverTime"),m_OneClickActivateHoverTime);
+		NRegistrySettings::SaveDword(hSettingsKey,_T("DoubleClickTab"),m_DoubleClickTab);
+		NRegistrySettings::SaveDword(hSettingsKey,_T("MiddleClickTab"),m_MiddleClickTab);
+		NRegistrySettings::SaveDword(hSettingsKey,_T("DoubleClickBar"),m_DoubleClickBar);
+		NRegistrySettings::SaveDword(hSettingsKey,_T("MiddleClickBar"),m_MiddleClickBar);
+		NRegistrySettings::SaveString(hSettingsKey,_T("NewTabDirectory"),m_DefaultTabDirectory);
+		NRegistrySettings::SaveDword(hSettingsKey,_T("SynchronizeTreeviewUNCPath"),m_bSynchronizeTreeviewUNCPath);
 
 		TBSAVEPARAMS tbSave;
 		tbSave.hkr=HKEY_CURRENT_USER;
@@ -85,24 +84,23 @@ void Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
 	HKEY hSettingsKey;
 	if (RegOpenKeyEx(HKEY_CURRENT_USER,REG_SETTINGS_KEY,0,KEY_READ,&hSettingsKey)==ERROR_SUCCESS)
 	{
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("LastSelectedTab"),(LPDWORD)&m_iLastSelectedTab);
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("ShowFolders"),(LPDWORD)&m_bShowFolders);
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("ShowAddressBar"),(LPDWORD)&m_bShowAddressBar);
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("ShowToolbar"),(LPDWORD)&m_bShowMainToolbar);
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("ShowBookmarksToolbar"),(LPDWORD)&m_bShowBookmarksToolbar);
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("ShowDrivesToolbar"),(LPDWORD)&m_bShowDrivesToolbar);
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("ShowApplicationToolbar"),(LPDWORD)&m_bShowApplicationToolbar);
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("TreeViewWidth"),(LPDWORD)&m_TreeViewWidth);
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("LockToolbars"),(LPDWORD)&m_bLockToolbars);
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("ReplaceExplorerMode"),(LPDWORD)&m_ReplaceExplorerMode);
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("OneClickActivate"),(LPDWORD)&m_bOneClickActivate);
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("OneClickActivateHoverTime"),(LPDWORD)&m_OneClickActivateHoverTime);
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("DoubleClickTab"),(LPDWORD)&m_DoubleClickTab);
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("MiddleClickTab"),(LPDWORD)&m_MiddleClickTab);
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("DoubleClickBar"),(LPDWORD)&m_DoubleClickBar);
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("MiddleClickBar"),(LPDWORD)&m_MiddleClickBar);
-		NRegistrySettings::ReadDwordFromRegistry(hSettingsKey,_T("SynchronizeTreeviewUNCPath"),(LPDWORD)&m_bSynchronizeTreeviewUNCPath);
-		NRegistrySettings::ReadStringFromRegistry(hSettingsKey,_T("NewTabDirectory"),m_DefaultTabDirectory,SIZEOF_ARRAY(m_DefaultTabDirectory));
+		m_bLockToolbars=NRegistrySettings::ReadBool(hSettingsKey,_T("LockToolbars"));
+		m_bShowApplicationToolbar=NRegistrySettings::ReadBool(hSettingsKey,_T("ShowApplicationToolbar"));
+		m_bShowBookmarksToolbar=NRegistrySettings::ReadBool(hSettingsKey,_T("ShowBookmarksToolbar"));
+		m_bShowDrivesToolbar=NRegistrySettings::ReadBool(hSettingsKey,_T("ShowDrivesToolbar"));
+		m_bShowMainToolbar=NRegistrySettings::ReadBool(hSettingsKey,_T("ShowMainToolbar"));
+		NRegistrySettings::ReadDword(hSettingsKey,_T("LastSelectedTab"),(LPDWORD)&m_iLastSelectedTab);
+		NRegistrySettings::ReadDword(hSettingsKey,_T("ShowFolders"),(LPDWORD)&m_bShowFolders);
+		NRegistrySettings::ReadDword(hSettingsKey,_T("TreeViewWidth"),(LPDWORD)&m_TreeViewWidth);
+		NRegistrySettings::ReadDword(hSettingsKey,_T("ReplaceExplorerMode"),(LPDWORD)&m_ReplaceExplorerMode);
+		NRegistrySettings::ReadDword(hSettingsKey,_T("OneClickActivate"),(LPDWORD)&m_bOneClickActivate);
+		NRegistrySettings::ReadDword(hSettingsKey,_T("OneClickActivateHoverTime"),(LPDWORD)&m_OneClickActivateHoverTime);
+		NRegistrySettings::ReadDword(hSettingsKey,_T("DoubleClickTab"),(LPDWORD)&m_DoubleClickTab);
+		NRegistrySettings::ReadDword(hSettingsKey,_T("MiddleClickTab"),(LPDWORD)&m_MiddleClickTab);
+		NRegistrySettings::ReadDword(hSettingsKey,_T("DoubleClickBar"),(LPDWORD)&m_DoubleClickBar);
+		NRegistrySettings::ReadDword(hSettingsKey,_T("MiddleClickBar"),(LPDWORD)&m_MiddleClickBar);
+		NRegistrySettings::ReadDword(hSettingsKey,_T("SynchronizeTreeviewUNCPath"),(LPDWORD)&m_bSynchronizeTreeviewUNCPath);
+		NRegistrySettings::ReadString(hSettingsKey,_T("NewTabDirectory"),m_DefaultTabDirectory,SIZEOF_ARRAY(m_DefaultTabDirectory));
 		RegCloseKey(hSettingsKey);
 	}
 	SetInitialToolbarButtons();
@@ -185,15 +183,15 @@ void Explorerplusplus::SaveBookmarksToRegistryInternal(HKEY hKey,Bookmark_t *pBo
 	StringCchPrintf(szKeyName,SIZEOF_ARRAY(szKeyName),_T("%03d"),count);
 	ReturnValue=RegCreateKeyEx(hKey,szKeyName,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKeyChild,NULL);
 
-	NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("Name"),pBookmark->szItemName);
-	NRegistrySettings::SaveDwordToRegistry(hKeyChild,_T("Type"),pBookmark->Type);
-	NRegistrySettings::SaveDwordToRegistry(hKeyChild,_T("ShowOnBookmarksToolbar"),pBookmark->bShowOnToolbar);
+	NRegistrySettings::SaveString(hKeyChild,_T("Name"),pBookmark->szItemName);
+	NRegistrySettings::SaveDword(hKeyChild,_T("Type"),pBookmark->Type);
+	NRegistrySettings::SaveDword(hKeyChild,_T("ShowOnBookmarksToolbar"),pBookmark->bShowOnToolbar);
 
 	count++;
 
 	if(pBookmark->Type == BOOKMARK_TYPE_BOOKMARK)
 	{
-		NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("Location"),pBookmark->szLocation);
+		NRegistrySettings::SaveString(hKeyChild,_T("Location"),pBookmark->szLocation);
 	}
 	
 	if(pBookmark->Type == BOOKMARK_TYPE_FOLDER)
@@ -239,9 +237,9 @@ void Explorerplusplus::LoadBookmarksFromRegistryInternal(HKEY hBookmarks,void *P
 		if (res==ERROR_SUCCESS)
 		{
 			Bookmark_t NewBookmark;
-			LONG lType=NRegistrySettings::ReadDwordFromRegistry(hKeyChild,_T("Type"),(LPDWORD)&NewBookmark.Type);
-			LONG lName=NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Name"),NewBookmark.szItemName,SIZEOF_ARRAY(NewBookmark.szItemName));
-			LONG lToolbar=NRegistrySettings::ReadDwordFromRegistry(hKeyChild,_T("ShowOnBookmarksToolbar"),(LPDWORD)&NewBookmark.bShowOnToolbar);
+			LONG lType=NRegistrySettings::ReadDword(hKeyChild,_T("Type"),(LPDWORD)&NewBookmark.Type);
+			LONG lName=NRegistrySettings::ReadString(hKeyChild,_T("Name"),NewBookmark.szItemName,SIZEOF_ARRAY(NewBookmark.szItemName));
+			LONG lToolbar=NRegistrySettings::ReadDword(hKeyChild,_T("ShowOnBookmarksToolbar"),(LPDWORD)&NewBookmark.bShowOnToolbar);
 			if (lType==ERROR_SUCCESS && lName==ERROR_SUCCESS && lToolbar==ERROR_SUCCESS)
 			{
 				if (NewBookmark.Type==BOOKMARK_TYPE_FOLDER)
@@ -251,7 +249,7 @@ void Explorerplusplus::LoadBookmarksFromRegistryInternal(HKEY hBookmarks,void *P
 				}
 				else
 				{
-					NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Location"),NewBookmark.szLocation,SIZEOF_ARRAY(NewBookmark.szLocation));
+					NRegistrySettings::ReadString(hKeyChild,_T("Location"),NewBookmark.szLocation,SIZEOF_ARRAY(NewBookmark.szLocation));
 					m_Bookmark.CreateNewBookmark(ParentFolder,&NewBookmark);
 				}
 			}
@@ -294,21 +292,21 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 				RegSetValueEx(hTabKey,_T("Directory"),0,REG_BINARY,(LPBYTE)pidlDirectory,ILGetSize(pidlDirectory));
 				CoTaskMemFree((LPVOID)pidlDirectory);
 
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("ViewMode"),m_pShellBrowser[(int)tcItem.lParam]->m_ViewMode);
+				NRegistrySettings::SaveDword(hTabKey,_T("ViewMode"),m_pShellBrowser[(int)tcItem.lParam]->m_ViewMode);
 
 				int SortMode=m_pShellBrowser[(int)tcItem.lParam]->m_SortMode;
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("SortMode"),SortMode);
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("SortAscending"),m_pShellBrowser[(int)tcItem.lParam]->m_bSortAscending);
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("ApplyFilter"),m_pShellBrowser[(int)tcItem.lParam]->GetFilterStatus());
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("FilterCaseSensitive"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterCaseSensitive);
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("FilterUseRegex"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseRegex);
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("FilterUseStarPattern"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseStarPattern);
-				NRegistrySettings::SaveDwordToRegistry(hTabKey,_T("AutoArrange"),m_pShellBrowser[(int)tcItem.lParam]->m_bAutoArrange);
+				NRegistrySettings::SaveDword(hTabKey,_T("SortMode"),SortMode);
+				NRegistrySettings::SaveDword(hTabKey,_T("SortAscending"),m_pShellBrowser[(int)tcItem.lParam]->m_bSortAscending);
+				NRegistrySettings::SaveDword(hTabKey,_T("ApplyFilter"),m_pShellBrowser[(int)tcItem.lParam]->GetFilterStatus());
+				NRegistrySettings::SaveDword(hTabKey,_T("FilterCaseSensitive"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterCaseSensitive);
+				NRegistrySettings::SaveDword(hTabKey,_T("FilterUseRegex"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseRegex);
+				NRegistrySettings::SaveDword(hTabKey,_T("FilterUseStarPattern"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseStarPattern);
+				NRegistrySettings::SaveDword(hTabKey,_T("AutoArrange"),m_pShellBrowser[(int)tcItem.lParam]->m_bAutoArrange);
 
 				TCHAR szFilterPattern[512];
 
 				m_pShellBrowser[(int)tcItem.lParam]->GetFilterPattern(szFilterPattern,SIZEOF_ARRAY(szFilterPattern));
-				NRegistrySettings::SaveStringToRegistry(hTabKey,_T("FilterPattern"),szFilterPattern);
+				NRegistrySettings::SaveString(hTabKey,_T("FilterPattern"),szFilterPattern);
 
 				/* Now save the tabs columns. */
 				ReturnValue = RegCreateKeyEx(hTabKey,_T("Columns"),
@@ -370,15 +368,15 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 				RegQueryValueEx(hTabKey,_T("Directory"),0,&Type,(LPBYTE)pidlDirectory,&cbData);
 			}
 
-			NRegistrySettings::ReadDwordFromRegistry(hTabKey,_T("ViewMode"),(LPDWORD)&Settings.ViewMode);
-			NRegistrySettings::ReadDwordFromRegistry(hTabKey,_T("SortMode"),(LPDWORD)&Settings.SortMode);
-			NRegistrySettings::ReadDwordFromRegistry(hTabKey,_T("SortAscending"),(LPDWORD)&Settings.bSortAscending);
-			NRegistrySettings::ReadDwordFromRegistry(hTabKey,_T("ApplyFilter"),(LPDWORD)&Settings.bApplyFilter);
-			NRegistrySettings::ReadDwordFromRegistry(hTabKey,_T("FilterCaseSensitive"),(LPDWORD)&Settings.bFilterCaseSensitive);
-			NRegistrySettings::ReadDwordFromRegistry(hTabKey,_T("FilterUseRegex"),(LPDWORD)&Settings.bFilterUseRegex);
-			NRegistrySettings::ReadDwordFromRegistry(hTabKey,_T("FilterUseStarPattern"),(LPDWORD)&Settings.bFilterUseStarPattern);
-			NRegistrySettings::ReadDwordFromRegistry(hTabKey,_T("AutoArrange"),(LPDWORD)&Settings.bAutoArrange);
-			NRegistrySettings::ReadStringFromRegistry(hTabKey,_T("FilterPattern"),Settings.szFilterPattern,SIZEOF_ARRAY(Settings.szFilterPattern));
+			NRegistrySettings::ReadDword(hTabKey,_T("ViewMode"),(LPDWORD)&Settings.ViewMode);
+			NRegistrySettings::ReadDword(hTabKey,_T("SortMode"),(LPDWORD)&Settings.SortMode);
+			NRegistrySettings::ReadDword(hTabKey,_T("SortAscending"),(LPDWORD)&Settings.bSortAscending);
+			NRegistrySettings::ReadDword(hTabKey,_T("ApplyFilter"),(LPDWORD)&Settings.bApplyFilter);
+			NRegistrySettings::ReadDword(hTabKey,_T("FilterCaseSensitive"),(LPDWORD)&Settings.bFilterCaseSensitive);
+			NRegistrySettings::ReadDword(hTabKey,_T("FilterUseRegex"),(LPDWORD)&Settings.bFilterUseRegex);
+			NRegistrySettings::ReadDword(hTabKey,_T("FilterUseStarPattern"),(LPDWORD)&Settings.bFilterUseStarPattern);
+			NRegistrySettings::ReadDword(hTabKey,_T("AutoArrange"),(LPDWORD)&Settings.bAutoArrange);
+			NRegistrySettings::ReadString(hTabKey,_T("FilterPattern"),Settings.szFilterPattern,SIZEOF_ARRAY(Settings.szFilterPattern));
 
 			std::list<Column_t>	RealFolderColumnList;
 			std::list<Column_t>	MyComputerColumnList;
@@ -553,10 +551,10 @@ void Explorerplusplus::SaveApplicationToolbarToRegistry(void)
 
 			if(res == ERROR_SUCCESS)
 			{
-				NRegistrySettings::SaveStringToRegistry(hKeyChild, _T("Name"), pab->szName);
-				NRegistrySettings::SaveStringToRegistry(hKeyChild, _T("Command"),pab->szCommand);
-				NRegistrySettings::SaveStringToRegistry(hKeyChild, _T("Parameters"), pab->szParameters);
-				NRegistrySettings::SaveDwordToRegistry(hKeyChild, _T("ShowNameOnToolbar"), pab->bShowNameOnToolbar);
+				NRegistrySettings::SaveString(hKeyChild, _T("Name"), pab->szName);
+				NRegistrySettings::SaveString(hKeyChild, _T("Command"),pab->szCommand);
+				NRegistrySettings::SaveString(hKeyChild, _T("Parameters"), pab->szParameters);
+				NRegistrySettings::SaveDword(hKeyChild, _T("ShowNameOnToolbar"), pab->bShowNameOnToolbar);
 
 				RegCloseKey(hKeyChild);
 			}
@@ -588,13 +586,13 @@ void Explorerplusplus::LoadApplicationToolbarFromRegistry(void)
 				BOOL	bShowNameOnToolbar;
 				LONG	lName, lCommand, lParameters, lShowOnTB;
 	
-				lName = NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Name"),
+				lName = NRegistrySettings::ReadString(hKeyChild,_T("Name"),
 							szName,SIZEOF_ARRAY(szName));
-				lCommand = NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Command"),
+				lCommand = NRegistrySettings::ReadString(hKeyChild,_T("Command"),
 							szCommand,SIZEOF_ARRAY(szCommand));
-				lParameters = NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Parameters"),
+				lParameters = NRegistrySettings::ReadString(hKeyChild,_T("Parameters"),
 							szParameters,SIZEOF_ARRAY(szParameters));
-				lShowOnTB = NRegistrySettings::ReadDwordFromRegistry(hKeyChild,_T("ShowNameOnToolbar"),
+				lShowOnTB = NRegistrySettings::ReadDword(hKeyChild,_T("ShowNameOnToolbar"),
 							(LPDWORD)&bShowNameOnToolbar);
 
 				if (lName == ERROR_SUCCESS && lCommand == ERROR_SUCCESS &&
@@ -629,9 +627,9 @@ void Explorerplusplus::SaveColorRulesToRegistry(void)
 			TCHAR szKeyName[8];
 			StringCchPrintf(szKeyName,SIZEOF_ARRAY(szKeyName),_T("%03d"),iCount);
 			RegCreateKeyEx(hKey,szKeyName,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKeyChild,NULL);
-			NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("Description"),ColorRule.strDescription.c_str());
-			NRegistrySettings::SaveStringToRegistry(hKeyChild,_T("Pattern"),ColorRule.strFilterPattern.c_str());
-			NRegistrySettings::SaveDwordToRegistry(hKeyChild,_T("Attributes"),ColorRule.dwFilterAttributes);
+			NRegistrySettings::SaveString(hKeyChild,_T("Description"),ColorRule.strDescription.c_str());
+			NRegistrySettings::SaveString(hKeyChild,_T("Pattern"),ColorRule.strFilterPattern.c_str());
+			NRegistrySettings::SaveDword(hKeyChild,_T("Attributes"),ColorRule.dwFilterAttributes);
 			RegSetValueEx(hKeyChild,_T("FgColor"),0,REG_BINARY,(LPBYTE)(&ColorRule.fgColor),sizeof(ColorRule.fgColor));
 			RegSetValueEx(hKeyChild,_T("BgColor"),0,REG_BINARY,(LPBYTE)(&ColorRule.bgColor),sizeof(ColorRule.bgColor));
 			RegCloseKey(hKeyChild);
@@ -658,9 +656,9 @@ void Explorerplusplus::LoadColorRulesFromRegistry(void)
 			if (res==ERROR_SUCCESS)
 			{
 				ColorRule_t ColorRule;
-				NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Description"),ColorRule.strDescription);
-				NRegistrySettings::ReadStringFromRegistry(hKeyChild,_T("Pattern"),ColorRule.strFilterPattern);
-				NRegistrySettings::ReadDwordFromRegistry(hKeyChild,_T("Attributes"),&ColorRule.dwFilterAttributes);
+				NRegistrySettings::ReadString(hKeyChild,_T("Description"),ColorRule.strDescription);
+				NRegistrySettings::ReadString(hKeyChild,_T("Pattern"),ColorRule.strFilterPattern);
+				NRegistrySettings::ReadDword(hKeyChild,_T("Attributes"),&ColorRule.dwFilterAttributes);
 				DWORD dwType=REG_BINARY;
 				DWORD dwSize=sizeof(ColorRule.fgColor);
 				RegQueryValueEx(hKeyChild,_T("FgColor"),0,&dwType,(LPBYTE)(&ColorRule.fgColor),&dwSize);
@@ -711,9 +709,9 @@ void Explorerplusplus::SaveToolbarInformationToRegistry(void)
 				rbi.fMask = RBBIM_ID|RBBIM_CHILD|RBBIM_SIZE|RBBIM_STYLE;
 				SendMessage(m_hMainRebar,RB_GETBANDINFO,i,(LPARAM)&rbi);
 
-				NRegistrySettings::SaveDwordToRegistry(hToolbarKey,_T("id"),rbi.wID);
-				NRegistrySettings::SaveDwordToRegistry(hToolbarKey,_T("Style"),rbi.fStyle);
-				NRegistrySettings::SaveDwordToRegistry(hToolbarKey,_T("Length"),rbi.cx);
+				NRegistrySettings::SaveDword(hToolbarKey,_T("id"),rbi.wID);
+				NRegistrySettings::SaveDword(hToolbarKey,_T("Style"),rbi.fStyle);
+				NRegistrySettings::SaveDword(hToolbarKey,_T("Length"),rbi.cx);
 
 				RegCloseKey(hToolbarKey);
 			}
@@ -746,9 +744,9 @@ void Explorerplusplus::LoadToolbarInformationFromRegistry(void)
 			if(m_ToolbarInformation[i].fStyle & RBBS_USECHEVRON)
 				bUseChevron = TRUE;
 
-			NRegistrySettings::ReadDwordFromRegistry(hToolbarKey,_T("id"),(LPDWORD)&m_ToolbarInformation[i].wID);
-			NRegistrySettings::ReadDwordFromRegistry(hToolbarKey,_T("Style"),(LPDWORD)&m_ToolbarInformation[i].fStyle);
-			NRegistrySettings::ReadDwordFromRegistry(hToolbarKey,_T("Length"),(LPDWORD)&m_ToolbarInformation[i].cx);
+			NRegistrySettings::ReadDword(hToolbarKey,_T("id"),(LPDWORD)&m_ToolbarInformation[i].wID);
+			NRegistrySettings::ReadDword(hToolbarKey,_T("Style"),(LPDWORD)&m_ToolbarInformation[i].fStyle);
+			NRegistrySettings::ReadDword(hToolbarKey,_T("Length"),(LPDWORD)&m_ToolbarInformation[i].cx);
 
 			if(bUseChevron)
 				m_ToolbarInformation[i].fStyle |= RBBS_USECHEVRON;

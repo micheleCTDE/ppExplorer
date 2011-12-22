@@ -99,7 +99,8 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 			break;
 
 		case WM_USER_NEWITEMINSERTED:
-			OnShellNewItemCreated(lParam);
+			if ((int)lParam!=-1)
+				ListView_EditLabel(m_hActiveListView,(int)lParam);
 			break;
 
 		case WM_USER_FOLDEREMPTY:
@@ -388,22 +389,15 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			ToggleFolders();
 		break;
 
-		case IDM_TOOLBARS_ADDRESSBAR:
-			m_bShowAddressBar = !m_bShowAddressBar;
-			ShowMainRebarBand(m_hAddressBar,m_bShowAddressBar);
-			AdjustFolderPanePosition();
-			ResizeWindows();
-		break;
-
 		case IDM_TOOLBARS_MAINTOOLBAR:
-			m_bShowMainToolbar = !m_bShowMainToolbar;
+			m_bShowMainToolbar=!m_bShowMainToolbar;
 			ShowMainRebarBand(m_hMainToolbar,m_bShowMainToolbar);
 			AdjustFolderPanePosition();
 			ResizeWindows();
 		break;
 
 		case IDM_TOOLBARS_BOOKMARKSTOOLBAR:
-			m_bShowBookmarksToolbar = !m_bShowBookmarksToolbar;
+			m_bShowBookmarksToolbar=!m_bShowBookmarksToolbar;
 			ShowMainRebarBand(m_hBookmarksToolbar,m_bShowBookmarksToolbar);
 			AdjustFolderPanePosition();
 			ResizeWindows();
@@ -417,7 +411,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		break;
 
 		case IDM_TOOLBARS_APPLICATIONTOOLBAR:
-			m_bShowApplicationToolbar = !m_bShowApplicationToolbar;
+			m_bShowApplicationToolbar=!m_bShowApplicationToolbar;
 			ShowMainRebarBand(m_hApplicationToolbar,m_bShowApplicationToolbar);
 			AdjustFolderPanePosition();
 			ResizeWindows();

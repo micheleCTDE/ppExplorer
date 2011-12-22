@@ -365,12 +365,12 @@ CSetDefaultColumnsDialogPersistentSettings& CSetDefaultColumnsDialogPersistentSe
 
 void CSetDefaultColumnsDialogPersistentSettings::SaveExtraRegistrySettings(HKEY hKey)
 {
-	NRegistrySettings::SaveDwordToRegistry(hKey,_T("Folder"),m_FolderType);
+	NRegistrySettings::SaveDword(hKey,_T("Folder"),m_FolderType);
 }
 
 void CSetDefaultColumnsDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
 {
-	NRegistrySettings::ReadDwordFromRegistry(hKey,_T("Folder"),reinterpret_cast<DWORD *>(&m_FolderType));
+	NRegistrySettings::ReadDword(hKey,_T("Folder"),reinterpret_cast<DWORD *>(&m_FolderType));
 }
 
 void CSetDefaultColumnsDialogPersistentSettings::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,

@@ -965,7 +965,7 @@ void LoadContextMenuHandlers(IN const TCHAR *szRegKey,OUT std::list<ContextMenuH
 
 			if (RegOpenKeyEx(HKEY_CLASSES_ROOT,szSubKey,0,KEY_READ,&hSubKey)==ERROR_SUCCESS)
 			{
-				if (NRegistrySettings::ReadStringFromRegistry(hSubKey,NULL,szCLSID,
+				if (NRegistrySettings::ReadString(hSubKey,NULL,szCLSID,
 					SIZEOF_ARRAY(szCLSID))==ERROR_SUCCESS)
 				{
 					ContextMenuHandler_t ContextMenuHandler;
@@ -1016,7 +1016,7 @@ BOOL LoadIUnknownFromCLSID(IN TCHAR *szCLSID, OUT ContextMenuHandler_t *pContext
 		{
 			TCHAR szDLL[MAX_PATH];
 
-			lRes = NRegistrySettings::ReadStringFromRegistry(hDllKey,NULL,szDLL,SIZEOF_ARRAY(szDLL));
+			lRes = NRegistrySettings::ReadString(hDllKey,NULL,szDLL,SIZEOF_ARRAY(szDLL));
 
 			if(lRes == ERROR_SUCCESS)
 			{

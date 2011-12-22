@@ -26,8 +26,8 @@ void CDialogSettings::SaveRegistrySettings(HKEY hParentKey)
 	if (RegCreateKeyEx(hParentKey,m_szSettingsKey,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,&dwDisposition)==ERROR_SUCCESS)
 	{
 		RegSetValueEx(hKey,_T("Position"),0,REG_BINARY,(LPBYTE)(&m_ptDialog),sizeof(m_ptDialog));
-		NRegistrySettings::SaveDwordToRegistry(hKey,_T("Width"),m_iWidth);
-		NRegistrySettings::SaveDwordToRegistry(hKey,_T("Height"),m_iHeight);
+		NRegistrySettings::SaveDword(hKey,_T("Width"),m_iWidth);
+		NRegistrySettings::SaveDword(hKey,_T("Height"),m_iHeight);
 		SaveExtraRegistrySettings(hKey);
 		RegCloseKey(hKey);
 	}
@@ -40,8 +40,8 @@ void CDialogSettings::LoadRegistrySettings(HKEY hParentKey)
 	{
 		DWORD dwSize=sizeof(POINT);
 		RegQueryValueEx(hKey,_T("Position"),NULL,NULL,(LPBYTE)&m_ptDialog,&dwSize);
-		NRegistrySettings::ReadDwordFromRegistry(hKey,_T("Width"),(DWORD*)(&m_iWidth));
-		NRegistrySettings::ReadDwordFromRegistry(hKey,_T("Height"),(DWORD*)(&m_iHeight));
+		NRegistrySettings::ReadDword(hKey,_T("Width"),(DWORD*)(&m_iWidth));
+		NRegistrySettings::ReadDword(hKey,_T("Height"),(DWORD*)(&m_iHeight));
 		LoadExtraRegistrySettings(hKey);
 		m_bStateSaved=TRUE;
 		RegCloseKey(hKey);

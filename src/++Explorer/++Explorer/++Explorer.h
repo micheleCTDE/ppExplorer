@@ -44,27 +44,31 @@ void InsertFolderItemsIntoComboBoxInternal(HWND hCreateIn,Bookmark_t *pBookmark)
 #define APP_TB_SEPARATOR_NAME		_T("Separator")
 
 
-typedef struct
+struct ArrangeMenuItem_t
 {
 	UINT SortById;
-} ArrangeMenuItem_t;
+};
 
-typedef struct
+struct ClosedTabInfo_t
 {
 	TCHAR szDirectory[MAX_PATH];
-} ClosedTabInfo_t;
+};
 
-typedef struct
+struct ToolbarButton_t
 {
 	int iItemID;
-} ToolbarButton_t;
+};
 
-typedef struct
+struct DirectoryAltered_t
 {
 	int		iIndex;
 	int		iFolderIndex;
 	void	*pData;
-} DirectoryAltered_t;
+};
+
+struct ToolbarStatus_t // MICHELE : da inserire ToolbarInofrmation e flags
+{
+};
 
 
 class Explorerplusplus : public IDropTarget, public IDropFilesCallback,public IFileContextMenuExternal
@@ -349,7 +353,6 @@ private:
 	int						DetermineListViewObjectIndex(HWND hListView);
 	void					OnLockToolbars(void);
 	void					LoadAllSettings(CLoadSave **pLoadSave);
-	void					OnShellNewItemCreated(LPARAM lParam);
 	void					OnCreateNewFolder(void);
 	void					OnPaste(void);
 	void					OnAppCommand(WPARAM wParam,LPARAM lParam);
@@ -780,14 +783,13 @@ private:
 	std::list<int> m_ViewModes;
 
 	/* User options variables. */
+	bool m_bLockToolbars;
+	bool m_bShowApplicationToolbar;
+	bool m_bShowBookmarksToolbar;
+	bool m_bShowDrivesToolbar;
+	bool m_bShowMainToolbar;
 	BOOL					m_bShowFolders;
-	BOOL					m_bShowAddressBar;
-	BOOL					m_bShowMainToolbar;
-	BOOL					m_bShowBookmarksToolbar;
-	BOOL					m_bShowDrivesToolbar;
-	BOOL					m_bShowApplicationToolbar;
 	BOOL					m_bSavePreferencesToXMLFile;
-	BOOL					m_bLockToolbars;
 	BOOL					m_bOneClickActivate;
 	UINT					m_OneClickActivateHoverTime;
 	BOOL					m_bSynchronizeTreeviewUNCPath;

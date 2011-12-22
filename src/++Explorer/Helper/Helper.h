@@ -83,8 +83,6 @@ bool			CheckWildcardMatchInternal(const TCHAR *szWildcard,const TCHAR *szString,
 void			ReplaceCharacters(TCHAR *str,char ch,char replacement);
 TCHAR*		GetToken(TCHAR *ptr,TCHAR *Buffer,TCHAR *BufferLength);
 HRESULT		DecodeFriendlyPath(TCHAR *szFriendlyPath,TCHAR *szParsingPath);
-void			AddGripperStyle(UINT *fStyle,BOOL bAddGripper);
-void			AddWindowStyle(HWND hwnd,UINT fStyle,BOOL bAdd);
 void			ReplaceCharacterWithString(TCHAR *szBaseString,TCHAR *szOutput,UINT cchMax,TCHAR chToReplace,TCHAR *szReplacement);
 void			CenterWindow(HWND hParent,HWND hChild);
 void			UpdateToolbarBandSizing(HWND hRebar,HWND hToolbar);
@@ -92,11 +90,17 @@ void			MergeDateTime(SYSTEMTIME *pstOutput,SYSTEMTIME *pstDate,SYSTEMTIME *pstTi
 void			GetWindowString(HWND hwnd,std::wstring &str);
 void			TrimString(std::wstring &str,const std::wstring &strWhitespace);
 
-Column_t*		GetColumnFromId(std::list<Column_t> &ColumnList,const int id);
+Column_t*	GetColumnFromId(std::list<Column_t> &ColumnList,const int id);
 std::list<Column_t>::iterator GetColumnFromLVPosition(std::list<Column_t> &ColumnList,const int columnPos);
 
+// Inline functions
+inline void SetDlgButtonStatus(HWND hDlg,int ButtonId,bool bCheck);
+inline bool GetDlgButtonStatus(HWND hDlg,int ButtonId);
+inline void SetMenuItem_Check(HMENU hMenu,UINT ItemID,bool bCheck);
+inline void SetMenuItem_Enable(HMENU hMenu,UINT ItemID,bool bCheck);
 
-// ----- Inline functions -----
+
+// ----- Inline functions definition -----
 inline void SetDlgButtonStatus(HWND hDlg,int ButtonId,bool bCheck)
 {
 	CheckDlgButton(hDlg,ButtonId,(bCheck ? BST_CHECKED : BST_UNCHECKED));
