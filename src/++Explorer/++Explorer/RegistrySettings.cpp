@@ -704,13 +704,13 @@ void Explorerplusplus::SaveStateToRegistry(void)
 		CSearchDialog::GetClassInstance().SaveRegistrySettings(hKey);
 		CFilterDialog::GetClassInstance().SaveRegistrySettings(hKey);
 		CSplitFileDialog::GetClassInstance().SaveRegistrySettings(hKey);
+		CMergeFilesDialog::GetClassInstance().SaveRegistrySettings(hKey);
 		CMassRenameDialog::GetClassInstance().SaveRegistrySettings(hKey);
 		
 		CSetFileAttributesDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CColorRuleDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CCustomizeColorsDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CDestroyFilesDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
-		CMergeFilesDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 		CSetDefaultColumnsDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 
 		RegCloseKey(hKey);
@@ -778,13 +778,13 @@ void Explorerplusplus::LoadStateFromRegistry(void)
 		CSearchDialog::GetClassInstance().LoadRegistrySettings(hKey);
 		CFilterDialog::GetClassInstance().LoadRegistrySettings(hKey);
 		CSplitFileDialog::GetClassInstance().LoadRegistrySettings(hKey);
+		CMergeFilesDialog::GetClassInstance().LoadRegistrySettings(hKey);
 		CMassRenameDialog::GetClassInstance().LoadRegistrySettings(hKey);
 
 		CSetFileAttributesDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CColorRuleDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CCustomizeColorsDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CDestroyFilesDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
-		CMergeFilesDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 		CSetDefaultColumnsDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 
 		RegCloseKey(hKey);

@@ -1011,6 +1011,8 @@ void Explorerplusplus::LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 						CFilterDialog::GetClassInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("SplitFile"))==0)
 						CSplitFileDialog::GetClassInstance().LoadXMLSettings(pNode);
+					else if(lstrcmpi(bNodeValue,_T("MergeFiles")) == 0)
+						CMergeFilesDialog::GetClassInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("MassRename")) == 0)
 						CMassRenameDialog::GetClassInstance().LoadXMLSettings(pNode);
 
@@ -1020,8 +1022,6 @@ void Explorerplusplus::LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 						CCustomizeColorsDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("DestroyFiles")) == 0)
 						CDestroyFilesDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
-					else if(lstrcmpi(bNodeValue,_T("MergeFiles")) == 0)
-						CMergeFilesDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("SetFileAttributes")) == 0)
 						CSetFileAttributesDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("SetDefaultColumns")) == 0)
@@ -1044,13 +1044,13 @@ void Explorerplusplus::SaveStateToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::I
 	CSearchDialog::GetClassInstance().SaveXMLSettings(pXMLDom,pe);
 	CFilterDialog::GetClassInstance().SaveXMLSettings(pXMLDom,pe);
 	CSplitFileDialog::GetClassInstance().SaveXMLSettings(pXMLDom,pe);
+	CMergeFilesDialog::GetClassInstance().SaveXMLSettings(pXMLDom,pe);
 	CMassRenameDialog::GetClassInstance().SaveXMLSettings(pXMLDom,pe);
 
 	CSetFileAttributesDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CColorRuleDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CCustomizeColorsDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CDestroyFilesDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
-	CMergeFilesDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 	CSetDefaultColumnsDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pe);

@@ -49,8 +49,7 @@ CSplitFileDialog& CSplitFileDialog::GetClassInstance()
 	return theInstance;
 }
 
-CSplitFileDialog& CSplitFileDialog::GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp,
-																										 std::wstring strFullFilename)
+CSplitFileDialog& CSplitFileDialog::GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,std::wstring strFullFilename)
 {
 	CSplitFileDialog& sfd=CSplitFileDialog::GetClassInstance();
 	sfd.InitDialogParameters(hInstance,iResource,hParent,true);

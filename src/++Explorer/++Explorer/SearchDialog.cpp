@@ -299,7 +299,7 @@ void CSearchDialog::GetResizableControlInformation(CBaseDialog::DialogSizeConstr
 
 BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 {
-	switch(LOWORD(wParam))
+	switch (LOWORD(wParam))
 	{
 		case IDSEARCH:
 			OnSearch();

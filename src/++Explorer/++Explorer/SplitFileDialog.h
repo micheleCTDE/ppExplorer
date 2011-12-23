@@ -40,8 +40,7 @@ class CSplitFileDialog : public CBaseDialog, public CDialogSettings
 public:
 
 	static CSplitFileDialog& GetClassInstance();
-	static CSplitFileDialog& GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp,
-																						std::wstring strFullFilename);
+	static CSplitFileDialog& GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,std::wstring strFullFilename);
 	~CSplitFileDialog();  
 
 protected:

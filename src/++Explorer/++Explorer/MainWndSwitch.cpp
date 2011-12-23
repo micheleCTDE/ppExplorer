@@ -634,8 +634,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 				m_pActiveShellBrowser->QueryFullItemName(iItem,szFullFilename);
 				FullFilenameList.push_back(szFullFilename);
 			}
-			CMergeFilesDialog CMergeFilesDialog(g_hLanguageModule,IDD_MERGEFILES,m_hContainer,szCurrentDirectory,FullFilenameList);
-			CMergeFilesDialog.ShowModalDialog();
+			CMergeFilesDialog::GetClassInstance(g_hLanguageModule,IDD_MERGEFILES,m_hContainer,szCurrentDirectory,FullFilenameList).ShowModalDialog();
 		}
 		break;
 
@@ -646,7 +645,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			{
 				TCHAR szFullFilename[MAX_PATH];
 				m_pActiveShellBrowser->QueryFullItemName(iSelected,szFullFilename);
-				CSplitFileDialog::GetClassInstance(g_hLanguageModule,IDD_SPLITFILE,hwnd,this,szFullFilename).ShowModalDialog();
+				CSplitFileDialog::GetClassInstance(g_hLanguageModule,IDD_SPLITFILE,hwnd,szFullFilename).ShowModalDialog();
 			}
 		}
 		break;

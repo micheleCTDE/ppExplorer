@@ -769,7 +769,6 @@ STRINGTABLE
 BEGIN
     IDM_FILE_SAVEDIRECTORYLISTING 
                             "Saves a directory listing for the current directory."
-    IDS_MERGE_FILES_COLUMN_FILE "File"
     IDS_OK                  "OK"
     IDS_SORTBY_NAME         "Name"
     IDS_SORTBY_SIZE         "Size"
@@ -911,13 +910,6 @@ BEGIN
     IDS_CUSTOMIZE_COLORS_COLUMN_ATTRIBUTES "Attributes"
     IDS_SEARCH_COLUMN_NAME  "Name"
     IDS_SEARCH_COLUMN_PATH  "Path"
-END
-
-STRINGTABLE
-BEGIN
-    IDS_MERGE_FILES_COLUMN_TYPE "Type"
-    IDS_MERGE_FILES_COLUMN_SIZE "Size"
-    IDS_MERGE_FILES_COLUMN_DATE_MODIFIED "Date Modified"
     IDS_SEARCH_OPEN_FILE_LOCATION "Open file location"
     IDS_SEARCH_OPEN_FOLDER_LOCATION "Open folder location"
     IDS_GENERAL_OPEN_IN_NEW_TAB "Open in New Tab"
