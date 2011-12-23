@@ -125,7 +125,7 @@ void Explorerplusplus::ApplyToolbarSettings(void)
 			break;
 
 			case ID_ADDRESSTOOLBAR:
-				bVisible=false;
+				bVisible=m_bShowAddressBar;
 			break;
 
 			case ID_BOOKMARKSTOOLBAR:

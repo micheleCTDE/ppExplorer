@@ -773,6 +773,7 @@ private:
 
 	/* User options variables. */
 	bool m_bLockToolbars;
+	bool m_bShowAddressBar;
 	bool m_bShowApplicationToolbar;
 	bool m_bShowBookmarksToolbar;
 	bool m_bShowDrivesToolbar;

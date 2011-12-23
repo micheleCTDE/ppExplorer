@@ -51,6 +51,7 @@ void Explorerplusplus::SaveSettings(void)
 
 		/* User settings. */
 		NRegistrySettings::SaveBool(hSettingsKey,_T("LockToolbars"),m_bLockToolbars);
+		NRegistrySettings::SaveBool(hSettingsKey,_T("ShowAddressBar"),m_bShowAddressBar);
 		NRegistrySettings::SaveBool(hSettingsKey,_T("ShowApplicationToolbar"),m_bShowApplicationToolbar);
 		NRegistrySettings::SaveBool(hSettingsKey,_T("ShowBookmarksToolbar"),m_bShowBookmarksToolbar);
 		NRegistrySettings::SaveBool(hSettingsKey,_T("ShowDrivesToolbar"),m_bShowDrivesToolbar);
@@ -77,6 +78,7 @@ void Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
 	if (RegOpenKeyEx(HKEY_CURRENT_USER,REG_SETTINGS_KEY,0,KEY_READ,&hSettingsKey)==ERROR_SUCCESS)
 	{
 		m_bLockToolbars=NRegistrySettings::ReadBool(hSettingsKey,_T("LockToolbars"));
+		m_bShowAddressBar=NRegistrySettings::ReadBool(hSettingsKey,_T("ShowAddressBar"));
 		m_bShowApplicationToolbar=NRegistrySettings::ReadBool(hSettingsKey,_T("ShowApplicationToolbar"));
 		m_bShowBookmarksToolbar=NRegistrySettings::ReadBool(hSettingsKey,_T("ShowBookmarksToolbar"));
 		m_bShowDrivesToolbar=NRegistrySettings::ReadBool(hSettingsKey,_T("ShowDrivesToolbar"));

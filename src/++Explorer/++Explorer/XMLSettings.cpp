@@ -86,6 +86,8 @@ void Explorerplusplus::LoadGenericSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLD
 					m_OneClickActivateHoverTime=_wtoi(bAttribVal);
 				else if (lstrcmpi(bAttribName,_T("ReplaceExplorerMode"))==0)
 					m_ReplaceExplorerMode=(ReplaceExplorerModes_t)(_wtoi(bAttribVal));
+				else if (lstrcmpi(bAttribName,_T("ShowAddressBar"))==0)
+					m_bShowAddressBar=(lstrcmp(bAttribVal,_T("1"))==0);
 				else if (lstrcmpi(bAttribName,_T("ShowApplicationToolbar"))==0)
 					m_bShowApplicationToolbar=(lstrcmp(bAttribVal,_T("1"))==0);
 				else if (lstrcmpi(bAttribName,_T("ShowBookmarksToolbar"))==0)
@@ -124,6 +126,7 @@ void Explorerplusplus::SaveGenericSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom
 	NXMLSettings::AddIntAttribute(pXMLDom,pe,_T("OneClickActivate"),m_bOneClickActivate);
 	NXMLSettings::AddIntAttribute(pXMLDom,pe,_T("OneClickActivateHoverTime"),m_OneClickActivateHoverTime);
 	NXMLSettings::AddIntAttribute(pXMLDom,pe,_T("ReplaceExplorerMode"),m_ReplaceExplorerMode);
+	NXMLSettings::AddBoolAttribute(pXMLDom,pe,_T("ShowAddressBar"),m_bShowAddressBar);
 	NXMLSettings::AddBoolAttribute(pXMLDom,pe,_T("ShowApplicationToolbar"),m_bShowApplicationToolbar);
 	NXMLSettings::AddBoolAttribute(pXMLDom,pe,_T("ShowBookmarksToolbar"),m_bShowBookmarksToolbar);
 	NXMLSettings::AddBoolAttribute(pXMLDom,pe,_T("ShowDrivesToolbar"),m_bShowDrivesToolbar);

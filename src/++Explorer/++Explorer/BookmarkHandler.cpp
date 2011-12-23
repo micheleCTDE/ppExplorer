@@ -583,28 +583,13 @@ void Explorerplusplus::BookmarkToolbarShowItemProperties(int iItem)
 		bpi.pContainer		= this;
 		bpi.pBookmarkHandle	= (void *)tbButton.dwData;
 
-		/* Which dialog is shown depends on whether
-		this item is a (bookmark) folder or a bookmark. */
-		if(Bookmark.Type == BOOKMARK_TYPE_FOLDER)
+		if (Bookmark.Type==BOOKMARK_TYPE_FOLDER)
 		{
-			nResult = DialogBoxParam(g_hLanguageModule,
-				MAKEINTRESOURCE(IDD_BOOKMARKFOLDER_PROPERTIES),
-				m_hContainer,BookmarkFolderPropertiesProcStub,
-				(LPARAM)&bpi);
+			nResult=DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_BOOKMARKFOLDER_PROPERTIES),m_hContainer,
+														 BookmarkFolderPropertiesProcStub,(LPARAM)&bpi);
 		}
 		else
-		{
-			nResult = DialogBoxParam(g_hLanguageModule,
-				MAKEINTRESOURCE(IDD_BOOKMARK_PROPERTIES),
-				m_hContainer,BookmarkPropertiesProcStub,
-				(LPARAM)&bpi);
-		}
-
-		/* Ok was pressed. Need to update the information
-		for this bookmark. */
-		if(nResult == 1)
-		{
-		}
+			nResult=DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_BOOKMARK_PROPERTIES),m_hContainer,BookmarkPropertiesProcStub,(LPARAM)&bpi);
 	}
 }
 

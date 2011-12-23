@@ -396,6 +396,13 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			ResizeWindows();
 		break;
 
+		case IDM_TOOLBARS_ADDRESSBAR:
+			m_bShowAddressBar=!m_bShowAddressBar;
+			ShowMainRebarBand(m_hAddressBar,m_bShowAddressBar);
+			AdjustFolderPanePosition();
+			ResizeWindows();
+		break;
+
 		case IDM_TOOLBARS_BOOKMARKSTOOLBAR:
 			m_bShowBookmarksToolbar=!m_bShowBookmarksToolbar;
 			ShowMainRebarBand(m_hBookmarksToolbar,m_bShowBookmarksToolbar);

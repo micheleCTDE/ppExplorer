@@ -168,12 +168,13 @@ void Explorerplusplus::SetDefaultValues(void)
 	m_DoubleClickBar=0;
 	m_MiddleClickBar=0;
 	m_bSynchronizeTreeviewUNCPath=false;
+	m_bLockToolbars=true;
 	m_bShowFolders=true;
-	m_bShowMainToolbar=true;
+	m_bShowAddressBar=true;
+	m_bShowApplicationToolbar=true;
 	m_bShowBookmarksToolbar=true;
 	m_bShowDrivesToolbar=true;
-	m_bShowApplicationToolbar=true;
-	m_bLockToolbars=true;
+	m_bShowMainToolbar=true;
 	m_TreeViewWidth=DEFAULT_TREEVIEW_WIDTH;
 }
 

@@ -110,21 +110,16 @@ void Explorerplusplus::OnBookmarkPropertiesOk(HWND hDlg)
 
 INT_PTR CALLBACK BookmarkFolderPropertiesProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
-	static Explorerplusplus *pContainer = NULL;
-
+	static Explorerplusplus *pContainer=NULL;
 	switch(uMsg)
 	{
 		case WM_INITDIALOG:
 			{
-				BookmarkPropertiesInfo_t	*pbpi = NULL;
-
-				pbpi = (BookmarkPropertiesInfo_t *)lParam;
-
-				pContainer = (Explorerplusplus *)pbpi->pContainer;
+				BookmarkPropertiesInfo_t *pbpi=(BookmarkPropertiesInfo_t*)lParam;
+				pContainer=(Explorerplusplus*)pbpi->pContainer;
 			}
 			break;
 	}
-
 	return pContainer->BookmarkFolderPropertiesProc(hDlg,uMsg,wParam,lParam);
 }
 
@@ -153,7 +148,6 @@ INT_PTR CALLBACK Explorerplusplus::BookmarkFolderPropertiesProc(HWND hDlg,UINT u
 			EndDialog(hDlg,0);
 			break;
 	}
-
 	return 0;
 }
 
