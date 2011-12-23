@@ -323,16 +323,6 @@ TCHAR *PrintCommaLargeNum(LARGE_INTEGER lPrint)
 	return p;
 }
 
-int GetRectHeight(RECT *rc)
-{
-	return rc->bottom-rc->top;
-}
-
-int GetRectWidth(RECT *rc)
-{
-	return rc->right-rc->left;
-}
-
 DWORD BuildFileAttributeString(TCHAR *lpszFileName,TCHAR *Buffer,DWORD BufSize)
 {
 	HANDLE hFindFile;

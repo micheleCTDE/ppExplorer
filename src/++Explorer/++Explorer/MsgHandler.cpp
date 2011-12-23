@@ -48,15 +48,13 @@ void Explorerplusplus::OnWindowCreate(void)
 	CLoadSave *pLoadSave;
 	LoadAllSettings(&pLoadSave);
 
-	ApplyToolbarSettings();
-
 	g_hLanguageModule=GetModuleHandle(NULL);
 
-	m_hIconThread = CreateThread(NULL,0,Thread_IconFinder,NULL,0,NULL);
+	m_hIconThread=CreateThread(NULL,0,Thread_IconFinder,NULL,0,NULL);
 	SetThreadPriority(m_hIconThread,THREAD_PRIORITY_BELOW_NORMAL);
 	QueueUserAPC(IconThreadInitialization,m_hIconThread,NULL);
 
-	m_hTreeViewIconThread = CreateThread(NULL,0,Thread_IconFinder,NULL,0,NULL);
+	m_hTreeViewIconThread=CreateThread(NULL,0,Thread_IconFinder,NULL,0,NULL);
 	SetThreadPriority(m_hTreeViewIconThread,THREAD_PRIORITY_BELOW_NORMAL);
 	QueueUserAPC(IconThreadInitialization,m_hTreeViewIconThread,NULL);
 
@@ -70,13 +68,6 @@ void Explorerplusplus::OnWindowCreate(void)
 	m_hBookmarksRightClickMenu	=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_BOOKMARKSTOOLBAR_MENU)),0);
 	m_hApplicationRightClickMenu=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_APPLICATIONTOOLBAR_MENU)),0);
 	m_hViewsMenu								=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_VIEWS_MENU)),0);
-	HBITMAP hb;
-
-	// Large and small image lists for the main toolbar
-	m_himlToolbarSmall = ImageList_Create(TOOLBAR_IMAGE_SIZE_SMALL_X,TOOLBAR_IMAGE_SIZE_SMALL_Y,ILC_COLOR32|ILC_MASK,0,47);
-	hb = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
-	ImageList_Add(m_himlToolbarSmall,hb,NULL);
-	DeleteObject(hb);
 
 	CreateDirectoryMonitor(&m_pDirMon);
 
@@ -131,12 +122,10 @@ void Explorerplusplus::LoadAllSettings(CLoadSave **pLoadSave)
 	if (TestXMLConfigFileExistance())
 	{
 		*pLoadSave=new CLoadSaveXML(this,TRUE);
-		m_bSavePreferencesToXMLFile=TRUE;
+		m_bSavePreferencesToXMLFile=true;
 	}
 	else
-	{
 		*pLoadSave=new CLoadSaveRegistry(this);
-	}
 
 	(*pLoadSave)->LoadBookmarks();
 	(*pLoadSave)->LoadGenericSettings();
@@ -147,6 +136,7 @@ void Explorerplusplus::LoadAllSettings(CLoadSave **pLoadSave)
 	(*pLoadSave)->LoadState();
 
 	ValidateLoadedSettings();
+	ApplyToolbarSettings();
 }
 
 void Explorerplusplus::SetMenuOwnerDraw(HMENU hMenu)
@@ -1516,7 +1506,7 @@ void Explorerplusplus::OnNavigateUp(void)
 void Explorerplusplus::SaveAllSettings(void)
 {
 	CLoadSave *pLoadSave;
-	if(m_bSavePreferencesToXMLFile)
+	if (m_bSavePreferencesToXMLFile)
 		pLoadSave=new CLoadSaveXML(this,FALSE);
 	else
 		pLoadSave=new CLoadSaveRegistry(this);

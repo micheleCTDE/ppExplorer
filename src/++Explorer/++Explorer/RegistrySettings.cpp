@@ -41,8 +41,7 @@ void Explorerplusplus::SaveSettings(void)
 {
 	HKEY hSettingsKey;
 	DWORD	Disposition;
-	if (RegCreateKeyEx(HKEY_CURRENT_USER,REG_SETTINGS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hSettingsKey,
-			&Disposition)==ERROR_SUCCESS)
+	if (RegCreateKeyEx(HKEY_CURRENT_USER,REG_SETTINGS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hSettingsKey,&Disposition)==ERROR_SUCCESS)
 	{
 		// Window position
 		WINDOWPLACEMENT wndpl;
@@ -68,13 +67,6 @@ void Explorerplusplus::SaveSettings(void)
 		NRegistrySettings::SaveDword(hSettingsKey,_T("DoubleClickBar"),m_DoubleClickBar);
 		NRegistrySettings::SaveDword(hSettingsKey,_T("MiddleClickBar"),m_MiddleClickBar);
 		NRegistrySettings::SaveString(hSettingsKey,_T("NewTabDirectory"),m_DefaultTabDirectory);
-
-		TBSAVEPARAMS tbSave;
-		tbSave.hkr=HKEY_CURRENT_USER;
-		tbSave.pszSubKey=REG_SETTINGS_KEY;
-		tbSave.pszValueName=_T("ToolbarState");
-		SendMessage(m_hMainToolbar,TB_SAVERESTORE,TRUE,(LPARAM)&tbSave);
-
 		RegCloseKey(hSettingsKey);
 	}
 }
@@ -103,7 +95,6 @@ void Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
 		NRegistrySettings::ReadString(hSettingsKey,_T("NewTabDirectory"),m_DefaultTabDirectory,SIZEOF_ARRAY(m_DefaultTabDirectory));
 		RegCloseKey(hSettingsKey);
 	}
-	SetInitialToolbarButtons();
 }
 
 void DeleteKey(HKEY hKey)
@@ -643,94 +634,58 @@ void Explorerplusplus::LoadColorRulesFromRegistry(void)
 
 void Explorerplusplus::SaveToolbarInformationToRegistry(void)
 {
-	HKEY	hKey;
-	HKEY	hToolbarKey;
-	REBARBANDINFO rbi;
-	TCHAR	szItemKey[128];
-	DWORD	Disposition;
-	LONG	ReturnValue;
-	int		nBands = 0;
-	int		i = 0;
-
-	/* First, delete any current rebar key. */
 	SHDeleteKey(HKEY_CURRENT_USER,REG_TOOLBARS_KEY);
-
-	ReturnValue = RegCreateKeyEx(HKEY_CURRENT_USER,REG_TOOLBARS_KEY,
-		0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,
-		&Disposition);
-
-	if(ReturnValue == ERROR_SUCCESS)
+	HKEY	hKey;
+	DWORD	Disposition;
+	if (RegCreateKeyEx(HKEY_CURRENT_USER,REG_TOOLBARS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,&Disposition)==ERROR_SUCCESS)
 	{
-		nBands = (int)SendMessage(m_hMainRebar,RB_GETBANDCOUNT,0,0);
-
-		/* Use RBBIM_ID to map between windows and bands. */
-		for(i = 0;i < nBands;i++)
+		int nBands=(int)SendMessage(m_hMainRebar,RB_GETBANDCOUNT,0,0);
+		for (int i=0; i<nBands; i++)
 		{
+			TCHAR	szItemKey[128];
 			StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%d"),i);
-
-			ReturnValue = RegCreateKeyEx(hKey,szItemKey,0,NULL,
-				REG_OPTION_NON_VOLATILE,KEY_WRITE,
-				NULL,&hToolbarKey,&Disposition);
-
-			if(ReturnValue == ERROR_SUCCESS)
+			HKEY hToolbarKey;
+			if (RegCreateKeyEx(hKey,szItemKey,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hToolbarKey,&Disposition)==ERROR_SUCCESS)
 			{
-				rbi.cbSize = sizeof(rbi);
-				rbi.fMask = RBBIM_ID|RBBIM_CHILD|RBBIM_SIZE|RBBIM_STYLE;
+				REBARBANDINFO rbi;
+				rbi.cbSize=sizeof(rbi);
+				rbi.fMask=RBBIM_ID|RBBIM_CHILD|RBBIM_SIZE|RBBIM_STYLE;
 				SendMessage(m_hMainRebar,RB_GETBANDINFO,i,(LPARAM)&rbi);
-
 				NRegistrySettings::SaveDword(hToolbarKey,_T("id"),rbi.wID);
 				NRegistrySettings::SaveDword(hToolbarKey,_T("Style"),rbi.fStyle);
 				NRegistrySettings::SaveDword(hToolbarKey,_T("Length"),rbi.cx);
-
 				RegCloseKey(hToolbarKey);
 			}
 		}
-
+		// Main toolbar state
+		TBSAVEPARAMS tbSave;
+		tbSave.hkr=HKEY_CURRENT_USER;
+		tbSave.pszSubKey=REG_TOOLBARS_KEY;
+		tbSave.pszValueName=_T("ToolbarState");
+		SendMessage(m_hMainToolbar,TB_SAVERESTORE,TRUE,(LPARAM)&tbSave);
 		RegCloseKey(hKey);
 	}
 }
 
 void Explorerplusplus::LoadToolbarInformationFromRegistry(void)
 {
-	HKEY				hKey;
-	HKEY				hToolbarKey;
-	TCHAR				szItemKey[128];
-	LONG				ReturnValue;
-	int					i = 0;
-
-	ReturnValue = RegOpenKeyEx(HKEY_CURRENT_USER,REG_TOOLBARS_KEY,0,KEY_READ,&hKey);
-
-	if(ReturnValue == ERROR_SUCCESS)
+	SetInitialToolbarButtons();
+	HKEY hKey;
+	if (RegOpenKeyEx(HKEY_CURRENT_USER,REG_TOOLBARS_KEY,0,KEY_READ,&hKey)==ERROR_SUCCESS)
 	{
+		TCHAR szItemKey[128];
+		int i=0;
 		StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%d"),i);
-
-		ReturnValue = RegOpenKeyEx(hKey,szItemKey,0,KEY_READ,&hToolbarKey);
-
-		while(ReturnValue == ERROR_SUCCESS)
+		HKEY hToolbarKey;
+		while (RegOpenKeyEx(hKey,szItemKey,0,KEY_READ,&hToolbarKey)==ERROR_SUCCESS)
 		{
-			BOOL bUseChevron = FALSE;
-
-			if(m_ToolbarInformation[i].fStyle & RBBS_USECHEVRON)
-				bUseChevron = TRUE;
-
 			NRegistrySettings::ReadDword(hToolbarKey,_T("id"),(LPDWORD)&m_ToolbarInformation[i].wID);
 			NRegistrySettings::ReadDword(hToolbarKey,_T("Style"),(LPDWORD)&m_ToolbarInformation[i].fStyle);
 			NRegistrySettings::ReadDword(hToolbarKey,_T("Length"),(LPDWORD)&m_ToolbarInformation[i].cx);
-
-			if(bUseChevron)
-				m_ToolbarInformation[i].fStyle |= RBBS_USECHEVRON;
-
 			RegCloseKey(hToolbarKey);
-
 			i++;
-
-			StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),
-				_T("%d"),i);
-
-			ReturnValue = RegOpenKeyEx(hKey,szItemKey,0,KEY_READ,&hToolbarKey);
+			StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%d"),i);
 		}
-
-		RegCloseKey(hKey);
 	}
 }
 

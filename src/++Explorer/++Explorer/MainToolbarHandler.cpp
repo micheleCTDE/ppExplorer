@@ -1,37 +1,16 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: MainToolbarHandler.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles functionality associated with the main toolbar.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "++Explorer.h"
 #include "../Helper/Macros.h"
 
-
 void Explorerplusplus::SetInitialToolbarButtons(void)
 {
 	m_tbInitial.clear();
-	ToolbarButton_t	tb;
-	tb.iItemID=TOOLBAR_APPLYFILTER;
-	m_tbInitial.push_back(tb);
-	tb.iItemID=TOOLBAR_VIEWS;
-	m_tbInitial.push_back(tb);
-	tb.iItemID=TOOLBAR_SHOWCOMMANDPROMPT;
-	m_tbInitial.push_back(tb);
-	tb.iItemID=TOOLBAR_SEPARATOR;
-	m_tbInitial.push_back(tb);
-	tb.iItemID=TOOLBAR_BACK;
-	m_tbInitial.push_back(tb);
-	tb.iItemID=TOOLBAR_FORWARD;
-	m_tbInitial.push_back(tb);
+	m_tbInitial.push_back(TOOLBAR_APPLYFILTER);
+	m_tbInitial.push_back(TOOLBAR_VIEWS);
+	m_tbInitial.push_back(TOOLBAR_SHOWCOMMANDPROMPT);
+	m_tbInitial.push_back(TOOLBAR_SEPARATOR);
+	m_tbInitial.push_back(TOOLBAR_BACK);
+	m_tbInitial.push_back(TOOLBAR_FORWARD);
 }
 
 int Explorerplusplus::LookupToolbarButtonTextID(int iButtonID)

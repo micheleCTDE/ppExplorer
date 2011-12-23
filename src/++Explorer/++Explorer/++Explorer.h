@@ -44,19 +44,9 @@ void InsertFolderItemsIntoComboBoxInternal(HWND hCreateIn,Bookmark_t *pBookmark)
 #define APP_TB_SEPARATOR_NAME		_T("Separator")
 
 
-struct ArrangeMenuItem_t
-{
-	UINT SortById;
-};
-
 struct ClosedTabInfo_t
 {
 	TCHAR szDirectory[MAX_PATH];
-};
-
-struct ToolbarButton_t
-{
-	int iItemID;
 };
 
 struct DirectoryAltered_t
@@ -472,8 +462,7 @@ private:
 	void					ApplicationToolbarOpenItem(int iItem,TCHAR *szDroppedParameters);
 	void					ApplicationToolbarDeleteItem(int iItem);
 	void					ApplicationToolbarShowItemProperties(int iItem);
-	void					ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int &iDestBufLgh,
-									const TCHAR *szParameters,const TCHAR *szDroppedParameters);
+	void					ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int &iDestBufLgh,const TCHAR *szParameters,const TCHAR *szDroppedParameters);
 
 	/* Customize colors. */
 	std::vector<ColorRule_t>	m_ColorRuleList;
@@ -558,7 +547,7 @@ private:
 	int						GenerateUniqueTabId(void);
 
 	/* Arrange menu. */
-	int						SetArrangeMenuItems(HMENU hMenu,const std::list<ArrangeMenuItem_t> &ArrangeList);
+	int						SetArrangeMenuItems(HMENU hMenu,const std::list<int> &ArrangeList);
 	UINT					GetArrangeMenuItemStringIndex(UINT uItemId);
 	void					DeletePreviousArrangeMenuItems(void);
 	int						DetermineSortModeMenuId(int SortMode);
@@ -790,7 +779,7 @@ private:
 	bool m_bShowMainToolbar;
 	bool m_bShowFolders;
 	bool m_bSynchronizeTreeviewUNCPath;
-	BOOL m_bSavePreferencesToXMLFile;
+	bool m_bSavePreferencesToXMLFile;
 	BOOL m_bOneClickActivate;
 	UINT m_OneClickActivateHoverTime;
 	UINT m_DoubleClickTab;
@@ -810,8 +799,8 @@ private:
 	UINT					m_uBookmarkToolbarMap[MAX_BOOKMARKTOOLBAR_ITEMS];
 	int						m_iSelectedRClick;
 
-	/* Toolbar buttons. */
-	std::list<ToolbarButton_t>	m_tbInitial;
+	// Toolbar buttons
+	std::list<int> m_tbInitial;
 
 	CDrivesToolbar *m_pDrivesToolbar;			// Drives toolbar
 

@@ -6,6 +6,11 @@
 #include "++Explorer_internal.h"
 #include "DrivesToolbar.h"
 
+// Small toolbar image sizes
+#define TB_IMAGE_SIZE_X	16
+#define TB_IMAGE_SIZE_Y	16
+
+
 DWORD MainToolbarStyles=WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS |
 								TBSTYLE_TOOLTIPS | TBSTYLE_LIST | TBSTYLE_TRANSPARENT |
 								TBSTYLE_FLAT | CCS_NODIVIDER | CCS_NORESIZE | CCS_ADJUSTABLE;
@@ -149,17 +154,28 @@ void Explorerplusplus::CreateMainControls(void)
 
 void Explorerplusplus::CreateMainToolbar(void)
 {
-	m_hMainToolbar=CreateToolbar(m_hMainRebar,MainToolbarStyles,
-															 TBSTYLE_EX_MIXEDBUTTONS|TBSTYLE_EX_DRAWDDARROWS|
-															 TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS);
+	// Large and small image lists for the main toolbar
+	m_himlToolbarSmall=ImageList_Create(TB_IMAGE_SIZE_X,TB_IMAGE_SIZE_Y,ILC_COLOR32|ILC_MASK,0,47);
+	HBITMAP hb=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
+	ImageList_Add(m_himlToolbarSmall,hb,NULL);
+	DeleteObject(hb);
 
-	int cx=TOOLBAR_IMAGE_SIZE_SMALL_X;
-	int cy=TOOLBAR_IMAGE_SIZE_SMALL_Y;
-	SendMessage(m_hMainToolbar,TB_SETBITMAPSIZE,0,MAKELONG(cx,cy));	
+	m_hMainToolbar=CreateToolbar(m_hMainRebar,MainToolbarStyles,
+															 TBSTYLE_EX_MIXEDBUTTONS|TBSTYLE_EX_DRAWDDARROWS|TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS);
+	SendMessage(m_hMainToolbar,TB_SETBITMAPSIZE,0,MAKELONG(TB_IMAGE_SIZE_X,TB_IMAGE_SIZE_Y));	
 	SendMessage(m_hMainToolbar,TB_BUTTONSTRUCTSIZE,(WPARAM)sizeof(TBBUTTON),0);
 	SendMessage(m_hMainToolbar,TB_SETIMAGELIST,0,(LPARAM)m_himlToolbarSmall);
 	AddStringsToMainToolbar();
 	InsertToolbarButtons();
+
+	if (!m_bSavePreferencesToXMLFile)
+	{
+		TBSAVEPARAMS tbSave;
+		tbSave.hkr=HKEY_CURRENT_USER;
+		tbSave.pszSubKey=_T("Software\\++Explorer\\Toolbars");
+		tbSave.pszValueName=_T("ToolbarState");
+		SendMessage(m_hMainToolbar,TB_SAVERESTORE,FALSE,(LPARAM)&tbSave);
+	}
 }
 
 void Explorerplusplus::CreateAddressBar(void)
@@ -181,9 +197,8 @@ void Explorerplusplus::CreateAddressBar(void)
 
 void Explorerplusplus::CreateBookmarksToolbar(void)
 {
-	m_hBookmarksToolbar = CreateToolbar(m_hMainRebar,BookmarkToolbarStyles,
-		TBSTYLE_EX_MIXEDBUTTONS|TBSTYLE_EX_DRAWDDARROWS|
-		TBSTYLE_EX_DOUBLEBUFFER);
+	m_hBookmarksToolbar=CreateToolbar(m_hMainRebar,BookmarkToolbarStyles,
+																		TBSTYLE_EX_MIXEDBUTTONS|TBSTYLE_EX_DRAWDDARROWS|TBSTYLE_EX_DOUBLEBUFFER);
 //		TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS);
 
 	SetWindowSubclass(m_hBookmarksToolbar,BookmarksToolbarSubclassStub,0,(DWORD_PTR)this);
@@ -193,8 +208,7 @@ void Explorerplusplus::CreateBookmarksToolbar(void)
 	RegisterDragDrop(m_hBookmarksToolbar,pbtd);
 }
 
-LRESULT CALLBACK EditSubclassStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,
-																	UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
+LRESULT CALLBACK EditSubclassStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
 	Explorerplusplus *pContainer=(Explorerplusplus *)dwRefData;
 	return pContainer->EditSubclass(hwnd,uMsg,wParam,lParam);
@@ -378,47 +392,35 @@ void Explorerplusplus::ToggleFolders(void)
 
 void Explorerplusplus::InsertToolbarButtons(void)
 {
-	std::list<ToolbarButton_t>::iterator	itr;
-	TBBUTTON						*ptbButton = NULL;
-	BYTE							StandardStyle;
-	unsigned int					iCurrent = 0;
-
-	/* Standard style that all toolbar buttons will have. */
-	StandardStyle = BTNS_BUTTON | BTNS_AUTOSIZE;
-
-	ptbButton = (TBBUTTON *)malloc(m_tbInitial.size() * sizeof(TBBUTTON));
-
-	/* Fill out the button information... */
-	for(itr = m_tbInitial.begin();itr != m_tbInitial.end();itr++)
+	unsigned int iCurrent=0;
+	BYTE StandardStyle=BTNS_BUTTON|BTNS_AUTOSIZE;
+	TBBUTTON *ptbButton=(TBBUTTON*)malloc(m_tbInitial.size()*sizeof(TBBUTTON));
+	for (auto itr=m_tbInitial.begin(); itr!=m_tbInitial.end(); itr++)
 	{
-		if(iCurrent < m_tbInitial.size())
+		if (iCurrent<m_tbInitial.size())
 		{
-			if(itr->iItemID == TOOLBAR_SEPARATOR)
+			if (*itr==TOOLBAR_SEPARATOR)
 			{
-				ptbButton[iCurrent].iBitmap		= 0;
-				ptbButton[iCurrent].idCommand	= 0;
-				ptbButton[iCurrent].fsState		= TBSTATE_ENABLED;
-				ptbButton[iCurrent].fsStyle		= BTNS_SEP;
-				ptbButton[iCurrent].dwData		= 0;
-				ptbButton[iCurrent].iString		= 0;
+				ptbButton[iCurrent].iBitmap=0;
+				ptbButton[iCurrent].idCommand=0;
+				ptbButton[iCurrent].fsState=TBSTATE_ENABLED;
+				ptbButton[iCurrent].fsStyle=BTNS_SEP;
+				ptbButton[iCurrent].dwData=0;
+				ptbButton[iCurrent].iString=0;
 			}
 			else
 			{
-				ptbButton[iCurrent].iBitmap		= LookupToolbarButtonImage(itr->iItemID);
-				ptbButton[iCurrent].idCommand	= itr->iItemID;
-				ptbButton[iCurrent].fsState		= TBSTATE_ENABLED;
-				ptbButton[iCurrent].fsStyle		= StandardStyle | LookupToolbarButtonExtraStyles(itr->iItemID);
-				ptbButton[iCurrent].dwData		= 0;
-				ptbButton[iCurrent].iString		= (INT_PTR)itr->iItemID - TOOLBAR_BACK;
+				ptbButton[iCurrent].iBitmap=LookupToolbarButtonImage(*itr);
+				ptbButton[iCurrent].idCommand=*itr;
+				ptbButton[iCurrent].fsState=TBSTATE_ENABLED;
+				ptbButton[iCurrent].fsStyle=StandardStyle | LookupToolbarButtonExtraStyles(*itr);
+				ptbButton[iCurrent].dwData=0;
+				ptbButton[iCurrent].iString=(INT_PTR)(*itr-TOOLBAR_BACK);
 			}
-
 			iCurrent++;
 		}
 	}
-
-	/* Add the buttons to the toolbar. */
 	SendMessage(m_hMainToolbar,TB_ADDBUTTONS,(WPARAM)iCurrent,(LPARAM)ptbButton);
-
 	free(ptbButton);
 }
 

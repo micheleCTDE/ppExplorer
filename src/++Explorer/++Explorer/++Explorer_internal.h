@@ -57,10 +57,6 @@ extern HINSTANCE g_hLanguageModule;
 // Distance between the cursor and the right edge of the treeview during a resizing operation
 #define TREEVIEW_DRAG_OFFSET		8
 
-// Small toolbar image sizes
-#define TOOLBAR_IMAGE_SIZE_SMALL_X	16
-#define TOOLBAR_IMAGE_SIZE_SMALL_Y	16
-
 #define DEFAULT_COLUMN_WIDTH	150
 
 enum e_ValidateColumns

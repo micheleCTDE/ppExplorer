@@ -131,7 +131,7 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 					nIDButton=IDC_OPTION_REPLACEEXPLORER_FILESYSTEM;
 				CheckDlgButton(hDlg,nIDButton,BST_CHECKED);
 
-				if(m_bSavePreferencesToXMLFile)
+				if (m_bSavePreferencesToXMLFile)
 					CheckDlgButton(hDlg,IDC_OPTION_XML,BST_CHECKED);
 
 				hButton = GetDlgItem(hDlg,IDC_DEFAULT_NEWTABDIR_BUTTON);

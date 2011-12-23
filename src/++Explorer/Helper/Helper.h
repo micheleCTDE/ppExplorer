@@ -73,8 +73,6 @@ void			RemoveAsDefaultFileManagerFileSystem();
 void			FormatSizeString(ULARGE_INTEGER lFileSize,TCHAR *pszFileSize,size_t cchBuf);
 HINSTANCE	StartCommandPrompt(TCHAR *Directory);
 BOOL			SetProcessTokenPrivilege(DWORD ProcessId,TCHAR *PrivilegeName,BOOL bEnablePrivilege);
-int				GetRectHeight(RECT *rc);
-int				GetRectWidth(RECT *rc);
 TCHAR*		PrintComma(unsigned long nPrint);
 TCHAR*		PrintCommaLargeNum(LARGE_INTEGER lPrint);
 bool			CheckWildcardMatch(const TCHAR *szWildcard,const TCHAR *szString,const bool bCaseSensitive, const bool bStarPattern);
@@ -97,6 +95,8 @@ inline void SetDlgButtonStatus(HWND hDlg,int ButtonId,bool bCheck);
 inline bool GetDlgButtonStatus(HWND hDlg,int ButtonId);
 inline void SetMenuItem_Check(HMENU hMenu,UINT ItemID,bool bCheck);
 inline void SetMenuItem_Enable(HMENU hMenu,UINT ItemID,bool bCheck);
+inline int GetRectHeight(RECT *rc);
+inline int GetRectWidth(RECT *rc);
 
 
 // ----- Inline functions definition -----
@@ -119,5 +119,16 @@ inline void SetMenuItem_Enable(HMENU hMenu,UINT ItemID,bool bCheck)
 {
 	EnableMenuItem(hMenu,ItemID,(bCheck ? MF_ENABLED : MF_GRAYED));
 }
+
+inline int GetRectHeight(RECT *rc)
+{
+	return rc->bottom-rc->top;
+}
+
+inline int GetRectWidth(RECT *rc)
+{
+	return rc->right-rc->left;
+}
+
 
 #endif

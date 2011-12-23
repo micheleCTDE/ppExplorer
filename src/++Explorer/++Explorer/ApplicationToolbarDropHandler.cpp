@@ -206,7 +206,7 @@ DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect)
 					if(szName[0] != '.')
 						PathRemoveExtension(szName);
 
-					pab = m_pContainer->ApplicationToolbarAddItem(szName,szFullFileName,EMPTY_STRING,FALSE);
+					pab=m_pContainer->ApplicationToolbarAddItem(szName,szFullFileName,EMPTY_STRING,false);
 
 					/* Add the application button to the toolbar. */
 					m_pContainer->ApplicationToolbarAddButtonToToolbar(pab);

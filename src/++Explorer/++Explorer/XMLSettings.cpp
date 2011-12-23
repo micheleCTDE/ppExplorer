@@ -895,21 +895,21 @@ void Explorerplusplus::LoadToolbarInformationFromXML(MSXML2::IXMLDOMDocument *pX
 				pAttribNode->get_nodeName(&bAttribName);
 				pAttribNode->get_text(&bAttribVal);
 
-				ToolbarButton_t tb;
+				int iItemID;
 				if (lstrcmpi(bAttribVal,_T("Separator"))==0)
-					tb.iItemID=TOOLBAR_SEPARATOR;
+					iItemID=TOOLBAR_SEPARATOR;
 				else if (lstrcmpi(bAttribVal,_T("Back"))==0)
-					tb.iItemID=TOOLBAR_BACK;
+					iItemID=TOOLBAR_BACK;
 				else if (lstrcmpi(bAttribVal,_T("Forward"))==0)
-					tb.iItemID=TOOLBAR_FORWARD;
+					iItemID=TOOLBAR_FORWARD;
 				else if (lstrcmpi(bAttribVal,_T("Views"))==0)
-					tb.iItemID=TOOLBAR_VIEWS;
+					iItemID=TOOLBAR_VIEWS;
 				else if (lstrcmpi(bAttribVal,_T("Apply Filter"))==0)
-					tb.iItemID=TOOLBAR_APPLYFILTER;
+					iItemID=TOOLBAR_APPLYFILTER;
 				else if (lstrcmpi(bAttribVal,_T("Show Command Prompt"))==0)
-					tb.iItemID=TOOLBAR_SHOWCOMMANDPROMPT;
+					iItemID=TOOLBAR_SHOWCOMMANDPROMPT;
 
-				m_tbInitial.push_back(tb);
+				m_tbInitial.push_back(iItemID);
 				ReleasePointer<MSXML2::IXMLDOMNode>(pAttribNode);
 			}
 			ReleasePointer<MSXML2::IXMLDOMNamedNodeMap>(am);
