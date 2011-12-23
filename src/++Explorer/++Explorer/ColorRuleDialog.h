@@ -3,68 +3,48 @@
 
 #include "../Helper/BaseDialog.h"
 #include "../Helper/DialogSettings.h"
+#include "++Explorer_internal.h"    
 
-class CColorRuleDialog;
 
-class CColorRuleDialogPersistentSettings : public CDialogSettings
+class CColorRuleDialog : public CBaseDialog, public CDialogSettings
 {
 public:
 
-	~CColorRuleDialogPersistentSettings();
+	static CColorRuleDialog& GetClassInstance();
+	static CColorRuleDialog& GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,ColorRule_t *pColorRule,BOOL bEdit);
+	~CColorRuleDialog();  
 
-	static CColorRuleDialogPersistentSettings &GetInstance();
-
-protected:
-
-	void			SaveExtraRegistrySettings(HKEY hKey);
-	void			LoadExtraRegistrySettings(HKEY hKey);
-
-	void			SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode);
-	void			DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue);
-
-private:
-
-	friend CColorRuleDialog;
-
-	static const TCHAR SETTINGS_KEY[];
-
-	CColorRuleDialogPersistentSettings();
-	CColorRuleDialogPersistentSettings(const CColorRuleDialogPersistentSettings &);
-	CColorRuleDialogPersistentSettings & operator=(const CColorRuleDialogPersistentSettings &);
-
-	COLORREF	m_FgInitColor;
-	COLORREF	m_BgInitColor;
-	COLORREF	m_cfCustomColors[16];
-};
-
-class CColorRuleDialog : public CBaseDialog
-{
-public:
-
-	CColorRuleDialog(HINSTANCE hInstance,int iResource,HWND hParent,ColorRule_t *pColorRule,BOOL bEdit);
-	~CColorRuleDialog();
-
-	LRESULT CALLBACK	FgColorProc(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
+	LRESULT CALLBACK FgColorProc(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
 
 protected:
 
-	BOOL	OnInitDialog();
-	BOOL	OnCommand(WPARAM wParam,LPARAM lParam);
-	BOOL	OnClose();
+	BOOL OnInitDialog();
+	BOOL OnCommand(WPARAM wParam,LPARAM lParam);
+	void OnOk();
+	void OnChangeColor(bool bFgColor);
+	void SaveState();
 
-	void	SaveState();
+	// CDialogSettings members
+	void SaveExtraRegistrySettings(HKEY hKey);
+	void LoadExtraRegistrySettings(HKEY hKey);
+	void SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode);
+	void DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue);
 
 private:
 
-	void	OnOk();
-	void	OnChangeColor(bool bFgColor);
+	CColorRuleDialog();
+	CColorRuleDialog(const CColorRuleDialog&);							// not defined
+	CColorRuleDialog& operator=(const CColorRuleDialog&);		// not defined
 
-	BOOL				 m_bEdit;
+	BOOL m_bEdit;
 	ColorRule_t	*m_pColorRule;
-	COLORREF		 m_FgColor;
-	COLORREF		 m_BgColor;
+	COLORREF m_FgColor;
+	COLORREF m_BgColor;
 
-	CColorRuleDialogPersistentSettings *m_pcrdps;
+	// Persistent members
+	COLORREF m_FgInitColor;
+	COLORREF m_BgInitColor;
+	COLORREF m_cfCustomColors[16];
 };
 
 #endif

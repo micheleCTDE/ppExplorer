@@ -1,23 +1,35 @@
 #include "stdafx.h"
-#include "++Explorer_internal.h"    
 #include "ColorRuleDialog.h"
 #include "../Helper/Helper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/XMLSettings.h"
 
+#define REG_COLORRULES_SETTINGS_KEY				_T("ColorRules")
 
-static LRESULT CALLBACK FgColorProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,
-																						UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
+static LRESULT CALLBACK FgColorProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
 
-const TCHAR CColorRuleDialogPersistentSettings::SETTINGS_KEY[] = _T("ColorRules");
 
-CColorRuleDialog::CColorRuleDialog(HINSTANCE hInstance,int iResource,HWND hParent,
-																	 ColorRule_t *pColorRule,BOOL bEdit) :
-CBaseDialog(hInstance,iResource,hParent,false)
+CColorRuleDialog& CColorRuleDialog::GetClassInstance()
 {
-	m_pColorRule=pColorRule;
-	m_bEdit=bEdit;
-	m_pcrdps=&CColorRuleDialogPersistentSettings::GetInstance();
+	static CColorRuleDialog theInstance;
+	return theInstance;
+}
+
+CColorRuleDialog& CColorRuleDialog::GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,ColorRule_t *pColorRule,BOOL bEdit)
+{
+	CColorRuleDialog& crd=CColorRuleDialog::GetClassInstance();
+	crd.InitDialogParameters(hInstance,iResource,hParent,true);
+	crd.m_pColorRule=pColorRule;
+	crd.m_bEdit=bEdit;
+	return crd;
+}
+
+CColorRuleDialog::CColorRuleDialog() : CDialogSettings(REG_COLORRULES_SETTINGS_KEY)
+{
+	m_FgInitColor=RGB(0,94,138);
+	m_BgInitColor=RGB(255,255,255);
+	for (int i=0; i<SIZEOF_ARRAY(m_cfCustomColors); i++)
+		m_cfCustomColors[i]=RGB(255,255,255);
 }
 
 CColorRuleDialog::~CColorRuleDialog()
@@ -45,8 +57,8 @@ BOOL CColorRuleDialog::OnInitDialog()
 	}
 	else
 	{
-		m_FgColor=m_pcrdps->m_FgInitColor;
-		m_BgColor=m_pcrdps->m_BgInitColor;
+		m_FgColor=m_FgInitColor;
+		m_BgColor=m_BgInitColor;
 	}
 
 	HWND hFgColorCtrl=GetDlgItem(m_hDlg,IDC_NCR_FG_COLOR);
@@ -55,7 +67,7 @@ BOOL CColorRuleDialog::OnInitDialog()
 	SetWindowSubclass(hBgColorCtrl,FgColorProcStub,0,(DWORD_PTR)(this));
 	SendMessage(GetDlgItem(m_hDlg,IDC_EDIT_DESCRIPTION),EM_SETSEL,0,-1);
 	SetFocus(GetDlgItem(m_hDlg,IDC_EDIT_DESCRIPTION));
-	m_pcrdps->RestoreDialogPosition(m_hDlg,false);
+	RestoreDialogPosition(m_hDlg,false);
 	return 0;
 }
 
@@ -94,7 +106,6 @@ BOOL CColorRuleDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 				break;
 		}
 	}
-
 	return 0;
 }
 
@@ -118,17 +129,10 @@ void CColorRuleDialog::OnOk()
 	EndDialog(m_hDlg,1);
 }
 
-BOOL CColorRuleDialog::OnClose()
-{
-	EndDialog(m_hDlg,0);
-	return 0;
-}
-
 void CColorRuleDialog::SaveState()
 {
-	m_pcrdps->SaveDialogPosition(m_hDlg);
-
-	m_pcrdps->m_bStateSaved = TRUE;
+	SaveDialogPosition(m_hDlg);
+	m_bStateSaved=TRUE;
 }
 
 void CColorRuleDialog::OnChangeColor(bool bFgColor)
@@ -136,7 +140,7 @@ void CColorRuleDialog::OnChangeColor(bool bFgColor)
 	CHOOSECOLOR cc;
 	cc.lStructSize=sizeof(cc);
 	cc.hwndOwner=m_hDlg;
-	cc.lpCustColors=m_pcrdps->m_cfCustomColors;
+	cc.lpCustColors=m_cfCustomColors;
 	cc.Flags=CC_RGBINIT;
 	if (bFgColor)
 		cc.rgbResult=m_FgColor;
@@ -149,21 +153,20 @@ void CColorRuleDialog::OnChangeColor(bool bFgColor)
 		{
 			m_FgColor=cc.rgbResult;
 			if (!m_bEdit)
-				m_pcrdps->m_FgInitColor=cc.rgbResult;
+				m_FgInitColor=cc.rgbResult;
 			InvalidateRect(GetDlgItem(m_hDlg,IDC_NCR_FG_COLOR),NULL,TRUE);
 		}
 		else
 		{
 			m_BgColor=cc.rgbResult;
 			if (!m_bEdit)
-				m_pcrdps->m_BgInitColor=cc.rgbResult;
+				m_BgInitColor=cc.rgbResult;
 			InvalidateRect(GetDlgItem(m_hDlg,IDC_NCR_BG_COLOR),NULL,TRUE);
 		}
 	}
 }
 
-LRESULT CALLBACK FgColorProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,
-																		 UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
+LRESULT CALLBACK FgColorProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
 	CColorRuleDialog *pcrd=(CColorRuleDialog*)(dwRefData);
 	return pcrd->FgColorProc(hwnd,uMsg,wParam,lParam);
@@ -192,32 +195,14 @@ LRESULT CALLBACK CColorRuleDialog::FgColorProc(HWND hwnd,UINT Msg,WPARAM wParam,
 	return DefSubclassProc(hwnd,Msg,wParam,lParam);
 }
 
-CColorRuleDialogPersistentSettings::CColorRuleDialogPersistentSettings() : CDialogSettings(SETTINGS_KEY)
-{
-	m_FgInitColor=RGB(0,94,138);
-	m_BgInitColor=RGB(255,255,255);
-	for (int i=0; i<SIZEOF_ARRAY(m_cfCustomColors); i++)
-		m_cfCustomColors[i]=RGB(255,255,255);
-}
-
-CColorRuleDialogPersistentSettings::~CColorRuleDialogPersistentSettings()
-{
-}
-
-CColorRuleDialogPersistentSettings& CColorRuleDialogPersistentSettings::GetInstance()
-{
-	static CColorRuleDialogPersistentSettings sfadps;
-	return sfadps;
-}
-
-void CColorRuleDialogPersistentSettings::SaveExtraRegistrySettings(HKEY hKey)
+void CColorRuleDialog::SaveExtraRegistrySettings(HKEY hKey)
 {
 	RegSetValueEx(hKey,_T("FgInitColor"),0,REG_BINARY,(LPBYTE)(&m_FgInitColor),sizeof(m_FgInitColor));
 	RegSetValueEx(hKey,_T("BgInitColor"),0,REG_BINARY,(LPBYTE)(&m_BgInitColor),sizeof(m_BgInitColor));
 	RegSetValueEx(hKey,_T("CustomColors"),0,REG_BINARY,(LPBYTE)(&m_cfCustomColors),sizeof(m_cfCustomColors));
 }
 
-void CColorRuleDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
+void CColorRuleDialog::LoadExtraRegistrySettings(HKEY hKey)
 {
 	DWORD dwSize=sizeof(m_FgInitColor);
 	RegQueryValueEx(hKey,_T("FgInitColor"),NULL,NULL,(LPBYTE)(&m_FgInitColor),&dwSize);
@@ -226,19 +211,16 @@ void CColorRuleDialogPersistentSettings::LoadExtraRegistrySettings(HKEY hKey)
 	RegQueryValueEx(hKey,_T("CustomColors"),NULL,NULL,(LPBYTE)(&m_cfCustomColors),&dwSize);
 }
 
-void CColorRuleDialogPersistentSettings::SaveExtraXMLSettings(
-	MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
+void CColorRuleDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
 {
-	TCHAR szNode[32];
-
 	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("FgInitColor_r"),GetRValue(m_FgInitColor));
 	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("FgInitColor_g"),GetGValue(m_FgInitColor));
 	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("FgInitColor_b"),GetBValue(m_FgInitColor));
 	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("BgInitColor_r"),GetRValue(m_BgInitColor));
 	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("BgInitColor_g"),GetGValue(m_BgInitColor));
 	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("BgInitColor_b"),GetBValue(m_BgInitColor));
-
-	for(int i = 0;i < SIZEOF_ARRAY(m_cfCustomColors);i++)
+	TCHAR szNode[32];
+	for (int i=0; i<SIZEOF_ARRAY(m_cfCustomColors); i++)
 	{
 		StringCchPrintf(szNode,SIZEOF_ARRAY(szNode),_T("r%d"),i);
 		NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,szNode,GetRValue(m_cfCustomColors[i]));
@@ -249,7 +231,7 @@ void CColorRuleDialogPersistentSettings::SaveExtraXMLSettings(
 	}
 }
 
-void CColorRuleDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
+void CColorRuleDialog::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
 	if (CheckWildcardMatch(_T("r*"),bstrName,true,false) ||
 		  CheckWildcardMatch(_T("g*"),bstrName,true,false) ||
@@ -260,12 +242,9 @@ void CColorRuleDialogPersistentSettings::DecodeExtraXMLSettings(BSTR bstrName,BS
 			return;
 
 		int iIndex=0;
-
-		/* Extract the index. */
 		std::wstring strIndex=bstrName;
 		std::wistringstream iss(strIndex.substr(1));
 		iss>>iIndex;
-
 		if (iIndex<0 || iIndex>(sizeof(m_cfCustomColors)-1))
 			return;
 

@@ -148,13 +148,11 @@ struct ListViewInfo_t
 	int		iObjectIndex;
 };
 
-/* This information is used by
-the 'Add Bookmark' dialog. */
 struct AddBookmarkInfo_t
 {
-	void			*pContainer;
-	void			*pParentBookmark;
-	LPITEMIDLIST	pidlDirectory;
+	void *pContainer;
+	void *pParentBookmark;
+	LPITEMIDLIST pidlDirectory;
 };
 
 struct ApplicationButton_t

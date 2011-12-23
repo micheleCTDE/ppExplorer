@@ -5,7 +5,7 @@
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 #include "MergeFilesDialog.h"
-#include "++Explorer.h"
+#include "++Explorer_internal.h"
 
 #define REG_MERGEFILE_SETTINGS_KEY		_T("MergeFiles")
 

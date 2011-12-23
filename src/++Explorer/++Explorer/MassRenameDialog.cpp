@@ -1,12 +1,14 @@
 #include "stdafx.h"
 #include <iomanip>
 #include <list>
+#include <regex>
 #include <boost/regex.hpp>
+#include "../Helper/Helper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/RegistrySettings.h"
 #include "../Helper/XMLSettings.h"
 #include "MassRenameDialog.h"
-#include "++Explorer.h"
+#include "++Explorer_internal.h"
 
 #define REG_MRD_SETTINGS_KEY			_T("MassRename")
 #define REG_MRD_COLUMN_WIDTH_0		_T("ColumnWidth0")

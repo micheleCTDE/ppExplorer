@@ -5,7 +5,7 @@
 #include "../Helper/RegistrySettings.h"
 #include "../Helper/XMLSettings.h"
 #include "SplitFileDialog.h"
-#include "++Explorer.h"
+#include "MainResource.h"
 
 #define REG_SPLITFILE_SETTINGS_KEY	_T("SplitFile")
 #define REG_SPLITFILE_SIZE					_T("Size")

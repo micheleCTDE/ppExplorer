@@ -234,62 +234,38 @@ void CCustomizeColorsDialog::SaveState()
 
 void CCustomizeColorsDialog::OnNew()
 {
-	HWND hListView = GetDlgItem(m_hDlg,IDC_LISTVIEW_COLORRULES);
-
+	HWND hListView=GetDlgItem(m_hDlg,IDC_LISTVIEW_COLORRULES);
 	ColorRule_t ColorRule;
-
-	CColorRuleDialog ColorRuleDialog(GetInstance(),IDD_NEWCOLORRULE,m_hDlg,&ColorRule,FALSE);
-
-	INT_PTR iRet = ColorRuleDialog.ShowModalDialog();
-
-	if(iRet == 1)
+	INT_PTR iRet=CColorRuleDialog::GetClassInstance(GetInstance(),IDD_NEWCOLORRULE,m_hDlg,&ColorRule,FALSE).ShowModalDialog();
+	if (iRet==1)
 	{
 		m_pColorRuleList->push_back(ColorRule);
-
-		int nItems = ListView_GetItemCount(hListView);
+		int nItems=ListView_GetItemCount(hListView);
 		InsertColorRuleIntoListView(hListView,ColorRule,nItems);
 	}
-
 	SetFocus(m_hDlg);
 }
 
 void CCustomizeColorsDialog::OnEdit()
 {
-	HWND hListView = GetDlgItem(m_hDlg,IDC_LISTVIEW_COLORRULES);
-	int iSelected = ListView_GetNextItem(hListView,-1,LVNI_ALL|LVNI_SELECTED);
-
-	if(iSelected != -1)
-	{
+	HWND hListView=GetDlgItem(m_hDlg,IDC_LISTVIEW_COLORRULES);
+	int iSelected=ListView_GetNextItem(hListView,-1,LVNI_ALL|LVNI_SELECTED);
+	if (iSelected!=-1)
 		EditColorRule(iSelected);
-	}
-
 	SetFocus(m_hDlg);
 }
 
 void CCustomizeColorsDialog::EditColorRule(int iSelected)
 {
-	CColorRuleDialog ColorRuleDialog(GetInstance(),IDD_NEWCOLORRULE,m_hDlg,
-		&(*m_pColorRuleList)[iSelected],TRUE);
-
-	INT_PTR iRet = ColorRuleDialog.ShowModalDialog();
-
-	if(iRet == 1)
+	INT_PTR iRet=CColorRuleDialog::GetClassInstance(GetInstance(),IDD_NEWCOLORRULE,m_hDlg,&(*m_pColorRuleList)[iSelected],TRUE).ShowModalDialog();
+	if (iRet==1)
 	{
-		HWND hListView = GetDlgItem(m_hDlg,IDC_LISTVIEW_COLORRULES);
-
+		HWND hListView=GetDlgItem(m_hDlg,IDC_LISTVIEW_COLORRULES);
+		ListView_SetItemText(hListView,iSelected,0,(TCHAR*)((*m_pColorRuleList)[iSelected].strDescription.c_str()));
+		ListView_SetItemText(hListView,iSelected,1,(TCHAR*)((*m_pColorRuleList)[iSelected].strFilterPattern.c_str()));
 		TCHAR szTemp[512];
-
-		StringCchCopy(szTemp,SIZEOF_ARRAY(szTemp),
-			(*m_pColorRuleList)[iSelected].strDescription.c_str());
-		ListView_SetItemText(hListView,iSelected,0,szTemp);
-
-		StringCchCopy(szTemp,SIZEOF_ARRAY(szTemp),
-			(*m_pColorRuleList)[iSelected].strFilterPattern.c_str());
-		ListView_SetItemText(hListView,iSelected,1,szTemp);
-
-		BuildFileAttributeStringInternal((*m_pColorRuleList)[iSelected].dwFilterAttributes,
-			szTemp,SIZEOF_ARRAY(szTemp));
-		ListView_SetItemText(hListView,iSelected,2,szTemp);
+		BuildFileAttributeStringInternal((*m_pColorRuleList)[iSelected].dwFilterAttributes,szTemp,SIZEOF_ARRAY(szTemp));
+		ListView_SetItemText(hListView,iSelected,2,(TCHAR*)((*m_pColorRuleList)[iSelected].dwFilterAttributes,szTemp,SIZEOF_ARRAY(szTemp)));
 	}
 }
 
@@ -301,7 +277,6 @@ void CCustomizeColorsDialog::OnMove(BOOL bUp)
 	if (iSelected!=-1)
 	{
 		int iSwap;
-
 		if (bUp)
 		{
 			if (iSelected==0)
@@ -314,13 +289,11 @@ void CCustomizeColorsDialog::OnMove(BOOL bUp)
 				return;
 			iSwap=iSelected+1;
 		}
-
 		auto itrSelected=m_pColorRuleList->begin();
 		std::advance(itrSelected,iSelected);
 		auto itrSwap=m_pColorRuleList->begin();
 		std::advance(itrSwap,iSwap);
 		std::iter_swap(itrSelected,itrSwap);
-
 		NListView::SwapItemsNolParam(hListView,iSelected,iSwap);
 	}
 }
