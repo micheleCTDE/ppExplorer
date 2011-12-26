@@ -58,8 +58,8 @@ INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,WPARAM wParam,L
 				m_iMinHeight=GetRectHeight(&rcMain);
 
 				std::list<CResizableDialog::Control_t> ControlList;
-				m_dsc=DIALOG_SIZE_CONSTRAINT_NONE;
-				GetResizableControlInformation(m_dsc,ControlList);
+				m_dsc=SIZE_CONSTRAINT_NONE;
+				GetResizeInformation(m_dsc,ControlList);
 
 				m_prd=new CResizableDialog(m_hDlg,ControlList);
 			}
@@ -110,10 +110,10 @@ INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,WPARAM wParam,L
 				LPMINMAXINFO pmmi=(LPMINMAXINFO)(lParam);
 				pmmi->ptMinTrackSize.x=m_iMinWidth;
 				pmmi->ptMinTrackSize.y=m_iMinHeight;
-				if (m_dsc==DIALOG_SIZE_CONSTRAINT_X)
-					pmmi->ptMaxTrackSize.y=m_iMinHeight;
-				if (m_dsc==DIALOG_SIZE_CONSTRAINT_Y)
+				if (m_dsc==SIZE_CONSTRAINT_X)
 					pmmi->ptMaxTrackSize.x=m_iMinWidth;
+				if (m_dsc==SIZE_CONSTRAINT_Y)
+					pmmi->ptMaxTrackSize.y=m_iMinHeight;
 				return 0;
 			}
 
@@ -285,7 +285,7 @@ void CBaseDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 
 }
 
-void CBaseDialog::GetResizableControlInformation(DialogSizeConstraint &dsc,
+void CBaseDialog::GetResizeInformation(SizeConstraint &dsc,
 	std::list<CResizableDialog::Control_t> &ControlList)
 {
 

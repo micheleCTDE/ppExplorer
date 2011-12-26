@@ -150,9 +150,9 @@ BOOL CMergeFilesDialog::OnInitDialog()
 	return 0;
 }
 
-void CMergeFilesDialog::GetResizableControlInformation(CBaseDialog::DialogSizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList)
+void CMergeFilesDialog::GetResizeInformation(CBaseDialog::SizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList)
 {
-	dsc=CBaseDialog::DIALOG_SIZE_CONSTRAINT_NONE;
+	dsc=CBaseDialog::SIZE_CONSTRAINT_NONE;
 
 	CResizableDialog::Control_t Control;
 

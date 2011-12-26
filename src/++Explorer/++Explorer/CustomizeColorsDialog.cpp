@@ -3,17 +3,27 @@
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 #include "CustomizeColorsDialog.h"
-#include "ColorRuleDialog.h"
+#include "MainResource.h"
+
+#define REG_CUSTOMIZECOLORS_SETTINGS_KEY		_T("CustomizeColors")
 
 
-const TCHAR CCustomizeColorsDialogPersistentSettings::SETTINGS_KEY[] = _T("CustomizeColors");
-
-CCustomizeColorsDialog::CCustomizeColorsDialog(HINSTANCE hInstance,int iResource,HWND hParent,
-															std::vector<ColorRule_t> *pColorRuleList) :
-CBaseDialog(hInstance,iResource,hParent,true)
+CCustomizeColorsDialog& CCustomizeColorsDialog::GetClassInstance()
 {
-	m_pColorRuleList=pColorRuleList;
-	m_pccdps=&CCustomizeColorsDialogPersistentSettings::GetInstance();
+	static CCustomizeColorsDialog theInstance;
+	return theInstance;
+}
+
+CCustomizeColorsDialog& CCustomizeColorsDialog::GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,std::vector<ColorRule_t> *pColorRuleList)
+{
+	CCustomizeColorsDialog& ccd=CCustomizeColorsDialog::GetClassInstance();
+	ccd.InitDialogParameters(hInstance,iResource,hParent,true);
+	ccd.m_pColorRuleList=pColorRuleList;
+	return ccd;
+}
+
+CCustomizeColorsDialog::CCustomizeColorsDialog() : CDialogSettings(REG_CUSTOMIZECOLORS_SETTINGS_KEY)
+{
 }
 
 CCustomizeColorsDialog::~CCustomizeColorsDialog()
@@ -22,136 +32,106 @@ CCustomizeColorsDialog::~CCustomizeColorsDialog()
 
 BOOL CCustomizeColorsDialog::OnInitDialog()
 {
-	HIMAGELIST himl = ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
-	HBITMAP hBitmap = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
+	HIMAGELIST himl=ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
+	HBITMAP hBitmap=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(himl,hBitmap,NULL);
-
-	m_hDialogIcon = ImageList_GetIcon(himl,SHELLIMAGES_CUSTOMIZECOLORS,ILD_NORMAL);
+	m_hDialogIcon=ImageList_GetIcon(himl,SHELLIMAGES_CUSTOMIZECOLORS,ILD_NORMAL);
 	SetClassLongPtr(m_hDlg,GCLP_HICONSM,reinterpret_cast<LONG_PTR>(m_hDialogIcon));
-
 	DeleteObject(hBitmap);
 	ImageList_Destroy(himl);
 
-	HWND hListView = GetDlgItem(m_hDlg,IDC_LISTVIEW_COLORRULES);
+	HWND hListView=GetDlgItem(m_hDlg,IDC_LISTVIEW_COLORRULES);
+	SetWindowTheme(hListView,_T("Explorer"),NULL);
 
-	SetWindowTheme(hListView,L"Explorer",NULL);
-
-	ListView_SetExtendedListViewStyleEx(hListView,
-		LVS_EX_DOUBLEBUFFER|LVS_EX_FULLROWSELECT|LVS_EX_GRIDLINES,
-		LVS_EX_DOUBLEBUFFER|LVS_EX_FULLROWSELECT|LVS_EX_GRIDLINES);
-
-	TCHAR szTemp[128];
-
-	LoadString(GetInstance(),IDS_CUSTOMIZE_COLORS_COLUMN_DESCRIPTION,
-		szTemp,SIZEOF_ARRAY(szTemp));
+	ListView_SetExtendedListViewStyleEx(hListView,LVS_EX_DOUBLEBUFFER|LVS_EX_FULLROWSELECT|LVS_EX_GRIDLINES,LVS_EX_DOUBLEBUFFER|LVS_EX_FULLROWSELECT|LVS_EX_GRIDLINES);
 	LVCOLUMN lvColumn;
-	lvColumn.mask		= LVCF_TEXT;
-	lvColumn.pszText	= szTemp;
+	lvColumn.mask=LVCF_TEXT;
+	lvColumn.pszText=_T("Description");
 	ListView_InsertColumn(hListView,0,&lvColumn);
-
-	LoadString(GetInstance(),IDS_CUSTOMIZE_COLORS_COLUMN_FILENAME_PATTERN,
-		szTemp,SIZEOF_ARRAY(szTemp));
-	lvColumn.mask		= LVCF_TEXT;
-	lvColumn.pszText	= szTemp;
+	lvColumn.pszText=_T("Filename Pattern");
 	ListView_InsertColumn(hListView,1,&lvColumn);
-
-	LoadString(GetInstance(),IDS_CUSTOMIZE_COLORS_COLUMN_ATTRIBUTES,
-		szTemp,SIZEOF_ARRAY(szTemp));
-	lvColumn.mask		= LVCF_TEXT;
-	lvColumn.pszText	= szTemp;
+	lvColumn.pszText=_T("Attributes");
 	ListView_InsertColumn(hListView,2,&lvColumn);
 
 	RECT rc;
 	GetClientRect(hListView,&rc);
-	SendMessage(hListView,LVM_SETCOLUMNWIDTH,0,GetRectWidth(&rc) / 3);
-	SendMessage(hListView,LVM_SETCOLUMNWIDTH,1,GetRectWidth(&rc) / 3);
-	SendMessage(hListView,LVM_SETCOLUMNWIDTH,2,GetRectWidth(&rc) / 3);
+	SendMessage(hListView,LVM_SETCOLUMNWIDTH,0,GetRectWidth(&rc)/3);
+	SendMessage(hListView,LVM_SETCOLUMNWIDTH,1,GetRectWidth(&rc)/3);
+	SendMessage(hListView,LVM_SETCOLUMNWIDTH,2,GetRectWidth(&rc)/3);
 
-	int iItem = 0;
-
-	for each(auto ColorRule in *m_pColorRuleList)
-	{
+	int iItem=0;
+	for each (auto ColorRule in *m_pColorRuleList)
 		InsertColorRuleIntoListView(hListView,ColorRule,iItem++);
-	}
-
 	SetFocus(hListView);
-	m_pccdps->RestoreDialogPosition(m_hDlg,true);
+	RestoreDialogPosition(m_hDlg,true);
 	return 0;
 }
 
-void CCustomizeColorsDialog::GetResizableControlInformation(CBaseDialog::DialogSizeConstraint &dsc,
-	std::list<CResizableDialog::Control_t> &ControlList)
+void CCustomizeColorsDialog::GetResizeInformation(CBaseDialog::SizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList)
 {
-	dsc = CBaseDialog::DIALOG_SIZE_CONSTRAINT_NONE;
-
+	dsc=CBaseDialog::SIZE_CONSTRAINT_NONE;
 	CResizableDialog::Control_t Control;
 
-	Control.iID = IDC_LISTVIEW_COLORRULES;
-	Control.Type = CResizableDialog::TYPE_RESIZE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_NONE;
+	Control.iID=IDC_LISTVIEW_COLORRULES;
+	Control.Type=CResizableDialog::TYPE_RESIZE;
+	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_BUTTON_DELETE;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_X;
+	Control.iID=IDC_BUTTON_DELETE;
+	Control.Type=CResizableDialog::TYPE_MOVE;
+	Control.Constraint=CResizableDialog::CONSTRAINT_X;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_BUTTON_MOVEDOWN;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_X;
+	Control.iID=IDC_BUTTON_MOVEDOWN;
+	Control.Type=CResizableDialog::TYPE_MOVE;
+	Control.Constraint=CResizableDialog::CONSTRAINT_X;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_BUTTON_MOVEUP;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_X;
+	Control.iID=IDC_BUTTON_MOVEUP;
+	Control.Type=CResizableDialog::TYPE_MOVE;
+	Control.Constraint=CResizableDialog::CONSTRAINT_X;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_BUTTON_EDIT;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_X;
+	Control.iID=IDC_BUTTON_EDIT;
+	Control.Type=CResizableDialog::TYPE_MOVE;
+	Control.Constraint=CResizableDialog::CONSTRAINT_X;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_BUTTON_NEW;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_X;
+	Control.iID=IDC_BUTTON_NEW;
+	Control.Type=CResizableDialog::TYPE_MOVE;
+	Control.Constraint=CResizableDialog::CONSTRAINT_X;
 	ControlList.push_back(Control);
 
-	Control.iID = IDOK;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_NONE;
+	Control.iID=IDOK;
+	Control.Type=CResizableDialog::TYPE_MOVE;
+	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
 	ControlList.push_back(Control);
 
-	Control.iID = IDCANCEL;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_NONE;
+	Control.iID=IDCANCEL;
+	Control.Type=CResizableDialog::TYPE_MOVE;
+	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_GRIPPER;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_NONE;
+	Control.iID=IDC_GRIPPER;
+	Control.Type=CResizableDialog::TYPE_MOVE;
+	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
 	ControlList.push_back(Control);
 }
 
-void CCustomizeColorsDialog::InsertColorRuleIntoListView(HWND hListView,const ColorRule_t &ColorRule,
-	int iIndex)
+void CCustomizeColorsDialog::InsertColorRuleIntoListView(HWND hListView,const ColorRule_t &ColorRule,int iIndex)
 {
 	TCHAR szTemp[512];
-
-	StringCchCopy(szTemp,SIZEOF_ARRAY(szTemp),
-		ColorRule.strDescription.c_str());
-
+	StringCchCopy(szTemp,SIZEOF_ARRAY(szTemp),ColorRule.strDescription.c_str());
 	LVITEM lvItem;
-	lvItem.mask		= LVIF_TEXT;
-	lvItem.pszText	= szTemp;
-	lvItem.iItem	= iIndex;
-	lvItem.iSubItem	= 0;
-	int iActualIndex = ListView_InsertItem(hListView,&lvItem);
-
-	if(iActualIndex != -1)
+	lvItem.mask=LVIF_TEXT;
+	lvItem.pszText=szTemp;
+	lvItem.iItem=iIndex;
+	lvItem.iSubItem=0;
+	int iActualIndex=ListView_InsertItem(hListView,&lvItem);
+	if(iActualIndex!=-1)
 	{
 		StringCchCopy(szTemp,SIZEOF_ARRAY(szTemp),ColorRule.strFilterPattern.c_str());
 		ListView_SetItemText(hListView,iActualIndex,1,szTemp);
-
 		BuildFileAttributeStringInternal(ColorRule.dwFilterAttributes,szTemp,SIZEOF_ARRAY(szTemp));
 		ListView_SetItemText(hListView,iActualIndex,2,szTemp);
 	}
@@ -159,77 +139,64 @@ void CCustomizeColorsDialog::InsertColorRuleIntoListView(HWND hListView,const Co
 
 BOOL CCustomizeColorsDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 {
-	switch(LOWORD(wParam))
+	switch (LOWORD(wParam))
 	{
-	case IDC_BUTTON_NEW:
-		OnNew();
+		case IDC_BUTTON_NEW:
+			OnNew();
 		break;
 
-	case IDC_BUTTON_EDIT:
-		OnEdit();
+		case IDC_BUTTON_EDIT:
+			OnEdit();
 		break;
 
-	case IDC_BUTTON_MOVEUP:
-		OnMove(TRUE);
+		case IDC_BUTTON_MOVEUP:
+			OnMove(TRUE);
 		break;
 
-	case IDC_BUTTON_MOVEDOWN:
-		OnMove(FALSE);
+		case IDC_BUTTON_MOVEDOWN:
+			OnMove(FALSE);
 		break;
 
-	case IDC_BUTTON_DELETE:
-		OnDelete();
+		case IDC_BUTTON_DELETE:
+			OnDelete();
 		break;
 
-	case IDOK:
-		OnOk();
+		case IDOK:
+			EndDialog(m_hDlg,1);
 		break;
 
-	case IDCANCEL:
-		EndDialog(m_hDlg,0);
+		case IDCANCEL:
+			EndDialog(m_hDlg,0);
 		break;
 	}
-
 	return 0;
 }
 
 BOOL CCustomizeColorsDialog::OnNotify(NMHDR *pnmhdr)
 {
-	switch(pnmhdr->code)
+	switch (pnmhdr->code)
 	{
-	case NM_DBLCLK:
+		case NM_DBLCLK:
 		{
-			NMITEMACTIVATE *pnmItem = reinterpret_cast<NMITEMACTIVATE *>(pnmhdr);
-
-			if(pnmItem->iItem != -1)
-			{
+			NMITEMACTIVATE *pnmItem=(NMITEMACTIVATE*)(pnmhdr);
+			if (pnmItem->iItem!=-1)
 				EditColorRule(pnmItem->iItem);
-			}
 		}
 		break;
 	}
-
-	return 0;
-}
-
-BOOL CCustomizeColorsDialog::OnClose()
-{
-	EndDialog(m_hDlg,0);
 	return 0;
 }
 
 BOOL CCustomizeColorsDialog::OnDestroy()
 {
 	DestroyIcon(m_hDialogIcon);
-
 	return 0;
 }
 
 void CCustomizeColorsDialog::SaveState()
 {
-	m_pccdps->SaveDialogPosition(m_hDlg);
-
-	m_pccdps->m_bStateSaved = TRUE;
+	SaveDialogPosition(m_hDlg);
+	m_bStateSaved=TRUE;
 }
 
 void CCustomizeColorsDialog::OnNew()
@@ -273,7 +240,6 @@ void CCustomizeColorsDialog::OnMove(BOOL bUp)
 {
 	HWND hListView=GetDlgItem(m_hDlg,IDC_LISTVIEW_COLORRULES);
 	int iSelected=ListView_GetNextItem(hListView,-1,LVNI_SELECTED);
-
 	if (iSelected!=-1)
 	{
 		int iSwap;
@@ -300,56 +266,22 @@ void CCustomizeColorsDialog::OnMove(BOOL bUp)
 
 void CCustomizeColorsDialog::OnDelete()
 {
-	HWND hListView = GetDlgItem(m_hDlg,IDC_LISTVIEW_COLORRULES);
-	int iSelected = ListView_GetNextItem(hListView,-1,LVNI_SELECTED);
-
-	if(iSelected != -1)
+	HWND hListView=GetDlgItem(m_hDlg,IDC_LISTVIEW_COLORRULES);
+	int iSelected=ListView_GetNextItem(hListView,-1,LVNI_SELECTED);
+	if (iSelected!=-1)
 	{
-		TCHAR szInfoMsg[128];
-		LoadString(GetInstance(),IDS_COLORRULE_DELETE,
-			szInfoMsg,SIZEOF_ARRAY(szInfoMsg));
-
-		int iRes = MessageBox(m_hDlg,szInfoMsg,
-			NExplorerplusplus::WINDOW_NAME,MB_YESNO|MB_ICONINFORMATION|MB_DEFBUTTON2);
-
-		if(iRes == IDYES)
+		int iRes=MessageBox(m_hDlg,_T("Are you sure you want to delete this color rule?"),NExplorerplusplus::WINDOW_NAME,MB_YESNO|MB_ICONINFORMATION|MB_DEFBUTTON2);
+		if (iRes==IDYES)
 		{
-			int nItems = static_cast<int>(m_pColorRuleList->size());
-
-			std::vector<ColorRule_t>::iterator itr = m_pColorRuleList->begin();
+			int nItems=(int)(m_pColorRuleList->size());
+			std::vector<ColorRule_t>::iterator itr=m_pColorRuleList->begin();
 			std::advance(itr,iSelected);
 			m_pColorRuleList->erase(itr);
-
 			ListView_DeleteItem(hListView,iSelected);
-
-			if(iSelected == (nItems - 1))
+			if (iSelected==nItems-1)
 				iSelected--;
-
 			NListView::SelectItem(hListView,iSelected,TRUE);
 		}
-
 		SetFocus(hListView);
 	}
-}
-
-void CCustomizeColorsDialog::OnOk()
-{
-	EndDialog(m_hDlg,1);
-}
-
-CCustomizeColorsDialogPersistentSettings::CCustomizeColorsDialogPersistentSettings() :
-CDialogSettings(SETTINGS_KEY)
-{
-
-}
-
-CCustomizeColorsDialogPersistentSettings::~CCustomizeColorsDialogPersistentSettings()
-{
-	
-}
-
-CCustomizeColorsDialogPersistentSettings& CCustomizeColorsDialogPersistentSettings::GetInstance()
-{
-	static CCustomizeColorsDialogPersistentSettings sfadps;
-	return sfadps;
 }

@@ -80,11 +80,9 @@ BOOL CFilterDialog::OnInitDialog()
 	return 0;
 }
 
-void CFilterDialog::GetResizableControlInformation(CBaseDialog::DialogSizeConstraint &dsc,
-																									 std::list<CResizableDialog::Control_t> &ControlList)
+void CFilterDialog::GetResizeInformation(CBaseDialog::SizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList)
 {
-	dsc = CBaseDialog::DIALOG_SIZE_CONSTRAINT_X;
-
+	dsc=CBaseDialog::SIZE_CONSTRAINT_Y;
 	CResizableDialog::Control_t Control;
 
 	Control.iID = IDC_FILTER_COMBOBOX;

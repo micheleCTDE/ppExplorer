@@ -150,10 +150,10 @@ BOOL CMassRenameDialog::OnInitDialog()
 	return 0;
 }
 
-void CMassRenameDialog::GetResizableControlInformation(CBaseDialog::DialogSizeConstraint &dsc,
+void CMassRenameDialog::GetResizeInformation(CBaseDialog::SizeConstraint &dsc,
 																											 std::list<CResizableDialog::Control_t> &ControlList)
 {
-	dsc=CBaseDialog::DIALOG_SIZE_CONSTRAINT_NONE;
+	dsc=CBaseDialog::SIZE_CONSTRAINT_NONE;
 
 	CResizableDialog::Control_t Control;
 

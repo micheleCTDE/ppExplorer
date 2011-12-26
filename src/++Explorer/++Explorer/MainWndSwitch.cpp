@@ -740,8 +740,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDM_TOOLS_CUSTOMIZECOLORS:
 		{
-			CCustomizeColorsDialog CustomizeColorsDialog(g_hLanguageModule,IDD_CUSTOMIZECOLORS,hwnd,&m_ColorRuleList);
-			CustomizeColorsDialog.ShowModalDialog();
+			CCustomizeColorsDialog::GetClassInstance(g_hLanguageModule,IDD_CUSTOMIZECOLORS,hwnd,&m_ColorRuleList).ShowModalDialog();
 			// Causes the active listview to redraw (therefore applying any updated color schemes)
 			InvalidateRect(m_hActiveListView,NULL,FALSE);
 		}

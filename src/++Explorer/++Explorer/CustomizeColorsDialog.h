@@ -2,67 +2,42 @@
 #define CUSTOMIZECOLORSDIALOG_INCLUDED
 
 #include <vector>
-#include "++Explorer_internal.h"
 #include "../Helper/BaseDialog.h"
-#include "../Helper/ResizableDialog.h"
 #include "../Helper/DialogSettings.h"
+#include "ColorRuleDialog.h"
 
-class CCustomizeColorsDialog;
 
-class CCustomizeColorsDialogPersistentSettings : public CDialogSettings
+class CCustomizeColorsDialog : public CBaseDialog, public CDialogSettings
 {
 public:
 
-	~CCustomizeColorsDialogPersistentSettings();
-
-	static CCustomizeColorsDialogPersistentSettings &GetInstance();
-
-private:
-
-	friend CCustomizeColorsDialog;
-
-	static const TCHAR SETTINGS_KEY[];
-
-	CCustomizeColorsDialogPersistentSettings();
-
-	CCustomizeColorsDialogPersistentSettings(const CCustomizeColorsDialogPersistentSettings &);
-	CCustomizeColorsDialogPersistentSettings & operator=(const CCustomizeColorsDialogPersistentSettings &);
-};
-
-class CCustomizeColorsDialog : public CBaseDialog
-{
-public:
-
-	CCustomizeColorsDialog(HINSTANCE hInstance,int iResource,HWND hParent,std::vector<ColorRule_t> *pColorRuleList);
+	static CCustomizeColorsDialog& GetClassInstance();
+	static CCustomizeColorsDialog& GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,std::vector<ColorRule_t> *pColorRuleList);
 	~CCustomizeColorsDialog();
 
 protected:
 
-	BOOL	OnInitDialog();
-	BOOL	OnCommand(WPARAM wParam,LPARAM lParam);
-	BOOL	OnNotify(NMHDR *pnmhdr);
-	BOOL	OnClose();
-	BOOL	OnDestroy();
-
-	void	SaveState();
-
-	void	GetResizableControlInformation(CBaseDialog::DialogSizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);
+	BOOL OnInitDialog();
+	BOOL OnCommand(WPARAM wParam,LPARAM lParam);
+	void OnDelete();
+	BOOL OnDestroy();
+	void OnEdit();
+	void OnMove(BOOL bUp);
+	void OnNew();
+	BOOL OnNotify(NMHDR *pnmhdr);
+	void SaveState();
+	void GetResizeInformation(CBaseDialog::SizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);
+	void InsertColorRuleIntoListView(HWND hListView,const ColorRule_t &ColorRule,int iIndex);
+	void EditColorRule(int iSelected);
 
 private:
 
-	void	OnNew();
-	void	OnEdit();
-	void	InsertColorRuleIntoListView(HWND hListView,const ColorRule_t &ColorRule,int iIndex);
-	void	EditColorRule(int iSelected);
-	void	OnMove(BOOL bUp);
-	void	OnDelete();
-
-	void	OnOk();
+	CCustomizeColorsDialog();
+	CCustomizeColorsDialog(const CCustomizeColorsDialog&);							// not defined
+	CCustomizeColorsDialog& operator=(const CCustomizeColorsDialog&);		// not defined
 
 	HICON	m_hDialogIcon;
-	std::vector<ColorRule_t>	*m_pColorRuleList;
-
-	CCustomizeColorsDialogPersistentSettings	*m_pccdps;
+	std::vector<ColorRule_t> *m_pColorRuleList;
 };
 
 #endif

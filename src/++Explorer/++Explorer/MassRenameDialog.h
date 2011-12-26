@@ -21,7 +21,7 @@ protected:
 	BOOL	OnCommand(WPARAM wParam,LPARAM lParam);
 	BOOL	OnDestroy();
 	void	ApplyStandardTarget(const std::wstring &strTarget,const std::wstring &strFilename,int iFileIndex,std::wstring &strOutput);
-	void	GetResizableControlInformation(CBaseDialog::DialogSizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);
+	void	GetResizeInformation(CBaseDialog::SizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);
 	void	OnApply();
 	void  OnPatternChange();
 	void	SaveState();

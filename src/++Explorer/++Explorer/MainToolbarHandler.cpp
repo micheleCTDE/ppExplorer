@@ -17,23 +17,23 @@ int Explorerplusplus::LookupToolbarButtonTextID(int iButtonID)
 {
 	switch(iButtonID)
 	{
-	case TOOLBAR_APPLYFILTER:
-		return IDS_TOOLBAR_APPLYFILTER;
+		case TOOLBAR_APPLYFILTER:
+			return IDS_TOOLBAR_APPLYFILTER;
 		break;
-	case TOOLBAR_VIEWS:
-		return IDS_TOOLBAR_VIEWS;
+		case TOOLBAR_VIEWS:
+			return IDS_TOOLBAR_VIEWS;
 		break;
-	case TOOLBAR_SHOWCOMMANDPROMPT:
-		return IDS_TOOLBAR_SHOWCOMMANDPROMPT;
+		case TOOLBAR_SHOWCOMMANDPROMPT:
+			return IDS_TOOLBAR_SHOWCOMMANDPROMPT;
 		break;
-	case TOOLBAR_SEPARATOR:
-		return IDS_SEPARATOR;
+		case TOOLBAR_SEPARATOR:
+			return IDS_SEPARATOR;
 		break;
-	case TOOLBAR_BACK:
-		return IDS_TOOLBAR_BACK;
+		case TOOLBAR_BACK:
+			return IDS_TOOLBAR_BACK;
 		break;
-	case TOOLBAR_FORWARD:
-		return IDS_TOOLBAR_FORWARD;
+		case TOOLBAR_FORWARD:
+			return IDS_TOOLBAR_FORWARD;
 		break;
 	}
 	return 0;

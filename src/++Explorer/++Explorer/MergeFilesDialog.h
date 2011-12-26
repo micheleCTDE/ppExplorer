@@ -42,7 +42,7 @@ protected:
 	void	OnOk();
 	void	OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam);
 	void	SaveState();
-	void	GetResizableControlInformation(CBaseDialog::DialogSizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);
+	void	GetResizeInformation(CBaseDialog::SizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);
 
 private:
 

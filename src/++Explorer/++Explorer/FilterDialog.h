@@ -29,7 +29,7 @@ protected:
 	BOOL OnDestroy();
 	void OnOk();
 	void SaveState();
-	void GetResizableControlInformation(CBaseDialog::DialogSizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);
+	void GetResizeInformation(CBaseDialog::SizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);
 
 	// CDialogSettings members
 	void SaveExtraRegistrySettings(HKEY hKey);

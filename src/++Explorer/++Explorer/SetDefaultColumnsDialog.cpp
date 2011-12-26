@@ -97,10 +97,10 @@ BOOL CSetDefaultColumnsDialog::OnInitDialog()
 	return 0;
 }
 
-void CSetDefaultColumnsDialog::GetResizableControlInformation(CBaseDialog::DialogSizeConstraint &dsc,
+void CSetDefaultColumnsDialog::GetResizeInformation(CBaseDialog::SizeConstraint &dsc,
 	std::list<CResizableDialog::Control_t> &ControlList)
 {
-	dsc = CBaseDialog::DIALOG_SIZE_CONSTRAINT_NONE;
+	dsc = CBaseDialog::SIZE_CONSTRAINT_NONE;
 
 	CResizableDialog::Control_t Control;
 

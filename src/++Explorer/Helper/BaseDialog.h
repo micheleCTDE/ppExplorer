@@ -9,11 +9,11 @@ class CBaseDialog
 
 public:
 
-	enum DialogSizeConstraint
+	enum SizeConstraint
 	{
-		DIALOG_SIZE_CONSTRAINT_NONE,
-		DIALOG_SIZE_CONSTRAINT_X,
-		DIALOG_SIZE_CONSTRAINT_Y
+		SIZE_CONSTRAINT_NONE,
+		SIZE_CONSTRAINT_X,
+		SIZE_CONSTRAINT_Y
 	};
 
 	CBaseDialog();
@@ -47,7 +47,7 @@ protected:
 	// For private application messages in the range WM_APP (0x8000) - 0xBFFF
 	virtual void	OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam);
 
-	virtual void	GetResizableControlInformation(DialogSizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);
+	virtual void	GetResizeInformation(SizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);
 
 	HWND	m_hParent;
 
@@ -60,7 +60,7 @@ private:
 
 	/* Used only with resizable dialogs. */
 	bool			m_bResizable;
-	DialogSizeConstraint	m_dsc;
+	SizeConstraint	m_dsc;
 	int				m_iMinWidth;
 	int				m_iMinHeight;
 	CResizableDialog	*m_prd;

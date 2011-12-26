@@ -214,10 +214,10 @@ BOOL CSearchDialog::OnInitDialog()
 	return FALSE;
 }
 
-void CSearchDialog::GetResizableControlInformation(CBaseDialog::DialogSizeConstraint &dsc,
+void CSearchDialog::GetResizeInformation(CBaseDialog::SizeConstraint &dsc,
 																									 std::list<CResizableDialog::Control_t> &ControlList)
 {
-	dsc=CBaseDialog::DIALOG_SIZE_CONSTRAINT_NONE;
+	dsc=CBaseDialog::SIZE_CONSTRAINT_NONE;
 
 	CResizableDialog::Control_t Control;
 

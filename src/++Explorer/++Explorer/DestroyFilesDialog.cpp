@@ -127,10 +127,10 @@ BOOL CDestroyFilesDialog::OnInitDialog()
 	return 0;
 }
 
-void CDestroyFilesDialog::GetResizableControlInformation(CBaseDialog::DialogSizeConstraint &dsc,
+void CDestroyFilesDialog::GetResizeInformation(CBaseDialog::SizeConstraint &dsc,
 	std::list<CResizableDialog::Control_t> &ControlList)
 {
-	dsc = CBaseDialog::DIALOG_SIZE_CONSTRAINT_NONE;
+	dsc = CBaseDialog::SIZE_CONSTRAINT_NONE;
 
 	CResizableDialog::Control_t Control;
 
