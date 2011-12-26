@@ -660,8 +660,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 				m_pActiveShellBrowser->QueryFullItemName(iItem,szFullFilename);
 				FullFilenameList.push_back(szFullFilename);
 			}
-			CDestroyFilesDialog CDestroyFilesDialog(g_hLanguageModule,IDD_DESTROYFILES,m_hContainer,FullFilenameList);
-			CDestroyFilesDialog.ShowModalDialog();
+			CDestroyFilesDialog::GetClassInstance(g_hLanguageModule,IDD_DESTROYFILES,m_hContainer,FullFilenameList).ShowModalDialog();
 		}
 		break;
 

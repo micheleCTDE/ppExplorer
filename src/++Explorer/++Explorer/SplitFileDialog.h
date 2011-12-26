@@ -53,7 +53,6 @@ protected:
 	void OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam);
 	void OnSplitFinished();
 	void SaveState();
-	INT_PTR	OnCtlColorStatic(HWND hwnd,HDC hdc);
 
 	// CDialogSettings members
 	void SaveExtraRegistrySettings(HKEY hKey);
@@ -69,7 +68,6 @@ private:
 
 	std::wstring	m_strFullFilename;
 	CSplitFileOperation *m_pSFOperation;
-	HFONT	m_hHelperTextFont;
 	UINT m_uElapsedTime;
 	int m_CurrentError;
 	bool m_bSplittingFile;

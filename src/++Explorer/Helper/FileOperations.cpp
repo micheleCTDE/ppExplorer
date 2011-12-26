@@ -555,7 +555,7 @@ BOOL NFileOperations::CreateBrowseDialog(HWND hOwner,const std::wstring &strTitl
 	return bSuccessful;
 }
 
-void NFileOperations::DeleteFileSecurely(const std::wstring &strFilename,OverwriteMethod_t uOverwriteMethod)
+void NFileOperations::DeleteFileSecurely(const std::wstring &strFilename,int uOverwriteMethod)
 {
 	HANDLE			hFile;
 	WIN32_FIND_DATA	wfd;
@@ -578,7 +578,7 @@ void NFileOperations::DeleteFileSecurely(const std::wstring &strFilename,Overwri
 
 	FindClose(hFindFile);
 
-	if(bFolder)
+	if (bFolder)
 	{
 		/* TODO: Recurse. */
 		return;
@@ -590,8 +590,7 @@ void NFileOperations::DeleteFileSecurely(const std::wstring &strFilename,Overwri
 
 	/* Open the file, block any sharing mode, to stop the file
 	been opened while it is overwritten. */
-	hFile = CreateFile(strFilename.c_str(),FILE_WRITE_DATA,0,NULL,OPEN_EXISTING,
-	NULL,NULL);
+	hFile = CreateFile(strFilename.c_str(),FILE_WRITE_DATA,0,NULL,OPEN_EXISTING,NULL,NULL);
 
 	if(hFile == INVALID_HANDLE_VALUE)
 		return;

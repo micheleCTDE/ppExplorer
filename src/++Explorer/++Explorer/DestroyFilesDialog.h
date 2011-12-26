@@ -2,70 +2,43 @@
 #define DESTROYFILESDIALOG_INCLUDED
 
 #include "../Helper/BaseDialog.h"
-#include "../Helper/ResizableDialog.h"
 #include "../Helper/DialogSettings.h"
+#include "../Helper/FileOperations.h"
 
-class CDestroyFilesDialog;
-
-class CDestroyFilesDialogPersistentSettings : public CDialogSettings
+class CDestroyFilesDialog : public CBaseDialog, public CDialogSettings
 {
 public:
 
-	~CDestroyFilesDialogPersistentSettings();
-
-	static CDestroyFilesDialogPersistentSettings &GetInstance();
-
-protected:
-
-	void			SaveExtraRegistrySettings(HKEY hKey);
-	void			LoadExtraRegistrySettings(HKEY hKey);
-
-	void			SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode);
-	void			DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue);
-
-private:
-
-	friend CDestroyFilesDialog;
-
-	static const TCHAR SETTINGS_KEY[];
-
-	CDestroyFilesDialogPersistentSettings();
-
-	CDestroyFilesDialogPersistentSettings(const CDestroyFilesDialogPersistentSettings &);
-	CDestroyFilesDialogPersistentSettings & operator=(const CDestroyFilesDialogPersistentSettings &);
-
-	NFileOperations::OverwriteMethod_t	m_uOverwriteMethod;
-};
-
-class CDestroyFilesDialog : public CBaseDialog
-{
-public:
-
-	CDestroyFilesDialog(HINSTANCE hInstance,int iResource,HWND hParent,std::list<std::wstring> FullFilenameList);
+	static CDestroyFilesDialog& GetClassInstance();
+	static CDestroyFilesDialog& GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,std::list<std::wstring> FullFilenameList);
 	~CDestroyFilesDialog();
 
 protected:
 
 	BOOL	OnInitDialog();
-	INT_PTR	OnCtlColorStatic(HWND hwnd,HDC hdc);
 	BOOL	OnCommand(WPARAM wParam,LPARAM lParam);
-	BOOL	OnClose();
 	BOOL	OnDestroy();
-
+	void	OnOk();
 	void	SaveState();
-
 	void	GetResizeInformation(CBaseDialog::SizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);
+
+	// CDialogSettings members
+	void SaveExtraRegistrySettings(HKEY hKey);
+	void LoadExtraRegistrySettings(HKEY hKey);
+	void SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode);
+	void DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue);
 
 private:
 
-	void	OnOk();
-	void	OnConfirmDestroy();
+	CDestroyFilesDialog();
+	CDestroyFilesDialog(const CDestroyFilesDialog&);							// not defined
+	CDestroyFilesDialog& operator=(const CDestroyFilesDialog&);		// not defined
 
 	std::list<std::wstring>	m_FullFilenameList;
-
 	HICON	m_hDialogIcon;
 
-	CDestroyFilesDialogPersistentSettings	*m_pdfdps;
+	// Persistent members
+	int m_uOverwriteMethod;
 };
 
 #endif

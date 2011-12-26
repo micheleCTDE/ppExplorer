@@ -5,15 +5,15 @@
 
 namespace NFileOperations
 {
-	enum OverwriteMethod_t
+	enum
 	{
-		OVERWRITE_ONEPASS	= 1,
-		OVERWRITE_THREEPASS	= 2
+		OVERWRITE_ONEPASS=1,
+		OVERWRITE_THREEPASS=2
 	};
 
 	BOOL	RenameFile(const std::wstring &strOldFilename,const std::wstring &strNewFilename);
 	BOOL	DeleteFiles(HWND hwnd,const std::list<std::wstring> &FullFilenameList);
-	void	DeleteFileSecurely(const std::wstring &strFilename,OverwriteMethod_t uOverwriteMethod);
+	void	DeleteFileSecurely(const std::wstring &strFilename,int uOverwriteMethod);
 
 	TCHAR	*BuildFilenameList(const std::list<std::wstring> &FilenameList);
 

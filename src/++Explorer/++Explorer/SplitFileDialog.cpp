@@ -120,14 +120,6 @@ BOOL CSplitFileDialog::OnInitDialog()
 	PathStripPath(szOutputFilename);
 	StringCchPrintf(szOutputFilename,SIZEOF_ARRAY(szOutputFilename),_T("%s.part%s"),szOutputFilename,COUNTER_PATTERN);
 	SetDlgItemText(m_hDlg,IDC_SPLIT_EDIT_OUTPUTFILENAME,szOutputFilename);
-
-	HFONT hCurentFont=(HFONT)(SendDlgItemMessage(m_hDlg,IDC_SPLIT_STATIC_FILENAMEHELPER,WM_GETFONT,0,0));
-	LOGFONT lf;
-	GetObject(hCurentFont,sizeof(lf),reinterpret_cast<LPVOID>(&lf));
-	lf.lfItalic=TRUE;
-	m_hHelperTextFont=CreateFontIndirect(&lf);
-	SendDlgItemMessage(m_hDlg,IDC_SPLIT_STATIC_FILENAMEHELPER,WM_SETFONT,(WPARAM)(m_hHelperTextFont),MAKEWORD(TRUE,0));
-
 	SetDlgItemText(m_hDlg,IDC_SPLIT_STATIC_ELAPSEDTIME,_T("00:00:00"));
 	RestoreDialogPosition(m_hDlg,false);
 	return 0;
@@ -144,18 +136,6 @@ BOOL CSplitFileDialog::OnTimer(int iTimerID)
 		StringCchPrintf(szElapsedTime,SIZEOF_ARRAY(szElapsedTime),_T("%02d:%02d:%02d"),
 										m_uElapsedTime/3600,(m_uElapsedTime/60)%60,m_uElapsedTime % 60);
 		SetDlgItemText(m_hDlg,IDC_SPLIT_STATIC_ELAPSEDTIME,szElapsedTime);
-	}
-	return 0;
-}
-
-INT_PTR CSplitFileDialog::OnCtlColorStatic(HWND hwnd,HDC hdc)
-{
-	if (hwnd==GetDlgItem(m_hDlg,IDC_SPLIT_STATIC_FILENAMEHELPER))
-	{
-		// Set a custom text color for the helper text
-		SetTextColor(hdc,RGB(120,120,120));
-		SetBkMode(hdc,TRANSPARENT);
-		return (INT_PTR)(GetStockObject(NULL_BRUSH));
 	}
 	return 0;
 }
@@ -206,7 +186,6 @@ BOOL CSplitFileDialog::OnDestroy()
 		m_pSFOperation->Release();
 		m_pSFOperation=NULL;
 	}
-	DeleteObject(m_hHelperTextFont);
 	return 0;
 }
 
