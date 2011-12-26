@@ -167,7 +167,7 @@ void Explorerplusplus::OnOrganizeBookmarksInit(HWND hDlg)
 	TreeView_SelectItem(hFolders,TreeView_GetRoot(hFolders));
 
 	/* Select the first item. */
-	NListView::SelectItem(hListView,0,TRUE);
+	NListView::SelectItem(hListView,0,true);
 
 	SetFocus(hListView);
 
@@ -486,7 +486,7 @@ void Explorerplusplus::OnOrganizeBookmarksDelete(HWND hDlg)
 			if(iSelected == (nItems - 1))
 				iSelected--;
 
-			NListView::SelectItem(hListView,iSelected,TRUE);
+			NListView::SelectItem(hListView,iSelected,true);
 
 			SetFocus(hListView);
 		}

@@ -797,13 +797,6 @@ void Explorerplusplus::OnTabMClick(WPARAM wParam,LPARAM lParam)
 	}
 }
 
-void Explorerplusplus::OnAutoSizeColumns(void)
-{
-	int iColNum=NListView::GetColumnCount(m_hActiveListView);
-	for (int iCol=0; iCol<iColNum; iCol++)
-		ListView_SetColumnWidth(m_hActiveListView,iCol,LVSCW_AUTOSIZE);
-}
-
 BOOL Explorerplusplus::OnDrawItem(WPARAM wParam,LPARAM lParam)
 {
 	DRAWITEMSTRUCT *pDrawItem=(DRAWITEMSTRUCT*)lParam;

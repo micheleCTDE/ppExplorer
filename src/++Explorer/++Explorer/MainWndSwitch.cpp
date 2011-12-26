@@ -577,14 +577,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnRefresh();
 		break;
 
-		case IDM_VIEW_SELECT_DEFAULT_COLUMNS:
-			OnSelectDefaultColumns();
-		break;
-
-		case IDM_VIEW_AUTOSIZECOLUMNS:
-			OnAutoSizeColumns();
-		break;
-
 		case IDM_VIEW_SAVECOLUMNLAYOUTASDEFAULT:
 		{
 			// Dump the columns from the current tab, and save them as the default columns for the appropriate folder type.

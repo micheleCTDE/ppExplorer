@@ -545,8 +545,8 @@ int CShellBrowser::SelectFiles(TCHAR *FileNamePattern)
 
 	if(iItem != -1)
 	{
-		NListView::FocusItem(m_hListView,iItem,TRUE);
-		NListView::SelectItem(m_hListView,iItem,TRUE);
+		NListView::FocusItem(m_hListView,iItem,true);
+		NListView::SelectItem(m_hListView,iItem,true);
 		ListView_EnsureVisible(m_hListView,iItem,FALSE);
 		return 1;
 	}
@@ -1119,8 +1119,8 @@ void CShellBrowser::PositionDroppedItems(void)
 					ListView_SetItemPosition32(m_hListView,iItem,itr->DropPoint.x,itr->DropPoint.y);
 				}
 
-				NListView::SelectItem(m_hListView,iItem,TRUE);
-				NListView::FocusItem(m_hListView,iItem,TRUE);
+				NListView::SelectItem(m_hListView,iItem,true);
+				NListView::FocusItem(m_hListView,iItem,true);
 
 				itr = m_DroppedFileNameList.erase(itr);
 			}
@@ -1636,12 +1636,12 @@ void CShellBrowser::SelectItems(const std::list<std::wstring> &PastedFileList)
 
 		if(iIndex != -1)
 		{
-			NListView::SelectItem(m_hListView,iIndex,TRUE);
+			NListView::SelectItem(m_hListView,iIndex,true);
 
 			if(i == 0)
 			{
 				/* Focus on the first item, and ensure it is visible. */
-				NListView::FocusItem(m_hListView,iIndex,TRUE);
+				NListView::FocusItem(m_hListView,iIndex,true);
 				ListView_EnsureVisible(m_hListView,iIndex,FALSE);
 
 				i++;

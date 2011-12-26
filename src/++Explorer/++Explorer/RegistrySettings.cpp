@@ -10,7 +10,6 @@
 #include "MassRenameDialog.h"
 #include "MergeFilesDialog.h"
 #include "SearchDialog.h"
-#include "SetDefaultColumnsDialog.h"
 #include "SetFileAttributesDialog.h"
 
 
@@ -711,7 +710,6 @@ void Explorerplusplus::SaveStateToRegistry(void)
 		CDestroyFilesDialog::GetClassInstance().SaveRegistrySettings(hKey);
 		
 		CSetFileAttributesDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
-		CSetDefaultColumnsDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
 
 		RegCloseKey(hKey);
 	}
@@ -785,7 +783,6 @@ void Explorerplusplus::LoadStateFromRegistry(void)
 		CDestroyFilesDialog::GetClassInstance().LoadRegistrySettings(hKey);
 
 		CSetFileAttributesDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
-		CSetDefaultColumnsDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
 
 		RegCloseKey(hKey);
 	}

@@ -285,7 +285,6 @@ private:
 	friend class CDrivesToolbar;
 	friend class CFilterDialog;
 	friend class CSearchDialog;
-	friend class CSetDefaultColumnsDialog;
 
 	int						m_iRefCount;
 
@@ -324,7 +323,6 @@ private:
 	void					OnTabMClick(WPARAM wParam,LPARAM lParam);
 	void					OnRefreshTab(const int iTab);
 	void					OnDuplicateTab(const int iTab);
-	void					OnAutoSizeColumns(void);
 	BOOL					OnDrawItem(WPARAM wParam,LPARAM lParam);
 	void					ShowToolbarViewsDropdown(void);
 	void					OnMainToolbarRClick(void);
@@ -641,7 +639,6 @@ private:
 	void					RemoveAllItemFromBookmarksToolbar();
 
 	/* Columns. */
-	void					OnSelectDefaultColumns();
 	int						LookupColumnNameStringIndex(int iColumnId);
 
 	/* Bookmarks. */

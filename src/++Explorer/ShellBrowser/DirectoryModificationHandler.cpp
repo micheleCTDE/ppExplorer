@@ -89,34 +89,27 @@ void CShellBrowser::DirectoryAltered(void)
 
 	m_AlteredList.clear();
 
-	BOOL bFocusSet = FALSE;
+	BOOL bFocusSet=FALSE;
 	int iIndex;
 
-	/* Select the specified items, and place the
-	focus on the first item. */
-	auto itr = m_FileSelectionList.begin();
-	while(itr != m_FileSelectionList.end())
+	// Select the specified items, and place the focus on the first item
+	auto itr=m_FileSelectionList.begin();
+	while (itr!=m_FileSelectionList.end())
 	{
-		iIndex = LocateFileItemIndex(itr->c_str());
-
-		if(iIndex != -1)
+		iIndex=LocateFileItemIndex(itr->c_str());
+		if (iIndex!=-1)
 		{
-			NListView::SelectItem(m_hListView,iIndex,TRUE);
-
+			NListView::SelectItem(m_hListView,iIndex,true);
 			if(!bFocusSet)
 			{
-				NListView::FocusItem(m_hListView,iIndex,TRUE);
+				NListView::FocusItem(m_hListView,iIndex,true);
 				ListView_EnsureVisible(m_hListView,iIndex,TRUE);
-
 				bFocusSet = TRUE;
 			}
-
-			itr = m_FileSelectionList.erase(itr);
+			itr=m_FileSelectionList.erase(itr);
 		}
 		else
-		{
 			++itr;
-		}
 	}
 
 	LeaveCriticalSection(&m_csDirectoryAltered);

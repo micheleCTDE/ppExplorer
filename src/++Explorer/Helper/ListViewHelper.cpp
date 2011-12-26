@@ -16,142 +16,47 @@
 #include "Macros.h"
 
 
-void NListView::SelectItem(HWND hListView,int iItem,BOOL bSelect)
-{
-	UINT uNewState;
-
-	if(bSelect)
-	{
-		uNewState = LVIS_SELECTED;
-	}
-	else
-	{
-		uNewState = 0;
-	}
-
-	ListView_SetItemState(hListView,iItem,uNewState,LVIS_SELECTED);
-}
-
-void NListView::SelectAllItems(HWND hListView,const bool bSelect)
-{
-	UINT uNewState;
-	if (bSelect)
-		uNewState=LVIS_SELECTED;
-	else
-		uNewState=0;
-
-	SendMessage(hListView,WM_SETREDRAW,FALSE,0);
-	ListView_SetItemState(hListView,-1,uNewState,LVIS_SELECTED);
-	SendMessage(hListView,WM_SETREDRAW,TRUE,0);
-}
-
 int NListView::InvertSelection(HWND hListView)
 {
-	int nTotalItems = ListView_GetItemCount(hListView);
-
-	int nSelected = 0;
-
 	SendMessage(hListView,WM_SETREDRAW,FALSE,0);
-
-	for(int i = 0;i < nTotalItems;i++)
+	int nTotalItems=ListView_GetItemCount(hListView);
+	int nSelected=0;
+	for (int i=0; i<nTotalItems; i++)
 	{
-		if(ListView_GetItemState(hListView,i,LVIS_SELECTED) == LVIS_SELECTED)
-		{
-			SelectItem(hListView,i,FALSE);
-		}
+		if (ListView_GetItemState(hListView,i,LVIS_SELECTED)==LVIS_SELECTED)
+			SelectItem(hListView,i,false);
 		else
 		{
-			SelectItem(hListView,i,TRUE);
+			SelectItem(hListView,i,true);
 			nSelected++;
 		}
 	}
-
 	SendMessage(hListView,WM_SETREDRAW,TRUE,0);
-
 	return nSelected;
-}
-
-void NListView::FocusItem(HWND hListView,int iItem,BOOL bFocus)
-{
-	UINT uNewState;
-
-	if(bFocus)
-	{
-		uNewState = LVIS_FOCUSED;
-	}
-	else
-	{
-		uNewState = 0;
-	}
-
-	ListView_SetItemState(hListView,iItem,uNewState,LVIS_FOCUSED);
 }
 
 void NListView::SetAutoArrange(HWND hListView,BOOL bAutoArrange)
 {
-	LONG_PTR lStyle = GetWindowLongPtr(hListView,GWL_STYLE);
-
-	if(bAutoArrange)
-	{
-		if((lStyle & LVS_AUTOARRANGE) != LVS_AUTOARRANGE)
-		{
-			lStyle |= LVS_AUTOARRANGE;
-		}
-	}
+	LONG_PTR lStyle=GetWindowLongPtr(hListView,GWL_STYLE);
+	if (bAutoArrange)
+		lStyle|=LVS_AUTOARRANGE;
 	else
-	{
-		if((lStyle & LVS_AUTOARRANGE) == LVS_AUTOARRANGE)
-		{
-			lStyle &= ~LVS_AUTOARRANGE;
-		}
-	}
-
+		lStyle&=~LVS_AUTOARRANGE;
 	SetWindowLongPtr(hListView,GWL_STYLE,lStyle);
 }
 
 void NListView::ActivateOneClickSelect(HWND hListView,BOOL bActivate,UINT uHoverTime)
 {
-	DWORD dwExtendedStyle = ListView_GetExtendedListViewStyle(hListView);
-
-	/* The three styles below are used to control one-click
-	selection. */
-	if(bActivate)
+	DWORD dwExtendedStyle=ListView_GetExtendedListViewStyle(hListView);
+	if (bActivate)
 	{
-		if((dwExtendedStyle & LVS_EX_TRACKSELECT) != LVS_EX_TRACKSELECT)
-		{
-			dwExtendedStyle |= LVS_EX_TRACKSELECT;
-		}
-
-		if((dwExtendedStyle & LVS_EX_ONECLICKACTIVATE) != LVS_EX_ONECLICKACTIVATE)
-		{
-			dwExtendedStyle |= LVS_EX_ONECLICKACTIVATE;
-		}
-
-		if((dwExtendedStyle & LVS_EX_UNDERLINEHOT) != LVS_EX_UNDERLINEHOT)
-		{
-			dwExtendedStyle |= LVS_EX_UNDERLINEHOT;
-		}
-
+		dwExtendedStyle|=LVS_EX_TRACKSELECT|LVS_EX_ONECLICKACTIVATE|LVS_EX_UNDERLINEHOT;
 		ListView_SetExtendedListViewStyle(hListView,dwExtendedStyle);
 		ListView_SetHoverTime(hListView,uHoverTime);
 	}
 	else
 	{
-		if((dwExtendedStyle & LVS_EX_TRACKSELECT) == LVS_EX_TRACKSELECT)
-		{
-			dwExtendedStyle &= ~LVS_EX_TRACKSELECT;
-		}
-
-		if((dwExtendedStyle & LVS_EX_ONECLICKACTIVATE) == LVS_EX_ONECLICKACTIVATE)
-		{
-			dwExtendedStyle &= ~LVS_EX_ONECLICKACTIVATE;
-		}
-
-		if((dwExtendedStyle & LVS_EX_UNDERLINEHOT) == LVS_EX_UNDERLINEHOT)
-		{
-			dwExtendedStyle &= ~LVS_EX_UNDERLINEHOT;
-		}
-
+		dwExtendedStyle&=~(LVS_EX_TRACKSELECT|LVS_EX_ONECLICKACTIVATE|LVS_EX_UNDERLINEHOT);
 		ListView_SetExtendedListViewStyle(hListView,dwExtendedStyle);
 	}
 }
@@ -515,12 +420,4 @@ void NListView::HandleInsertionMark(HWND hListView,int iItemFocus,POINT *ppt)
 	lvim.dwFlags		= dwFlags;
 	lvim.iItem			= iNext;
 	ListView_SetInsertMark(hListView,&lvim);
-}
-
-int NListView::GetColumnCount(HWND hListView)
-{
-	HWND hHeader=ListView_GetHeader(hListView);
-	if (!hHeader)
-		return -1;
-	return (int)SendMessage(hHeader,HDM_GETITEMCOUNT,0,0);
 }

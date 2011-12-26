@@ -1,6 +1,5 @@
 #include "stdafx.h"
 #include "++Explorer.h"
-#include "SetDefaultColumnsDialog.h"
 #include "../Helper/ShellHelper.h"
 #include "../Helper/Helper.h"
 #include "../Helper/ListViewHelper.h"

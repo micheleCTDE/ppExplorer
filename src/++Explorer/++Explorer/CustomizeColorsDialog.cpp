@@ -280,7 +280,7 @@ void CCustomizeColorsDialog::OnDelete()
 			ListView_DeleteItem(hListView,iSelected);
 			if (iSelected==nItems-1)
 				iSelected--;
-			NListView::SelectItem(hListView,iSelected,TRUE);
+			NListView::SelectItem(hListView,iSelected,true);
 		}
 		SetFocus(hListView);
 	}

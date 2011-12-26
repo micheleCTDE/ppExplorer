@@ -67,7 +67,6 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	CheckMenuRadioItem(hProgramMenu,IDM_VIEW_THUMBNAILS,IDM_VIEW_EXTRALARGEICONS,ItemToCheck,MF_BYCOMMAND);
 
 	SetMenuItem_Enable(hProgramMenu,IDM_FILE_CLOSETAB,TabCtrl_GetItemCount(m_hTabCtrl)!=0);
-	SetMenuItem_Enable(hProgramMenu,IDM_VIEW_AUTOSIZECOLUMNS,uViewMode==VM_DETAILS);
 
 	if (uViewMode==VM_DETAILS || uViewMode==VM_LIST)
 	{

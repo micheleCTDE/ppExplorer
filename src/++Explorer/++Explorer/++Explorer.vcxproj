@@ -284,7 +284,6 @@
     <ClCompile Include="OrganizeBookmarksDialog.cpp" />
     <ClCompile Include="RegistrySettings.cpp" />
     <ClCompile Include="SearchDialog.cpp" />
-    <ClCompile Include="SetDefaultColumnsDialog.cpp" />
     <ClCompile Include="SetFileAttributesDialog.cpp" />
     <ClCompile Include="ShellContextMenuHandler.cpp" />
     <ClCompile Include="SplitFileDialog.cpp" />
@@ -324,7 +323,6 @@
     <ClInclude Include="NoTranslationResource.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="SearchDialog.h" />
-    <ClInclude Include="SetDefaultColumnsDialog.h" />
     <ClInclude Include="SetFileAttributesDialog.h" />
     <ClInclude Include="SplitFileDialog.h" />
     <ClInclude Include="stdafx.h" />

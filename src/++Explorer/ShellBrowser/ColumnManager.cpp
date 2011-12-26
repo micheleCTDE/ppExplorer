@@ -772,7 +772,11 @@ void CShellBrowser::PlaceColumns(void)
 	if (!m_pActiveColumnList)
 		return;
 
-	int iCurrentColumns=NListView::GetColumnCount(m_hListView);
+	int iCurrentColumns=-1;
+	HWND hHeader=ListView_GetHeader(m_hListView);
+	if (hHeader)
+		iCurrentColumns=(int)SendMessage(hHeader,HDM_GETITEMCOUNT,0,0);
+
 	int iActiveColumns=0;
 	for (auto itr=m_pActiveColumnList->begin(); itr!=m_pActiveColumnList->end(); itr++)
 	{
@@ -784,9 +788,7 @@ void CShellBrowser::PlaceColumns(void)
 	}
 
 	for (int i=iCurrentColumns+iActiveColumns; i>=iActiveColumns; i--)
-	{
 		ListView_DeleteColumn(m_hListView,i);
-	}
 }
 
 void CShellBrowser::InsertColumn(int ColumnId,int iColumnIndex,int iWidth)

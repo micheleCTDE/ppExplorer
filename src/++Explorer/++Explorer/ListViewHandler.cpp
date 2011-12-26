@@ -398,9 +398,9 @@ void Explorerplusplus::OnListViewItemChanged(LPARAM lParam)
 		  ((LVIS_STATEIMAGEMASK & ItemChanged->uOldState)>>12)!=0)
 	{
 		if (ListView_GetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem))
-			NListView::SelectItem(m_hListView[iObjectIndex],ItemChanged->iItem,TRUE);
+			NListView::SelectItem(m_hListView[iObjectIndex],ItemChanged->iItem,true);
 		else
-			NListView::SelectItem(m_hListView[iObjectIndex],ItemChanged->iItem,FALSE);
+			NListView::SelectItem(m_hListView[iObjectIndex],ItemChanged->iItem,false);
 		return;
 	}
 
@@ -529,34 +529,27 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 
 		case VK_TAB:
 			{
-				int iSel;
 				int iNewSel;
-				int nItems;
-
-				iSel = ListView_GetNextItem(GetParent(hwnd),-1,LVNI_ALL|LVNI_SELECTED);
-				NListView::SelectItem(GetParent(hwnd),iSel,FALSE);
-
-				nItems = ListView_GetItemCount(GetParent(hwnd));
-
-				if (lParam == 0)
+				int iSel=ListView_GetNextItem(GetParent(hwnd),-1,LVNI_ALL|LVNI_SELECTED);
+				NListView::SelectItem(GetParent(hwnd),iSel,false);
+				int nItems=ListView_GetItemCount(GetParent(hwnd));
+				if (lParam==0)
 				{
 					// Tab -> move to next file
-					if(iSel == (nItems - 1))
-						iNewSel = 0;
+					if (iSel==nItems-1)
+						iNewSel=0;
 					else
-						iNewSel = iSel + 1;
+						iNewSel=iSel+1;
 				}
 				else
 				{
 					// Shift+Tab -> move to previous file
-					if(iSel == 0) 
-						iNewSel = nItems - 1;
+					if (iSel==0) 
+						iNewSel=nItems-1;
 					else
-						iNewSel = iSel - 1;
+						iNewSel=iSel-1;
 				}
-
 				ListView_EditLabel(GetParent(hwnd),iNewSel);
-
 				return 0;
 			}
 			break;
@@ -852,7 +845,7 @@ void Explorerplusplus::OnListViewRClick(HWND hParent,POINT *pCursorPos)
 				LVIS_SELECTED)
 			{
 				NListView::SelectAllItems(m_hActiveListView,false);
-				NListView::SelectItem(m_hActiveListView,lvhti.iItem,TRUE);
+				NListView::SelectItem(m_hActiveListView,lvhti.iItem,true);
 			}
 		}
 	}
@@ -1486,11 +1479,11 @@ int Explorerplusplus::HighlightSimilarFiles(HWND ListView)
 
 			if (CompareFileTypes(FullFileName,TestFile))
 			{
-				NListView::SelectItem(ListView,i,TRUE);
+				NListView::SelectItem(ListView,i,true);
 				nSimilar++;
 			}
 			else
-				NListView::SelectItem(ListView,i,FALSE);
+				NListView::SelectItem(ListView,i,false);
 		}
 	}
 

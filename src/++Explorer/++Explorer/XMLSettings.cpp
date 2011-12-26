@@ -9,7 +9,6 @@
 #include "DestroyFilesDialog.h"
 #include "MergeFilesDialog.h"
 #include "SetFileAttributesDialog.h"
-#include "SetDefaultColumnsDialog.h"
 #include "../Helper/XMLSettings.h"
 #include "../Helper/Macros.h"
 
@@ -1024,8 +1023,6 @@ void Explorerplusplus::LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 
 					else if(lstrcmpi(bNodeValue,_T("SetFileAttributes")) == 0)
 						CSetFileAttributesDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
-					else if(lstrcmpi(bNodeValue,_T("SetDefaultColumns")) == 0)
-						CSetDefaultColumnsDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
 				}
 				ReleasePointer<MSXML2::IXMLDOMNamedNodeMap>(am);
 			}
@@ -1051,7 +1048,6 @@ void Explorerplusplus::SaveStateToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::I
 	CDestroyFilesDialog::GetClassInstance().SaveXMLSettings(pXMLDom,pe);
 
 	CSetFileAttributesDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
-	CSetDefaultColumnsDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
 
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pe);
 	pRoot->appendChild(pe,NULL);

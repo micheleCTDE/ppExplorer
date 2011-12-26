@@ -5,7 +5,6 @@
 #include "../Helper/ShellHelper.h"
 #include "++Explorer.h"
 #include "DrivesToolbar.h"
-#include "SetDefaultColumnsDialog.h"
 
 
 void Explorerplusplus::ValidateLoadedSettings(void)
@@ -567,15 +566,6 @@ int Explorerplusplus::LookupColumnNameStringIndex(int iColumnId)
 	}
 
 	return 0;
-}
-
-void Explorerplusplus::OnSelectDefaultColumns()
-{
-	CSetDefaultColumnsDialog SetDefaultColumnsDialog(g_hLanguageModule,IDD_SETDEFAULTCOLUMNS,
-		m_hContainer,this,&m_RealFolderColumnList,&m_MyComputerColumnList,
-		&m_ControlPanelColumnList,&m_PrintersColumnList,
-		&m_NetworkConnectionsColumnList,&m_MyNetworkPlacesColumnList);
-	SetDefaultColumnsDialog.ShowModalDialog();
 }
 
 const std::list<Column_t>* Explorerplusplus::GetColumnsList(const int index) const
