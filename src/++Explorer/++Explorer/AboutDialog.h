@@ -7,7 +7,8 @@ class CAboutDialog : public CBaseDialog
 {
 public:
 
-	CAboutDialog(HINSTANCE hInstance,int iResource,HWND hParent);
+	static CAboutDialog& GetClassInstance();
+	static CAboutDialog& GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent);
 	~CAboutDialog();
 
 protected:
@@ -17,6 +18,10 @@ protected:
 	BOOL	OnClose();
 
 private:
+
+	CAboutDialog();
+	CAboutDialog(const CAboutDialog&);							// not defined
+	CAboutDialog& operator=(const CAboutDialog&);		// not defined
 
 	HICON	m_hIcon;
 };

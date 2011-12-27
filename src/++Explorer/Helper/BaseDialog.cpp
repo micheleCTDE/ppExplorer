@@ -165,17 +165,6 @@ CBaseDialog::CBaseDialog()
 	m_hDlg=NULL;
 }
 
-// MICHELE: to be removed when all dialogs have been converted
-CBaseDialog::CBaseDialog(HINSTANCE hInstance,int iResource,HWND hParent,bool bResizable)
-{
-	m_hInstance=hInstance;
-	m_iResource=iResource;
-	m_hParent=hParent;
-	m_bResizable=bResizable;
-	m_prd=NULL;
-	m_bShowingModelessDialog=FALSE;
-}
-
 CBaseDialog::~CBaseDialog()
 {
 	delete m_prd;

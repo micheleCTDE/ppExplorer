@@ -17,7 +17,6 @@ public:
 	};
 
 	CBaseDialog();
-	CBaseDialog(HINSTANCE hInstance,int iResource,HWND hParent,bool bResizable);  // MICHELE: to be removed when all dialogs have been converted
 	~CBaseDialog();
 
 	INT_PTR		ShowModalDialog();

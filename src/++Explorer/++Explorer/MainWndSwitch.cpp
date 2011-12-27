@@ -726,10 +726,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		break;
 
 		case IDM_HELP_ABOUT:
-		{
-			CAboutDialog AboutDialog(g_hLanguageModule,IDD_ABOUT,hwnd);
-			AboutDialog.ShowModalDialog();
-		}
+			CAboutDialog::GetClassInstance(g_hLanguageModule,IDD_ABOUT,hwnd).ShowModalDialog();
 		break;
 
 		case IDA_NEXTTAB:

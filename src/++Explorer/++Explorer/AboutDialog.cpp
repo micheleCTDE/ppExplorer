@@ -1,13 +1,25 @@
 #include "stdafx.h"
-#include "AboutDialog.h"
 #include "Version.h"
 #include "../Helper/Helper.h"
 #include "../Helper/Macros.h"
+#include "AboutDialog.h"
 #include "MainResource.h"
 
 
-CAboutDialog::CAboutDialog(HINSTANCE hInstance,int iResource,HWND hParent) :
-								CBaseDialog(hInstance,iResource,hParent,false)
+CAboutDialog& CAboutDialog::GetClassInstance()
+{
+	static CAboutDialog theInstance;
+	return theInstance;
+}
+
+CAboutDialog& CAboutDialog::GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent)
+{
+	CAboutDialog& ad=CAboutDialog::GetClassInstance();
+	ad.InitDialogParameters(hInstance,iResource,hParent,false);
+	return ad;
+}
+
+CAboutDialog::CAboutDialog()
 {
 }
 
@@ -41,9 +53,9 @@ BOOL CAboutDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 {
 	switch(LOWORD(wParam))
 	{
-	case IDOK:
-	case IDCANCEL:
-		EndDialog(m_hDlg,1);
+		case IDOK:
+		case IDCANCEL:
+			EndDialog(m_hDlg,1);
 		break;
 	}
 	return FALSE;
