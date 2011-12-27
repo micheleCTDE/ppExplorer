@@ -1005,63 +1005,52 @@ void Explorerplusplus::SetAllDefaultColumns(void)
 
 void Explorerplusplus::SetDefaultRealFolderColumns(std::list<Column_t> &Columns)
 {
-	Column_t tmpColumns[]={{CM_NAME,		TRUE,  DEFAULT_COLUMN_WIDTH},
-						   {CM_TYPE,		TRUE,  DEFAULT_COLUMN_WIDTH},
-						   {CM_SIZE,		TRUE,  DEFAULT_COLUMN_WIDTH},
-						   {CM_DATEMODIFIED,TRUE,  DEFAULT_COLUMN_WIDTH},
-						   {CM_ATTRIBUTES,	FALSE, DEFAULT_COLUMN_WIDTH},
-						   {CM_SHORTNAME,	FALSE, DEFAULT_COLUMN_WIDTH},
-						   {CM_OWNER,		FALSE, DEFAULT_COLUMN_WIDTH}};
-
+	Column_t tmpColumns[]={{CM_NAME,TRUE,DEFAULT_COLUMN_WIDTH},
+												 {CM_TYPE,TRUE,DEFAULT_COLUMN_WIDTH},
+												 {CM_SIZE,TRUE,DEFAULT_COLUMN_WIDTH},
+												 {CM_DATEMODIFIED,TRUE,DEFAULT_COLUMN_WIDTH},
+												 {CM_ATTRIBUTES,FALSE,DEFAULT_COLUMN_WIDTH},
+												 {CM_SHORTNAME,FALSE,DEFAULT_COLUMN_WIDTH},
+												 {CM_OWNER,FALSE,DEFAULT_COLUMN_WIDTH}};
 	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
 }
 
 void Explorerplusplus::SetDefaultControlPanelColumns(std::list<Column_t> &Columns)
 {
-	Column_t tmpColumns[]={{CM_NAME,		   TRUE, DEFAULT_COLUMN_WIDTH},
-						  {CM_VIRTUALCOMMENTS, TRUE, DEFAULT_COLUMN_WIDTH}};
-
+	Column_t tmpColumns[]={{CM_NAME,TRUE,DEFAULT_COLUMN_WIDTH}};
 	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
 }
 
 void Explorerplusplus::SetDefaultMyComputerColumns(std::list<Column_t> &Columns)
 {
-	Column_t tmpColumns[]={{CM_NAME,		TRUE,  DEFAULT_COLUMN_WIDTH},
-						   {CM_VIRTUALTYPE, TRUE,  DEFAULT_COLUMN_WIDTH},
-						   {CM_TOTALSIZE,   TRUE,  DEFAULT_COLUMN_WIDTH},
-						   {CM_FREESPACE,   TRUE,  DEFAULT_COLUMN_WIDTH},
-						   {CM_FILESYSTEM,  FALSE, DEFAULT_COLUMN_WIDTH}};
-
+	Column_t tmpColumns[]={{CM_NAME,TRUE, DEFAULT_COLUMN_WIDTH},
+												 {CM_VIRTUALTYPE,TRUE,DEFAULT_COLUMN_WIDTH},
+												 {CM_TOTALSIZE,TRUE,DEFAULT_COLUMN_WIDTH},
+												 {CM_FREESPACE,TRUE,DEFAULT_COLUMN_WIDTH},
+												 {CM_FILESYSTEM,FALSE,DEFAULT_COLUMN_WIDTH}};
 	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
 }
 
 void Explorerplusplus::SetDefaultPrintersColumns(std::list<Column_t> &Columns)
 {
-	Column_t tmpColumns[]={{CM_NAME,			   TRUE, DEFAULT_COLUMN_WIDTH},
-						   {CM_NUMPRINTERDOCUMENTS,TRUE, DEFAULT_COLUMN_WIDTH},
-						   {CM_PRINTERSTATUS,	   TRUE, DEFAULT_COLUMN_WIDTH},
-						   {CM_PRINTERCOMMENTS,	   TRUE, DEFAULT_COLUMN_WIDTH},
-						   {CM_PRINTERLOCATION,	   TRUE, DEFAULT_COLUMN_WIDTH},
-						   {CM_PRINTERMODEL,	   TRUE, DEFAULT_COLUMN_WIDTH}};
-
+	Column_t tmpColumns[]={{CM_NAME,TRUE,DEFAULT_COLUMN_WIDTH},
+												 {CM_NUMPRINTERDOCUMENTS,TRUE,DEFAULT_COLUMN_WIDTH},
+												 {CM_PRINTERSTATUS,TRUE,DEFAULT_COLUMN_WIDTH},
+												 {CM_PRINTERCOMMENTS,TRUE,DEFAULT_COLUMN_WIDTH},
+												 {CM_PRINTERLOCATION,TRUE,DEFAULT_COLUMN_WIDTH},
+												 {CM_PRINTERMODEL,TRUE,DEFAULT_COLUMN_WIDTH}};
 	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
 }
 
 void Explorerplusplus::SetDefaultNetworkConnectionsColumns(std::list<Column_t> &Columns)
 {
-	Column_t tmpColumns[]={{CM_NAME,				 TRUE,  DEFAULT_COLUMN_WIDTH},
-						   {CM_VIRTUALTYPE,			 TRUE,  DEFAULT_COLUMN_WIDTH},
-						   {CM_NETWORKADAPTER_STATUS,TRUE,  DEFAULT_COLUMN_WIDTH},
-						   {CM_OWNER,				 FALSE, DEFAULT_COLUMN_WIDTH}};
-
+	Column_t tmpColumns[]={{CM_NAME,TRUE,DEFAULT_COLUMN_WIDTH}};
 	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
 }
 
 void Explorerplusplus::SetDefaultMyNetworkPlacesColumns(std::list<Column_t> &Columns)
 {
-	Column_t tmpColumns[]={{CM_NAME,			TRUE, DEFAULT_COLUMN_WIDTH},
-						   {CM_VIRTUALCOMMENTS,	TRUE, DEFAULT_COLUMN_WIDTH}};
-
+	Column_t tmpColumns[]={{CM_NAME,TRUE,DEFAULT_COLUMN_WIDTH};
 	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
 }
 

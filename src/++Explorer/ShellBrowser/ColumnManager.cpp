@@ -35,10 +35,6 @@ void CShellBrowser::SetColumnData(int ColumnId,int iItem,int iColumnIndex)
 			SetOwnerColumnData(m_hListView,iItem,iColumnIndex);
 			break;
 
-		case CM_VIRTUALCOMMENTS:
-			SetControlPanelComments(iItem,iColumnIndex);
-			break;
-
 		case CM_VIRTUALTYPE:
 			SetVirtualTypeColumnData(iItem,iColumnIndex);
 			break;
@@ -73,10 +69,6 @@ void CShellBrowser::SetColumnData(int ColumnId,int iItem,int iColumnIndex)
 
 		case CM_PRINTERMODEL:
 			SetPrinterModelColumnData(iItem,iColumnIndex);
-			break;
-
-		case CM_NETWORKADAPTER_STATUS:
-			SetNetworkAdapterStatusColumnData(iItem,iColumnIndex);
 			break;
 	}
 }
@@ -512,24 +504,6 @@ int CShellBrowser::SetSummaryColumnData(HWND hListView,int iItem,int iColumn,DWO
 	return m_nTotalItems;
 }
 
-void CShellBrowser::SetControlPanelComments(int iItem,int iColumn)
-{
-	TCHAR	szInfoTip[512];
-	HRESULT	hr;
-
-	hr = RetrieveItemInfoTip(iItem,szInfoTip,SIZEOF_ARRAY(szInfoTip));
-
-	if(SUCCEEDED(hr))
-	{
-		ReplaceCharacters(szInfoTip,'\n',' ');
-		ListView_SetItemText(m_hListView,iItem,iColumn,szInfoTip);
-	}
-	else
-	{
-		ListView_SetItemText(m_hListView,iItem,iColumn,EMPTY_STRING);
-	}
-}
-
 void CShellBrowser::SetNumPrinterDocumentsColumnData(int iItem,int iColumn)
 {
 	HANDLE hPrinter;
@@ -744,24 +718,6 @@ void CShellBrowser::SetPrinterModelColumnData(int iItem,int iColumn)
 
 		ListView_SetItemText(m_hListView,iItem,iColumn,szNumJobs);
 	}
-}
-
-void CShellBrowser::SetNetworkAdapterStatusColumnData(int iItem,int iColumn)
-{
-	TCHAR szStatus[32] = EMPTY_STRING;
-	IP_ADAPTER_ADDRESSES *pAdapterAddresses = NULL;
-	UINT uStatusID = 0;
-	ULONG ulOutBufLen = 0;
-
-	GetAdaptersAddresses(AF_UNSPEC,0,NULL,NULL,&ulOutBufLen);
-	pAdapterAddresses = (IP_ADAPTER_ADDRESSES *)malloc(ulOutBufLen);
-	GetAdaptersAddresses(AF_UNSPEC,0,NULL,pAdapterAddresses,&ulOutBufLen);
-	free(pAdapterAddresses);
-
-	LoadString(m_hResourceModule,uStatusID,
-		szStatus,SIZEOF_ARRAY(szStatus));
-
-	ListView_SetItemText(m_hListView,iItem,iColumn,szStatus);
 }
 
 void CShellBrowser::PlaceColumns(void)

@@ -520,10 +520,6 @@ int Explorerplusplus::LookupColumnNameStringIndex(int iColumnId)
 		return IDS_COLUMN_NAME_OWNER;
 		break;
 
-	case CM_VIRTUALCOMMENTS:
-		return IDS_COLUMN_NAME_VIRTUALCOMMENTS;
-		break;
-
 	case CM_TOTALSIZE:
 		return IDS_COLUMN_NAME_TOTALSIZE;
 		break;
@@ -558,10 +554,6 @@ int Explorerplusplus::LookupColumnNameStringIndex(int iColumnId)
 
 	case CM_PRINTERMODEL:
 		return IDS_COLUMN_NAME_PRINTERMODEL;
-		break;
-
-	case CM_NETWORKADAPTER_STATUS:
-		return IDS_COLUMN_NAME_NETWORKADAPTER_STATUS;
 		break;
 	}
 

@@ -97,13 +97,11 @@ enum ColumnsNames
 	CM_FREESPACE						=9,
 	CM_FILESYSTEM						=10,
 	CM_VIRTUALTYPE					=11,
-	CM_VIRTUALCOMMENTS			=12,
 	CM_NUMPRINTERDOCUMENTS	=13,
 	CM_PRINTERSTATUS				=14,
 	CM_PRINTERCOMMENTS			=15,
 	CM_PRINTERLOCATION			=16,
-	CM_PRINTERMODEL					=17,
-	CM_NETWORKADAPTER_STATUS=18
+	CM_PRINTERMODEL					=17
 };
 
 enum SORT_MODES
@@ -406,13 +404,11 @@ private:
 	int					SetShortNameColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetOwnerColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetSummaryColumnData(HWND hListView,int iItem,int iColumn,DWORD dwPropertyType);
-	void				SetControlPanelComments(int iItem,int iColumn);
 	void				SetNumPrinterDocumentsColumnData(int iItem,int iColumn);
 	void				SetPrinterStatusColumnData(int iItem,int iColumn);
 	void				SetPrinterCommentsColumnData(int iItem,int iColumn);
 	void				SetPrinterLocationColumnData(int iItem,int iColumn);
 	void				SetPrinterModelColumnData(int iItem,int iColumn);
-	void				SetNetworkAdapterStatusColumnData(int iItem,int iColumn);
 
 	/* Directory altered support. */
 	void				OnFileActionAdded(TCHAR *szFileName);

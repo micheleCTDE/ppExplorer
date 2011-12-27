@@ -208,6 +208,7 @@ BOOL CSearchDialog::OnInitDialog()
 
 	m_ACBFilename.InitGUIParameters(m_hDlg,IDC_COMBO_NAME);
 	m_ACBDirectory.InitGUIParameters(m_hDlg,IDC_COMBO_DIRECTORY);
+	m_ACBDirectory.SetEditText(m_szSearchDirectory);
 
 	m_ACBFilename.SetFocusOnControl();
 
