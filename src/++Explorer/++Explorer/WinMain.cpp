@@ -6,122 +6,19 @@
 #include <atlconv.h>
 #include "SearchDialog.h"
 
-typedef BOOL (WINAPI *MINIDUMPWRITEDUMP)(
-	HANDLE hProcee,DWORD ProcessId,HANDLE hFile,MINIDUMP_TYPE DumpType,
-	PMINIDUMP_EXCEPTION_INFORMATION ExceptionParam,
-	PMINIDUMP_USER_STREAM_INFORMATION UserStreamParam,
-	PMINIDUMP_CALLBACK_INFORMATION CallbackParam);
+typedef BOOL (WINAPI *MINIDUMPWRITEDUMP)(HANDLE hProcee,DWORD ProcessId,HANDLE hFile,MINIDUMP_TYPE DumpType,
+	PMINIDUMP_EXCEPTION_INFORMATION ExceptionParam,PMINIDUMP_USER_STREAM_INFORMATION UserStreamParam,PMINIDUMP_CALLBACK_INFORMATION CallbackParam);
 
-BOOL ProcessCommandLine(TCHAR *pCommandLine);
-void ShowUsage(void);
-void ClearRegistrySettings(void);
 LONG WINAPI MyUnhandledExceptionFilter(struct _EXCEPTION_POINTERS *pExceptionInfo);
 
 extern LRESULT CALLBACK WndProcStub(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
 
-DWORD dwControlClasses = ICC_BAR_CLASSES|ICC_COOL_CLASSES|
-	ICC_LISTVIEW_CLASSES|ICC_USEREX_CLASSES|ICC_STANDARD_CLASSES|
-	ICC_LINK_CLASS;
-std::list<std::wstring> g_TabDirs;
+DWORD dwControlClasses=ICC_BAR_CLASSES|ICC_COOL_CLASSES|ICC_LISTVIEW_CLASSES|ICC_USEREX_CLASSES|ICC_STANDARD_CLASSES|ICC_LINK_CLASS;
 
 /* Search and options dialogs. */
 HWND g_hwndOptions;
 
 HINSTANCE g_hLanguageModule;
-
-BOOL ProcessCommandLine(TCHAR *pCommandLine)
-{
-	TCHAR szPath[MAX_PATH];
-	TCHAR *pszCommandLine = NULL;
-	BOOL bExit = FALSE;
-
-	g_TabDirs.clear();
-
-	/* The first token will just be the executable name,
-	and can be ignored. */
-	pszCommandLine = GetToken(pCommandLine,szPath,0);
-
-	while((pszCommandLine = GetToken(pszCommandLine,szPath,0)) != NULL)
-	{
-		/* Check to see if the user has requested the help page. */
-		if(StrCmp(szPath,_T("/?")) == 0)
-		{
-			/* Show program usage information and then exit. */
-			ShowUsage();
-
-			bExit = TRUE;
-		}
-
-		if(lstrcmp(szPath,_T("-clear_settings")) == 0)
-		{
-			ClearRegistrySettings();
-		}
-		else if(wcsncmp(szPath,_T("."),1) == 0 ||
-			    wcsncmp(szPath,_T(".."),2) == 0)
-		{
-			TCHAR szCurrentDirectory[MAX_PATH];
-			TCHAR szParsingPath[MAX_PATH];
-			TCHAR szCanonizedPath[MAX_PATH];
-
-			GetCurrentDirectory(SIZEOF_ARRAY(szCurrentDirectory),szCurrentDirectory);
-
-			/* To handle folders and drives correctly, we need to check when to add a 
-			   backslash to the path. For example
-			   - c: drive     : "GetCurrentDirectory" returns "c:\"
-			   - c:\dir folder: "GetCurrentDirectory" returns "c:\dir" */
-			int cdlgh = lstrlen(szCurrentDirectory);
-			if(szCurrentDirectory[cdlgh-1]!='\\' && cdlgh < MAX_PATH)
-			{
-				szCurrentDirectory[cdlgh]='\\';
-				szCurrentDirectory[cdlgh+1]='\0';
-			}
-
-			StringCchCopy(szParsingPath,MAX_PATH,szCurrentDirectory);
-			StringCchCat(szParsingPath,MAX_PATH,szPath);
-
-			/* Canonicalizing the path will remove any "." and".." components. */
-			PathCanonicalize(szCanonizedPath,szParsingPath);
-
-			g_TabDirs.push_back(T2W(szCanonizedPath));
-		}
-		else
-		{
-			TCHAR szParsingPath[MAX_PATH];
-			TCHAR szCurrentDirectory[MAX_PATH];
-
-			GetCurrentProcessImageName(szCurrentDirectory,
-				SIZEOF_ARRAY(szCurrentDirectory));
-			PathRemoveFileSpec(szCurrentDirectory);
-
-			DecodePath(szPath,szCurrentDirectory,szParsingPath,SIZEOF_ARRAY(szParsingPath));
-			g_TabDirs.push_back(szParsingPath);
-		}
-	}
-
-	return bExit;
-}
-
-void ShowUsage(void)
-{
-	TCHAR UsageString[] = _T("Usage:\nexplorer++.exe dir1 dir2 ... dirN\n \
-where dir1 to dirN are the directories to \
-open.\n\ne.g. explorer++.exe C:\\ D:\\\nwill open the \
-directories C:\\ and D:\\, each in their own tabs\n\n\
-Virtual folders can be opened simply by \
-supplying their name:\n\
-e.g. explorer++.exe \"control panel\"\nwill open the \
-Control Panel\n");
-
-	MessageBox(NULL,UsageString,NExplorerplusplus::WINDOW_NAME,MB_OK);
-}
-
-void ClearRegistrySettings(void)
-{
-	if (SHDeleteKey(HKEY_CURRENT_USER,REG_MAIN_KEY)==ERROR_SUCCESS)
-		MessageBox(NULL,_T("Settings cleared successfully."),NExplorerplusplus::WINDOW_NAME,MB_OK);
-	else
-		MessageBox(NULL,_T("Settings could not be cleared."),NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING);
-}
 
 LONG WINAPI MyUnhandledExceptionFilter(struct _EXCEPTION_POINTERS *pExceptionInfo)
 {
@@ -197,60 +94,6 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 	ccEx.dwICC=dwControlClasses;
 	InitCommonControlsEx(&ccEx);
 	OleInitialize(NULL);
-
-	TCHAR *pCommandLine=GetCommandLine();
-	BOOL bExit=ProcessCommandLine(pCommandLine);
-
-	/* Can't open folders that are children of the control panel. If the command line only refers
-	to folders that are children of the control panel, pass those folders to Windows Explorer, then exit. */
-	if (g_TabDirs.size()>0)
-	{
-		LPITEMIDLIST pidlControlPanel;
-		if (SUCCEEDED(SHGetFolderLocation(NULL,CSIDL_CONTROLS,NULL,0,&pidlControlPanel)))
-		{
-			auto itr=g_TabDirs.begin();
-			while (itr!=g_TabDirs.end())
-			{
-				LPITEMIDLIST pidl;
-				BOOL bControlPanelChild=FALSE;
-				if (SUCCEEDED(GetIdlFromParsingName(itr->c_str(),&pidl)))
-				{
-					if(ILIsParent(pidlControlPanel,pidl,FALSE) && !CompareIdls(pidlControlPanel,pidl))
-						bControlPanelChild=TRUE;
-					else
-					{
-						if (VersionInfo.dwMajorVersion>=WINDOWS_VISTA_SEVEN_MAJORVERSION)
-						{
-							LPITEMIDLIST pidlControlPanelCategory;
-							if (SUCCEEDED(GetIdlFromParsingName(CONTROL_PANEL_CATEGORY_VIEW,&pidlControlPanelCategory)))
-							{
-								if(ILIsParent(pidlControlPanelCategory,pidl,FALSE) && !CompareIdls(pidlControlPanelCategory,pidl))
-									bControlPanelChild=TRUE;
-								CoTaskMemFree(pidlControlPanelCategory);
-							}
-						}
-					}
-					if (bControlPanelChild)
-					{
-						// This is a child of the control panel, so send it to Windows Explorer to open directly
-						TCHAR szExplorerPath[MAX_PATH];
-						MyExpandEnvironmentStrings(_T("%windir%\\explorer.exe"),szExplorerPath,SIZEOF_ARRAY(szExplorerPath));
-						ShellExecute(NULL,_T("open"),szExplorerPath,itr->c_str(),NULL,SW_SHOWNORMAL);
-						itr=g_TabDirs.erase(itr);
-					}
-					CoTaskMemFree(pidl);
-				}
-				if(!bControlPanelChild)
-					itr++;
-			}
-			if (g_TabDirs.size()==0)
-				bExit=TRUE;
-
-			CoTaskMemFree(pidlControlPanel);
-		}
-	}
-	if (bExit)
-		return 0;
 
 	HANDLE hMutex=CreateMutex(NULL,TRUE,_T("++Explorer"));
 

@@ -4,8 +4,6 @@
 #include "../Helper/ShellHelper.h"
 #include "++Explorer.h"
 
-extern std::list<std::wstring> g_TabDirs;
-
 DWORD ListViewStyles=WS_CHILD|WS_VISIBLE|WS_CLIPSIBLINGS|WS_CLIPCHILDREN|
 										 LVS_ICON|LVS_EDITLABELS|LVS_SHOWSELALWAYS|LVS_SHAREIMAGELISTS|
 										 LVS_AUTOARRANGE|WS_TABSTOP|LVS_ALIGNTOP;
@@ -833,30 +831,7 @@ void Explorerplusplus::MoveTabToNewWindow(const int iTab)
 
 HRESULT Explorerplusplus::RestoreTabs(CLoadSave *pLoadSave)
 {
-	int	nTabsCreated=0;
-	if (!g_TabDirs.empty())
-	{
-		for each (auto strDirectory in g_TabDirs)
-		{
-			TCHAR	szDirectory[MAX_PATH];
-			StringCchCopy(szDirectory,SIZEOF_ARRAY(szDirectory),strDirectory.c_str());
-
-			if (lstrcmp(strDirectory.c_str(),_T(".."))==0)
-			{
-				// Get the parent of the current directory, and browse to it
-				GetCurrentDirectory(SIZEOF_ARRAY(szDirectory),szDirectory);
-				PathRemoveFileSpec(szDirectory);
-			}
-			else if (lstrcmp(strDirectory.c_str(),_T("."))==0)
-				GetCurrentDirectory(SIZEOF_ARRAY(szDirectory),szDirectory);
-
-			if (CreateNewTab(szDirectory,NULL,TRUE,NULL)==S_OK)
-				nTabsCreated++;
-		}
-	}
-	else
-		nTabsCreated=pLoadSave->LoadPreviousTabs();
-
+	int nTabsCreated=pLoadSave->LoadPreviousTabs();
 	if (nTabsCreated==0)
 	{
 		if (CreateNewTab(EMPTY_STRING,NULL,TRUE,NULL)==S_OK)
@@ -865,10 +840,7 @@ HRESULT Explorerplusplus::RestoreTabs(CLoadSave *pLoadSave)
 			return E_FAIL;
 	}
 
-	/* Tabs created on startup will NOT have any automatic updates. The only thing that
-	needs to be done is to monitor each directory. The tab that is finally switched
-	to will have an associated update of window states. */
-	for (int i=0; i< nTabsCreated; i++)
+	for (int i=0; i<nTabsCreated; i++)
 	{
 		TC_ITEM tcItem;
 		tcItem.mask=TCIF_PARAM;
@@ -876,10 +848,8 @@ HRESULT Explorerplusplus::RestoreTabs(CLoadSave *pLoadSave)
 		HandleDirectoryMonitoring((int)tcItem.lParam);
 	}
 
-	// m_iLastSelectedTab is the tab that was selected when the	program was last closed
 	if (m_iLastSelectedTab<0 || m_iLastSelectedTab>=TabCtrl_GetItemCount(m_hTabCtrl))
 		m_iLastSelectedTab=0;
-
 	SelectTab(m_iLastSelectedTab,true);
 	return S_OK;
 }
