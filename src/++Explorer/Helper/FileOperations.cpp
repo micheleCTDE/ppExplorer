@@ -94,85 +94,52 @@ TCHAR *NFileOperations::BuildFilenameList(const std::list<std::wstring> &Filenam
 
 HRESULT CreateNewFolder(TCHAR *Directory,TCHAR *szNewFolderName,int cchMax)
 {
-	WIN32_FIND_DATA	wfd;
-	HANDLE			hFirstFile;
-	WCHAR			szLongPath[32768];
-	TCHAR			FolderName[32768];
-	BOOL			res;
-	int				i = 2;
-
-	if(Directory == NULL)
+	if (!Directory)
 		return E_INVALIDARG;
 
-	if(Directory[lstrlen(Directory) - 1] == '\\')
+	TCHAR	FolderName[MAX_PATH*10];
+	if (Directory[lstrlen(Directory)-1]=='\\')
 	{
-		/* DON'T add a backslash to a path that already has
-		one. Since it is assumed that ALL paths this function
-		handles may be longer than MAX_PATH, don't use any
-		of the Path* functions. */
-		StringCchPrintf(FolderName,SIZEOF_ARRAY(FolderName),
-			_T("%sNew Folder"),Directory);
+		/* DON'T add a backslash to a path that already has one. Since it is assumed that ALL paths this function
+		handles may be longer than MAX_PATH, don't use any of the Path* functions. */
+		StringCchPrintf(FolderName,SIZEOF_ARRAY(FolderName),_T("%sNew Folder"),Directory);
 	}
 	else
-	{
-		StringCchPrintf(FolderName,SIZEOF_ARRAY(FolderName),
-			_T("%s\\New Folder"),Directory);
-	}
+		StringCchPrintf(FolderName,SIZEOF_ARRAY(FolderName),_T("%s\\New Folder"),Directory);
 
-	if(PathIsUNC(FolderName))
-	{
-		StringCchPrintf(szLongPath,SIZEOF_ARRAY(szLongPath),
-			_T("\\\\?\\UNC\\%s"),&FolderName[2]);
-	}
+	TCHAR	szLongPath[MAX_PATH*10];
+	if (PathIsUNC(FolderName))
+		StringCchPrintf(szLongPath,SIZEOF_ARRAY(szLongPath),_T("\\\\?\\UNC\\%s"),&FolderName[2]);
 	else
-	{
-		StringCchPrintf(szLongPath,SIZEOF_ARRAY(szLongPath),
-			_T("\\\\?\\%s"),FolderName);
-	}
+		StringCchPrintf(szLongPath,SIZEOF_ARRAY(szLongPath),_T("\\\\?\\%s"),FolderName);
 
-	while((hFirstFile = FindFirstFile(szLongPath,&wfd))
-	!= INVALID_HANDLE_VALUE)
+	int	i=2;
+	WIN32_FIND_DATA	wfd;
+	HANDLE hFirstFile;
+	while ((hFirstFile=FindFirstFile(szLongPath,&wfd))!=INVALID_HANDLE_VALUE)
 	{
 		FindClose(hFirstFile);
 
-		if(Directory[lstrlen(Directory) - 1] == '\\')
+		if (Directory[lstrlen(Directory)-1]=='\\')
 		{
-			/* DON'T add a backslash to a path that already has
-			one. Since it is assumed that ALL paths this function
-			handles may be longer than MAX_PATH, don't use any
-			of the Path* functions. */
-			StringCchPrintf(FolderName,SIZEOF_ARRAY(FolderName),
-				_T("%sNew Folder (%d)"),Directory,i);
+			/* DON'T add a backslash to a path that already has one. Since it is assumed that ALL paths this function
+			handles may be longer than MAX_PATH, don't use any of the Path* functions. */
+			StringCchPrintf(FolderName,SIZEOF_ARRAY(FolderName),_T("%sNew Folder (%d)"),Directory,i);
 		}
 		else
-		{
-			StringCchPrintf(FolderName,SIZEOF_ARRAY(FolderName),
-				_T("%s\\New Folder (%d)"),Directory,i);
-		}
+			StringCchPrintf(FolderName,SIZEOF_ARRAY(FolderName),_T("%s\\New Folder (%d)"),Directory,i);
 
 		if(PathIsUNC(FolderName))
-		{
-			StringCchPrintf(szLongPath,SIZEOF_ARRAY(szLongPath),
-				_T("\\\\?\\UNC\\%s"),&FolderName[2]);
-		}
+			StringCchPrintf(szLongPath,SIZEOF_ARRAY(szLongPath),_T("\\\\?\\UNC\\%s"),&FolderName[2]);
 		else
-		{
-			StringCchPrintf(szLongPath,SIZEOF_ARRAY(szLongPath),
-				_T("\\\\?\\%s"),FolderName);
-		}
+			StringCchPrintf(szLongPath,SIZEOF_ARRAY(szLongPath),_T("\\\\?\\%s"),FolderName);
 
 		i++;
 	}
 
-	res = CreateDirectory(szLongPath,NULL);
-
-	if(!res)
-	{
+	if (!CreateDirectory(szLongPath,NULL))
 		return E_FAIL;
-	}
-
 	StringCchCopy(szNewFolderName,cchMax,FolderName);
-
 	return S_OK;
 }
 

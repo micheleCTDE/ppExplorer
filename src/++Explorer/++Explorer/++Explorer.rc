@@ -776,23 +776,10 @@ BEGIN
     IDS_FILERENAMEERROR     "The specified file could not be renamed. Please ensure that it is not in use."
     IDS_TOOLBAR_BACK        "Back"
     IDS_TOOLBAR_FORWARD     "Forward"
-END
-
-STRINGTABLE
-BEGIN
     IDS_TOOLBAR_SHOWCOMMANDPROMPT "Show Command Prompt"
     IDS_SEPARATOR           "Separator"
     IDS_TOOLBAR_APPLYFILTER "Apply filter"
-END
-
-STRINGTABLE
-BEGIN
     IDS_TOOLBAR_VIEWS       "Views"
-END
-
-STRINGTABLE
-BEGIN
-    IDS_NEWFOLDERERROR      "The folder could not be created. Please ensure you have sufficient privileges to create a new folder in this directory."
     IDS_BOOKMARKDLG_NAME    "Name"
     IDS_BOOKMARKDLG_LOCATION "Location"
     IDS_ERR_FILENAMEINVALID "A file name cannot contain any of the following characters:\n\t \\ / : * ? "" < > |"

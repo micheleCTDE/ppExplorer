@@ -20,18 +20,13 @@
 
 HRESULT CShellBrowser::BrowseFolder(TCHAR *szPath,UINT wFlags)
 {
-	LPITEMIDLIST pidlDirectory	= NULL;
-	HRESULT hr;
-
-	hr = GetIdlFromParsingName(szPath,&pidlDirectory);
-
-	if(SUCCEEDED(hr))
+	LPITEMIDLIST pidlDirectory;
+	HRESULT hr=GetIdlFromParsingName(szPath,&pidlDirectory);
+	if (SUCCEEDED(hr))
 	{
-		hr = BrowseFolder(pidlDirectory,wFlags);
-
+		hr=BrowseFolder(pidlDirectory,wFlags);
 		CoTaskMemFree(pidlDirectory);
 	}
-
 	return hr;
 }
 
@@ -327,72 +322,43 @@ void CShellBrowser::RemoveItem(int iItemInternal)
 
 HRESULT CShellBrowser::ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,BOOL *bStoreHistory)
 {
-	if((uFlags & SBSP_RELATIVE) == SBSP_RELATIVE)
+	if (uFlags & SBSP_RELATIVE)
 	{
-		LPITEMIDLIST	pidlComplete;
-
-		if(pidlDirectory == NULL)
+		if (!pidlDirectory)
 			return E_INVALIDARG;
-
-		/* This is a relative path. Add it on to the end of the current directory
-		name to get a fully qualified path. */
-		pidlComplete = ILCombine(m_pidlDirectory,*pidlDirectory);
-
-		*pidlDirectory = ILClone(pidlComplete);
-
+		LPITEMIDLIST pidlComplete=ILCombine(m_pidlDirectory,*pidlDirectory);
+		*pidlDirectory=ILClone(pidlComplete);
 		CoTaskMemFree(pidlComplete);
 	}
-	else if((uFlags & SBSP_PARENT) == SBSP_PARENT)
+	else if (uFlags & SBSP_PARENT)
+		GetVirtualParentPath(m_pidlDirectory,pidlDirectory);
+	else if (uFlags & SBSP_NAVIGATEBACK)
 	{
-		HRESULT hr;
-
-		hr = GetVirtualParentPath(m_pidlDirectory,pidlDirectory);
-	}
-	else if((uFlags & SBSP_NAVIGATEBACK) == SBSP_NAVIGATEBACK)
-	{
-		if(m_pHistoryManager->GetNumBackPathsStored() == 0)
+		if (m_pHistoryManager->GetNumBackPathsStored()==0)
 		{
 			SetFocus(m_hListView);
 			return E_FAIL;
 		}
-
-		/*Gets the path of the folder that was last visited.
-		Ignores the supplied Path argument.*/
-		*bStoreHistory		= FALSE;
-
-		*pidlDirectory = m_pHistoryManager->RetrieveAndValidateIdl(-1);
-	}
-	else if((uFlags & SBSP_NAVIGATEFORWARD) == SBSP_NAVIGATEFORWARD)
-	{
-		if(m_pHistoryManager->GetNumForwardPathsStored() == 0)
-		{
-			SetFocus(m_hListView);
-			return E_FAIL;
-		}
-
-		/*Gets the path of the folder that is 'forward' of
-		this one. Ignores the supplied Path argument.*/
-		*bStoreHistory		= FALSE;
-
-		*pidlDirectory = m_pHistoryManager->RetrieveAndValidateIdl(1);
-	}
-	else
-	{
-		/* Assume that SBSP_ABSOLUTE was passed. */
-		if(pidlDirectory == NULL)
-			return E_INVALIDARG;
-	}
-	
-	if((uFlags & SBSP_WRITENOHISTORY) == SBSP_WRITENOHISTORY)
-	{
-		/* Client has requested that the folder to be browsed to will have
-		no history item associated with it. */
 		*bStoreHistory=FALSE;
+		*pidlDirectory=m_pHistoryManager->RetrieveAndValidateIdl(-1);
 	}
-
+	else if (uFlags & SBSP_NAVIGATEFORWARD)
+	{
+		if (m_pHistoryManager->GetNumForwardPathsStored()==0)
+		{
+			SetFocus(m_hListView);
+			return E_FAIL;
+		}
+		*bStoreHistory=FALSE;
+		*pidlDirectory=m_pHistoryManager->RetrieveAndValidateIdl(1);
+	}
+	else if (!pidlDirectory)
+		return E_INVALIDARG;
+	
+	if (uFlags & SBSP_WRITENOHISTORY)
+		*bStoreHistory=FALSE;
 	if (!CheckIdl(*pidlDirectory))
 		return E_FAIL;
-
 	return S_OK;
 }
 

@@ -183,18 +183,14 @@ LRESULT CALLBACK CMyTreeView::OnNotify(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM l
 
 LRESULT CMyTreeView::OnSetCursor(void)
 {
-	/* If the "app starting" cursor needs
-	to be shown, return TRUE to prevent the
-	OS from automatically resetting the
-	cursor; else return FALSE to allow the
-	OS to set the default cursor. */
-	if(m_iProcessing > 0)
+	/* If the "app starting" cursor needs to be shown, return TRUE to prevent the OS from automatically resetting
+	the cursor; else return FALSE to allow the OS to set the default cursor. */
+	if (m_iProcessing>0)
 	{
 		SetCursor(LoadCursor(NULL,IDC_APPSTARTING));
 		return TRUE;
 	}
-
-	/* Set the cursor back to the default. */
+	// Set the cursor back to the default
 	SetCursor(LoadCursor(NULL,IDC_ARROW));
 	return FALSE;
 }
@@ -236,36 +232,26 @@ HTREEITEM CMyTreeView::AddRoot(void)
 		tvItem.lParam			= (LPARAM)iItemId;
 
 		tvis.hParent			= NULL;
-		tvis.hInsertAfter		= TVI_LAST;
+		tvis.hInsertAfter	= TVI_LAST;
 		tvis.itemex				= tvItem;
 
-		hDesktop = TreeView_InsertItem(m_hTreeView,&tvis);
-
-		if(hDesktop != NULL)
+		hDesktop=TreeView_InsertItem(m_hTreeView,&tvis);
+		if (hDesktop)
 		{
-			hr = SHGetDesktopFolder(&pDesktopFolder);
-
+			hr=SHGetDesktopFolder(&pDesktopFolder);
 			if(SUCCEEDED(hr))
 			{
 				AddDirectoryInternal(pDesktopFolder,pidl,hDesktop);
-
-				SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_EXPAND,
-					(LPARAM)hDesktop);
-
+				SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_EXPAND,(LPARAM)hDesktop);
 				pDesktopFolder->Release();
 			}
 		}
-
 		CoTaskMemFree(pidl);
 	}
-
 	return hDesktop;
 }
 
-/*
-* Adds all the folder objects within a directory to the
-* specified treeview control.
-*/
+
 HRESULT CMyTreeView::AddDirectory(HTREEITEM hParent,TCHAR *szParsingPath)
 {
 	LPITEMIDLIST	pidlDirectory = NULL;
@@ -446,7 +432,6 @@ void CALLBACK TVFindIconAPC(ULONG_PTR dwParam)
  - Drives
  - Virtual Items
  - Real Items
-
 Each set is ordered alphabetically. */
 int CALLBACK CompareItemsStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 {
@@ -502,8 +487,7 @@ int CALLBACK CMyTreeView::CompareItems(LPARAM lParam1,LPARAM lParam2)
 	}
 }
 
-void CMyTreeView::AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,
-																			 HTREEITEM hParent)
+void CMyTreeView::AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent)
 {
 	IEnumIDList		*pEnumIDList = NULL;
 	LPITEMIDLIST	pidl = NULL;
@@ -748,8 +732,7 @@ check whether the ancestor is the direct parent of the item, or if it is
 farther up the tree. If it is the direct parent, the item will simply be
 selected. If it isn't the direct parent, this procedure will repeat, except that
 the nearest ancestor is now the ancestor that was just expanded. */
-DWORD WINAPI CMyTreeView::Thread_AddDirectoryInternal(IShellFolder *pShellFolder,
-									LPITEMIDLIST pidlDirectory,HTREEITEM hParent)
+DWORD WINAPI CMyTreeView::Thread_AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent)
 {
 	TVITEMEX		tvItem;
 	TCHAR szDirectory[MAX_PATH];
@@ -1149,14 +1132,12 @@ HTREEITEM CMyTreeView::LocateExistingItem(LPITEMIDLIST pidlDirectory)
 
 HTREEITEM CMyTreeView::LocateItemInternal(LPITEMIDLIST pidlDirectory,BOOL bOnlyLocateExistingItem)
 {
-	HTREEITEM	hRoot;
-	HTREEITEM	hItem;
 	TVITEMEX	Item;
 	BOOL		bFound = FALSE;
 
 	/* Get the root of the tree (root of namespace). */
-	hRoot = TreeView_GetRoot(m_hTreeView);
-	hItem = hRoot;
+	HTREEITEM hRoot=TreeView_GetRoot(m_hTreeView);
+	HTREEITEM hItem=hRoot;
 
 	Item.mask		= TVIF_PARAM|TVIF_HANDLE;
 	Item.hItem		= hItem;
@@ -1310,8 +1291,7 @@ HTREEITEM CMyTreeView::LocateItemByPath(TCHAR *szItemPath,BOOL bExpand)
 	return hItem;
 }
 
-/* Locate an item which is a Desktop (sub)child, if visible.
-   Does not expand any item */
+// Locate an item which is a Desktop (sub)child, if visible. Does not expand any item
 HTREEITEM CMyTreeView::LocateItemOnDesktopTree(TCHAR *szFullFileName)
 {
 	HTREEITEM	hItem;
@@ -1327,9 +1307,7 @@ HTREEITEM CMyTreeView::LocateItemOnDesktopTree(TCHAR *szFullFileName)
 	bDesktop = IsDesktopSubChild(szFullFileName);
 
 	if (!bDesktop)
-	{
 		return NULL;
-	}
 
 	StringCchCopy(szFileName,SIZEOF_ARRAY(szFileName), szFullFileName);
 	
@@ -1337,43 +1315,34 @@ HTREEITEM CMyTreeView::LocateItemOnDesktopTree(TCHAR *szFullFileName)
 
 	pItemName = &szFileName[lstrlen(szDesktop)];
 
-	if(lstrlen(szFullFileName) > lstrlen(szDesktop))
-	{
+	if (lstrlen(szFullFileName)>lstrlen(szDesktop))
 		pItemName++;  // Skip the "\\" after the desktop folder name
-	}
 	
 	next_token = NULL;
 	pItemName = cstrtok_s(pItemName,_T("\\"),&next_token);
 
-	hItem = TreeView_GetRoot(m_hTreeView);
-
-	while(pItemName != NULL)
+	hItem=TreeView_GetRoot(m_hTreeView);
+	while (pItemName)
 	{
-		hItem = TreeView_GetChild(m_hTreeView,hItem);
-		bFound = FALSE;
+		hItem=TreeView_GetChild(m_hTreeView,hItem);
+		bFound=FALSE;
 
-		while(hItem != NULL && !bFound)
+		while (hItem!=NULL && !bFound)
 		{
-			tvItem.mask			= TVIF_TEXT;
-			tvItem.hItem		= hItem;
-			tvItem.pszText		= szCurrentItem;
-			tvItem.cchTextMax	= MAX_PATH;
+			tvItem.mask=TVIF_TEXT;
+			tvItem.hItem=hItem;
+			tvItem.pszText=szCurrentItem;
+			tvItem.cchTextMax=MAX_PATH;
 			TreeView_GetItem(m_hTreeView,&tvItem);
 
-			if(lstrcmp(szCurrentItem,pItemName) == 0)
-			{
-				bFound = TRUE;
-			}
+			if (lstrcmp(szCurrentItem,pItemName)==0)
+				bFound=TRUE;
 			else
-			{
-				hItem = TreeView_GetNextSibling(m_hTreeView,hItem);
-			}
+				hItem=TreeView_GetNextSibling(m_hTreeView,hItem);
 		}
 
-		if(!bFound)
-		{
+		if (!bFound)
 			return NULL;
-		}
 
 		// Item found, pass to sub-level
 		pItemName = cstrtok_s(next_token,_T("\\"),&next_token);
@@ -1683,7 +1652,6 @@ HRESULT CMyTreeView::InitializeDragDropHelpers(void)
 	return hr;
 }
 
-/* IUnknown interface members. */
 HRESULT __stdcall CMyTreeView::QueryInterface(REFIID iid, void **ppvObject)
 {
 	*ppvObject = NULL;
@@ -1842,18 +1810,6 @@ HRESULT CMyTreeView::OnBeginDrag(int iItemId,DragTypes_t DragType)
 	return hr;
 }
 
-void CMyTreeView::RefreshSelectedNode(void)
-{
-	HTREEITEM hSelection = TreeView_GetSelection(m_hTreeView);
-	RefreshNode(hSelection);
-}
-
-void CMyTreeView::RefreshNode(const TCHAR *pszParsingPath)
-{
-	HTREEITEM hItem = LocateItem(pszParsingPath);
-	RefreshNode(hItem);
-}
-
 void CMyTreeView::RefreshNode(HTREEITEM hItem)
 {
 	TVITEMEX  tvItem;
@@ -1949,19 +1905,9 @@ void CMyTreeView::ToggleNode(HTREEITEM hItem)
 	SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)TRUE,(LPARAM)NULL);
 }
 
-void CMyTreeView::SelectPreviousItem(void)
-{
-	SelectItemRelativePos(-1);
-}
-
-void CMyTreeView::SelectNextItem(void)
-{
-	SelectItemRelativePos(1);
-}
-
 void CMyTreeView::SelectItemRelativePos(const int iPosition)
 {
-	if(iPosition == 0)
+	if (!iPosition)
 		return;
 
 	HTREEITEM hSelection = TreeView_GetSelection(m_hTreeView);
@@ -1969,34 +1915,28 @@ void CMyTreeView::SelectItemRelativePos(const int iPosition)
 	if(hSelection != NULL)
 	{
 		HTREEITEM hSibling;
-
-		if(iPosition >= 0)
+		if (iPosition>=0)
 		{
 			// Move forward
-			for(int i = iPosition;i > 0; i--)
+			for (int i=iPosition; i>0; i--)
 			{
-				hSibling = TreeView_GetNextVisible(m_hTreeView,hSelection);
-
-				if(hSibling == NULL)
+				hSibling=TreeView_GetNextVisible(m_hTreeView,hSelection);
+				if (!hSibling)
 					break;
-
-				hSelection = hSibling;
+				hSelection=hSibling;
 			}
 		}
 		else
 		{
 			// Move backward
-			for(int i = -iPosition;i > 0; i--)
+			for (int i=-iPosition; i>0; i--)
 			{
-				hSibling = TreeView_GetPrevVisible(m_hTreeView,hSelection);
-
-				if(hSibling == NULL)
+				hSibling=TreeView_GetPrevVisible(m_hTreeView,hSelection);
+				if (!hSibling)
 					break;
-
-				hSelection = hSibling;
+				hSelection=hSibling;
 			}
 		}
-
 		TreeView_SelectItem(m_hTreeView,hSelection);
 	}
 }
@@ -2016,10 +1956,7 @@ TVHITTESTINFO CMyTreeView::GetHitItem()
 	TreeView_HitTest(m_hTreeView,&tvht);
 
 	if (!(tvht.flags & TVHT_ONITEM))
-	{
-		// No item was hit
-		tvht.hItem=NULL;
-	}
+		tvht.hItem=NULL;	// No item was hit
 
 	tvht.pt=pCursor;  // Restore previous coordinates for display
 	return tvht;

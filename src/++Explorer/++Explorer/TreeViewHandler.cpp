@@ -10,12 +10,10 @@
 
 LRESULT CALLBACK TreeViewEditProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
 
-/* Used to keep track of which item was selected in
-the treeview control. */
+// Used to keep track of which item was selected in the treeview control
 HTREEITEM	g_NewSelectionItem;
 
-LRESULT CALLBACK TreeViewSubclassStub(HWND hwnd,UINT uMsg,
-WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
+LRESULT CALLBACK TreeViewSubclassStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
 	Explorerplusplus *pContainer=(Explorerplusplus *)dwRefData;
 	return pContainer->TreeViewSubclass(hwnd,uMsg,wParam,lParam);
@@ -129,12 +127,9 @@ void Explorerplusplus::OnTreeViewRightClick(WPARAM wParam,LPARAM lParam)
 
 	hPrevItem = TreeView_GetSelection(m_hTreeView);
 	TreeView_SelectItem(m_hTreeView,hItem);
-	pidl = m_pMyTreeView->BuildPath(hItem);
-
-	hr = SHBindToParent(pidl,IID_IShellFolder,(void **)&pShellParentFolder,
-	(LPCITEMIDLIST *)&pidlRelative);
-
-	if(SUCCEEDED(hr))
+	pidl=m_pMyTreeView->BuildPath(hItem);
+	hr=SHBindToParent(pidl,IID_IShellFolder,(void **)&pShellParentFolder,(LPCITEMIDLIST *)&pidlRelative);
+	if (SUCCEEDED(hr))
 	{
 		HTREEITEM hParent=TreeView_GetParent(m_hTreeView,hItem);
 		/* If we right-click on the "Desktop" item in the treeview, there is no parent. In such case,
@@ -169,7 +164,6 @@ void Explorerplusplus::OnTreeViewRightClick(WPARAM wParam,LPARAM lParam)
 	CoTaskMemFree(pidl);
 }
 
-// Shows the properties dialog for the currently selected treeview item
 void Explorerplusplus::OnTreeViewShowFileProperties(void)
 {
 	HTREEITEM hItem = TreeView_GetSelection(m_hTreeView);
@@ -338,18 +332,11 @@ void Explorerplusplus::OnTreeViewCopy(BOOL bCopy)
 
 void Explorerplusplus::OnTreeViewHolderWindowTimer(void)
 {
-	LPITEMIDLIST	pidlDirectory = NULL;
-	LPITEMIDLIST	pidlCurrentDirectory = NULL;
-
-	pidlDirectory = m_pMyTreeView->BuildPath(g_NewSelectionItem);
-
-	pidlCurrentDirectory = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-
+	LPITEMIDLIST pidlDirectory=m_pMyTreeView->BuildPath(g_NewSelectionItem);
+	LPITEMIDLIST pidlCurrentDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 	if (!m_bSelectingTreeViewDirectory && !m_bTreeViewRightClick && !CompareIdls(pidlDirectory,pidlCurrentDirectory))
 		BrowseFolder(pidlDirectory,SBSP_SAMEBROWSER);
-
 	CoTaskMemFree(pidlDirectory);
-
 	KillTimer(m_hHolder,0);
 }
 
@@ -429,57 +416,52 @@ int Explorerplusplus::OnTreeViewEndLabelEdit(LPARAM lParam)
 
 LRESULT Explorerplusplus::OnTreeViewKeyDown(LPARAM lParam)
 {
-	NMTVKEYDOWN	*nmtvkd = NULL;
-
-	nmtvkd = (NMTVKEYDOWN *)lParam;
-
-	switch(nmtvkd->wVKey)
+	NMTVKEYDOWN	*nmtvkd=(NMTVKEYDOWN *)lParam;
+	switch (nmtvkd->wVKey)
 	{
-	case VK_DELETE:
-		OnTreeViewFileDelete();
+		case VK_DELETE:
+			OnTreeViewFileDelete();
 		break;
 
-	case 'C':
-		if((GetKeyState(VK_CONTROL) & 0x80) &&
-			!(GetKeyState(VK_SHIFT) & 0x80) &&
-			!(GetKeyState(VK_MENU) & 0x80))
-			OnTreeViewCopy(TRUE);
+		case 'C':
+			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && (GetKeyState(VK_MENU) & 0x80))
+				OnTreeViewCopy(TRUE);
 		break;
 
-	case 'V':
-		if((GetKeyState(VK_CONTROL) & 0x80) &&
-			!(GetKeyState(VK_SHIFT) & 0x80) &&
-			!(GetKeyState(VK_MENU) & 0x80))
-			OnTreeViewPaste();
+		case 'V':
+			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
+				OnTreeViewPaste();
 		break;
 
-	case 'X':
-		if((GetKeyState(VK_CONTROL) & 0x80) &&
-			!(GetKeyState(VK_SHIFT) & 0x80) &&
-			!(GetKeyState(VK_MENU) & 0x80))
-			OnTreeViewCopy(FALSE);
+		case 'X':
+			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
+				OnTreeViewCopy(FALSE);
+		break;
+
+		case VK_BACK:
+			if (GetKeyState(VK_CONTROL) & 0x80)
+				NavigateToTreeRoot();
+			/* MICHELE : for some reason VK_BACK nel treeview funziona gia'. Se si usa NavigateUp(), si sale di due livelli.
+			             Da capire perche'.
+			else
+				NavigateUp();*/
 		break;
 	}
 
-	/* If the ctrl key is down, this key sequence
-	is likely a modifier. Stop any other pressed
-	key from been used in an incremental search. */
-	if(GetKeyState(VK_CONTROL) & 0x80)
+	// If the ctrl key is down, this key sequence is likely a modifier. Stop any other pressed key from been used in an incremental search
+	if (GetKeyState(VK_CONTROL) & 0x80)
 		return 1;
 
 	return 0;
 }
 
-LRESULT CALLBACK TreeViewHolderProcStub(HWND hwnd,UINT uMsg,
-WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
+LRESULT CALLBACK TreeViewHolderProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
-	Explorerplusplus *pContainer = (Explorerplusplus *)dwRefData;
-
+	Explorerplusplus *pContainer=(Explorerplusplus*)dwRefData;
 	return pContainer->TreeViewHolderProc(hwnd,uMsg,wParam,lParam);
 }
 
-LRESULT CALLBACK Explorerplusplus::TreeViewHolderProc(HWND hwnd,
-UINT msg,WPARAM wParam,LPARAM lParam)
+LRESULT CALLBACK Explorerplusplus::TreeViewHolderProc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam)
 {
 	switch(msg)
 	{
@@ -491,7 +473,6 @@ UINT msg,WPARAM wParam,LPARAM lParam)
 		OnTreeViewHolderWindowTimer();
 		break;
 	}
-
 	return DefSubclassProc(hwnd,msg,wParam,lParam);
 }
 
@@ -603,11 +584,9 @@ void Explorerplusplus::OnTreeViewPaste(void)
 	}
 }
 
-LRESULT CALLBACK TreeViewEditProcStub(HWND hwnd,UINT uMsg,
-WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
+LRESULT CALLBACK TreeViewEditProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
-	Explorerplusplus *pContainer = (Explorerplusplus *)dwRefData;
-
+	Explorerplusplus *pContainer=(Explorerplusplus*)dwRefData;
 	return pContainer->TreeViewEditProc(hwnd,uMsg,wParam,lParam);
 }
 
@@ -736,11 +715,9 @@ void Explorerplusplus::HandleTreeViewSelection(void)
 			// The only case to handle is when the treeview selection is changed by browsing using the listview
 			if (TreeView_GetSelection(m_hTreeView)!=hItem)
 				m_bSelectingTreeViewDirectory=true;
-
 			SendMessage(m_hTreeView,TVM_SELECTITEM,(WPARAM)TVGN_CARET,(LPARAM)hItem);
 		}
 	}
-
 	CoTaskMemFree(pidlDirectory);
 }
 

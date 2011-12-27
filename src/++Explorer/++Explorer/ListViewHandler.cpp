@@ -326,61 +326,53 @@ LRESULT Explorerplusplus::OnListViewKeyDown(LPARAM lParam)
 	{
 		case VK_RETURN:
 			OpenAllSelectedItems();
-			break;
+		break;
 
 		case VK_DELETE:
 			OnListViewFileDelete();
-			break;
+		break;
 
 		case VK_BACK:
 			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
-			{
-				LPITEMIDLIST pidl=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-				TCHAR szRoot[MAX_PATH];
-				GetDisplayName(pidl,szRoot,SHGDN_FORPARSING);
-				PathStripToRoot(szRoot);
-				BrowseFolder(szRoot,SBSP_ABSOLUTE|SBSP_SAMEBROWSER);
-				CoTaskMemFree(pidl);
-			}
+				NavigateToTreeRoot();
 			else
-				OnNavigateUp();
-			break;
+				NavigateUp();
+		break;
 
 		case 'A':
-			if((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
+			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
 			{
 				m_bCountingUp=TRUE;
 				NListView::SelectAllItems(m_hActiveListView,true);
 				SetFocus(m_hActiveListView);
 			}
-			break;
-
-		case 'C':
-			if((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
-				OnListViewCopy(TRUE);
-			break;
+		break;
 
 		case 'E':
-			if((GetKeyState(VK_CONTROL) & 0x80) && (GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
+			if ((GetKeyState(VK_CONTROL) & 0x80) && (GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
 			{
 				m_bInverted=TRUE;
 				m_nSelectedOnInvert=m_nSelected;
 				NListView::InvertSelection(m_hActiveListView);
 				SetFocus(m_hActiveListView);
 			}
-			break;
-
-		case 'V':
-			if((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
-				OnListViewPaste();
-			break;
+		break;
 
 		case 'X':
 			if((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
 				OnListViewCopy(FALSE);
-			break;
-	}
+		break;
 
+		case 'C':
+			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
+				OnListViewCopy(TRUE);
+		break;
+
+		case 'V':
+			if((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
+				OnListViewPaste();
+		break;
+	}
 	return 0;
 }
 
@@ -1112,7 +1104,7 @@ void Explorerplusplus::OnListViewFileDelete(void)
 
 void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)
 {
-	if(nmhdr->hwndFrom == m_hActiveListView)
+	if (nmhdr->hwndFrom==m_hActiveListView)
 	{
 		DWORD dwPos=GetMessagePos();
 
@@ -1133,30 +1125,18 @@ void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)
 				CoTaskMemFree(pidlDirectory);
 			}
 			else if(GetKeyState(VK_CONTROL) & 0x80)
-			{
-				/* Open the item in a new tab. */
-				OpenListViewItem(ht.iItem,true,false);
-			}
+				OpenListViewItem(ht.iItem,true,false);	// Open the item in a new tab
 			else if(GetKeyState(VK_SHIFT) & 0x80)
-			{
-				/* Open the item in a new window. */
-				OpenListViewItem(ht.iItem,false,true);
-			}
+				OpenListViewItem(ht.iItem,false,true);  // Open the item in a new window
 			else
-			{
 				OpenListViewItem(ht.iItem,false,false);
-			}
 		}
 		else if (ht.flags==LVHT_NOWHERE)
 		{
-			if(GetKeyState(VK_CONTROL) & 0x80)
-			{	// CTRL+DBLCLK on empty area selects all items
-				NListView::SelectAllItems(m_hActiveListView,true);
-			}
+			if (GetKeyState(VK_CONTROL) & 0x80)
+				NavigateToTreeRoot();
 			else
-			{
-				OnNavigateUp();
-			}
+				NavigateUp();
 		}
 	}
 }

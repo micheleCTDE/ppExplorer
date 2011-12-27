@@ -585,21 +585,16 @@ int Explorerplusplus::OnClose(void)
 
 void Explorerplusplus::OnDirChanged(int iTabId)
 {
-	m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(m_CurrentDirectory),
-		m_CurrentDirectory);
+	m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(m_CurrentDirectory),m_CurrentDirectory);
 	SetCurrentDirectory(m_CurrentDirectory);
 
 	HandleDirectoryMonitoring(iTabId);
-
 	UpdateArrangeMenuItems();
-
 	m_nSelected = 0;
 
 	/* Set the focus back to the first item. */
 	ListView_SetItemState(m_hActiveListView,0,LVIS_FOCUSED,LVIS_FOCUSED);
-
 	UpdateWindowStates();
-
 	SetTabIcon();
 }
 
@@ -942,48 +937,30 @@ HRESULT Explorerplusplus::BrowseFolder(const TCHAR *szPath,UINT wFlags)
 	return BrowseFolder(szPath,wFlags,FALSE,FALSE,FALSE);
 }
 
-HRESULT Explorerplusplus::BrowseFolder(const TCHAR *szPath,UINT wFlags,BOOL bOpenInNewTab,
-																			 BOOL bSwitchToNewTab,BOOL bOpenInNewWindow)
+HRESULT Explorerplusplus::BrowseFolder(const TCHAR *szPath,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow)
 {
-	LPITEMIDLIST	pidl = NULL;
-	HRESULT			hr = S_FALSE;
-
-	/* Doesn't matter if we can't get the pidl here, as some paths will be relative, 
-	or will be filled by the shellbrowser (e.g. when browsing back/forward) */
-	hr = GetIdlFromParsingName(szPath,&pidl);
-
+	// Doesn't matter if we can't get the pidl here, as some paths will be relative, or will be filled by the shellbrowser
+	LPITEMIDLIST pidl=NULL;
+	HRESULT hr=GetIdlFromParsingName(szPath,&pidl);
 	BrowseFolder(pidl,wFlags,bOpenInNewTab,bSwitchToNewTab,bOpenInNewWindow);
-
-	if(SUCCEEDED(hr))
-	{
+	if (SUCCEEDED(hr))
 		CoTaskMemFree(pidl);
-	}
-
 	return hr;
 }
 
-/* ALL calls to browse a folder in the current tab MUST
-pass through this function. This ensures that tabs that
-have their addresses locked will not change directory. */
 HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 {
 	HRESULT hr=m_pActiveShellBrowser->BrowseFolder(pidlDirectory,wFlags);
-
 	if (SUCCEEDED(hr))
-	{
 		OnDirChanged(m_iCurrTabId);
-	}
-
 	return hr;
 }
 
-HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,BOOL bOpenInNewTab,
-																			 BOOL bSwitchToNewTab,BOOL bOpenInNewWindow)
+HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow)
 {
-	HRESULT hr = E_FAIL;
-	int iTabObjectIndex = -1;
-
-	if(bOpenInNewWindow)
+	HRESULT hr=E_FAIL;
+	int iTabObjectIndex=-1;
+	if (bOpenInNewWindow)
 	{
 		/* Create a new instance of this program, with the
 		specified path as an argument. */
@@ -1014,14 +991,11 @@ HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,BO
 			iTabObjectIndex=m_iCurrTabId;
 		}
 		else
-		{
 			hr=CreateNewTab(pidlDirectory,NULL,bSwitchToNewTab,&iTabObjectIndex);
-		}
 
 		if(SUCCEEDED(hr))
 			OnDirChanged(iTabObjectIndex);
 	}
-
 	return hr;
 }
 
@@ -1123,33 +1097,20 @@ void Explorerplusplus::OnLockToolbars(void)
 
 void Explorerplusplus::OnCreateNewFolder(void)
 {
-	TCHAR			szNewFolderName[32768];
-	LPITEMIDLIST	pidlItem = NULL;
-	HRESULT			hr;
-
-	hr = CreateNewFolder(m_CurrentDirectory,szNewFolderName,SIZEOF_ARRAY(szNewFolderName));
-
-	if(SUCCEEDED(hr))
+	TCHAR szNewFolderName[MAX_PATH*10];
+	if (SUCCEEDED(CreateNewFolder(m_CurrentDirectory,szNewFolderName,SIZEOF_ARRAY(szNewFolderName))))
 	{
-		m_bCountingDown = TRUE;
+		m_bCountingDown=TRUE;
 		NListView::SelectAllItems(m_hActiveListView,false);
 		SetFocus(m_hActiveListView);
 
+		LPITEMIDLIST pidlItem;
 		GetIdlFromParsingName(szNewFolderName,&pidlItem);
 		m_pActiveShellBrowser->QueueRename((LPITEMIDLIST)pidlItem);
-
 		CoTaskMemFree(pidlItem);
 	}
 	else
-	{
-		TCHAR	szTemp[512];
-
-		LoadString(g_hLanguageModule,IDS_NEWFOLDERERROR,szTemp,
-		SIZEOF_ARRAY(szTemp));
-
-		MessageBox(m_hContainer,szTemp,NExplorerplusplus::WINDOW_NAME,
-			MB_ICONERROR|MB_OK);
-	}
+		MessageBox(m_hContainer,_T("The folder could not be created"),NExplorerplusplus::WINDOW_NAME,MB_ICONERROR|MB_OK);
 }
 
 void Explorerplusplus::OnAppCommand(WPARAM wParam,LPARAM lParam)
@@ -1167,15 +1128,9 @@ void Explorerplusplus::OnAppCommand(WPARAM wParam,LPARAM lParam)
 		OnBrowseForward();
 		break;
 
-	case APPCOMMAND_BROWSER_FAVORITES:
-		break;
-
 	case APPCOMMAND_BROWSER_REFRESH:
 		SendMessage(m_hContainer,WM_CANCELMODE,0,0);
 		OnRefresh();
-		break;
-
-	case APPCOMMAND_BROWSER_SEARCH:
 		break;
 
 	case APPCOMMAND_CLOSE:
@@ -1191,21 +1146,12 @@ void Explorerplusplus::OnAppCommand(WPARAM wParam,LPARAM lParam)
 		OnCopy(FALSE);
 		break;
 
-	case APPCOMMAND_HELP:
-		break;
-
-	case APPCOMMAND_NEW:
-		break;
-
 	case APPCOMMAND_PASTE:
 		OnPaste();
 		break;
 
 	case APPCOMMAND_UNDO:
 		m_FileActionHandler.Undo();
-		break;
-
-	case APPCOMMAND_REDO:
 		break;
 	}
 }
@@ -1488,13 +1434,21 @@ void Explorerplusplus::OnSortBy(const int iSortMode)
 	m_pShellBrowser[m_iCurrTabId]->SortFolder(iSortMode);
 }
 
-void Explorerplusplus::OnNavigateUp(void)
+void Explorerplusplus::NavigateUp(void)
 {
 	TCHAR szDirectory[MAX_PATH];
 	m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(szDirectory),szDirectory);
 	PathStripPath(szDirectory);
 	BrowseFolder(EMPTY_STRING,SBSP_PARENT|SBSP_SAMEBROWSER);
 	m_pActiveShellBrowser->SelectFiles(szDirectory);
+}
+
+void Explorerplusplus::NavigateToTreeRoot(void)
+{
+	HTREEITEM hItem=m_pMyTreeView->GetRoot();
+	LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(hItem);
+	BrowseFolder(pidl,SBSP_ABSOLUTE|SBSP_SAMEBROWSER);
+	CoTaskMemFree(pidl);
 }
 
 void Explorerplusplus::SaveAllSettings(void)

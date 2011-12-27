@@ -666,10 +666,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnBrowseForward();
 		break;
 
-		case IDM_GO_UPONELEVEL:
-			OnNavigateUp();
-		break;
-
 		case IDM_GO_CONTROLPANEL:
 			GotoFolder(CSIDL_CONTROLS);
 		break;

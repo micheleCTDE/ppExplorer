@@ -27,6 +27,8 @@ public:
 
 	// User functions
 	LRESULT CALLBACK	TreeViewProc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam);
+	DWORD WINAPI			Thread_AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
+	DWORD WINAPI			Thread_SubFolders(LPVOID pParam);
 	HRESULT				AddDirectory(HTREEITEM hParent,TCHAR *szParsingPath);
 	HRESULT				AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory);
 	void					AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
@@ -34,6 +36,7 @@ public:
 	int CALLBACK	CompareItems(LPARAM lParam1,LPARAM lParam2);
 	void					EraseItems(HTREEITEM hParent);
 	TVHITTESTINFO	GetHitItem();
+	inline HTREEITEM GetRoot() const;
 	HTREEITEM			LocateDeletedItem(IN TCHAR *szFullFileName);
 	HTREEITEM			LocateItem(const TCHAR *szParsingPath);
 	HTREEITEM			LocateItem(LPITEMIDLIST pidlDirectory);
@@ -42,14 +45,9 @@ public:
 	void					MonitorDrivePublic(TCHAR *szDrive);
 	void					RefreshAllIcons(void);
 	void					RefreshNode(HTREEITEM hItem);
-	void					RefreshNode(const TCHAR *pszParsingPath);
-	void					RefreshSelectedNode(void);
+	inline void		RefreshSelectedNode(void);
 	void					RefreshTree(void);
-	void					SelectPreviousItem(void);
-	void					SelectNextItem(void);
 	void					SelectItemRelativePos(const int iPosition);
-	DWORD WINAPI	Thread_AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
-	DWORD WINAPI	Thread_SubFolders(LPVOID pParam);
 	void					ToggleNode(HTREEITEM hItem);
 	void					ToggleNode(const TCHAR *pszParsingPath);
 	void					ToggleSelectedNode(void);
@@ -206,5 +204,19 @@ typedef struct
 
 // Map of all treeviews
 extern std::unordered_map<HWND,CMyTreeView*> g_Trees;
+
+
+// ----- Inline functions definition -----
+inline HTREEITEM CMyTreeView::GetRoot() const
+{
+	return TreeView_GetRoot(m_hTreeView);
+}
+
+inline void CMyTreeView::RefreshSelectedNode(void)
+{
+	HTREEITEM hSelection=TreeView_GetSelection(m_hTreeView);
+	RefreshNode(hSelection);
+}
+
 
 #endif

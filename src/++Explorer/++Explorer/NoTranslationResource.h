@@ -18,7 +18,6 @@
 #define IDM_EDIT_SELECTNONE             40076
 #define IDM_GO_BACK                     40093
 #define IDM_GO_FORWARD                  40094
-#define IDM_GO_UPONELEVEL               40095
 #define IDM_VIEW_REFRESH                40105
 #define IDA_NEXTTAB                     40123
 #define IDA_PREVIOUSTAB                 40125

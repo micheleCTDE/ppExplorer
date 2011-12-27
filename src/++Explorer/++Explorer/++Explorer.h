@@ -350,7 +350,8 @@ private:
 	void					OnIdaRClick(void);
 	LRESULT				OnCustomDraw(LPARAM lParam);
 	void					OnSortBy(const int iSortMode);
-	void					OnNavigateUp(void);
+	void					NavigateUp(void);
+	void					NavigateToTreeRoot(void);
 
 	/* ListView private message handlers. */
 	void					OnListViewMButtonDown(WPARAM wParam,LPARAM lParam);
