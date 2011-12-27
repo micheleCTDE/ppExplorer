@@ -148,22 +148,11 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 
 		case WM_COPYDATA:
 			{
-				COPYDATASTRUCT *pcds = NULL;
-				HRESULT hr;
-
-				pcds = (COPYDATASTRUCT *)lParam;
-
-				if(pcds->lpData != NULL)
-				{
+				COPYDATASTRUCT *pcds=(COPYDATASTRUCT*)lParam;
+				if (pcds->lpData!=NULL)
 					BrowseFolder((TCHAR *)pcds->lpData,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
-				}
 				else
-				{
-					hr = BrowseFolder(m_DefaultTabDirectory,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
-
-					if(FAILED(hr))
-						BrowseFolder(m_DefaultTabDirectoryStatic,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
-				}
+					CreateNewDefaultTab();
 			}
 			break;
 
@@ -275,7 +264,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 	switch(LOWORD(wParam))
 	{
 		case IDM_FILE_NEWTAB:
-			CreateNewTab();
+			CreateNewDefaultTab();
 		break;
 
 		case IDM_FILE_CLOSETAB:

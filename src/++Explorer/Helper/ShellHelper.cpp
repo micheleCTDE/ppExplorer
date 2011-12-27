@@ -453,58 +453,38 @@ bool GetCsidlFolderName(UINT csidl,TCHAR *szFolderName,DWORD uParsingFlags)
 
 BOOL MyExpandEnvironmentStrings(TCHAR *szSrc,TCHAR *szExpandedPath,DWORD nSize)
 {
-	HANDLE hProcess;
-	HANDLE hToken;
-	BOOL bRet = FALSE;
-
-	hProcess = OpenProcess(PROCESS_QUERY_INFORMATION,FALSE,GetCurrentProcessId());
-
-	if(hProcess != NULL)
+	BOOL bRet=FALSE;
+	HANDLE hProcess=OpenProcess(PROCESS_QUERY_INFORMATION,FALSE,GetCurrentProcessId());
+	if (hProcess)
 	{
-		bRet = OpenProcessToken(hProcess,TOKEN_IMPERSONATE|TOKEN_QUERY,&hToken);
-
-		if(bRet)
+		HANDLE hToken;
+		if (OpenProcessToken(hProcess,TOKEN_IMPERSONATE|TOKEN_QUERY,&hToken))
 		{
-			bRet = ExpandEnvironmentStringsForUser(hToken,szSrc,
-				szExpandedPath,nSize);
-
+			bRet=ExpandEnvironmentStringsForUser(hToken,szSrc,szExpandedPath,nSize);
 			CloseHandle(hToken);
 		}
-
 		CloseHandle(hProcess);
 	}
-
 	return bRet;
 }
 
 BOOL CopyTextToClipboard(const std::wstring &str)
 {
-	if(!OpenClipboard(NULL))
-	{
+	if (!OpenClipboard(NULL))
 		return FALSE;
-	}
 
 	EmptyClipboard();
-
-	HGLOBAL hGlobal = GlobalAlloc(GMEM_MOVEABLE,(str.size() + 1) * sizeof(TCHAR));
-	BOOL bRes = FALSE;
-
-	if(hGlobal != NULL)
+	HGLOBAL hGlobal=GlobalAlloc(GMEM_MOVEABLE,(str.size() + 1)*sizeof(TCHAR));
+	BOOL bRes=FALSE;
+	if (hGlobal)
 	{
-		LPVOID pMem = GlobalLock(hGlobal);
-		memcpy(pMem,str.c_str(),(str.size() + 1) * sizeof(TCHAR));
+		LPVOID pMem=GlobalLock(hGlobal);
+		memcpy(pMem,str.c_str(),(str.size()+1)*sizeof(TCHAR));
 		GlobalUnlock(hGlobal);
-
-		HANDLE hData = SetClipboardData(CF_UNICODETEXT,hGlobal);
-
-		if(hData != NULL)
-		{
-			bRes = TRUE;
-		}
+		if (SetClipboardData(CF_UNICODETEXT,hGlobal))
+			bRes=TRUE;
 	}
-
 	CloseClipboard();
-
 	return bRes;
 }
 

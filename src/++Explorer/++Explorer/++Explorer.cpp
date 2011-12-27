@@ -66,14 +66,8 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	SetAllDefaultColumns();
 
 	InitializeTabMap();
-
-	// Default folder (i.e. My Computer)
-	GetVirtualFolderParsingPath(CSIDL_DESKTOP,m_DefaultTabDirectoryStatic);
-	GetVirtualFolderParsingPath(CSIDL_DRIVES,m_DefaultTabDirectory);
-
 	InitializeMainToolbars();
 	InitializeApplicationToolbar();
-
 	InitializeCriticalSection(&g_csDirMonCallback);
 
 	m_pClipboardDataObject=NULL;

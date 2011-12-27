@@ -77,8 +77,6 @@ void Explorerplusplus::LoadGenericSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLD
 					m_MiddleClickBar=_wtoi(bAttribVal);
 				else if (lstrcmpi(bAttribName,_T("MiddleClickTab"))==0)
 					m_MiddleClickTab=_wtoi(bAttribVal);
-				else if (lstrcmpi(bAttribName,_T("NewTabDirectory"))==0)
-					StringCchCopy(m_DefaultTabDirectory,SIZEOF_ARRAY(m_DefaultTabDirectory),bAttribVal);
 				else if (lstrcmpi(bAttribName,_T("OneClickActivate"))==0)
 					m_bOneClickActivate=(lstrcmp(bAttribVal,_T("1"))==0);
 				else if (lstrcmpi(bAttribName,_T("OneClickActivateHoverTime"))==0)
@@ -121,7 +119,6 @@ void Explorerplusplus::SaveGenericSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom
 	NXMLSettings::AddBoolAttribute(pXMLDom,pe,_T("LockToolbars"),m_bLockToolbars);
 	NXMLSettings::AddIntAttribute(pXMLDom,pe,_T("MiddleClickBar"),m_MiddleClickBar);
 	NXMLSettings::AddIntAttribute(pXMLDom,pe,_T("MiddleClickTab"),m_MiddleClickTab);
-	NXMLSettings::AddAttribute(pXMLDom,pe,_T("NewTabDirectory"),m_DefaultTabDirectory);
 	NXMLSettings::AddIntAttribute(pXMLDom,pe,_T("OneClickActivate"),m_bOneClickActivate);
 	NXMLSettings::AddIntAttribute(pXMLDom,pe,_T("OneClickActivateHoverTime"),m_OneClickActivateHoverTime);
 	NXMLSettings::AddIntAttribute(pXMLDom,pe,_T("ReplaceExplorerMode"),m_ReplaceExplorerMode);

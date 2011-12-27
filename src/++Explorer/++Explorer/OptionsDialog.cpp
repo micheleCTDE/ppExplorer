@@ -12,12 +12,8 @@ INT_PTR CALLBACK	FilesFoldersProcStub(HWND,UINT,WPARAM,LPARAM);
 INT_PTR CALLBACK	GeneralSettingsProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 
 int CALLBACK PropSheetProcStub(HWND hDlg,UINT msg,LPARAM lParam);
-int CALLBACK NewTabDirectoryBrowseCallbackProc(HWND hwnd,UINT uMsg,LPARAM lParam,LPARAM lpData);
 
 static HWND g_hOptionsPropertyDialog=NULL;
-
-HICON g_hNewTabDirIcon;
-TCHAR g_szNewTabDirectory[MAX_PATH];
 
 void Explorerplusplus::OnShowOptions(void)
 {
@@ -32,9 +28,8 @@ void Explorerplusplus::OnShowOptions(void)
 	himl = ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
 
 	/* Contains all images used on the menus. */
-	hBitmap = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
+	hBitmap=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(himl,hBitmap,NULL);
-	g_hNewTabDirIcon = ImageList_GetIcon(himl,SHELLIMAGES_NEWTAB,ILD_NORMAL);
 
 	/* General options page. */
 	psp[nSheet].dwSize		= sizeof(PROPSHEETPAGE);
@@ -120,10 +115,7 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 	{
 		case WM_INITDIALOG:
 			{
-				HWND hButton;
-				HWND hEdit;
 				int nIDButton;
-
 				if (m_ReplaceExplorerMode==REPLACEEXPLORER_NONE)
 					nIDButton=IDC_OPTION_REPLACEEXPLORER_NONE;
 				else
@@ -132,12 +124,6 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 
 				if (m_bSavePreferencesToXMLFile)
 					CheckDlgButton(hDlg,IDC_OPTION_XML,BST_CHECKED);
-
-				hButton = GetDlgItem(hDlg,IDC_DEFAULT_NEWTABDIR_BUTTON);
-				SendMessage(hButton,BM_SETIMAGE,IMAGE_ICON,(LPARAM)g_hNewTabDirIcon);
-
-				hEdit = GetDlgItem(hDlg,IDC_DEFAULT_NEWTABDIR_EDIT);
-				DefaultSettingsSetNewTabDir(hEdit,m_DefaultTabDirectory);
 
 				HWND hCBDoubleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_TAB);
 				HWND hCBMiddleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_TAB);
@@ -194,11 +180,6 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 					case IDC_TABS_COMBO_MIDDLECLICK_BAR:
 						PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 						break;
-
-					case IDC_DEFAULT_NEWTABDIR_BUTTON:
-						OnDefaultSettingsNewTabDir(hDlg);
-						PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
-						break;
 				}
 			}
 			break;
@@ -228,16 +209,6 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 
 						m_bSavePreferencesToXMLFile=GetDlgButtonStatus(hDlg,IDC_OPTION_XML);
 
-						TCHAR szNewTabDir[MAX_PATH];
-						TCHAR szVirtualParsingPath[MAX_PATH];
-						HWND hEdit=GetDlgItem(hDlg,IDC_DEFAULT_NEWTABDIR_EDIT);
-						SendMessage(hEdit,WM_GETTEXT,SIZEOF_ARRAY(szNewTabDir),(LPARAM)szNewTabDir);
-						// The folder may be virtual, in which case, it needs to be decoded
-						if(SUCCEEDED(DecodeFriendlyPath(szNewTabDir,szVirtualParsingPath)))
-							StringCchCopy(m_DefaultTabDirectory,SIZEOF_ARRAY(m_DefaultTabDirectory),szVirtualParsingPath);
-						else
-							StringCchCopy(m_DefaultTabDirectory,SIZEOF_ARRAY(m_DefaultTabDirectory),szNewTabDir);
-
 						HWND hCBDoubleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_TAB);
 						HWND hCBMiddleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_TAB);
 						HWND hCBDoubleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_BAR);
@@ -258,10 +229,6 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 
 		case WM_CLOSE:
 			EndDialog(hDlg,0);
-			break;
-
-		case WM_DESTROY:
-			DestroyIcon(g_hNewTabDirIcon);
 			break;
 	}
 
@@ -357,102 +324,4 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 	}
 
 	return 0;
-}
-
-void Explorerplusplus::OnDefaultSettingsNewTabDir(HWND hDlg)
-{
-	BROWSEINFO bi;
-	PIDLIST_ABSOLUTE pidl = NULL;
-	HWND hEdit;
-	TCHAR szDisplayName[MAX_PATH];
-	TCHAR szHelper[256];
-	TCHAR szNewTabDir[MAX_PATH];
-	TCHAR szVirtualParsingPath[MAX_PATH];
-	HRESULT hr;
-
-	/* Load the dialog helper message. */
-	LoadString(g_hLanguageModule,IDS_DEFAULTSETTINGS_NEWTAB,
-		szHelper,SIZEOF_ARRAY(szHelper));
-
-	GetDlgItemText(hDlg,IDC_DEFAULT_NEWTABDIR_EDIT,szNewTabDir,
-		SIZEOF_ARRAY(szNewTabDir));
-
-	hr = DecodeFriendlyPath(szNewTabDir,szVirtualParsingPath);
-
-	if(SUCCEEDED(hr))
-		StringCchCopy(g_szNewTabDirectory,SIZEOF_ARRAY(g_szNewTabDirectory),
-		szVirtualParsingPath);
-	else
-		StringCchCopy(g_szNewTabDirectory,SIZEOF_ARRAY(g_szNewTabDirectory),
-		szNewTabDir);
-
-	CoInitializeEx(NULL,COINIT_APARTMENTTHREADED);
-
-	bi.hwndOwner		= hDlg;
-	bi.pidlRoot			= NULL;
-	bi.pszDisplayName	= szDisplayName;
-	bi.lpszTitle		= szHelper;
-	bi.ulFlags			= BIF_NEWDIALOGSTYLE;
-	bi.lpfn				= NewTabDirectoryBrowseCallbackProc;
-
-	pidl = SHBrowseForFolder(&bi);
-
-	CoUninitialize();
-
-	if(pidl != NULL)
-	{
-		hEdit = GetDlgItem(hDlg,IDC_DEFAULT_NEWTABDIR_EDIT);
-
-		DefaultSettingsSetNewTabDir(hEdit,pidl);
-
-		CoTaskMemFree(pidl);
-	}
-}
-
-int CALLBACK NewTabDirectoryBrowseCallbackProc(HWND hwnd,UINT uMsg,LPARAM lParam,LPARAM lpData)
-{
-	switch(uMsg)
-	{
-	case BFFM_INITIALIZED:
-		SendMessage(hwnd,BFFM_SETSELECTION,TRUE,(LPARAM)g_szNewTabDirectory);
-		break;
-	}
-
-	return 0;
-}
-
-void Explorerplusplus::DefaultSettingsSetNewTabDir(HWND hEdit,TCHAR *szPath)
-{
-	LPITEMIDLIST	pidl = NULL;
-	HRESULT			hr;
-
-	hr = GetIdlFromParsingName(szPath,&pidl);
-
-	if(SUCCEEDED(hr))
-	{
-		DefaultSettingsSetNewTabDir(hEdit,pidl);
-
-		CoTaskMemFree(pidl);
-	}
-}
-
-void Explorerplusplus::DefaultSettingsSetNewTabDir(HWND hEdit,LPITEMIDLIST pidl)
-{
-	SFGAOF			Attributes;
-	DWORD			uNameFlags;
-	TCHAR			szNewTabDir[MAX_PATH];
-
-	Attributes = SFGAO_FILESYSTEM;
-
-	/* Check if the specified folder is real or virtual. */
-	GetItemAttributes(pidl,&Attributes);
-
-	if(Attributes & SFGAO_FILESYSTEM)
-		uNameFlags = SHGDN_FORPARSING;
-	else
-		uNameFlags = SHGDN_INFOLDER;
-
-	GetDisplayName(pidl,szNewTabDir,uNameFlags);
-
-	SendMessage(hEdit,WM_SETTEXT,0,(LPARAM)szNewTabDir);
 }

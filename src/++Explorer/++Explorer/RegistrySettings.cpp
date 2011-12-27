@@ -66,7 +66,6 @@ void Explorerplusplus::SaveSettings(void)
 		NRegistrySettings::SaveDword(hSettingsKey,_T("MiddleClickTab"),m_MiddleClickTab);
 		NRegistrySettings::SaveDword(hSettingsKey,_T("DoubleClickBar"),m_DoubleClickBar);
 		NRegistrySettings::SaveDword(hSettingsKey,_T("MiddleClickBar"),m_MiddleClickBar);
-		NRegistrySettings::SaveString(hSettingsKey,_T("NewTabDirectory"),m_DefaultTabDirectory);
 		RegCloseKey(hSettingsKey);
 	}
 }
@@ -93,7 +92,6 @@ void Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
 		NRegistrySettings::ReadDword(hSettingsKey,_T("MiddleClickTab"),(LPDWORD)&m_MiddleClickTab);
 		NRegistrySettings::ReadDword(hSettingsKey,_T("DoubleClickBar"),(LPDWORD)&m_DoubleClickBar);
 		NRegistrySettings::ReadDword(hSettingsKey,_T("MiddleClickBar"),(LPDWORD)&m_MiddleClickBar);
-		NRegistrySettings::ReadString(hSettingsKey,_T("NewTabDirectory"),m_DefaultTabDirectory,SIZEOF_ARRAY(m_DefaultTabDirectory));
 		RegCloseKey(hSettingsKey);
 	}
 }

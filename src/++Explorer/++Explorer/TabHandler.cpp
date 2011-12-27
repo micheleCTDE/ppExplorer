@@ -42,23 +42,26 @@ int Explorerplusplus::GenerateUniqueTabId(void)
 
 HRESULT Explorerplusplus::CreateNewTab(TCHAR *TabDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex)
 {
-	// Expand the path (in the event that it contains embedded environment variables)
 	TCHAR szExpandedPath[MAX_PATH];
-	BOOL bRet=MyExpandEnvironmentStrings(TabDirectory,szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
-	if (!bRet)
-		StringCchCopy(szExpandedPath,SIZEOF_ARRAY(szExpandedPath),TabDirectory);
+	if (lstrcmp(TabDirectory,EMPTY_STRING)!=0)
+	{
+		// Expand the path (in the event that it contains embedded environment variables)
+		BOOL bRet=MyExpandEnvironmentStrings(TabDirectory,szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
+		if (!bRet)
+			StringCchCopy(szExpandedPath,SIZEOF_ARRAY(szExpandedPath),TabDirectory);
+	}
+	else
+		GetVirtualFolderParsingPath(CSIDL_DESKTOP,szExpandedPath);	// Browse to desktop
 
 	LPITEMIDLIST pidl;
 	if (!SUCCEEDED(GetIdlFromParsingName(szExpandedPath,&pidl)))
 		return E_FAIL;
-
 	HRESULT hr=CreateNewTab(pidl,pSettings,bSwitchToNewTab,pTabObjectIndex);
 	CoTaskMemFree(pidl);
 	return hr;
 }
 
-HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSettings_t *pSettings,
-											BOOL bSwitchToNewTab,int *pTabObjectIndex)
+HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex)
 {
 	if (!CheckIdl(pidlDirectory) || !IsIdlDirectory(pidlDirectory))
 		return E_FAIL;
@@ -482,7 +485,7 @@ void Explorerplusplus::ProcessTabCommand(UINT uMenuID,int iTabHit)
 	switch(uMenuID)
 	{
 		case IDM_TAB_NEWTAB:
-			CreateNewTab();
+			CreateNewDefaultTab();
 			break;
 
 		case IDM_TAB_DUPLICATETAB:
@@ -801,20 +804,19 @@ void Explorerplusplus::ReopenClosedTab(void)
 		SetMenuItem_Enable(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,FALSE);
 }
 
-void Explorerplusplus::CreateNewTab(void)
+void Explorerplusplus::CreateNewDefaultTab(void)
 {
-	HRESULT hr=BrowseFolder(m_DefaultTabDirectory,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
-	if (FAILED(hr))
-		BrowseFolder(m_DefaultTabDirectoryStatic,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
+	HTREEITEM hItem=m_pMyTreeView->GetRoot();
+	LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(hItem);
+	BrowseFolder(pidl,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
+	CoTaskMemFree(pidl);
 }
 
 void Explorerplusplus::DuplicateTabToNewWindow(const int iTab)
 {
 	TCITEM tcItem;
-
-	tcItem.mask = TCIF_PARAM;
+	tcItem.mask=TCIF_PARAM;
 	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
-
 	LPITEMIDLIST pidlDirectory = m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
 	BrowseFolder(pidlDirectory,SBSP_ABSOLUTE,TRUE,TRUE,TRUE);
 }
@@ -822,19 +824,15 @@ void Explorerplusplus::DuplicateTabToNewWindow(const int iTab)
 void Explorerplusplus::MoveTabToNewWindow(const int iTab)
 {
 	TCITEM tcItem;
-				
-	tcItem.mask = TCIF_PARAM;
+	tcItem.mask=TCIF_PARAM;
 	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
-
-	LPITEMIDLIST pidlDirectory = m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
+	LPITEMIDLIST pidlDirectory=m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
 	BrowseFolder(pidlDirectory,SBSP_ABSOLUTE,TRUE,TRUE,TRUE);
-
 	CloseTab(iTab);
 }
 
 HRESULT Explorerplusplus::RestoreTabs(CLoadSave *pLoadSave)
 {
-	HRESULT hr;
 	int	nTabsCreated=0;
 	if (!g_TabDirs.empty())
 	{
@@ -850,12 +848,9 @@ HRESULT Explorerplusplus::RestoreTabs(CLoadSave *pLoadSave)
 				PathRemoveFileSpec(szDirectory);
 			}
 			else if (lstrcmp(strDirectory.c_str(),_T("."))==0)
-			{
 				GetCurrentDirectory(SIZEOF_ARRAY(szDirectory),szDirectory);
-			}
 
-			hr=CreateNewTab(szDirectory,NULL,TRUE,NULL);
-			if (hr==S_OK)
+			if (CreateNewTab(szDirectory,NULL,TRUE,NULL)==S_OK)
 				nTabsCreated++;
 		}
 	}
@@ -864,10 +859,7 @@ HRESULT Explorerplusplus::RestoreTabs(CLoadSave *pLoadSave)
 
 	if (nTabsCreated==0)
 	{
-		hr=CreateNewTab(m_DefaultTabDirectory,NULL,TRUE,NULL);
-		if (FAILED(hr))
-			hr=CreateNewTab(m_DefaultTabDirectoryStatic,NULL,TRUE,NULL);
-		if (hr==S_OK)
+		if (CreateNewTab(EMPTY_STRING,NULL,TRUE,NULL)==S_OK)
 			nTabsCreated++;
 		else
 			return E_FAIL;

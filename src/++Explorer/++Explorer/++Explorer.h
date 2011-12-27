@@ -423,7 +423,7 @@ private:
 	void					RefreshAllTabs(void);
 	void					OpenParentInNewTab(const int iTab);
 	void					ReopenClosedTab(void);
-	void					CreateNewTab(void);
+	void					CreateNewDefaultTab(void);
 	void					DuplicateTab(int iTabInternal);
 	void					DuplicateTabToNewWindow(const int iTab);
 	void					MoveTabToNewWindow(const int iTab);
@@ -660,11 +660,6 @@ private:
 	/* Filtering. */
 	void					ToggleFilterStatus(void);
 
-	/* Default settings dialog. */
-	void					OnDefaultSettingsNewTabDir(HWND hDlg);
-	void					DefaultSettingsSetNewTabDir(HWND hEdit,LPITEMIDLIST pidl);
-	void					DefaultSettingsSetNewTabDir(HWND hEdit,TCHAR *szPath);
-
 	/* XML Settings. */
 	void					LoadGenericSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
 	void					SaveGenericSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
@@ -752,8 +747,6 @@ private:
 	HMENU					m_hApplicationRightClickMenu;
 	HMENU					m_hViewsMenu;
 	TCHAR					m_CurrentDirectory[MAX_PATH];
-	TCHAR					m_DefaultTabDirectoryStatic[MAX_PATH];
-	TCHAR					m_DefaultTabDirectory[MAX_PATH];
 	DWORD					m_dwMajorVersion;
 	DWORD					m_dwMinorVersion;
 	BOOL					m_bTreeViewRightClick;

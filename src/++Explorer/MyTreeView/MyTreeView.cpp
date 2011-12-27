@@ -70,8 +70,7 @@ CMyTreeView::~CMyTreeView()
 	DeleteCriticalSection(&g_tv_icon_cs);
 }
 
-LRESULT CALLBACK TreeViewProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,
-																	UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
+LRESULT CALLBACK TreeViewProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
 	CMyTreeView *pMyTreeView=(CMyTreeView*)dwRefData;
 	return pMyTreeView->TreeViewProc(hwnd,uMsg,wParam,lParam);
@@ -996,15 +995,11 @@ HTREEITEM CMyTreeView::DetermineDriveSortedPosition(HTREEITEM hParent,TCHAR *szI
 
 LPITEMIDLIST CMyTreeView::BuildPath(HTREEITEM hTreeItem)
 {
-	TVITEMEX	Item;
-	ItemInfo_t	*pItemInfo = NULL;
-
-	Item.mask			= TVIF_HANDLE|TVIF_PARAM;
-	Item.hItem			= hTreeItem;
+	TVITEMEX Item;
+	Item.mask=TVIF_HANDLE|TVIF_PARAM;
+	Item.hItem=hTreeItem;
 	TreeView_GetItem(m_hTreeView,&Item);
-
-	pItemInfo = &m_pItemInfo[(int)Item.lParam];
-
+	ItemInfo_t *pItemInfo=&m_pItemInfo[(int)Item.lParam];
 	return ILClone(pItemInfo->pidl);
 }
 
