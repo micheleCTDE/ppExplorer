@@ -230,8 +230,6 @@ public:
 	HANDLE hIconThread);
 	~CShellBrowser();
 
-	static CShellBrowser* CreateNew(HWND hOwner,HWND hListView,InitialSettings_t *pSettings, HANDLE hIconThread);
-
 	/* IUnknown methods. */
 	HRESULT __stdcall	QueryInterface(REFIID iid,void **ppvObject);
 	ULONG __stdcall		AddRef(void);
@@ -255,9 +253,6 @@ public:
 	HRESULT			SortFolder(UINT SortMode);
 	void				SetCurrentViewMode(int ViewMode);
 	void				ToggleAutoArrange(void);
-
-	/* Settings. */
-	void				SetUserOptions(InitialSettings_t *is);
 
 	/* Directory modification support. */
 	void				FilesModified(DWORD Action,TCHAR *FileName,int EventId,int iFolderIndex);

@@ -610,9 +610,6 @@ BEGIN
         MENUITEM "&Duplicate Tab",              IDM_TAB_DUPLICATETAB
         MENUITEM "&Close Tab\tCtrl+W",          IDM_TAB_CLOSETAB
         MENUITEM SEPARATOR
-        MENUITEM "D&uplicate Tab to New Window", IDM_TAB_DUPLICATETONEWWINDOW
-        MENUITEM "Move Tab to New &Window",     IDM_TAB_MOVETONEWWINDOW
-        MENUITEM SEPARATOR
         MENUITEM "&Refresh\tF5",                IDM_TAB_REFRESH
         MENUITEM "Refresh &All",                IDM_TAB_REFRESHALL
     END

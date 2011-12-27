@@ -968,13 +968,13 @@ HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,BO
 		GetDisplayName(pidlDirectory,szPath,SHGDN_FORPARSING);
 		StringCchPrintf(szParameters,SIZEOF_ARRAY(szParameters),_T("\"%s\""),szPath);
 
-		sei.cbSize			= sizeof(sei);
-		sei.fMask			= SEE_MASK_DEFAULT;
-		sei.lpVerb			= _T("open");
-		sei.lpFile			= szCurrentProcess;
-		sei.lpParameters	= szParameters;
-		sei.lpDirectory		= NULL;
-		sei.nShow			= SW_SHOW;
+		sei.cbSize=sizeof(sei);
+		sei.fMask=SEE_MASK_DEFAULT;
+		sei.lpVerb=_T("open");
+		sei.lpFile=szCurrentProcess;
+		sei.lpParameters=szParameters;
+		sei.lpDirectory=NULL;
+		sei.nShow=SW_SHOW;
 		ShellExecuteEx(&sei);
 	}
 	else

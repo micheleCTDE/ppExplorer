@@ -96,7 +96,7 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 		pSettings=&is;
 	}
 
-	m_pShellBrowser[iTabId]=CShellBrowser::CreateNew(m_hContainer,m_hListView[iTabId],pSettings,m_hIconThread);
+	m_pShellBrowser[iTabId]=new CShellBrowser(m_hContainer,m_hListView[iTabId],pSettings,m_hIconThread);
 
 	if (pSettings->bApplyFilter)
 		NListView::SetBackgroundImage(m_hListView[iTabId],IDB_FILTERINGAPPLIED);
@@ -489,14 +489,6 @@ void Explorerplusplus::ProcessTabCommand(UINT uMenuID,int iTabHit)
 			ReopenClosedTab();
 			break;
 
-		case IDM_TAB_DUPLICATETONEWWINDOW:
-			DuplicateTabToNewWindow(iTabHit);
-			break;
-
-		case IDM_TAB_MOVETONEWWINDOW:
-			MoveTabToNewWindow(iTabHit);
-			break;
-
 		case IDM_TAB_OPENPARENTINNEWTAB:
 			OpenParentInNewTab(iTabHit);
 			break;
@@ -774,25 +766,6 @@ void Explorerplusplus::CreateNewDefaultTab(void)
 	LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(hItem);
 	BrowseFolder(pidl,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
 	CoTaskMemFree(pidl);
-}
-
-void Explorerplusplus::DuplicateTabToNewWindow(const int iTab)
-{
-	TCITEM tcItem;
-	tcItem.mask=TCIF_PARAM;
-	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
-	LPITEMIDLIST pidlDirectory = m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
-	BrowseFolder(pidlDirectory,SBSP_ABSOLUTE,TRUE,TRUE,TRUE);
-}
-
-void Explorerplusplus::MoveTabToNewWindow(const int iTab)
-{
-	TCITEM tcItem;
-	tcItem.mask=TCIF_PARAM;
-	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
-	LPITEMIDLIST pidlDirectory=m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
-	BrowseFolder(pidlDirectory,SBSP_ABSOLUTE,TRUE,TRUE,TRUE);
-	CloseTab(iTab);
 }
 
 HRESULT Explorerplusplus::RestoreTabs(CLoadSave *pLoadSave)

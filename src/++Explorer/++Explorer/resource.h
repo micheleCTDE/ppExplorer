@@ -283,8 +283,6 @@
 #define IDM_TAB_REFRESH                 40250
 #define IDM_TAB_CLOSETAB                40251
 #define IDM_TAB_REOPENTAB               40252
-#define IDM_TAB_MOVETONEWWINDOW         40254
-#define IDM_TAB_DUPLICATETONEWWINDOW    40255
 #define IDM_ACTIONS_SPLITFILE           40257
 #define IDM_ACTIONS_MERGEFILES          40260
 #define IDM_ACTIONS_DESTROYFILES        40261

@@ -425,8 +425,6 @@ private:
 	void					ReopenClosedTab(void);
 	void					CreateNewDefaultTab(void);
 	void					DuplicateTab(int iTabInternal);
-	void					DuplicateTabToNewWindow(const int iTab);
-	void					MoveTabToNewWindow(const int iTab);
 
 	/* Drag and drop. */
 	void					OnDropFile(const std::list<std::wstring> &PastedFileList,POINT *ppt);

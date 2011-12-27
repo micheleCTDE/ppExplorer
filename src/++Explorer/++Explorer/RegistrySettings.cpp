@@ -322,7 +322,7 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 	HKEY				hColumnsKey;
 	InitialSettings_t	Settings;
 	TCHAR				szItemKey[128];
-	LPITEMIDLIST		pidlDirectory = NULL;
+	LPITEMIDLIST pidlDirectory;
 	DWORD				cbData;
 	DWORD				Type;
 	int					nTabsCreated = 0;

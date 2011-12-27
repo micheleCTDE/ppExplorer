@@ -51,59 +51,55 @@ ULONG __stdcall CShellBrowser::Release(void)
 	return m_iRefCount;
 }
 
-CShellBrowser *CShellBrowser::CreateNew(HWND hOwner,HWND hListView,InitialSettings_t *pSettings, HANDLE hIconThread)
-{
-	return new CShellBrowser(hOwner,hListView,pSettings,hIconThread);
-}
-
 CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSettings,HANDLE hIconThread)
 {
-	m_iRefCount = 1;
+	m_iRefCount=1;
 
-	m_hListView	= hListView;
-	m_hOwner	= hOwner;
+	m_hOwner=hOwner;
+	m_hListView=hListView;
 
 	InitializeDragDropHelpers();
-
 	AllocateInitialItemMemory();
 
-	m_pHistoryManager				=new CHistoryManager();
+	m_pHistoryManager=new CHistoryManager();
 
-	m_SortMode						=FSM_NAME;
-	m_ViewMode						=VM_ICONS;
-	m_bSortAscending			=TRUE;
-	m_bAutoArrange				=true;
-	m_bFolderVisited			=FALSE;
-	m_bApplyFilter				=false;
-	m_bFilterCaseSensitive=false;
-	m_bFilterUseRegex			=false;
-	m_bFilterUseStarPattern=true;
-
+	m_SortMode=pSettings->SortMode;
+	m_ViewMode=pSettings->ViewMode;
+	m_bSortAscending=pSettings->bSortAscending;
+	m_bAutoArrange=pSettings->bAutoArrange;
+	m_bApplyFilter=pSettings->bApplyFilter;
+	m_bFilterCaseSensitive=pSettings->bFilterCaseSensitive;
+	m_bFilterUseRegex=pSettings->bFilterUseRegex;
+	m_bFilterUseStarPattern=pSettings->bFilterUseStarPattern;
+	StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),pSettings->szFilterPattern);
+	
 	/* Internal state. */
-	m_bColumnsPlaced		=false;
-	m_bOverFolder				=FALSE;
-	m_bDragging					=FALSE;
-	m_bVirtualFolder		=false;
-	m_bThumbnailsSetup	=FALSE;
-	m_iDirMonitorId			=-1;
-	m_pActiveColumnList	=NULL;
-	m_bPerformingDrag		=FALSE;
+	m_bFolderVisited=FALSE;
+	m_bColumnsPlaced=false;
+	m_bOverFolder=FALSE;
+	m_bDragging=FALSE;
+	m_bVirtualFolder=false;
+	m_bThumbnailsSetup=FALSE;
+	m_iDirMonitorId=-1;
+	m_pActiveColumnList=NULL;
+	m_bPerformingDrag=FALSE;
 	m_bNotifiedOfTermination=false;
-	m_bNewItemCreated		=FALSE;
-	m_iDropped					=-1;
+	m_bNewItemCreated=FALSE;
+	m_iDropped=-1;
 	m_iUniqueFolderIndex=0;
-	m_pidlDirectory			=NULL;
+	m_pidlDirectory=NULL;
 
-	SetUserOptions(pSettings);
+	m_RealFolderColumnList=*pSettings->pRealFolderColumnList;
+	m_MyComputerColumnList=*pSettings->pMyComputerColumnList;
+	m_PrintersColumnList=*pSettings->pPrintersColumnList;
+	m_OthersColumnList=*pSettings->pOthersColumnList;
 
 	NListView::SetAutoArrange(m_hListView,m_bAutoArrange);
 
 	m_nAwaitingAdd = 0;
-
 	m_pItemMap = (int *)malloc(m_iCurrentAllocation * sizeof(int));
 
 	InitializeItemMap(0,m_iCurrentAllocation);
-
 	InitializeCriticalSection(&m_csDirectoryAltered);
 	InitializeCriticalSection(&m_column_cs);
 	InitializeCriticalSection(&m_folder_cs);
@@ -114,12 +110,11 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 		g_bcsThumbnailInitialized = TRUE;
 	}
 
-	m_hThread = hIconThread;
-
+	m_hThread=hIconThread;
 	m_iFolderIcon=GetDefaultIcon(DEFAULT_ICON_FOLDER);
 	m_iFileIcon=GetDefaultIcon(DEFAULT_ICON_FILE);
 
-	if(!g_bInitialized)
+	if (!g_bInitialized)
 	{
 		g_nAPCsRan = 0;
 		g_nAPCsQueued = 0;
@@ -127,9 +122,9 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 		g_bInitialized = TRUE;
 	}
 
-	m_hIconEvent = CreateEvent(NULL,TRUE,TRUE,NULL);
-	m_hColumnQueueEvent = CreateEvent(NULL,TRUE,TRUE,NULL);
-	m_hFolderQueueEvent = CreateEvent(NULL,TRUE,TRUE,NULL);
+	m_hIconEvent=CreateEvent(NULL,TRUE,TRUE,NULL);
+	m_hColumnQueueEvent=CreateEvent(NULL,TRUE,TRUE,NULL);
+	m_hFolderQueueEvent=CreateEvent(NULL,TRUE,TRUE,NULL);
 }
 
 CShellBrowser::~CShellBrowser()
@@ -325,23 +320,6 @@ HRESULT CShellBrowser::InitializeDragDropHelpers(void)
 	}
 
 	return hr;
-}
-
-void CShellBrowser::SetUserOptions(InitialSettings_t *is)
-{
-	m_bAutoArrange=is->bAutoArrange;
-	m_bSortAscending=is->bSortAscending;
-	m_SortMode=is->SortMode;
-	m_ViewMode=is->ViewMode;
-	m_bApplyFilter=is->bApplyFilter;
-	m_bFilterCaseSensitive=is->bFilterCaseSensitive;
-	m_bFilterUseRegex=is->bFilterUseRegex;
-	m_bFilterUseStarPattern=is->bFilterUseStarPattern;
-	StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),is->szFilterPattern);
-	m_RealFolderColumnList=*is->pRealFolderColumnList;
-	m_MyComputerColumnList=*is->pMyComputerColumnList;
-	m_PrintersColumnList=*is->pPrintersColumnList;
-	m_OthersColumnList=*is->pOthersColumnList;
 }
 
 void CShellBrowser::AllocateInitialItemMemory(void)
@@ -1539,14 +1517,10 @@ void CShellBrowser::ImportColumns(const std::list<Column_t> &Columns,const bool 
 				if (pac && !pac->bChecked)
 				{
 					InsertColumn(column.id,iColumn,column.iWidth);
-
 					for (int i=0; i<m_nTotalItems; i++)
-					{
 						SetColumnData(column.id,i,iColumn);
-					}
 				}
 			}
-
 			iColumn++;
 		}
 		else
@@ -1572,86 +1546,63 @@ void CShellBrowser::ImportColumns(const std::list<Column_t> &Columns,const bool 
 		}
 		SortFolder(m_SortMode);
 	}
-
 	m_bColumnsPlaced=false;
 }
 
 
 void CShellBrowser::QueueRename(LPCITEMIDLIST pidlItem)
 {
+	bool bItemFound=false;
 	TCHAR szItem[MAX_PATH];
-	LPITEMIDLIST pidlComplete = NULL;
-	LVITEM lvItem;
-	BOOL bItemFound = FALSE;
-	int nItems;
-	int i = 0;
-
 	GetDisplayName(pidlItem,szItem,SHGDN_INFOLDER);
-
-	nItems = ListView_GetItemCount(m_hListView);
-
-	for(i = 0;i < nItems;i++)
+	int nItems=ListView_GetItemCount(m_hListView);
+	for (int i=0; i<nItems; i++)
 	{
-		lvItem.mask		= LVIF_PARAM;
-		lvItem.iItem	= i;
-		lvItem.iSubItem	= 0;
+		LVITEM lvItem;
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=i;
+		lvItem.iSubItem=0;
 		ListView_GetItem(m_hListView,&lvItem);
-
-		pidlComplete = ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lvItem.lParam].pridl);
-
-		if(CompareIdls(pidlItem,pidlComplete))
+		LPITEMIDLIST pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lvItem.lParam].pridl);
+		if (CompareIdls(pidlItem,pidlComplete))
 		{
 			CoTaskMemFree(pidlComplete);
-
-			bItemFound = TRUE;
-
+			bItemFound=true;
 			ListView_EditLabel(m_hListView,i);
 			break;
 		}
-
 		CoTaskMemFree(pidlComplete);
 	}
-
-	if(!bItemFound)
+	if (!bItemFound)
 	{
-		m_bNewItemCreated = TRUE;
-		m_pidlNewItem = ILClone(pidlItem);
+		m_bNewItemCreated=TRUE;
+		m_pidlNewItem=ILClone(pidlItem);
 	}
 }
 
 void CShellBrowser::SelectItems(const std::list<std::wstring> &PastedFileList)
 {
-	int i = 0;
-
+	bool bFocused=false;
 	m_FileSelectionList.clear();
-
 	for each(auto PastedFile in PastedFileList)
 	{
-		int iIndex = LocateFileItemIndex(PastedFile.c_str());
-
-		if(iIndex != -1)
+		int iIndex=LocateFileItemIndex(PastedFile.c_str());
+		if (iIndex!=-1)
 		{
 			NListView::SelectItem(m_hListView,iIndex,true);
-
-			if(i == 0)
+			if (!bFocused)
 			{
 				/* Focus on the first item, and ensure it is visible. */
 				NListView::FocusItem(m_hListView,iIndex,true);
 				ListView_EnsureVisible(m_hListView,iIndex,FALSE);
-
-				i++;
+				bFocused=true;
 			}
 		}
 		else
-		{
 			m_FileSelectionList.push_back(PastedFile);
-		}
 	}
 }
 
-/* Refreshes all icons in the current
-window. This may be needed when a file
-association changes, for example. */
 void CShellBrowser::RefreshAllIcons(void)
 {
 	LVITEM lvItem;

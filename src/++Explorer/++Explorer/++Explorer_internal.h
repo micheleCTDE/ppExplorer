@@ -178,8 +178,6 @@ const TabAction_t g_TabActions[]=
 	{IDM_TAB_NEWTAB,							_T("Open new tab")},
 	{IDM_TAB_DUPLICATETAB,				_T("Duplicate tab")},
 	{IDM_TAB_REOPENTAB,						_T("Reopen closed tab")},
-	{IDM_TAB_DUPLICATETONEWWINDOW,_T("Duplicate tab to new window")},
-	{IDM_TAB_MOVETONEWWINDOW,			_T("Move tab to new window")},
 	{IDM_TAB_OPENPARENTINNEWTAB,	_T("Open parent in new tab")},
 	{IDM_TAB_REFRESH,							_T("Refresh tab")},
 	{IDM_TAB_REFRESHALL,					_T("Refresh all tabs")},
