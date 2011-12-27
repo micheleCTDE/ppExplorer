@@ -109,22 +109,16 @@ void Explorerplusplus::ApplicationToolbarOpenItem(int iItem,TCHAR *szDroppedPara
 		lResult = SendMessage(m_hApplicationToolbar,TB_GETBUTTON,
 			iItem,(LPARAM)&tbButton);
 
-		if(lResult)
+		if (lResult)
 		{
-			pab = (ApplicationButton_t *)tbButton.dwData;
-
-			MyExpandEnvironmentStrings(pab->szCommand,
-				szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
-
-			hr = GetIdlFromParsingName(szExpandedPath,&pidl);
-
+			pab=(ApplicationButton_t *)tbButton.dwData;
+			MyExpandEnvironmentStrings(pab->szCommand,szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
+			hr=GetIdlFromParsingName(szExpandedPath,&pidl);
 			if(SUCCEEDED(hr))
 			{
-				int iDestBufLgh = GENERAL_ALLOCATION_UNIT;
-
-				TCHAR *pszTotalParameters = (TCHAR *)malloc(iDestBufLgh * sizeof(TCHAR));
-				
-				if(pszTotalParameters != NULL)
+				int iDestBufLgh=GENERAL_ALLOCATION_UNIT;
+				TCHAR *pszTotalParameters=(TCHAR *)malloc(iDestBufLgh * sizeof(TCHAR));
+				if (pszTotalParameters)
 				{
 					memset(pszTotalParameters,0,iDestBufLgh * sizeof(TCHAR));
 
@@ -242,12 +236,10 @@ void Explorerplusplus::ApplicationToolbarAddButtonToToolbar(ApplicationButton_t 
 		DWORD_PTR	ret;
 		SHFILEINFO	shfi;
 
-		MyExpandEnvironmentStrings(pab->szCommand,
-			szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
-		ret = SHGetFileInfo(szExpandedPath,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
-
+		MyExpandEnvironmentStrings(pab->szCommand,szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
+		ret=SHGetFileInfo(szExpandedPath,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
 		/* Assign a generic icon if the file was not found. */
-		if(ret == 0)
+		if (ret==0)
 			shfi.iIcon = 0;
 
 		tbButton.iBitmap	= shfi.iIcon;

@@ -34,24 +34,17 @@ LONG WINAPI MyUnhandledExceptionFilter(struct _EXCEPTION_POINTERS *pExceptionInf
 
 	hDbgHelp = LoadLibrary(_T("Dbghelp.dll"));
 
-	if(hDbgHelp != NULL)
+	if (hDbgHelp)
 	{
-		pMiniDumpWriteDump = (MINIDUMPWRITEDUMP)GetProcAddress(hDbgHelp,"MiniDumpWriteDump");
-
-		if(pMiniDumpWriteDump != NULL)
+		pMiniDumpWriteDump=(MINIDUMPWRITEDUMP)GetProcAddress(hDbgHelp,"MiniDumpWriteDump");
+		if (pMiniDumpWriteDump)
 		{
 			GetLocalTime(&stLocalTime);
-
 			MyExpandEnvironmentStrings(_T("%TEMP%"),szPath,SIZEOF_ARRAY(szPath));
-
-			StringCchPrintf(szFileName,SIZEOF_ARRAY(szFileName),
-				_T("%s\\%s%s-%02d%02d%04d-%02d%02d%02d.dmp"),
-				szPath,szAppName,VERSION_STRING_W,stLocalTime.wDay,stLocalTime.wMonth,
-				stLocalTime.wYear,stLocalTime.wHour,stLocalTime.wMinute,stLocalTime.wSecond);
-			hFile = CreateFile(szFileName,GENERIC_WRITE,0,NULL,CREATE_ALWAYS,
-				FILE_ATTRIBUTE_NORMAL,NULL);
-
-			if(hFile != INVALID_HANDLE_VALUE)
+			StringCchPrintf(szFileName,SIZEOF_ARRAY(szFileName),_T("%s\\%s%s-%02d%02d%04d-%02d%02d%02d.dmp"),szPath,szAppName,VERSION_STRING_W,
+											stLocalTime.wDay,stLocalTime.wMonth,stLocalTime.wYear,stLocalTime.wHour,stLocalTime.wMinute,stLocalTime.wSecond);
+			hFile=CreateFile(szFileName,GENERIC_WRITE,0,NULL,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,NULL);
+			if (hFile!=INVALID_HANDLE_VALUE)
 			{
 				mei.ThreadId			= GetCurrentThreadId();
 				mei.ExceptionPointers	= pExceptionInfo;

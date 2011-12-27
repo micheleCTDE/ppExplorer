@@ -220,14 +220,10 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 	if (!HIWORD(wParam) && LOWORD(wParam)>=MENU_BOOKMARK_STARTID && LOWORD(wParam)<=MENU_BOOKMARK_ENDID)
 	{
 		TCHAR szDirectory[MAX_PATH];
-
-		GetBookmarkMenuItemDirectory(m_hBookmarksMenu,LOWORD(wParam),
-			szDirectory,SIZEOF_ARRAY(szDirectory));
-
+		GetBookmarkMenuItemDirectory(m_hBookmarksMenu,LOWORD(wParam),szDirectory,SIZEOF_ARRAY(szDirectory));
 		ExpandAndBrowsePath(szDirectory);
 	}
-	else if(!HIWORD(wParam) && 
-			LOWORD(wParam)>=MENU_HEADER_STARTID && LOWORD(wParam)<=MENU_HEADER_ENDID)
+	else if (!HIWORD(wParam) && LOWORD(wParam)>=MENU_HEADER_STARTID && LOWORD(wParam)<=MENU_HEADER_ENDID)
 	{
 		int iOffset=LOWORD(wParam)-MENU_HEADER_STARTID;
 

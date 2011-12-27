@@ -1352,28 +1352,18 @@ HRESULT Explorerplusplus::OnListViewCopy(BOOL bCopy)
 
 void Explorerplusplus::OnListViewSetFileAttributes(void)
 {
-	if(ListView_GetSelectedCount(m_hActiveListView) > 0)
+	if (ListView_GetSelectedCount(m_hActiveListView)>0)
 	{
-		int iSel = -1;
-
 		std::list<SetFileAttributesInfo_t> sfaiList;
-
-		while((iSel = ListView_GetNextItem(m_hActiveListView,
-			iSel,LVNI_SELECTED)) != -1)
+		int iSel=-1;
+		while ((iSel=ListView_GetNextItem(m_hActiveListView,iSel,LVNI_SELECTED))!=-1)
 		{
 			SetFileAttributesInfo_t sfai;
 			m_pActiveShellBrowser->QueryFullItemName(iSel,sfai.szFullFileName);
-
-			WIN32_FIND_DATA *pwfd = m_pActiveShellBrowser->QueryFileFindData(iSel);
-			sfai.wfd = *pwfd;
-
+			sfai.wfd=*(m_pActiveShellBrowser->QueryFileFindData(iSel));
 			sfaiList.push_back(sfai);
 		}
-
-		CSetFileAttributesDialog SetFileAttributesDialog(g_hLanguageModule,
-			IDD_SETFILEATTRIBUTES,m_hContainer,sfaiList);
-
-		SetFileAttributesDialog.ShowModalDialog();
+		CSetFileAttributesDialog::GetClassInstance(g_hLanguageModule,IDD_SETFILEATTRIBUTES,m_hContainer,sfaiList).ShowModalDialog();
 	}
 }
 

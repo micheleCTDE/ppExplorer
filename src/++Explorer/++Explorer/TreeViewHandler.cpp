@@ -267,8 +267,7 @@ void Explorerplusplus::OnTreeViewCopyUniversalPaths(void)
 		GetDisplayName(pidl,szFullFileName,SHGDN_FORPARSING);
 
 		dwBufferSize = sizeof(uni);
-		dwRet = WNetGetUniversalName(szFullFileName,UNIVERSAL_NAME_INFO_LEVEL,
-			(void **)&uni,&dwBufferSize);
+		dwRet = WNetGetUniversalName(szFullFileName,UNIVERSAL_NAME_INFO_LEVEL,(void **)&uni,&dwBufferSize);
 
 		if(dwRet == NO_ERROR)
 			CopyTextToClipboard(uni.lpUniversalName);
@@ -531,7 +530,6 @@ void Explorerplusplus::OnTreeViewSetFileAttributes(void)
 
 	std::list<SetFileAttributesInfo_t> sfaiList;
 	SetFileAttributesInfo_t sfai;
-
 	LPITEMIDLIST pidlItem=m_pMyTreeView->BuildPath(hItem);
 	if (GetDisplayName(pidlItem,sfai.szFullFileName,SHGDN_FORPARSING))
 	{
@@ -540,44 +538,26 @@ void Explorerplusplus::OnTreeViewSetFileAttributes(void)
 		{
 			FindClose(hFindFile);
 			sfaiList.push_back(sfai);
-			CSetFileAttributesDialog SetFileAttributesDialog(g_hLanguageModule,
-							IDD_SETFILEATTRIBUTES,m_hContainer,sfaiList);
-			SetFileAttributesDialog.ShowModalDialog();
+			CSetFileAttributesDialog::GetClassInstance(g_hLanguageModule,IDD_SETFILEATTRIBUTES,m_hContainer,sfaiList).ShowModalDialog();
 		}
 	}
-
 	CoTaskMemFree(pidlItem);
 }
 
 void Explorerplusplus::OnTreeViewPaste(void)
 {
-	HTREEITEM hItem;
-	LPITEMIDLIST pidl = NULL;
-	TCHAR szFullFileName[MAX_PATH + 1];
-
-	hItem = TreeView_GetSelection(m_hTreeView);
-
-	if (hItem != NULL)
+	HTREEITEM hItem=TreeView_GetSelection(m_hTreeView);
+	if (hItem)
 	{
-		IDataObject *pClipboardObject = NULL;
-
-		HRESULT hr = OleGetClipboard(&pClipboardObject);
-
-		if(hr == S_OK)
+		IDataObject *pClipboardObject;
+		if (OleGetClipboard(&pClipboardObject)==S_OK)
 		{
-			CDropHandler *pDropHandler = CDropHandler::CreateNew();
-
-			pidl = m_pMyTreeView->BuildPath(hItem);
-
+			CDropHandler *pDropHandler=CDropHandler::CreateNew();
+			LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(hItem);
+			TCHAR szFullFileName[MAX_PATH + 1];
 			GetDisplayName(pidl,szFullFileName,SHGDN_FORPARSING);
-
-			/* Name must be double NULL terminated. */
-			szFullFileName[lstrlen(szFullFileName) + 1] = '\0';
-
 			pDropHandler->CopyClipboardData(pClipboardObject,m_hTreeView,szFullFileName,NULL);
-
 			CoTaskMemFree(pidl);
-
 			pDropHandler->Release();
 			pClipboardObject->Release();
 		}

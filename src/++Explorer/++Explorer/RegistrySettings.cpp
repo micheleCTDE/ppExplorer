@@ -697,7 +697,6 @@ void Explorerplusplus::SaveStateToRegistry(void)
 	{
 		SaveAddBookmarkStateToRegistry(hKey);
 		SaveOrganizeBookmarksStateToRegistry(hKey);
-
 		CSearchDialog::GetClassInstance().SaveRegistrySettings(hKey);
 		CFilterDialog::GetClassInstance().SaveRegistrySettings(hKey);
 		CSplitFileDialog::GetClassInstance().SaveRegistrySettings(hKey);
@@ -706,9 +705,7 @@ void Explorerplusplus::SaveStateToRegistry(void)
 		CColorRuleDialog::GetClassInstance().SaveRegistrySettings(hKey);
 		CCustomizeColorsDialog::GetClassInstance().SaveRegistrySettings(hKey);
 		CDestroyFilesDialog::GetClassInstance().SaveRegistrySettings(hKey);
-		
-		CSetFileAttributesDialogPersistentSettings::GetInstance().SaveRegistrySettings(hKey);
-
+		CSetFileAttributesDialog::GetClassInstance().SaveRegistrySettings(hKey);
 		RegCloseKey(hKey);
 	}
 }
@@ -779,8 +776,7 @@ void Explorerplusplus::LoadStateFromRegistry(void)
 		CColorRuleDialog::GetClassInstance().LoadRegistrySettings(hKey);
 		CCustomizeColorsDialog::GetClassInstance().LoadRegistrySettings(hKey);
 		CDestroyFilesDialog::GetClassInstance().LoadRegistrySettings(hKey);
-
-		CSetFileAttributesDialogPersistentSettings::GetInstance().LoadRegistrySettings(hKey);
+		CSetFileAttributesDialog::GetClassInstance().LoadRegistrySettings(hKey);
 
 		RegCloseKey(hKey);
 	}

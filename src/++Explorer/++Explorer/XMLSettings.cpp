@@ -1017,9 +1017,8 @@ void Explorerplusplus::LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 						CCustomizeColorsDialog::GetClassInstance().LoadXMLSettings(pNode);
 					else if(lstrcmpi(bNodeValue,_T("DestroyFiles")) == 0)
 						CDestroyFilesDialog::GetClassInstance().LoadXMLSettings(pNode);
-
 					else if(lstrcmpi(bNodeValue,_T("SetFileAttributes")) == 0)
-						CSetFileAttributesDialogPersistentSettings::GetInstance().LoadXMLSettings(pNode);
+						CSetFileAttributesDialog::GetClassInstance().LoadXMLSettings(pNode);
 				}
 				ReleasePointer<MSXML2::IXMLDOMNamedNodeMap>(am);
 			}
@@ -1043,8 +1042,7 @@ void Explorerplusplus::SaveStateToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::I
 	CColorRuleDialog::GetClassInstance().SaveXMLSettings(pXMLDom,pe);
 	CCustomizeColorsDialog::GetClassInstance().SaveXMLSettings(pXMLDom,pe);
 	CDestroyFilesDialog::GetClassInstance().SaveXMLSettings(pXMLDom,pe);
-
-	CSetFileAttributesDialogPersistentSettings::GetInstance().SaveXMLSettings(pXMLDom,pe);
+	CSetFileAttributesDialog::GetClassInstance().SaveXMLSettings(pXMLDom,pe);
 
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pe);
 	pRoot->appendChild(pe,NULL);

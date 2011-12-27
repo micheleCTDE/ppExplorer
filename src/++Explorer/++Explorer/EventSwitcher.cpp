@@ -1,56 +1,27 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: EvenSwitcher.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Switches events based on the currently selected window
- * (principally the listview and treeview).
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "++Explorer.h"
 
 void Explorerplusplus::OnCopyItemPath(void)
 {
-	HWND hFocus;
-
-	hFocus = GetFocus();
-
-	if(hFocus == m_hActiveListView)
-	{
+	HWND hFocus=GetFocus();
+	if (hFocus==m_hActiveListView)
 		OnListViewCopyItemPath();
-	}
-	else if(hFocus == m_hTreeView)
-	{
+	else if (hFocus==m_hTreeView)
 		OnTreeViewCopyItemPath();
-	}
 }
 
 void Explorerplusplus::OnCopyUniversalPaths(void)
 {
-	HWND hFocus;
-
-	hFocus = GetFocus();
-
-	if(hFocus == m_hActiveListView)
-	{
+	HWND hFocus=GetFocus();
+	if (hFocus==m_hActiveListView)
 		OnListViewCopyUniversalPaths();
-	}
-	else if(hFocus == m_hTreeView)
-	{
+	else if (hFocus==m_hTreeView)
 		OnTreeViewCopyUniversalPaths();
-	}
 }
 
 void Explorerplusplus::OnCopy(BOOL bCopy)
 {
 	HWND hFocus=GetFocus();
-
 	if (hFocus==m_hActiveListView)
 		OnListViewCopy(bCopy);
 	else if (hFocus==m_hTreeView)
@@ -59,79 +30,45 @@ void Explorerplusplus::OnCopy(BOOL bCopy)
 
 void Explorerplusplus::OnFileRename(WPARAM wParam)
 {
-	HWND	hFocus;
-
-	if(m_bListViewRenaming)
-	{
-		SendMessage(ListView_GetEditControl(m_hActiveListView),
-			WM_USER_KEYDOWN,VK_F2,0);
-	}
-	else if(m_bTreeViewRenaming)
-	{
-		SendMessage(TreeView_GetEditControl(m_hTreeView),
-			WM_USER_KEYDOWN,VK_F2,0);
-	}
+	if (m_bListViewRenaming)
+		SendMessage(ListView_GetEditControl(m_hActiveListView),WM_USER_KEYDOWN,VK_F2,0);
+	else if (m_bTreeViewRenaming)
+		SendMessage(TreeView_GetEditControl(m_hTreeView),WM_USER_KEYDOWN,VK_F2,0);
 	else
 	{
-		hFocus = GetFocus();
-
-		if(hFocus == m_hActiveListView)
-		{
+		HWND hFocus=GetFocus();
+		if (hFocus==m_hActiveListView)
 			OnListViewFileRename();
-		}
-		else if(hFocus == m_hTreeView)
-		{
+		else if (hFocus==m_hTreeView)
 			OnTreeViewFileRename();
-		}
 	}
 }
 
 void Explorerplusplus::OnFileDelete(void)
 {
-	HWND hFocus;
-
-	hFocus = GetFocus();
-
-	if(hFocus == m_hActiveListView)
-	{
+	HWND hFocus=GetFocus();
+	if (hFocus==m_hActiveListView)
 		OnListViewFileDelete();
-	}
-	else if(hFocus == m_hTreeView)
-	{
+	else if (hFocus==m_hTreeView)
 		OnTreeViewFileDelete();
-	}
 }
 
 void Explorerplusplus::OnSetFileAttributes(void)
 {
-	HWND hFocus;
-
-	hFocus = GetFocus();
-
-	if(hFocus == m_hActiveListView)
-	{
+	HWND hFocus=GetFocus();
+	if (hFocus==m_hActiveListView)
 		OnListViewSetFileAttributes();
-	}
-	else if(hFocus == m_hTreeView)
-	{
+	else if (hFocus==m_hTreeView)
 		OnTreeViewSetFileAttributes();
-	}
 }
 
 void Explorerplusplus::OnShowFileProperties(void)
 {
-	HWND hFocus;
-
-	hFocus = GetFocus();
-
-	if(hFocus == m_hActiveListView)
-	{
+	HWND hFocus=GetFocus();
+	if (hFocus==m_hActiveListView)
 		OnListViewShowFileProperties();
-	}
-	else if(hFocus == m_hTreeView)
-	{
+	else if (hFocus==m_hTreeView)
 		OnTreeViewShowFileProperties();
-	}
 }
 
 void Explorerplusplus::OnRightClick(NMHDR *nmhdr)

@@ -11,86 +11,48 @@ struct SetFileAttributesInfo_t
 	WIN32_FIND_DATA	wfd;
 };
 
-class CSetFileAttributesDialog;
+typedef struct
+{
+	DWORD Attribute;
+	UINT uControlId;
+	UINT uChecked;
+} Attribute_t;
 
-class CSetFileAttributesDialogPersistentSettings : public CDialogSettings
+class CSetFileAttributesDialog : public CBaseDialog, public CDialogSettings
 {
 public:
 
-	~CSetFileAttributesDialogPersistentSettings();
-
-	static CSetFileAttributesDialogPersistentSettings &GetInstance();
-
-private:
-
-	friend CSetFileAttributesDialog;
-
-	static const TCHAR SETTINGS_KEY[];
-
-	CSetFileAttributesDialogPersistentSettings();
-
-	CSetFileAttributesDialogPersistentSettings(const CSetFileAttributesDialogPersistentSettings &);
-	CSetFileAttributesDialogPersistentSettings & operator=(const CSetFileAttributesDialogPersistentSettings &);
-};
-
-class CSetFileAttributesDialog : public CBaseDialog
-{
-public:
-
-	CSetFileAttributesDialog(HINSTANCE hInstance,int iResource,HWND hParent,std::list<SetFileAttributesInfo_t> sfaiList);
+	static CSetFileAttributesDialog& GetClassInstance();
+	static CSetFileAttributesDialog& GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,std::list<SetFileAttributesInfo_t> sfaiList);
 	~CSetFileAttributesDialog();
 
 protected:
 
+	void	OnDateReset(int iType);
 	BOOL	OnInitDialog();
+	void	InitializeDateFields();
+	void	InitializeAttributesStructure(void);
 	BOOL	OnCommand(WPARAM wParam,LPARAM lParam);
 	BOOL	OnNotify(NMHDR *pnmhdr);
-	BOOL	OnClose();
-
+	void	OnOk();
+	void	ResetButtonState(HWND hwnd,BOOL bReset);
 	void	SaveState();
+	void	SetAttributeCheckState(HWND hwnd,int nAttributes,int nSelected);
 
 private:
 
-	typedef struct
-	{
-		DWORD Attribute;
-		UINT uControlId;
-		UINT uChecked;
-
-		/* Set if the attribute state is on
-		when the corresponding GUI element is
-		'off'. */
-		BOOL bReversed;
-	} Attribute_t;
-
-	enum DateTimeType_t
-	{
-		DATE_TIME_MODIFIED,
-		DATE_TIME_CREATED,
-		DATE_TIME_ACCESSED
-	};
-
-	void	InitializeAttributesStructure(void);
-
-	void	ResetButtonState(HWND hwnd,BOOL bReset);
-	void	SetAttributeCheckState(HWND hwnd,int nAttributes,int nSelected);
-
-	void	InitializeDateFields();
-	void	OnDateReset(DateTimeType_t DateTimeType);
-	void	OnOk();
+	CSetFileAttributesDialog();
+	CSetFileAttributesDialog(const CSetFileAttributesDialog&);							// not defined
+	CSetFileAttributesDialog& operator=(const CSetFileAttributesDialog&);		// not defined
 
 	std::list<SetFileAttributesInfo_t> m_FileList;
-	std::list<Attribute_t>	m_AttributeList;
-
-	CSetFileAttributesDialogPersistentSettings	*m_psfadps;
-
+	std::list<Attribute_t> m_AttributeList;
 	SYSTEMTIME m_LocalWrite;
 	SYSTEMTIME m_LocalCreation;
 	SYSTEMTIME m_LocalAccess;
-
-	BOOL	m_bModificationDateEnabled;
-	BOOL	m_bCreationDateEnabled;
-	BOOL	m_bAccessDateEnabled;
+	BOOL m_bModificationDateEnabled;
+	BOOL m_bCreationDateEnabled;
+	BOOL m_bAccessDateEnabled;
 };
 
 #endif

@@ -352,11 +352,8 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bO
 		{
 			TCHAR szParsingPath[MAX_PATH];
 			TCHAR szExplorerPath[MAX_PATH];
-
 			GetDisplayName(pidlItem,szParsingPath,SHGDN_FORPARSING);
-
-			MyExpandEnvironmentStrings(_T("%windir%\\explorer.exe"),
-				szExplorerPath,SIZEOF_ARRAY(szExplorerPath));
+			MyExpandEnvironmentStrings(_T("%windir%\\explorer.exe"),szExplorerPath,SIZEOF_ARRAY(szExplorerPath));
 
 			/* Invoke Windows Explorer directly. Note that only folder
 			items need to be passed directly to Explorer. Two central
@@ -364,13 +361,10 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bO
 			1. Explorer can only open folder items.
 			2. Non-folder items can be opened directly (regardless of
 			whether or not they're children of the control panel). */
-			ShellExecute(m_hContainer,_T("open"),szExplorerPath,
-				szParsingPath,NULL,SW_SHOWNORMAL);
+			ShellExecute(m_hContainer,_T("open"),szExplorerPath,szParsingPath,NULL,SW_SHOWNORMAL);
 		}
 		else
-		{
 			OpenFileItem(pidlItem,EMPTY_STRING);
-		}
 	}
 }
 

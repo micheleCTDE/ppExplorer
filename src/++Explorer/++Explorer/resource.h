@@ -47,7 +47,6 @@
 #define IDC_CHECK_ARCHIVE               1060
 #define IDC_CHECK_HIDDEN                1061
 #define IDC_CHECK_READONLY              1062
-#define IDC_CHECK_INDEXED               1063
 #define IDC_CHECK_DIRECTORY             1064
 #define IDC_DESTROYFILES_RADIO_ONEPASS  1073
 #define IDC_DESTROYFILES_RADIO_THREEPASS 1074
@@ -235,7 +234,6 @@
 #define IDS_OPTIONSDIALOG_TITLE         8209
 #define IDS_GENERAL_DATEMODIFIED        8213
 #define IDS_GENERAL_NEW                 8214
-#define IDS_TAB_CLOSE_TIP               8217
 #define IDM_FILE_NEWTAB                 40056
 #define IDM_FILE_CLOSETAB               40057
 #define IDM_FILE_SHOWCOMMANDPROMPT      40059

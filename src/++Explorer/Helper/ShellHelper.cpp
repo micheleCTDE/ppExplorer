@@ -451,16 +451,16 @@ bool GetCsidlFolderName(UINT csidl,TCHAR *szFolderName,DWORD uParsingFlags)
 	return false;
 }
 
-BOOL MyExpandEnvironmentStrings(TCHAR *szSrc,TCHAR *szExpandedPath,DWORD nSize)
+bool MyExpandEnvironmentStrings(TCHAR *szSrc,TCHAR *szExpandedPath,DWORD nSize)
 {
-	BOOL bRet=FALSE;
+	bool bRet=false;
 	HANDLE hProcess=OpenProcess(PROCESS_QUERY_INFORMATION,FALSE,GetCurrentProcessId());
 	if (hProcess)
 	{
 		HANDLE hToken;
 		if (OpenProcessToken(hProcess,TOKEN_IMPERSONATE|TOKEN_QUERY,&hToken))
 		{
-			bRet=ExpandEnvironmentStringsForUser(hToken,szSrc,szExpandedPath,nSize);
+			bRet=ExpandEnvironmentStringsForUser(hToken,szSrc,szExpandedPath,nSize)==TRUE;
 			CloseHandle(hToken);
 		}
 		CloseHandle(hProcess);
@@ -468,28 +468,25 @@ BOOL MyExpandEnvironmentStrings(TCHAR *szSrc,TCHAR *szExpandedPath,DWORD nSize)
 	return bRet;
 }
 
-BOOL CopyTextToClipboard(const std::wstring &str)
+void CopyTextToClipboard(const std::wstring &str)
 {
 	if (!OpenClipboard(NULL))
-		return FALSE;
+		return;
 
 	EmptyClipboard();
 	HGLOBAL hGlobal=GlobalAlloc(GMEM_MOVEABLE,(str.size() + 1)*sizeof(TCHAR));
-	BOOL bRes=FALSE;
 	if (hGlobal)
 	{
 		LPVOID pMem=GlobalLock(hGlobal);
 		memcpy(pMem,str.c_str(),(str.size()+1)*sizeof(TCHAR));
 		GlobalUnlock(hGlobal);
-		if (SetClipboardData(CF_UNICODETEXT,hGlobal))
-			bRes=TRUE;
+		SetClipboardData(CF_UNICODETEXT,hGlobal);
 	}
 	CloseClipboard();
-	return bRes;
+	return;
 }
 
-DWORD DetermineCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,
-BOOL bDataAccept,BOOL bOnSameDrive)
+DWORD DetermineCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,BOOL bDataAccept,BOOL bOnSameDrive)
 {
 	DWORD dwEffect = DROPEFFECT_NONE;
 
@@ -755,88 +752,43 @@ BOOL IsPathGUID(TCHAR *szPath)
 /*
 A path passed into this function may be one of the
 following:
- - A real path, either complete (e.g. C:\Windows), or
-   relative (e.g. \Windows)
+ - A real path, either complete (e.g. C:\Windows), or relative (e.g. \Windows)
  - A virtual Path (e.g. ::{21EC2020-3AEA-1069-A2DD-08002B30309D} - Control Panel)
  - A URL (e.g. http://www.google.com.au)
- - A real path that is either canonicalized (i.e. contains
-   "." or ".."), or contains embedded environments variables
-   (i.e. %systemroot%\system32)
-
-Basic procedure:
- 1. Check if the path is an identifier for a virtual folder
-   (e.g. ::{21EC2020-3AEA-1069-A2DD-08002B30309D}). If it is,
-   it is copied straight to the output. No additional checks are
-   performed to verify whether or not the path given actually
-   exists (i.e. "::{}" will be copied straight to the output
-   even though it's not a valid folder)
- 2. If it isn't, check if it's a friendly name for a virtual
-   folder (e.g. "my computer", "control panel", etc), else
- 3. The path is expanded (if possible)
- 4. Any special character sequences ("..", ".") are removed
- 5. If the path is a URL, pass it straight out, else
- 6. If the path is relative, add it onto onto the current directory
+ - A real path that is either canonicalized (i.e. contains "." or ".."), or contains embedded environments variables (i.e. %systemroot%\system32)
 */
 void DecodePath(TCHAR *szInitialPath,TCHAR *szCurrentDirectory,TCHAR *szParsingPath,size_t cchDest)
 {
-	TCHAR szExpandedPath[MAX_PATH];
-	TCHAR szCanonicalPath[MAX_PATH];
-	TCHAR szVirtualParsingPath[MAX_PATH];
-	HRESULT hr;
-	BOOL bRelative;
-	BOOL bRet;
-
-	/* If the path starts with "::", then this is a GUID for
-	a particular folder. Copy it straight to the output. */
-	if(lstrlen(szInitialPath) >= 2 && szInitialPath[0] == ':'
-		&& szInitialPath[1] == ':')
-	{
+	// If the path starts with "::", then this is a GUID for a particular folder. Copy it straight to the output
+	if (lstrlen(szInitialPath)>=2 && szInitialPath[0]==':' && szInitialPath[1]==':')
 		StringCchCopy(szParsingPath,cchDest,szInitialPath);
-	}
 	else
 	{
-		hr = DecodeFriendlyPath(szInitialPath,szVirtualParsingPath);
-
-		if(SUCCEEDED(hr))
-		{
+		TCHAR szVirtualParsingPath[MAX_PATH];
+		if (SUCCEEDED(DecodeFriendlyPath(szInitialPath,szVirtualParsingPath)))
 			StringCchCopy(szParsingPath,cchDest,szVirtualParsingPath);
-		}
 		else
 		{
-			/* Attempt to expand the path (in the event that
-			it contains embedded environment variables). */
-			bRet = MyExpandEnvironmentStrings(szInitialPath,
-				szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
+			// Attempt to expand the path (in the event that it contains embedded environment variables)
+			TCHAR szExpandedPath[MAX_PATH];
+			bool bRet=MyExpandEnvironmentStrings(szInitialPath,szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
+			if (!bRet)
+				StringCchCopy(szExpandedPath,SIZEOF_ARRAY(szExpandedPath),szInitialPath);
 
-			if(!bRet)
-			{
-				StringCchCopy(szExpandedPath,
-					SIZEOF_ARRAY(szExpandedPath),szInitialPath);
-			}
-
-			/* Canonicalizing the path will remove any "." and
-			".." components. */
+			// Canonicalizing the path will remove any "." and ".." components
+			TCHAR szCanonicalPath[MAX_PATH];
 			PathCanonicalize(szCanonicalPath,szExpandedPath);
-
-			if(PathIsURL(szCanonicalPath))
-			{
+			if (PathIsURL(szCanonicalPath))
 				StringCchCopy(szParsingPath,cchDest,szCanonicalPath);
-			}
 			else
 			{
-				bRelative = PathIsRelative(szCanonicalPath);
-
-				/* If the path is relative, prepend it
-				with the current directory. */
-				if(bRelative)
+				if (PathIsRelative(szCanonicalPath))
 				{
 					StringCchCopy(szParsingPath,cchDest,szCurrentDirectory);
 					PathAppend(szParsingPath,szCanonicalPath);
 				}
 				else
-				{
 					StringCchCopy(szParsingPath,cchDest,szCanonicalPath);
-				}
 			}
 		}
 	}

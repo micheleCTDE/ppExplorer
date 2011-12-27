@@ -44,8 +44,7 @@ HRESULT Explorerplusplus::CreateNewTab(TCHAR *TabDirectory,InitialSettings_t *pS
 	if (lstrcmp(TabDirectory,EMPTY_STRING)!=0)
 	{
 		// Expand the path (in the event that it contains embedded environment variables)
-		BOOL bRet=MyExpandEnvironmentStrings(TabDirectory,szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
-		if (!bRet)
+		if (!MyExpandEnvironmentStrings(TabDirectory,szExpandedPath,SIZEOF_ARRAY(szExpandedPath)))
 			StringCchCopy(szExpandedPath,SIZEOF_ARRAY(szExpandedPath),TabDirectory);
 	}
 	else
@@ -527,61 +526,32 @@ void Explorerplusplus::ProcessTabCommand(UINT uMenuID,int iTabHit)
 
 void Explorerplusplus::InitializeTabs(void)
 {
-	HIMAGELIST	himlSmall;
-	TCHAR		szTabCloseTip[64];
-	HRESULT		hr;
-
-	// The tab backing will hold the tab window
-	CreateTabBacking();
+	CreateTabBacking();  // The tab backing will hold the tab window
 
 	m_hTabCtrl=CreateWindowEx(0,WC_TABCONTROL,EMPTY_STRING,TabCtrlStyles,0,0,0,0,m_hTabBacking,NULL,GetModuleHandle(0),NULL);
-	HFONT hFont=CreateFont(15,0,0,0,FW_MEDIUM,FALSE,FALSE,FALSE,ANSI_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,
-												 PROOF_QUALITY,FF_DONTCARE,NULL);
+	HFONT hFont=CreateFont(15,0,0,0,FW_MEDIUM,FALSE,FALSE,FALSE,ANSI_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,PROOF_QUALITY,FF_DONTCARE,NULL);
 	SendMessage(m_hTabCtrl,WM_SETFONT,(WPARAM)hFont,(LPARAM)MAKELPARAM(TRUE,0));
 
-	himlSmall = ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,100);
+	HIMAGELIST himlSmall=ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,100);
 	AddDefaultTabIcons(himlSmall);
 	TabCtrl_SetImageList(m_hTabCtrl,himlSmall);
 
 	/* Initialize the drag source helper, and use it to initialize the drop target helper. */
-	hr = CoCreateInstance(CLSID_DragDropHelper,NULL,CLSCTX_INPROC_SERVER,
-	IID_IDragSourceHelper,(LPVOID *)&m_pDragSourceHelper);
+	if (SUCCEEDED(CoCreateInstance(CLSID_DragDropHelper,NULL,CLSCTX_INPROC_SERVER,IID_IDragSourceHelper,(LPVOID *)&m_pDragSourceHelper)))
+		if (SUCCEEDED(m_pDragSourceHelper->QueryInterface(IID_IDropTargetHelper,(LPVOID *)&m_pDropTargetHelper)))
+			RegisterDragDrop(m_hTabCtrl,this);  // Indicate that the tab control supports the dropping of items
 
-	if(SUCCEEDED(hr))
-	{
-		hr = m_pDragSourceHelper->QueryInterface(IID_IDropTargetHelper,(LPVOID *)&m_pDropTargetHelper);
-
-		if(SUCCEEDED(hr))
-		{
-			/* Indicate that the tab control supports the dropping of items. */
-			RegisterDragDrop(m_hTabCtrl,this);
-		}
-	}
-
-	/* Subclass the tab control. */
 	SetWindowSubclass(m_hTabCtrl,TabSubclassProcStub,0,(DWORD_PTR)this);
-
-	/* Create the toolbar that will appear on the tab control.
-	Only contains the close buton used to close tabs. */
-	LoadString(g_hLanguageModule,IDS_TAB_CLOSE_TIP,
-		szTabCloseTip,SIZEOF_ARRAY(szTabCloseTip));
 }
 
 void Explorerplusplus::AddDefaultTabIcons(HIMAGELIST himlTab)
 {
-	HIMAGELIST himlTemp;
-	HBITMAP hBitmap;
-	ICONINFO IconInfo;
-
-	himlTemp = ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
-
-	hBitmap = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
-
+	HIMAGELIST himlTemp=ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
+	HBITMAP hBitmap=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(himlTemp,hBitmap,NULL);
-	GetIconInfo(ImageList_GetIcon(himlTemp,SHELLIMAGES_LOCK,
-		ILD_TRANSPARENT),&IconInfo);
+	ICONINFO IconInfo;
+	GetIconInfo(ImageList_GetIcon(himlTemp,SHELLIMAGES_LOCK,ILD_TRANSPARENT),&IconInfo);
 	ImageList_Add(himlTab,IconInfo.hbmColor,IconInfo.hbmMask);
-
 	DeleteObject(IconInfo.hbmColor);
 	DeleteObject(IconInfo.hbmMask);
 	ImageList_Destroy(himlTemp);

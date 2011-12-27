@@ -703,16 +703,10 @@ HRESULT Explorerplusplus::ExpandAndBrowsePath(TCHAR *szPath)
 	return ExpandAndBrowsePath(szPath,FALSE,FALSE);
 }
 
-/* Browses to the specified path. The path may
-have any environment variables expanded (if
-necessary). */
 HRESULT Explorerplusplus::ExpandAndBrowsePath(TCHAR *szPath,BOOL bOpenInNewTab,BOOL bSwitchToNewTab)
 {
 	TCHAR szExpandedPath[MAX_PATH];
-
-	MyExpandEnvironmentStrings(szPath,
-		szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
-
+	MyExpandEnvironmentStrings(szPath,szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
 	return BrowseFolder(szExpandedPath,SBSP_ABSOLUTE,bOpenInNewTab,bSwitchToNewTab,FALSE);
 }
 
