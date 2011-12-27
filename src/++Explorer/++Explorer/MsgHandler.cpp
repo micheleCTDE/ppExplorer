@@ -996,11 +996,9 @@ HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,BO
 void Explorerplusplus::SetAllDefaultColumns(void)
 {
 	SetDefaultRealFolderColumns(m_RealFolderColumnList);
-	SetDefaultControlPanelColumns(m_ControlPanelColumnList);
 	SetDefaultMyComputerColumns(m_MyComputerColumnList);
+	SetDefaultOthersColumns(m_OthersColumnList);
 	SetDefaultPrintersColumns(m_PrintersColumnList);
-	SetDefaultNetworkConnectionsColumns(m_NetworkConnectionsColumnList);
-	SetDefaultMyNetworkPlacesColumns(m_MyNetworkPlacesColumnList);
 }
 
 void Explorerplusplus::SetDefaultRealFolderColumns(std::list<Column_t> &Columns)
@@ -1012,12 +1010,6 @@ void Explorerplusplus::SetDefaultRealFolderColumns(std::list<Column_t> &Columns)
 												 {CM_ATTRIBUTES,FALSE,DEFAULT_COLUMN_WIDTH},
 												 {CM_SHORTNAME,FALSE,DEFAULT_COLUMN_WIDTH},
 												 {CM_OWNER,FALSE,DEFAULT_COLUMN_WIDTH}};
-	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
-}
-
-void Explorerplusplus::SetDefaultControlPanelColumns(std::list<Column_t> &Columns)
-{
-	Column_t tmpColumns[]={{CM_NAME,TRUE,DEFAULT_COLUMN_WIDTH}};
 	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
 }
 
@@ -1042,15 +1034,9 @@ void Explorerplusplus::SetDefaultPrintersColumns(std::list<Column_t> &Columns)
 	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
 }
 
-void Explorerplusplus::SetDefaultNetworkConnectionsColumns(std::list<Column_t> &Columns)
+void Explorerplusplus::SetDefaultOthersColumns(std::list<Column_t> &Columns)
 {
 	Column_t tmpColumns[]={{CM_NAME,TRUE,DEFAULT_COLUMN_WIDTH}};
-	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
-}
-
-void Explorerplusplus::SetDefaultMyNetworkPlacesColumns(std::list<Column_t> &Columns)
-{
-	Column_t tmpColumns[]={{CM_NAME,TRUE,DEFAULT_COLUMN_WIDTH};
 	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
 }
 

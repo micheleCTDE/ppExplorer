@@ -337,15 +337,11 @@ void CShellBrowser::SetUserOptions(InitialSettings_t *is)
 	m_bFilterCaseSensitive=is->bFilterCaseSensitive;
 	m_bFilterUseRegex=is->bFilterUseRegex;
 	m_bFilterUseStarPattern=is->bFilterUseStarPattern;
-
 	StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),is->szFilterPattern);
-
-	m_ControlPanelColumnList=*is->pControlPanelColumnList;
-	m_MyComputerColumnList=*is->pMyComputerColumnList;
-	m_MyNetworkPlacesColumnList=*is->pMyNetworkPlacesColumnList;
-	m_NetworkConnectionsColumnList=*is->pNetworkConnectionsColumnList;
-	m_PrintersColumnList=*is->pPrintersColumnList;
 	m_RealFolderColumnList=*is->pRealFolderColumnList;
+	m_MyComputerColumnList=*is->pMyComputerColumnList;
+	m_PrintersColumnList=*is->pPrintersColumnList;
+	m_OthersColumnList=*is->pOthersColumnList;
 }
 
 void CShellBrowser::AllocateInitialItemMemory(void)
@@ -1512,16 +1508,15 @@ void CShellBrowser::QueryCurrentSortModes(std::list<int> *pSortModes)
 
 void CShellBrowser::ExportCurrentColumns(std::list<Column_t> &Columns)
 {
-	int iColumn = 0;
+	int iColumn=0;
 	for (auto itr=m_pActiveColumnList->begin(); itr!=m_pActiveColumnList->end(); itr++)
 	{
-		if(m_ViewMode == VM_DETAILS && itr->bChecked)
+		if (m_ViewMode==VM_DETAILS && itr->bChecked)
 		{
-			itr->iWidth = ListView_GetColumnWidth(m_hListView,iColumn);
+			itr->iWidth=ListView_GetColumnWidth(m_hListView,iColumn);
 			iColumn++;
 		}
 	}
-
 	Columns=*m_pActiveColumnList;
 }
 
@@ -1845,14 +1840,12 @@ std::list<Column_t>* CShellBrowser::GetCurrentColumnsList()
 {
 	if (CompareVirtualFolders(m_CurDir,CSIDL_DRIVES))
 		return &m_MyComputerColumnList;
-	else if (CompareVirtualFolders(m_CurDir,CSIDL_CONTROLS))
-		return &m_ControlPanelColumnList;
-	else if (CompareVirtualFolders(m_CurDir,CSIDL_CONNECTIONS))
-		return &m_NetworkConnectionsColumnList;
-	else if (CompareVirtualFolders(m_CurDir,CSIDL_NETWORK))
-		return &m_MyNetworkPlacesColumnList;
 	else if (CompareVirtualFolders(m_CurDir,CSIDL_PRINTERS))
 		return &m_PrintersColumnList;
+	else if (CompareVirtualFolders(m_CurDir,CSIDL_CONTROLS) ||
+					 CompareVirtualFolders(m_CurDir,CSIDL_CONNECTIONS) ||
+					 CompareVirtualFolders(m_CurDir,CSIDL_NETWORK))
+		return &m_OthersColumnList;
 	else 
 		return &m_RealFolderColumnList;
 }

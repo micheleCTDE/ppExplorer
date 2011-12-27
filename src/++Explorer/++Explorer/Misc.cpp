@@ -52,11 +52,9 @@ void Explorerplusplus::ValidateToolbarSettings(void)
 void Explorerplusplus::ValidateColumns(void)
 {
 	ValidateSingleColumnSet(VALIDATE_REALFOLDER_COLUMNS,m_RealFolderColumnList);
-	ValidateSingleColumnSet(VALIDATE_CONTROLPANEL_COLUMNS,m_ControlPanelColumnList);
 	ValidateSingleColumnSet(VALIDATE_MYCOMPUTER_COLUMNS,m_MyComputerColumnList);
 	ValidateSingleColumnSet(VALIDATE_PRINTERS_COLUMNS,m_PrintersColumnList);
-	ValidateSingleColumnSet(VALIDATE_NETWORKCONNECTIONS_COLUMNS,m_NetworkConnectionsColumnList);
-	ValidateSingleColumnSet(VALIDATE_MYNETWORKPLACES_COLUMNS,m_MyNetworkPlacesColumnList);
+	ValidateSingleColumnSet(VALIDATE_OTHERS_COLUMNS,m_OthersColumnList);
 }
 
 void Explorerplusplus::ValidateSingleColumnSet(int iColumnSet,std::list<Column_t> &ColumnList)
@@ -562,18 +560,14 @@ int Explorerplusplus::LookupColumnNameStringIndex(int iColumnId)
 
 const std::list<Column_t>* Explorerplusplus::GetColumnsList(const int index) const
 {
-	if (index==VALIDATE_CONTROLPANEL_COLUMNS)
-		return &m_ControlPanelColumnList;
+	if (index==VALIDATE_REALFOLDER_COLUMNS) 
+		return &m_RealFolderColumnList;
 	else if (index==VALIDATE_MYCOMPUTER_COLUMNS)
 		return &m_MyComputerColumnList;
 	else if (index==VALIDATE_PRINTERS_COLUMNS)
 		return &m_PrintersColumnList;
-	else if (index==VALIDATE_NETWORKCONNECTIONS_COLUMNS)
-		return &m_NetworkConnectionsColumnList;
-	else if (index==VALIDATE_MYNETWORKPLACES_COLUMNS)
-		return &m_MyNetworkPlacesColumnList;
-	else if (index==VALIDATE_REALFOLDER_COLUMNS) 
-		return &m_RealFolderColumnList;
+	else if (index==VALIDATE_OTHERS_COLUMNS)
+		return &m_OthersColumnList;
 	else
 		return NULL;
 }
@@ -582,12 +576,8 @@ const std::list<Column_t>& Explorerplusplus::GetCurrentColumnsList() const
 {
 	if (CompareVirtualFolders(m_CurrentDirectory,CSIDL_DRIVES))
 		return m_MyComputerColumnList;
-	else if (CompareVirtualFolders(m_CurrentDirectory,CSIDL_CONTROLS))
-		return m_ControlPanelColumnList;
-	else if (CompareVirtualFolders(m_CurrentDirectory,CSIDL_CONNECTIONS))
-		return m_NetworkConnectionsColumnList;
 	else if (CompareVirtualFolders(m_CurrentDirectory,CSIDL_NETWORK))
-		return m_MyNetworkPlacesColumnList;
+		return m_OthersColumnList;
 	else if (CompareVirtualFolders(m_CurrentDirectory,CSIDL_PRINTERS))
 		return m_PrintersColumnList;
 	else 

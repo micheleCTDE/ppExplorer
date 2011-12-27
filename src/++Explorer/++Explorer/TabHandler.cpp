@@ -89,14 +89,10 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 		is.bFilterUseRegex		 =false;
 		is.bFilterUseStarPattern=true;
 		StringCchCopy(is.szFilterPattern,SIZEOF_ARRAY(is.szFilterPattern),EMPTY_STRING);
-
-		is.pControlPanelColumnList			=&m_ControlPanelColumnList;
-		is.pMyComputerColumnList				=&m_MyComputerColumnList;
-		is.pMyNetworkPlacesColumnList		=&m_MyNetworkPlacesColumnList;
-		is.pNetworkConnectionsColumnList=&m_NetworkConnectionsColumnList;
-		is.pPrintersColumnList					=&m_PrintersColumnList;
-		is.pRealFolderColumnList				=&m_RealFolderColumnList;
-
+		is.pRealFolderColumnList=&m_RealFolderColumnList;
+		is.pMyComputerColumnList=&m_MyComputerColumnList;
+		is.pPrintersColumnList	=&m_PrintersColumnList;
+		is.pOthersColumnList		=&m_OthersColumnList;
 		pSettings=&is;
 	}
 

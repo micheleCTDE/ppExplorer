@@ -829,14 +829,10 @@ void CShellBrowser::ApplyHeaderSortArrow(void)
 		hdItem.mask = HDI_FORMAT;
 		Header_GetItem(hHeader,iPreviousSortedColumn,&hdItem);
 
-		if(hdItem.fmt & HDF_SORTUP)
-		{
-			hdItem.fmt &= ~HDF_SORTUP;
-		}
+		if (hdItem.fmt & HDF_SORTUP)
+			hdItem.fmt&=~HDF_SORTUP;
 		else if(hdItem.fmt & HDF_SORTDOWN)
-		{
-			hdItem.fmt &= ~HDF_SORTDOWN;
-		}
+			hdItem.fmt&=~HDF_SORTDOWN;
 
 		/* Remove the up/down arrow from the column by which
 		results were previously sorted. */
@@ -862,45 +858,32 @@ void CShellBrowser::ApplyHeaderSortArrow(void)
 	Header_GetItem(hHeader,iColumn,&hdItem);
 
 	if(!m_bSortAscending)
-		hdItem.fmt |= HDF_SORTDOWN;
+		hdItem.fmt|=HDF_SORTDOWN;
 	else
-		hdItem.fmt |= HDF_SORTUP;
+		hdItem.fmt|=HDF_SORTUP;
 
-	/* Add the up/down arrow to the column by which
-	items are now sorted. */
+	// Add the up/down arrow to the column by which items are now sorted
 	Header_SetItem(hHeader,iColumn,&hdItem);
-
-	m_iPreviousSortedColumnId = iColumnId;
+	m_iPreviousSortedColumnId=iColumnId;
 }
 
 void CShellBrowser::ExportAllColumns(ColumnExport_t *pce)
 {
-	SaveColumnWidths();
-
-	pce->ControlPanelColumnList=m_ControlPanelColumnList;
-	pce->MyComputerColumnList=m_MyComputerColumnList;
-	pce->MyNetworkPlacesColumnList =m_MyNetworkPlacesColumnList;
-	pce->NetworkConnectionsColumnList=m_NetworkConnectionsColumnList;
-	pce->PrintersColumnList=m_PrintersColumnList;
-	pce->RealFolderColumnList=m_RealFolderColumnList;
-}
-
-void CShellBrowser::SaveColumnWidths(void)
-{
-	std::list<Column_t> *pActiveColumnList=GetCurrentColumnsList();
-
-	/* Only save column widths if the listview is currently in details view. If it's not
-	currently in details view, then column widths have already been saved when the view changed */
 	if (m_ViewMode==VM_DETAILS)
 	{
-		int iColumn = 0;
+		std::list<Column_t> *pActiveColumnList=GetCurrentColumnsList();
+		int iColumn=0;
 		for (auto itr=pActiveColumnList->begin(); itr!=pActiveColumnList->end(); itr++)
 		{
-			if(itr->bChecked)
+			if (itr->bChecked)
 			{
 				itr->iWidth=ListView_GetColumnWidth(m_hListView,iColumn);
 				iColumn++;
 			}
 		}
 	}
+	pce->RealFolderColumnList=m_RealFolderColumnList;
+	pce->MyComputerColumnList=m_MyComputerColumnList;
+	pce->OthersColumnList=m_OthersColumnList;
+	pce->PrintersColumnList=m_PrintersColumnList;
 }

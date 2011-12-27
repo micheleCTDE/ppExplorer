@@ -17,10 +17,8 @@
 
 #define COLUMN_TYPE_GENERIC				0
 #define COLUMN_TYPE_MYCOMPUTER		1
-#define COLUMN_TYPE_CONTROLPANEL	2
-#define COLUMN_TYPE_PRINTERS			3
-#define COLUMN_TYPE_NETWORK				4
-#define COLUMN_TYPE_NETWORKPLACES	5
+#define COLUMN_TYPE_PRINTERS			2
+#define COLUMN_TYPE_OTHERS				3
 
 struct ColumnXMLSaveData
 {
@@ -157,18 +155,14 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 
 	std::list<Column_t>	RealFolderColumnList;
 	std::list<Column_t>	MyComputerColumnList;
-	std::list<Column_t>	ControlPanelColumnList;
 	std::list<Column_t>	PrintersColumnList;
-	std::list<Column_t>	NetworkConnectionsColumnList;
-	std::list<Column_t>	MyNetworkPlacesColumnList;
+	std::list<Column_t>	OthersColumnList;
 	for (long i=0; i<nTabs; i++)
 	{
 		RealFolderColumnList.clear();
 		MyComputerColumnList.clear();
-		ControlPanelColumnList.clear();
 		PrintersColumnList.clear();
-		NetworkConnectionsColumnList.clear();
-		MyNetworkPlacesColumnList.clear();
+		OthersColumnList.clear();
 
 		pNodes->get_item(i,&pNode);
 		if (pNode)
@@ -234,36 +228,24 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 							MyComputerColumnList=Column;
 							break;
 
-						case COLUMN_TYPE_CONTROLPANEL:
-							ControlPanelColumnList=Column;
-						break;
-
 						case COLUMN_TYPE_PRINTERS:
 							PrintersColumnList=Column;
 						break;
 
-						case COLUMN_TYPE_NETWORK:
-							NetworkConnectionsColumnList=Column;
-						break;
-
-						case COLUMN_TYPE_NETWORKPLACES:
-							MyNetworkPlacesColumnList=Column;
+						case COLUMN_TYPE_OTHERS:
+							OthersColumnList=Column;
 						break;
 					}
 				}
 				pSettings[i].pRealFolderColumnList=&RealFolderColumnList;
 				pSettings[i].pMyComputerColumnList=&MyComputerColumnList;
-				pSettings[i].pControlPanelColumnList=&ControlPanelColumnList;
 				pSettings[i].pPrintersColumnList=&PrintersColumnList;
-				pSettings[i].pNetworkConnectionsColumnList=&NetworkConnectionsColumnList;
-				pSettings[i].pMyNetworkPlacesColumnList=&MyNetworkPlacesColumnList;
+				pSettings[i].pOthersColumnList=&OthersColumnList;
 
 				ValidateSingleColumnSet(VALIDATE_REALFOLDER_COLUMNS,*pSettings[i].pRealFolderColumnList);
-				ValidateSingleColumnSet(VALIDATE_CONTROLPANEL_COLUMNS,*pSettings[i].pControlPanelColumnList);
 				ValidateSingleColumnSet(VALIDATE_MYCOMPUTER_COLUMNS,*pSettings[i].pMyComputerColumnList);
 				ValidateSingleColumnSet(VALIDATE_PRINTERS_COLUMNS,*pSettings[i].pPrintersColumnList);
-				ValidateSingleColumnSet(VALIDATE_NETWORKCONNECTIONS_COLUMNS,*pSettings[i].pNetworkConnectionsColumnList);
-				ValidateSingleColumnSet(VALIDATE_MYNETWORKPLACES_COLUMNS,*pSettings[i].pMyNetworkPlacesColumnList);
+				ValidateSingleColumnSet(VALIDATE_OTHERS_COLUMNS,*pSettings[i].pOthersColumnList);
 			}
 			if (CreateNewTab(szDirectory[i],&pSettings[i],TRUE,NULL)==S_OK)
 				nTabsCreated++;
@@ -317,10 +299,8 @@ void Explorerplusplus::SaveTabSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSX
 		TCHAR *szIndent=_T("\n\t\t\t");
 		SaveColumnToXML(pXMLDom,pParentNode,&ce.RealFolderColumnList,_T("Generic"),szIndent);
 		SaveColumnToXML(pXMLDom,pParentNode,&ce.MyComputerColumnList,_T("MyComputer"),szIndent);
-		SaveColumnToXML(pXMLDom,pParentNode,&ce.ControlPanelColumnList,_T("ControlPanel"),szIndent);
 		SaveColumnToXML(pXMLDom,pParentNode,&ce.PrintersColumnList,_T("Printers"),szIndent);
-		SaveColumnToXML(pXMLDom,pParentNode,&ce.NetworkConnectionsColumnList,_T("Network"),szIndent);
-		SaveColumnToXML(pXMLDom,pParentNode,&ce.MyNetworkPlacesColumnList,_T("NetworkPlaces"),szIndent);
+		SaveColumnToXML(pXMLDom,pParentNode,&ce.OthersColumnList,_T("Others"),szIndent);
 		NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pParentNode);
 		ReleasePointer<MSXML2::IXMLDOMElement>(pParentNode);
 	}
@@ -357,14 +337,10 @@ int Explorerplusplus::LoadColumnFromXML(MSXML2::IXMLDOMNode *pNode,std::list<Col
 				iColumnType=COLUMN_TYPE_GENERIC;
 			else if (lstrcmp(bAttribVal,_T("MyComputer"))==0)
 				iColumnType=COLUMN_TYPE_MYCOMPUTER;
-			else if (lstrcmp(bAttribVal,_T("ControlPanel"))==0)
-				iColumnType=COLUMN_TYPE_CONTROLPANEL;
 			else if (lstrcmp(bAttribVal,_T("Printers"))==0)
 				iColumnType=COLUMN_TYPE_PRINTERS;
-			else if (lstrcmp(bAttribVal,_T("Network"))==0)
-				iColumnType=COLUMN_TYPE_NETWORK;
-			else if (lstrcmp(bAttribVal,_T("NetworkPlaces"))==0)
-				iColumnType=COLUMN_TYPE_NETWORKPLACES;
+			else if (lstrcmp(bAttribVal,_T("Others"))==0)
+				iColumnType=COLUMN_TYPE_OTHERS;
 		}
 		else
 		{
@@ -552,20 +528,12 @@ void Explorerplusplus::LoadDefaultColumnsFromXML(MSXML2::IXMLDOMDocument *pXMLDo
 				m_MyComputerColumnList=Column;
 				break;
 
-			case COLUMN_TYPE_CONTROLPANEL:
-				m_ControlPanelColumnList=Column;
-			break;
-
 			case COLUMN_TYPE_PRINTERS:
 				m_PrintersColumnList=Column;
 			break;
 
-			case COLUMN_TYPE_NETWORK:
-				m_NetworkConnectionsColumnList=Column;
-			break;
-
-			case COLUMN_TYPE_NETWORKPLACES:
-				m_MyNetworkPlacesColumnList=Column;
+			case COLUMN_TYPE_OTHERS:
+				m_OthersColumnList=Column;
 			break;
 		}
 	}
@@ -578,10 +546,8 @@ void Explorerplusplus::SaveDefaultColumnsToXML(MSXML2::IXMLDOMDocument *pXMLDom,
 	TCHAR *szIndent=_T("\n\t\t\t");
 	SaveColumnToXML(pXMLDom,pColumnsNode,&m_RealFolderColumnList,_T("Generic"),szIndent);
 	SaveColumnToXML(pXMLDom,pColumnsNode,&m_MyComputerColumnList,_T("MyComputer"),szIndent);
-	SaveColumnToXML(pXMLDom,pColumnsNode,&m_ControlPanelColumnList,_T("ControlPanel"),szIndent);
 	SaveColumnToXML(pXMLDom,pColumnsNode,&m_PrintersColumnList,_T("Printers"),szIndent);
-	SaveColumnToXML(pXMLDom,pColumnsNode,&m_NetworkConnectionsColumnList,_T("Network"),szIndent);
-	SaveColumnToXML(pXMLDom,pColumnsNode,&m_MyNetworkPlacesColumnList,_T("NetworkPlaces"),szIndent);
+	SaveColumnToXML(pXMLDom,pColumnsNode,&m_OthersColumnList,_T("Others"),szIndent);
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pColumnsNode);
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pRoot);
 	pRoot->appendChild(pColumnsNode,NULL);

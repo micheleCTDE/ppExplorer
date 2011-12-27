@@ -44,10 +44,8 @@ struct ColumnExport_t
 {
 	std::list<Column_t>	RealFolderColumnList;
 	std::list<Column_t>	MyComputerColumnList;
-	std::list<Column_t>	ControlPanelColumnList;
 	std::list<Column_t>	PrintersColumnList;
-	std::list<Column_t>	NetworkConnectionsColumnList;
-	std::list<Column_t>	MyNetworkPlacesColumnList;
+	std::list<Column_t>	OthersColumnList;
 };
 
 struct InitialSettings_t
@@ -63,13 +61,11 @@ struct InitialSettings_t
 	BOOL	bForceSize;
 	TCHAR	szFilterPattern[512];
 
-	/* Initial columns. */
+	// Initial columns
 	std::list<Column_t>	*pRealFolderColumnList;
 	std::list<Column_t>	*pMyComputerColumnList;
-	std::list<Column_t>	*pControlPanelColumnList;
 	std::list<Column_t>	*pPrintersColumnList;
-	std::list<Column_t>	*pNetworkConnectionsColumnList;
-	std::list<Column_t>	*pMyNetworkPlacesColumnList;
+	std::list<Column_t>	*pOthersColumnList;
 };
 
 enum VIEW_MODES
@@ -390,7 +386,6 @@ private:
 	void				SetColumnData(int ColumnId,int iItem,int iColumnIndex);
 	void				InsertColumn(int ColumnId,int iColumndIndex,int iWidth);
 	void				SetActiveColumnSet(void);
-	void				SaveColumnWidths(void);
 
 	/* Listview columns - set column data. */
 	int					SetNameColumnData(HWND hListView,int iItem,int iColumn);
@@ -519,10 +514,8 @@ private:
 	std::list<Column_t> *m_pActiveColumnList;
 	std::list<Column_t>	m_RealFolderColumnList;
 	std::list<Column_t>	m_MyComputerColumnList;
-	std::list<Column_t>	m_ControlPanelColumnList;
 	std::list<Column_t>	m_PrintersColumnList;
-	std::list<Column_t>	m_NetworkConnectionsColumnList;
-	std::list<Column_t>	m_MyNetworkPlacesColumnList;
+	std::list<Column_t>	m_OthersColumnList;
 	bool m_bColumnsPlaced;
 	int	 m_iPreviousSortedColumnId;
 

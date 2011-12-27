@@ -440,15 +440,13 @@ private:
 	void					SetArrangeMenuItemStates(HMENU);
 
 	/* Columns. */
-	const std::list<Column_t>&	GetCurrentColumnsList() const;
-	const std::list<Column_t>*	GetColumnsList(const int index) const;
-	void					SetAllDefaultColumns(void);
-	void					SetDefaultRealFolderColumns(std::list<Column_t> &Columns);
-	void					SetDefaultControlPanelColumns(std::list<Column_t> &Columns);
-	void					SetDefaultMyComputerColumns(std::list<Column_t> &Columns);
-	void					SetDefaultPrintersColumns(std::list<Column_t> &Columns);
-	void					SetDefaultNetworkConnectionsColumns(std::list<Column_t> &Columns);
-	void					SetDefaultMyNetworkPlacesColumns(std::list<Column_t> &Columns);
+	const std::list<Column_t>& GetCurrentColumnsList() const;
+	const std::list<Column_t>* GetColumnsList(const int index) const;
+	void SetAllDefaultColumns(void);
+	void SetDefaultRealFolderColumns(std::list<Column_t> &Columns);
+	void SetDefaultMyComputerColumns(std::list<Column_t> &Columns);
+	void SetDefaultPrintersColumns(std::list<Column_t> &Columns);
+	void SetDefaultOthersColumns(std::list<Column_t> &Columns);
 
 	/* Application toolbar. */
 	void					InitializeApplicationToolbar(void);
@@ -807,10 +805,8 @@ private:
 	/* Default columns. */
 	std::list<Column_t>		m_RealFolderColumnList;
 	std::list<Column_t>		m_MyComputerColumnList;
-	std::list<Column_t>		m_ControlPanelColumnList;
 	std::list<Column_t>		m_PrintersColumnList;
-	std::list<Column_t>		m_NetworkConnectionsColumnList;
-	std::list<Column_t>		m_MyNetworkPlacesColumnList;
+	std::list<Column_t>		m_OthersColumnList;
 
 	/* ListView selection. */
 	BOOL					m_bCountingUp;

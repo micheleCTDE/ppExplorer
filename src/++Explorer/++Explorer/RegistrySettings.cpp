@@ -298,29 +298,19 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 				m_pShellBrowser[(int)tcItem.lParam]->GetFilterPattern(szFilterPattern,SIZEOF_ARRAY(szFilterPattern));
 				NRegistrySettings::SaveString(hTabKey,_T("FilterPattern"),szFilterPattern);
 
-				/* Now save the tabs columns. */
-				ReturnValue = RegCreateKeyEx(hTabKey,_T("Columns"),
-					0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hColumnsKey,
-					&Disposition);
-
-				if(ReturnValue == ERROR_SUCCESS)
+				// Now save the tabs columns
+				if (RegCreateKeyEx(hTabKey,_T("Columns"),0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hColumnsKey,&Disposition)==ERROR_SUCCESS)
 				{
 					ColumnExport_t cie;
-
 					m_pShellBrowser[(int)tcItem.lParam]->ExportAllColumns(&cie);
-
-					SaveColumnToRegistry(hColumnsKey,_T("ControlPanelColumns"),&cie.ControlPanelColumnList);
-					SaveColumnToRegistry(hColumnsKey,_T("MyComputerColumns"),&cie.MyComputerColumnList);
 					SaveColumnToRegistry(hColumnsKey,_T("RealFolderColumns"),&cie.RealFolderColumnList);
+					SaveColumnToRegistry(hColumnsKey,_T("MyComputerColumns"),&cie.MyComputerColumnList);
 					SaveColumnToRegistry(hColumnsKey,_T("PrinterColumns"),&cie.PrintersColumnList);
-					SaveColumnToRegistry(hColumnsKey,_T("NetworkColumns"),&cie.NetworkConnectionsColumnList);
-					SaveColumnToRegistry(hColumnsKey,_T("NetworkPlacesColumns"),&cie.MyNetworkPlacesColumnList);
+					SaveColumnToRegistry(hColumnsKey,_T("OthersColumns"),&cie.OthersColumnList);
 				}
-
 				RegCloseKey(hTabKey);
 			}
 		}
-
 		RegCloseKey(hKey);
 	}
 }
@@ -333,28 +323,19 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 	InitialSettings_t	Settings;
 	TCHAR				szItemKey[128];
 	LPITEMIDLIST		pidlDirectory = NULL;
-	LONG				ReturnValue;
 	DWORD				cbData;
 	DWORD				Type;
-	HRESULT				hr;
 	int					nTabsCreated = 0;
 	int					i = 0;
 
-	ReturnValue = RegOpenKeyEx(HKEY_CURRENT_USER,REG_TABS_KEY,0,KEY_READ,&hKey);
-
-	if(ReturnValue == ERROR_SUCCESS)
+	if (RegOpenKeyEx(HKEY_CURRENT_USER,REG_TABS_KEY,0,KEY_READ,&hKey)==ERROR_SUCCESS)
 	{
 		StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%d"),i);
-
-		ReturnValue = RegOpenKeyEx(hKey,szItemKey,0,KEY_READ,&hTabKey);
-
-		while(ReturnValue == ERROR_SUCCESS)
+		while (RegOpenKeyEx(hKey,szItemKey,0,KEY_READ,&hTabKey)==ERROR_SUCCESS)
 		{
-			if(RegQueryValueEx(hTabKey,_T("Directory"),0,NULL,NULL,&cbData)
-				== ERROR_SUCCESS)
+			if (RegQueryValueEx(hTabKey,_T("Directory"),0,NULL,NULL,&cbData)==ERROR_SUCCESS)
 			{
-				pidlDirectory = (LPITEMIDLIST)CoTaskMemAlloc(cbData);
-
+				pidlDirectory=(LPITEMIDLIST)CoTaskMemAlloc(cbData);
 				RegQueryValueEx(hTabKey,_T("Directory"),0,&Type,(LPBYTE)pidlDirectory,&cbData);
 			}
 
@@ -370,43 +351,30 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 
 			std::list<Column_t>	RealFolderColumnList;
 			std::list<Column_t>	MyComputerColumnList;
-			std::list<Column_t>	ControlPanelColumnList;
 			std::list<Column_t>	PrintersColumnList;
-			std::list<Column_t>	NetworkConnectionsColumnList;
-			std::list<Column_t>	MyNetworkPlacesColumnList;
+			std::list<Column_t>	OthersColumnList;
 
-			/* Now load this tabs columns. */
-			ReturnValue = RegOpenKeyEx(hTabKey,_T("Columns"),0,KEY_READ,&hColumnsKey);
-
-			if(ReturnValue == ERROR_SUCCESS)
+			// Now load this tabs columns
+			if (RegOpenKeyEx(hTabKey,_T("Columns"),0,KEY_READ,&hColumnsKey)==ERROR_SUCCESS)
 			{
-				LoadColumnFromRegistry(hColumnsKey,_T("ControlPanelColumns"),&ControlPanelColumnList);
-				LoadColumnFromRegistry(hColumnsKey,_T("MyComputerColumns"),&MyComputerColumnList);
 				LoadColumnFromRegistry(hColumnsKey,_T("RealFolderColumns"),&RealFolderColumnList);
+				LoadColumnFromRegistry(hColumnsKey,_T("MyComputerColumns"),&MyComputerColumnList);
 				LoadColumnFromRegistry(hColumnsKey,_T("PrinterColumns"),&PrintersColumnList);
-				LoadColumnFromRegistry(hColumnsKey,_T("NetworkColumns"),&NetworkConnectionsColumnList);
-				LoadColumnFromRegistry(hColumnsKey,_T("NetworkPlacesColumns"),&MyNetworkPlacesColumnList);
-
+				LoadColumnFromRegistry(hColumnsKey,_T("OthersColumns"),&OthersColumnList);
 				RegCloseKey(hColumnsKey);
 			}
 
 			ValidateSingleColumnSet(VALIDATE_REALFOLDER_COLUMNS,RealFolderColumnList);
-			ValidateSingleColumnSet(VALIDATE_CONTROLPANEL_COLUMNS,ControlPanelColumnList);
 			ValidateSingleColumnSet(VALIDATE_MYCOMPUTER_COLUMNS,MyComputerColumnList);
 			ValidateSingleColumnSet(VALIDATE_PRINTERS_COLUMNS,PrintersColumnList);
-			ValidateSingleColumnSet(VALIDATE_NETWORKCONNECTIONS_COLUMNS,NetworkConnectionsColumnList);
-			ValidateSingleColumnSet(VALIDATE_MYNETWORKPLACES_COLUMNS,MyNetworkPlacesColumnList);
+			ValidateSingleColumnSet(VALIDATE_OTHERS_COLUMNS,OthersColumnList);
 
-			Settings.pControlPanelColumnList		= &ControlPanelColumnList;
-			Settings.pMyComputerColumnList			= &MyComputerColumnList;
-			Settings.pMyNetworkPlacesColumnList		= &MyNetworkPlacesColumnList;
-			Settings.pNetworkConnectionsColumnList	= &NetworkConnectionsColumnList;
-			Settings.pPrintersColumnList			= &PrintersColumnList;
-			Settings.pRealFolderColumnList			= &RealFolderColumnList;
+			Settings.pMyComputerColumnList=&MyComputerColumnList;
+			Settings.pOthersColumnList=&OthersColumnList;
+			Settings.pPrintersColumnList=&PrintersColumnList;
+			Settings.pRealFolderColumnList=&RealFolderColumnList;
 
-			hr = CreateNewTab(pidlDirectory,&Settings,TRUE,NULL);
-
-			if(hr == S_OK)
+			if (CreateNewTab(pidlDirectory,&Settings,TRUE,NULL)==S_OK)
 				nTabsCreated++;
 
 			CoTaskMemFree((LPVOID)pidlDirectory);
@@ -414,13 +382,9 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 
 			i++;
 			StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%d"),i);
-
-			ReturnValue = RegOpenKeyEx(hKey,szItemKey,0,KEY_READ,&hTabKey);
 		}
-
 		RegCloseKey(hKey);
 	}
-
 	return nTabsCreated;
 }
 
@@ -458,56 +422,34 @@ void Explorerplusplus::LoadColumnFromRegistry(HKEY hColumnsKey,TCHAR *szKeyName,
 
 void Explorerplusplus::SaveDefaultColumnsToRegistry(void)
 {
-	HKEY			hColumnsKey;
-	DWORD			Disposition;
-	LONG			ReturnValue;
-
-	/* Open/Create the main key that is used to store data. */
-	ReturnValue = RegCreateKeyEx(HKEY_CURRENT_USER,REG_COLUMNS_KEY,0,NULL,
-	REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hColumnsKey,&Disposition);
-
-	if(ReturnValue == ERROR_SUCCESS)
+	HKEY hColumnsKey;
+	DWORD	Disposition;
+	if (RegCreateKeyEx(HKEY_CURRENT_USER,REG_COLUMNS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hColumnsKey,&Disposition)==ERROR_SUCCESS)
 	{
-		SaveColumnToRegistry(hColumnsKey,_T("ControlPanelColumns"),&m_ControlPanelColumnList);
 		SaveColumnToRegistry(hColumnsKey,_T("MyComputerColumns"),&m_MyComputerColumnList);
 		SaveColumnToRegistry(hColumnsKey,_T("RealFolderColumns"),&m_RealFolderColumnList);
 		SaveColumnToRegistry(hColumnsKey,_T("PrinterColumns"),&m_PrintersColumnList);
-		SaveColumnToRegistry(hColumnsKey,_T("NetworkColumns"),&m_NetworkConnectionsColumnList);
-		SaveColumnToRegistry(hColumnsKey,_T("NetworkPlacesColumns"),&m_MyNetworkPlacesColumnList);
+		SaveColumnToRegistry(hColumnsKey,_T("OthersColumns"),&m_OthersColumnList);
 		RegCloseKey(hColumnsKey);
 	}
 }
 
 void Explorerplusplus::LoadDefaultColumnsFromRegistry(void)
 {
-	HKEY	hColumnsKey;
-	LONG	res;
-
-	/* Open/Create the main key that is used to store data. */
-	res = RegOpenKeyEx(HKEY_CURRENT_USER,REG_COLUMNS_KEY,0,KEY_READ,&hColumnsKey);
-
-	if(res == ERROR_SUCCESS)
+	HKEY hColumnsKey;
+	if (RegOpenKeyEx(HKEY_CURRENT_USER,REG_COLUMNS_KEY,0,KEY_READ,&hColumnsKey)==ERROR_SUCCESS)
 	{
-		m_ControlPanelColumnList.clear();
 		m_MyComputerColumnList.clear();
 		m_RealFolderColumnList.clear();
 		m_PrintersColumnList.clear();
-		m_NetworkConnectionsColumnList.clear();
-		m_MyNetworkPlacesColumnList.clear();
-
-		LoadColumnFromRegistry(hColumnsKey,_T("ControlPanelColumns"),&m_ControlPanelColumnList);
-		LoadColumnFromRegistry(hColumnsKey,_T("MyComputerColumns"),&m_MyComputerColumnList);
+		m_OthersColumnList.clear();
 		LoadColumnFromRegistry(hColumnsKey,_T("RealFolderColumns"),&m_RealFolderColumnList);
+		LoadColumnFromRegistry(hColumnsKey,_T("MyComputerColumns"),&m_MyComputerColumnList);
 		LoadColumnFromRegistry(hColumnsKey,_T("PrinterColumns"),&m_PrintersColumnList);
-		LoadColumnFromRegistry(hColumnsKey,_T("NetworkColumns"),&m_NetworkConnectionsColumnList);
-		LoadColumnFromRegistry(hColumnsKey,_T("NetworkPlacesColumns"),&m_MyNetworkPlacesColumnList);
-
+		LoadColumnFromRegistry(hColumnsKey,_T("OthersColumns"),&m_OthersColumnList);
 		ValidateColumns();
-
 		RegCloseKey(hColumnsKey);
 	}
-
-	return;
 }
 
 void Explorerplusplus::SaveApplicationToolbarToRegistry(void)

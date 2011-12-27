@@ -579,14 +579,12 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			SHGetDesktopFolder(&pShellFolder);
 			if (pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlDrives)==0)
 				m_MyComputerColumnList=ActiveColumnList;
-			else if (pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlControls)==0)
-				m_ControlPanelColumnList=ActiveColumnList;
 			else if (pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlPrinters)==0)
 				m_PrintersColumnList=ActiveColumnList;
-			else if (pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlConnections)==0)
-				m_NetworkConnectionsColumnList=ActiveColumnList;
-			else if (pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlNetwork)==0)
-				m_MyNetworkPlacesColumnList=ActiveColumnList;
+			else if (pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlControls)==0 ||
+							 pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlNetwork)==0 ||
+							 pShellFolder->CompareIDs(SHCIDS_CANONICALONLY,pidl,pidlConnections)==0)
+				m_OthersColumnList=ActiveColumnList;
 			else
 				m_RealFolderColumnList=ActiveColumnList;
 
