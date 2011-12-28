@@ -484,15 +484,13 @@ private:
 	void					SaveAllSettings(void);
 	void					SaveSettings();
 	void					LoadSettings(LPCTSTR);
-	void					ValidateLoadedSettings(void);
-	void					ValidateToolbarSettings(void);
-	void					ValidateColumns(void);
+	void					ValidateToolbarButtons(void);
 	void					ValidateSingleColumnSet(int iColumnSet,std::list<Column_t> &ColumnList);
 	void					ApplyToolbarSettings(void);
 	void					SetDefaultValues(void);
 	void					SaveTabSettingsToRegistry(void);
 	int						LoadTabSettingsFromRegistry(void);
-	void					LoadColumnFromRegistry(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> *pColumns);
+	void					LoadColumnFromRegistry(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> &Columns);
 	void					SaveColumnToRegistry(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> *pColumns);
 	void					LoadDefaultColumnsFromRegistry(void);
 	void					SaveDefaultColumnsToRegistry(void);

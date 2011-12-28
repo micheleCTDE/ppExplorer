@@ -62,10 +62,10 @@ struct InitialSettings_t
 	TCHAR	szFilterPattern[512];
 
 	// Initial columns
-	std::list<Column_t>	*pRealFolderColumnList;
-	std::list<Column_t>	*pMyComputerColumnList;
-	std::list<Column_t>	*pPrintersColumnList;
-	std::list<Column_t>	*pOthersColumnList;
+	std::list<Column_t>	RealFolderColumnList;
+	std::list<Column_t>	MyComputerColumnList;
+	std::list<Column_t>	PrintersColumnList;
+	std::list<Column_t>	OthersColumnList;
 };
 
 enum VIEW_MODES
@@ -207,8 +207,7 @@ class CShellBrowser : public IDropTarget,public IDropFilesCallback
 {
 public:
 
-	CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSettings,
-	HANDLE hIconThread);
+	CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSettings,HANDLE hIconThread);
 	~CShellBrowser();
 
 	/* IUnknown methods. */

@@ -98,42 +98,25 @@ void Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
 
 void DeleteKey(HKEY hKey)
 {
-	HKEY	hChildKey;
-	TCHAR	lpName[512];
-	DWORD	dwName;
 	DWORD	nSubKeys;
-	DWORD	nChildSubKeys;
-	DWORD	Disposition;
-	LONG	ReturnValue;
-	int		i = 0;
-
-	// Enumerate all the previous bookmarks keys anddelete them
 	if (RegQueryInfoKey(hKey,NULL,NULL,NULL,&nSubKeys,NULL,NULL,NULL,NULL,NULL,NULL,NULL)==ERROR_SUCCESS)
 	{
-		for(i = nSubKeys - 1;i >= 0;i--)
+		for (int i=nSubKeys-1; i>=0; i--)
 		{
-			dwName = SIZEOF_ARRAY(lpName);
-
+			TCHAR	lpName[512];
+			DWORD dwName=SIZEOF_ARRAY(lpName);
 			if (RegEnumKeyEx(hKey,i,lpName,&dwName,0,NULL,NULL,NULL)==ERROR_SUCCESS)
 			{
-				ReturnValue=RegCreateKeyEx(hKey,lpName,0,NULL,REG_OPTION_NON_VOLATILE, KEY_WRITE | KEY_ENUMERATE_SUB_KEYS |
-																	 KEY_QUERY_VALUE | DELETE,NULL,&hChildKey,&Disposition);
-
-				if(ReturnValue == ERROR_SUCCESS)
+				HKEY	hChildKey;
+				DWORD	nChildSubKeys;
+				DWORD	Disposition;
+				if (RegCreateKeyEx(hKey,lpName,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE|KEY_ENUMERATE_SUB_KEYS|KEY_QUERY_VALUE|DELETE,NULL,
+					  &hChildKey,&Disposition)==ERROR_SUCCESS)
 				{
-					RegQueryInfoKey(hChildKey,NULL,NULL,NULL,&nChildSubKeys,
-						NULL,NULL,NULL,NULL,NULL,NULL,NULL);
-
-					/* If this key contains subkeys, it cannot just
-					be deleted. It must have each of it's subkeys
-					deleted individually. */
-					if(nChildSubKeys != 0)
-					{
+					RegQueryInfoKey(hChildKey,NULL,NULL,NULL,&nChildSubKeys,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
+					if (nChildSubKeys)
 						DeleteKey(hChildKey);
-					}
-
 					RegCloseKey(hChildKey);
-
 					RegDeleteKey(hKey,lpName);
 				}
 			}
@@ -144,20 +127,13 @@ void DeleteKey(HKEY hKey)
 void Explorerplusplus::SaveBookmarksToRegistry(void)
 {
 	SHDeleteKey(HKEY_CURRENT_USER,REG_BOOKMARKS_KEY);
-
 	HKEY hBookmarksKey;
-	LONG retVal=RegCreateKeyEx(HKEY_CURRENT_USER,REG_BOOKMARKS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,
-						KEY_WRITE,NULL,&hBookmarksKey,NULL);
-
-	if (retVal==ERROR_SUCCESS)
+	if (RegCreateKeyEx(HKEY_CURRENT_USER,REG_BOOKMARKS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hBookmarksKey,NULL)==ERROR_SUCCESS)
 	{
-		Bookmark_t RootBookmark, FirstChild;
+		Bookmark_t RootBookmark,FirstChild;
 		m_Bookmark.GetRoot(&RootBookmark);
 		if (m_Bookmark.GetChild(&RootBookmark,&FirstChild))
-		{
 			SaveBookmarksToRegistryInternal(hBookmarksKey,&FirstChild,0);
-		}
-
 		RegCloseKey(hBookmarksKey);
 	}
 }
@@ -179,25 +155,18 @@ void Explorerplusplus::SaveBookmarksToRegistryInternal(HKEY hKey,Bookmark_t *pBo
 
 	count++;
 
-	if(pBookmark->Type == BOOKMARK_TYPE_BOOKMARK)
-	{
+	if (pBookmark->Type==BOOKMARK_TYPE_BOOKMARK)
 		NRegistrySettings::SaveString(hKeyChild,_T("Location"),pBookmark->szLocation);
-	}
 	
-	if(pBookmark->Type == BOOKMARK_TYPE_FOLDER)
+	if (pBookmark->Type==BOOKMARK_TYPE_FOLDER)
 	{
 		if (m_Bookmark.GetChild(pBookmark,&FirstChild))
-		{
 			SaveBookmarksToRegistryInternal(hKeyChild,&FirstChild,0);
-		}
 	}
-
 	RegCloseKey(hKeyChild);
 
 	if (m_Bookmark.GetNextBookmarkSibling(pBookmark,&SiblingBookmark))
-	{
 		SaveBookmarksToRegistryInternal(hKey,&SiblingBookmark,count);
-	}
 
 	return;
 }
@@ -345,31 +314,21 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 				Settings.bAutoArrange=NRegistrySettings::ReadBool(hTabKey,_T("AutoArrange"));
 				NRegistrySettings::ReadString(hTabKey,_T("FilterPattern"),Settings.szFilterPattern,SIZEOF_ARRAY(Settings.szFilterPattern));
 
-				std::list<Column_t>	RealFolderColumnList;
-				std::list<Column_t>	MyComputerColumnList;
-				std::list<Column_t>	PrintersColumnList;
-				std::list<Column_t>	OthersColumnList;
-
 				// Now load this tabs columns
 				HKEY hColumnsKey;
 				if (RegOpenKeyEx(hTabKey,_T("Columns"),0,KEY_READ,&hColumnsKey)==ERROR_SUCCESS)
 				{
-					LoadColumnFromRegistry(hColumnsKey,_T("RealFolderColumns"),&RealFolderColumnList);
-					LoadColumnFromRegistry(hColumnsKey,_T("MyComputerColumns"),&MyComputerColumnList);
-					LoadColumnFromRegistry(hColumnsKey,_T("PrinterColumns"),&PrintersColumnList);
-					LoadColumnFromRegistry(hColumnsKey,_T("OthersColumns"),&OthersColumnList);
+					LoadColumnFromRegistry(hColumnsKey,_T("RealFolderColumns"),Settings.RealFolderColumnList);
+					LoadColumnFromRegistry(hColumnsKey,_T("MyComputerColumns"),Settings.MyComputerColumnList);
+					LoadColumnFromRegistry(hColumnsKey,_T("PrinterColumns"),Settings.PrintersColumnList);
+					LoadColumnFromRegistry(hColumnsKey,_T("OthersColumns"),Settings.OthersColumnList);
 					RegCloseKey(hColumnsKey);
 				}
 
-				ValidateSingleColumnSet(VALIDATE_REALFOLDER_COLUMNS,RealFolderColumnList);
-				ValidateSingleColumnSet(VALIDATE_MYCOMPUTER_COLUMNS,MyComputerColumnList);
-				ValidateSingleColumnSet(VALIDATE_PRINTERS_COLUMNS,PrintersColumnList);
-				ValidateSingleColumnSet(VALIDATE_OTHERS_COLUMNS,OthersColumnList);
-
-				Settings.pMyComputerColumnList=&MyComputerColumnList;
-				Settings.pOthersColumnList=&OthersColumnList;
-				Settings.pPrintersColumnList=&PrintersColumnList;
-				Settings.pRealFolderColumnList=&RealFolderColumnList;
+				ValidateSingleColumnSet(COLUMN_SETS_REALFOLDER,Settings.RealFolderColumnList);
+				ValidateSingleColumnSet(COLUMN_SETS_MYCOMPUTER,Settings.MyComputerColumnList);
+				ValidateSingleColumnSet(COLUMN_SETS_PRINTERS,Settings.PrintersColumnList);
+				ValidateSingleColumnSet(COLUMN_SETS_OTHERS,Settings.OthersColumnList);
 
 				if (CreateNewTab(pidlDirectory,&Settings,TRUE,NULL)==S_OK)
 					nTabsCreated++;
@@ -389,33 +348,21 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 void Explorerplusplus::SaveColumnToRegistry(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> *pColumns)
 {
 	Column_t *pColumnList=(Column_t*)malloc(pColumns->size()*sizeof(Column_t));
-
-	int	iColumn = 0;
-	for each(auto itr in *pColumns)
-	{
-		pColumnList[iColumn].id      =itr.id;
-		pColumnList[iColumn].bChecked=itr.bChecked;
-		pColumnList[iColumn].iWidth  =itr.iWidth;
-		iColumn++;
-	}
-
+	int	iColumn=0;
+	for each (auto itr in *pColumns)
+		pColumnList[iColumn++]=itr;
 	RegSetValueEx(hColumnsKey,szKeyName,0,REG_BINARY,(LPBYTE)pColumnList,(DWORD)(pColumns->size()*sizeof(Column_t)));
-
 	free(pColumnList);
 }
 
-void Explorerplusplus::LoadColumnFromRegistry(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> *pColumns)
+void Explorerplusplus::LoadColumnFromRegistry(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> &Columns)
 {
 	Column_t ColumnList[64];
-
 	DWORD dwType=REG_BINARY;
 	DWORD dwSize=sizeof(ColumnList);
 	RegQueryValueEx(hColumnsKey,szKeyName,0,&dwType,(LPBYTE)ColumnList,&dwSize);
-
 	for (int i=0; i<dwSize/sizeof(Column_t); i++)
-	{
-		pColumns->push_back(ColumnList[i]);
-	}
+		Columns.push_back(ColumnList[i]);
 }
 
 void Explorerplusplus::SaveDefaultColumnsToRegistry(void)
@@ -441,11 +388,10 @@ void Explorerplusplus::LoadDefaultColumnsFromRegistry(void)
 		m_RealFolderColumnList.clear();
 		m_PrintersColumnList.clear();
 		m_OthersColumnList.clear();
-		LoadColumnFromRegistry(hColumnsKey,_T("RealFolderColumns"),&m_RealFolderColumnList);
-		LoadColumnFromRegistry(hColumnsKey,_T("MyComputerColumns"),&m_MyComputerColumnList);
-		LoadColumnFromRegistry(hColumnsKey,_T("PrinterColumns"),&m_PrintersColumnList);
-		LoadColumnFromRegistry(hColumnsKey,_T("OthersColumns"),&m_OthersColumnList);
-		ValidateColumns();
+		LoadColumnFromRegistry(hColumnsKey,_T("RealFolderColumns"),m_RealFolderColumnList);
+		LoadColumnFromRegistry(hColumnsKey,_T("MyComputerColumns"),m_MyComputerColumnList);
+		LoadColumnFromRegistry(hColumnsKey,_T("PrinterColumns"),m_PrintersColumnList);
+		LoadColumnFromRegistry(hColumnsKey,_T("OthersColumns"),m_OthersColumnList);
 		RegCloseKey(hColumnsKey);
 	}
 }

@@ -48,22 +48,22 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 	{
 		case WM_CREATE:
 			OnWindowCreate();
-			break;
+		break;
 
 		case WM_SETFOCUS:
 			OnSetFocus();
 			return 0;
-			break;
+		break;
 
 		case CBN_KEYDOWN:
 			if (wParam==VK_RETURN)
 				OnAddressBarGo();
-			break;
+		break;
 
 		case WM_INITMENU:
 			m_pCustomMenu->OnInitMenu(wParam);
 			SetProgramMenuItemStates((HMENU)wParam);
-			break;
+		break;
 
 		case WM_MEASUREITEM:
 			{
@@ -73,78 +73,72 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 				else
 					return TRUE;
 			}
-			break;
+		break;
 
 		case WM_DRAWITEM:
 			return OnDrawItem(wParam,lParam);
-			break;
+		break;
 
 		case WM_DEVICECHANGE:
 			OnDeviceChange(wParam,lParam);
-			break;
+		break;
 
 		case WM_USER_UPDATEWINDOWS:
 			UpdateWindowStates();
-			break;
+		break;
 
 		case WM_USER_FILESADDED:
 			/* Runs in the context of the main thread. Either occurs after the specified tab index
 			has been freed (in which case nothing happens), or before. */
 			if (m_bTabsMap[(int)wParam])
 				m_pShellBrowser[wParam]->DirectoryAltered();
-			break;
+		break;
 
 		case WM_USER_TREEVIEW_GAINEDFOCUS:
 			m_hLastActiveWindow = m_hTreeView;
-			break;
+		break;
 
 		case WM_USER_NEWITEMINSERTED:
 			if ((int)lParam!=-1)
 				ListView_EditLabel(m_hActiveListView,(int)lParam);
-			break;
+		break;
 
 		case WM_USER_FOLDEREMPTY:
-			{
-				if((BOOL)lParam == TRUE)
-					NListView::SetBackgroundImage(m_hListView[(int)wParam],IDB_FOLDEREMPTY);
-				else
-					NListView::SetBackgroundImage(m_hListView[(int)wParam],NULL);
-			}
-			break;
+			if ((BOOL)lParam==TRUE)
+				NListView::SetBackgroundImage(m_hListView[(int)wParam],IDB_FOLDEREMPTY);
+			else
+				NListView::SetBackgroundImage(m_hListView[(int)wParam],NULL);
+		break;
 
 		case WM_USER_FILTERINGAPPLIED:
-			{
-				if ((BOOL)lParam==TRUE)
-					NListView::SetBackgroundImage(m_hListView[(int)wParam],IDB_FILTERINGAPPLIED);
-				else
-					NListView::SetBackgroundImage(m_hListView[(int)wParam],NULL);
-			}
-			break;
+			if ((BOOL)lParam==TRUE)
+				NListView::SetBackgroundImage(m_hListView[(int)wParam],IDB_FILTERINGAPPLIED);
+			else
+				NListView::SetBackgroundImage(m_hListView[(int)wParam],NULL);
+		break;
 
 		case WM_USER_GETCOLUMNNAMEINDEX:
 			return LookupColumnNameStringIndex((int)wParam);
-			break;
+		break;
 
 		case WM_USER_DIRECTORYMODIFIED:
 			if ((int)wParam==m_iCurrTabId)
 				HandleStatusText();
-			break;
+		break;
 
 		case WM_USER_ASSOCCHANGED:
 			RefreshAllTabs();
 			m_pMyTreeView->RefreshAllIcons();
-			break;
+		break;
 
 		case WM_USER_HOLDERRESIZED:
 			{
-				m_TreeViewWidth = (int)lParam + TREEVIEW_DRAG_OFFSET;
-
+				m_TreeViewWidth=(int)lParam+TREEVIEW_DRAG_OFFSET;
 				RECT rc;
 				GetClientRect(m_hContainer,&rc);
-
 				SendMessage(m_hContainer,WM_SIZE,SIZE_RESTORED,(LPARAM)MAKELPARAM(rc.right,rc.bottom));
 			}
-			break;
+		break;
 
 		case WM_COPYDATA:
 			{
@@ -154,62 +148,54 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 				else
 					CreateNewDefaultTab();
 			}
-			break;
+		break;
 
 		case WM_CHANGECBCHAIN:
 			OnChangeCBChain(wParam,lParam);
-			break;
+		break;
 
 		case WM_DRAWCLIPBOARD:
 			OnDrawClipboard();
-			break;
+		break;
 
 		case WM_APPCOMMAND:
 			OnAppCommand(wParam,lParam);
-			break;
+		break;
 
 		case WM_MENUCOMMAND:
 			OnMenuCommand(wParam,lParam);
-			break;
+		break;
 
 		case WM_COMMAND:
 			return CommandHandler(hwnd,Msg,wParam,lParam);
-			break;
+		break;
 
 		case WM_NOTIFY:
 			return NotifyHandler(hwnd,Msg,wParam,lParam);
-			break;
+		break;
 
 		case WM_SIZE:
 			return OnSize(LOWORD(lParam),HIWORD(lParam));
-			break;
+		break;
 
 		case WM_CLOSE:
 			return OnClose();
-			break;
+		break;
 
 		case WM_DESTROY:
 			return OnDestroy();
-			break;
+		break;
 	}
-
 	return DefWindowProc(hwnd,Msg,wParam,lParam);
 }
 
 void Explorerplusplus::OnMenuCommand(WPARAM wParam,LPARAM lParam)
 {
-	UINT	uMenuID;
-
-	uMenuID = GetMenuItemID((HMENU)lParam,(int)wParam);
-
-	if(uMenuID >= MENU_BOOKMARK_STARTID &&
-	uMenuID <= MENU_BOOKMARK_ENDID)
+	UINT uMenuID=GetMenuItemID((HMENU)lParam,(int)wParam);
+	if (uMenuID>=MENU_BOOKMARK_STARTID && uMenuID<=MENU_BOOKMARK_ENDID)
 	{
 		TCHAR szDirectory[MAX_PATH];
-
-		GetBookmarkMenuItemDirectory((HMENU)lParam,uMenuID,
-			szDirectory,SIZEOF_ARRAY(szDirectory));
-
+		GetBookmarkMenuItemDirectory((HMENU)lParam,uMenuID,szDirectory,SIZEOF_ARRAY(szDirectory));
 		BrowseFolder(szDirectory,SBSP_ABSOLUTE);
 	}
 }

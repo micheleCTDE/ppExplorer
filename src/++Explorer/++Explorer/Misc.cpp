@@ -7,22 +7,8 @@
 #include "DrivesToolbar.h"
 
 
-void Explorerplusplus::ValidateLoadedSettings(void)
+void Explorerplusplus::ValidateToolbarButtons(void)
 {
-	if(m_TreeViewWidth <= 0)
-		m_TreeViewWidth = DEFAULT_TREEVIEW_WIDTH;
-
-	ValidateColumns();
-	ValidateToolbarSettings();
-}
-
-void Explorerplusplus::ValidateToolbarSettings(void)
-{
-	int nButtons=SIZEOF_ARRAY(ToolbarButtonSet);
-	int *ButtonMap=(int*)malloc(sizeof(int)*nButtons);
-	for (int i=0; i<nButtons; i++)
-		ButtonMap[i]=0;
-
 	bool bCorrupted=false;
 	for (auto itr=m_tbInitial.begin(); itr!=m_tbInitial.end(); itr++)
 	{
@@ -32,29 +18,8 @@ void Explorerplusplus::ValidateToolbarSettings(void)
 			break;
 		}
 	}
-
-	if (!bCorrupted)
-	{
-		for (int i=0; i<nButtons; i++)
-			if (ButtonMap[i]>1)
-			{
-				bCorrupted=true;
-				break;
-			}
-	}
-
 	if (bCorrupted)
 		SetInitialToolbarButtons();
-
-	free(ButtonMap);
-}
-
-void Explorerplusplus::ValidateColumns(void)
-{
-	ValidateSingleColumnSet(VALIDATE_REALFOLDER_COLUMNS,m_RealFolderColumnList);
-	ValidateSingleColumnSet(VALIDATE_MYCOMPUTER_COLUMNS,m_MyComputerColumnList);
-	ValidateSingleColumnSet(VALIDATE_PRINTERS_COLUMNS,m_PrintersColumnList);
-	ValidateSingleColumnSet(VALIDATE_OTHERS_COLUMNS,m_OthersColumnList);
 }
 
 void Explorerplusplus::ValidateSingleColumnSet(int iColumnSet,std::list<Column_t> &ColumnList)
@@ -560,13 +525,13 @@ int Explorerplusplus::LookupColumnNameStringIndex(int iColumnId)
 
 const std::list<Column_t>* Explorerplusplus::GetColumnsList(const int index) const
 {
-	if (index==VALIDATE_REALFOLDER_COLUMNS) 
+	if (index==COLUMN_SETS_REALFOLDER) 
 		return &m_RealFolderColumnList;
-	else if (index==VALIDATE_MYCOMPUTER_COLUMNS)
+	else if (index==COLUMN_SETS_MYCOMPUTER)
 		return &m_MyComputerColumnList;
-	else if (index==VALIDATE_PRINTERS_COLUMNS)
+	else if (index==COLUMN_SETS_PRINTERS)
 		return &m_PrintersColumnList;
-	else if (index==VALIDATE_OTHERS_COLUMNS)
+	else if (index==COLUMN_SETS_OTHERS)
 		return &m_OthersColumnList;
 	else
 		return NULL;

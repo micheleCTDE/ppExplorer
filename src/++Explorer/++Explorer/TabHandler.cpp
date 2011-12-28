@@ -79,21 +79,20 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 	InitialSettings_t is;
 	if (!pSettings)
 	{
-		// These settings are program-wide
-		is.bSortAscending			 =TRUE;
-		is.bAutoArrange				 =true;
-		is.SortMode						 =FSM_NAME;
-		is.ViewMode						 =VM_DETAILS;
-		is.bApplyFilter				 =false;
+		pSettings=&is;
+		is.bSortAscending=TRUE;
+		is.bAutoArrange=true;
+		is.SortMode=FSM_NAME;
+		is.ViewMode=VM_DETAILS;
+		is.bApplyFilter=false;
 		is.bFilterCaseSensitive=false;
-		is.bFilterUseRegex		 =false;
+		is.bFilterUseRegex=false;
 		is.bFilterUseStarPattern=true;
 		StringCchCopy(is.szFilterPattern,SIZEOF_ARRAY(is.szFilterPattern),EMPTY_STRING);
-		is.pRealFolderColumnList=&m_RealFolderColumnList;
-		is.pMyComputerColumnList=&m_MyComputerColumnList;
-		is.pPrintersColumnList	=&m_PrintersColumnList;
-		is.pOthersColumnList		=&m_OthersColumnList;
-		pSettings=&is;
+		is.RealFolderColumnList=m_RealFolderColumnList;
+		is.MyComputerColumnList=m_MyComputerColumnList;
+		is.PrintersColumnList=m_PrintersColumnList;
+		is.OthersColumnList=m_OthersColumnList;
 	}
 
 	m_pShellBrowser[iTabId]=new CShellBrowser(m_hContainer,m_hListView[iTabId],pSettings,m_hIconThread);
@@ -129,7 +128,6 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 		UpdateArrangeMenuItems();
 		UpdateWindowStates();
 	}
-
 	if (pTabObjectIndex)
 		*pTabObjectIndex=iTabId;
 

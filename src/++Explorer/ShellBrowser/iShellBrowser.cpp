@@ -89,10 +89,10 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 	m_iUniqueFolderIndex=0;
 	m_pidlDirectory=NULL;
 
-	m_RealFolderColumnList=*pSettings->pRealFolderColumnList;
-	m_MyComputerColumnList=*pSettings->pMyComputerColumnList;
-	m_PrintersColumnList=*pSettings->pPrintersColumnList;
-	m_OthersColumnList=*pSettings->pOthersColumnList;
+	m_RealFolderColumnList=pSettings->RealFolderColumnList;
+	m_MyComputerColumnList=pSettings->MyComputerColumnList;
+	m_PrintersColumnList=pSettings->PrintersColumnList;
+	m_OthersColumnList=pSettings->OthersColumnList;
 
 	NListView::SetAutoArrange(m_hListView,m_bAutoArrange);
 

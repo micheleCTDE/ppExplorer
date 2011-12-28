@@ -148,21 +148,14 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 	int nTabsCreated=0;
 	pNodes->get_length(&nTabs);
 
-	InitialSettings_t *pSettings=(InitialSettings_t*)malloc(sizeof(InitialSettings_t)*nTabs);
-	TCHAR **szDirectory=(TCHAR**)malloc(sizeof(TCHAR*)*nTabs);
-	for (long i=0; i<nTabs; i++)
-		szDirectory[i]=(TCHAR*)malloc(MAX_PATH*sizeof(TCHAR));
-
-	std::list<Column_t>	RealFolderColumnList;
-	std::list<Column_t>	MyComputerColumnList;
-	std::list<Column_t>	PrintersColumnList;
-	std::list<Column_t>	OthersColumnList;
 	for (long i=0; i<nTabs; i++)
 	{
-		RealFolderColumnList.clear();
-		MyComputerColumnList.clear();
-		PrintersColumnList.clear();
-		OthersColumnList.clear();
+		TCHAR szDirectory[MAX_PATH];
+		InitialSettings_t	Settings;
+		Settings.RealFolderColumnList.clear();
+		Settings.MyComputerColumnList.clear();
+		Settings.PrintersColumnList.clear();
+		Settings.OthersColumnList.clear();
 
 		pNodes->get_item(i,&pNode);
 		if (pNode)
@@ -182,26 +175,26 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 					pAttribNode->get_nodeName(&bAttribName);
 					pAttribNode->get_text(&bAttribVal);
 
-					if(lstrcmp(bAttribName,L"Directory")==0)
-						StringCchCopy(szDirectory[i],MAX_PATH,bAttribVal);
+					if (lstrcmp(bAttribName,_T("Directory"))==0)
+						StringCchCopy(szDirectory,MAX_PATH,bAttribVal);
 					else if (lstrcmp(bAttribName,_T("ApplyFilter"))==0)
-						pSettings[i].bApplyFilter=(lstrcmp(bAttribVal,_T("1"))==0);
+						Settings.bApplyFilter=(lstrcmp(bAttribVal,_T("1"))==0);
 					else if (lstrcmp(bAttribName,_T("AutoArrange"))==0)
-						pSettings[i].bAutoArrange=(lstrcmp(bAttribVal,_T("1"))==0);
+						Settings.bAutoArrange=(lstrcmp(bAttribVal,_T("1"))==0);
 					else if (lstrcmp(bAttribName,_T("FilterCaseSensitive"))==0)
-						pSettings[i].bFilterCaseSensitive=(lstrcmp(bAttribVal,_T("1"))==0);
+						Settings.bFilterCaseSensitive=(lstrcmp(bAttribVal,_T("1"))==0);
 					else if (lstrcmp(bAttribName,_T("FilterPattern"))==0)
-						StringCchCopy(pSettings[i].szFilterPattern,SIZEOF_ARRAY(pSettings[i].szFilterPattern),bAttribVal);
+						StringCchCopy(Settings.szFilterPattern,SIZEOF_ARRAY(Settings.szFilterPattern),bAttribVal);
 					else if (lstrcmp(bAttribName,_T("FilterUseRegex"))==0)
-						pSettings[i].bFilterUseRegex=(lstrcmp(bAttribVal,_T("1"))==0);
+						Settings.bFilterUseRegex=(lstrcmp(bAttribVal,_T("1"))==0);
 					else if (lstrcmp(bAttribName,_T("FilterUseStarPattern"))==0)
-						pSettings[i].bFilterUseStarPattern=(lstrcmp(bAttribVal,_T("1"))==0);
+						Settings.bFilterUseStarPattern=(lstrcmp(bAttribVal,_T("1"))==0);
 					else if (lstrcmp(bAttribName,_T("SortAscending"))==0)
-						pSettings[i].bSortAscending=(lstrcmp(bAttribVal,_T("1"))==0);
+						Settings.bSortAscending=(lstrcmp(bAttribVal,_T("1"))==0);
 					else if (lstrcmp(bAttribName,_T("SortMode"))==0)
-						pSettings[i].SortMode=_wtoi(bAttribVal);
+						Settings.SortMode=_wtoi(bAttribVal);
 					else if (lstrcmp(bAttribName,_T("ViewMode"))==0)
-						pSettings[i].ViewMode=_wtoi(bAttribVal);					
+						Settings.ViewMode=_wtoi(bAttribVal);					
 
 					ReleasePointer<MSXML2::IXMLDOMNode>(pAttribNode);
 				}
@@ -221,44 +214,35 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 					switch (LoadColumnFromXML(pColumnsNode,&Column))
 					{
 						case COLUMN_TYPE_GENERIC:
-							RealFolderColumnList=Column;
+							Settings.RealFolderColumnList=Column;
 						break;
 
 						case COLUMN_TYPE_MYCOMPUTER:
-							MyComputerColumnList=Column;
+							Settings.MyComputerColumnList=Column;
 							break;
 
 						case COLUMN_TYPE_PRINTERS:
-							PrintersColumnList=Column;
+							Settings.PrintersColumnList=Column;
 						break;
 
 						case COLUMN_TYPE_OTHERS:
-							OthersColumnList=Column;
+							Settings.OthersColumnList=Column;
 						break;
 					}
 				}
-				pSettings[i].pRealFolderColumnList=&RealFolderColumnList;
-				pSettings[i].pMyComputerColumnList=&MyComputerColumnList;
-				pSettings[i].pPrintersColumnList=&PrintersColumnList;
-				pSettings[i].pOthersColumnList=&OthersColumnList;
 
-				ValidateSingleColumnSet(VALIDATE_REALFOLDER_COLUMNS,*pSettings[i].pRealFolderColumnList);
-				ValidateSingleColumnSet(VALIDATE_MYCOMPUTER_COLUMNS,*pSettings[i].pMyComputerColumnList);
-				ValidateSingleColumnSet(VALIDATE_PRINTERS_COLUMNS,*pSettings[i].pPrintersColumnList);
-				ValidateSingleColumnSet(VALIDATE_OTHERS_COLUMNS,*pSettings[i].pOthersColumnList);
+				ValidateSingleColumnSet(COLUMN_SETS_REALFOLDER,Settings.RealFolderColumnList);
+				ValidateSingleColumnSet(COLUMN_SETS_MYCOMPUTER,Settings.MyComputerColumnList);
+				ValidateSingleColumnSet(COLUMN_SETS_PRINTERS,Settings.PrintersColumnList);
+				ValidateSingleColumnSet(COLUMN_SETS_OTHERS,Settings.OthersColumnList);
 			}
-			if (CreateNewTab(szDirectory[i],&pSettings[i],TRUE,NULL)==S_OK)
+			if (CreateNewTab(szDirectory,&Settings,TRUE,NULL)==S_OK)
 				nTabsCreated++;
 
 			ReleasePointer<MSXML2::IXMLDOMNode>(pNode);
 		}	
 	}
 	ReleasePointer<MSXML2::IXMLDOMNodeList>(pNodes);
-
-	for (long i=0; i<nTabs; i++)
-		free(szDirectory[i]);
-	free(szDirectory);
-	free(pSettings);
 	return nTabsCreated;
 }
 
@@ -307,65 +291,6 @@ void Explorerplusplus::SaveTabSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSX
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pe);
 	pRoot->appendChild(pe,NULL);
 	ReleasePointer<MSXML2::IXMLDOMElement>(pe);
-}
-
-int Explorerplusplus::LoadColumnFromXML(MSXML2::IXMLDOMNode *pNode,std::list<Column_t> *pColumns)
-{
-	pColumns->clear();
-	if (!pNode)
-		return -1;
-
-	MSXML2::IXMLDOMNamedNodeMap	*am;
-	pNode->get_attributes(&am);
-	if (!am)
-		return -1;
-	long lAttribNum;
-	am->get_length(&lAttribNum);
-	Column_t Column;
-	int iColumnType=-1;
-	for (long i=0; i<lAttribNum; i++)
-	{
-		BSTR bAttribName, bAttribVal;
-		MSXML2::IXMLDOMNode *pAttribNode;
-		am->get_item(i,&pAttribNode);
-		pAttribNode->get_nodeName(&bAttribName);
-		pAttribNode->get_text(&bAttribVal);
-
-		if (lstrcmp(bAttribName,_T("name"))==0)
-		{
-			if (lstrcmp(bAttribVal,_T("Generic"))==0)
-				iColumnType=COLUMN_TYPE_GENERIC;
-			else if (lstrcmp(bAttribVal,_T("MyComputer"))==0)
-				iColumnType=COLUMN_TYPE_MYCOMPUTER;
-			else if (lstrcmp(bAttribVal,_T("Printers"))==0)
-				iColumnType=COLUMN_TYPE_PRINTERS;
-			else if (lstrcmp(bAttribVal,_T("Others"))==0)
-				iColumnType=COLUMN_TYPE_OTHERS;
-		}
-		else
-		{
-			TCHAR	szWidth[32];
-			for (int j=0; j<SIZEOF_ARRAY(ColumnData); j++)
-			{
-				StringCchPrintf(szWidth,SIZEOF_ARRAY(szWidth),_T("%s_Width"),ColumnData[j].szName);
-
-				if (lstrcmp(bAttribName,ColumnData[j].szName)==0)
-				{
-					Column.id=ColumnData[j].id;
-					Column.bChecked=(lstrcmp(bAttribVal,_T("1"))==0);
-					break;
-				}
-				else if (lstrcmp(bAttribName,szWidth)==0)
-				{
-					Column.iWidth=_wtoi(bAttribVal);
-					pColumns->push_back(Column);
-					break;
-				}
-			}
-		}
-	}
-
-	return iColumnType;
 }
 
 void Explorerplusplus::LoadBookmarksFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
@@ -552,6 +477,65 @@ void Explorerplusplus::SaveDefaultColumnsToXML(MSXML2::IXMLDOMDocument *pXMLDom,
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pRoot);
 	pRoot->appendChild(pColumnsNode,NULL);
 	ReleasePointer<MSXML2::IXMLDOMElement>(pColumnsNode);
+}
+
+int Explorerplusplus::LoadColumnFromXML(MSXML2::IXMLDOMNode *pNode,std::list<Column_t> *pColumns)
+{
+	pColumns->clear();
+	if (!pNode)
+		return -1;
+
+	MSXML2::IXMLDOMNamedNodeMap	*am;
+	pNode->get_attributes(&am);
+	if (!am)
+		return -1;
+	long lAttribNum;
+	am->get_length(&lAttribNum);
+	Column_t Column;
+	int iColumnType=-1;
+	for (long i=0; i<lAttribNum; i++)
+	{
+		BSTR bAttribName, bAttribVal;
+		MSXML2::IXMLDOMNode *pAttribNode;
+		am->get_item(i,&pAttribNode);
+		pAttribNode->get_nodeName(&bAttribName);
+		pAttribNode->get_text(&bAttribVal);
+
+		if (lstrcmp(bAttribName,_T("name"))==0)
+		{
+			if (lstrcmp(bAttribVal,_T("Generic"))==0)
+				iColumnType=COLUMN_TYPE_GENERIC;
+			else if (lstrcmp(bAttribVal,_T("MyComputer"))==0)
+				iColumnType=COLUMN_TYPE_MYCOMPUTER;
+			else if (lstrcmp(bAttribVal,_T("Printers"))==0)
+				iColumnType=COLUMN_TYPE_PRINTERS;
+			else if (lstrcmp(bAttribVal,_T("Others"))==0)
+				iColumnType=COLUMN_TYPE_OTHERS;
+		}
+		else
+		{
+			TCHAR	szWidth[32];
+			for (int j=0; j<SIZEOF_ARRAY(ColumnData); j++)
+			{
+				StringCchPrintf(szWidth,SIZEOF_ARRAY(szWidth),_T("%s_Width"),ColumnData[j].szName);
+
+				if (lstrcmp(bAttribName,ColumnData[j].szName)==0)
+				{
+					Column.id=ColumnData[j].id;
+					Column.bChecked=(lstrcmp(bAttribVal,_T("1"))==0);
+					break;
+				}
+				else if (lstrcmp(bAttribName,szWidth)==0)
+				{
+					Column.iWidth=_wtoi(bAttribVal);
+					pColumns->push_back(Column);
+					break;
+				}
+			}
+		}
+	}
+
+	return iColumnType;
 }
 
 void Explorerplusplus::SaveColumnToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pColumnsNode,
@@ -860,7 +844,7 @@ void Explorerplusplus::LoadToolbarInformationFromXML(MSXML2::IXMLDOMDocument *pX
 				pAttribNode->get_nodeName(&bAttribName);
 				pAttribNode->get_text(&bAttribVal);
 
-				int iItemID;
+				int iItemID=0;
 				if (lstrcmpi(bAttribVal,_T("Separator"))==0)
 					iItemID=TOOLBAR_SEPARATOR;
 				else if (lstrcmpi(bAttribVal,_T("Back"))==0)
@@ -873,8 +857,8 @@ void Explorerplusplus::LoadToolbarInformationFromXML(MSXML2::IXMLDOMDocument *pX
 					iItemID=TOOLBAR_APPLYFILTER;
 				else if (lstrcmpi(bAttribVal,_T("Show Command Prompt"))==0)
 					iItemID=TOOLBAR_SHOWCOMMANDPROMPT;
-
-				m_tbInitial.push_back(iItemID);
+				if (iItemID)
+					m_tbInitial.push_back(iItemID);
 				ReleasePointer<MSXML2::IXMLDOMNode>(pAttribNode);
 			}
 			ReleasePointer<MSXML2::IXMLDOMNamedNodeMap>(am);
