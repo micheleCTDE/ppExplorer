@@ -11,9 +11,6 @@
 #define SHELL_DEFAULT_VALUE	_T("none");
 
 
-/* Local helpers. */
-static void	EnterAttributeIntoString(BOOL bEnter,TCHAR *String,int Pos,TCHAR chAttribute);
-
 static TCHAR *pszSizeTypes[]={_T("  B"),_T("KB"),_T("MB"),_T("GB"),_T("TB"),_T("PB")};
 
 void FormatSizeString(ULARGE_INTEGER lFileSize,TCHAR *pszFileSize,size_t cchBuf)
@@ -343,37 +340,23 @@ DWORD BuildFileAttributeString(TCHAR *lpszFileName,TCHAR *Buffer,DWORD BufSize)
 	}
 
 	BuildFileAttributeStringInternal(wfd.dwFileAttributes,Buffer,BufSize);
-
 	FindClose(hFindFile);
-
 	return wfd.dwFileAttributes;
 }
 
 void BuildFileAttributeStringInternal(DWORD dwFileAttributes,TCHAR *szOutput,DWORD cchMax)
 {
 	TCHAR szAttributes[8];
-	int i = 0;
-
-	EnterAttributeIntoString(dwFileAttributes & FILE_ATTRIBUTE_ARCHIVE,szAttributes,i++,'A');
-	EnterAttributeIntoString(dwFileAttributes & FILE_ATTRIBUTE_HIDDEN,szAttributes,i++,'H');
-	EnterAttributeIntoString(dwFileAttributes & FILE_ATTRIBUTE_READONLY,szAttributes,i++,'R');
-	EnterAttributeIntoString(dwFileAttributes & FILE_ATTRIBUTE_SYSTEM,szAttributes,i++,'S');
-	EnterAttributeIntoString((dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY,
-		szAttributes,i++,'D');
-	EnterAttributeIntoString(dwFileAttributes & FILE_ATTRIBUTE_COMPRESSED,szAttributes,i++,'C');
-	EnterAttributeIntoString(dwFileAttributes & FILE_ATTRIBUTE_ENCRYPTED,szAttributes,i++,'E');
-
-	szAttributes[i] = '\0';
-
+	int i=0;
+	szAttributes[i++]=(dwFileAttributes & FILE_ATTRIBUTE_ARCHIVE)		?	_T('A') : _T('-');
+	szAttributes[i++]=(dwFileAttributes & FILE_ATTRIBUTE_HIDDEN)		?	_T('H') : _T('-');
+	szAttributes[i++]=(dwFileAttributes & FILE_ATTRIBUTE_READONLY)	?	_T('R') : _T('-');
+	szAttributes[i++]=(dwFileAttributes & FILE_ATTRIBUTE_SYSTEM)		?	_T('S') : _T('-');
+	szAttributes[i++]=(dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ?	_T('D') : _T('-');
+	szAttributes[i++]=(dwFileAttributes & FILE_ATTRIBUTE_COMPRESSED)? _T('C') : _T('-');
+	szAttributes[i++]=(dwFileAttributes & FILE_ATTRIBUTE_ENCRYPTED) ?	_T('E') : _T('-');
+	szAttributes[i]=_T('\0');
 	StringCchCopy(szOutput,cchMax,szAttributes);
-}
-
-void EnterAttributeIntoString(BOOL bEnter,TCHAR *String,int Pos,TCHAR chAttribute)
-{
-	if(bEnter)
-		String[Pos] = chAttribute;
-	else
-		String[Pos] = '-';
 }
 
 size_t GetFileOwner(TCHAR *szFile,TCHAR *szOwner,DWORD BufSize)

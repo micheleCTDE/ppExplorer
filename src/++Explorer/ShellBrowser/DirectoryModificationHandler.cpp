@@ -328,36 +328,25 @@ void CShellBrowser::ModifyItemInternal(TCHAR *FileName)
 			ulFileSize.LowPart = m_pwfdFiles[iItemInternal].nFileSizeLow;
 			ulFileSize.HighPart = m_pwfdFiles[iItemInternal].nFileSizeHigh;
 
-			m_ulTotalDirSize.QuadPart += ulFileSize.QuadPart;
+			m_ulTotalDirSize.QuadPart+=ulFileSize.QuadPart;
 
 			if (ListView_GetItemState(m_hListView,iItem,LVIS_SELECTED)==LVIS_SELECTED)
 			{
-				ulFileSize.LowPart = m_pwfdFiles[iItemInternal].nFileSizeLow;
-				ulFileSize.HighPart = m_pwfdFiles[iItemInternal].nFileSizeHigh;
-
-				m_ulFileSelectionSize.QuadPart += ulFileSize.QuadPart;
+				ulFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
+				ulFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
+				m_ulFileSelectionSize.QuadPart+=ulFileSize.QuadPart;
 			}
+			ListView_SetItemState(m_hListView,iItem,0,LVIS_CUT);
 
-			if((m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_HIDDEN) ==
-				FILE_ATTRIBUTE_HIDDEN)
-			{
-				ListView_SetItemState(m_hListView,iItem,LVIS_CUT,LVIS_CUT);
-			}
-			else
-				ListView_SetItemState(m_hListView,iItem,0,LVIS_CUT);
-
-			if (m_ViewMode==VM_DETAILS && m_pActiveColumnList)
+			if (m_ViewMode==VM_DETAILS)
 			{
 				int iColumnIndex=0;
 				for (auto itr=m_pActiveColumnList->begin(); itr!=m_pActiveColumnList->end(); itr++)
 				{
 					if (itr->bChecked)
-					{
 						SetColumnData(itr->id,iItem,iColumnIndex++);
-					}
 				}
 			}
-
 			FindClose(hFirstFile);
 		}
 		else

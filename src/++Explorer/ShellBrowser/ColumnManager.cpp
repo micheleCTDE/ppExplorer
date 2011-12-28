@@ -8,23 +8,20 @@
 
 void CShellBrowser::SetColumnData(int ColumnId,int iItem,int iColumnIndex)
 {
-	switch(ColumnId)
+	switch (ColumnId)
 	{
 		case CM_NAME:
 			SetNameColumnData(m_hListView,iItem,iColumnIndex);
 			break;
-
 		case CM_TYPE:
 			SetTypeColumnData(m_hListView,iItem,iColumnIndex);
 			break;
 		case CM_SIZE:
 			SetSizeColumnData(m_hListView,iItem,iColumnIndex);
 			break;
-
 		case CM_DATEMODIFIED:
 			SetDateModifiedColumnData(m_hListView,iItem,iColumnIndex);
 			break;
-
 		case CM_ATTRIBUTES:
 			SetAttributeColumnData(m_hListView,iItem,iColumnIndex);
 			break;
@@ -34,39 +31,30 @@ void CShellBrowser::SetColumnData(int ColumnId,int iItem,int iColumnIndex)
 		case CM_OWNER:
 			SetOwnerColumnData(m_hListView,iItem,iColumnIndex);
 			break;
-
 		case CM_VIRTUALTYPE:
 			SetVirtualTypeColumnData(iItem,iColumnIndex);
 			break;
-
 		case CM_TOTALSIZE:
 			SetTotalSizeColumnData(iItem,iColumnIndex,TRUE);
 			break;
-
 		case CM_FREESPACE:
 			SetTotalSizeColumnData(iItem,iColumnIndex,FALSE);
 			break;
-
 		case CM_FILESYSTEM:
 			SetFileSystemColumnData(iItem,iColumnIndex);
 			break;
-
 		case CM_NUMPRINTERDOCUMENTS:
 			SetNumPrinterDocumentsColumnData(iItem,iColumnIndex);
 			break;
-
 		case CM_PRINTERSTATUS:
 			SetPrinterStatusColumnData(iItem,iColumnIndex);
 			break;
-
 		case CM_PRINTERCOMMENTS:
 			SetPrinterCommentsColumnData(iItem,iColumnIndex);
 			break;
-
 		case CM_PRINTERLOCATION:
 			SetPrinterLocationColumnData(iItem,iColumnIndex);
 			break;
-
 		case CM_PRINTERMODEL:
 			SetPrinterModelColumnData(iItem,iColumnIndex);
 			break;
@@ -75,10 +63,7 @@ void CShellBrowser::SetColumnData(int ColumnId,int iItem,int iColumnIndex)
 
 void CALLBACK SetAllColumnDataAPC(ULONG_PTR dwParam)
 {
-	CShellBrowser *pShellBrowser;
-
-	pShellBrowser = (CShellBrowser *)dwParam;
-
+	CShellBrowser *pShellBrowser=(CShellBrowser*)dwParam;
 	pShellBrowser->SetAllColumnData();
 	pShellBrowser->Release();
 }
@@ -114,34 +99,50 @@ BOOL CShellBrowser::RemoveFromColumnQueue(int *iItem)
 	return bQueueNotEmpty;
 }
 
-int CShellBrowser::SetAllColumnData(void)
+void CShellBrowser::SetAllColumnData()
 {
+	/* MICHELE
+		 Use a local copy of the column set. This is a quick-and-dirty fix to avoid crashing ++E when the active column set is changed
+	   while 'SetAllColumnData()' is still on going. There is still a low risk of crash, but much lower than before. A proper solution
+		 would involve the use of a critical section to control the access to 'm_pActiveColumnList' and avoid race conditions */
+	std::list<Column_t> Columns=*m_pActiveColumnList;
+
 	int	iItem;
-	BOOL bQueueNotEmpty = RemoveFromColumnQueue(&iItem);
-
-	int	iColumnIndex = 0;
-	while (bQueueNotEmpty)
+	bool bRequestExit=false;
+	BOOL bQueueNotEmpty=RemoveFromColumnQueue(&iItem);
+	int	iColumnIndex=0;
+	while (bQueueNotEmpty && !m_bBrowsing && !bRequestExit)
 	{
-		if (m_bBrowsing)
-			return 1;
-
-		for (auto itr=m_pActiveColumnList->begin(); itr!=m_pActiveColumnList->end(); itr++)
+		for (auto itr=Columns.begin(); itr!=Columns.end() && !m_bBrowsing && !bRequestExit; itr++)
 		{
-			if (m_bBrowsing)
-				return 1;
-
-			if (itr->bChecked)
+			/* Before calling 'SetColumnData()' check if the current column is part if the active column set. If not, it means the column set
+			   has changed and so stop all updates. This is part of the quick-and-dirty fix mentioned above */
+			bool bFound=false;
+			for (auto itr_curr=m_pActiveColumnList->begin(); itr_curr!=m_pActiveColumnList->end(); itr_curr++)
 			{
-				SetColumnData(itr->id,iItem,iColumnIndex++);
+				if (itr_curr->bChecked==itr->bChecked)
+				{
+					bFound=true;
+					break;
+				}
 			}
+			if (bFound)
+			{
+				if (itr->bChecked)
+					SetColumnData(itr->id,iItem,iColumnIndex++);
+			}
+			else
+				bRequestExit=true;
 		}
-
-		iColumnIndex = 0;
-		bQueueNotEmpty = RemoveFromColumnQueue(&iItem);
+		iColumnIndex=0;
+		bQueueNotEmpty=RemoveFromColumnQueue(&iItem);
 	}
-
-	ApplyHeaderSortArrow();
-	return 1;
+	// Remove pending elements in case the operation was interrupted
+	while (bQueueNotEmpty)
+		bQueueNotEmpty=RemoveFromColumnQueue(&iItem);
+	if (!m_bBrowsing && !bRequestExit)
+		ApplyHeaderSortArrow();
+	return;
 }
 
 void CShellBrowser::EmptyFolderQueue(void)
@@ -247,91 +248,57 @@ int CShellBrowser::SetTypeColumnData(HWND hListView,int iItem,int iColumn)
 
 void CShellBrowser::SetVirtualTypeColumnData(int iItem,int iColumn)
 {
-	LPITEMIDLIST pidlComplete	= NULL;
 	LVITEM lvItem;
-	SHFILEINFO shfi;
-	BOOL bItem;
-
-	lvItem.mask		= LVIF_PARAM;
-	lvItem.iItem	= iItem;
-	lvItem.iSubItem	= 0;
-	bItem = ListView_GetItem(m_hListView,&lvItem);
-
-	if(bItem)
+	lvItem.mask=LVIF_PARAM;
+	lvItem.iItem=iItem;
+	lvItem.iSubItem=0;
+	if (ListView_GetItem(m_hListView,&lvItem))
 	{
-		pidlComplete = ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lvItem.lParam].pridl);
-
+		LPITEMIDLIST pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lvItem.lParam].pridl);
+		SHFILEINFO shfi;
 		SHGetFileInfo((LPTSTR)pidlComplete,0,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_TYPENAME);
-
 		ListView_SetItemText(m_hListView,iItem,iColumn,shfi.szTypeName);
-
 		CoTaskMemFree(pidlComplete);
 	}
 }
 
 void CShellBrowser::SetTotalSizeColumnData(int iItem,int iColumn,BOOL bTotalSize)
 {
-	LPITEMIDLIST pidlComplete	= NULL;
-	IShellFolder *pShellFolder	= NULL;
-	LPITEMIDLIST pidlRelative	= NULL;
-	ULARGE_INTEGER nTotalBytes;
-	ULARGE_INTEGER nFreeBytes;
 	LVITEM File;
-	TCHAR szItem[MAX_PATH];
-	TCHAR szSizeBuf[32];
-	STRRET str;
-	BOOL bRoot;
-	BOOL bItem;
-
-	File.mask		= LVIF_PARAM;
-	File.iItem		= iItem;
-	File.iSubItem	= 0;
-	bItem = ListView_GetItem(m_hListView,&File);
-
-	if(bItem)
+	File.mask=LVIF_PARAM;
+	File.iItem=iItem;
+	File.iSubItem=0;
+	if (ListView_GetItem(m_hListView,&File))
 	{
-		pidlComplete = ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)File.lParam].pridl);
-
-		SHBindToParent(pidlComplete,IID_IShellFolder,
-			(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
-
+		LPITEMIDLIST pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)File.lParam].pridl);
+		IShellFolder *pShellFolder;
+		LPITEMIDLIST pidlRelative;
+		SHBindToParent(pidlComplete,IID_IShellFolder,(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
+		STRRET str;
 		pShellFolder->GetDisplayNameOf(pidlRelative,SHGDN_FORPARSING,&str);
+		TCHAR szItem[MAX_PATH];
 		StrRetToBuf(&str,pidlRelative,szItem,SIZEOF_ARRAY(szItem));
-
-		bRoot = PathIsRoot(szItem);
-
-		if(bRoot)
+		TCHAR szSizeBuf[32];
+		StringCchCopy(szSizeBuf,SIZEOF_ARRAY(szSizeBuf),EMPTY_STRING);
+		if (PathIsRoot(szItem))
 		{
-			BOOL bRes = FALSE;
 			SHFILEINFO shfi;
-
 			SHGetFileInfo(szItem,0,&shfi,sizeof(shfi),SHGFI_TYPENAME);
-
-			if (StrStrI(shfi.szTypeName,_T("Inch Floppy Disk")) == NULL)
+			// GetDiskFreeSpaceEx is slow for floppy drives, so ignore drives of type: *-Inch Floppy Disk.
+			if (StrStrI(shfi.szTypeName,_T("Inch Floppy Disk"))==NULL)
 			{
-				// GetDiskFreeSpaceEx is slow for floppy drives (and makes a loud sound).
-				// so ignore drives of type: *-Inch Floppy Disk.
-				bRes=GetDiskFreeSpaceEx(szItem,NULL,&nTotalBytes,&nFreeBytes);
+				ULARGE_INTEGER nTotalBytes;
+				ULARGE_INTEGER nFreeBytes;
+				if (GetDiskFreeSpaceEx(szItem,NULL,&nTotalBytes,&nFreeBytes))
+				{
+					if (bTotalSize)
+						FormatSizeString(nTotalBytes,szSizeBuf,SIZEOF_ARRAY(szSizeBuf));
+					else
+						FormatSizeString(nFreeBytes,szSizeBuf,SIZEOF_ARRAY(szSizeBuf));
+				}
 			}
-
-			if (bRes)
-			{
-				if (bTotalSize)
-					FormatSizeString(nTotalBytes,szSizeBuf,SIZEOF_ARRAY(szSizeBuf));
-				else
-					FormatSizeString(nFreeBytes,szSizeBuf,SIZEOF_ARRAY(szSizeBuf));
-			}
-			else
-			{
-				StringCchCopy(szSizeBuf,SIZEOF_ARRAY(szSizeBuf),EMPTY_STRING);
-			}
-
-			ListView_SetItemText(m_hListView,iItem,iColumn,szSizeBuf);
 		}
-		else
-		{
-			ListView_SetItemText(m_hListView,iItem,iColumn,EMPTY_STRING);
-		}
+		ListView_SetItemText(m_hListView,iItem,iColumn,szSizeBuf);
 
 		pShellFolder->Release();
 		CoTaskMemFree(pidlComplete);
@@ -724,7 +691,6 @@ void CShellBrowser::PlaceColumns(void)
 {
 	/* In Windows XP it is not possible to delete column 0. So first add all columns
 	   starting from the left and then remove all the old remaining columns on the right */
-	
 	if (!m_pActiveColumnList)
 		return;
 

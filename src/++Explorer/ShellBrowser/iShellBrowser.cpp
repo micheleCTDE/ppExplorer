@@ -173,11 +173,11 @@ void CShellBrowser::SetCurrentViewMode(int ViewMode)
 		RemoveThumbnailsView();
 
 	SetCurrentViewModeInternal(ViewMode);
-	switch(ViewMode)
+	switch (ViewMode)
 	{
 		case VM_DETAILS:
 			{
-				for(int i=0; i<m_nTotalItems; i++)
+				for (int i=0; i<m_nTotalItems; i++)
 					m_pColumnInfoList.push_back(i);
 				this->AddRef();
 				QueueUserAPC(SetAllColumnDataAPC,m_hThread,(ULONG_PTR)this);
@@ -240,11 +240,10 @@ void CShellBrowser::SetCurrentViewModeInternal(DWORD ViewMode)
 		break;
 	}
 
-	/* Delete all the tile view columns. */
-	if(m_ViewMode == VM_TILES && ViewMode != VM_TILES)
+	if (m_ViewMode==VM_TILES && ViewMode!=VM_TILES)
 		DeleteTileViewColumns();
 
-	switch(ViewMode)
+	switch (ViewMode)
 	{
 		case VM_TILES:
 			dwStyle = LV_VIEW_TILE;
@@ -255,19 +254,19 @@ void CShellBrowser::SetCurrentViewModeInternal(DWORD ViewMode)
 		case VM_EXTRALARGEICONS:
 		case VM_LARGEICONS:
 		case VM_ICONS:
-			dwStyle = LV_VIEW_ICON;
+			dwStyle=LV_VIEW_ICON;
 			break;
 
 		case VM_SMALLICONS:
-			dwStyle = LV_VIEW_SMALLICON;
+			dwStyle=LV_VIEW_SMALLICON;
 			break;
 
 		case VM_LIST:
-			dwStyle = LV_VIEW_LIST;
+			dwStyle=LV_VIEW_LIST;
 			break;
 
 		case VM_DETAILS:
-			dwStyle = LV_VIEW_DETAILS;
+			dwStyle=LV_VIEW_DETAILS;
 
 			if (!m_bColumnsPlaced)
 			{
@@ -277,15 +276,15 @@ void CShellBrowser::SetCurrentViewModeInternal(DWORD ViewMode)
 			break;
 
 		case VM_THUMBNAILS:
-			dwStyle = LV_VIEW_ICON;
+			dwStyle=LV_VIEW_ICON;
 
-			if(!m_bThumbnailsSetup)
+			if (!m_bThumbnailsSetup)
 				SetupThumbnailsView();
 			break;
 
 		default:
-			dwStyle = LV_VIEW_ICON;
-			ViewMode = VM_ICONS;
+			dwStyle=VM_DETAILS;
+			ViewMode=VM_DETAILS;
 			break;
 	}
 
@@ -1240,31 +1239,14 @@ BOOL CShellBrowser::DeghostItem(int iItem)
 
 BOOL CShellBrowser::GhostItemInternal(int iItem,BOOL bGhost)
 {
-	LVITEM	lvItem;
-	BOOL	bRet;
-
-	lvItem.mask		= LVIF_PARAM;
-	lvItem.iItem	= iItem;
-	lvItem.iSubItem	= 0;
-	bRet = ListView_GetItem(m_hListView,&lvItem);
-
-	if(bRet)
+	LVITEM lvItem;
+	lvItem.mask=LVIF_PARAM;
+	lvItem.iItem=iItem;
+	lvItem.iSubItem=0;
+	if (ListView_GetItem(m_hListView,&lvItem))
 	{
-		/* If the file is hidden, prevent changes to its visibility state (i.e.
-		hidden items will ALWAYS be ghosted). */
-		if(m_pwfdFiles[(int)lvItem.lParam].dwFileAttributes & FILE_ATTRIBUTE_HIDDEN)
-			return FALSE;
-
-		if(bGhost)
-		{
-			ListView_SetItemState(m_hListView,iItem,LVIS_CUT,LVIS_CUT);
-		}
-		else
-		{
-			ListView_SetItemState(m_hListView,iItem,0,LVIS_CUT);
-		}
+		ListView_SetItemState(m_hListView,iItem,(bGhost ? LVIS_CUT : 0),LVIS_CUT);
 	}
-
 	return TRUE;
 }
 

@@ -250,7 +250,7 @@ public:
 	bool				QueryFullItemName(int iIndex,TCHAR *FullItemPath);
 	
 	/* Column support. */
-	int					SetAllColumnData(void);
+	void				SetAllColumnData();
 	void				ExportCurrentColumns(std::list<Column_t> &Columns);
 	void				ImportColumns(const std::list<Column_t> &Columns,const bool bColumnsSwapped);
 

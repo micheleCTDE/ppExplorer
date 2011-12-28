@@ -201,26 +201,14 @@ void CShellBrowser::InsertAwaitingItems()
 				CoTaskMemFree(pidlComplete);
 			}
 
-			/* If the file is marked as hidden, ghost it out. */
-			if(m_pwfdFiles[itr->iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_HIDDEN)
-			{
-				ListView_SetItemState(m_hListView,iItemIndex,LVIS_CUT,LVIS_CUT);
-			}
-			
-			/* Add the current file's size to the running size of the current directory. */
-			/* A folder may or may not have 0 in its high file size member.
-			It should either be zeroed, or never counted. */
-			ulFileSize.LowPart = m_pwfdFiles[itr->iItemInternal].nFileSizeLow;
-			ulFileSize.HighPart = m_pwfdFiles[itr->iItemInternal].nFileSizeHigh;
-
-			m_ulTotalDirSize.QuadPart += ulFileSize.QuadPart;
+			ulFileSize.LowPart=m_pwfdFiles[itr->iItemInternal].nFileSizeLow;
+			ulFileSize.HighPart=m_pwfdFiles[itr->iItemInternal].nFileSizeHigh;
+			m_ulTotalDirSize.QuadPart+=ulFileSize.QuadPart;
 
 			nAdded++;
 		}
 		else
-		{
 			m_FilteredItemsList.push_back(itr->iItemInternal);
-		}
 	}
 
 	if(m_bAutoArrange)
@@ -228,7 +216,7 @@ void CShellBrowser::InsertAwaitingItems()
 
 	m_nTotalItems = nPrevItems + nAdded;
 
-	if(m_ViewMode == VM_DETAILS)
+	if (m_ViewMode==VM_DETAILS)
 	{
 		TCHAR szDrive[MAX_PATH];
 		BOOL bNetworkRemovable = FALSE;
