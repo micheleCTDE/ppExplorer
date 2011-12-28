@@ -1209,7 +1209,6 @@ int CShellBrowser::DetermineRelativeItemPositions(LPARAM lParam1,LPARAM lParam2)
 	case FSM_PRINTERLOCATION:
 	case FSM_PRINTERSTATUS:
 	case FSM_NUMPRINTERDOCUMENTS:
-	case FSM_NETWORKADAPTER_STATUS:
 		break;
 	}
 

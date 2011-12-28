@@ -542,10 +542,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnSortBy(FSM_PRINTERLOCATION);
 		break;
 
-		case IDM_SORTBY_NETWORKADAPTER_STATUS:
-			OnSortBy(FSM_NETWORKADAPTER_STATUS);
-		break;
-
 		case IDM_ARRANGEICONSBY_ASCENDING:
 			OnSortByAscending(true);
 		break;

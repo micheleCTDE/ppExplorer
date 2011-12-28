@@ -70,10 +70,6 @@ UINT Explorerplusplus::GetArrangeMenuItemStringIndex(UINT uItemId)
 	case IDM_SORTBY_PRINTERLOCATION:
 		return IDS_SORTBY_PRINTERLOCATION;
 		break;
-
-	case IDM_SORTBY_NETWORKADAPTER_STATUS:
-		return IDS_SORTBY_NETWORKADAPTERSTATUS;
-		break;
 	}
 
 	return 0;
@@ -169,10 +165,6 @@ int Explorerplusplus::DetermineSortModeMenuId(int SortMode)
 
 		case FSM_PRINTERLOCATION:
 			return IDM_SORTBY_PRINTERLOCATION;
-			break;
-
-		case FSM_NETWORKADAPTER_STATUS:
-			return IDM_SORTBY_NETWORKADAPTER_STATUS;
 			break;
 	}
 

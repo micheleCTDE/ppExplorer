@@ -317,67 +317,65 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 
 int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 {
-	HKEY				hKey;
-	HKEY				hTabKey;
-	HKEY				hColumnsKey;
-	InitialSettings_t	Settings;
-	TCHAR				szItemKey[128];
-	LPITEMIDLIST pidlDirectory;
-	DWORD				cbData;
-	DWORD				Type;
-	int					nTabsCreated = 0;
-	int					i = 0;
-
+	int	nTabsCreated=0;
+	HKEY hKey;
 	if (RegOpenKeyEx(HKEY_CURRENT_USER,REG_TABS_KEY,0,KEY_READ,&hKey)==ERROR_SUCCESS)
 	{
+		HKEY hTabKey;
+		int i=0;
+		TCHAR szItemKey[128];
 		StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%d"),i);
 		while (RegOpenKeyEx(hKey,szItemKey,0,KEY_READ,&hTabKey)==ERROR_SUCCESS)
 		{
+			DWORD cbData;
 			if (RegQueryValueEx(hTabKey,_T("Directory"),0,NULL,NULL,&cbData)==ERROR_SUCCESS)
 			{
-				pidlDirectory=(LPITEMIDLIST)CoTaskMemAlloc(cbData);
+				LPITEMIDLIST pidlDirectory=(LPITEMIDLIST)CoTaskMemAlloc(cbData);
+				DWORD Type;
 				RegQueryValueEx(hTabKey,_T("Directory"),0,&Type,(LPBYTE)pidlDirectory,&cbData);
+
+				InitialSettings_t	Settings;
+				NRegistrySettings::ReadDword(hTabKey,_T("ViewMode"),(LPDWORD)&Settings.ViewMode);
+				NRegistrySettings::ReadDword(hTabKey,_T("SortMode"),(LPDWORD)&Settings.SortMode);
+				Settings.bSortAscending=NRegistrySettings::ReadBool(hTabKey,_T("SortAscending"));
+				Settings.bApplyFilter=NRegistrySettings::ReadBool(hTabKey,_T("ApplyFilter"));
+				Settings.bFilterCaseSensitive=NRegistrySettings::ReadBool(hTabKey,_T("FilterCaseSensitive"));
+				Settings.bFilterUseRegex=NRegistrySettings::ReadBool(hTabKey,_T("FilterUseRegex"));
+				Settings.bFilterUseStarPattern=NRegistrySettings::ReadBool(hTabKey,_T("FilterUseStarPattern"));
+				Settings.bAutoArrange=NRegistrySettings::ReadBool(hTabKey,_T("AutoArrange"));
+				NRegistrySettings::ReadString(hTabKey,_T("FilterPattern"),Settings.szFilterPattern,SIZEOF_ARRAY(Settings.szFilterPattern));
+
+				std::list<Column_t>	RealFolderColumnList;
+				std::list<Column_t>	MyComputerColumnList;
+				std::list<Column_t>	PrintersColumnList;
+				std::list<Column_t>	OthersColumnList;
+
+				// Now load this tabs columns
+				HKEY hColumnsKey;
+				if (RegOpenKeyEx(hTabKey,_T("Columns"),0,KEY_READ,&hColumnsKey)==ERROR_SUCCESS)
+				{
+					LoadColumnFromRegistry(hColumnsKey,_T("RealFolderColumns"),&RealFolderColumnList);
+					LoadColumnFromRegistry(hColumnsKey,_T("MyComputerColumns"),&MyComputerColumnList);
+					LoadColumnFromRegistry(hColumnsKey,_T("PrinterColumns"),&PrintersColumnList);
+					LoadColumnFromRegistry(hColumnsKey,_T("OthersColumns"),&OthersColumnList);
+					RegCloseKey(hColumnsKey);
+				}
+
+				ValidateSingleColumnSet(VALIDATE_REALFOLDER_COLUMNS,RealFolderColumnList);
+				ValidateSingleColumnSet(VALIDATE_MYCOMPUTER_COLUMNS,MyComputerColumnList);
+				ValidateSingleColumnSet(VALIDATE_PRINTERS_COLUMNS,PrintersColumnList);
+				ValidateSingleColumnSet(VALIDATE_OTHERS_COLUMNS,OthersColumnList);
+
+				Settings.pMyComputerColumnList=&MyComputerColumnList;
+				Settings.pOthersColumnList=&OthersColumnList;
+				Settings.pPrintersColumnList=&PrintersColumnList;
+				Settings.pRealFolderColumnList=&RealFolderColumnList;
+
+				if (CreateNewTab(pidlDirectory,&Settings,TRUE,NULL)==S_OK)
+					nTabsCreated++;
+
+				CoTaskMemFree((LPVOID)pidlDirectory);
 			}
-
-			NRegistrySettings::ReadDword(hTabKey,_T("ViewMode"),(LPDWORD)&Settings.ViewMode);
-			NRegistrySettings::ReadDword(hTabKey,_T("SortMode"),(LPDWORD)&Settings.SortMode);
-			Settings.bSortAscending=NRegistrySettings::ReadBool(hTabKey,_T("SortAscending"));
-			Settings.bApplyFilter=NRegistrySettings::ReadBool(hTabKey,_T("ApplyFilter"));
-			Settings.bFilterCaseSensitive=NRegistrySettings::ReadBool(hTabKey,_T("FilterCaseSensitive"));
-			Settings.bFilterUseRegex=NRegistrySettings::ReadBool(hTabKey,_T("FilterUseRegex"));
-			Settings.bFilterUseStarPattern=NRegistrySettings::ReadBool(hTabKey,_T("FilterUseStarPattern"));
-			Settings.bAutoArrange=NRegistrySettings::ReadBool(hTabKey,_T("AutoArrange"));
-			NRegistrySettings::ReadString(hTabKey,_T("FilterPattern"),Settings.szFilterPattern,SIZEOF_ARRAY(Settings.szFilterPattern));
-
-			std::list<Column_t>	RealFolderColumnList;
-			std::list<Column_t>	MyComputerColumnList;
-			std::list<Column_t>	PrintersColumnList;
-			std::list<Column_t>	OthersColumnList;
-
-			// Now load this tabs columns
-			if (RegOpenKeyEx(hTabKey,_T("Columns"),0,KEY_READ,&hColumnsKey)==ERROR_SUCCESS)
-			{
-				LoadColumnFromRegistry(hColumnsKey,_T("RealFolderColumns"),&RealFolderColumnList);
-				LoadColumnFromRegistry(hColumnsKey,_T("MyComputerColumns"),&MyComputerColumnList);
-				LoadColumnFromRegistry(hColumnsKey,_T("PrinterColumns"),&PrintersColumnList);
-				LoadColumnFromRegistry(hColumnsKey,_T("OthersColumns"),&OthersColumnList);
-				RegCloseKey(hColumnsKey);
-			}
-
-			ValidateSingleColumnSet(VALIDATE_REALFOLDER_COLUMNS,RealFolderColumnList);
-			ValidateSingleColumnSet(VALIDATE_MYCOMPUTER_COLUMNS,MyComputerColumnList);
-			ValidateSingleColumnSet(VALIDATE_PRINTERS_COLUMNS,PrintersColumnList);
-			ValidateSingleColumnSet(VALIDATE_OTHERS_COLUMNS,OthersColumnList);
-
-			Settings.pMyComputerColumnList=&MyComputerColumnList;
-			Settings.pOthersColumnList=&OthersColumnList;
-			Settings.pPrintersColumnList=&PrintersColumnList;
-			Settings.pRealFolderColumnList=&RealFolderColumnList;
-
-			if (CreateNewTab(pidlDirectory,&Settings,TRUE,NULL)==S_OK)
-				nTabsCreated++;
-
-			CoTaskMemFree((LPVOID)pidlDirectory);
 			RegCloseKey(hTabKey);
 
 			i++;

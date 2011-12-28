@@ -117,8 +117,7 @@ enum SORT_MODES
 	FSM_NUMPRINTERDOCUMENTS	 =13,
 	FSM_PRINTERSTATUS				 =14,
 	FSM_PRINTERCOMMENTS			 =15,
-	FSM_PRINTERLOCATION			 =16,
-	FSM_NETWORKADAPTER_STATUS=18
+	FSM_PRINTERLOCATION			 =16
 };
 
 struct DroppedFile_t
@@ -181,29 +180,11 @@ struct Added_t
 	TCHAR szFileName[MAX_PATH];
 };
 
-extern std::list<FolderListViewInfo_t>	g_pListViewInfoList;
-extern int					g_nInfoListAllocation;
-extern CRITICAL_SECTION		g_icon_cs;
-extern int					g_nAPCsRan;
-extern int					g_nAPCsQueued;
-
-/* Sort Modes. */
-static const int RealFolderSortModes[] =
-{FSM_NAME,FSM_SIZE,FSM_TYPE,FSM_DATEMODIFIED,FSM_ATTRIBUTES,FSM_SHORTNAME,FSM_OWNER};
-
-static const int ControlPanelSortModes[] =
-{FSM_NAME,FSM_VIRTUALCOMMENTS};
-
-static const int MyComputerSortModes[] =
-{FSM_NAME,FSM_VIRTUALTYPE,FSM_TOTALSIZE,FSM_FREESPACE,
-FSM_VIRTUALCOMMENTS,FSM_FILESYSTEM};
-
-static const int PrintersSortModes[] =
-{FSM_NAME,FSM_NUMPRINTERDOCUMENTS,FSM_PRINTERSTATUS,
-FSM_PRINTERCOMMENTS,FSM_PRINTERLOCATION};
-
-static const int NetworkConnectionsSortModes[] =
-{FSM_NAME,FSM_VIRTUALTYPE,FSM_NETWORKADAPTER_STATUS,FSM_OWNER};
+extern std::list<FolderListViewInfo_t> g_pListViewInfoList;
+extern int g_nInfoListAllocation;
+extern CRITICAL_SECTION g_icon_cs;
+extern int g_nAPCsRan;
+extern int g_nAPCsQueued;
 
 extern CRITICAL_SECTION g_csThumbnails;
 extern BOOL g_bcsThumbnailInitialized;
