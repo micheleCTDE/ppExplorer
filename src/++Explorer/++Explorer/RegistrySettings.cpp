@@ -324,7 +324,6 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 					LoadColumnFromRegistry(hColumnsKey,_T("OthersColumns"),Settings.OthersColumnList);
 					RegCloseKey(hColumnsKey);
 				}
-
 				ValidateSingleColumnSet(COLUMN_SETS_REALFOLDER,Settings.RealFolderColumnList);
 				ValidateSingleColumnSet(COLUMN_SETS_MYCOMPUTER,Settings.MyComputerColumnList);
 				ValidateSingleColumnSet(COLUMN_SETS_PRINTERS,Settings.PrintersColumnList);
@@ -332,7 +331,6 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 
 				if (CreateNewTab(pidlDirectory,&Settings,TRUE,NULL)==S_OK)
 					nTabsCreated++;
-
 				CoTaskMemFree((LPVOID)pidlDirectory);
 			}
 			RegCloseKey(hTabKey);

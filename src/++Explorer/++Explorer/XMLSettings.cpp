@@ -1,4 +1,6 @@
 #include "stdafx.h"
+#include "../Helper/Macros.h"
+#include "../Helper/XMLSettings.h"
 #include "++Explorer.h"
 #include "SearchDialog.h"
 #include "MassRenameDialog.h"
@@ -9,31 +11,14 @@
 #include "DestroyFilesDialog.h"
 #include "MergeFilesDialog.h"
 #include "SetFileAttributesDialog.h"
-#include "../Helper/XMLSettings.h"
-#include "../Helper/Macros.h"
 
-#import <msxml3.dll> raw_interfaces_only
-
-
-#define COLUMN_TYPE_GENERIC				0
-#define COLUMN_TYPE_MYCOMPUTER		1
-#define COLUMN_TYPE_PRINTERS			2
-#define COLUMN_TYPE_OTHERS				3
-
-struct ColumnXMLSaveData
+static enum
 {
-	TCHAR szName[64];
-	int	id;
+	COLUMN_TYPE_GENERIC=0,
+	COLUMN_TYPE_MYCOMPUTER,
+	COLUMN_TYPE_PRINTERS,
+	COLUMN_TYPE_OTHERS
 };
-
-/* Maps column save names to id's. */
-static ColumnXMLSaveData ColumnData[] =
-{{_T("Name"),CM_NAME},{_T("Type"),CM_TYPE},
-{_T("Size"),CM_SIZE},{_T("DateModified"),CM_DATEMODIFIED},
-{_T("Attributes"),CM_ATTRIBUTES},{_T("ShortName"),CM_SHORTNAME},
-{_T("Owner"),CM_OWNER},{_T("TotalSize"),CM_TOTALSIZE},
-{_T("FreeSpace"),CM_FREESPACE},{_T("FileSystem"),CM_FILESYSTEM},
-{_T("Documents"),CM_NUMPRINTERDOCUMENTS},{_T("Status"),CM_PRINTERSTATUS}};
 
 
 void Explorerplusplus::LoadGenericSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
@@ -514,23 +499,15 @@ int Explorerplusplus::LoadColumnFromXML(MSXML2::IXMLDOMNode *pNode,std::list<Col
 		}
 		else
 		{
-			TCHAR	szWidth[32];
-			for (int j=0; j<SIZEOF_ARRAY(ColumnData); j++)
+			if (wcsncmp(bAttribName,_T("id_"),3)==0)
 			{
-				StringCchPrintf(szWidth,SIZEOF_ARRAY(szWidth),_T("%s_Width"),ColumnData[j].szName);
-
-				if (lstrcmp(bAttribName,ColumnData[j].szName)==0)
-				{
-					Column.id=ColumnData[j].id;
-					Column.bChecked=(lstrcmp(bAttribVal,_T("1"))==0);
-					break;
-				}
-				else if (lstrcmp(bAttribName,szWidth)==0)
-				{
-					Column.iWidth=_wtoi(bAttribVal);
-					pColumns->push_back(Column);
-					break;
-				}
+				Column.id=_wtoi(bAttribName+3);
+				Column.bChecked=(lstrcmp(bAttribVal,_T("1"))==0);
+			}
+			else if (wcsncmp(bAttribName,_T("width_"),6)==0)
+			{
+				Column.iWidth=_wtoi(bAttribVal);
+				pColumns->push_back(Column);
 			}
 		}
 	}
@@ -546,17 +523,11 @@ void Explorerplusplus::SaveColumnToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::
 	NXMLSettings::CreateElementNode(pXMLDom,&pColumnNode,pColumnsNode,_T("ColumnSet"),szColumnSetName);
 	for (auto itr=pColumns->begin(); itr!=pColumns->end(); itr++)
 	{
-		for (int i=0; i<SIZEOF_ARRAY(ColumnData); i++)
-		{
-			if (ColumnData[i].id==itr->id)
-			{
-				NXMLSettings::AddBoolAttribute(pXMLDom,pColumnNode,ColumnData[i].szName,itr->bChecked!=0);
-				TCHAR	szWidth[32];
-				StringCchPrintf(szWidth,SIZEOF_ARRAY(szWidth),_T("%s_Width"),ColumnData[i].szName);
-				NXMLSettings::AddIntAttribute(pXMLDom,pColumnNode,szWidth,itr->iWidth);
-				break;
-			}
-		}
+		TCHAR szName[32],szWidth[32];
+		StringCchPrintf(szName,SIZEOF_ARRAY(szName),_T("id_%02d"),itr->id);
+		StringCchPrintf(szWidth,SIZEOF_ARRAY(szWidth),_T("width_%02d"),itr->id);
+		NXMLSettings::AddBoolAttribute(pXMLDom,pColumnNode,szName,itr->bChecked!=0);
+		NXMLSettings::AddIntAttribute(pXMLDom,pColumnNode,szWidth,itr->iWidth);
 	}
 }
 

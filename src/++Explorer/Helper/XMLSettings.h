@@ -1,6 +1,7 @@
 #ifndef XMLSETTINGS_INCLUDED
 #define XMLSETTINGS_INCLUDED
 
+#include <list>
 #import <msxml3.dll> raw_interfaces_only
 
 namespace NXMLSettings
