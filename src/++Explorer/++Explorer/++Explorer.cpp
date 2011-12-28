@@ -38,8 +38,7 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	m_iCurrTabId					=-1;
 	m_nSelected						=0;
 	m_iMaxArrangeMenuItem	=0;
-	m_bCountingUp					=FALSE;
-	m_bCountingDown				=FALSE;
+	m_bCountingItems			=false;
 	m_bInverted						=FALSE;
 	m_bSelectionFromNowhere=FALSE;
 	m_bSelectingTreeViewDirectory=false;

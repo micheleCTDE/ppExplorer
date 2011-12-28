@@ -461,7 +461,7 @@ bool CShellBrowser::FilenameMatchPattern(TCHAR *FileName) const
 		return CheckWildcardMatch(m_szFilterPattern,FileName,m_bFilterCaseSensitive,m_bFilterUseStarPattern);
 }
 
-int CShellBrowser::QueryDisplayName(int iItem,UINT BufferSize,TCHAR *Buffer)
+void CShellBrowser::QueryDisplayName(int iItem,UINT BufferSize,TCHAR *Buffer)
 {
 	LVITEM lvItem;
 	lvItem.mask=LVIF_PARAM;
@@ -469,7 +469,6 @@ int CShellBrowser::QueryDisplayName(int iItem,UINT BufferSize,TCHAR *Buffer)
 	lvItem.iSubItem=0;
 	ListView_GetItem(m_hListView,&lvItem);
 	StringCchCopy(Buffer,BufferSize,m_pwfdFiles[(int)lvItem.lParam].cFileName);
-	return lstrlen(Buffer);
 }
 
 bool CShellBrowser::QueryFullItemName(int iIndex,TCHAR *FullItemPath)
@@ -1151,13 +1150,8 @@ int CShellBrowser::DetermineItemSortedPosition(LPARAM lParam)
 int CShellBrowser::SortItems(LPARAM lParam1,LPARAM lParam2)
 {
 	int iSort=DetermineRelativeItemPositions(lParam1,lParam2);
-
 	if (!iSort)
-	{
-		iSort=StrCmpLogicalW(m_pExtraItemInfo[lParam1].szDisplayName,
-							 m_pExtraItemInfo[lParam2].szDisplayName);
-	}
-
+		iSort=StrCmpLogicalW(m_pExtraItemInfo[lParam1].szDisplayName,m_pExtraItemInfo[lParam2].szDisplayName);
 	return iSort;
 }
 
@@ -1216,14 +1210,12 @@ int CShellBrowser::DetermineRelativeItemPositions(LPARAM lParam1,LPARAM lParam2)
 
 BOOL CShellBrowser::IsFileReal(int iItem)
 {
-	LVITEM	lvItem;
-	lvItem.mask	   =LVIF_PARAM;
-	lvItem.iItem   =iItem;
+	LVITEM lvItem;
+	lvItem.mask=LVIF_PARAM;
+	lvItem.iItem=iItem;
 	lvItem.iSubItem=0;
-
 	if (ListView_GetItem(m_hListView,&lvItem))
 		return m_pExtraItemInfo[(int)lvItem.lParam].bReal;
-
 	return FALSE;
 }
 

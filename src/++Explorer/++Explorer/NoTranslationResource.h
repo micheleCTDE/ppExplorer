@@ -15,7 +15,6 @@
 #define IDM_FILE_COPYITEMPATH           40061
 #define IDM_FILE_PROPERTIES             40065
 #define IDM_EDIT_PASTESHORTCUT          40071
-#define IDM_EDIT_SELECTNONE             40076
 #define IDM_GO_BACK                     40093
 #define IDM_GO_FORWARD                  40094
 #define IDM_VIEW_REFRESH                40105

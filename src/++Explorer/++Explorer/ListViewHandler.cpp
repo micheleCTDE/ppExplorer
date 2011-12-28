@@ -206,12 +206,19 @@ LRESULT Explorerplusplus::OnListViewLButtonDown(WPARAM wParam,LPARAM lParam)
 	{
 		m_bSelectionFromNowhere=TRUE;
 		if (!(wParam & MK_CONTROL) && m_nSelected>1)
-			m_bCountingDown=TRUE;
+			m_bCountingItems=true;
 	}
 	else
 		m_bSelectionFromNowhere=FALSE;
 
-	return CallWindowProc(DefaultListViewProc,m_hActiveListView,WM_LBUTTONDOWN,wParam,lParam);
+	LRESULT res=CallWindowProc(DefaultListViewProc,m_hActiveListView,WM_LBUTTONDOWN,wParam,lParam);
+	if (m_bCountingItems)
+	{
+		m_bCountingItems=false;
+		UpdateWindowStates();
+		SetFocus(m_hActiveListView);
+	}
+	return res;
 }
 
 void Explorerplusplus::OnListViewMButtonDown(WPARAM wParam,LPARAM lParam)
@@ -340,10 +347,13 @@ LRESULT Explorerplusplus::OnListViewKeyDown(LPARAM lParam)
 		break;
 
 		case 'A':
-			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
+			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
 			{
-				m_bCountingUp=TRUE;
-				NListView::SelectAllItems(m_hActiveListView,true);
+				bool bSelect=(GetKeyState(VK_SHIFT) & 0x80)==0;
+				m_bCountingItems=true;
+				NListView::SelectAllItems(m_hActiveListView,bSelect);
+				m_bCountingItems=false;
+				UpdateWindowStates();
 				SetFocus(m_hActiveListView);
 			}
 		break;
@@ -378,9 +388,9 @@ LRESULT Explorerplusplus::OnListViewKeyDown(LPARAM lParam)
 
 void Explorerplusplus::OnListViewItemChanged(LPARAM lParam)
 {
-	NMLISTVIEW *ItemChanged=(NM_LISTVIEW FAR *)lParam;
+	NMLISTVIEW *ItemChanged=(NM_LISTVIEW FAR*)lParam;
 	int iObjectIndex=DetermineListViewObjectIndex(ItemChanged->hdr.hwndFrom);
-	if(iObjectIndex==-1)
+	if (iObjectIndex==-1)
 		return;
 	if (m_pShellBrowser[iObjectIndex]->m_bPerformingDrag)
 		return;
@@ -403,44 +413,35 @@ void Explorerplusplus::OnListViewItemChanged(LPARAM lParam)
 	bool bSelected;
 	if (ItemChanged->uNewState & LVIS_SELECTED)
 		bSelected=true;
-	else if(ItemChanged->uOldState & LVIS_SELECTED)
+	else if (ItemChanged->uOldState & LVIS_SELECTED)
 		bSelected=false;
 	else
 		return;
 
 	if (bSelected)
 	{
-		if(ListView_GetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem)==0)
+		if (ListView_GetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem)==0)
 			ListView_SetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem,TRUE);
 	}
 	else
 	{
-		if(ListView_GetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem) != 0)
+		if (ListView_GetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem)!=0)
 			ListView_SetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem,FALSE);
 	}
 
-	// Only update internal selection info if the listview that sent the change notification is active
 	if (iObjectIndex==m_iCurrTabId)
 	{
 		if (bSelected)
-		{
 			m_nSelected++;
-			if(m_nSelected==ListView_GetItemCount(m_hActiveListView))
-				m_bCountingUp=FALSE;
-		}
 		else
-		{
 			m_nSelected--;
-			if(m_nSelected<=1)
-				m_bCountingDown=FALSE;
-		}
 	}
 
 	m_pShellBrowser[iObjectIndex]->UpdateFileSelectionInfo((int)ItemChanged->lParam,bSelected);
 	if ((ListView_GetItemCount(m_hActiveListView)-m_nSelected)==m_nSelectedOnInvert)
 		m_bInverted=FALSE;
 
-	if(m_bCountingUp || m_bCountingDown || m_bInverted)
+	if (m_bCountingItems || m_bInverted)
 		return;
 
 	HandleStatusText();
@@ -1262,10 +1263,8 @@ void Explorerplusplus::OnListViewCopyItemPath(void)
 
 void Explorerplusplus::OnListViewCopyUniversalPaths(void)
 {
-	if(ListView_GetSelectedCount(m_hActiveListView) == 0)
-	{
+	if (ListView_GetSelectedCount(m_hActiveListView)==0)
 		return;
-	}
 
 	std::wstring strUniversalPaths;
 	int iItem = -1;
@@ -1299,54 +1298,39 @@ void Explorerplusplus::OnListViewCopyUniversalPaths(void)
 
 HRESULT Explorerplusplus::OnListViewCopy(BOOL bCopy)
 {
-	IDataObject		*pClipboardDataObject = NULL;
-	int				iItem = -1;
-	HRESULT			hr;
-
 	if (!CanCutOrCopySelection())
 		return E_FAIL;
 
+	HRESULT	hr;
 	SetCursor(LoadCursor(NULL,IDC_WAIT));
-
 	std::list<std::wstring> FileNameList;
-
 	BuildListViewFileSelectionList(m_hActiveListView,&FileNameList);
-
-	if(bCopy)
+	IDataObject	*pClipboardDataObject;
+	if (bCopy)
 	{
-		hr = CopyFiles(FileNameList,&pClipboardDataObject);
-
-		if(SUCCEEDED(hr))
-		{
-			m_pClipboardDataObject = pClipboardDataObject;
-		}
+		hr=CopyFiles(FileNameList,&pClipboardDataObject);
+		if (SUCCEEDED(hr))
+			m_pClipboardDataObject=pClipboardDataObject;
 	}
 	else
 	{
-		hr = CutFiles(FileNameList,&pClipboardDataObject);
-
-		if(SUCCEEDED(hr))
+		hr=CutFiles(FileNameList,&pClipboardDataObject);
+		if (SUCCEEDED(hr))
 		{
-			m_pClipboardDataObject = pClipboardDataObject;
-			m_iCutTabInternal = m_iCurrTabId;
-
-			TCHAR szFilename[MAX_PATH];
-
-			/* 'Ghost' each of the cut items. */
-			while((iItem = ListView_GetNextItem(m_hActiveListView,
-				iItem,LVNI_SELECTED)) != -1)
+			m_pClipboardDataObject=pClipboardDataObject;
+			m_iCutTabInternal=m_iCurrTabId;
+			// 'Ghost' each of the cut items
+			int iItem=-1;
+			while ((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
 			{
-				m_pActiveShellBrowser->QueryDisplayName(iItem,SIZEOF_ARRAY(szFilename),
-					szFilename);
+				TCHAR szFilename[MAX_PATH];
+				m_pActiveShellBrowser->QueryDisplayName(iItem,SIZEOF_ARRAY(szFilename),szFilename);
 				m_CutFileNameList.push_back(szFilename);
-
 				m_pActiveShellBrowser->GhostItem(iItem);
 			}
 		}
 	}
-
 	SetCursor(LoadCursor(NULL,IDC_ARROW));
-
 	return hr;
 }
 

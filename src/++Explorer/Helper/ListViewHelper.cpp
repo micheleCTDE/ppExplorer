@@ -1,16 +1,3 @@
-/******************************************************************
- *
- * Project: Helper
- * File: ListViewHelper.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Listview helper functionality.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "ListViewHelper.h"
 #include "Macros.h"

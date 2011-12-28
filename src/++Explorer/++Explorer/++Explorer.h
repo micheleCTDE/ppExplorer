@@ -805,8 +805,7 @@ private:
 	std::list<Column_t>		m_OthersColumnList;
 
 	/* ListView selection. */
-	BOOL					m_bCountingUp;
-	BOOL					m_bCountingDown;
+	bool					m_bCountingItems;
 	BOOL					m_bInverted;
 	BOOL					m_bSelectionFromNowhere;
 	int						m_nSelected;

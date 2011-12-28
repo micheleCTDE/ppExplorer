@@ -321,8 +321,10 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		break;
 
 		case IDM_EDIT_SELECTALL:
-			m_bCountingUp=TRUE;
+			m_bCountingItems=true;
 			NListView::SelectAllItems(m_hActiveListView,true);
+			m_bCountingItems=false;
+			UpdateWindowStates();
 			SetFocus(m_hActiveListView);
 		break;
 
@@ -339,8 +341,10 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		break;
 
 		case IDM_EDIT_SELECTNONE:
-			m_bCountingDown = TRUE;
+			m_bCountingItems=true;
 			NListView::SelectAllItems(m_hActiveListView,false);
+			m_bCountingItems=false;
+			UpdateWindowStates();
 			SetFocus(m_hActiveListView);
 		break;
 

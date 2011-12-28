@@ -174,10 +174,12 @@ void CFilterDialog::OnOk()
 				case SM_SELECT:
 				case SM_DESELECT:
 					HWND hListView=m_pexpp->m_hActiveListView;
+					SendMessage(hListView,WM_SETREDRAW,FALSE,0);
+					m_pexpp->m_bCountingItems=true;
 					int nItems=ListView_GetItemCount(hListView);
+					TCHAR szFilename[MAX_PATH];
 					for (int i=0; i<nItems; i++)
 					{
-						TCHAR szFilename[MAX_PATH];
 						m_pexpp->m_pActiveShellBrowser->QueryDisplayName(i,SIZEOF_ARRAY(szFilename),szFilename);
 						if (m_pexpp->m_pActiveShellBrowser->FilenameMatchPattern(szFilename)) 
 						{
@@ -187,6 +189,10 @@ void CFilterDialog::OnOk()
 								NListView::SelectItem(hListView,i,false); // Deselect
 						}
 					}
+					m_pexpp->m_bCountingItems=false;
+					SendMessage(hListView,WM_SETREDRAW,TRUE,0);
+					m_pexpp->UpdateWindowStates();
+					SetFocus(hListView);
 				break;
 			}
 		}

@@ -245,7 +245,7 @@ public:
 	LPWIN32_FIND_DATA	QueryFileFindData(int iItem);
 	LPITEMIDLIST			QueryItemRelativeIdl(int iItem);
 	DWORD				QueryFileAttributes(int iItem);
-	int					QueryDisplayName(int iItem,UINT BufferSize,TCHAR *Buffer);
+	void				QueryDisplayName(int iItem,UINT BufferSize,TCHAR *Buffer);
 	BOOL				IsFileReal(int iItem);
 	bool				QueryFullItemName(int iIndex,TCHAR *FullItemPath);
 	
