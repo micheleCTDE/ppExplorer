@@ -155,75 +155,52 @@ void CMergeFilesDialog::GetResizeInformation(CBaseDialog::SizeConstraint &dsc,st
 	dsc=CBaseDialog::SIZE_CONSTRAINT_NONE;
 
 	CResizableDialog::Control_t Control;
-
 	Control.iID=IDC_MERGE_LISTVIEW;
-	Control.Type=CResizableDialog::TYPE_RESIZE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
+	Control.iCostraint=RBIT_RESIZE|RBIT_RX|RBIT_RY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MERGE_BUTTON_MOVEUP;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_X;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MERGE_BUTTON_MOVEDOWN;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_X;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MERGE_STATIC_OUTPUT;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_Y;
+	Control.iCostraint=RBIT_MOVE|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MERGE_EDIT_FILENAME;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_Y;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_MERGE_EDIT_FILENAME;
-	Control.Type=CResizableDialog::TYPE_RESIZE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_X;
+	Control.iCostraint=RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MERGE_BUTTON_OUTPUT;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MERGE_PROGRESS;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_Y;
+	Control.iCostraint=RBIT_MOVE|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MERGE_PROGRESS;
-	Control.Type=CResizableDialog::TYPE_RESIZE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_X;
+	Control.iCostraint=RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MERGE_STATIC_ETCHED;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_Y;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_MERGE_STATIC_ETCHED;
-	Control.Type=CResizableDialog::TYPE_RESIZE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_X;
+	Control.iCostraint=RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDOK;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDCANCEL;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_GRIPPER;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 }
 

@@ -83,31 +83,26 @@ BOOL CFilterDialog::OnInitDialog()
 void CFilterDialog::GetResizeInformation(CBaseDialog::SizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList)
 {
 	dsc=CBaseDialog::SIZE_CONSTRAINT_Y;
+
 	CResizableDialog::Control_t Control;
-
-	Control.iID = IDC_FILTER_COMBOBOX;
-	Control.Type = CResizableDialog::TYPE_RESIZE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_X;
+	Control.iID=IDC_FILTER_COMBOBOX;
+	Control.iCostraint=RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_FILTER_CLEAR_HISTORY;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_X;
+	Control.iID=IDC_FILTER_CLEAR_HISTORY;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX;
 	ControlList.push_back(Control);
 
-	Control.iID = IDOK;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_NONE;
+	Control.iID=IDOK;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 
-	Control.iID = IDCANCEL;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_NONE;
+	Control.iID=IDCANCEL;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_GRIPPER;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_NONE;
+	Control.iID=IDC_GRIPPER;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 }
 

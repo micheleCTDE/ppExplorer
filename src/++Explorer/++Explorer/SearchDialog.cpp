@@ -221,80 +221,56 @@ void CSearchDialog::GetResizeInformation(CBaseDialog::SizeConstraint &dsc,
 	dsc=CBaseDialog::SIZE_CONSTRAINT_NONE;
 
 	CResizableDialog::Control_t Control;
-
-	Control.iID = IDC_COMBO_NAME;
-	Control.Type = CResizableDialog::TYPE_RESIZE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_X;
+	Control.iID=IDC_COMBO_NAME;
+	Control.iCostraint=RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_COMBO_DIRECTORY;
-	Control.Type = CResizableDialog::TYPE_RESIZE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_X;
+	Control.iID=IDC_COMBO_DIRECTORY;
+	Control.iCostraint=RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_BUTTON_DIRECTORY;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_X;
+	Control.iID=IDC_BUTTON_DIRECTORY;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_BUTTON_FILE_CLEAR_HISTORY;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_X;
+	Control.iID=IDC_BUTTON_FILE_CLEAR_HISTORY;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_BUTTON_DIR_CLEAR_HISTORY;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_X;
+	Control.iID=IDC_BUTTON_DIR_CLEAR_HISTORY;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_LISTVIEW_SEARCHRESULTS;
-	Control.Type = CResizableDialog::TYPE_RESIZE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_NONE;
+	Control.iID=IDC_LISTVIEW_SEARCHRESULTS;
+	Control.iCostraint=RBIT_RESIZE|RBIT_RX|RBIT_RY;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_STATIC_STATUSLABEL;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_Y;
+	Control.iID=IDC_STATIC_STATUSLABEL;
+	Control.iCostraint=RBIT_MOVE|RBIT_MY;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_STATIC_STATUS;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_Y;
+	Control.iID=IDC_STATIC_STATUS;
+	Control.iCostraint=RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_STATIC_STATUS;
-	Control.Type = CResizableDialog::TYPE_RESIZE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_X;
+	Control.iID=IDC_STATIC_ETCHEDHORZ;
+	Control.iCostraint=RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_STATIC_ETCHEDHORZ;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_Y;
+	Control.iID=IDC_BUTTON_HIDE;
+	Control.iCostraint=RBIT_MOVE|RBIT_MY;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_STATIC_ETCHEDHORZ;
-	Control.Type = CResizableDialog::TYPE_RESIZE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_X;
+	Control.iID=IDSEARCH;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 
-	Control.iID = IDC_BUTTON_HIDE;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_Y;
+	Control.iID=IDC_BUTTON_EXIT;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 
-	Control.iID = IDSEARCH;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_NONE;
-	ControlList.push_back(Control);
-
-	Control.iID = IDC_BUTTON_EXIT;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_NONE;
-	ControlList.push_back(Control);
-
-	Control.iID = IDC_GRIPPER;
-	Control.Type = CResizableDialog::TYPE_MOVE;
-	Control.Constraint = CResizableDialog::CONSTRAINT_NONE;
+	Control.iID=IDC_GRIPPER;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 }
 

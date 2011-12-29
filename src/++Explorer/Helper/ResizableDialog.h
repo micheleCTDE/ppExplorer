@@ -3,49 +3,37 @@
 
 #include <list>
 
+// Resize constraints and types
+#define	RBIT_MX			0x0001
+#define	RBIT_MY			0x0002
+#define	RBIT_RX			0x0010
+#define	RBIT_RY			0x0020
+#define	RBIT_MOVE		0x0100
+#define	RBIT_RESIZE 0x0200
+
 class CResizableDialog
 {
 public:
 
-	enum ControlType
-	{
-		TYPE_MOVE,
-		TYPE_RESIZE
-	};
-
-	enum ControlConstraint
-	{
-		CONSTRAINT_NONE,
-		CONSTRAINT_X,
-		CONSTRAINT_Y
-	};
-
 	struct Control_t
 	{
-		int					iID;
-		ControlType			Type;
-		ControlConstraint	Constraint;
+		int	iID;
+		int iCostraint;
+		int	iMXMargin;
+		int	iMYMargin;
+		int	iRXMargin;
+		int	iRYMargin;
 	};
 
 	CResizableDialog(HWND hDlg,const std::list<Control_t> &ControlList);
 	~CResizableDialog();
 
-	void	UpdateControls(int iWidth,int iHeight);
+	void UpdateControls(int iWidth,int iHeight);
 
 private:
 
-	struct ControlInternal_t
-	{
-		int					iID;
-		ControlType			Type;
-		ControlConstraint	Constraint;
-
-		int					iWidthDelta;
-		int					iHeightDelta;
-	};
-
-	HWND	m_hDlg;
-	std::list<ControlInternal_t> m_ControlList;
+	HWND m_hDlg;
+	std::list<Control_t> m_Controls;
 };
 
 #endif

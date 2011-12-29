@@ -70,51 +70,42 @@ BOOL CCustomizeColorsDialog::OnInitDialog()
 void CCustomizeColorsDialog::GetResizeInformation(CBaseDialog::SizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList)
 {
 	dsc=CBaseDialog::SIZE_CONSTRAINT_NONE;
-	CResizableDialog::Control_t Control;
 
+	CResizableDialog::Control_t Control;
 	Control.iID=IDC_LISTVIEW_COLORRULES;
-	Control.Type=CResizableDialog::TYPE_RESIZE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
+	Control.iCostraint=RBIT_RESIZE|RBIT_RX|RBIT_RY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_BUTTON_DELETE;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_X;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_BUTTON_MOVEDOWN;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_X;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_BUTTON_MOVEUP;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_X;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_BUTTON_EDIT;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_X;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_BUTTON_NEW;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_X;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDOK;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDCANCEL;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_GRIPPER;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 }
 

@@ -156,65 +156,52 @@ void CMassRenameDialog::GetResizeInformation(CBaseDialog::SizeConstraint &dsc,
 	dsc=CBaseDialog::SIZE_CONSTRAINT_NONE;
 
 	CResizableDialog::Control_t Control;
-
 	Control.iID=IDC_MRD_GROUPBOX;
-	Control.Type=CResizableDialog::TYPE_RESIZE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_X;
+	Control.iCostraint=RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MRD_STANDARD_TARGET;
-	Control.Type=CResizableDialog::TYPE_RESIZE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_X;
+	Control.iCostraint=RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MRD_CLEAR_STANDARD;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_X;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MRD_REGEX_MATCH;
-	Control.Type=CResizableDialog::TYPE_RESIZE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_X;
+	Control.iCostraint=RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MRD_CLEAR_MATCH;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_X;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MRD_REGEX_REPLACE;
-	Control.Type=CResizableDialog::TYPE_RESIZE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_X;
+	Control.iCostraint=RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MRD_CLEAR_REPLACE;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_X;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MASSRENAME_FILELISTVIEW;
-	Control.Type=CResizableDialog::TYPE_RESIZE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
+	Control.iCostraint=RBIT_RESIZE|RBIT_RX|RBIT_RY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MRD_BUTTON_APPLY;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDOK;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDCANCEL;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_GRIPPER;
-	Control.Type=CResizableDialog::TYPE_MOVE;
-	Control.Constraint=CResizableDialog::CONSTRAINT_NONE;
+	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 }
 
