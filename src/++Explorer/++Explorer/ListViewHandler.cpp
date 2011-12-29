@@ -373,9 +373,8 @@ void Explorerplusplus::OnListViewItemChanged(LPARAM lParam)
 	if (m_pShellBrowser[iObjectIndex]->m_bPerformingDrag)
 		return;
 
-	if (ItemChanged->uChanged==LVIF_STATE &&
-		  ((LVIS_STATEIMAGEMASK & ItemChanged->uNewState)>>12)!=0 &&
-		  ((LVIS_STATEIMAGEMASK & ItemChanged->uOldState)>>12)!=0)
+	if (ItemChanged->uChanged==LVIF_STATE && 
+		  (LVIS_STATEIMAGEMASK & ItemChanged->uNewState) && (LVIS_STATEIMAGEMASK & ItemChanged->uOldState))
 	{
 		if (ListView_GetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem))
 			NListView::SelectItem(m_hListView[iObjectIndex],ItemChanged->iItem,true);
@@ -384,37 +383,27 @@ void Explorerplusplus::OnListViewItemChanged(LPARAM lParam)
 		return;
 	}
 
-	if ((ItemChanged->uNewState & LVIS_SELECTED) && (ItemChanged->uOldState & LVIS_SELECTED))
-		return;
-
 	// Only proceed if an item was selected or deselected
-	bool bSelected;
-	if (ItemChanged->uNewState & LVIS_SELECTED)
-		bSelected=true;
-	else if (ItemChanged->uOldState & LVIS_SELECTED)
-		bSelected=false;
-	else
-		return;
-
-	if (bSelected)
+	if ((ItemChanged->uNewState & LVIS_SELECTED) && !(ItemChanged->uOldState & LVIS_SELECTED))
 	{
+		// Item selected
 		if (ListView_GetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem)==0)
 			ListView_SetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem,TRUE);
+		if (iObjectIndex==m_iCurrTabId)
+			m_nSelected++;
+		m_pShellBrowser[iObjectIndex]->UpdateFileSelectionInfo((int)ItemChanged->lParam,true);
 	}
-	else
+	else if (!(ItemChanged->uNewState & LVIS_SELECTED) && (ItemChanged->uOldState & LVIS_SELECTED))
 	{
+		// Item deselected
 		if (ListView_GetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem)!=0)
 			ListView_SetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem,FALSE);
-	}
-
-	if (iObjectIndex==m_iCurrTabId)
-	{
-		if (bSelected)
-			m_nSelected++;
-		else
+		if (iObjectIndex==m_iCurrTabId)
 			m_nSelected--;
+		m_pShellBrowser[iObjectIndex]->UpdateFileSelectionInfo((int)ItemChanged->lParam,false);
 	}
-	m_pShellBrowser[iObjectIndex]->UpdateFileSelectionInfo((int)ItemChanged->lParam,bSelected);
+	else
+		return;
 
 	if (m_bSelectingItems)
 		return;
@@ -1405,7 +1394,6 @@ int Explorerplusplus::HighlightSimilarFiles(HWND ListView)
 		{
 			TCHAR	FullFileName[MAX_PATH];
 			m_pActiveShellBrowser->QueryFullItemName(i,FullFileName);
-
 			if (CompareFileTypes(FullFileName,TestFile))
 			{
 				NListView::SelectItem(ListView,i,true);

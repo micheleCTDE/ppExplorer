@@ -16,8 +16,7 @@
 #include "ResizableDialog.h"
 
 
-CResizableDialog::CResizableDialog(HWND hDlg,
-	const std::list<Control_t> &ControlList)
+CResizableDialog::CResizableDialog(HWND hDlg,const std::list<Control_t> &ControlList)
 {
 	m_hDlg = hDlg;
 
@@ -28,9 +27,7 @@ CResizableDialog::CResizableDialog(HWND hDlg,
 
 	GetClientRect(m_hDlg,&rcDlg);
 
-	/* Loop through each of the controls and
-	find the delta's. */
-	for each(auto Control in ControlList)
+	for each (auto Control in ControlList)
 	{
 		ControlInternal.iID			= Control.iID;
 		ControlInternal.Type		= Control.Type;
@@ -40,26 +37,24 @@ CResizableDialog::CResizableDialog(HWND hDlg,
 		GetWindowRect(hwnd,&rc);
 		MapWindowPoints(HWND_DESKTOP,m_hDlg,reinterpret_cast<LPPOINT>(&rc),sizeof(RECT) / sizeof(POINT));
 
-		switch(Control.Type)
+		switch (Control.Type)
 		{
-		case TYPE_MOVE:
-			ControlInternal.iWidthDelta = rcDlg.right - rc.left;
-			ControlInternal.iHeightDelta = rcDlg.bottom - rc.top;
+			case TYPE_MOVE:
+				ControlInternal.iWidthDelta = rcDlg.right - rc.left;
+				ControlInternal.iHeightDelta = rcDlg.bottom - rc.top;
 			break;
 
-		case TYPE_RESIZE:
-			ControlInternal.iWidthDelta = rcDlg.right - rc.right;
-			ControlInternal.iHeightDelta = rcDlg.bottom - rc.bottom;
+			case TYPE_RESIZE:
+				ControlInternal.iWidthDelta = rcDlg.right - rc.right;
+				ControlInternal.iHeightDelta = rcDlg.bottom - rc.bottom;
 			break;
 		}
-
 		m_ControlList.push_back(ControlInternal);
 	}
 }
 
 CResizableDialog::~CResizableDialog()
 {
-
 }
 
 void CResizableDialog::UpdateControls(int iWidth,int iHeight)

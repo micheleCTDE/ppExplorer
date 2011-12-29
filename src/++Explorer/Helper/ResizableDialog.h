@@ -3,13 +3,6 @@
 
 #include <list>
 
-/* Within a resizable dialog, controls
-either: move, resize, or hold the same
-size and position.
-For controls that do move/resize, they
-may be constrained along one axis.
-For example, a particular control may
-resize/move horizontally, but not vertically. */
 class CResizableDialog
 {
 public:

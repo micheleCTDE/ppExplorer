@@ -46,7 +46,7 @@ DWORD			DetermineCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,BOOL 
 /* File helpers. */
 int				CreateFileTimeString(FILETIME *FileTime,TCHAR *Buffer,int MaxCharacters);
 BOOL			GetRealFileSize(const std::wstring &strFilename,PLARGE_INTEGER lpRealFileSize);
-BOOL			CompareFileTypes(TCHAR *pszFile1,TCHAR *pszFile2);
+bool			CompareFileTypes(TCHAR *pszFile1,TCHAR *pszFile2);
 DWORD			BuildFileAttributeString(TCHAR *lpszFileName,TCHAR *Buffer,DWORD BufSize);
 void			BuildFileAttributeStringInternal(DWORD dwFileAttributes,TCHAR *szOutput,DWORD cchMax);
 size_t		GetFileOwner(TCHAR *szFile,TCHAR *szOwner,DWORD BufSize);

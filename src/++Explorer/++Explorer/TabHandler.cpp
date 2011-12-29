@@ -441,32 +441,20 @@ void Explorerplusplus::OnTabCtrlMouseMove(WPARAM wParam,LPARAM lParam)
 
 void Explorerplusplus::OnTabCtrlRButtonUp(WPARAM wParam,LPARAM lParam)
 {
-	TCHITTESTINFO tcHitTest;
 	POINT ptCursor;
-	int iTabHit;
-
-	ptCursor.x	= LOWORD(lParam);
-	ptCursor.y	= HIWORD(lParam);
-
-	tcHitTest.pt = ptCursor;
-
-	iTabHit = TabCtrl_HitTest(m_hTabCtrl,&tcHitTest);
-
-	if(tcHitTest.flags != TCHT_NOWHERE)
+	ptCursor.x=LOWORD(lParam);
+	ptCursor.y=HIWORD(lParam);
+	TCHITTESTINFO tcHitTest;
+	tcHitTest.pt=ptCursor;
+	int iTabHit=TabCtrl_HitTest(m_hTabCtrl,&tcHitTest);
+	if (tcHitTest.flags!=TCHT_NOWHERE)
 	{
-		UINT Command;
-
 		ClientToScreen(m_hTabCtrl,&ptCursor);
-
-		m_iTabMenuItem = iTabHit;
-
-		if (m_ClosedTabs.size() == 0)
+		m_iTabMenuItem=iTabHit;
+		if (m_ClosedTabs.size()==0)
 			SetMenuItem_Enable(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,FALSE);
-
-		Command = TrackPopupMenu(m_hTabRightClickMenu,
-						TPM_LEFTALIGN | TPM_RIGHTBUTTON | TPM_VERTICAL | TPM_RETURNCMD,
-						ptCursor.x,ptCursor.y,0,m_hTabCtrl,NULL);
-
+		UINT Command=TrackPopupMenu(m_hTabRightClickMenu,TPM_LEFTALIGN | TPM_RIGHTBUTTON | TPM_VERTICAL | TPM_RETURNCMD,
+																ptCursor.x,ptCursor.y,0,m_hTabCtrl,NULL);
 		ProcessTabCommand(Command,iTabHit);
 	}
 }
@@ -477,36 +465,36 @@ void Explorerplusplus::ProcessTabCommand(UINT uMenuID,int iTabHit)
 	{
 		case IDM_TAB_NEWTAB:
 			CreateNewDefaultTab();
-			break;
+		break;
 
 		case IDM_TAB_DUPLICATETAB:
 			OnDuplicateTab(iTabHit);
-			break;
+		break;
 
 		case IDM_TAB_REOPENTAB:
 			ReopenClosedTab();
-			break;
+		break;
 
 		case IDM_TAB_OPENPARENTINNEWTAB:
 			OpenParentInNewTab(iTabHit);
-			break;
+		break;
 
 		case IDM_TAB_REFRESH:
 			OnRefreshTab(iTabHit);
-			break;
+		break;
 
 		case IDM_TAB_REFRESHALL:
 			RefreshAllTabs();
-			break;
+		break;
 
 		case IDM_TAB_CLOSETAB:
 			CloseTab(iTabHit);
-			break;
+		break;
 
 		default:
 			/* Send the resulting command back to the main window for processing. */
 			SendMessage(m_hContainer,WM_COMMAND,MAKEWPARAM(uMenuID,iTabHit),0);
-			break;
+		break;
 	}
 }
 
@@ -562,65 +550,51 @@ void Explorerplusplus::InsertNewTab(LPITEMIDLIST pidlDirectory,int iNewTabIndex,
 void Explorerplusplus::OnDuplicateTab(const int iTab)
 {
 	TCITEM tcItem;
-
-	tcItem.mask = TCIF_PARAM;
+	tcItem.mask=TCIF_PARAM;
 	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
-
 	DuplicateTab((int)tcItem.lParam);
 }
 
 void Explorerplusplus::OnRefreshTab(const int iTab)
 {
 	TCITEM tcItem;
-	tcItem.mask = TCIF_PARAM;
+	tcItem.mask=TCIF_PARAM;
 	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
-				
-	RefreshTab(static_cast<int>(tcItem.lParam));
+	RefreshTab((int)(tcItem.lParam));
 }
 
 BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM wParam,LPARAM lParam)
 {
-	short zDelta = GET_WHEEL_DELTA_WPARAM(wParam);
-	m_zDeltaTotal += zDelta;
-
-	DWORD dwCursorPos = GetMessagePos();
-	POINTS pts = MAKEPOINTS(dwCursorPos);
-
+	short zDelta=GET_WHEEL_DELTA_WPARAM(wParam);
+	m_zDeltaTotal+=zDelta;
+	DWORD dwCursorPos=GetMessagePos();
+	POINTS pts=MAKEPOINTS(dwCursorPos);
 	POINT pt;
-	pt.x = pts.x;
-	pt.y = pts.y;
-
-	HWND hwnd = WindowFromPoint(pt);
-
-	BOOL bMessageHandled = FALSE;
-
+	pt.x=pts.x;
+	pt.y=pts.y;
+	HWND hwnd=WindowFromPoint(pt);
+	BOOL bMessageHandled=FALSE;
 	/* Normally, mouse wheel messages will be sent to the window with focus. We want to be able to
 	scroll windows even if they do not have focus, so we'll capture the mouse wheel message and
 	and forward it to the window currently underneath the mouse. */
-	if (hwnd == m_hActiveListView)
+	if (hwnd==m_hActiveListView)
 	{
 		if (wParam & MK_CONTROL)
 		{
 			for (int i=0; i<abs(m_zDeltaTotal/WHEEL_DELTA); i++)
-			{
 				CycleViewState((m_zDeltaTotal>0));
-			}
 		}
 		else if (wParam & MK_SHIFT)
 		{
 			if (m_zDeltaTotal<0)
 			{
 				for(int i = 0;i < abs(m_zDeltaTotal / WHEEL_DELTA);i++)
-				{
 					OnBrowseBack();
-				}
 			}
 			else
 			{
 				for(int i = 0;i < abs(m_zDeltaTotal / WHEEL_DELTA);i++)
-				{
 					OnBrowseForward();
-				}
 			}
 		}
 		else if(GetKeyState(VK_MENU) & 0x80)
@@ -650,10 +624,9 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 			SendMessage(m_hTreeView,WM_MOUSEWHEEL,wParam,lParam);
 		}
 	}
-	else if(hwnd == m_hTabCtrl)
+	else if (hwnd==m_hTabCtrl)
 	{
-		bMessageHandled = TRUE;
-
+		bMessageHandled=TRUE;
 		// Mouse wheel on tab control
 		if (GetKeyState(VK_CONTROL) & 0x80)
 		{
@@ -665,53 +638,39 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 		}
 		else
 		{
-			HWND hUpDown = FindWindowEx(m_hTabCtrl,NULL,UPDOWN_CLASS,NULL);
-
-			if(hUpDown != NULL)
+			HWND hUpDown=FindWindowEx(m_hTabCtrl,NULL,UPDOWN_CLASS,NULL);
+			if (hUpDown)
 			{
 				BOOL bSuccess;
-				int iPos = static_cast<int>(SendMessage(hUpDown,UDM_GETPOS32,0,reinterpret_cast<LPARAM>(&bSuccess)));
-
-				if(bSuccess)
+				int iPos=(int)(SendMessage(hUpDown,UDM_GETPOS32,0,(LPARAM)(&bSuccess)));
+				if (bSuccess)
 				{
-					int iScrollPos = iPos;
+					int iScrollPos=iPos;
 					int iLow;
 					int iHigh;
 
-					/* To avoid any error with scrolling, refresh the updown control range.
-					This is necessary because at startup, the high value is not set until
-					we do something (i.e. clicking, refreshing, changing directory...) since the
-					call to "FindWindowEx(m_hTabCtrl,NULL,UPDOWN_CLASS,NULL);" in 
-					"HandleTabCtrlRange" return a NULL handle. */
+					/* To avoid any error with scrolling, refresh the updown control range. This is necessary because at startup, the high
+					value is not set until we do something (i.e. clicking, refreshing, changing directory...) since the call to 
+					"FindWindowEx(m_hTabCtrl,NULL,UPDOWN_CLASS,NULL);" in "HandleTabCtrlRange" return a NULL handle. */
 					HandleTabCtrlRange();
-
-					SendMessage(hUpDown,UDM_GETRANGE32,reinterpret_cast<WPARAM>(&iLow),reinterpret_cast<LPARAM>(&iHigh));
-
-					if(m_zDeltaTotal < 0)
+					SendMessage(hUpDown,UDM_GETRANGE32,(WPARAM)(&iLow),(LPARAM)(&iHigh));
+					if (m_zDeltaTotal<0)
 					{
-						if(iScrollPos < iHigh)
-						{
+						if (iScrollPos<iHigh)
 							iScrollPos++;
-						}
 					}
 					else
 					{
-						if(iScrollPos > iLow)
-						{
+						if (iScrollPos>iLow)
 							iScrollPos--;
-						}
 					}
-
 					SendMessage(m_hTabCtrl,WM_HSCROLL,MAKEWPARAM(SB_THUMBPOSITION,iScrollPos),NULL);
 				}
 			}
 		}
 	}
-
-	if(abs(m_zDeltaTotal) >= WHEEL_DELTA)
-	{
-		m_zDeltaTotal = m_zDeltaTotal % WHEEL_DELTA;
-	}
+	if (abs(m_zDeltaTotal)>=WHEEL_DELTA)
+		m_zDeltaTotal=m_zDeltaTotal % WHEEL_DELTA;
 
 	return bMessageHandled;
 }

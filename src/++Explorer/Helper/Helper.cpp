@@ -224,27 +224,22 @@ BOOL SetProcessTokenPrivilege(DWORD ProcessId,TCHAR *PrivilegeName,BOOL bEnableP
 	return res;
 }
 
-BOOL CompareFileTypes(TCHAR *pszFile1,TCHAR *pszFile2)
+bool CompareFileTypes(TCHAR *pszFile1,TCHAR *pszFile2)
 {
 	SHFILEINFO shfi1;
 	SHFILEINFO shfi2;
-
 	SHGetFileInfo(pszFile1,NULL,&shfi1,sizeof(shfi1),SHGFI_TYPENAME);
 	SHGetFileInfo(pszFile2,NULL,&shfi2,sizeof(shfi2),SHGFI_TYPENAME);
-
-	if(StrCmp(shfi1.szTypeName,shfi2.szTypeName) == 0)
-		return TRUE;
-
-	return FALSE;
+	if (StrCmp(shfi1.szTypeName,shfi2.szTypeName)==0)
+		return true;
+	return false;
 }
 
 TCHAR *PrintComma(unsigned long nPrint)
 {
 	LARGE_INTEGER lPrint;
-
-	lPrint.LowPart = nPrint;
-	lPrint.HighPart = 0;
-
+	lPrint.LowPart=nPrint;
+	lPrint.HighPart=0;
 	return PrintCommaLargeNum(lPrint);
 }
 
@@ -281,23 +276,16 @@ TCHAR *PrintCommaLargeNum(LARGE_INTEGER lPrint)
 
 DWORD BuildFileAttributeString(TCHAR *lpszFileName,TCHAR *Buffer,DWORD BufSize)
 {
-	HANDLE hFindFile;
+	/* FindFirstFile is used instead of GetFileAttributes() or GetFileAttributesEx() because of its behaviour
+	in relation to system files that normally won't have their attributes given (such as the
+	pagefile, which neither of the two functions above can retrieve the attributes of) */
 	WIN32_FIND_DATA wfd;
-
-	/* FindFirstFile is used instead of GetFileAttributes() or
-	GetFileAttributesEx() because of its behaviour
-	in relation to system files that normally
-	won't have their attributes given (such as the
-	pagefile, which neither of the two functions
-	above can retrieve the attributes of). */
-	hFindFile = FindFirstFile(lpszFileName,&wfd);
-
-	if(hFindFile == INVALID_HANDLE_VALUE)
+	HANDLE hFindFile=FindFirstFile(lpszFileName,&wfd);
+	if (hFindFile==INVALID_HANDLE_VALUE)
 	{
 		StringCchCopy(Buffer,BufSize,EMPTY_STRING);
 		return 0;
 	}
-
 	BuildFileAttributeStringInternal(wfd.dwFileAttributes,Buffer,BufSize);
 	FindClose(hFindFile);
 	return wfd.dwFileAttributes;
@@ -922,7 +910,7 @@ void MergeDateTime(SYSTEMTIME *pstOutput,SYSTEMTIME *pstDate,SYSTEMTIME *pstTime
 
 void GetWindowString(HWND hwnd,std::wstring &str)
 {
-	int iLen = GetWindowTextLength(hwnd);
+	int iLen=GetWindowTextLength(hwnd);
 
 	TCHAR *szTemp = new TCHAR[iLen + 1];
 	GetWindowText(hwnd,szTemp,iLen + 1);

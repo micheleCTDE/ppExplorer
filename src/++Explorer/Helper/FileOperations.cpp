@@ -524,42 +524,26 @@ BOOL NFileOperations::CreateBrowseDialog(HWND hOwner,const std::wstring &strTitl
 
 void NFileOperations::DeleteFileSecurely(const std::wstring &strFilename,int uOverwriteMethod)
 {
-	HANDLE			hFile;
 	WIN32_FIND_DATA	wfd;
-	HANDLE			hFindFile;
 	HCRYPTPROV		hProv;
 	LARGE_INTEGER	lRealFileSize;
 	BYTE			Pass1Data;
 	BYTE			Pass2Data;
 	BYTE			Pass3Data;
 	DWORD			nBytesWritten;
-	BOOL			bFolder;
-	int				i = 0;
 
-	hFindFile = FindFirstFile(strFilename.c_str(),&wfd);
-
-	if(hFindFile == INVALID_HANDLE_VALUE)
+	HANDLE hFindFile=FindFirstFile(strFilename.c_str(),&wfd);
+	if (hFindFile==INVALID_HANDLE_VALUE)
 		return;
-
-	bFolder = (wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
-
 	FindClose(hFindFile);
 
-	if (bFolder)
-	{
-		/* TODO: Recurse. */
-		return;
-	}
+	if (wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+		return; // TODO: Recurse
 
-	/* Determine the actual size of the file on disk
-	(i.e. how many clusters it is allocated). */
 	GetRealFileSize(strFilename,&lRealFileSize);
-
-	/* Open the file, block any sharing mode, to stop the file
-	been opened while it is overwritten. */
-	hFile = CreateFile(strFilename.c_str(),FILE_WRITE_DATA,0,NULL,OPEN_EXISTING,NULL,NULL);
-
-	if(hFile == INVALID_HANDLE_VALUE)
+	// Open the file, block any sharing mode, to stop the file been opened while it is overwritten
+	HANDLE hFile=CreateFile(strFilename.c_str(),FILE_WRITE_DATA,0,NULL,OPEN_EXISTING,NULL,NULL);
+	if (hFile==INVALID_HANDLE_VALUE)
 		return;
 
 	/* Extend the file out to the end of its last sector. */
@@ -572,41 +556,31 @@ void NFileOperations::DeleteFileSecurely(const std::wstring &strFilename,int uOv
 	SetFilePointer(hFile,0,NULL,FILE_BEGIN);
 	Pass1Data = 0x00;
 
-	for(i = 0;i < lRealFileSize.QuadPart;i++)
-	{
+	for (int i=0; i<lRealFileSize.QuadPart; i++)
 		WriteFile(hFile,(LPVOID)&Pass1Data,1,&nBytesWritten,NULL);
-	}
 
-	if(uOverwriteMethod == OVERWRITE_THREEPASS)
+	if (uOverwriteMethod==OVERWRITE_THREEPASS)
 	{
 		/* Start at the beginning of the file, and
 		write in the second-pass data, 0xFF over
 		the length of the whole file. */
 		SetFilePointer(hFile,0,NULL,FILE_BEGIN);
 		Pass2Data = 0xFF;
-
-		for(i = 0;i < lRealFileSize.QuadPart;i++)
-		{
+		for (int i=0; i<lRealFileSize.QuadPart; i++)
 			WriteFile(hFile,(LPVOID)&Pass2Data,1,&nBytesWritten,NULL);
-		}
 
 		SetFilePointer(hFile,0,NULL,FILE_BEGIN);
-
 		CryptAcquireContext(&hProv,_T("SecureDelete"),NULL,PROV_RSA_AES,CRYPT_NEWKEYSET);
 
-		for(i = 0;i < lRealFileSize.QuadPart;i++)
+		for (int i=0; i<lRealFileSize.QuadPart; i++)
 		{
 			CryptGenRandom(hProv,1,(LPBYTE)&Pass3Data);
 			WriteFile(hFile,(LPVOID)&Pass3Data,1,&nBytesWritten,NULL);
 		}
-
 		CryptAcquireContext(&hProv,_T("SecureDelete"),NULL,PROV_RSA_AES,CRYPT_DELETEKEYSET);
 	}
-
 	FlushFileBuffers(hFile);
-
 	CloseHandle(hFile);
-
 	DeleteFile(strFilename.c_str());
 }
 
