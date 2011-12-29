@@ -382,14 +382,6 @@ void Explorerplusplus::SetListViewInitialPosition(HWND hListView)
 				 MainWindowHeight-IndentBottom-IndentTop,SWP_HIDEWINDOW|SWP_NOZORDER);
 }
 
-void Explorerplusplus::ToggleFolders(void)
-{
-	m_bShowFolders=!m_bShowFolders;
-	ShowWindow(m_hHolder,(m_bShowFolders ? SW_SHOW : SW_HIDE));
-	ShowWindow(m_hTreeView,(m_bShowFolders ? SW_SHOW : SW_HIDE));
-	ResizeWindows();
-}
-
 void Explorerplusplus::InsertToolbarButtons(void)
 {
 	unsigned int iCurrent=0;

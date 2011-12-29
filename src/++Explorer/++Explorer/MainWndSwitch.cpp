@@ -224,26 +224,19 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 				break;
 			}
 		}
-
 		m_pActiveShellBrowser->ImportColumns(ActiveColumnList,false);
 		UpdateArrangeMenuItems();
 	}
 
 	/* Was one of the items on the bookmarks toolbar clicked? */
 	if (LOWORD(wParam)>=TOOLBAR_BOOKMARK_START && LOWORD(wParam)<=TOOLBAR_BOOKMARK_END)
-	{
 		OnBookmarksToolbarCommand(wParam,lParam);
-	}
 	else if(LOWORD(wParam)>=TOOLBAR_DRIVES_ID_START && LOWORD(wParam)<TOOLBAR_DRIVES_ID_END)
-	{
 		m_pDrivesToolbar->OnCommand(wParam,lParam);
-	}
 	else if(LOWORD(wParam)>=TOOLBAR_APPLICATIONS_ID_START && LOWORD(wParam)<TOOLBAR_APPLICATIONS_ID_END)
-	{
 		OnApplicationToolbarCommand(wParam,lParam);
-	}
 
-	switch(LOWORD(wParam))
+	switch (LOWORD(wParam))
 	{
 		case IDM_FILE_NEWTAB:
 			CreateNewDefaultTab();
@@ -321,29 +314,19 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		break;
 
 		case IDM_EDIT_SELECTALL:
-			m_bCountingItems=true;
-			NListView::SelectAllItems(m_hActiveListView,true);
-			m_bCountingItems=false;
-			UpdateWindowStates();
-			SetFocus(m_hActiveListView);
-		break;
-
-		case IDM_EDIT_INVERTSELECTION:
-			m_bInverted=TRUE;
-			m_nSelectedOnInvert = m_nSelected;
-			NListView::InvertSelection(m_hActiveListView);
-			SetFocus(m_hActiveListView);
-		break;
-
-		case IDM_EDIT_SELECTALLSAMETYPE:
-			HighlightSimilarFiles(m_hActiveListView);
-			SetFocus(m_hActiveListView);
-		break;
-
 		case IDM_EDIT_SELECTNONE:
-			m_bCountingItems=true;
-			NListView::SelectAllItems(m_hActiveListView,false);
-			m_bCountingItems=false;
+		case IDM_EDIT_INVERTSELECTION:
+		case IDM_EDIT_SELECTALLSAMETYPE:
+			m_bSelectingItems=true;
+			if (LOWORD(wParam)==IDM_EDIT_SELECTALL)
+				NListView::SelectAllItems(m_hActiveListView,true);
+			else if (LOWORD(wParam)==IDM_EDIT_SELECTNONE)
+				NListView::SelectAllItems(m_hActiveListView,false);
+			else if (LOWORD(wParam)==IDM_EDIT_INVERTSELECTION)
+				NListView::InvertSelection(m_hActiveListView);
+			else if (LOWORD(wParam)==IDM_EDIT_SELECTALLSAMETYPE)
+				HighlightSimilarFiles(m_hActiveListView);
+			m_bSelectingItems=false;
 			UpdateWindowStates();
 			SetFocus(m_hActiveListView);
 		break;
@@ -361,7 +344,10 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		break;
 
 		case IDM_VIEW_FOLDERS:
-			ToggleFolders();
+			m_bShowFolders=!m_bShowFolders;
+			ShowWindow(m_hHolder,(m_bShowFolders ? SW_SHOW : SW_HIDE));
+			ShowWindow(m_hTreeView,(m_bShowFolders ? SW_SHOW : SW_HIDE));
+			ResizeWindows();
 		break;
 
 		case IDM_TOOLBARS_MAINTOOLBAR:

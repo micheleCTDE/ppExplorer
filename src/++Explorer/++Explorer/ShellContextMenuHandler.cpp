@@ -55,8 +55,7 @@ void Explorerplusplus::AddMenuEntries(LPITEMIDLIST pidlParent,
 	}
 }
 
-BOOL Explorerplusplus::HandleShellMenuItem(LPITEMIDLIST pidlParent,
-				const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,TCHAR *szCmd)
+BOOL Explorerplusplus::HandleShellMenuItem(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,TCHAR *szCmd)
 {
 	DWORD dwFrom=*((DWORD*)(dwData));
 
@@ -83,37 +82,25 @@ BOOL Explorerplusplus::HandleShellMenuItem(LPITEMIDLIST pidlParent,
 	else if (StrCmpI(szCmd,_T("rename"))==0)
 	{
 		if (dwFrom==FROM_LISTVIEW)
-		{
 			OnFileRename(IDM_FILE_RENAME);
-		}
 		else if (dwFrom==FROM_TREEVIEW)
-		{
 			OnTreeViewFileRename();
-		}
 		return TRUE;
 	}
 	else if (StrCmpI(szCmd,_T("copy"))==0)
 	{
 		if (dwFrom==FROM_LISTVIEW)
-		{
 			OnListViewCopy(TRUE);
-		}
 		else if (dwFrom==FROM_TREEVIEW)
-		{
 			OnTreeViewCopy(TRUE);
-		}
 		return TRUE;
 	}
 	else if (StrCmpI(szCmd,_T("cut"))==0)
 	{
 		if (dwFrom==FROM_LISTVIEW)
-		{
 			OnListViewCopy(FALSE);
-		}
 		else if (dwFrom==FROM_TREEVIEW)
-		{
 			OnTreeViewCopy(FALSE);
-		}
 		return TRUE;
 	}
 	return FALSE;

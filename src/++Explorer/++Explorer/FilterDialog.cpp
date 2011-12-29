@@ -175,7 +175,7 @@ void CFilterDialog::OnOk()
 				case SM_DESELECT:
 					HWND hListView=m_pexpp->m_hActiveListView;
 					SendMessage(hListView,WM_SETREDRAW,FALSE,0);
-					m_pexpp->m_bCountingItems=true;
+					m_pexpp->m_bSelectingItems=true;
 					int nItems=ListView_GetItemCount(hListView);
 					TCHAR szFilename[MAX_PATH];
 					for (int i=0; i<nItems; i++)
@@ -189,7 +189,7 @@ void CFilterDialog::OnOk()
 								NListView::SelectItem(hListView,i,false); // Deselect
 						}
 					}
-					m_pexpp->m_bCountingItems=false;
+					m_pexpp->m_bSelectingItems=false;
 					SendMessage(hListView,WM_SETREDRAW,TRUE,0);
 					m_pexpp->UpdateWindowStates();
 					SetFocus(hListView);

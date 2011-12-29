@@ -206,15 +206,15 @@ LRESULT Explorerplusplus::OnListViewLButtonDown(WPARAM wParam,LPARAM lParam)
 	{
 		m_bSelectionFromNowhere=TRUE;
 		if (!(wParam & MK_CONTROL) && m_nSelected>1)
-			m_bCountingItems=true;
+			m_bSelectingItems=true;
 	}
 	else
 		m_bSelectionFromNowhere=FALSE;
 
 	LRESULT res=CallWindowProc(DefaultListViewProc,m_hActiveListView,WM_LBUTTONDOWN,wParam,lParam);
-	if (m_bCountingItems)
+	if (m_bSelectingItems)
 	{
-		m_bCountingItems=false;
+		m_bSelectingItems=false;
 		UpdateWindowStates();
 		SetFocus(m_hActiveListView);
 	}
@@ -346,28 +346,6 @@ LRESULT Explorerplusplus::OnListViewKeyDown(LPARAM lParam)
 				NavigateUp();
 		break;
 
-		case 'A':
-			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
-			{
-				bool bSelect=(GetKeyState(VK_SHIFT) & 0x80)==0;
-				m_bCountingItems=true;
-				NListView::SelectAllItems(m_hActiveListView,bSelect);
-				m_bCountingItems=false;
-				UpdateWindowStates();
-				SetFocus(m_hActiveListView);
-			}
-		break;
-
-		case 'E':
-			if ((GetKeyState(VK_CONTROL) & 0x80) && (GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
-			{
-				m_bInverted=TRUE;
-				m_nSelectedOnInvert=m_nSelected;
-				NListView::InvertSelection(m_hActiveListView);
-				SetFocus(m_hActiveListView);
-			}
-		break;
-
 		case 'X':
 			if((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
 				OnListViewCopy(FALSE);
@@ -436,12 +414,9 @@ void Explorerplusplus::OnListViewItemChanged(LPARAM lParam)
 		else
 			m_nSelected--;
 	}
-
 	m_pShellBrowser[iObjectIndex]->UpdateFileSelectionInfo((int)ItemChanged->lParam,bSelected);
-	if ((ListView_GetItemCount(m_hActiveListView)-m_nSelected)==m_nSelectedOnInvert)
-		m_bInverted=FALSE;
 
-	if (m_bCountingItems || m_bInverted)
+	if (m_bSelectingItems)
 		return;
 
 	HandleStatusText();
@@ -1440,7 +1415,6 @@ int Explorerplusplus::HighlightSimilarFiles(HWND ListView)
 				NListView::SelectItem(ListView,i,false);
 		}
 	}
-
 	return nSimilar;
 }
 

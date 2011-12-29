@@ -316,7 +316,6 @@ private:
 	void					OnDrawClipboard(void);
 	void					OnChangeCBChain(WPARAM wParam,LPARAM lParam);
 	void					OnSetFocus(void);
-	int						HighlightSimilarFiles(HWND ListView);
 	HRESULT				OnDeviceChange(WPARAM wParam,LPARAM lParam);
 	void					HandleDirectoryMonitoring(int iTabId);
 	void					OnTbnDropDown(LPARAM lParam);
@@ -532,7 +531,6 @@ private:
 	void					AddPathsToAddressBar(HWND CbEx,TCHAR *Path);
 	void					HandleToolbarItemStates(void);
 	HRESULT				HandleStatusText(void);
-	void					ToggleFolders(void);
 
 	/* Tab ID's. */
 	void					InitializeTabMap(void);
@@ -565,6 +563,7 @@ private:
 
 	/* Listview selection file tests. */
 	void					BuildListViewFileSelectionList(HWND hListView,std::list<std::wstring> *pFileSelectionList);
+	int						HighlightSimilarFiles(HWND ListView);
 	HRESULT				TestListViewSelectionAttributes(SFGAOF *pItemAttributes);
 	HRESULT				TestTreeViewSelectionAttributes(SFGAOF *pItemAttributes);	
 	HRESULT				GetSelectionAttributes(SFGAOF *pItemAttributes);
@@ -791,35 +790,33 @@ private:
 	CDrivesToolbar *m_pDrivesToolbar;			// Drives toolbar
 
 	/* Application toolbar. */
-	ApplicationButton_t		*m_pAppButtons;
-	ApplicationButton_t		*m_pAppButtonSelected;
-	int						m_nAppButtons;
-	int						m_iAppIdOffset;
-	HICON					m_hAppPropMoreIcon;
-	BOOL					m_bAppTBNewButton;
+	ApplicationButton_t	*m_pAppButtons;
+	ApplicationButton_t	*m_pAppButtonSelected;
+	int	m_nAppButtons;
+	int	m_iAppIdOffset;
+	HICON	m_hAppPropMoreIcon;
+	BOOL m_bAppTBNewButton;
 
 	/* Default columns. */
-	std::list<Column_t>		m_RealFolderColumnList;
-	std::list<Column_t>		m_MyComputerColumnList;
-	std::list<Column_t>		m_PrintersColumnList;
-	std::list<Column_t>		m_OthersColumnList;
+	std::list<Column_t> m_RealFolderColumnList;
+	std::list<Column_t>	m_MyComputerColumnList;
+	std::list<Column_t>	m_PrintersColumnList;
+	std::list<Column_t>	m_OthersColumnList;
 
 	/* ListView selection. */
-	bool					m_bCountingItems;
-	BOOL					m_bInverted;
-	BOOL					m_bSelectionFromNowhere;
-	int						m_nSelected;
-	int						m_nSelectedOnInvert;
-	int						m_ListViewMButtonItem;
+	bool m_bSelectingItems;
+	BOOL m_bSelectionFromNowhere;
+	int	m_nSelected;
+	int	m_ListViewMButtonItem;
 
 	/* Copy/cut. */
-	IDataObject				*m_pClipboardDataObject;
-	HTREEITEM				m_hCutTreeViewItem;
+	IDataObject	*m_pClipboardDataObject;
+	HTREEITEM	m_hCutTreeViewItem;
 
 	/* Drag and drop. */
-	BOOL					m_bDragging;
-	BOOL					m_bDragCancelled;
-	BOOL					m_bDragAllowed;
+	BOOL m_bDragging;
+	BOOL m_bDragCancelled;
+	BOOL m_bDragAllowed;
 
 	/* Rename support. */
 	/* -- Listview  -- */

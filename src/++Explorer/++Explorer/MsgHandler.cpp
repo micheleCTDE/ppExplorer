@@ -1076,9 +1076,9 @@ void Explorerplusplus::OnCreateNewFolder(void)
 	TCHAR szNewFolderName[MAX_PATH*10];
 	if (SUCCEEDED(CreateNewFolder(m_CurrentDirectory,szNewFolderName,SIZEOF_ARRAY(szNewFolderName))))
 	{
-		m_bCountingItems=true;
+		m_bSelectingItems=true;
 		NListView::SelectAllItems(m_hActiveListView,false);
-		m_bCountingItems=false;
+		m_bSelectingItems=false;
 		UpdateWindowStates();
 		SetFocus(m_hActiveListView);
 
