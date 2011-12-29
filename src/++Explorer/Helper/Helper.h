@@ -37,9 +37,6 @@ void			TabCtrl_SwapItems(HWND hTabCtrl,int iItem1,int iItem2);
 void			TabCtrl_SetItemText(HWND,int,TCHAR *);
 
 /* Drive information. */
-LONG			GetSectorSize(TCHAR *Drive);
-LONG			GetClusterSize(TCHAR *Drive);
-LONG			GetFileSectorSize(TCHAR *FileName);
 TCHAR			GetFirstDriveNameFromMask(const ULONG ulUnitmask, int &iBitIndex);
 TCHAR			GetNextDriveNameFromMask(const ULONG ulUnitmask, int &iBitIndex);
 
@@ -59,8 +56,6 @@ HRESULT		GetItemAttributes(LPCITEMIDLIST pidl,SFGAOF *pItemAttributes);
 BOOL			ExecuteFileAction(HWND hwnd,TCHAR *szVerb,TCHAR *szParameters,TCHAR *szStartDirectory,LPCITEMIDLIST pidl);
 BOOL			LocalSystemTimeToFileTime(LPSYSTEMTIME lpLocalTime,LPFILETIME lpFileTime);
 BOOL			FileTimeToLocalSystemTime(LPFILETIME lpFileTime,LPSYSTEMTIME lpLocalTime);
-void			WriteFileSlack(TCHAR *szFileName,void *pData,int iDataSize);
-int				ReadFileSlack(TCHAR *FileName,TCHAR *pszSlack,int iBufferLen);
 int				GetDefaultIcon(int iIconType);
 HRESULT		GetFileInfoTip(HWND hwnd,LPCITEMIDLIST pidlDirectory,LPCITEMIDLIST *pridl,TCHAR *szInfoTip,UINT cchMax);
 BOOL			GetFileNameFromUser(HWND hwnd,TCHAR *FullFileName,TCHAR *InitialDirectory);

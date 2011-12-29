@@ -428,46 +428,6 @@ void Explorerplusplus::OnBookmarksToolbarRClick(int iItem)
 		ptCursor.x,ptCursor.y,0,m_hMainRebar,NULL);
 }
 
-void Explorerplusplus::OnSaveFileSlack(void)
-{
-	HANDLE	hFile;
-	TCHAR	pszSlack[4096];
-	TCHAR	szSlackFileName[MAX_PATH];
-	TCHAR	szSaveFileName[MAX_PATH] = EMPTY_STRING;
-	DWORD	nBytesWritten;
-	BOOL	bSaveNameRetrieved;
-	int		iItem;
-	int		nBytesRetrieved;
-
-	bSaveNameRetrieved = GetFileNameFromUser(m_hContainer,
-	szSaveFileName,m_CurrentDirectory);
-
-	if(bSaveNameRetrieved)
-	{
-		iItem = ListView_GetNextItem(m_hActiveListView,-1,LVNI_FOCUSED);
-
-		if(iItem != -1)
-		{
-			m_pActiveShellBrowser->QueryFullItemName(iItem,szSlackFileName);
-
-			nBytesRetrieved = ReadFileSlack(szSlackFileName,pszSlack,SIZEOF_ARRAY(pszSlack));
-
-			if(nBytesRetrieved != -1)
-			{
-				hFile = CreateFile(szSaveFileName,GENERIC_WRITE,0,NULL,
-				OPEN_ALWAYS,0,NULL);
-
-				if(hFile != INVALID_HANDLE_VALUE)
-				{
-					WriteFile(hFile,(LPVOID)pszSlack,nBytesRetrieved,&nBytesWritten,NULL);
-
-					CloseHandle(hFile);
-				}
-			}
-		}
-	}
-}
-
 BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 {
 	RECT			rc;
@@ -597,20 +557,6 @@ void Explorerplusplus::OnDirChanged(int iTabId)
 	ListView_SetItemState(m_hActiveListView,0,LVIS_FOCUSED,LVIS_FOCUSED);
 	UpdateWindowStates();
 	SetTabIcon();
-}
-
-void Explorerplusplus::OnSaveDirectoryListing(void)
-{
-	TCHAR	FullFileName[MAX_PATH] = _T("Directory Listing.txt");
-	BOOL	bSaveNameRetrieved;
-
-	bSaveNameRetrieved = GetFileNameFromUser(m_hContainer,
-	FullFileName,m_CurrentDirectory);
-
-	if(bSaveNameRetrieved)
-	{
-		NFileOperations::SaveDirectoryListing(m_CurrentDirectory,FullFileName);
-	}
 }
 
 void Explorerplusplus::OnTabCtrlGetDispInfo(LPARAM lParam)

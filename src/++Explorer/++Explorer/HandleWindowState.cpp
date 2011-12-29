@@ -43,10 +43,8 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	or more files are selected (they represent file actions, cut/copy, etc). */
 	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_WILDCARDDESELECT,m_nSelected!=0);
 	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_SELECTNONE,m_nSelected!=0);
-	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_SHOWFILESLACK,m_nSelected!=0);
 
 	SetMenuItem_Check(hProgramMenu,IDM_VIEW_FOLDERS,m_bShowFolders);
-
 	SetMenuItem_Check(hProgramMenu,IDM_TOOLBARS_LOCKTOOLBARS,m_bLockToolbars);
 	SetMenuItem_Check(hProgramMenu,IDM_TOOLBARS_ADDRESSBAR,m_bShowAddressBar);
 	SetMenuItem_Check(hProgramMenu,IDM_TOOLBARS_APPLICATIONTOOLBAR,m_bShowApplicationToolbar);

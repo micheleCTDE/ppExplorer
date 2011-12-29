@@ -165,8 +165,10 @@ BOOL GetRealFileSize(const std::wstring &strFilename,PLARGE_INTEGER lpRealFileSi
 		StringCchCopy(szRoot,SIZEOF_ARRAY(szRoot),strFilename.c_str());
 		PathStripToRoot(szRoot);
 
-		/* Get the cluster size of the drive the file resides on. */
-		ClusterSize = GetClusterSize(szRoot);
+		// Get the cluster size of the drive the file resides on
+		DWORD SectorsPerCluster,BytesPerSector;
+		GetDiskFreeSpace(szRoot,&SectorsPerCluster,&BytesPerSector,NULL,NULL);
+		ClusterSize=BytesPerSector*SectorsPerCluster;
 
 		if((lpRealFileSize->QuadPart % ClusterSize) != 0)
 		{
@@ -181,53 +183,10 @@ BOOL GetRealFileSize(const std::wstring &strFilename,PLARGE_INTEGER lpRealFileSi
 	return TRUE;
 }
 
-LONG GetFileSectorSize(TCHAR *FileName)
-{
-	LONG SectorSize;
-	LONG FileSize;
-	LONG SectorFileSize;
-	HANDLE hFile;
-	int SectorCount = 0;
-	TCHAR Root[MAX_PATH];
-
-	if(FileName == NULL)
-		return -1;
-
-	/* Get a handle to the file. */
-	hFile = CreateFile(FileName,GENERIC_READ,
-	FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,NULL,NULL);
-
-	if(hFile == INVALID_HANDLE_VALUE)
-		return -1;
-
-	/* Get the files size (count of number of actual
-	number of bytes in file). */
-	FileSize = GetFileSize(hFile,NULL);
-
-	StringCchCopy(Root,SIZEOF_ARRAY(Root),FileName);
-	PathStripToRoot(Root);
-
-	/* Get the sector size of the drive the file resides on. */
-	SectorSize = GetSectorSize(Root);
-
-	SectorFileSize = 0;
-	while(SectorFileSize < FileSize)
-	{
-		SectorFileSize += SectorSize;
-		SectorCount++;
-	}
-
-	CloseHandle(hFile);
-
-	return SectorCount;
-}
-
 BOOL FileTimeToLocalSystemTime(LPFILETIME lpFileTime,LPSYSTEMTIME lpLocalTime)
 {
 	SYSTEMTIME SystemTime;
-
 	FileTimeToSystemTime(lpFileTime,&SystemTime);
-
 	return SystemTimeToTzSpecificLocalTime(NULL,&SystemTime,lpLocalTime);
 }
 
@@ -540,169 +499,6 @@ int ReadFileProperty(TCHAR *lpszFileName,DWORD dwPropertyType,TCHAR *lpszPropert
 	CloseHandle(hFile);
 
 	return dwPropertyLength;
-}
-
-void WriteFileSlack(TCHAR *szFileName,void *pData,int iDataSize)
-{
-	HANDLE hFile;
-	DWORD FileSize;
-	DWORD NumBytesWritten;
-	DWORD SectorsPerCluster;
-	DWORD BytesPerSector;
-	LARGE_INTEGER lRealFileSize;
-	TCHAR Root[MAX_PATH];
-	LONG FileSectorSize;
-
-	/*The SE_MANAGE_VOLUME_NAME privilege is needed to set
-	the valid data length of a file.*/
-	if(!SetProcessTokenPrivilege(GetCurrentProcessId(),SE_MANAGE_VOLUME_NAME,TRUE))
-		return;
-
-	hFile = CreateFile(szFileName,GENERIC_WRITE,
-	FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,
-	NULL,NULL);
-
-	if(hFile == INVALID_HANDLE_VALUE)
-		return;
-
-	StringCchCopy(Root,SIZEOF_ARRAY(Root),szFileName);
-	PathStripToRoot(Root);
-
-	GetDiskFreeSpace(Root,&SectorsPerCluster,&BytesPerSector,NULL,NULL);
-
-	/*Ask for the files logical size.*/
-	FileSize = GetFileSize(hFile,NULL);
-
-	/*Determine the files actual size (i.e. the
-	size it physically takes up on disk).*/
-	GetRealFileSize(szFileName,&lRealFileSize);
-
-	if((FileSize % GetClusterSize(Root)) == 0)
-	{
-		/*This file takes up an exact number of clusters,
-		thus there is no free space at the end of the file
-		to write data.*/
-		CloseHandle(hFile);
-		return;
-	}
-	
-	FileSectorSize = GetFileSectorSize(szFileName);
-	if((FileSectorSize % SectorsPerCluster) == 0)
-	{
-		/*This file has data in all the sectors of its clusters.
-		Data written to the end of a sector in use is wiped when
-		the file is shrunk. Therefore, cannot write data to the end
-		of this file.*/
-		CloseHandle(hFile);
-		return;
-	}
-
-	/* Extend the file to the physical end of file. */
-	SetFilePointerEx(hFile,lRealFileSize,NULL,FILE_BEGIN);
-	SetEndOfFile(hFile);
-	SetFileValidData(hFile,lRealFileSize.QuadPart);
-
-	/*Move back to the first spare sector.*/
-	SetFilePointer(hFile,FileSectorSize * BytesPerSector,NULL,FILE_BEGIN);
-
-	/*Write the data to be hidden into the file.*/
-	WriteFile(hFile,pData,iDataSize,&NumBytesWritten,NULL);
-
-	/*The data that was written must be flushed.
-	If it is not, the os will not physically
-	write the data to disk before the file is
-	shrunk.*/
-	FlushFileBuffers(hFile);
-
-	/*Now shrink the file back to its original size.*/
-	SetFilePointer(hFile,FileSize,NULL,FILE_BEGIN);
-	SetEndOfFile(hFile);
-	SetFileValidData(hFile,FileSize);
-
-	CloseHandle(hFile);
-}
-
-int ReadFileSlack(TCHAR *FileName,TCHAR *pszSlack,int iBufferLen)
-{
-	HANDLE		hFile;
-	DWORD			FileSize;
-	DWORD			nBytesRead = 0;
-	DWORD			FileSectorSize;
-	TCHAR			*pszSlackTemp = NULL;
-	DWORD			BytesPerSector;
-	LARGE_INTEGER	lRealFileSize;
-	TCHAR			Root[MAX_PATH];
-	int				SpareSectors;
-	BOOL			res;
-
-	/* The SE_MANAGE_VOLUME_NAME privilege is needed to set
-	the valid data length of a file. */
-	SetProcessTokenPrivilege(GetCurrentProcessId(),SE_MANAGE_VOLUME_NAME,TRUE);
-
-	if(GetLastError() != ERROR_SUCCESS)
-		return -1;
-
-	hFile = CreateFile(FileName,GENERIC_READ|GENERIC_WRITE,
-	FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,
-	NULL,NULL);
-
-	if(hFile == INVALID_HANDLE_VALUE)
-		return -1;
-
-	StringCchCopy(Root,SIZEOF_ARRAY(Root),FileName);
-	PathStripToRoot(Root);
-
-	res = GetDiskFreeSpace(Root,NULL,&BytesPerSector,NULL,NULL);
-
-	if(res)
-	{
-		/* Get the file's logical size. */
-		FileSize = GetFileSize(hFile,NULL);
-
-		/* Determine the files actual size (i.e. the
-		size it physically takes up on disk). */
-		GetRealFileSize(FileName,&lRealFileSize);
-
-		if(lRealFileSize.QuadPart > FileSize)
-		{
-			FileSectorSize = GetFileSectorSize(FileName);
-
-			/* Determine the number of sectors at the end of the file
-			that are currently not in use. */
-			SpareSectors = (int)((lRealFileSize.QuadPart / BytesPerSector) - FileSectorSize);
-
-			/* Extend the file to the physical end of file. */
-			SetFilePointerEx(hFile,lRealFileSize,NULL,FILE_BEGIN);
-			SetEndOfFile(hFile);
-			SetFileValidData(hFile,lRealFileSize.QuadPart);
-
-			if((FileSectorSize * BytesPerSector) > FileSize)
-			{
-				/* Move the file pointer back to the logical end of file, so that all data
-				after the logical end of file can be read. */
-				SetFilePointer(hFile,FileSectorSize * BytesPerSector,NULL,FILE_BEGIN);
-
-				pszSlackTemp = (TCHAR *)malloc(SpareSectors * BytesPerSector);
-
-				if(pszSlackTemp != NULL)
-				{
-					/* Read out the data contained after the logical end of file. */
-					ReadFile(hFile,(LPVOID)pszSlackTemp,SpareSectors * BytesPerSector,&nBytesRead,NULL);
-
-					memcpy_s(pszSlack,iBufferLen,pszSlackTemp,nBytesRead);
-				}
-			}
-
-			/* Now shrink the file back to its original size. */
-			SetFilePointer(hFile,FileSize,NULL,FILE_BEGIN);
-			SetEndOfFile(hFile);
-			SetFileValidData(hFile,FileSize);
-		}
-	}
-
-	CloseHandle(hFile);
-
-	return nBytesRead;
 }
 
 BOOL GetFileNameFromUser(HWND hwnd,TCHAR *FullFileName,TCHAR *InitialDirectory)

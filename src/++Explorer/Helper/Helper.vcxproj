@@ -171,7 +171,6 @@
     <ClCompile Include="ContextMenuManager.cpp" />
     <ClCompile Include="CustomMenu.cpp" />
     <ClCompile Include="DialogSettings.cpp" />
-    <ClCompile Include="DriveInfo.cpp" />
     <ClCompile Include="DropHandler.cpp" />
     <ClCompile Include="FileActionHandler.cpp" />
     <ClCompile Include="FileContextMenuManager.cpp" />

@@ -300,7 +300,6 @@ private:
 	BOOL					OnSize(int MainWindowWidth,int MainWindowHeight);
 	int						OnClose(void);
 	int						OnDestroy(void);
-	void					OnSaveDirectoryListing(void);
 	void					OnCopyItemPath(void);
 	void					OnCopyUniversalPaths(void);
 	void					OnCopy(BOOL bCopy);
@@ -310,7 +309,6 @@ private:
 	void					OnWindowCreate(void);
 	void					OnFileRename(WPARAM wParam);
 	void					OnFileDelete(void);
-	void					OnSaveFileSlack(void);
 	void					OnDirChanged(int iTabId);
 	void					OnTabCtrlGetDispInfo(LPARAM lParam);
 	void					OnDrawClipboard(void);

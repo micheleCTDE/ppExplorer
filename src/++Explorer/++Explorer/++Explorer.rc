@@ -486,8 +486,6 @@ BEGIN
         MENUITEM SEPARATOR
         MENUITEM "&Delete\tDelete",             IDM_FILE_DELETE
         MENUITEM "Rena&me\tF2",                 IDM_FILE_RENAME
-        MENUITEM SEPARATOR
-        MENUITEM "Save File S&lack...",         IDM_EDIT_SHOWFILESLACK
     END
     POPUP "&Selection"
     BEGIN

@@ -255,7 +255,8 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		break;
 
 		case IDM_FILE_SAVEDIRECTORYLISTING:
-			OnSaveDirectoryListing();
+			if (GetFileNameFromUser(m_hContainer,_T("Directory Listing.txt"),m_CurrentDirectory))
+				NFileOperations::SaveDirectoryListing(m_CurrentDirectory,_T("Directory Listing.txt"));
 		break;
 
 		case TOOLBAR_SHOWCOMMANDPROMPT:
@@ -337,10 +338,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDM_EDIT_WILDCARDDESELECT:
 			CFilterDialog::GetClassInstance(g_hLanguageModule,IDD_FILTER,hwnd,this,CFilterDialog::SM_DESELECT).ShowModalDialog();
-		break;
-
-		case IDM_EDIT_SHOWFILESLACK:
-			OnSaveFileSlack();
 		break;
 
 		case IDM_VIEW_FOLDERS:

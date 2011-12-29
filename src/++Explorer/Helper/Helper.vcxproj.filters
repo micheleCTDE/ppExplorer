@@ -7,9 +7,6 @@
     <ClCompile Include="CustomMenu.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="DriveInfo.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="DropHandler.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
