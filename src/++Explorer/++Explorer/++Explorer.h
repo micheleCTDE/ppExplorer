@@ -330,10 +330,8 @@ private:
 	void					OnSortByAscending(bool bSortAscending);
 	void					OnPreviousWindow(void);
 	void					OnNextWindow(void);
-	HRESULT				BrowseFolder(const TCHAR *szPath,UINT wFlags,bool bOpenInNewTab =false,bool bSwitchToNewTab =false,
-														 bool bOpenInNewWindow =false);
-	HRESULT				BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,bool bOpenInNewTab =false,bool bSwitchToNewTab =false,
-														 bool bOpenInNewWindow =false);
+	HRESULT				BrowseFolder(const TCHAR *szPath,UINT wFlags,bool bOpenInNewTab =false,bool bSwitchToNewTab =false);
+	HRESULT				BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,bool bOpenInNewTab =false,bool bSwitchToNewTab =false);
 	int						DetermineListViewObjectIndex(HWND hListView);
 	void					OnLockToolbars(void);
 	void					LoadAllSettings(CLoadSave **pLoadSave);
@@ -541,9 +539,9 @@ private:
 	/* File operations. */
 	void					GotoFolder(int FolderCSIDL);
 	void					OpenAllSelectedItems();
-	void					OpenListViewItem(int iItem,bool bOpenInNewTab,bool bOpenInNewWindow);
-	void					OpenItem(TCHAR *szItem,BOOL bOpenInNewTab,BOOL bOpenInNewWindow);
-	void					OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bOpenInNewWindow);
+	void					OpenListViewItem(int iItem,bool bOpenInNewTab);
+	void					OpenItem(TCHAR *szItem,bool bOpenInNewTab);
+	void					OpenItem(LPITEMIDLIST pidlItem,bool bOpenInNewTab);
 	void					OpenFileItem(LPITEMIDLIST pidlItem,TCHAR *szParameters);
 	HRESULT				OnListViewCopy(BOOL bCopy);
 	HRESULT				ProcessShellMenuCommand(IContextMenu *pContextMenu,UINT CmdIDOffset,UINT iStartOffset);

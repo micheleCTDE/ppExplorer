@@ -53,7 +53,7 @@ LRESULT CALLBACK CDrivesToolbar::DrivesToolbarProc(HWND hwnd,UINT uMsg,WPARAM wP
 				if (SendMessage(m_hToolbar,TB_GETBUTTON,iIndex,(LPARAM)&tbButton))
 				{
 					TCHAR *pszDrivePath=(TCHAR*)tbButton.dwData;
-					m_pexpp->BrowseFolder(pszDrivePath,SBSP_ABSOLUTE,true,true,false);
+					m_pexpp->BrowseFolder(pszDrivePath,SBSP_ABSOLUTE,true,true);
 				}
 			}
 		}

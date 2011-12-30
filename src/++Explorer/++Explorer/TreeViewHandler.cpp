@@ -33,9 +33,14 @@ LRESULT CALLBACK Explorerplusplus::TreeViewSubclass(HWND hwnd,UINT uMsg,WPARAM w
 			if (tvht.hItem)
 			{
 				LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(tvht.hItem);
-				BrowseFolder(pidl,SBSP_ABSOLUTE);
+				if (GetKeyState(VK_CONTROL) & 0x80)
+					BrowseFolder(pidl,SBSP_ABSOLUTE,true,false);
+				else
+				{
+					BrowseFolder(pidl,SBSP_ABSOLUTE);
+					m_pMyTreeView->ToggleNode(tvht.hItem);
+				}
 				CoTaskMemFree(pidl);
-				m_pMyTreeView->ToggleNode(tvht.hItem);
 			}
 			else
 				m_pMyTreeView->ToggleSelectedNode();
@@ -43,10 +48,8 @@ LRESULT CALLBACK Explorerplusplus::TreeViewSubclass(HWND hwnd,UINT uMsg,WPARAM w
 		break;
 
 	case WM_MOUSEWHEEL:
-		if(OnMouseWheel(MOUSEWHEEL_SOURCE_TREEVIEW,wParam,lParam))
-		{
+		if (OnMouseWheel(MOUSEWHEEL_SOURCE_TREEVIEW,wParam,lParam))
 			return 0;
-		}
 		break;
 
 	case WM_LBUTTONDBLCLK:
@@ -288,13 +291,11 @@ void Explorerplusplus::OnTreeViewCopy(BOOL bCopy)
 		std::wstring stringFileName(szFullFileName);
 		FileNameList.push_back(stringFileName);
 
-		if(bCopy)
-		{
-			hr = CopyFiles(FileNameList,&pClipboardDataObject);
-		}
+		if (bCopy)
+			hr=CopyFiles(FileNameList,&pClipboardDataObject);
 		else
 		{
-			hr = CutFiles(FileNameList,&pClipboardDataObject);
+			hr=CutFiles(FileNameList,&pClipboardDataObject);
 
 			if(SUCCEEDED(hr))
 			{
@@ -308,12 +309,8 @@ void Explorerplusplus::OnTreeViewCopy(BOOL bCopy)
 				TreeView_SetItem(m_hTreeView,&tvItem);
 			}
 		}
-
-		if(SUCCEEDED(hr))
-		{
-			m_pClipboardDataObject = pClipboardDataObject;
-		}
-
+		if (SUCCEEDED(hr))
+			m_pClipboardDataObject=pClipboardDataObject;
 		CoTaskMemFree(pidl);
 	}
 }

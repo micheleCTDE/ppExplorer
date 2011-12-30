@@ -568,7 +568,7 @@ BOOL CSearchDialog::HandleShellMenuItem(LPITEMIDLIST pidlParent,const std::list<
 		for each(auto pidlItem in pidlItemList)
 		{
 			LPITEMIDLIST pidlComplete=ILCombine(pidlParent,pidlItem);
-			m_pexpp->OpenItem(pidlComplete,FALSE,FALSE);
+			m_pexpp->OpenItem(pidlComplete,false);
 			CoTaskMemFree(pidlComplete);
 		}
 		return TRUE;
@@ -582,7 +582,7 @@ void CSearchDialog::HandleCustomMenuItem(LPITEMIDLIST pidlParent,const std::list
 	{
 		case MENU_ID_OPEN_FILE_LOCATION:
 		{
-			m_pexpp->BrowseFolder(pidlParent,SBSP_ABSOLUTE,true,true,false);
+			m_pexpp->BrowseFolder(pidlParent,SBSP_ABSOLUTE,true,true);
 			TCHAR szFilename[MAX_PATH];
 			LPITEMIDLIST pidlComplete = ILCombine(pidlParent,pidlItemList.front());
 			GetDisplayName(pidlComplete,szFilename,SHGDN_INFOLDER|SHGDN_FORPARSING);
@@ -616,7 +616,7 @@ BOOL CSearchDialog::OnNotify(NMHDR *pnmhdr)
 							LPITEMIDLIST pidlFull=NULL;
 							if (GetIdlFromParsingName(itr->second.FullFilename.c_str(),&pidlFull)==S_OK)
 							{
-								m_pexpp->OpenItem(pidlFull,FALSE,FALSE);
+								m_pexpp->OpenItem(pidlFull,false);
 								CoTaskMemFree(pidlFull);
 							}
 						}

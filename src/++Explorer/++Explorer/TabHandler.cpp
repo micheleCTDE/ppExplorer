@@ -611,16 +611,16 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 			}
 		}
 	}
-	else if(hwnd == m_hTreeView)
+	else if(hwnd==m_hTreeView)
 	{
-		if(GetKeyState(VK_MENU) & 0x80)
+		if (GetKeyState(VK_MENU) & 0x80)
 		{
-			m_pMyTreeView->SelectItemRelativePos(-zDelta / WHEEL_DELTA);
-			bMessageHandled = TRUE;
+			m_pMyTreeView->SelectItemRelativePos(-zDelta/WHEEL_DELTA);
+			bMessageHandled=TRUE;
 		}
-		else if(MousewheelSource != MOUSEWHEEL_SOURCE_TREEVIEW)
+		else if (MousewheelSource!=MOUSEWHEEL_SOURCE_TREEVIEW)
 		{
-			bMessageHandled = TRUE;
+			bMessageHandled=TRUE;
 			SendMessage(m_hTreeView,WM_MOUSEWHEEL,wParam,lParam);
 		}
 	}
@@ -679,7 +679,7 @@ void Explorerplusplus::DuplicateTab(int iTabInternal)
 {
 	TCHAR szTabDirectory[MAX_PATH];
 	m_pShellBrowser[iTabInternal]->QueryCurrentDirectory(SIZEOF_ARRAY(szTabDirectory),szTabDirectory);
-	BrowseFolder(szTabDirectory,SBSP_ABSOLUTE,true,false,false);
+	BrowseFolder(szTabDirectory,SBSP_ABSOLUTE,true,false);
 }
 
 void Explorerplusplus::OpenParentInNewTab(const int iTab)
@@ -691,7 +691,7 @@ void Explorerplusplus::OpenParentInNewTab(const int iTab)
 	LPITEMIDLIST pidlParent=NULL;
 	if (SUCCEEDED(GetVirtualParentPath(pidlCurrent,&pidlParent)))
 	{
-		BrowseFolder(pidlParent,SBSP_ABSOLUTE,true,true,false);
+		BrowseFolder(pidlParent,SBSP_ABSOLUTE,true,true);
 		CoTaskMemFree(pidlParent);
 	}
 	CoTaskMemFree(pidlCurrent);
@@ -703,7 +703,7 @@ void Explorerplusplus::ReopenClosedTab(void)
 	{
 		ClosedTabInfo_t closedTab=m_ClosedTabs.top();
 		m_ClosedTabs.pop();
-		BrowseFolder(closedTab.szDirectory,SBSP_ABSOLUTE,true,true,false);
+		BrowseFolder(closedTab.szDirectory,SBSP_ABSOLUTE,true,true);
 	}
 	if (m_ClosedTabs.size()==0)
 		SetMenuItem_Enable(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,FALSE);
@@ -713,7 +713,7 @@ void Explorerplusplus::CreateNewDefaultTab(void)
 {
 	HTREEITEM hItem=m_pMyTreeView->GetRoot();
 	LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(hItem);
-	BrowseFolder(pidl,SBSP_ABSOLUTE,true,true,false);
+	BrowseFolder(pidl,SBSP_ABSOLUTE,true,true);
 	CoTaskMemFree(pidl);
 }
 

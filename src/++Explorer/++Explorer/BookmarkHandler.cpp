@@ -507,7 +507,7 @@ void Explorerplusplus::BookmarkToolbarOpenItem(int iItem,bool bOpenInNewTab)
 		SendMessage(m_hBookmarksToolbar,TB_GETBUTTON,iItem,(LPARAM)&tbButton);
 		m_Bookmark.RetrieveBookmark((void*)tbButton.dwData,&Bookmark);
 		if (Bookmark.Type==BOOKMARK_TYPE_BOOKMARK)
-			BrowseFolder(Bookmark.szLocation,SBSP_ABSOLUTE,bOpenInNewTab,true,false);
+			BrowseFolder(Bookmark.szLocation,SBSP_ABSOLUTE,bOpenInNewTab,true);
 	}
 }
 
@@ -669,7 +669,7 @@ HRESULT Explorerplusplus::ExpandAndBrowsePath(TCHAR *szPath,bool bOpenInNewTab,b
 {
 	TCHAR szExpandedPath[MAX_PATH];
 	MyExpandEnvironmentStrings(szPath,szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
-	return BrowseFolder(szExpandedPath,SBSP_ABSOLUTE,bOpenInNewTab,bSwitchToNewTab,false);
+	return BrowseFolder(szExpandedPath,SBSP_ABSOLUTE,bOpenInNewTab,bSwitchToNewTab);
 }
 
 BOOL Explorerplusplus::DeleteBookmarkSafe(HWND hwnd,void *pBookmarkHandle)

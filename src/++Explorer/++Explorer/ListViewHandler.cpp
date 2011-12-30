@@ -274,7 +274,7 @@ void Explorerplusplus::OnListViewMButtonUp(WPARAM wParam,LPARAM lParam)
 							pShellFolder->GetDisplayNameOf(ridl,SHGDN_FORPARSING,&str);
 							StrRetToBuf(&str,ridl,szParsingPath,MAX_PATH);
 							bool bSwitch=(GetKeyState(VK_CONTROL) & 0x80)? true : false;
-							BrowseFolder(szParsingPath,SBSP_ABSOLUTE,true,bSwitch,false);
+							BrowseFolder(szParsingPath,SBSP_ABSOLUTE,true,bSwitch);
 						}
 						else if (uAttributes & SFGAO_LINK)
 						{
@@ -291,20 +291,9 @@ void Explorerplusplus::OnListViewMButtonUp(WPARAM wParam,LPARAM lParam)
 								if (PathRemoveFileSpec(szTargetPath))
 								{
 									if (GetKeyState(VK_CONTROL) & 0x80)
-									{
-										// Open in new tab 
-										OpenItem(szTargetPath,TRUE,FALSE);
-									}
-									else if (GetKeyState(VK_SHIFT) & 0x80)
-									{
-										// Open in new window
-										OpenItem(szTargetPath,FALSE,TRUE);
-									}
+										OpenItem(szTargetPath,true);	// Open in new tab 
 									else
-									{
-										// Open in current tab
-										OpenItem(szTargetPath,FALSE,FALSE);
-									}
+										OpenItem(szTargetPath,false);	// Open in current tab
 								}
 							}
 							CoTaskMemFree(pidlComplete);
@@ -1090,11 +1079,9 @@ void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)
 				CoTaskMemFree(pidlDirectory);
 			}
 			else if(GetKeyState(VK_CONTROL) & 0x80)
-				OpenListViewItem(ht.iItem,true,false);	// Open the item in a new tab
-			else if(GetKeyState(VK_SHIFT) & 0x80)
-				OpenListViewItem(ht.iItem,false,true);  // Open the item in a new window
+				OpenListViewItem(ht.iItem,true);	// Open the item in a new tab
 			else
-				OpenListViewItem(ht.iItem,false,false);
+				OpenListViewItem(ht.iItem,false);
 		}
 		else if (ht.flags==LVHT_NOWHERE)
 		{
@@ -1419,13 +1406,9 @@ void Explorerplusplus::OpenAllSelectedItems()
 	{
 		DWORD dwAttributes=pCurrShellBrowser->QueryFileAttributes(iItem);
 		if (dwAttributes & FILE_ATTRIBUTE_DIRECTORY)
-		{
-			OpenListViewItem(iItem,bOpenInNewTab,false);
-		}
+			OpenListViewItem(iItem,bOpenInNewTab);
 		else
-		{
-			OpenListViewItem(iItem,false,false);
-		}
+			OpenListViewItem(iItem,false);
 		iItem=ListView_GetNextItem(hCurrListView,iItem,LVIS_SELECTED);
 	}
 }

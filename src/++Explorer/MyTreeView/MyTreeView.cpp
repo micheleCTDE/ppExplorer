@@ -1872,31 +1872,23 @@ void CMyTreeView::ToggleNode(HTREEITEM hItem)
 		The desktop item has no parent and has to be handled separately in case 
 		we are expaning it */
 	TVITEMEX tvItem;
-	tvItem.mask	 = TVIF_STATE;
-	tvItem.hItem = hItem;
+	tvItem.mask=TVIF_STATE;
+	tvItem.hItem=hItem;
 	TreeView_GetItem(m_hTreeView,&tvItem);
-
 	SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
-
 	if (tvItem.state & TVIS_EXPANDED)
-	{
-		SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_COLLAPSE|TVE_COLLAPSERESET,
-					(LPARAM)hItem);
-	}
+		SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_COLLAPSE|TVE_COLLAPSERESET,(LPARAM)hItem);
 	else
 	{
-		if(TreeView_GetParent(m_hTreeView,hItem) == NULL)
+		if (!TreeView_GetParent(m_hTreeView,hItem))
 		{
 			// Desktop item
 			AddRoot();
 			TreeView_SelectItem(m_hTreeView,TreeView_GetRoot(m_hTreeView));
 		}
 		else
-		{
 			SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_EXPAND,(LPARAM)hItem);
-		}
 	}
-
 	SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)TRUE,(LPARAM)NULL);
 }
 
@@ -1905,9 +1897,9 @@ void CMyTreeView::SelectItemRelativePos(const int iPosition)
 	if (!iPosition)
 		return;
 
-	HTREEITEM hSelection = TreeView_GetSelection(m_hTreeView);
+	HTREEITEM hSelection=TreeView_GetSelection(m_hTreeView);
 
-	if(hSelection != NULL)
+	if (hSelection)
 	{
 		HTREEITEM hSibling;
 		if (iPosition>=0)

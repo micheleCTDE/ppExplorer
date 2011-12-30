@@ -64,15 +64,13 @@ BOOL Explorerplusplus::HandleShellMenuItem(LPITEMIDLIST pidlParent,const std::li
 		/* If ppidl is NULL, open the item specified by pidlParent in the current listview. 
 		If ppidl is not NULL, open each of the items specified in ppidl. */
 		if (pidlItemList.size()==0)
-		{
-			OpenItem(pidlParent,FALSE,FALSE);
-		}
+			OpenItem(pidlParent,false);
 		else
 		{
 			for each (auto pidl in pidlItemList)
 			{
 				LPITEMIDLIST pidlComplete=ILCombine(pidlParent,pidl);
-				OpenItem(pidlComplete,FALSE,FALSE);
+				OpenItem(pidlComplete,false);
 				CoTaskMemFree(pidlComplete);
 			}
 		}
@@ -129,7 +127,7 @@ void Explorerplusplus::HandleCustomMenuItem(LPITEMIDLIST pidlParent,
 				}
 
 				GetDisplayName(pidlComplete,szParsingPath,SHGDN_FORPARSING);
-				BrowseFolder(szParsingPath,SBSP_ABSOLUTE,true,true,false);
+				BrowseFolder(szParsingPath,SBSP_ABSOLUTE,true,true);
 				m_bTreeViewOpenInNewTab=TRUE;
 				CoTaskMemFree(pidlComplete);
 			}

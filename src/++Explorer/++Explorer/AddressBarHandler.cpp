@@ -13,17 +13,12 @@
 void Explorerplusplus::OnAddressBarGo(void)
 {
 	TCHAR szPath[MAX_PATH];
-	TCHAR szFullFilePath[MAX_PATH];
-	TCHAR szCurrentDirectory[MAX_PATH];
-
-	/* Retrieve the combobox text, and determine if it is a
-	valid path. */
 	SendMessage(m_hAddressBar,WM_GETTEXT,SIZEOF_ARRAY(szPath),(LPARAM)szPath);
-
+	TCHAR szCurrentDirectory[MAX_PATH];
 	m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(szCurrentDirectory),szCurrentDirectory);
+	TCHAR szFullFilePath[MAX_PATH];
 	DecodePath(szPath,szCurrentDirectory,szFullFilePath,SIZEOF_ARRAY(szFullFilePath));
-
-	OpenItem(szFullFilePath,FALSE,FALSE);
+	OpenItem(szFullFilePath,false);
 }
 
 void Explorerplusplus::SetAddressBarTitle(HWND CbEx,LPITEMIDLIST pidl,TCHAR *szDisplayText)

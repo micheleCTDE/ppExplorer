@@ -216,45 +216,42 @@ void Explorerplusplus::GotoFolder(int FolderCSIDL)
 	}
 }
 
-void Explorerplusplus::OpenListViewItem(int iItem,bool bOpenInNewTab,bool bOpenInNewWindow)
+void Explorerplusplus::OpenListViewItem(int iItem,bool bOpenInNewTab)
 {
 	LPITEMIDLIST pidl=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 	LPITEMIDLIST ridl=m_pActiveShellBrowser->QueryItemRelativeIdl(iItem);
-
 	if (ridl)
 	{
 		LPITEMIDLIST pidlComplete=ILCombine(pidl,ridl);
-		OpenItem(pidlComplete,bOpenInNewTab,bOpenInNewWindow);
+		OpenItem(pidlComplete,bOpenInNewTab);
 		CoTaskMemFree(pidlComplete);
 		CoTaskMemFree(ridl);
 	}
-
 	CoTaskMemFree(pidl);
 }
 
-void Explorerplusplus::OpenItem(TCHAR *szItem,BOOL bOpenInNewTab,BOOL bOpenInNewWindow)
+void Explorerplusplus::OpenItem(TCHAR *szItem,bool bOpenInNewTab)
 {
 	LPITEMIDLIST pidlItem;
 	HRESULT hr=GetIdlFromParsingName(szItem,&pidlItem);
 	if (SUCCEEDED(hr))
 	{
-		OpenItem(pidlItem,bOpenInNewTab,bOpenInNewWindow);
+		OpenItem(pidlItem,bOpenInNewTab);
 		CoTaskMemFree(pidlItem);
 	}
 }
 
-void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bOpenInNewWindow)
+void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,bool bOpenInNewTab)
 {
 	bool bControlPanelParent=false;
 	LPITEMIDLIST pidlControlPanel;
 	HRESULT hr=SHGetFolderLocation(NULL,CSIDL_CONTROLS,NULL,0,&pidlControlPanel);
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
 		/* Check if the parent of the item is the control panel. If it is, pass it to the shell
 		to open, rather than opening it in-place. */
 		if(ILIsParent(pidlControlPanel,pidlItem,FALSE) && !CompareIdls(pidlControlPanel,pidlItem))
 			bControlPanelParent=true;
-
 		CoTaskMemFree(pidlControlPanel);
 	}
 
@@ -287,29 +284,23 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bO
 				If it is, pass it to the shell to open, rather than opening it in-place. */
 				if(ILIsParent(pidlControlPanel,pidlItem,FALSE) && !CompareIdls(pidlControlPanel,pidlItem))
 					bControlPanelParent =true;
-
 				CoTaskMemFree(pidlControlPanel);
 			}
 		}
 	}
 
 	SFGAOF uAttributes=SFGAO_FOLDER|SFGAO_STREAM|SFGAO_LINK;
-	hr=GetItemAttributes(pidlItem,&uAttributes);
-
-	if (SUCCEEDED(hr))
+	if (SUCCEEDED(GetItemAttributes(pidlItem,&uAttributes)))
 	{
 		if ((uAttributes & SFGAO_FOLDER) && !(uAttributes & SFGAO_STREAM) && !bControlPanelParent)
-			BrowseFolder(pidlItem,SBSP_SAMEBROWSER,bOpenInNewTab,false,bOpenInNewWindow);
+			BrowseFolder(pidlItem,SBSP_SAMEBROWSER,bOpenInNewTab,false);
 		else if(uAttributes & SFGAO_LINK && !bControlPanelParent)
 		{
 			/* This item is a shortcut. */
 			TCHAR	szItemPath[MAX_PATH];
 			TCHAR	szTargetPath[MAX_PATH];
-
 			GetDisplayName(pidlItem,szItemPath,SHGDN_FORPARSING);
-
-			hr = NFileOperations::ResolveLink(m_hContainer,0,szItemPath,szTargetPath,SIZEOF_ARRAY(szTargetPath));
-
+			hr=NFileOperations::ResolveLink(m_hContainer,0,szItemPath,szTargetPath,SIZEOF_ARRAY(szTargetPath));
 			if (hr==S_OK)
 			{
 				/* The target of the shortcut was found successfully. Query it to determine whether
@@ -328,7 +319,7 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bO
 						if (SUCCEEDED(hr))
 						{
 							if (!(uAttributes & SFGAO_STREAM))
-								BrowseFolder(pidlTarget,SBSP_SAMEBROWSER,bOpenInNewTab,false,bOpenInNewWindow);		// Link to folder
+								BrowseFolder(pidlTarget,SBSP_SAMEBROWSER,bOpenInNewTab,false);		// Link to folder
 							else
 								OpenFileItem(pidlTarget,EMPTY_STRING);	// Link to zip file
 							CoTaskMemFree(pidlTarget);
@@ -339,13 +330,11 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bO
 				}
 			}
 
+			/* It is possible the target may not resolve, yet the shortcut is still valid. This is
+			the case with shortcut URL's for example. Also, even if the shortcut points to a dead
+			folder, it should still attempted to be opened. */
 			if (FAILED(hr))
-			{
-				/* It is possible the target may not resolve, yet the shortcut is still valid. This is
-				the case with shortcut URL's for example. Also, even if the shortcut points to a dead
-				folder, it should still attempted to be opened. */
 				OpenFileItem(pidlItem,EMPTY_STRING);
-			}
 		}
 		else if(bControlPanelParent && (uAttributes & SFGAO_FOLDER))
 		{
@@ -801,7 +790,7 @@ void Explorerplusplus::OnPreviousWindow(void)
 
 void Explorerplusplus::OnNextWindow(void)
 {
-	if(m_bListViewRenaming)
+	if (m_bListViewRenaming)
 		SendMessage(ListView_GetEditControl(m_hActiveListView),WM_USER_KEYDOWN,VK_TAB,0);
 	else
 	{
@@ -861,53 +850,30 @@ void Explorerplusplus::SetGoMenuName(HMENU hMenu,UINT uMenuID,UINT csidl)
 	}
 }
 
-HRESULT Explorerplusplus::BrowseFolder(const TCHAR *szPath,UINT wFlags,bool bOpenInNewTab,bool bSwitchToNewTab,bool bOpenInNewWindow)
+HRESULT Explorerplusplus::BrowseFolder(const TCHAR *szPath,UINT wFlags,bool bOpenInNewTab,bool bSwitchToNewTab)
 {
 	// Doesn't matter if we can't get the pidl here, as some paths will be relative, or will be filled by the shellbrowser
 	LPITEMIDLIST pidl=NULL;
 	HRESULT hr=GetIdlFromParsingName(szPath,&pidl);
-	BrowseFolder(pidl,wFlags,bOpenInNewTab,bSwitchToNewTab,bOpenInNewWindow);
+	BrowseFolder(pidl,wFlags,bOpenInNewTab,bSwitchToNewTab);
 	if (SUCCEEDED(hr))
 		CoTaskMemFree(pidl);
 	return hr;
 }
 
-HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,bool bOpenInNewTab,bool bSwitchToNewTab,bool bOpenInNewWindow)
+HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,bool bOpenInNewTab,bool bSwitchToNewTab)
 {
 	HRESULT hr=E_FAIL;
 	int iTabObjectIndex=-1;
-	if (bOpenInNewWindow)
+	if (!bOpenInNewTab)
 	{
-		/* Create a new instance of this program, with the specified path as an argument. */
-		TCHAR szCurrentProcess[MAX_PATH];
-		GetCurrentProcessImageName(szCurrentProcess,SIZEOF_ARRAY(szCurrentProcess));
-		TCHAR szPath[MAX_PATH];
-		GetDisplayName(pidlDirectory,szPath,SHGDN_FORPARSING);
-		TCHAR szParameters[512];
-		StringCchPrintf(szParameters,SIZEOF_ARRAY(szParameters),_T("\"%s\""),szPath);
-		SHELLEXECUTEINFO sei;
-		sei.cbSize=sizeof(sei);
-		sei.fMask=SEE_MASK_DEFAULT;
-		sei.lpVerb=_T("open");
-		sei.lpFile=szCurrentProcess;
-		sei.lpParameters=szParameters;
-		sei.lpDirectory=NULL;
-		sei.nShow=SW_SHOW;
-		ShellExecuteEx(&sei);
+		hr=m_pActiveShellBrowser->BrowseFolder(pidlDirectory,wFlags);
+		iTabObjectIndex=m_iCurrTabId;
 	}
 	else
-	{
-		if (!bOpenInNewTab)
-		{
-			hr=m_pActiveShellBrowser->BrowseFolder(pidlDirectory,wFlags);
-			iTabObjectIndex=m_iCurrTabId;
-		}
-		else
-			hr=CreateNewTab(pidlDirectory,NULL,bSwitchToNewTab,&iTabObjectIndex);
-
-		if(SUCCEEDED(hr))
-			OnDirChanged(iTabObjectIndex);
-	}
+		hr=CreateNewTab(pidlDirectory,NULL,bSwitchToNewTab,&iTabObjectIndex);
+	if(SUCCEEDED(hr))
+		OnDirChanged(iTabObjectIndex);
 	return hr;
 }
 

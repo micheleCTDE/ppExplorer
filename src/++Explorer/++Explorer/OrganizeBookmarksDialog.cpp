@@ -571,7 +571,7 @@ void Explorerplusplus::OnOrganizeBookmarksOpen(HWND hDlg,bool bOpenInNewTab)
 		}
 		else if (Bookmark.Type==BOOKMARK_TYPE_BOOKMARK)
 		{
-			BrowseFolder(Bookmark.szLocation,SBSP_SAMEBROWSER,bOpenInNewTab,true,false);
+			BrowseFolder(Bookmark.szLocation,SBSP_SAMEBROWSER,bOpenInNewTab,true);
 			EndDialog(hDlg,1);
 		}
 	}
