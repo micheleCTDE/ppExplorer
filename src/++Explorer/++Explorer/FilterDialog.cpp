@@ -80,29 +80,29 @@ BOOL CFilterDialog::OnInitDialog()
 	return 0;
 }
 
-void CFilterDialog::GetResizeInformation(CBaseDialog::SizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList)
+void CFilterDialog::GetResizeInformation(int &dsc,std::list<CResizableControl> &ControlList)
 {
-	dsc=CBaseDialog::SIZE_CONSTRAINT_Y;
+	dsc=RBIT_DLG_Y;
 
-	CResizableDialog::Control_t Control;
+	CResizableControl Control;
 	Control.iID=IDC_FILTER_COMBOBOX;
-	Control.iCostraint=RBIT_RESIZE|RBIT_RX;
+	Control.iConstraint=RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_FILTER_CLEAR_HISTORY;
-	Control.iCostraint=RBIT_MOVE|RBIT_MX;
+	Control.iConstraint=RBIT_MOVE|RBIT_MX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDOK;
-	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
+	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDCANCEL;
-	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
+	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_GRIPPER;
-	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
+	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 }
 

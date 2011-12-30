@@ -73,7 +73,7 @@ protected:
 	BOOL OnCommand(WPARAM wParam,LPARAM lParam);
 	BOOL OnNotify(NMHDR *pnmhdr);
 	BOOL OnDestroy();
-	void GetResizeInformation(CBaseDialog::SizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);
+	void GetResizeInformation(int &dsc,std::list<CResizableControl> &ControlList);
 	void OnListRClick();
 	void OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam);
 	void OnSearch();

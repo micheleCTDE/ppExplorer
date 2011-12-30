@@ -215,62 +215,59 @@ BOOL CSearchDialog::OnInitDialog()
 	return FALSE;
 }
 
-void CSearchDialog::GetResizeInformation(CBaseDialog::SizeConstraint &dsc,
-																									 std::list<CResizableDialog::Control_t> &ControlList)
+void CSearchDialog::GetResizeInformation(int &dsc,std::list<CResizableControl> &ControlList)
 {
-	dsc=CBaseDialog::SIZE_CONSTRAINT_NONE;
-
-	CResizableDialog::Control_t Control;
+	CResizableControl Control;
 	Control.iID=IDC_COMBO_NAME;
-	Control.iCostraint=RBIT_RESIZE|RBIT_RX;
+	Control.iConstraint=RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_COMBO_DIRECTORY;
-	Control.iCostraint=RBIT_RESIZE|RBIT_RX;
+	Control.iConstraint=RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_BUTTON_DIRECTORY;
-	Control.iCostraint=RBIT_MOVE|RBIT_MX;
+	Control.iConstraint=RBIT_MOVE|RBIT_MX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_BUTTON_FILE_CLEAR_HISTORY;
-	Control.iCostraint=RBIT_MOVE|RBIT_MX;
+	Control.iConstraint=RBIT_MOVE|RBIT_MX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_BUTTON_DIR_CLEAR_HISTORY;
-	Control.iCostraint=RBIT_MOVE|RBIT_MX;
+	Control.iConstraint=RBIT_MOVE|RBIT_MX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_LISTVIEW_SEARCHRESULTS;
-	Control.iCostraint=RBIT_RESIZE|RBIT_RX|RBIT_RY;
+	Control.iConstraint=RBIT_RESIZE|RBIT_RX|RBIT_RY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_STATIC_STATUSLABEL;
-	Control.iCostraint=RBIT_MOVE|RBIT_MY;
+	Control.iConstraint=RBIT_MOVE|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_STATIC_STATUS;
-	Control.iCostraint=RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX;
+	Control.iConstraint=RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_STATIC_ETCHEDHORZ;
-	Control.iCostraint=RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX;
+	Control.iConstraint=RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_BUTTON_HIDE;
-	Control.iCostraint=RBIT_MOVE|RBIT_MY;
+	Control.iConstraint=RBIT_MOVE|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDSEARCH;
-	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
+	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_BUTTON_EXIT;
-	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
+	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_GRIPPER;
-	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
+	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 }
 

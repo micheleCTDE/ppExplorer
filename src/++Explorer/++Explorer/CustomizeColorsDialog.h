@@ -26,7 +26,7 @@ protected:
 	void OnNew();
 	BOOL OnNotify(NMHDR *pnmhdr);
 	void SaveState();
-	void GetResizeInformation(CBaseDialog::SizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList);
+	void GetResizeInformation(int &dsc,std::list<CResizableControl> &ControlList);
 	void InsertColorRuleIntoListView(HWND hListView,const ColorRule_t &ColorRule,int iIndex);
 	void EditColorRule(int iSelected);
 

@@ -150,58 +150,55 @@ BOOL CMassRenameDialog::OnInitDialog()
 	return 0;
 }
 
-void CMassRenameDialog::GetResizeInformation(CBaseDialog::SizeConstraint &dsc,
-																											 std::list<CResizableDialog::Control_t> &ControlList)
+void CMassRenameDialog::GetResizeInformation(int &dsc,std::list<CResizableControl> &ControlList)
 {
-	dsc=CBaseDialog::SIZE_CONSTRAINT_NONE;
-
-	CResizableDialog::Control_t Control;
+	CResizableControl Control;
 	Control.iID=IDC_MRD_GROUPBOX;
-	Control.iCostraint=RBIT_RESIZE|RBIT_RX;
+	Control.iConstraint=RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MRD_STANDARD_TARGET;
-	Control.iCostraint=RBIT_RESIZE|RBIT_RX;
+	Control.iConstraint=RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MRD_CLEAR_STANDARD;
-	Control.iCostraint=RBIT_MOVE|RBIT_MX;
+	Control.iConstraint=RBIT_MOVE|RBIT_MX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MRD_REGEX_MATCH;
-	Control.iCostraint=RBIT_RESIZE|RBIT_RX;
+	Control.iConstraint=RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MRD_CLEAR_MATCH;
-	Control.iCostraint=RBIT_MOVE|RBIT_MX;
+	Control.iConstraint=RBIT_MOVE|RBIT_MX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MRD_REGEX_REPLACE;
-	Control.iCostraint=RBIT_RESIZE|RBIT_RX;
+	Control.iConstraint=RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MRD_CLEAR_REPLACE;
-	Control.iCostraint=RBIT_MOVE|RBIT_MX;
+	Control.iConstraint=RBIT_MOVE|RBIT_MX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MASSRENAME_FILELISTVIEW;
-	Control.iCostraint=RBIT_RESIZE|RBIT_RX|RBIT_RY;
+	Control.iConstraint=RBIT_RESIZE|RBIT_RX|RBIT_RY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_MRD_BUTTON_APPLY;
-	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
+	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDOK;
-	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
+	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDCANCEL;
-	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
+	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_GRIPPER;
-	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
+	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 }
 

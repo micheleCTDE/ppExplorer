@@ -3,9 +3,12 @@
 #include "BaseDialog.h"
 #include "Helper.h"
 
-namespace
+
+static std::tr1::unordered_map<HWND,CBaseDialog*>	g_WindowMap;
+
+CResizableControl::CResizableControl(int ID, int Constraint) : 
+					iID(ID),iConstraint(Constraint),iMXMargin(0),iMYMargin(0),iRXMargin(0),iRYMargin(0)
 {
-	std::tr1::unordered_map<HWND,CBaseDialog *>	g_WindowMap;
 }
 
 INT_PTR CALLBACK BaseDialogProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
@@ -56,12 +59,7 @@ INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,WPARAM wParam,L
 				have had a chance to be resized yet. */
 				m_iMinWidth=GetRectWidth(&rcMain);
 				m_iMinHeight=GetRectHeight(&rcMain);
-
-				std::list<CResizableDialog::Control_t> ControlList;
-				m_dsc=SIZE_CONSTRAINT_NONE;
-				GetResizeInformation(m_dsc,ControlList);
-
-				m_prd=new CResizableDialog(m_hDlg,ControlList);
+				AddResizableControls();
 			}
 			return OnInitDialog();
 			break;
@@ -90,18 +88,18 @@ INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,WPARAM wParam,L
 			if (((NMHDR*)(lParam))->code==LVN_ENDSCROLL)
 			{	
 				OSVERSIONINFO VersionInfo;
-				VersionInfo.dwOSVersionInfoSize	= sizeof(VersionInfo);
+				VersionInfo.dwOSVersionInfoSize=sizeof(VersionInfo);
 				GetVersionEx(&VersionInfo);
 
 				/* Automatic fix for KB813791 (gridlines draw incorrectly on Windows XP). */
-				if(VersionInfo.dwMajorVersion == WINDOWS_XP_MAJORVERSION)
+				if (VersionInfo.dwMajorVersion==WINDOWS_XP_MAJORVERSION)
 				{
-					InvalidateRect(reinterpret_cast<NMHDR *>(lParam)->hwndFrom,NULL,TRUE);
-					UpdateWindow(reinterpret_cast<NMHDR *>(lParam)->hwndFrom);
+					InvalidateRect(((NMHDR*)lParam)->hwndFrom,NULL,TRUE);
+					UpdateWindow(((NMHDR*)lParam)->hwndFrom);
 				}
 			}
 			else
-				return OnNotify(reinterpret_cast<LPNMHDR>(lParam));
+				return OnNotify((LPNMHDR)(lParam));
 		break;
 
 		case WM_GETMINMAXINFO:
@@ -110,25 +108,23 @@ INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,WPARAM wParam,L
 				LPMINMAXINFO pmmi=(LPMINMAXINFO)(lParam);
 				pmmi->ptMinTrackSize.x=m_iMinWidth;
 				pmmi->ptMinTrackSize.y=m_iMinHeight;
-				if (m_dsc==SIZE_CONSTRAINT_X)
+				if (m_dsc & RBIT_DLG_X)
 					pmmi->ptMaxTrackSize.x=m_iMinWidth;
-				if (m_dsc==SIZE_CONSTRAINT_Y)
+				if (m_dsc & RBIT_DLG_Y)
 					pmmi->ptMaxTrackSize.y=m_iMinHeight;
 				return 0;
 			}
 
-			return OnGetMinMaxInfo(reinterpret_cast<LPMINMAXINFO>(lParam));
+			return OnGetMinMaxInfo((LPMINMAXINFO)(lParam));
 			break;
 
 		case WM_SIZE:
-			if(m_bResizable)
+			if (m_bResizable)
 			{
-				m_prd->UpdateControls(LOWORD(lParam),HIWORD(lParam));
+				UpdateControls(LOWORD(lParam),HIWORD(lParam));
 				return 0;
 			}
-
-			return OnSize(static_cast<int>(wParam),
-				LOWORD(lParam),HIWORD(lParam));
+			return OnSize((int)(wParam),LOWORD(lParam),HIWORD(lParam));
 			break;
 
 		case WM_CLOSE:
@@ -160,14 +156,12 @@ CBaseDialog::CBaseDialog()
 	m_iResource=0;
 	m_hParent=NULL;
 	m_bResizable=true;
-	m_prd=NULL;
 	m_bShowingModelessDialog=FALSE;
 	m_hDlg=NULL;
 }
 
 CBaseDialog::~CBaseDialog()
 {
-	delete m_prd;
 }
 
 void CBaseDialog::InitDialogParameters(HINSTANCE hInstance,int iResource,HWND hParent,bool bResizable)
@@ -177,7 +171,6 @@ void CBaseDialog::InitDialogParameters(HINSTANCE hInstance,int iResource,HWND hP
 	m_hParent=hParent;
 	m_bResizable=bResizable;
 }
-
 
 HINSTANCE CBaseDialog::GetInstance() const
 {
@@ -274,8 +267,52 @@ void CBaseDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 
 }
 
-void CBaseDialog::GetResizeInformation(SizeConstraint &dsc,
-	std::list<CResizableDialog::Control_t> &ControlList)
+void CBaseDialog::GetResizeInformation(int &dsc,std::list<CResizableControl> &ControlList)
 {
 
+}
+
+void CBaseDialog::AddResizableControls()
+{
+	std::list<CResizableControl> ControlList;
+	m_dsc=0;
+	GetResizeInformation(m_dsc,ControlList);
+
+	RECT rcDlg;
+	RECT rc;
+	GetClientRect(m_hDlg,&rcDlg);
+	for each (auto Control in ControlList)
+	{
+		HWND hwnd=GetDlgItem(m_hDlg,Control.iID);
+		GetWindowRect(hwnd,&rc);
+		MapWindowPoints(HWND_DESKTOP,m_hDlg,(LPPOINT)(&rc),sizeof(RECT)/sizeof(POINT));
+		if (Control.iConstraint & RBIT_MOVE)
+		{
+			Control.iMXMargin=rcDlg.right-rc.left;
+			Control.iMYMargin=rcDlg.bottom-rc.top;
+		}
+		if (Control.iConstraint & RBIT_RESIZE)
+		{
+			Control.iRXMargin=rcDlg.right-rc.right;
+			Control.iRYMargin=rcDlg.bottom-rc.bottom;
+		}
+		m_ResizableControls.push_back(Control);
+	}
+}
+
+void CBaseDialog::UpdateControls(int iWidth,int iHeight)
+{
+	for each (auto Control in m_ResizableControls)
+	{
+		HWND hCtrl=GetDlgItem(m_hDlg,Control.iID);
+		RECT rc;
+		GetWindowRect(hCtrl,&rc);
+		MapWindowPoints(HWND_DESKTOP,m_hDlg,(LPPOINT)(&rc),sizeof(RECT)/sizeof(POINT));
+
+		int xPos=(Control.iConstraint & RBIT_MX) ? (iWidth-Control.iMXMargin) : rc.left;
+		int yPos=(Control.iConstraint & RBIT_MY) ? (iHeight-Control.iMYMargin) : rc.top;
+		int xSize=(Control.iConstraint & RBIT_RX) ? (iWidth-Control.iRXMargin-rc.left) : (rc.right-rc.left);
+		int ySize=(Control.iConstraint & RBIT_RY) ? (iHeight-Control.iRYMargin-rc.top) : (rc.bottom-rc.top);
+		SetWindowPos(hCtrl,NULL,xPos,yPos,xSize,ySize,SWP_NOZORDER);
+	}
 }

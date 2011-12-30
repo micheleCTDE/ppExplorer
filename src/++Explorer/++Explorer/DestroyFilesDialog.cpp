@@ -105,37 +105,35 @@ BOOL CDestroyFilesDialog::OnInitDialog()
 	return 0;
 }
 
-void CDestroyFilesDialog::GetResizeInformation(CBaseDialog::SizeConstraint &dsc,std::list<CResizableDialog::Control_t> &ControlList)
+void CDestroyFilesDialog::GetResizeInformation(int &dsc,std::list<CResizableControl> &ControlList)
 {
-	dsc=CBaseDialog::SIZE_CONSTRAINT_NONE;
-
-	CResizableDialog::Control_t Control;
+	CResizableControl Control;
 	Control.iID=IDC_DESTROYFILES_LISTVIEW;
-	Control.iCostraint=RBIT_RESIZE|RBIT_RX|RBIT_RY;
+	Control.iConstraint=RBIT_RESIZE|RBIT_RX|RBIT_RY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_GROUP;
-	Control.iCostraint=RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX;
+	Control.iConstraint=RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_DESTROYFILES_RADIO_ONEPASS;
-	Control.iCostraint=RBIT_MOVE|RBIT_MY;
+	Control.iConstraint=RBIT_MOVE|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_DESTROYFILES_RADIO_THREEPASS;
-	Control.iCostraint=RBIT_MOVE|RBIT_MY;
+	Control.iConstraint=RBIT_MOVE|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDOK;
-	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
+	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDCANCEL;
-	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
+	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 
 	Control.iID=IDC_GRIPPER;
-	Control.iCostraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
+	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
 	ControlList.push_back(Control);
 }
 
