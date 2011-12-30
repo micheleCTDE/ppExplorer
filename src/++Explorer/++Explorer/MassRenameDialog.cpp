@@ -152,54 +152,18 @@ BOOL CMassRenameDialog::OnInitDialog()
 
 void CMassRenameDialog::GetResizeInformation(int &dsc,std::list<CResizableControl> &ControlList)
 {
-	CResizableControl Control;
-	Control.iID=IDC_MRD_GROUPBOX;
-	Control.iConstraint=RBIT_RESIZE|RBIT_RX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_MRD_STANDARD_TARGET;
-	Control.iConstraint=RBIT_RESIZE|RBIT_RX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_MRD_CLEAR_STANDARD;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_MRD_REGEX_MATCH;
-	Control.iConstraint=RBIT_RESIZE|RBIT_RX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_MRD_CLEAR_MATCH;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_MRD_REGEX_REPLACE;
-	Control.iConstraint=RBIT_RESIZE|RBIT_RX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_MRD_CLEAR_REPLACE;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_MASSRENAME_FILELISTVIEW;
-	Control.iConstraint=RBIT_RESIZE|RBIT_RX|RBIT_RY;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_MRD_BUTTON_APPLY;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
-	ControlList.push_back(Control);
-
-	Control.iID=IDOK;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
-	ControlList.push_back(Control);
-
-	Control.iID=IDCANCEL;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_GRIPPER;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
-	ControlList.push_back(Control);
+	ControlList.push_back(CResizableControl(IDC_MRD_GROUPBOX,RBIT_RESIZE|RBIT_RX));
+	ControlList.push_back(CResizableControl(IDC_MRD_STANDARD_TARGET,RBIT_RESIZE|RBIT_RX));
+	ControlList.push_back(CResizableControl(IDC_MRD_CLEAR_STANDARD,RBIT_MOVE|RBIT_MX));
+	ControlList.push_back(CResizableControl(IDC_MRD_REGEX_MATCH,RBIT_RESIZE|RBIT_RX));
+	ControlList.push_back(CResizableControl(IDC_MRD_CLEAR_MATCH,RBIT_MOVE|RBIT_MX));
+	ControlList.push_back(CResizableControl(IDC_MRD_REGEX_REPLACE,RBIT_RESIZE|RBIT_RX));
+	ControlList.push_back(CResizableControl(IDC_MRD_CLEAR_REPLACE,RBIT_MOVE|RBIT_MX));
+	ControlList.push_back(CResizableControl(IDC_MASSRENAME_FILELISTVIEW,RBIT_RESIZE|RBIT_RX|RBIT_RY));
+	ControlList.push_back(CResizableControl(IDC_MRD_BUTTON_APPLY,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	ControlList.push_back(CResizableControl(IDOK,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	ControlList.push_back(CResizableControl(IDCANCEL,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	ControlList.push_back(CResizableControl(IDC_GRIPPER,RBIT_MOVE|RBIT_MX|RBIT_MY));
 }
 
 BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)

@@ -217,58 +217,19 @@ BOOL CSearchDialog::OnInitDialog()
 
 void CSearchDialog::GetResizeInformation(int &dsc,std::list<CResizableControl> &ControlList)
 {
-	CResizableControl Control;
-	Control.iID=IDC_COMBO_NAME;
-	Control.iConstraint=RBIT_RESIZE|RBIT_RX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_COMBO_DIRECTORY;
-	Control.iConstraint=RBIT_RESIZE|RBIT_RX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_BUTTON_DIRECTORY;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_BUTTON_FILE_CLEAR_HISTORY;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_BUTTON_DIR_CLEAR_HISTORY;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_LISTVIEW_SEARCHRESULTS;
-	Control.iConstraint=RBIT_RESIZE|RBIT_RX|RBIT_RY;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_STATIC_STATUSLABEL;
-	Control.iConstraint=RBIT_MOVE|RBIT_MY;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_STATIC_STATUS;
-	Control.iConstraint=RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_STATIC_ETCHEDHORZ;
-	Control.iConstraint=RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_BUTTON_HIDE;
-	Control.iConstraint=RBIT_MOVE|RBIT_MY;
-	ControlList.push_back(Control);
-
-	Control.iID=IDSEARCH;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_BUTTON_EXIT;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_GRIPPER;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
-	ControlList.push_back(Control);
+	ControlList.push_back(CResizableControl(IDC_COMBO_NAME,RBIT_RESIZE|RBIT_RX));
+	ControlList.push_back(CResizableControl(IDC_COMBO_DIRECTORY,RBIT_RESIZE|RBIT_RX));
+	ControlList.push_back(CResizableControl(IDC_BUTTON_DIRECTORY,RBIT_MOVE|RBIT_MX));
+	ControlList.push_back(CResizableControl(IDC_BUTTON_FILE_CLEAR_HISTORY,RBIT_MOVE|RBIT_MX));
+	ControlList.push_back(CResizableControl(IDC_BUTTON_DIR_CLEAR_HISTORY,RBIT_MOVE|RBIT_MX));
+	ControlList.push_back(CResizableControl(IDC_LISTVIEW_SEARCHRESULTS,RBIT_RESIZE|RBIT_RX|RBIT_RY));
+	ControlList.push_back(CResizableControl(IDC_STATIC_STATUSLABEL,RBIT_MOVE|RBIT_MY));
+	ControlList.push_back(CResizableControl(IDC_STATIC_STATUS,RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX));
+	ControlList.push_back(CResizableControl(IDC_STATIC_ETCHEDHORZ,RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX));
+	ControlList.push_back(CResizableControl(IDC_BUTTON_HIDE,RBIT_MOVE|RBIT_MY));
+	ControlList.push_back(CResizableControl(IDSEARCH,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	ControlList.push_back(CResizableControl(IDC_BUTTON_EXIT,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	ControlList.push_back(CResizableControl(IDC_GRIPPER,RBIT_MOVE|RBIT_MX|RBIT_MY));
 }
 
 BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)

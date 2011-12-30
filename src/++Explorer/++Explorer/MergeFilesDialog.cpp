@@ -152,54 +152,18 @@ BOOL CMergeFilesDialog::OnInitDialog()
 
 void CMergeFilesDialog::GetResizeInformation(int &dsc,std::list<CResizableControl> &ControlList)
 {
-	CResizableControl Control;
-	Control.iID=IDC_MERGE_LISTVIEW;
-	Control.iConstraint=RBIT_RESIZE|RBIT_RX|RBIT_RY;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_MERGE_BUTTON_MOVEUP;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_MERGE_BUTTON_MOVEDOWN;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_MERGE_STATIC_OUTPUT;
-	Control.iConstraint=RBIT_MOVE|RBIT_MY;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_MERGE_EDIT_FILENAME;
-	Control.iConstraint=RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_MERGE_BUTTON_OUTPUT;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_MERGE_PROGRESS;
-	Control.iConstraint=RBIT_MOVE|RBIT_MY;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_MERGE_PROGRESS;
-	Control.iConstraint=RBIT_RESIZE|RBIT_RX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_MERGE_STATIC_ETCHED;
-	Control.iConstraint=RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDOK;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
-	ControlList.push_back(Control);
-
-	Control.iID=IDCANCEL;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_GRIPPER;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
-	ControlList.push_back(Control);
+	ControlList.push_back(CResizableControl(IDC_MERGE_LISTVIEW,RBIT_RESIZE|RBIT_RX|RBIT_RY));
+	ControlList.push_back(CResizableControl(IDC_MERGE_BUTTON_MOVEUP,RBIT_MOVE|RBIT_MX));
+	ControlList.push_back(CResizableControl(IDC_MERGE_BUTTON_MOVEDOWN,RBIT_MOVE|RBIT_MX));
+	ControlList.push_back(CResizableControl(IDC_MERGE_STATIC_OUTPUT,RBIT_MOVE|RBIT_MY));
+	ControlList.push_back(CResizableControl(IDC_MERGE_EDIT_FILENAME,RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX));
+	ControlList.push_back(CResizableControl(IDC_MERGE_BUTTON_OUTPUT,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	ControlList.push_back(CResizableControl(IDC_MERGE_PROGRESS,RBIT_MOVE|RBIT_MY));
+	ControlList.push_back(CResizableControl(IDC_MERGE_PROGRESS,RBIT_RESIZE|RBIT_RX));
+	ControlList.push_back(CResizableControl(IDC_MERGE_STATIC_ETCHED,RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX));
+	ControlList.push_back(CResizableControl(IDOK,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	ControlList.push_back(CResizableControl(IDCANCEL,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	ControlList.push_back(CResizableControl(IDC_GRIPPER,RBIT_MOVE|RBIT_MX|RBIT_MY));
 }
 
 BOOL CMergeFilesDialog::OnCommand(WPARAM wParam,LPARAM lParam)

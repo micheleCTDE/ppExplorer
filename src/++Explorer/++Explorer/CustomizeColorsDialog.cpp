@@ -69,42 +69,15 @@ BOOL CCustomizeColorsDialog::OnInitDialog()
 
 void CCustomizeColorsDialog::GetResizeInformation(int &dsc,std::list<CResizableControl> &ControlList)
 {
-	CResizableControl Control;
-	Control.iID=IDC_LISTVIEW_COLORRULES;
-	Control.iConstraint=RBIT_RESIZE|RBIT_RX|RBIT_RY;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_BUTTON_DELETE;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_BUTTON_MOVEDOWN;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_BUTTON_MOVEUP;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_BUTTON_EDIT;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_BUTTON_NEW;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDOK;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
-	ControlList.push_back(Control);
-
-	Control.iID=IDCANCEL;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_GRIPPER;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
-	ControlList.push_back(Control);
+	ControlList.push_back(CResizableControl(IDC_LISTVIEW_COLORRULES,RBIT_RESIZE|RBIT_RX|RBIT_RY));
+	ControlList.push_back(CResizableControl(IDC_BUTTON_DELETE,RBIT_MOVE|RBIT_MX));
+	ControlList.push_back(CResizableControl(IDC_BUTTON_MOVEDOWN,RBIT_MOVE|RBIT_MX));
+	ControlList.push_back(CResizableControl(IDC_BUTTON_MOVEUP,RBIT_MOVE|RBIT_MX));
+	ControlList.push_back(CResizableControl(IDC_BUTTON_EDIT,RBIT_MOVE|RBIT_MX));
+	ControlList.push_back(CResizableControl(IDC_BUTTON_NEW,RBIT_MOVE|RBIT_MX));
+	ControlList.push_back(CResizableControl(IDOK,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	ControlList.push_back(CResizableControl(IDCANCEL,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	ControlList.push_back(CResizableControl(IDC_GRIPPER,RBIT_MOVE|RBIT_MX|RBIT_MY));
 }
 
 void CCustomizeColorsDialog::InsertColorRuleIntoListView(HWND hListView,const ColorRule_t &ColorRule,int iIndex)

@@ -22,7 +22,6 @@ struct CResizableControl
 	int	iRXMargin;
 	int	iRYMargin;
 
-	CResizableControl() {}
 	CResizableControl(int ID, int Constraint);
 };
 

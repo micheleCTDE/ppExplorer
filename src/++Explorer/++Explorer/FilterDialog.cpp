@@ -84,26 +84,11 @@ void CFilterDialog::GetResizeInformation(int &dsc,std::list<CResizableControl> &
 {
 	dsc=RBIT_DLG_Y;
 
-	CResizableControl Control;
-	Control.iID=IDC_FILTER_COMBOBOX;
-	Control.iConstraint=RBIT_RESIZE|RBIT_RX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_FILTER_CLEAR_HISTORY;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX;
-	ControlList.push_back(Control);
-
-	Control.iID=IDOK;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
-	ControlList.push_back(Control);
-
-	Control.iID=IDCANCEL;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
-	ControlList.push_back(Control);
-
-	Control.iID=IDC_GRIPPER;
-	Control.iConstraint=RBIT_MOVE|RBIT_MX|RBIT_MY;
-	ControlList.push_back(Control);
+	ControlList.push_back(CResizableControl(IDC_FILTER_COMBOBOX,RBIT_RESIZE|RBIT_RX));
+	ControlList.push_back(CResizableControl(IDC_FILTER_CLEAR_HISTORY,RBIT_MOVE|RBIT_MX));
+	ControlList.push_back(CResizableControl(IDOK,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	ControlList.push_back(CResizableControl(IDCANCEL,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	ControlList.push_back(CResizableControl(IDC_GRIPPER,RBIT_MOVE|RBIT_MX|RBIT_MY));
 }
 
 BOOL CFilterDialog::OnCommand(WPARAM wParam,LPARAM lParam)
