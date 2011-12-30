@@ -57,11 +57,11 @@ INT_PTR CALLBACK Explorerplusplus::OrganizeBookmarks(HWND hDlg,UINT uMsg,WPARAM 
 					break;
 
 				case IDM_BOOKMARK_OPEN:
-					OnOrganizeBookmarksOpen(hDlg,FALSE);
+					OnOrganizeBookmarksOpen(hDlg,false);
 					break;
 
 				case IDM_BOOKMARK_OPENINNEWTAB:
-					OnOrganizeBookmarksOpen(hDlg,TRUE);
+					OnOrganizeBookmarksOpen(hDlg,true);
 					break;
 
 				case IDM_BOOKMARK_DELETE:
@@ -328,26 +328,22 @@ void Explorerplusplus::OnOrganizeBookmarksDoubleClick(HWND hDlg,LPARAM lParam)
 
 	/* If this is a folder, open it; if it is a bookmark,
 	open the directory within the main window. */
-	if(pnmItem->iItem != -1)
+	if (pnmItem->iItem!=-1)
 	{
-		lvItem.mask		= LVIF_PARAM;
-		lvItem.iItem	= pnmItem->iItem;
-		lvItem.iSubItem	= 0;
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=pnmItem->iItem;
+		lvItem.iSubItem=0;
 		ListView_GetItem(hBookmarks,&lvItem);
-
 		m_Bookmark.RetrieveBookmark((void *)lvItem.lParam,&Bookmark);
-
-		if(Bookmark.Type == BOOKMARK_TYPE_FOLDER)
+		if (Bookmark.Type==BOOKMARK_TYPE_FOLDER)
 		{
 			ListView_DeleteAllItems(hBookmarks);
-
 			if (m_Bookmark.GetChild(&Bookmark,&Child))
 				InsertBookmarksIntoListView(hBookmarks,&Child);
-
 			/* ...now, track the item in the treeview. */
 			OrganizeBookmarksTrackInTreeView(hDlg,Bookmark.pHandle);
 		}
-		else if (Bookmark.Type == BOOKMARK_TYPE_BOOKMARK)
+		else if (Bookmark.Type==BOOKMARK_TYPE_BOOKMARK)
 		{
 			BrowseFolder(Bookmark.szLocation,SBSP_SAMEBROWSER);
 			EndDialog(hDlg,1);
@@ -554,40 +550,28 @@ void Explorerplusplus::OnOrganizeBookmarksShowOnToolbar(HWND hDlg)
 	}
 }
 
-void Explorerplusplus::OnOrganizeBookmarksOpen(HWND hDlg,BOOL bOpenInNewTab)
+void Explorerplusplus::OnOrganizeBookmarksOpen(HWND hDlg,bool bOpenInNewTab)
 {
-	HWND			hBookmarks;
-	LVITEM			lvItem;
-	Bookmark_t		Bookmark;
-	Bookmark_t		Child;
-
-	hBookmarks = GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
-
-	/* If this is a folder, open it; if it is a bookmark,
-	open the directory within the main window. */
-	if(g_iMenuItem != -1)
+	LVITEM lvItem;
+	HWND hBookmarks=GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
+	if (g_iMenuItem!=-1)
 	{
-		lvItem.mask		= LVIF_PARAM;
-		lvItem.iItem	= g_iMenuItem;
-		lvItem.iSubItem	= 0;
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=g_iMenuItem;
+		lvItem.iSubItem=0;
 		ListView_GetItem(hBookmarks,&lvItem);
-
+		Bookmark_t Bookmark;
 		m_Bookmark.RetrieveBookmark((void *)lvItem.lParam,&Bookmark);
-
-		if(Bookmark.Type == BOOKMARK_TYPE_FOLDER)
+		if (Bookmark.Type==BOOKMARK_TYPE_FOLDER)
 		{
 			ListView_DeleteAllItems(hBookmarks);
-
+			Bookmark_t Child;
 			if (m_Bookmark.GetChild(&Bookmark,&Child))
 				InsertBookmarksIntoListView(hBookmarks,&Child);
 		}
-		else if(Bookmark.Type == BOOKMARK_TYPE_BOOKMARK)
+		else if (Bookmark.Type==BOOKMARK_TYPE_BOOKMARK)
 		{
-			if(bOpenInNewTab)
-				BrowseFolder(Bookmark.szLocation,SBSP_SAMEBROWSER,TRUE,TRUE,FALSE);
-			else
-				BrowseFolder(Bookmark.szLocation,SBSP_SAMEBROWSER);
-
+			BrowseFolder(Bookmark.szLocation,SBSP_SAMEBROWSER,bOpenInNewTab,true,false);
 			EndDialog(hDlg,1);
 		}
 	}
@@ -596,10 +580,8 @@ void Explorerplusplus::OnOrganizeBookmarksOpen(HWND hDlg,BOOL bOpenInNewTab)
 void Explorerplusplus::OrganizeBookmarksSaveState(HWND hDlg)
 {
 	RECT rcTemp;
-
 	GetWindowRect(hDlg,&rcTemp);
-	m_ptOrganizeBookmarks.x = rcTemp.left;
-	m_ptOrganizeBookmarks.y = rcTemp.top;
-
-	m_bOrganizeBookmarksDlgStateSaved = TRUE;
+	m_ptOrganizeBookmarks.x=rcTemp.left;
+	m_ptOrganizeBookmarks.y=rcTemp.top;
+	m_bOrganizeBookmarksDlgStateSaved=TRUE;
 }

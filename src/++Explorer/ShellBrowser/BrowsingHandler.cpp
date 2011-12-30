@@ -1,34 +1,9 @@
-/******************************************************************
- *
- * Project: ShellBrowser
- * File: BrowsingHandler.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles the browsing of directories.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "ShellBrowser.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
 
-
-HRESULT CShellBrowser::BrowseFolder(TCHAR *szPath,UINT wFlags)
-{
-	LPITEMIDLIST pidlDirectory;
-	HRESULT hr=GetIdlFromParsingName(szPath,&pidlDirectory);
-	if (SUCCEEDED(hr))
-	{
-		hr=BrowseFolder(pidlDirectory,wFlags);
-		CoTaskMemFree(pidlDirectory);
-	}
-	return hr;
-}
 
 HRESULT CShellBrowser::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 {

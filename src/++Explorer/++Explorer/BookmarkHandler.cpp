@@ -1,18 +1,3 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: BookmarkHandler.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles tasks associated with bookmarks,
- * such as creating a bookmarks menu, and
- * adding bookmarks to a toolbar.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "++Explorer.h"
 #include "../Helper/ShellHelper.h"
@@ -52,19 +37,13 @@ LRESULT CALLBACK Explorerplusplus::BookmarksToolbarSubclass(HWND hwnd,UINT uMsg,
 			ptCursor.y = GET_Y_LPARAM(dwPos);
 			MapWindowPoints(HWND_DESKTOP,m_hBookmarksToolbar,&ptCursor,1);
 
-			iIndex = (int)SendMessage(m_hBookmarksToolbar,TB_HITTEST,0,(LPARAM)&ptCursor);
-
-			if(iIndex >= 0)
+			iIndex=(int)SendMessage(m_hBookmarksToolbar,TB_HITTEST,0,(LPARAM)&ptCursor);
+			if (iIndex>=0)
 			{
 				SendMessage(m_hBookmarksToolbar,TB_GETBUTTON,iIndex,(LPARAM)&tbButton);
-
 				m_Bookmark.RetrieveBookmark((void *)tbButton.dwData,&Bookmark);
-
-				/* If this is a bookmark, open it in a new tab. */
-				if(Bookmark.Type == BOOKMARK_TYPE_BOOKMARK)
-				{
-					ExpandAndBrowsePath(Bookmark.szLocation,TRUE,TRUE);
-				}
+				if (Bookmark.Type==BOOKMARK_TYPE_BOOKMARK)
+					ExpandAndBrowsePath(Bookmark.szLocation,true,true);
 			}
 		}
 		break;
@@ -502,8 +481,7 @@ int Explorerplusplus::GenerateUniqueBookmarkToolbarId(void)
 		return -1;
 }
 
-void Explorerplusplus::GetBookmarkMenuItemDirectory(HMENU hMenu,
-int iBookmarkId,TCHAR *szDirectory,UINT uBufSize)
+void Explorerplusplus::GetBookmarkMenuItemDirectory(HMENU hMenu,int iBookmarkId,TCHAR *szDirectory,UINT uBufSize)
 {
 	MENUITEMINFO		mii;
 	Bookmark_t			Bookmark;
@@ -520,27 +498,16 @@ int iBookmarkId,TCHAR *szDirectory,UINT uBufSize)
 	StringCchCopy(szDirectory,uBufSize,Bookmark.szLocation);
 }
 
-void Explorerplusplus::BookmarkToolbarOpenItem(int iItem,BOOL bOpenInNewTab)
+void Explorerplusplus::BookmarkToolbarOpenItem(int iItem,bool bOpenInNewTab)
 {
-	Bookmark_t	Bookmark;
-	TBBUTTON	tbButton;
-
-	if(iItem != -1)
+	if (iItem!=-1)
 	{
+		Bookmark_t Bookmark;
+		TBBUTTON tbButton;
 		SendMessage(m_hBookmarksToolbar,TB_GETBUTTON,iItem,(LPARAM)&tbButton);
-
-		m_Bookmark.RetrieveBookmark((void *)tbButton.dwData,&Bookmark);
-
-		/* If the toolbar item is a bookmark, simply navigate
-		to its directory. If it's a folder, open a menu with
-		its sub-items on. */
-		if(Bookmark.Type == BOOKMARK_TYPE_BOOKMARK)
-		{
-			if(bOpenInNewTab)
-				BrowseFolder(Bookmark.szLocation,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
-			else
-				BrowseFolder(Bookmark.szLocation,SBSP_ABSOLUTE);
-		}
+		m_Bookmark.RetrieveBookmark((void*)tbButton.dwData,&Bookmark);
+		if (Bookmark.Type==BOOKMARK_TYPE_BOOKMARK)
+			BrowseFolder(Bookmark.szLocation,SBSP_ABSOLUTE,bOpenInNewTab,true,false);
 	}
 }
 
@@ -698,16 +665,11 @@ void Explorerplusplus::RemoveAllItemFromBookmarksToolbar()
 	UpdateToolbarBandSizing(m_hMainRebar,m_hBookmarksToolbar);
 }
 
-HRESULT Explorerplusplus::ExpandAndBrowsePath(TCHAR *szPath)
-{
-	return ExpandAndBrowsePath(szPath,FALSE,FALSE);
-}
-
-HRESULT Explorerplusplus::ExpandAndBrowsePath(TCHAR *szPath,BOOL bOpenInNewTab,BOOL bSwitchToNewTab)
+HRESULT Explorerplusplus::ExpandAndBrowsePath(TCHAR *szPath,bool bOpenInNewTab,bool bSwitchToNewTab)
 {
 	TCHAR szExpandedPath[MAX_PATH];
 	MyExpandEnvironmentStrings(szPath,szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
-	return BrowseFolder(szExpandedPath,SBSP_ABSOLUTE,bOpenInNewTab,bSwitchToNewTab,FALSE);
+	return BrowseFolder(szExpandedPath,SBSP_ABSOLUTE,bOpenInNewTab,bSwitchToNewTab,false);
 }
 
 BOOL Explorerplusplus::DeleteBookmarkSafe(HWND hwnd,void *pBookmarkHandle)
@@ -742,30 +704,22 @@ void Explorerplusplus::OnBookmarksToolbarCommand(WPARAM wParam,LPARAM lParam)
 		Bookmark_t	Bookmark;
 		m_Bookmark.RetrieveBookmark((void *)tbButton.dwData,&Bookmark);
 
-		/* If the toolbar item is a bookmark, simply navigate to its directory. If it's a folder, open a menu with
-		its sub-items on. */
 		if (Bookmark.Type==BOOKMARK_TYPE_BOOKMARK)
-		{
-			ExpandAndBrowsePath(Bookmark.szLocation);
-		}
+			ExpandAndBrowsePath(Bookmark.szLocation,false,false);
 		else
 		{
 			HMENU hMenu=CreatePopupMenu();
 			MENUINFO mi;
-			mi.cbSize =sizeof(MENUINFO);
-			mi.fMask  =MIM_STYLE;
+			mi.cbSize=sizeof(MENUINFO);
+			mi.fMask=MIM_STYLE;
 			mi.dwStyle=MNS_NOTIFYBYPOS;
 			SetMenuInfo(hMenu,&mi);
 
 			Bookmark_t ChildBookmark;
 			if (m_Bookmark.GetChild(&Bookmark,&ChildBookmark))
-			{
 				InsertBookmarksIntoMenuInternal(hMenu,&ChildBookmark,0,MENU_BOOKMARK_STARTID);
-			}
 			else
-			{
 				InsertBookmarksIntoMenuInternal(hMenu,NULL,0,MENU_BOOKMARK_STARTID);
-			}
 
 			RECT rc;
 			SendMessage(m_hBookmarksToolbar,TB_GETITEMRECT,iIndex,(LPARAM)&rc);

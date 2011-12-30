@@ -115,27 +115,22 @@ void Explorerplusplus::HandleCustomMenuItem(LPITEMIDLIST pidlParent,
 			{
 				LPITEMIDLIST pidlComplete;
 				TCHAR szParsingPath[MAX_PATH];
-				BOOL bOpenInNewTab;
-
-				if(pidlItemList.size() != 0)
+				bool bOpenInNewTab;
+				if (pidlItemList.size()!=0)
 				{
 					std::vector<LPITEMIDLIST> pidlItemVector(pidlItemList.begin(),pidlItemList.end());
-					pidlComplete = ILCombine(pidlParent,pidlItemVector[0]);
-
-					bOpenInNewTab = FALSE;
+					pidlComplete=ILCombine(pidlParent,pidlItemVector[0]);
+					bOpenInNewTab=false;
 				}
 				else
 				{
-					pidlComplete = ILClone(pidlParent);
-
-					bOpenInNewTab = TRUE;
+					pidlComplete=ILClone(pidlParent);
+					bOpenInNewTab=true;
 				}
 
 				GetDisplayName(pidlComplete,szParsingPath,SHGDN_FORPARSING);
-				BrowseFolder(szParsingPath,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
-
-				m_bTreeViewOpenInNewTab = TRUE;
-
+				BrowseFolder(szParsingPath,SBSP_ABSOLUTE,true,true,false);
+				m_bTreeViewOpenInNewTab=TRUE;
 				CoTaskMemFree(pidlComplete);
 			}
 			break;

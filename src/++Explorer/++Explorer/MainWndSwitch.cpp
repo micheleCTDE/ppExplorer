@@ -144,7 +144,7 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 			{
 				COPYDATASTRUCT *pcds=(COPYDATASTRUCT*)lParam;
 				if (pcds->lpData!=NULL)
-					BrowseFolder((TCHAR *)pcds->lpData,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
+					BrowseFolder((TCHAR *)pcds->lpData,SBSP_ABSOLUTE,true,true,false);
 				else
 					CreateNewDefaultTab();
 			}
@@ -207,7 +207,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 	{
 		TCHAR szDirectory[MAX_PATH];
 		GetBookmarkMenuItemDirectory(m_hBookmarksMenu,LOWORD(wParam),szDirectory,SIZEOF_ARRAY(szDirectory));
-		ExpandAndBrowsePath(szDirectory);
+		ExpandAndBrowsePath(szDirectory,false,false);
 	}
 	else if (!HIWORD(wParam) && LOWORD(wParam)>=MENU_HEADER_STARTID && LOWORD(wParam)<=MENU_HEADER_ENDID)
 	{
@@ -610,12 +610,12 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDM_GO_BACK:
 		case TOOLBAR_BACK:
-			OnBrowseBack();
+			BrowseFolder(EMPTY_STRING,SBSP_NAVIGATEBACK|SBSP_SAMEBROWSER);
 		break;
 
 		case IDM_GO_FORWARD:
 		case TOOLBAR_FORWARD:
-			OnBrowseForward();
+			BrowseFolder(EMPTY_STRING,SBSP_NAVIGATEFORWARD|SBSP_SAMEBROWSER);
 		break;
 
 		case IDM_GO_CONTROLPANEL:
@@ -734,11 +734,11 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		break;
 
 		case IDM_BT_OPEN:
-			BookmarkToolbarOpenItem(m_iSelectedRClick,FALSE);
+			BookmarkToolbarOpenItem(m_iSelectedRClick,false);
 		break;
 
 		case IDM_BT_OPENINNEWTAB:
-			BookmarkToolbarOpenItem(m_iSelectedRClick,TRUE);
+			BookmarkToolbarOpenItem(m_iSelectedRClick,true);
 		break;
 
 		case IDM_BT_DELETE:

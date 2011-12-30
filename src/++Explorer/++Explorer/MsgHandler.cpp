@@ -299,9 +299,7 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bO
 	if (SUCCEEDED(hr))
 	{
 		if ((uAttributes & SFGAO_FOLDER) && !(uAttributes & SFGAO_STREAM) && !bControlPanelParent)
-		{
-			OpenFolderItem(pidlItem,bOpenInNewTab,bOpenInNewWindow);
-		}
+			BrowseFolder(pidlItem,SBSP_SAMEBROWSER,bOpenInNewTab,false,bOpenInNewWindow);
 		else if(uAttributes & SFGAO_LINK && !bControlPanelParent)
 		{
 			/* This item is a shortcut. */
@@ -330,15 +328,9 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bO
 						if (SUCCEEDED(hr))
 						{
 							if (!(uAttributes & SFGAO_STREAM))
-							{
-								// Link to folder
-								OpenFolderItem(pidlTarget,bOpenInNewTab,bOpenInNewWindow);
-							}
+								BrowseFolder(pidlTarget,SBSP_SAMEBROWSER,bOpenInNewTab,false,bOpenInNewWindow);		// Link to folder
 							else
-							{
-								// Link to zip file
-								OpenFileItem(pidlTarget,EMPTY_STRING);
-							}
+								OpenFileItem(pidlTarget,EMPTY_STRING);	// Link to zip file
 							CoTaskMemFree(pidlTarget);
 						}
 					}
@@ -373,16 +365,6 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bO
 		else
 			OpenFileItem(pidlItem,EMPTY_STRING);
 	}
-}
-
-void Explorerplusplus::OpenFolderItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bOpenInNewWindow)
-{
-	if(bOpenInNewWindow)
-		BrowseFolder(pidlItem,SBSP_SAMEBROWSER,FALSE,FALSE,TRUE);
-	else if(bOpenInNewTab)
-		BrowseFolder(pidlItem,SBSP_SAMEBROWSER,TRUE,FALSE,FALSE);
-	else
-		BrowseFolder(pidlItem,SBSP_SAMEBROWSER);
 }
 
 void Explorerplusplus::OpenFileItem(LPITEMIDLIST pidlItem,TCHAR *szParameters)
@@ -879,12 +861,7 @@ void Explorerplusplus::SetGoMenuName(HMENU hMenu,UINT uMenuID,UINT csidl)
 	}
 }
 
-HRESULT Explorerplusplus::BrowseFolder(const TCHAR *szPath,UINT wFlags)
-{
-	return BrowseFolder(szPath,wFlags,FALSE,FALSE,FALSE);
-}
-
-HRESULT Explorerplusplus::BrowseFolder(const TCHAR *szPath,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow)
+HRESULT Explorerplusplus::BrowseFolder(const TCHAR *szPath,UINT wFlags,bool bOpenInNewTab,bool bSwitchToNewTab,bool bOpenInNewWindow)
 {
 	// Doesn't matter if we can't get the pidl here, as some paths will be relative, or will be filled by the shellbrowser
 	LPITEMIDLIST pidl=NULL;
@@ -895,32 +872,20 @@ HRESULT Explorerplusplus::BrowseFolder(const TCHAR *szPath,UINT wFlags,BOOL bOpe
 	return hr;
 }
 
-HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
-{
-	HRESULT hr=m_pActiveShellBrowser->BrowseFolder(pidlDirectory,wFlags);
-	if (SUCCEEDED(hr))
-		OnDirChanged(m_iCurrTabId);
-	return hr;
-}
-
-HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow)
+HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,bool bOpenInNewTab,bool bSwitchToNewTab,bool bOpenInNewWindow)
 {
 	HRESULT hr=E_FAIL;
 	int iTabObjectIndex=-1;
 	if (bOpenInNewWindow)
 	{
-		/* Create a new instance of this program, with the
-		specified path as an argument. */
-		SHELLEXECUTEINFO sei;
+		/* Create a new instance of this program, with the specified path as an argument. */
 		TCHAR szCurrentProcess[MAX_PATH];
-		TCHAR szPath[MAX_PATH];
-		TCHAR szParameters[512];
-
 		GetCurrentProcessImageName(szCurrentProcess,SIZEOF_ARRAY(szCurrentProcess));
-
+		TCHAR szPath[MAX_PATH];
 		GetDisplayName(pidlDirectory,szPath,SHGDN_FORPARSING);
+		TCHAR szParameters[512];
 		StringCchPrintf(szParameters,SIZEOF_ARRAY(szParameters),_T("\"%s\""),szPath);
-
+		SHELLEXECUTEINFO sei;
 		sei.cbSize=sizeof(sei);
 		sei.fMask=SEE_MASK_DEFAULT;
 		sei.lpVerb=_T("open");
@@ -1044,12 +1009,12 @@ void Explorerplusplus::OnAppCommand(WPARAM wParam,LPARAM lParam)
 	case APPCOMMAND_BROWSER_BACKWARD:
 		// This will cancel any menu that may be shown at the moment
 		SendMessage(m_hContainer,WM_CANCELMODE,0,0);
-		OnBrowseBack();
+		BrowseFolder(EMPTY_STRING,SBSP_NAVIGATEBACK|SBSP_SAMEBROWSER);
 		break;
 
 	case APPCOMMAND_BROWSER_FORWARD:
 		SendMessage(m_hContainer,WM_CANCELMODE,0,0);
-		OnBrowseForward();
+		BrowseFolder(EMPTY_STRING,SBSP_NAVIGATEFORWARD|SBSP_SAMEBROWSER);
 		break;
 
 	case APPCOMMAND_BROWSER_REFRESH:
@@ -1078,16 +1043,6 @@ void Explorerplusplus::OnAppCommand(WPARAM wParam,LPARAM lParam)
 		m_FileActionHandler.Undo();
 		break;
 	}
-}
-
-void Explorerplusplus::OnBrowseBack(void)
-{
-	BrowseFolder(EMPTY_STRING,SBSP_NAVIGATEBACK|SBSP_SAMEBROWSER);
-}
-
-void Explorerplusplus::OnBrowseForward(void)
-{
-	BrowseFolder(EMPTY_STRING,SBSP_NAVIGATEFORWARD|SBSP_SAMEBROWSER);
 }
 
 void Explorerplusplus::OnRefresh(void)

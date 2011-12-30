@@ -589,12 +589,12 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 			if (m_zDeltaTotal<0)
 			{
 				for(int i = 0;i < abs(m_zDeltaTotal / WHEEL_DELTA);i++)
-					OnBrowseBack();
+					BrowseFolder(EMPTY_STRING,SBSP_NAVIGATEBACK|SBSP_SAMEBROWSER);
 			}
 			else
 			{
 				for(int i = 0;i < abs(m_zDeltaTotal / WHEEL_DELTA);i++)
-					OnBrowseForward();
+					BrowseFolder(EMPTY_STRING,SBSP_NAVIGATEFORWARD|SBSP_SAMEBROWSER);
 			}
 		}
 		else if(GetKeyState(VK_MENU) & 0x80)
@@ -678,30 +678,22 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 void Explorerplusplus::DuplicateTab(int iTabInternal)
 {
 	TCHAR szTabDirectory[MAX_PATH];
-
-	m_pShellBrowser[iTabInternal]->QueryCurrentDirectory(SIZEOF_ARRAY(szTabDirectory),
-		szTabDirectory);
-
-	BrowseFolder(szTabDirectory,SBSP_ABSOLUTE,TRUE,FALSE,FALSE);
+	m_pShellBrowser[iTabInternal]->QueryCurrentDirectory(SIZEOF_ARRAY(szTabDirectory),szTabDirectory);
+	BrowseFolder(szTabDirectory,SBSP_ABSOLUTE,true,false,false);
 }
 
 void Explorerplusplus::OpenParentInNewTab(const int iTab)
 {
 	TCITEM tcItem;
-	tcItem.mask = TCIF_PARAM;
+	tcItem.mask=TCIF_PARAM;
 	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
-
-	LPITEMIDLIST pidlCurrent = m_pShellBrowser[static_cast<int>(tcItem.lParam)]->QueryCurrentDirectoryIdl();
-
-	LPITEMIDLIST pidlParent = NULL;
-	HRESULT hr = GetVirtualParentPath(pidlCurrent,&pidlParent);
-
-	if(SUCCEEDED(hr))
+	LPITEMIDLIST pidlCurrent=m_pShellBrowser[(int)(tcItem.lParam)]->QueryCurrentDirectoryIdl();
+	LPITEMIDLIST pidlParent=NULL;
+	if (SUCCEEDED(GetVirtualParentPath(pidlCurrent,&pidlParent)))
 	{
-		BrowseFolder(pidlParent,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
+		BrowseFolder(pidlParent,SBSP_ABSOLUTE,true,true,false);
 		CoTaskMemFree(pidlParent);
 	}
-
 	CoTaskMemFree(pidlCurrent);
 }
 
@@ -711,7 +703,7 @@ void Explorerplusplus::ReopenClosedTab(void)
 	{
 		ClosedTabInfo_t closedTab=m_ClosedTabs.top();
 		m_ClosedTabs.pop();
-		BrowseFolder(closedTab.szDirectory,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
+		BrowseFolder(closedTab.szDirectory,SBSP_ABSOLUTE,true,true,false);
 	}
 	if (m_ClosedTabs.size()==0)
 		SetMenuItem_Enable(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,FALSE);
@@ -721,7 +713,7 @@ void Explorerplusplus::CreateNewDefaultTab(void)
 {
 	HTREEITEM hItem=m_pMyTreeView->GetRoot();
 	LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(hItem);
-	BrowseFolder(pidl,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
+	BrowseFolder(pidl,SBSP_ABSOLUTE,true,true,false);
 	CoTaskMemFree(pidl);
 }
 

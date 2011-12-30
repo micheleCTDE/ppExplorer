@@ -216,8 +216,7 @@ public:
 	ULONG __stdcall		Release(void);
 
 	/* Navigation. */
-	HRESULT				BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags);
-	HRESULT				BrowseFolder(TCHAR *szPath,UINT wFlags);
+	HRESULT	BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags);
 
 	/* Drag and Drop. */
 	void				DragStarted(int iFirstItem,POINT *ptCursor);

@@ -560,10 +560,10 @@ void CSearchDialog::AddMenuEntries(LPITEMIDLIST pidlParent,const std::list<LPITE
 	InsertMenuItem(hMenu,1,TRUE,&mii);
 }
 
-BOOL CSearchDialog::HandleShellMenuItem(LPITEMIDLIST pidlParent,
-	const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,TCHAR *szCmd)
+BOOL CSearchDialog::HandleShellMenuItem(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,
+																				TCHAR *szCmd)
 {
-	if(StrCmpI(szCmd,_T("open")) == 0)
+	if (StrCmpI(szCmd,_T("open"))==0)
 	{
 		for each(auto pidlItem in pidlItemList)
 		{
@@ -571,27 +571,22 @@ BOOL CSearchDialog::HandleShellMenuItem(LPITEMIDLIST pidlParent,
 			m_pexpp->OpenItem(pidlComplete,FALSE,FALSE);
 			CoTaskMemFree(pidlComplete);
 		}
-
 		return TRUE;
 	}
-
 	return FALSE;
 }
 
-void CSearchDialog::HandleCustomMenuItem(LPITEMIDLIST pidlParent,
-	const std::list<LPITEMIDLIST> &pidlItemList,int iCmd)
+void CSearchDialog::HandleCustomMenuItem(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,int iCmd)
 {
 	switch(iCmd)
 	{
-	case MENU_ID_OPEN_FILE_LOCATION:
+		case MENU_ID_OPEN_FILE_LOCATION:
 		{
-			m_pexpp->BrowseFolder(pidlParent,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
-
+			m_pexpp->BrowseFolder(pidlParent,SBSP_ABSOLUTE,true,true,false);
 			TCHAR szFilename[MAX_PATH];
 			LPITEMIDLIST pidlComplete = ILCombine(pidlParent,pidlItemList.front());
 			GetDisplayName(pidlComplete,szFilename,SHGDN_INFOLDER|SHGDN_FORPARSING);
 			CoTaskMemFree(pidlComplete);
-
 			m_pexpp->m_pActiveShellBrowser->SelectFiles(szFilename);
 		}
 		break;

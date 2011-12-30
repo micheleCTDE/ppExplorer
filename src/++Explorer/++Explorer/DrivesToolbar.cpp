@@ -53,7 +53,7 @@ LRESULT CALLBACK CDrivesToolbar::DrivesToolbarProc(HWND hwnd,UINT uMsg,WPARAM wP
 				if (SendMessage(m_hToolbar,TB_GETBUTTON,iIndex,(LPARAM)&tbButton))
 				{
 					TCHAR *pszDrivePath=(TCHAR*)tbButton.dwData;
-					m_pexpp->BrowseFolder(pszDrivePath,SBSP_ABSOLUTE,TRUE,TRUE,FALSE);
+					m_pexpp->BrowseFolder(pszDrivePath,SBSP_ABSOLUTE,true,true,false);
 				}
 			}
 		}
@@ -141,13 +141,9 @@ LRESULT CDrivesToolbar::OnCommand(WPARAM wParam,LPARAM lParam)
 			{
 				TCHAR *pszDrivePath=(TCHAR *)tbButton.dwData;
 				if (GetKeyState(VK_CONTROL) & 0x80)
-				{
 					m_pexpp->m_pMyTreeView->ToggleNode(pszDrivePath);
-				}
 				else
-				{
 					m_pexpp->BrowseFolder(pszDrivePath,SBSP_ABSOLUTE);
-				}
 				return TRUE;
 			}
 		}

@@ -274,7 +274,7 @@ void Explorerplusplus::OnListViewMButtonUp(WPARAM wParam,LPARAM lParam)
 							pShellFolder->GetDisplayNameOf(ridl,SHGDN_FORPARSING,&str);
 							StrRetToBuf(&str,ridl,szParsingPath,MAX_PATH);
 							bool bSwitch=(GetKeyState(VK_CONTROL) & 0x80)? true : false;
-							BrowseFolder(szParsingPath,SBSP_ABSOLUTE,TRUE,bSwitch,FALSE);
+							BrowseFolder(szParsingPath,SBSP_ABSOLUTE,true,bSwitch,false);
 						}
 						else if (uAttributes & SFGAO_LINK)
 						{

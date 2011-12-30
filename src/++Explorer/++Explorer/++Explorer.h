@@ -330,18 +330,16 @@ private:
 	void					OnSortByAscending(bool bSortAscending);
 	void					OnPreviousWindow(void);
 	void					OnNextWindow(void);
-	HRESULT				BrowseFolder(const TCHAR *szPath,UINT wFlags);
-	HRESULT				BrowseFolder(const TCHAR *szPath,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow);
-	HRESULT				BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags);
-	HRESULT				BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,BOOL bOpenInNewTab,BOOL bSwitchToNewTab,BOOL bOpenInNewWindow);
+	HRESULT				BrowseFolder(const TCHAR *szPath,UINT wFlags,bool bOpenInNewTab =false,bool bSwitchToNewTab =false,
+														 bool bOpenInNewWindow =false);
+	HRESULT				BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,bool bOpenInNewTab =false,bool bSwitchToNewTab =false,
+														 bool bOpenInNewWindow =false);
 	int						DetermineListViewObjectIndex(HWND hListView);
 	void					OnLockToolbars(void);
 	void					LoadAllSettings(CLoadSave **pLoadSave);
 	void					OnCreateNewFolder(void);
 	void					OnPaste(void);
 	void					OnAppCommand(WPARAM wParam,LPARAM lParam);
-	void					OnBrowseBack(void);
-	void					OnBrowseForward(void);
 	void					OnRefresh(void);
 	void					OnIdaRClick(void);
 	LRESULT				OnCustomDraw(LPARAM lParam);
@@ -546,7 +544,6 @@ private:
 	void					OpenListViewItem(int iItem,bool bOpenInNewTab,bool bOpenInNewWindow);
 	void					OpenItem(TCHAR *szItem,BOOL bOpenInNewTab,BOOL bOpenInNewWindow);
 	void					OpenItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bOpenInNewWindow);
-	void					OpenFolderItem(LPITEMIDLIST pidlItem,BOOL bOpenInNewTab,BOOL bOpenInNewWindow);
 	void					OpenFileItem(LPITEMIDLIST pidlItem,TCHAR *szParameters);
 	HRESULT				OnListViewCopy(BOOL bCopy);
 	HRESULT				ProcessShellMenuCommand(IContextMenu *pContextMenu,UINT CmdIDOffset,UINT iStartOffset);
@@ -600,7 +597,7 @@ private:
 	void					OnOrganizeBookmarksTvnSelChanged(HWND hDlg,LPARAM lParam);
 	void					OnOrganizeBookmarksInitMenu(HWND hDlg,WPARAM wParam);
 	void					OnOrganizeBookmarksShowOnToolbar(HWND hDlg);
-	void					OnOrganizeBookmarksOpen(HWND hDlg,BOOL bOpenInNewTab);
+	void					OnOrganizeBookmarksOpen(HWND hDlg,bool bOpenInNewTab);
 	void					ShowBookmarkProperties(HWND hDlg,HWND hListView,int iItem);
 	void					InsertBookmarksIntoTreeView(HWND hTreeView,HTREEITEM hParent,Bookmark_t *pBookmark);
 	void					InsertBookmarksIntoTreeViewInternal(HWND hTreeView,HTREEITEM hParent,Bookmark_t *pBookmark);
@@ -621,7 +618,7 @@ private:
 	void					OnBookmarkFolderPropertiesOk(HWND hDlg);
 
 	/* Helper functions for the bookmark toolbar. */
-	void					BookmarkToolbarOpenItem(int iItem,BOOL bOpenInNewTab);
+	void					BookmarkToolbarOpenItem(int iItem,bool bOpenInNewTab);
 	void					BookmarkToolbarDeleteItem(int iItem);
 	void					BookmarkToolbarShowItemProperties(int iItem);
 	void					BookmarkToolbarNewBookmark(int iItem);
@@ -639,8 +636,7 @@ private:
 	void					UpdateToolbarButton(Bookmark_t *pBookmark);
 
 	/* Bookmark handling. */
-	HRESULT					ExpandAndBrowsePath(TCHAR *szPath);
-	HRESULT					ExpandAndBrowsePath(TCHAR *szPath,BOOL bOpenInNewTab,BOOL bSwitchToNewTab);
+	HRESULT	ExpandAndBrowsePath(TCHAR *szPath,bool bOpenInNewTab,bool bSwitchToNewTab);
 	void					InsertBookmarksIntoMenu(void);
 	void					InsertBookmarksIntoMenuInternal(HMENU hMenu,Bookmark_t *pBookmark,int iStartPos,int iStartId);
 	void					InsertBookmarksIntoMenuInternal(HMENU hMenu,Bookmark_t *pBookmark,int iStartPos);

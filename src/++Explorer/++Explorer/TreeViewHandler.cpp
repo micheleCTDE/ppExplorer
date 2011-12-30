@@ -32,8 +32,8 @@ LRESULT CALLBACK Explorerplusplus::TreeViewSubclass(HWND hwnd,UINT uMsg,WPARAM w
 			TVHITTESTINFO tvht=m_pMyTreeView->GetHitItem();
 			if (tvht.hItem)
 			{
-				LPITEMIDLIST pidl = m_pMyTreeView->BuildPath(tvht.hItem);
-				BrowseFolder(pidl,SBSP_ABSOLUTE,FALSE,FALSE,FALSE);
+				LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(tvht.hItem);
+				BrowseFolder(pidl,SBSP_ABSOLUTE);
 				CoTaskMemFree(pidl);
 				m_pMyTreeView->ToggleNode(tvht.hItem);
 			}
@@ -179,42 +179,31 @@ BOOL Explorerplusplus::OnTreeViewItemExpanding(LPARAM lParam)
 	TVITEM *tvItem=&pnmtv->itemNew;
 	HTREEITEM *pItem=&tvItem->hItem;
 
-	if(TreeView_GetParent(nmhdr->hwndFrom,*pItem) == NULL)
-	{
+	if (TreeView_GetParent(nmhdr->hwndFrom,*pItem)==NULL)
 		return FALSE;
-	}
 
-	if(pnmtv->action == TVE_EXPAND)
+	if (pnmtv->action==TVE_EXPAND)
 	{
-		LPITEMIDLIST pidl	= NULL;
-
-		pidl = m_pMyTreeView->BuildPath(tvItem->hItem);
+		LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(tvItem->hItem);
 		m_pMyTreeView->AddDirectory(tvItem->hItem,pidl);
-
 		CoTaskMemFree(pidl);
 	}
 	else
 	{
-		HTREEITEM hSelection = TreeView_GetSelection(m_hTreeView);
-
-		if(hSelection != NULL)
+		HTREEITEM hSelection=TreeView_GetSelection(m_hTreeView);
+		if (hSelection)
 		{
-			/* We may collapse multiple levels (not just the parent folder), so we need 
-			to search up the tree for the parent item. */
-			HTREEITEM hItem = hSelection;
-
+			// We may collapse multiple levels (not just the parent folder), so we need to search up the tree for the parent item
+			HTREEITEM hItem=hSelection;
 			do 
 			{
-				hItem = TreeView_GetParent(m_hTreeView,hItem);
+				hItem=TreeView_GetParent(m_hTreeView,hItem);
 			} while (hItem != tvItem->hItem && hItem != NULL);
 
-			if(hItem == tvItem->hItem)
+			if (hItem==tvItem->hItem)
 			{
-				LPITEMIDLIST pidl	= NULL;
-
-				pidl = m_pMyTreeView->BuildPath(tvItem->hItem);
+				LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(tvItem->hItem);
 				BrowseFolder(pidl,SBSP_SAMEBROWSER);
-
 				CoTaskMemFree(pidl);
 			}
 		}
