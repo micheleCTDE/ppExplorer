@@ -42,7 +42,6 @@ protected:
 	void	OnOk();
 	void	OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam);
 	void	SaveState();
-	void	GetResizeInformation(int &dsc,std::list<CResizableControl> &ControlList);
 
 private:
 

@@ -146,24 +146,21 @@ BOOL CMassRenameDialog::OnInitDialog()
 		m_ACBMatch.SetFocusOnControl();
 
 	SetPatternTypeControls();
+
+	AddResizableControl(CResizableControl(IDC_MRD_GROUPBOX,RBIT_RESIZE|RBIT_RX));
+	AddResizableControl(CResizableControl(IDC_MRD_STANDARD_TARGET,RBIT_RESIZE|RBIT_RX));
+	AddResizableControl(CResizableControl(IDC_MRD_CLEAR_STANDARD,RBIT_MOVE|RBIT_MX));
+	AddResizableControl(CResizableControl(IDC_MRD_REGEX_MATCH,RBIT_RESIZE|RBIT_RX));
+	AddResizableControl(CResizableControl(IDC_MRD_CLEAR_MATCH,RBIT_MOVE|RBIT_MX));
+	AddResizableControl(CResizableControl(IDC_MRD_REGEX_REPLACE,RBIT_RESIZE|RBIT_RX));
+	AddResizableControl(CResizableControl(IDC_MRD_CLEAR_REPLACE,RBIT_MOVE|RBIT_MX));
+	AddResizableControl(CResizableControl(IDC_MASSRENAME_FILELISTVIEW,RBIT_RESIZE|RBIT_RX|RBIT_RY));
+	AddResizableControl(CResizableControl(IDC_MRD_BUTTON_APPLY,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	AddResizableControl(CResizableControl(IDOK,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	AddResizableControl(CResizableControl(IDCANCEL,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	AddResizableControl(CResizableControl(IDC_GRIPPER,RBIT_MOVE|RBIT_MX|RBIT_MY));
 	RestoreDialogPosition(m_hDlg,true);
 	return 0;
-}
-
-void CMassRenameDialog::GetResizeInformation(int &dsc,std::list<CResizableControl> &ControlList)
-{
-	ControlList.push_back(CResizableControl(IDC_MRD_GROUPBOX,RBIT_RESIZE|RBIT_RX));
-	ControlList.push_back(CResizableControl(IDC_MRD_STANDARD_TARGET,RBIT_RESIZE|RBIT_RX));
-	ControlList.push_back(CResizableControl(IDC_MRD_CLEAR_STANDARD,RBIT_MOVE|RBIT_MX));
-	ControlList.push_back(CResizableControl(IDC_MRD_REGEX_MATCH,RBIT_RESIZE|RBIT_RX));
-	ControlList.push_back(CResizableControl(IDC_MRD_CLEAR_MATCH,RBIT_MOVE|RBIT_MX));
-	ControlList.push_back(CResizableControl(IDC_MRD_REGEX_REPLACE,RBIT_RESIZE|RBIT_RX));
-	ControlList.push_back(CResizableControl(IDC_MRD_CLEAR_REPLACE,RBIT_MOVE|RBIT_MX));
-	ControlList.push_back(CResizableControl(IDC_MASSRENAME_FILELISTVIEW,RBIT_RESIZE|RBIT_RX|RBIT_RY));
-	ControlList.push_back(CResizableControl(IDC_MRD_BUTTON_APPLY,RBIT_MOVE|RBIT_MX|RBIT_MY));
-	ControlList.push_back(CResizableControl(IDOK,RBIT_MOVE|RBIT_MX|RBIT_MY));
-	ControlList.push_back(CResizableControl(IDCANCEL,RBIT_MOVE|RBIT_MX|RBIT_MY));
-	ControlList.push_back(CResizableControl(IDC_GRIPPER,RBIT_MOVE|RBIT_MX|RBIT_MY));
 }
 
 BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)

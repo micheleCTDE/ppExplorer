@@ -59,7 +59,7 @@ INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,WPARAM wParam,L
 				have had a chance to be resized yet. */
 				m_iMinWidth=GetRectWidth(&rcMain);
 				m_iMinHeight=GetRectHeight(&rcMain);
-				AddResizableControls();
+				m_iDlgConstraint=0;
 			}
 			return OnInitDialog();
 			break;
@@ -108,9 +108,9 @@ INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,WPARAM wParam,L
 				LPMINMAXINFO pmmi=(LPMINMAXINFO)(lParam);
 				pmmi->ptMinTrackSize.x=m_iMinWidth;
 				pmmi->ptMinTrackSize.y=m_iMinHeight;
-				if (m_dsc & RBIT_DLG_X)
+				if (m_iDlgConstraint & RBIT_DLG_X)
 					pmmi->ptMaxTrackSize.x=m_iMinWidth;
-				if (m_dsc & RBIT_DLG_Y)
+				if (m_iDlgConstraint & RBIT_DLG_Y)
 					pmmi->ptMaxTrackSize.y=m_iMinHeight;
 				return 0;
 			}
@@ -170,11 +170,6 @@ void CBaseDialog::InitDialogParameters(HINSTANCE hInstance,int iResource,HWND hP
 	m_iResource=iResource;
 	m_hParent=hParent;
 	m_bResizable=bResizable;
-}
-
-HINSTANCE CBaseDialog::GetInstance() const
-{
-	return m_hInstance;
 }
 
 INT_PTR CBaseDialog::ShowModalDialog()
@@ -267,37 +262,25 @@ void CBaseDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 
 }
 
-void CBaseDialog::GetResizeInformation(int &dsc,std::list<CResizableControl> &ControlList)
+void CBaseDialog::AddResizableControl(CResizableControl Control)
 {
-
-}
-
-void CBaseDialog::AddResizableControls()
-{
-	std::list<CResizableControl> ControlList;
-	m_dsc=0;
-	GetResizeInformation(m_dsc,ControlList);
-
 	RECT rcDlg;
-	RECT rc;
 	GetClientRect(m_hDlg,&rcDlg);
-	for each (auto Control in ControlList)
+	HWND hwnd=GetDlgItem(m_hDlg,Control.iID);
+	RECT rc;
+	GetWindowRect(hwnd,&rc);
+	MapWindowPoints(HWND_DESKTOP,m_hDlg,(LPPOINT)(&rc),sizeof(RECT)/sizeof(POINT));
+	if (Control.iConstraint & RBIT_MOVE)
 	{
-		HWND hwnd=GetDlgItem(m_hDlg,Control.iID);
-		GetWindowRect(hwnd,&rc);
-		MapWindowPoints(HWND_DESKTOP,m_hDlg,(LPPOINT)(&rc),sizeof(RECT)/sizeof(POINT));
-		if (Control.iConstraint & RBIT_MOVE)
-		{
-			Control.iMXMargin=rcDlg.right-rc.left;
-			Control.iMYMargin=rcDlg.bottom-rc.top;
-		}
-		if (Control.iConstraint & RBIT_RESIZE)
-		{
-			Control.iRXMargin=rcDlg.right-rc.right;
-			Control.iRYMargin=rcDlg.bottom-rc.bottom;
-		}
-		m_ResizableControls.push_back(Control);
+		Control.iMXMargin=rcDlg.right-rc.left;
+		Control.iMYMargin=rcDlg.bottom-rc.top;
 	}
+	if (Control.iConstraint & RBIT_RESIZE)
+	{
+		Control.iRXMargin=rcDlg.right-rc.right;
+		Control.iRYMargin=rcDlg.bottom-rc.bottom;
+	}
+	m_ResizableControls.push_back(Control);
 }
 
 void CBaseDialog::UpdateControls(int iWidth,int iHeight)

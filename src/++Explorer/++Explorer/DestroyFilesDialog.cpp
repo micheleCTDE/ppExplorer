@@ -101,19 +101,16 @@ BOOL CDestroyFilesDialog::OnInitDialog()
 			CheckDlgButton(m_hDlg,IDC_DESTROYFILES_RADIO_THREEPASS,BST_CHECKED);
 		break;
 	}
+
+	AddResizableControl(CResizableControl(IDC_DESTROYFILES_LISTVIEW,RBIT_RESIZE|RBIT_RX|RBIT_RY));
+	AddResizableControl(CResizableControl(IDC_GROUP,RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX));
+	AddResizableControl(CResizableControl(IDC_DESTROYFILES_RADIO_ONEPASS,RBIT_MOVE|RBIT_MY));
+	AddResizableControl(CResizableControl(IDC_DESTROYFILES_RADIO_THREEPASS,RBIT_MOVE|RBIT_MY));
+	AddResizableControl(CResizableControl(IDOK,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	AddResizableControl(CResizableControl(IDCANCEL,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	AddResizableControl(CResizableControl(IDC_GRIPPER,RBIT_MOVE|RBIT_MX|RBIT_MY));
 	RestoreDialogPosition(m_hDlg,true);
 	return 0;
-}
-
-void CDestroyFilesDialog::GetResizeInformation(int &dsc,std::list<CResizableControl> &ControlList)
-{
-	ControlList.push_back(CResizableControl(IDC_DESTROYFILES_LISTVIEW,RBIT_RESIZE|RBIT_RX|RBIT_RY));
-	ControlList.push_back(CResizableControl(IDC_GROUP,RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX));
-	ControlList.push_back(CResizableControl(IDC_DESTROYFILES_RADIO_ONEPASS,RBIT_MOVE|RBIT_MY));
-	ControlList.push_back(CResizableControl(IDC_DESTROYFILES_RADIO_THREEPASS,RBIT_MOVE|RBIT_MY));
-	ControlList.push_back(CResizableControl(IDOK,RBIT_MOVE|RBIT_MX|RBIT_MY));
-	ControlList.push_back(CResizableControl(IDCANCEL,RBIT_MOVE|RBIT_MX|RBIT_MY));
-	ControlList.push_back(CResizableControl(IDC_GRIPPER,RBIT_MOVE|RBIT_MX|RBIT_MY));
 }
 
 BOOL CDestroyFilesDialog::OnCommand(WPARAM wParam,LPARAM lParam)

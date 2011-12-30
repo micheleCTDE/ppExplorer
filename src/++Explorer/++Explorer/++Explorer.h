@@ -3,7 +3,6 @@
 
 #include <stack>
 #include "../ShellBrowser/ShellBrowser.h"
-#include "../Helper/BaseDialog.h"
 #include "../Helper/Bookmark.h"
 #include "../Helper/CustomMenu.h"
 #include "../Helper/FileActionHandler.h"

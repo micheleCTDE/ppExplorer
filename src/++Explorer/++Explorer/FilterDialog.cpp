@@ -76,19 +76,14 @@ BOOL CFilterDialog::OnInitDialog()
 	if (m_pexpp->m_pActiveShellBrowser->m_bFilterUseStarPattern)
 		CheckDlgButton(m_hDlg,IDC_FILTERS_USESTARPATTERN,BST_CHECKED);
 
+  m_iDlgConstraint=RBIT_DLG_Y;
+	AddResizableControl(CResizableControl(IDC_FILTER_COMBOBOX,RBIT_RESIZE|RBIT_RX));
+	AddResizableControl(CResizableControl(IDC_FILTER_CLEAR_HISTORY,RBIT_MOVE|RBIT_MX));
+	AddResizableControl(CResizableControl(IDOK,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	AddResizableControl(CResizableControl(IDCANCEL,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	AddResizableControl(CResizableControl(IDC_GRIPPER,RBIT_MOVE|RBIT_MX|RBIT_MY));
 	RestoreDialogPosition(m_hDlg,true);
 	return 0;
-}
-
-void CFilterDialog::GetResizeInformation(int &dsc,std::list<CResizableControl> &ControlList)
-{
-	dsc=RBIT_DLG_Y;
-
-	ControlList.push_back(CResizableControl(IDC_FILTER_COMBOBOX,RBIT_RESIZE|RBIT_RX));
-	ControlList.push_back(CResizableControl(IDC_FILTER_CLEAR_HISTORY,RBIT_MOVE|RBIT_MX));
-	ControlList.push_back(CResizableControl(IDOK,RBIT_MOVE|RBIT_MX|RBIT_MY));
-	ControlList.push_back(CResizableControl(IDCANCEL,RBIT_MOVE|RBIT_MX|RBIT_MY));
-	ControlList.push_back(CResizableControl(IDC_GRIPPER,RBIT_MOVE|RBIT_MX|RBIT_MY));
 }
 
 BOOL CFilterDialog::OnCommand(WPARAM wParam,LPARAM lParam)

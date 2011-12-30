@@ -63,21 +63,13 @@ BOOL CCustomizeColorsDialog::OnInitDialog()
 	for each (auto ColorRule in *m_pColorRuleList)
 		InsertColorRuleIntoListView(hListView,ColorRule,iItem++);
 	SetFocus(hListView);
+
+	AddResizableControl(CResizableControl(IDC_LISTVIEW_COLORRULES,RBIT_RESIZE|RBIT_RX|RBIT_RY));
+	AddResizableControl(CResizableControl(IDOK,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	AddResizableControl(CResizableControl(IDCANCEL,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	AddResizableControl(CResizableControl(IDC_GRIPPER,RBIT_MOVE|RBIT_MX|RBIT_MY));
 	RestoreDialogPosition(m_hDlg,true);
 	return 0;
-}
-
-void CCustomizeColorsDialog::GetResizeInformation(int &dsc,std::list<CResizableControl> &ControlList)
-{
-	ControlList.push_back(CResizableControl(IDC_LISTVIEW_COLORRULES,RBIT_RESIZE|RBIT_RX|RBIT_RY));
-	ControlList.push_back(CResizableControl(IDC_BUTTON_DELETE,RBIT_MOVE|RBIT_MX));
-	ControlList.push_back(CResizableControl(IDC_BUTTON_MOVEDOWN,RBIT_MOVE|RBIT_MX));
-	ControlList.push_back(CResizableControl(IDC_BUTTON_MOVEUP,RBIT_MOVE|RBIT_MX));
-	ControlList.push_back(CResizableControl(IDC_BUTTON_EDIT,RBIT_MOVE|RBIT_MX));
-	ControlList.push_back(CResizableControl(IDC_BUTTON_NEW,RBIT_MOVE|RBIT_MX));
-	ControlList.push_back(CResizableControl(IDOK,RBIT_MOVE|RBIT_MX|RBIT_MY));
-	ControlList.push_back(CResizableControl(IDCANCEL,RBIT_MOVE|RBIT_MX|RBIT_MY));
-	ControlList.push_back(CResizableControl(IDC_GRIPPER,RBIT_MOVE|RBIT_MX|RBIT_MY));
 }
 
 void CCustomizeColorsDialog::InsertColorRuleIntoListView(HWND hListView,const ColorRule_t &ColorRule,int iIndex)
@@ -165,7 +157,7 @@ void CCustomizeColorsDialog::OnNew()
 {
 	HWND hListView=GetDlgItem(m_hDlg,IDC_LISTVIEW_COLORRULES);
 	ColorRule_t ColorRule;
-	INT_PTR iRet=CColorRuleDialog::GetClassInstance(GetInstance(),IDD_NEWCOLORRULE,m_hDlg,&ColorRule,FALSE).ShowModalDialog();
+	INT_PTR iRet=CColorRuleDialog::GetClassInstance(m_hInstance,IDD_NEWCOLORRULE,m_hDlg,&ColorRule,FALSE).ShowModalDialog();
 	if (iRet==1)
 	{
 		m_pColorRuleList->push_back(ColorRule);
@@ -186,7 +178,7 @@ void CCustomizeColorsDialog::OnEdit()
 
 void CCustomizeColorsDialog::EditColorRule(int iSelected)
 {
-	INT_PTR iRet=CColorRuleDialog::GetClassInstance(GetInstance(),IDD_NEWCOLORRULE,m_hDlg,&(*m_pColorRuleList)[iSelected],TRUE).ShowModalDialog();
+	INT_PTR iRet=CColorRuleDialog::GetClassInstance(m_hInstance,IDD_NEWCOLORRULE,m_hDlg,&(*m_pColorRuleList)[iSelected],TRUE).ShowModalDialog();
 	if (iRet==1)
 	{
 		HWND hListView=GetDlgItem(m_hDlg,IDC_LISTVIEW_COLORRULES);

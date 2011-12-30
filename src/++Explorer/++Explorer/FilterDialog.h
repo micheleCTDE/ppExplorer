@@ -29,7 +29,6 @@ protected:
 	BOOL OnDestroy();
 	void OnOk();
 	void SaveState();
-	void GetResizeInformation(int &dsc,std::list<CResizableControl> &ControlList);
 
 	// CDialogSettings members
 	void SaveExtraRegistrySettings(HKEY hKey);

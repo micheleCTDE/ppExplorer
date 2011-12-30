@@ -176,9 +176,9 @@ void CDialogSettings::SaveDialogPosition(HWND hDlg)
 
 void CDialogSettings::RestoreDialogPosition(HWND hDlg,bool bRestoreSize)
 {
-	if(m_bStateSaved)
+	if (m_bStateSaved)
 	{
-		if(bRestoreSize)
+		if (bRestoreSize)
 			SetWindowPos(hDlg,NULL,m_ptDialog.x,m_ptDialog.y,m_iWidth,m_iHeight,SWP_NOZORDER);
 		else
 			SetWindowPos(hDlg,NULL,m_ptDialog.x,m_ptDialog.y,0,0,SWP_NOSIZE|SWP_NOZORDER);

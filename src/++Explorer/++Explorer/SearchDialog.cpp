@@ -134,19 +134,20 @@ BOOL CSearchDialog::OnInitDialog()
 	HIMAGELIST himl=ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
 	HBITMAP hBitmap=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(himl,hBitmap,NULL);
-
 	m_hDirectoryIcon =ImageList_GetIcon(himl,SHELLIMAGES_NEWTAB,ILD_NORMAL);
 	m_hDialogIcon    =ImageList_GetIcon(himl,SHELLIMAGES_SEARCH,ILD_NORMAL);
 	m_hDelHistoryIcon=ImageList_GetIcon(himl,SHELLIMAGES_DELETE,ILD_NORMAL);
-
 	SendMessage(GetDlgItem(m_hDlg,IDC_BUTTON_DIRECTORY),BM_SETIMAGE,IMAGE_ICON,(LPARAM)(m_hDirectoryIcon));
 	SendMessage(GetDlgItem(m_hDlg,IDC_BUTTON_FILE_CLEAR_HISTORY),BM_SETIMAGE,IMAGE_ICON,(LPARAM)(m_hDelHistoryIcon));
 	SendMessage(GetDlgItem(m_hDlg,IDC_BUTTON_DIR_CLEAR_HISTORY),BM_SETIMAGE,IMAGE_ICON,(LPARAM)(m_hDelHistoryIcon));
-
 	SetClassLongPtr(m_hDlg,GCLP_HICONSM,(LONG_PTR)(m_hDialogIcon));
-
 	DeleteObject(hBitmap);
 	ImageList_Destroy(himl);
+
+	m_ACBFilename.InitGUIParameters(m_hDlg,IDC_COMBO_NAME);
+	m_ACBDirectory.InitGUIParameters(m_hDlg,IDC_COMBO_DIRECTORY);
+	m_ACBDirectory.SetEditText(m_szSearchDirectory);
+	m_ACBFilename.SetFocusOnControl();
 
 	m_hListView=GetDlgItem(m_hDlg,IDC_LISTVIEW_SEARCHRESULTS);
 	ListView_SetExtendedListViewStyleEx(m_hListView,LVS_EX_GRIDLINES|LVS_EX_DOUBLEBUFFER,LVS_EX_GRIDLINES|LVS_EX_DOUBLEBUFFER);
@@ -162,7 +163,7 @@ BOOL CSearchDialog::OnInitDialog()
 	for each (auto ci in m_Columns)
 	{
 		TCHAR szTemp[128];
-		LoadString(GetInstance(),ci.uStringID,szTemp,SIZEOF_ARRAY(szTemp));
+		LoadString(m_hInstance,ci.uStringID,szTemp,SIZEOF_ARRAY(szTemp));
 		lvColumn.pszText=szTemp;
 		ListView_InsertColumn(m_hListView,i,&lvColumn);
 		i++;
@@ -195,41 +196,28 @@ BOOL CSearchDialog::OnInitDialog()
 				break;
 			}
 		}
-
 		if (bFlag)
 		{
 			for (int i=0; i<m_Columns.size(); i++)
 				ListView_SetColumnWidth(m_hListView,i,m_Columns[i].iWidth);
 		}
 	}
-
-	RestoreDialogPosition(m_hDlg,true);
 	UpdateListViewHeader();
-
-	m_ACBFilename.InitGUIParameters(m_hDlg,IDC_COMBO_NAME);
-	m_ACBDirectory.InitGUIParameters(m_hDlg,IDC_COMBO_DIRECTORY);
-	m_ACBDirectory.SetEditText(m_szSearchDirectory);
-
-	m_ACBFilename.SetFocusOnControl();
-
+	AddResizableControl(CResizableControl(IDC_COMBO_NAME,RBIT_RESIZE|RBIT_RX));
+	AddResizableControl(CResizableControl(IDC_COMBO_DIRECTORY,RBIT_RESIZE|RBIT_RX));
+	AddResizableControl(CResizableControl(IDC_BUTTON_DIRECTORY,RBIT_MOVE|RBIT_MX));
+	AddResizableControl(CResizableControl(IDC_BUTTON_FILE_CLEAR_HISTORY,RBIT_MOVE|RBIT_MX));
+	AddResizableControl(CResizableControl(IDC_BUTTON_DIR_CLEAR_HISTORY,RBIT_MOVE|RBIT_MX));
+	AddResizableControl(CResizableControl(IDC_LISTVIEW_SEARCHRESULTS,RBIT_RESIZE|RBIT_RX|RBIT_RY));
+	AddResizableControl(CResizableControl(IDC_STATIC_STATUSLABEL,RBIT_MOVE|RBIT_MY));
+	AddResizableControl(CResizableControl(IDC_STATIC_STATUS,RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX));
+	AddResizableControl(CResizableControl(IDC_STATIC_ETCHEDHORZ,RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX));
+	AddResizableControl(CResizableControl(IDC_BUTTON_HIDE,RBIT_MOVE|RBIT_MY));
+	AddResizableControl(CResizableControl(IDSEARCH,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	AddResizableControl(CResizableControl(IDC_BUTTON_EXIT,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	AddResizableControl(CResizableControl(IDC_GRIPPER,RBIT_MOVE|RBIT_MX|RBIT_MY));
+	RestoreDialogPosition(m_hDlg,true);
 	return FALSE;
-}
-
-void CSearchDialog::GetResizeInformation(int &dsc,std::list<CResizableControl> &ControlList)
-{
-	ControlList.push_back(CResizableControl(IDC_COMBO_NAME,RBIT_RESIZE|RBIT_RX));
-	ControlList.push_back(CResizableControl(IDC_COMBO_DIRECTORY,RBIT_RESIZE|RBIT_RX));
-	ControlList.push_back(CResizableControl(IDC_BUTTON_DIRECTORY,RBIT_MOVE|RBIT_MX));
-	ControlList.push_back(CResizableControl(IDC_BUTTON_FILE_CLEAR_HISTORY,RBIT_MOVE|RBIT_MX));
-	ControlList.push_back(CResizableControl(IDC_BUTTON_DIR_CLEAR_HISTORY,RBIT_MOVE|RBIT_MX));
-	ControlList.push_back(CResizableControl(IDC_LISTVIEW_SEARCHRESULTS,RBIT_RESIZE|RBIT_RX|RBIT_RY));
-	ControlList.push_back(CResizableControl(IDC_STATIC_STATUSLABEL,RBIT_MOVE|RBIT_MY));
-	ControlList.push_back(CResizableControl(IDC_STATIC_STATUS,RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX));
-	ControlList.push_back(CResizableControl(IDC_STATIC_ETCHEDHORZ,RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX));
-	ControlList.push_back(CResizableControl(IDC_BUTTON_HIDE,RBIT_MOVE|RBIT_MY));
-	ControlList.push_back(CResizableControl(IDSEARCH,RBIT_MOVE|RBIT_MX|RBIT_MY));
-	ControlList.push_back(CResizableControl(IDC_BUTTON_EXIT,RBIT_MOVE|RBIT_MX|RBIT_MY));
-	ControlList.push_back(CResizableControl(IDC_GRIPPER,RBIT_MOVE|RBIT_MX|RBIT_MY));
 }
 
 BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
@@ -554,32 +542,21 @@ int CALLBACK CSearchDialog::SortResultsByDateModified(LPARAM lParam1,LPARAM lPar
 	return CompareFileTime(&FileExtraData1.ftLastWriteTime,&FileExtraData2.ftLastWriteTime);
 }
 
-void CSearchDialog::AddMenuEntries(LPITEMIDLIST pidlParent,
-	const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,HMENU hMenu)
+void CSearchDialog::AddMenuEntries(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,HMENU hMenu)
 {
-	LPITEMIDLIST pidlComplete = ILCombine(pidlParent,pidlItemList.front());
-	SFGAOF ItemAttributes = SFGAO_FOLDER;
+	LPITEMIDLIST pidlComplete=ILCombine(pidlParent,pidlItemList.front());
+	SFGAOF ItemAttributes=SFGAO_FOLDER;
 	GetItemAttributes(pidlComplete,&ItemAttributes);
 	CoTaskMemFree(pidlComplete);
 
-	TCHAR szTemp[64];
-
-	if((ItemAttributes & SFGAO_FOLDER) == SFGAO_FOLDER)
-	{
-		LoadString(GetInstance(),IDS_SEARCH_OPEN_FOLDER_LOCATION,
-			szTemp,SIZEOF_ARRAY(szTemp));
-	}
-	else
-	{
-		LoadString(GetInstance(),IDS_SEARCH_OPEN_FILE_LOCATION,
-			szTemp,SIZEOF_ARRAY(szTemp));
-	}
-
 	MENUITEMINFO mii;
-	mii.cbSize		= sizeof(MENUITEMINFO);
-	mii.fMask		= MIIM_STRING|MIIM_ID;
-	mii.wID			= MENU_ID_OPEN_FILE_LOCATION;
-	mii.dwTypeData	= szTemp;
+	mii.cbSize=sizeof(MENUITEMINFO);
+	mii.fMask=MIIM_STRING|MIIM_ID;
+	mii.wID=MENU_ID_OPEN_FILE_LOCATION;
+	if (ItemAttributes & SFGAO_FOLDER)
+		mii.dwTypeData=_T("Open folder location");
+	else
+		mii.dwTypeData=_T("Open file location");
 	InsertMenuItem(hMenu,1,TRUE,&mii);
 }
 

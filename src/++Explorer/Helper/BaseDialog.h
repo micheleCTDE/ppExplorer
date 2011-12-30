@@ -38,10 +38,9 @@ public:
 	HWND			ShowModelessDialog();
 	BOOL			m_bShowingModelessDialog;
 	HWND			m_hDlg;
+	HINSTANCE	m_hInstance;
 
 protected:
-
-	HINSTANCE		GetInstance() const;
 
 	virtual void InitDialogParameters(HINSTANCE hInstance,int iResource,HWND hParent,bool bResizable);
 	virtual BOOL OnInitDialog();
@@ -59,22 +58,20 @@ protected:
 	virtual BOOL OnTimer(int iTimerID);
 	virtual void SaveState();
 
-	virtual void GetResizeInformation(int &dsc,std::list<CResizableControl> &ControlList);
-					void AddResizableControls();
+					void AddResizableControl(CResizableControl Control);
 					void UpdateControls(int iWidth,int iHeight);
 
-	HWND	m_hParent;
+	HWND m_hParent;
+	int  m_iDlgConstraint;
 
 private:
 
 	INT_PTR CALLBACK	BaseDialogProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 
-	HINSTANCE	m_hInstance;
 	int				m_iResource;
 
 	/* Used only with resizable dialogs. */
 	bool			m_bResizable;
-	int				m_dsc;
 	int				m_iMinWidth;
 	int				m_iMinHeight;
 	std::list<CResizableControl> m_ResizableControls;
