@@ -33,7 +33,6 @@
 #define IDA_TAB_DUPLICATETAB            40247
 #define IDM_ACTIONS_NEWFOLDER           40263
 #define IDA_ADDRESSBAR                  40286
-#define IDA_COMBODROPDOWN               40287
 #define IDA_NEXTWINDOW                  40289
 #define IDM_EDIT_UNDO                   40325
 #define IDA_PREVIOUSWINDOW              40350

@@ -708,11 +708,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			SetFocus(m_hAddressBar);
 		break;
 
-		case IDA_COMBODROPDOWN:
-			SetFocus(m_hAddressBar);
-			SendMessage(m_hAddressBar,CB_SHOWDROPDOWN,TRUE,0);
-		break;
-
 		case IDA_PREVIOUSWINDOW:
 			OnPreviousWindow();
 		break;

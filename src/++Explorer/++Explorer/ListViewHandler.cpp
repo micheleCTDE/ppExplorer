@@ -409,11 +409,9 @@ int Explorerplusplus::DetermineListViewObjectIndex(HWND hListView)
 	return -1;
 }
 
-LRESULT CALLBACK ListViewEditProcStub(HWND hwnd,UINT uMsg,
-WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
+LRESULT CALLBACK ListViewEditProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
-	Explorerplusplus *pContainer = (Explorerplusplus *)dwRefData;
-
+	Explorerplusplus *pContainer=(Explorerplusplus*)dwRefData;
 	return pContainer->ListViewEditProc(hwnd,uMsg,wParam,lParam);
 }
 
@@ -421,14 +419,12 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 {
 	switch(Msg)
 	{
-	/* Can't pick up tab and return keys properly
-	(blocked by edit control using WM_GETDLGMESSAGE).
-	So, send custom message instead. */
+	// Can't pick up tab and return keys properly (blocked by edit control using WM_GETDLGMESSAGE). So, send custom message instead.
 	case WM_USER_KEYDOWN:
-		m_bRenamingBeginRename = FALSE;
+		m_bRenamingBeginRename=FALSE;
 		switch(wParam)
 		{
-		case VK_F2:
+			case VK_F2:
 			{
 				/* Using F2 cycles between:
 				   1) file name only
@@ -436,44 +432,39 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 				   3) file extension only */
 
 				TCHAR szFileName[MAX_PATH];
-				BOOL bExtensionFound = FALSE;
+				SendMessage(hwnd,WM_GETTEXT,(WPARAM)SIZEOF_ARRAY(szFileName),(LPARAM)szFileName);
+				bool bExtensionFound=false;
 				int i;
-
-				SendMessage(hwnd,WM_GETTEXT,
-					(WPARAM)SIZEOF_ARRAY(szFileName),
-					(LPARAM)szFileName);
-
-				for(i = lstrlen(szFileName) - 1;i >= 0;i--)
+				for (i=lstrlen(szFileName)-1; i>=0; i--)
 				{
-					if(szFileName[i] == '.')
+					if(szFileName[i]=='.')
 					{
-						bExtensionFound = TRUE;
+						bExtensionFound=true;
 						break;
 					}
 				}
-
-				if(bExtensionFound)
+				if (bExtensionFound)
 				{
-					if(m_RenamingEditingStage == LISTVIEW_RENAME_FILENAME)
+					if(m_RenamingEditingStage==LISTVIEW_RENAME_FILENAME)
 					{
-						m_RenamingEditingStage = LISTVIEW_RENAME_ENTIRE;
+						m_RenamingEditingStage=LISTVIEW_RENAME_ENTIRE;
 						SendMessage(hwnd,EM_SETSEL,0,-1);
 					}
-					else if(m_RenamingEditingStage == LISTVIEW_RENAME_EXTENSION)
+					else if(m_RenamingEditingStage==LISTVIEW_RENAME_EXTENSION)
 					{
-						m_RenamingEditingStage = LISTVIEW_RENAME_FILENAME;
+						m_RenamingEditingStage=LISTVIEW_RENAME_FILENAME;
 						SendMessage(hwnd,EM_SETSEL,0,i);
 					}
-					else if(m_RenamingEditingStage == LISTVIEW_RENAME_ENTIRE)
+					else if(m_RenamingEditingStage==LISTVIEW_RENAME_ENTIRE)
 					{
-						m_RenamingEditingStage = LISTVIEW_RENAME_EXTENSION;
+						m_RenamingEditingStage=LISTVIEW_RENAME_EXTENSION;
 						SendMessage(hwnd,EM_SETSEL,i + 1,lstrlen(szFileName));
 					}
 				}
 			}
 			break;
 
-		case VK_TAB:
+			case VK_TAB:
 			{
 				int iNewSel;
 				int iSel=ListView_GetNextItem(GetParent(hwnd),-1,LVNI_ALL|LVNI_SELECTED);
@@ -502,42 +493,33 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 		}
 		break;
 
-	case EM_SETSEL:
+		case EM_SETSEL:
 		{
 			if(m_bRenamingBeginRename)
 			{
 				TCHAR	szFileName[MAX_PATH];
-				BOOL	bExtensionFound = FALSE;
-				int		i;
-
-				SendMessage(hwnd,WM_GETTEXT,
-					(WPARAM)SIZEOF_ARRAY(szFileName),
-					(LPARAM)szFileName);
-
-				for(i = lstrlen(szFileName) - 1;i >= 0;i--)
+				SendMessage(hwnd,WM_GETTEXT,(WPARAM)SIZEOF_ARRAY(szFileName),(LPARAM)szFileName);
+				int i;
+				bool	bExtensionFound=false;
+				for (i=lstrlen(szFileName)-1; i>=0; i--)
 				{
-					if(szFileName[i] == '.')
+					if(szFileName[i]==_T('.'))
 					{
-						bExtensionFound = TRUE;
+						bExtensionFound=true;
 						break;
 					}
 				}
-
-				/* (wParam represents the lower bound; lParam
-				    the upper bound. Modify them so that all the
-				    items text is selected, except for any extension) */
-				m_RenamingEditingStage = LISTVIEW_RENAME_FILENAME;
-	
-				if(bExtensionFound)
+				m_RenamingEditingStage=LISTVIEW_RENAME_FILENAME;
+				// wParam is the lower bound, lParam the upper bound. Modify them so that the text is selected, except for any extension
+				if (bExtensionFound)
 				{
-					wParam = 0;
-					lParam = i;
+					wParam=0;
+					lParam=i;
 				}
 			}
 		}
 		break;
 	}
-
 	return DefSubclassProc(hwnd,Msg,wParam,lParam);
 }
 

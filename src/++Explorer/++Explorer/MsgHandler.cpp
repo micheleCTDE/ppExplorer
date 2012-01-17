@@ -773,17 +773,9 @@ void Explorerplusplus::OnPreviousWindow(void)
 		SendMessage(ListView_GetEditControl(m_hActiveListView),WM_USER_KEYDOWN,VK_TAB,VK_SHIFT);
 	else
 	{
-		HWND hFocus=GetFocus();
-		if (hFocus==m_hActiveListView)
-		{
-			if (m_bShowFolders)
-				SetFocus(m_hTreeView);
-			else
-				SetFocus(m_hAddressBar);
-		}
-		else if (hFocus==m_hTreeView)
-			SetFocus(m_hAddressBar);
-		else if (hFocus==(HWND)SendMessage(m_hAddressBar,CBEM_GETEDITCONTROL,0,0))
+		if (GetFocus()==m_hActiveListView && m_bShowFolders)
+			SetFocus(m_hTreeView);
+		else
 			SetFocus(m_hActiveListView);
 	}
 }
@@ -794,18 +786,10 @@ void Explorerplusplus::OnNextWindow(void)
 		SendMessage(ListView_GetEditControl(m_hActiveListView),WM_USER_KEYDOWN,VK_TAB,0);
 	else
 	{
-		HWND hFocus=GetFocus();
-		if (hFocus==m_hActiveListView)
-			SetFocus(m_hAddressBar);
-		else if (hFocus==m_hTreeView)
+		if (GetFocus()==m_hActiveListView && m_bShowFolders)
+			SetFocus(m_hTreeView);
+		else
 			SetFocus(m_hActiveListView);
-		else if (hFocus==(HWND)SendMessage(m_hAddressBar,CBEM_GETEDITCONTROL,0,0))
-		{
-			if (m_bShowFolders)
-				SetFocus(m_hTreeView);
-			else
-				SetFocus(m_hActiveListView);
-		}
 	}
 }
 
