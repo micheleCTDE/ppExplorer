@@ -32,20 +32,15 @@ public:
 	ULONG		__stdcall	AddRef(void);
 	ULONG		__stdcall	Release(void);
 
-	int		WatchDirectory(TCHAR *Directory,UINT WatchFlags,
-		void (*DirectoryAltered)(TCHAR *szFileName,DWORD dwAction,void *pData),
-		BOOL	bWatchSubTree,void *pData);
-	int WatchDirectory(HANDLE hDirectory,TCHAR *Directory,UINT WatchFlags,
-		void (*DirectoryAltered)(TCHAR *szFileName,DWORD dwAction,void *pData),
-		BOOL bWatchSubTree,void *pData);
-	BOOL	StopDirectoryMonitor(int iStopId);
+	int WatchDirectory(HANDLE hDirectory,TCHAR *Directory,UINT WatchFlags,void (*DirectoryAltered)(TCHAR *szFileName,DWORD dwAction,void *pData),
+										 BOOL bWatchSubTree,void *pData);
+	BOOL StopDirectoryMonitor(int iStopId);
 
 private:
 
 	#define PRIMARY_BUFFER_SIZE 1000 * sizeof(FILE_NOTIFY_INFORMATION)
 
 	/* These function are only ever queued as APC's. */
-	static void CALLBACK	WatchAndCreateDirectoryInternal(ULONG_PTR dwParam);
 	static void CALLBACK	CompletionRoutine(DWORD dwErrorCode,DWORD NumberOfBytesTransferred,LPOVERLAPPED lpOverlapped);
 	static void CALLBACK	StopDirectoryWatch(ULONG_PTR dwParam);
 
@@ -179,146 +174,64 @@ DWORD WINAPI Thread_DirModifiedInternal(LPVOID lpParameter)
 
 void CALLBACK CDirectoryMonitor::ExitWorkerThread(ULONG_PTR dwParam)
 {
-	CDirectoryMonitor	*pdm = NULL;
-
-	pdm = (CDirectoryMonitor *)dwParam;
-
-	/* Set the event indicating that it is now
-	safe to destroy data that is shared between
-	threads. */
+	CDirectoryMonitor	*pdm=(CDirectoryMonitor*)dwParam;
+	// Set the event indicating that it is now safe to destroy data that is shared between threads
 	SetEvent(pdm->m_hStopThreadEvent);
-
 	ExitThread(0);
 }
 
-int CDirectoryMonitor::WatchDirectory(TCHAR *Directory,UINT WatchFlags,
-void (*DirectoryAltered)(TCHAR *szFileName,DWORD dwAction,void *pData),
-BOOL bWatchSubTree,void *pData)
+int CDirectoryMonitor::WatchDirectory(HANDLE hDirectory,TCHAR *Directory,UINT WatchFlags,
+											void (*DirectoryAltered)(TCHAR *szFileName,DWORD dwAction,void *pData),BOOL bWatchSubTree,void *pData)
 {
-	CDirInfo	pDirInfo;
-
-	if(Directory == NULL)
+	if (!Directory)
 		return -1;
 
-	pDirInfo.m_pDirectoryMonitor	= this;
-	pDirInfo.m_hThread				= m_hThread;
-	pDirInfo.m_WatchFlags			= WatchFlags;
-	pDirInfo.m_UniqueId				= m_UniqueId;
-	pDirInfo.m_DirectoryAltered		= DirectoryAltered;
-	pDirInfo.m_pData				= pData;
-	pDirInfo.m_bWatchSubTree		= bWatchSubTree;
-	pDirInfo.m_bMarkedForDeletion	= FALSE;
+	CDirInfo	pDirInfo;
+	pDirInfo.m_pDirectoryMonitor=this;
+	pDirInfo.m_hThread=m_hThread;
+	pDirInfo.m_WatchFlags=WatchFlags;
+	pDirInfo.m_UniqueId=m_UniqueId;
+	pDirInfo.m_DirectoryAltered=DirectoryAltered;
+	pDirInfo.m_pData=pData;
+	pDirInfo.m_bWatchSubTree=bWatchSubTree;
+	pDirInfo.m_bMarkedForDeletion=FALSE;
 
-	/* This suppresses crtical error message boxes, such as the one
-	that mey arise from CreateFile() when opening attempting to
-	open a floppy drive that doesn't have a floppy disk (also
-	CD/DVD drives etc). */
+	/* This suppresses crtical error message boxes, such as the one that mey arise from CreateFile() when opening attempting to
+	open a floppy drive that doesn't have a floppy disk (also CD/DVD drives etc). */
 	SetErrorMode(SEM_FAILCRITICALERRORS);
-
 	StringCchCopy(pDirInfo.m_DirPath,MAX_PATH,Directory);
-
-	pDirInfo.m_hDirectory = CreateFile(pDirInfo.m_DirPath,
-	FILE_LIST_DIRECTORY,FILE_SHARE_READ|FILE_SHARE_DELETE|FILE_SHARE_WRITE,
-	NULL,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS|FILE_FLAG_OVERLAPPED,NULL);
-
-	if(pDirInfo.m_hDirectory == INVALID_HANDLE_VALUE)
+	if (hDirectory)
+		pDirInfo.m_hDirectory=hDirectory;
+	else
 	{
-		free(pData);
-		return -1;
+		pDirInfo.m_hDirectory=CreateFile(pDirInfo.m_DirPath,FILE_LIST_DIRECTORY,FILE_SHARE_READ|FILE_SHARE_DELETE|FILE_SHARE_WRITE,
+																		 NULL,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS|FILE_FLAG_OVERLAPPED,NULL);
+		if (pDirInfo.m_hDirectory==INVALID_HANDLE_VALUE)
+		{
+			free(pData);
+			return -1;
+		}
 	}
-
 	EnterCriticalSection(&m_cs);
-
-	/* TODO: This operation alters the list, including the
-	previously inserted item (e.g by updating list pointers).
-	Therefore, need to lock access between this function and
-	other reads of the inserted item. */
 	m_DirWatchInfoList.push_back(pDirInfo);
-
-	m_DirWatchInfoList.back().m_Async.hEvent = &m_DirWatchInfoList.back();
+	m_DirWatchInfoList.back().m_Async.hEvent=&m_DirWatchInfoList.back();
 	QueueUserAPC(WatchDirectoryInternal,m_hThread,(ULONG_PTR)&m_DirWatchInfoList.back());
-
 	LeaveCriticalSection(&m_cs);
-
 	return m_UniqueId++;
-}
-
-int CDirectoryMonitor::WatchDirectory(HANDLE hDirectory,TCHAR *Directory,
-UINT WatchFlags,void (*DirectoryAltered)(TCHAR *szFileName,DWORD dwAction,void *pData),
-BOOL bWatchSubTree,void *pData)
-{
-	CDirInfo	pDirInfo;
-
-	if(Directory == NULL)
-		return -1;
-
-	pDirInfo.m_pDirectoryMonitor	= this;
-	pDirInfo.m_hThread				= m_hThread;
-	pDirInfo.m_WatchFlags			= WatchFlags;
-	pDirInfo.m_UniqueId				= m_UniqueId;
-	pDirInfo.m_DirectoryAltered		= DirectoryAltered;
-	pDirInfo.m_pData				= pData;
-	pDirInfo.m_bWatchSubTree		= bWatchSubTree;
-	pDirInfo.m_bMarkedForDeletion	= FALSE;
-
-	/* This suppresses crtical error message boxes, such as the one
-	that mey arise from CreateFile() when opening attempting to
-	open a floppy drive that doesn't have a floppy disk (also
-	CD/DVD drives etc). */
-	SetErrorMode(SEM_FAILCRITICALERRORS);
-
-	StringCchCopy(pDirInfo.m_DirPath,MAX_PATH,Directory);
-
-	pDirInfo.m_hDirectory = hDirectory;
-
-	EnterCriticalSection(&m_cs);
-
-	m_DirWatchInfoList.push_back(pDirInfo);
-	m_DirWatchInfoList.back().m_Async.hEvent = &m_DirWatchInfoList.back();
-	//QueueUserAPC(WatchAndCreateDirectoryInternal,m_hThread,(ULONG_PTR)&m_DirWatchInfoList.back());
-	QueueUserAPC(WatchDirectoryInternal,m_hThread,(ULONG_PTR)&m_DirWatchInfoList.back());
-
-	LeaveCriticalSection(&m_cs);
-
-	return m_UniqueId++;
-}
-
-/* These functions (CreateFile and ReadDirectoryChangesW) DO NOT appear
-to put the thread in an alertable wait state. */
-void CALLBACK CDirectoryMonitor::WatchAndCreateDirectoryInternal(ULONG_PTR dwParam)
-{
-	CDirInfo	*pDirInfo = NULL;
-
-	pDirInfo = reinterpret_cast<CDirInfo *>(dwParam);
-
-	pDirInfo->m_hDirectory = CreateFile(pDirInfo->m_DirPath,
-	FILE_LIST_DIRECTORY,FILE_SHARE_READ|FILE_SHARE_DELETE|FILE_SHARE_WRITE,
-	NULL,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS|FILE_FLAG_OVERLAPPED,NULL);
-
-	WatchDirectoryInternal(dwParam);
 }
 
 void CDirectoryMonitor::WatchDirectoryInternal(ULONG_PTR dwParam)
 {
-	CDirInfo	*pDirInfo = NULL;
-
-	pDirInfo = reinterpret_cast<CDirInfo *>(dwParam);
-
-	if(pDirInfo->m_hDirectory == INVALID_HANDLE_VALUE)
+	CDirInfo *pDirInfo=(CDirInfo*)(dwParam);
+	if (pDirInfo->m_hDirectory==INVALID_HANDLE_VALUE)
 	{
 		free(pDirInfo->m_pData);
-
 		return;
 	}
-
-	pDirInfo->m_FileNotifyBuffer = (FILE_NOTIFY_INFORMATION *)malloc(PRIMARY_BUFFER_SIZE);
-
-	pDirInfo->m_bDirMonitored = ReadDirectoryChangesW(pDirInfo->m_hDirectory,
-	pDirInfo->m_FileNotifyBuffer,PRIMARY_BUFFER_SIZE,
-	pDirInfo->m_bWatchSubTree,pDirInfo->m_WatchFlags,NULL,&pDirInfo->m_Async,
-	CompletionRoutine);
-
-	if(!pDirInfo->m_bDirMonitored)
+	pDirInfo->m_FileNotifyBuffer=(FILE_NOTIFY_INFORMATION *)malloc(PRIMARY_BUFFER_SIZE);
+	pDirInfo->m_bDirMonitored=ReadDirectoryChangesW(pDirInfo->m_hDirectory,	pDirInfo->m_FileNotifyBuffer,PRIMARY_BUFFER_SIZE,
+																					pDirInfo->m_bWatchSubTree,pDirInfo->m_WatchFlags,NULL,&pDirInfo->m_Async,CompletionRoutine);
+	if (!pDirInfo->m_bDirMonitored)
 	{
 		free(pDirInfo->m_FileNotifyBuffer);
 		CancelIo(pDirInfo->m_hDirectory);
@@ -326,8 +239,7 @@ void CDirectoryMonitor::WatchDirectoryInternal(ULONG_PTR dwParam)
 	}
 }
 
-void CALLBACK CDirectoryMonitor::CompletionRoutine(DWORD dwErrorCode,
-DWORD NumberOfBytesTransferred,LPOVERLAPPED lpOverlapped)
+void CALLBACK CDirectoryMonitor::CompletionRoutine(DWORD dwErrorCode,DWORD NumberOfBytesTransferred,LPOVERLAPPED lpOverlapped)
 {
 	CDirInfo				*pDirInfo = NULL;
 	FILE_NOTIFY_INFORMATION	*pfni = NULL;

@@ -409,17 +409,17 @@ LRESULT Explorerplusplus::OnTreeViewKeyDown(LPARAM lParam)
 		break;
 
 		case 'C':
-			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && (GetKeyState(VK_MENU) & 0x80))
+			if ((GetKeyState(VK_CONTROL) & 0x80))
 				OnTreeViewCopy(TRUE);
 		break;
 
 		case 'V':
-			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
+			if ((GetKeyState(VK_CONTROL) & 0x80))
 				OnTreeViewPaste();
 		break;
 
 		case 'X':
-			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
+			if ((GetKeyState(VK_CONTROL) & 0x80))
 				OnTreeViewCopy(FALSE);
 		break;
 

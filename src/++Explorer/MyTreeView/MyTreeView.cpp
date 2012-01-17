@@ -1574,55 +1574,35 @@ void CMyTreeView::MonitorDrivePublic(TCHAR *szDrive)
 
 void CMyTreeView::MonitorDrive(TCHAR *szDrive)
 {
-	TVDirectoryAltered_t		*pTVDirectoryAltered = NULL;
-	DEV_BROADCAST_HANDLE	dbv;
-	HANDLE					hDrive;
-	HDEVNOTIFY				hDevNotify;
-	DriveEvent_t			de;
-	int						iMonitorId;
-	SHFILEINFO				shfi;
-
 	/* Remote (i.e. network) drives will NOT be monitored.
 	   CreateFile is slow for floppy drives (and makes a loud sound).
 	   so ignore drives of type: *-Inch Floppy Disk. */
+	SHFILEINFO shfi;
 	SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_TYPENAME);
 
-	if(GetDriveType(szDrive) != DRIVE_REMOTE && 
-	   StrStrI(shfi.szTypeName,_T("Inch Floppy Disk")) == NULL)
+	if (/*GetDriveType(szDrive)!=DRIVE_REMOTE &&*/ StrStrI(shfi.szTypeName,_T("Inch Floppy Disk"))==0)
 	{
-		hDrive = CreateFile(szDrive,
-			FILE_LIST_DIRECTORY,FILE_SHARE_READ|
-			FILE_SHARE_DELETE|FILE_SHARE_WRITE,
-			NULL,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS|
-			FILE_FLAG_OVERLAPPED,NULL);
-
-		if(hDrive != INVALID_HANDLE_VALUE)
+		HANDLE hDrive=CreateFile(szDrive,FILE_LIST_DIRECTORY,FILE_SHARE_READ|FILE_SHARE_DELETE|FILE_SHARE_WRITE,
+											NULL,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS|FILE_FLAG_OVERLAPPED,NULL);
+		if (hDrive!=INVALID_HANDLE_VALUE)
 		{
-			pTVDirectoryAltered = (TVDirectoryAltered_t *)malloc(sizeof(TVDirectoryAltered_t));
-
+			TVDirectoryAltered_t *pTVDirectoryAltered=(TVDirectoryAltered_t*)malloc(sizeof(TVDirectoryAltered_t));
 			StringCchCopy(pTVDirectoryAltered->szPath,MAX_PATH,szDrive);
-			pTVDirectoryAltered->pMyTreeView	= this;
-
-			iMonitorId = m_pDirMon->WatchDirectory(hDrive,szDrive,FILE_NOTIFY_CHANGE_DIR_NAME,
-				CMyTreeView::DirectoryAlteredCallback,TRUE,(void *)pTVDirectoryAltered);
-
-			dbv.dbch_size		= sizeof(dbv);
-			dbv.dbch_devicetype	= DBT_DEVTYP_HANDLE;
-			dbv.dbch_handle		= hDrive;
-
-			/* Register to receive hardware events (i.e. insertion,
-			removal, etc) for the specified drive. */
-			hDevNotify = RegisterDeviceNotification(m_hTreeView,
-				&dbv,DEVICE_NOTIFY_WINDOW_HANDLE);
-
-			/* If the handle was successfully registered, log the
-			drive path, handle and monitoring id. */
-			if(hDevNotify != NULL)
+			pTVDirectoryAltered->pMyTreeView=this;
+			int iMonitorId=m_pDirMon->WatchDirectory(hDrive,szDrive,FILE_NOTIFY_CHANGE_DIR_NAME,
+																							 CMyTreeView::DirectoryAlteredCallback,TRUE,(void *)pTVDirectoryAltered);
+			// Register to receive hardware events (i.e. insertion,removal, etc) for the specified drive
+			DEV_BROADCAST_HANDLE dbv;
+			dbv.dbch_size=sizeof(dbv);
+			dbv.dbch_devicetype=DBT_DEVTYP_HANDLE;
+			dbv.dbch_handle=hDrive;
+			HDEVNOTIFY hDevNotify=RegisterDeviceNotification(m_hTreeView,&dbv,DEVICE_NOTIFY_WINDOW_HANDLE);
+			if (hDevNotify)
 			{
+				DriveEvent_t de;
 				StringCchCopy(de.szDrive,SIZEOF_ARRAY(de.szDrive),szDrive);
-				de.hDrive = hDrive;
-				de.iMonitorId = iMonitorId;
-
+				de.hDrive=hDrive;
+				de.iMonitorId=iMonitorId;
 				m_pDriveList.push_back(de);
 			}
 		}

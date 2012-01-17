@@ -655,7 +655,7 @@ void Explorerplusplus::HandleDirectoryMonitoring(int iTabId)
 		pDirectoryAltered->pData		= this;
 
 		/* Start monitoring the directory that was opened. */
-		iDirMonitorId = m_pDirMon->WatchDirectory(szDirectoryToWatch,DirectoryWatchFlags,
+		iDirMonitorId = m_pDirMon->WatchDirectory(NULL,szDirectoryToWatch,DirectoryWatchFlags,
 		DirectoryAlteredCallback,FALSE,(void *)pDirectoryAltered);
 	}
 
