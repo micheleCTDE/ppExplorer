@@ -18,15 +18,15 @@ std::unordered_map<HWND,CMyTreeView*> g_Trees;
 DWORD	g_ThreadId;
 
 CRITICAL_SECTION g_tv_icon_cs;
-int g_ntvAPCsRan = 0;
-int g_ntvAPCsQueued = 0;
+int g_ntvAPCsRan=0;
+int g_ntvAPCsQueued=0;
 
 std::list<TreeViewInfo_t> g_pTreeViewInfoList;
 
 CMyTreeView::CMyTreeView(HWND hTreeView,HWND hParent,CDirectoryMonitor *pDirMon,HANDLE hIconsThread)
 {
-	m_hTreeView = hTreeView;
-	m_hParent = hParent;
+	m_hTreeView=hTreeView;
+	m_hParent=hParent;
 	
 	SetWindowSubclass(m_hTreeView,TreeViewProcStub,0,(DWORD_PTR)this);
 
@@ -34,11 +34,11 @@ CMyTreeView::CMyTreeView(HWND hTreeView,HWND hParent,CDirectoryMonitor *pDirMon,
 	InitializeCriticalSection(&m_csSubFolders);
 	InitializeCriticalSection(&g_tv_icon_cs);
 
-	m_hThread = hIconsThread;
-	m_pDirMon = pDirMon;
-	m_uItemMap = (int *)malloc(DEFAULT_ITEM_ALLOCATION * sizeof(int));
-	m_pItemInfo = (ItemInfo_t *)malloc(DEFAULT_ITEM_ALLOCATION * sizeof(ItemInfo_t));
-	m_iCurrentItemAllocation = DEFAULT_ITEM_ALLOCATION;
+	m_hThread=hIconsThread;
+	m_pDirMon=pDirMon;
+	m_uItemMap=(int *)malloc(DEFAULT_ITEM_ALLOCATION * sizeof(int));
+	m_pItemInfo=(ItemInfo_t *)malloc(DEFAULT_ITEM_ALLOCATION * sizeof(ItemInfo_t));
+	m_iCurrentItemAllocation=DEFAULT_ITEM_ALLOCATION;
 	memset(m_uItemMap, 0, (DEFAULT_ITEM_ALLOCATION * sizeof(int)));
 
 	m_iFolderIcon=GetDefaultIcon(DEFAULT_ICON_FOLDER);
@@ -113,14 +113,14 @@ LRESULT CALLBACK CMyTreeView::TreeViewProc(HWND hwnd,UINT msg,WPARAM wParam,LPAR
 			break;
 
 		case WM_RBUTTONUP:
-			m_bDragAllowed = FALSE;
-			m_bDragCancelled = FALSE;
+			m_bDragAllowed=FALSE;
+			m_bDragCancelled=FALSE;
 
 			// Send WM_NOTIFY with NM_RCLICK code to parent window for processing
 			NMHDR nmhdr;
-			nmhdr.code = NM_RCLICK;
-			nmhdr.idFrom = 0;
-			nmhdr.hwndFrom = m_hTreeView;
+			nmhdr.code=NM_RCLICK;
+			nmhdr.idFrom=0;
+			nmhdr.hwndFrom=m_hTreeView;
 			SendMessage(m_hParent, WM_NOTIFY, 0, (LPARAM)&nmhdr);
 			break;
 
@@ -142,7 +142,7 @@ LRESULT CALLBACK CMyTreeView::TreeViewProc(HWND hwnd,UINT msg,WPARAM wParam,LPAR
 							HRESULT hr=OnBeginDrag((int)tvItem.lParam,DRAG_TYPE_RIGHTCLICK);
 							if (hr==DRAGDROP_S_CANCEL)
 							{
-								m_bDragCancelled = TRUE;
+								m_bDragCancelled=TRUE;
 							}
 						}
 					}
@@ -161,7 +161,7 @@ LRESULT CALLBACK CMyTreeView::TreeViewProc(HWND hwnd,UINT msg,WPARAM wParam,LPAR
 LRESULT CALLBACK CMyTreeView::OnNotify(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam)
 {
 	NMHDR *nmhdr;
-	nmhdr = (NMHDR *)lParam;
+	nmhdr=(NMHDR *)lParam;
 
 	switch(nmhdr->code)
 	{
@@ -193,49 +193,49 @@ LRESULT CMyTreeView::OnSetCursor(void)
 
 HTREEITEM CMyTreeView::AddRoot(void)
 {
-	IShellFolder	*pDesktopFolder = NULL;
-	LPITEMIDLIST	pidl = NULL;
+	IShellFolder	*pDesktopFolder=NULL;
+	LPITEMIDLIST	pidl=NULL;
 	TCHAR			szDesktopParsingPath[MAX_PATH];
 	TCHAR			szDesktopDisplayName[MAX_PATH];
 	SHFILEINFO		shfi;
 	HRESULT			hr;
 	TVINSERTSTRUCT	tvis;
 	TVITEMEX		tvItem;
-	HTREEITEM		hDesktop = NULL;
+	HTREEITEM		hDesktop=NULL;
 	int				iItemId;
 
 	TreeView_DeleteAllItems(m_hTreeView);
 
-	hr = SHGetFolderLocation(NULL,CSIDL_DESKTOP,NULL,0,&pidl);
+	hr=SHGetFolderLocation(NULL,CSIDL_DESKTOP,NULL,0,&pidl);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
 		GetVirtualFolderParsingPath(CSIDL_DESKTOP,szDesktopParsingPath);
 		GetDisplayName(szDesktopParsingPath,szDesktopDisplayName,SHGDN_INFOLDER);
 
 		SHGetFileInfo((LPTSTR)pidl,NULL,&shfi,NULL,SHGFI_PIDL|SHGFI_SYSICONINDEX);
 
-		iItemId = GenerateUniqueItemId();
-		m_pItemInfo[iItemId].pidl = ILClone(pidl);
-		m_uItemMap[iItemId] = 1;
+		iItemId=GenerateUniqueItemId();
+		m_pItemInfo[iItemId].pidl=ILClone(pidl);
+		m_uItemMap[iItemId]=1;
 
-		tvItem.mask				= TVIF_TEXT|TVIF_IMAGE|TVIF_CHILDREN|TVIF_SELECTEDIMAGE|TVIF_PARAM;
-		tvItem.pszText			= szDesktopDisplayName;
-		tvItem.cchTextMax		= lstrlen(szDesktopDisplayName);
-		tvItem.iImage			= shfi.iIcon;
-		tvItem.iSelectedImage	= shfi.iIcon;
-		tvItem.cChildren		= 1;
-		tvItem.lParam			= (LPARAM)iItemId;
+		tvItem.mask=TVIF_TEXT|TVIF_IMAGE|TVIF_CHILDREN|TVIF_SELECTEDIMAGE|TVIF_PARAM;
+		tvItem.pszText=szDesktopDisplayName;
+		tvItem.cchTextMax=lstrlen(szDesktopDisplayName);
+		tvItem.iImage=shfi.iIcon;
+		tvItem.iSelectedImage=shfi.iIcon;
+		tvItem.cChildren=1;
+		tvItem.lParam=(LPARAM)iItemId;
 
-		tvis.hParent			= NULL;
-		tvis.hInsertAfter	= TVI_LAST;
-		tvis.itemex				= tvItem;
+		tvis.hParent=NULL;
+		tvis.hInsertAfter=TVI_LAST;
+		tvis.itemex=tvItem;
 
 		hDesktop=TreeView_InsertItem(m_hTreeView,&tvis);
 		if (hDesktop)
 		{
 			hr=SHGetDesktopFolder(&pDesktopFolder);
-			if(SUCCEEDED(hr))
+			if (SUCCEEDED(hr))
 			{
 				AddDirectoryInternal(pDesktopFolder,pidl,hDesktop);
 				SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_EXPAND,(LPARAM)hDesktop);
@@ -250,14 +250,14 @@ HTREEITEM CMyTreeView::AddRoot(void)
 
 HRESULT CMyTreeView::AddDirectory(HTREEITEM hParent,TCHAR *szParsingPath)
 {
-	LPITEMIDLIST	pidlDirectory = NULL;
+	LPITEMIDLIST	pidlDirectory=NULL;
 	HRESULT			hr;
 
-	hr = GetIdlFromParsingName(szParsingPath,&pidlDirectory);
+	hr=GetIdlFromParsingName(szParsingPath,&pidlDirectory);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		hr = AddDirectory(hParent,pidlDirectory);
+		hr=AddDirectory(hParent,pidlDirectory);
 
 		CoTaskMemFree(pidlDirectory);
 	}
@@ -267,11 +267,11 @@ HRESULT CMyTreeView::AddDirectory(HTREEITEM hParent,TCHAR *szParsingPath)
 
 HRESULT CMyTreeView::AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory)
 {
-	IShellFolder	*pDesktopFolder = NULL;
-	IShellFolder	*pShellFolder = NULL;
+	IShellFolder	*pDesktopFolder=NULL;
+	IShellFolder	*pShellFolder=NULL;
 	HRESULT			hr;
 
-	hr = SHGetDesktopFolder(&pDesktopFolder);
+	hr=SHGetDesktopFolder(&pDesktopFolder);
 
 	if (SUCCEEDED(hr))
 	{
@@ -293,18 +293,18 @@ HRESULT CMyTreeView::AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory)
 
 void CMyTreeView::OnGetDisplayInfo(LPARAM lParam)
 {
-	NMTVDISPINFO	*pnmv = NULL;
-	TVITEM			*ptvItem = NULL;
-	NMHDR			*nmhdr = NULL;
+	NMTVDISPINFO	*pnmv=NULL;
+	TVITEM			*ptvItem=NULL;
+	NMHDR			*nmhdr=NULL;
 
-	pnmv	= (NMTVDISPINFO *)lParam;
-	ptvItem	= &pnmv->item;
-	nmhdr	= &pnmv->hdr;
+	pnmv=(NMTVDISPINFO *)lParam;
+	ptvItem=&pnmv->item;
+	nmhdr=&pnmv->hdr;
 
-	if((ptvItem->mask & LVIF_IMAGE) == LVIF_IMAGE)
+	if ((ptvItem->mask & LVIF_IMAGE)==LVIF_IMAGE)
 	{
-		ptvItem->iImage	= m_iFolderIcon;
-		ptvItem->iSelectedImage	= m_iFolderIcon;
+		ptvItem->iImage=m_iFolderIcon;
+		ptvItem->iSelectedImage=m_iFolderIcon;
 
 		AddToIconFinderQueue(ptvItem);
 	}
@@ -318,13 +318,13 @@ void CMyTreeView::AddToIconFinderQueue(TVITEM *plvItem)
 
 	TreeViewInfo_t tvi;
 
-	tvi.hTreeView	= m_hTreeView;
-	tvi.hItem		= plvItem->hItem;
-	tvi.pidlFull	= BuildPath(plvItem->hItem);
+	tvi.hTreeView=m_hTreeView;
+	tvi.hItem=plvItem->hItem;
+	tvi.pidlFull=BuildPath(plvItem->hItem);
 
 	g_pTreeViewInfoList.push_back(tvi);
 
-	if(g_ntvAPCsRan == g_ntvAPCsQueued)
+	if (g_ntvAPCsRan==g_ntvAPCsQueued)
 	{
 		g_ntvAPCsQueued++;
 		QueueUserAPC(TVFindIconAPC,m_hThread,(ULONG_PTR)this);
@@ -340,12 +340,12 @@ void CMyTreeView::EmptyIconFinderQueue(void)
 	std::list<TreeViewInfo_t>::iterator last;
 	std::list<TreeViewInfo_t>::iterator first;
 
-	last = g_pTreeViewInfoList.end();
+	last=g_pTreeViewInfoList.end();
 
-	for(first = g_pTreeViewInfoList.begin();first != g_pTreeViewInfoList.end();)
+	for (first=g_pTreeViewInfoList.begin(); first!=g_pTreeViewInfoList.end(); )
 	{
 		CoTaskMemFree(first->pidlFull);
-		first = g_pTreeViewInfoList.erase(first);
+		first=g_pTreeViewInfoList.erase(first);
 	}
 
 	LeaveCriticalSection(&g_tv_icon_cs);
@@ -357,24 +357,24 @@ BOOL RemoveFromIconFinderQueue(TreeViewInfo_t *pTreeViewInfo)
 
 	EnterCriticalSection(&g_tv_icon_cs);
 
-	if(g_pTreeViewInfoList.empty() == TRUE)
+	if (g_pTreeViewInfoList.empty()==TRUE)
 	{
-		bQueueNotEmpty = FALSE;
+		bQueueNotEmpty=FALSE;
 		g_ntvAPCsRan++;
 	}
 	else
 	{
 		std::list<TreeViewInfo_t>::iterator itr;
 
-		itr = g_pTreeViewInfoList.end();
+		itr=g_pTreeViewInfoList.end();
 
 		itr--;
 
-		*pTreeViewInfo = *itr;
+		*pTreeViewInfo=*itr;
 
 		g_pTreeViewInfoList.erase(itr);
 
-		bQueueNotEmpty = TRUE;
+		bQueueNotEmpty=TRUE;
 	}
 
 	LeaveCriticalSection(&g_tv_icon_cs);
@@ -387,31 +387,31 @@ void CALLBACK TVFindIconAPC(ULONG_PTR dwParam)
 	TreeViewInfo_t	pTreeViewInfo;
 	TVITEM			tvItem;
 	SHFILEINFO		shfi;
-	DWORD_PTR		res = FALSE;
-	BOOL			bQueueNotEmpty = TRUE;
+	DWORD_PTR		res=FALSE;
+	BOOL			bQueueNotEmpty=TRUE;
 	int				iOverlay;
 
-	bQueueNotEmpty = RemoveFromIconFinderQueue(&pTreeViewInfo);
+	bQueueNotEmpty=RemoveFromIconFinderQueue(&pTreeViewInfo);
 
 	while(bQueueNotEmpty)
 	{
-		res = SHGetFileInfo((LPTSTR)pTreeViewInfo.pidlFull,0,&shfi,
+		res=SHGetFileInfo((LPTSTR)pTreeViewInfo.pidlFull,0,&shfi,
 			sizeof(SHFILEINFO),SHGFI_PIDL|SHGFI_ICON|SHGFI_OVERLAYINDEX);
 
-		if(res != 0)
+		if (res!=0)
 		{
-			tvItem.mask				= TVIF_HANDLE|TVIF_IMAGE|TVIF_SELECTEDIMAGE;
-			tvItem.hItem			= pTreeViewInfo.hItem;
-			tvItem.iImage			= shfi.iIcon;
-			tvItem.iSelectedImage	= shfi.iIcon;
+			tvItem.mask=TVIF_HANDLE|TVIF_IMAGE|TVIF_SELECTEDIMAGE;
+			tvItem.hItem=pTreeViewInfo.hItem;
+			tvItem.iImage=shfi.iIcon;
+			tvItem.iSelectedImage=shfi.iIcon;
 
-			iOverlay = (shfi.iIcon >> 24);
+			iOverlay=(shfi.iIcon >> 24);
 
-			if(iOverlay)
+			if (iOverlay)
 			{
 				tvItem.mask			|= TVIF_STATE;
-				tvItem.state		= INDEXTOOVERLAYMASK(iOverlay);
-				tvItem.stateMask	= TVIS_OVERLAYMASK;
+				tvItem.state=INDEXTOOVERLAYMASK(iOverlay);
+				tvItem.stateMask=TVIS_OVERLAYMASK;
 			}
 
 			TreeView_SetItem(pTreeViewInfo.hTreeView,&tvItem);
@@ -420,7 +420,7 @@ void CALLBACK TVFindIconAPC(ULONG_PTR dwParam)
 			CoTaskMemFree(pTreeViewInfo.pidlFull);
 		}
 
-		bQueueNotEmpty = RemoveFromIconFinderQueue(&pTreeViewInfo);
+		bQueueNotEmpty=RemoveFromIconFinderQueue(&pTreeViewInfo);
 	}
 }
 
@@ -431,9 +431,9 @@ void CALLBACK TVFindIconAPC(ULONG_PTR dwParam)
 Each set is ordered alphabetically. */
 int CALLBACK CompareItemsStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 {
-	CMyTreeView *pMyTreeView = NULL;
+	CMyTreeView *pMyTreeView=NULL;
 
-	pMyTreeView = (CMyTreeView *)lParamSort;
+	pMyTreeView=(CMyTreeView *)lParamSort;
 
 	return pMyTreeView->CompareItems(lParam1,lParam2);
 }
@@ -443,32 +443,32 @@ int CALLBACK CMyTreeView::CompareItems(LPARAM lParam1,LPARAM lParam2)
 	TCHAR szDisplayName1[MAX_PATH];
 	TCHAR szDisplayName2[MAX_PATH];
 	TCHAR szTemp[MAX_PATH];
-	int iItemId1 = (int)lParam1;
-	int iItemId2 = (int)lParam2;
+	int iItemId1=(int)lParam1;
+	int iItemId2=(int)lParam2;
 
 	GetDisplayName(m_pItemInfo[iItemId1].pidl,szDisplayName1,SHGDN_FORPARSING);
 	GetDisplayName(m_pItemInfo[iItemId2].pidl,szDisplayName2,SHGDN_FORPARSING);
 
-	if(PathIsRoot(szDisplayName1) && !PathIsRoot(szDisplayName2))
+	if (PathIsRoot(szDisplayName1) && !PathIsRoot(szDisplayName2))
 	{
 		return -1;
 	}
-	else if(!PathIsRoot(szDisplayName1) && PathIsRoot(szDisplayName2))
+	else if (!PathIsRoot(szDisplayName1) && PathIsRoot(szDisplayName2))
 	{
 		return 1;
 	}
-	else if(PathIsRoot(szDisplayName1) && PathIsRoot(szDisplayName2))
+	else if (PathIsRoot(szDisplayName1) && PathIsRoot(szDisplayName2))
 	{
 		return lstrcmpi(szDisplayName1,szDisplayName2);
 	}
 	else
 	{
-		if(!SHGetPathFromIDList(m_pItemInfo[iItemId1].pidl,szTemp) &&
+		if (!SHGetPathFromIDList(m_pItemInfo[iItemId1].pidl,szTemp) &&
 			SHGetPathFromIDList(m_pItemInfo[iItemId2].pidl,szTemp))
 		{
 			return -1;
 		}
-		else if(SHGetPathFromIDList(m_pItemInfo[iItemId1].pidl,szTemp) &&
+		else if (SHGetPathFromIDList(m_pItemInfo[iItemId1].pidl,szTemp) &&
 			!SHGetPathFromIDList(m_pItemInfo[iItemId2].pidl,szTemp))
 		{
 			return 1;
@@ -485,10 +485,10 @@ int CALLBACK CMyTreeView::CompareItems(LPARAM lParam1,LPARAM lParam2)
 
 void CMyTreeView::AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent)
 {
-	IEnumIDList		*pEnumIDList = NULL;
-	LPITEMIDLIST	pidl = NULL;
-	LPITEMIDLIST	rgelt = NULL;
-	ThreadInfo_t	*pThreadInfo = NULL;
+	IEnumIDList		*pEnumIDList=NULL;
+	LPITEMIDLIST	pidl=NULL;
+	LPITEMIDLIST	rgelt=NULL;
+	ThreadInfo_t	*pThreadInfo=NULL;
 	SHCONTF			EnumFlags;
 	TCHAR			szDirectory[MAX_PATH];
 	TCHAR			szDirectory2[MAX_PATH];
@@ -496,7 +496,7 @@ void CMyTreeView::AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST p
 	TVINSERTSTRUCT	tvis;
 	TVITEMEX		tvItem;
 	HRESULT			hr;
-	BOOL			bMyComputer = FALSE;
+	BOOL			bMyComputer=FALSE;
 
 	BOOL bVirtualFolder=!SHGetPathFromIDList(pidlDirectory,szDirectory);
 
@@ -506,32 +506,32 @@ void CMyTreeView::AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST p
 	GetDisplayName(pidlDirectory,szDirectory,SHGDN_FORPARSING);
 	GetDisplayName(pidlDirectory,szDirectory2,SHGDN_FORPARSING);
 
-	hr = SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidl);
+	hr=SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidl);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		if(CompareIdls(pidlDirectory,pidl))
-			bMyComputer = TRUE;
+		if (CompareIdls(pidlDirectory,pidl))
+			bMyComputer=TRUE;
 
 		CoTaskMemFree(pidl);
 	}
 
 	SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
 
-	EnumFlags = SHCONTF_FOLDERS|SHCONTF_INCLUDEHIDDEN;
-	hr = pShellFolder->EnumObjects(NULL,EnumFlags,&pEnumIDList);
+	EnumFlags=SHCONTF_FOLDERS|SHCONTF_INCLUDEHIDDEN;
+	hr=pShellFolder->EnumObjects(NULL,EnumFlags,&pEnumIDList);
 
 	std::vector<ItemStore_t> vItems;
 	std::vector<ItemStore_t>::iterator itr;
 	ItemStore_t ItemStore;
 
-	if(SUCCEEDED(hr) && pEnumIDList != NULL)
+	if (SUCCEEDED(hr) && pEnumIDList!=NULL)
 	{
 		/* Iterate over the subfolders items, and place them in the tree. */
-		uFetched = 1;
-		while(pEnumIDList->Next(1,&rgelt,&uFetched) == S_OK && (uFetched == 1))
+		uFetched=1;
+		while(pEnumIDList->Next(1,&rgelt,&uFetched)==S_OK && (uFetched==1))
 		{
-			ULONG Attributes = SFGAO_FOLDER|SFGAO_STREAM;
+			ULONG Attributes=SFGAO_FOLDER|SFGAO_STREAM;
 			hr=pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&rgelt,&Attributes);
 			if (SUCCEEDED(hr))
 			{
@@ -539,7 +539,7 @@ void CMyTreeView::AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST p
 				{
 					STRRET str;
 					hr=pShellFolder->GetDisplayNameOf(rgelt,SHGDN_NORMAL,&str);
-					if(SUCCEEDED(hr))
+					if (SUCCEEDED(hr))
 					{
 						TCHAR ItemName[MAX_PATH];
 						StrRetToBuf(&str,rgelt,ItemName,SIZEOF_ARRAY(ItemName));
@@ -558,21 +558,21 @@ void CMyTreeView::AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST p
 						{ 
 							LPITEMIDLIST pidlComplete=ILCombine(pidlDirectory,rgelt);
 							int iItemId=GenerateUniqueItemId();
-							m_pItemInfo[iItemId].pidl = ILClone(pidlComplete);
-							m_pItemInfo[iItemId].pridl = ILClone(rgelt);
+							m_pItemInfo[iItemId].pidl=ILClone(pidlComplete);
+							m_pItemInfo[iItemId].pridl=ILClone(rgelt);
 							ItemStore.iItemId=iItemId;
 							StringCchCopy(ItemStore.ItemName,SIZEOF_ARRAY(ItemStore.ItemName),ItemName);
 
 							/* If this is a virtual directory, we'll post sort the items,
 							otherwise we'll pre-sort. */
-							if(bVirtualFolder)
+							if (bVirtualFolder)
 							{
 								vItems.push_back(ItemStore);
 							}
 							else
 							{
 								itr=vItems.end();
-								if(vItems.size() > 0)
+								if (vItems.size()>0)
 								{
 									itr--;
 									while (StrCmpLogicalW(ItemName,itr->ItemName)<0 && itr!=vItems.begin())
@@ -599,31 +599,31 @@ void CMyTreeView::AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST p
 
 		if (vItems.size()>0)
 		{
-			for(itr = vItems.begin();itr != vItems.end();itr++)
+			for (itr=vItems.begin(); itr!=vItems.end(); itr++)
 			{
-				UINT ItemMask = TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM|TVIF_CHILDREN;
+				UINT ItemMask=TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM|TVIF_CHILDREN;
 
-				tvItem.mask				= ItemMask;
-				tvItem.pszText			= itr->ItemName;
-				tvItem.iImage			= I_IMAGECALLBACK;
-				tvItem.iSelectedImage	= I_IMAGECALLBACK;
-				tvItem.lParam			= (LPARAM)itr->iItemId;
-				tvItem.cChildren		= 1;
+				tvItem.mask=ItemMask;
+				tvItem.pszText=itr->ItemName;
+				tvItem.iImage=I_IMAGECALLBACK;
+				tvItem.iSelectedImage=I_IMAGECALLBACK;
+				tvItem.lParam=(LPARAM)itr->iItemId;
+				tvItem.cChildren=1;
 
-				tvis.hInsertAfter		= TVI_LAST;
-				tvis.hParent			= hParent;
-				tvis.itemex				= tvItem;
+				tvis.hInsertAfter=TVI_LAST;
+				tvis.hParent=hParent;
+				tvis.itemex=tvItem;
 
 				TreeView_InsertItem(m_hTreeView,&tvis);
 			}
 
-			if(bVirtualFolder)
+			if (bVirtualFolder)
 			{
 				TVSORTCB tvscb;
 
-				tvscb.hParent		= hParent;
-				tvscb.lpfnCompare	= CompareItemsStub;
-				tvscb.lParam		= (LPARAM)this;
+				tvscb.hParent=hParent;
+				tvscb.lpfnCompare=CompareItemsStub;
+				tvscb.lParam=(LPARAM)this;
 
 				TreeView_SortChildrenCB(m_hTreeView,&tvscb,0);
 			}
@@ -641,59 +641,59 @@ void CMyTreeView::AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST p
 
 	SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)TRUE,(LPARAM)NULL);
 
-	pThreadInfo = (ThreadInfo_t *)malloc(sizeof(ThreadInfo_t));
+	pThreadInfo=(ThreadInfo_t *)malloc(sizeof(ThreadInfo_t));
 
-	if(pThreadInfo != NULL)
+	if (pThreadInfo!=NULL)
 	{
-		pThreadInfo->hTreeView		= m_hTreeView;
-		pThreadInfo->pidl			= ILClone(pidlDirectory);
-		pThreadInfo->hParent		= hParent;
-		pThreadInfo->pMyTreeView	= this;
+		pThreadInfo->hTreeView=m_hTreeView;
+		pThreadInfo->pidl=ILClone(pidlDirectory);
+		pThreadInfo->hParent=hParent;
+		pThreadInfo->pMyTreeView=this;
 
-		HANDLE hThread = CreateThread(NULL,0,Thread_SubFoldersStub,pThreadInfo,0,&g_ThreadId);
+		HANDLE hThread=CreateThread(NULL,0,Thread_SubFoldersStub,pThreadInfo,0,&g_ThreadId);
 		CloseHandle(hThread);
 	}
 }
 
 int CMyTreeView::GenerateUniqueItemId(void)
 {
-	BOOL	bFound = FALSE;
-	int		i = 0;
+	BOOL	bFound=FALSE;
+	int		i=0;
 
-	for(i = 0;i < m_iCurrentItemAllocation;i++)
+	for (i=0; i<m_iCurrentItemAllocation; i++)
 	{
-		if(m_uItemMap[i] == 0)
+		if (m_uItemMap[i]==0)
 		{
-			m_uItemMap[i] = 1;
-			bFound = TRUE;
+			m_uItemMap[i]=1;
+			bFound=TRUE;
 			break;
 		}
 	}
 
-	if(bFound)
+	if (bFound)
 		return i;
 	else
 	{
 		int iCurrent;
 
-		m_uItemMap = (int *)realloc(m_uItemMap,(m_iCurrentItemAllocation +
+		m_uItemMap=(int *)realloc(m_uItemMap,(m_iCurrentItemAllocation +
 			DEFAULT_ITEM_ALLOCATION) * sizeof(int));
-		m_pItemInfo = (ItemInfo_t *)realloc(m_pItemInfo,(m_iCurrentItemAllocation +
+		m_pItemInfo=(ItemInfo_t *)realloc(m_pItemInfo,(m_iCurrentItemAllocation +
 			DEFAULT_ITEM_ALLOCATION) * sizeof(ItemInfo_t));
 
-		if(m_uItemMap != NULL && m_pItemInfo != NULL)
+		if (m_uItemMap!=NULL && m_pItemInfo!=NULL)
 		{
-			iCurrent = m_iCurrentItemAllocation;
+			iCurrent=m_iCurrentItemAllocation;
 
 			m_iCurrentItemAllocation += DEFAULT_ITEM_ALLOCATION;
 
-			for(i = iCurrent;i < m_iCurrentItemAllocation;i++)
+			for (i=iCurrent; i<m_iCurrentItemAllocation; i++)
 			{
-				m_uItemMap[i] = 0;
+				m_uItemMap[i]=0;
 			}
 
 			/* Return the first of the new items. */
-			m_uItemMap[iCurrent] = 1;
+			m_uItemMap[iCurrent]=1;
 			return iCurrent;
 		}
 		else
@@ -705,12 +705,12 @@ int CMyTreeView::GenerateUniqueItemId(void)
 
 DWORD WINAPI Thread_SubFoldersStub(LPVOID pParam)
 {
-	CMyTreeView		*pMyTreeView = NULL;
-	ThreadInfo_t	*pThreadInfo = NULL;
+	CMyTreeView		*pMyTreeView=NULL;
+	ThreadInfo_t	*pThreadInfo=NULL;
 
-	pThreadInfo = (ThreadInfo_t *)pParam;
+	pThreadInfo=(ThreadInfo_t *)pParam;
 
-	pMyTreeView = pThreadInfo->pMyTreeView;
+	pMyTreeView=pThreadInfo->pMyTreeView;
 
 	CoInitializeEx(NULL,COINIT_APARTMENTTHREADED);
 
@@ -798,67 +798,67 @@ DWORD WINAPI CMyTreeView::Thread_AddDirectoryInternal(IShellFolder *pShellFolder
 
 DWORD WINAPI CMyTreeView::Thread_SubFolders(LPVOID pParam)
 {
-	IShellFolder	*pShellFolder = NULL;
-	LPITEMIDLIST	pidl = NULL;
-	LPITEMIDLIST	pidlRelative = NULL;
+	IShellFolder	*pShellFolder=NULL;
+	LPITEMIDLIST	pidl=NULL;
+	LPITEMIDLIST	pidlRelative=NULL;
 	HTREEITEM		hItem;
 	TVITEM			tvItem;
-	ThreadInfo_t	*pThreadInfo = NULL;
+	ThreadInfo_t	*pThreadInfo=NULL;
 	ULONG			Attributes;
 	HRESULT			hr;
 	BOOL			res;
 
-	pThreadInfo = (ThreadInfo_t *)pParam;
+	pThreadInfo=(ThreadInfo_t *)pParam;
 
-	hItem = TreeView_GetChild(pThreadInfo->hTreeView,pThreadInfo->hParent);
+	hItem=TreeView_GetChild(pThreadInfo->hTreeView,pThreadInfo->hParent);
 
-	while(hItem != NULL)
+	while(hItem!=NULL)
 	{
-		Attributes = SFGAO_HASSUBFOLDER;
+		Attributes=SFGAO_HASSUBFOLDER;
 
-		tvItem.mask	= TVIF_PARAM|TVIF_HANDLE;
-		tvItem.hItem	= hItem;
+		tvItem.mask=TVIF_PARAM|TVIF_HANDLE;
+		tvItem.hItem=hItem;
 
-		res = TreeView_GetItem(pThreadInfo->hTreeView,&tvItem);
+		res=TreeView_GetItem(pThreadInfo->hTreeView,&tvItem);
 
-		if(res != FALSE)
+		if (res!=FALSE)
 		{
 			int iItemID;
-			BOOL bValid = FALSE;
+			BOOL bValid=FALSE;
 
-			iItemID = (int)tvItem.lParam;
+			iItemID=(int)tvItem.lParam;
 
 			EnterCriticalSection(&m_csSubFolders);
 
 			/* If the item is valid at this point, we'll clone it's pidl, and use it to check whether
 			the item has any subfolders. */
-			if(iItemID < m_iCurrentItemAllocation)
+			if (iItemID<m_iCurrentItemAllocation)
 			{
-				if(m_uItemMap[iItemID] == 1)
+				if (m_uItemMap[iItemID]==1)
 				{
-					pidl = ILClone(m_pItemInfo[(int)tvItem.lParam].pidl);
+					pidl=ILClone(m_pItemInfo[(int)tvItem.lParam].pidl);
 
-					bValid = TRUE;
+					bValid=TRUE;
 				}
 			}
 
 			LeaveCriticalSection(&m_csSubFolders);
 
-			if(bValid)
+			if (bValid)
 			{
-				hr = SHBindToParent(pidl,IID_IShellFolder,(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
+				hr=SHBindToParent(pidl,IID_IShellFolder,(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
 
-				if(SUCCEEDED(hr))
+				if (SUCCEEDED(hr))
 				{
 					/* Only retrieve the attributes for this item. */
-					hr = pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&pidlRelative,&Attributes);
+					hr=pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&pidlRelative,&Attributes);
 
-					if(SUCCEEDED(hr))
+					if (SUCCEEDED(hr))
 					{
-						if((Attributes & SFGAO_HASSUBFOLDER) != SFGAO_HASSUBFOLDER)
+						if ((Attributes & SFGAO_HASSUBFOLDER)!=SFGAO_HASSUBFOLDER)
 						{
-							tvItem.mask			= TVIF_CHILDREN;
-							tvItem.cChildren	= 0;
+							tvItem.mask=TVIF_CHILDREN;
+							tvItem.cChildren=0;
 							TreeView_SetItem(pThreadInfo->hTreeView,&tvItem);
 						}
 						pShellFolder->Release();
@@ -869,7 +869,7 @@ DWORD WINAPI CMyTreeView::Thread_SubFolders(LPVOID pParam)
 			}
 		}
 
-		hItem = TreeView_GetNextSibling(pThreadInfo->hTreeView,hItem);
+		hItem=TreeView_GetNextSibling(pThreadInfo->hTreeView,hItem);
 	}
 
 	CoTaskMemFree(pThreadInfo->pidl);
@@ -881,9 +881,9 @@ DWORD WINAPI CMyTreeView::Thread_SubFolders(LPVOID pParam)
 
 HTREEITEM CMyTreeView::DetermineItemSortedPosition(HTREEITEM hParent,TCHAR *szItem)
 {
-	HTREEITEM	htInsertAfter = NULL;
+	HTREEITEM	htInsertAfter=NULL;
 
-	if(PathIsRoot(szItem))
+	if (PathIsRoot(szItem))
 	{
 		return DetermineDriveSortedPosition(hParent,szItem);
 	}
@@ -892,50 +892,50 @@ HTREEITEM CMyTreeView::DetermineItemSortedPosition(HTREEITEM hParent,TCHAR *szIt
 		HTREEITEM	htItem;
 		HTREEITEM	hPreviousItem;
 		TVITEMEX	Item;
-		ItemInfo_t	*pItemInfo = NULL;
+		ItemInfo_t	*pItemInfo=NULL;
 		SFGAOF		Attributes;
 		TCHAR		szFullItemPath[MAX_PATH];
 
 		/* Insert the item in its sorted position, skipping
 		past any drives or any non-filesystem items (i.e.
 		'My Computer', 'Recycle Bin', etc). */
-		htItem = TreeView_GetChild(m_hTreeView,hParent);
+		htItem=TreeView_GetChild(m_hTreeView,hParent);
 
 		/* If the parent has no children, this item will
 		be the first that appears. */
-		if(htItem == NULL)
+		if (htItem==NULL)
 			return TVI_FIRST;
 
-		hPreviousItem = TVI_FIRST;
+		hPreviousItem=TVI_FIRST;
 
-		while(htInsertAfter == NULL)
+		while(htInsertAfter==NULL)
 		{
-			Item.mask		= TVIF_PARAM|TVIF_HANDLE;
-			Item.hItem		= htItem;
+			Item.mask=TVIF_PARAM|TVIF_HANDLE;
+			Item.hItem=htItem;
 			TreeView_GetItem(m_hTreeView,&Item);
 
-			pItemInfo = &m_pItemInfo[(int)Item.lParam];
+			pItemInfo=&m_pItemInfo[(int)Item.lParam];
 
 			GetDisplayName(pItemInfo->pidl,szFullItemPath,SHGDN_FORPARSING);
 
-			Attributes = GetFileAttributes(szFullItemPath);
+			Attributes=GetFileAttributes(szFullItemPath);
 
 			/* Only perform the comparison if the current item is a real
 			file or folder. */
-			if(!PathIsRoot(szFullItemPath) && ((Attributes & SFGAO_FILESYSTEM) != SFGAO_FILESYSTEM))
+			if (!PathIsRoot(szFullItemPath) && ((Attributes & SFGAO_FILESYSTEM)!=SFGAO_FILESYSTEM))
 			{
-				if(lstrcmpi(szItem,szFullItemPath) < 0)
+				if (lstrcmpi(szItem,szFullItemPath)<0)
 				{
-					htInsertAfter = hPreviousItem;
+					htInsertAfter=hPreviousItem;
 				}
 			}
 
-			hPreviousItem = htItem;
-			htItem = TreeView_GetNextSibling(m_hTreeView,htItem);
+			hPreviousItem=htItem;
+			htItem=TreeView_GetNextSibling(m_hTreeView,htItem);
 
-			if((htItem == NULL) && !htInsertAfter)
+			if ((htItem==NULL) && !htInsertAfter)
 			{
-				htInsertAfter = TVI_LAST;
+				htInsertAfter=TVI_LAST;
 			}
 		}
 	}
@@ -948,7 +948,7 @@ HTREEITEM CMyTreeView::DetermineDriveSortedPosition(HTREEITEM hParent,TCHAR *szI
 	HTREEITEM	htItem;
 	HTREEITEM	hPreviousItem;
 	TVITEMEX	Item;
-	ItemInfo_t	*pItemInfo = NULL;
+	ItemInfo_t	*pItemInfo=NULL;
 	TCHAR		szFullItemPath[MAX_PATH];
 
 	/* Drives will always be the first children of the specified
@@ -956,26 +956,26 @@ HTREEITEM CMyTreeView::DetermineDriveSortedPosition(HTREEITEM hParent,TCHAR *szI
 	there are more child items and the current item comes
 	afterwards, or if there are no child items, place the item
 	as the first child. */
-	htItem = TreeView_GetChild(m_hTreeView,hParent);
+	htItem=TreeView_GetChild(m_hTreeView,hParent);
 
-	if(htItem == NULL)
+	if (htItem==NULL)
 		return TVI_FIRST;
 
-	hPreviousItem = TVI_FIRST;
+	hPreviousItem=TVI_FIRST;
 
-	while(htItem != NULL)
+	while(htItem!=NULL)
 	{
-		Item.mask		= TVIF_PARAM | TVIF_HANDLE;
-		Item.hItem		= htItem;
+		Item.mask=TVIF_PARAM | TVIF_HANDLE;
+		Item.hItem=htItem;
 		TreeView_GetItem(m_hTreeView,&Item);
 
-		pItemInfo = &m_pItemInfo[(int)Item.lParam];
+		pItemInfo=&m_pItemInfo[(int)Item.lParam];
 
 		GetDisplayName(pItemInfo->pidl,szFullItemPath,SHGDN_FORPARSING);
 
-		if(PathIsRoot(szFullItemPath))
+		if (PathIsRoot(szFullItemPath))
 		{
-			if(lstrcmp(szItemName,szFullItemPath) < 0)
+			if (lstrcmp(szItemName,szFullItemPath)<0)
 				return hPreviousItem;
 		}
 		else
@@ -983,8 +983,8 @@ HTREEITEM CMyTreeView::DetermineDriveSortedPosition(HTREEITEM hParent,TCHAR *szI
 			return hPreviousItem;
 		}
 
-		hPreviousItem = htItem;
-		htItem = TreeView_GetNextSibling(m_hTreeView,htItem);
+		hPreviousItem=htItem;
+		htItem=TreeView_GetNextSibling(m_hTreeView,htItem);
 	}
 
 	return htItem;
@@ -1002,15 +1002,15 @@ LPITEMIDLIST CMyTreeView::BuildPath(HTREEITEM hTreeItem)
 
 HTREEITEM CMyTreeView::LocateItem(const TCHAR *szParsingPath)
 {
-	LPITEMIDLIST	pidl = NULL;
-	HTREEITEM		hItem = NULL;
+	LPITEMIDLIST	pidl=NULL;
+	HTREEITEM		hItem=NULL;
 	HRESULT			hr;
 
-	hr = GetIdlFromParsingName(szParsingPath,&pidl);
+	hr=GetIdlFromParsingName(szParsingPath,&pidl);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		hItem = LocateItem(pidl);
+		hItem=LocateItem(pidl);
 
 		CoTaskMemFree(pidl);
 	}
@@ -1041,57 +1041,57 @@ direct path lookup will fail. */
 match against that. */
 HTREEITEM CMyTreeView::LocateDeletedItem(IN TCHAR *szFullFileName)
 {
-	HTREEITEM hItem = NULL;
-	LPITEMIDLIST pidl = NULL;
+	HTREEITEM hItem=NULL;
+	LPITEMIDLIST pidl=NULL;
 	TCHAR szParent[MAX_PATH];
-	BOOL bFound = FALSE;
+	BOOL bFound=FALSE;
 	HRESULT hr;
 
 	StringCchCopy(szParent,SIZEOF_ARRAY(szParent),szFullFileName);
 	PathRemoveFileSpec(szParent);
-	hr = GetIdlFromParsingName(szParent,&pidl);
+	hr=GetIdlFromParsingName(szParent,&pidl);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		hItem = LocateExistingItem(pidl);
+		hItem=LocateExistingItem(pidl);
 
-		if(hItem != NULL)
+		if (hItem!=NULL)
 		{
 			HTREEITEM hChild;
 			TVITEM tvItem;
 			TCHAR szFileName[MAX_PATH];
 
-			hChild = TreeView_GetChild(m_hTreeView,hItem);
+			hChild=TreeView_GetChild(m_hTreeView,hItem);
 
 			StringCchCopy(szFileName,SIZEOF_ARRAY(szFileName),szFullFileName);
 			PathStripPath(szFileName);
 
 			/* Now try to find the child folder. */
-			while(hChild != NULL)
+			while(hChild!=NULL)
 			{
 				TCHAR szItem[MAX_PATH];
 
-				tvItem.mask			= TVIF_TEXT|TVIF_HANDLE;
-				tvItem.hItem		= hChild;
-				tvItem.pszText		= szItem;
-				tvItem.cchTextMax	= SIZEOF_ARRAY(szItem);
+				tvItem.mask=TVIF_TEXT|TVIF_HANDLE;
+				tvItem.hItem=hChild;
+				tvItem.pszText=szItem;
+				tvItem.cchTextMax=SIZEOF_ARRAY(szItem);
 				TreeView_GetItem(m_hTreeView,&tvItem);
 
-				if(lstrcmp(szFileName,szItem) == 0)
+				if (lstrcmp(szFileName,szItem)==0)
 				{
-					hItem = hChild;
-					bFound = TRUE;
+					hItem=hChild;
+					bFound=TRUE;
 					break;
 				}
 
-				hChild = TreeView_GetNextSibling(m_hTreeView,hChild);
+				hChild=TreeView_GetNextSibling(m_hTreeView,hChild);
 			}
 		}
 	}
 
-	if(!bFound)
+	if (!bFound)
 	{
-		hItem = LocateItemByPath(szFullFileName,FALSE);
+		hItem=LocateItemByPath(szFullFileName,FALSE);
 	}
 
 	return hItem;
@@ -1099,15 +1099,15 @@ HTREEITEM CMyTreeView::LocateDeletedItem(IN TCHAR *szFullFileName)
 
 HTREEITEM CMyTreeView::LocateExistingItem(TCHAR *szParsingPath)
 {
-	LPITEMIDLIST	pidl = NULL;
+	LPITEMIDLIST	pidl=NULL;
 	HTREEITEM		hItem;
 	HRESULT			hr;
 
-	hr = GetIdlFromParsingName(szParsingPath,&pidl);
+	hr=GetIdlFromParsingName(szParsingPath,&pidl);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		hItem = LocateExistingItem(pidl);
+		hItem=LocateExistingItem(pidl);
 
 		CoTaskMemFree(pidl);
 
@@ -1125,14 +1125,14 @@ HTREEITEM CMyTreeView::LocateExistingItem(LPITEMIDLIST pidlDirectory)
 HTREEITEM CMyTreeView::LocateItemInternal(LPITEMIDLIST pidlDirectory,BOOL bOnlyLocateExistingItem)
 {
 	TVITEMEX	Item;
-	BOOL		bFound = FALSE;
+	BOOL		bFound=FALSE;
 
 	/* Get the root of the tree (root of namespace). */
 	HTREEITEM hRoot=TreeView_GetRoot(m_hTreeView);
 	HTREEITEM hItem=hRoot;
 
-	Item.mask		= TVIF_PARAM|TVIF_HANDLE;
-	Item.hItem		= hItem;
+	Item.mask=TVIF_PARAM|TVIF_HANDLE;
+	Item.hItem=hItem;
 	TreeView_GetItem(m_hTreeView,&Item);
 
 	/* Keep searching until the specified item
@@ -1141,24 +1141,24 @@ HTREEITEM CMyTreeView::LocateItemInternal(LPITEMIDLIST pidlDirectory,BOOL bOnlyL
 	Look through each item, once an ancestor is
 	found, look through it's children, expanding
 	the parent node if necessary. */
-	while(!bFound && hItem != NULL)
+	while(!bFound && hItem!=NULL)
 	{
-		ItemInfo_t *pItemInfo = NULL;
+		ItemInfo_t *pItemInfo=NULL;
 
-		pItemInfo = &m_pItemInfo[(int)Item.lParam];
+		pItemInfo=&m_pItemInfo[(int)Item.lParam];
 
-		if(CompareIdls((LPCITEMIDLIST)pItemInfo->pidl,pidlDirectory))
+		if (CompareIdls((LPCITEMIDLIST)pItemInfo->pidl,pidlDirectory))
 		{
-			bFound = TRUE;
+			bFound=TRUE;
 
 			break;
 		}
 
-		if(ILIsParent((LPCITEMIDLIST)pItemInfo->pidl,pidlDirectory,FALSE))
+		if (ILIsParent((LPCITEMIDLIST)pItemInfo->pidl,pidlDirectory,FALSE))
 		{
-			if((TreeView_GetChild(m_hTreeView,hItem)) == NULL)
+			if ((TreeView_GetChild(m_hTreeView,hItem))==NULL)
 			{
-				if(bOnlyLocateExistingItem)
+				if (bOnlyLocateExistingItem)
 				{
 					return NULL;
 				}
@@ -1169,15 +1169,15 @@ HTREEITEM CMyTreeView::LocateItemInternal(LPITEMIDLIST pidlDirectory,BOOL bOnlyL
 				}
 			}
 
-			hItem = TreeView_GetChild(m_hTreeView,hItem);
+			hItem=TreeView_GetChild(m_hTreeView,hItem);
 		}
 		else
 		{
-			hItem = TreeView_GetNextSibling(m_hTreeView,hItem);
+			hItem=TreeView_GetNextSibling(m_hTreeView,hItem);
 		}
 
-		Item.mask		= TVIF_PARAM|TVIF_HANDLE;
-		Item.hItem		= hItem;
+		Item.mask=TVIF_PARAM|TVIF_HANDLE;
+		Item.hItem=hItem;
 		TreeView_GetItem(m_hTreeView,&Item);
 	}
 
@@ -1186,17 +1186,17 @@ HTREEITEM CMyTreeView::LocateItemInternal(LPITEMIDLIST pidlDirectory,BOOL bOnlyL
 
 HTREEITEM CMyTreeView::LocateItemByPath(TCHAR *szItemPath,BOOL bExpand)
 {
-	LPITEMIDLIST	pidlMyComputer	= NULL;
+	LPITEMIDLIST	pidlMyComputer=NULL;
 	HTREEITEM		hMyComputer;
 	HTREEITEM		hItem;
 	HTREEITEM		hNextItem;
 	TVITEMEX		Item;
-	ItemInfo_t		*pItemInfo = NULL;
-	TCHAR			*ptr = NULL;
+	ItemInfo_t		*pItemInfo=NULL;
+	TCHAR			*ptr=NULL;
 	TCHAR			ItemText[MAX_PATH];
 	TCHAR			FullItemPathCopy[MAX_PATH];
 	TCHAR			szItemName[MAX_PATH];
-	TCHAR			*next_token = NULL;
+	TCHAR			*next_token=NULL;
 
 	StringCchCopy(FullItemPathCopy,SIZEOF_ARRAY(FullItemPathCopy),
 	szItemPath);
@@ -1205,77 +1205,77 @@ HTREEITEM CMyTreeView::LocateItemByPath(TCHAR *szItemPath,BOOL bExpand)
 
 	SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,NULL,&pidlMyComputer);
 
-	hMyComputer = LocateItem(pidlMyComputer);
+	hMyComputer=LocateItem(pidlMyComputer);
 
 	CoTaskMemFree(pidlMyComputer);
 
 	/* First of drives in system. */
-	hItem = TreeView_GetChild(m_hTreeView,hMyComputer);
+	hItem=TreeView_GetChild(m_hTreeView,hMyComputer);
 
 	/* My Computer node may not be expanded. */
-    if(hItem == NULL)
+    if (hItem==NULL)
         return NULL;
 
-	ptr = cstrtok_s(FullItemPathCopy,_T("\\"),&next_token);
+	ptr=cstrtok_s(FullItemPathCopy,_T("\\"),&next_token);
 
 	StringCchCopy(ItemText,SIZEOF_ARRAY(ItemText),ptr);
 	StringCchCat(ItemText,SIZEOF_ARRAY(ItemText),_T("\\"));
-	ptr = ItemText;
+	ptr=ItemText;
 
-	Item.mask		= TVIF_HANDLE|TVIF_PARAM;
-	Item.hItem		= hItem;
+	Item.mask=TVIF_HANDLE|TVIF_PARAM;
+	Item.hItem=hItem;
 	TreeView_GetItem(m_hTreeView,&Item);
 
-	pItemInfo = &m_pItemInfo[(int)Item.lParam];
+	pItemInfo=&m_pItemInfo[(int)Item.lParam];
 
 	GetDisplayName(pItemInfo->pidl,szItemName,SHGDN_FORPARSING);
 
-	while(StrCmpI(ptr,szItemName) != 0)
+	while(StrCmpI(ptr,szItemName)!=0)
 	{
-		hItem = TreeView_GetNextSibling(m_hTreeView,hItem);
+		hItem=TreeView_GetNextSibling(m_hTreeView,hItem);
 
-		if(hItem == NULL)
+		if (hItem==NULL)
 			return NULL;
 
-		Item.mask		= TVIF_PARAM;
-		Item.hItem		= hItem;
+		Item.mask=TVIF_PARAM;
+		Item.hItem=hItem;
 		TreeView_GetItem(m_hTreeView,&Item);
 
-		pItemInfo = &m_pItemInfo[(int)Item.lParam];
+		pItemInfo=&m_pItemInfo[(int)Item.lParam];
 
 		GetDisplayName(pItemInfo->pidl,szItemName,SHGDN_FORPARSING);
 	}
 
-	Item.mask = TVIF_TEXT;
+	Item.mask=TVIF_TEXT;
 
-	while((ptr = cstrtok_s(NULL,_T("\\"),&next_token)) != NULL)
+	while((ptr=cstrtok_s(NULL,_T("\\"),&next_token))!=NULL)
 	{
-		if(TreeView_GetChild(m_hTreeView,hItem) == NULL)
+		if (TreeView_GetChild(m_hTreeView,hItem)==NULL)
 		{
-			if(bExpand)
+			if (bExpand)
 				SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_EXPAND,(LPARAM)hItem);
 			else
 				return NULL;
 		}
 
-		hNextItem = TreeView_GetChild(m_hTreeView,hItem);
-		hItem = hNextItem;
+		hNextItem=TreeView_GetChild(m_hTreeView,hItem);
+		hItem=hNextItem;
 
-		Item.pszText	= ItemText;
-		Item.cchTextMax	= MAX_PATH;
-		Item.hItem		= hItem;
+		Item.pszText=ItemText;
+		Item.cchTextMax=MAX_PATH;
+		Item.hItem=hItem;
 		TreeView_GetItem(m_hTreeView,&Item);
 
-		while(StrCmpI(ptr,ItemText) != 0)
+		while(StrCmpI(ptr,ItemText)!=0)
 		{
-			hItem = TreeView_GetNextSibling(m_hTreeView,hItem);
+			hItem=TreeView_GetNextSibling(m_hTreeView,hItem);
 
-			if(hItem == NULL)
+			if (hItem==NULL)
 				return NULL;
 
-			Item.pszText	= ItemText;
-			Item.cchTextMax	= MAX_PATH;
-			Item.hItem		= hItem;
+			Item.pszText=ItemText;
+			Item.cchTextMax=MAX_PATH;
+			Item.hItem=hItem;
 			TreeView_GetItem(m_hTreeView,&Item);
 		}
 	}
@@ -1291,12 +1291,12 @@ HTREEITEM CMyTreeView::LocateItemOnDesktopTree(TCHAR *szFullFileName)
 	TCHAR		szFileName[MAX_PATH];
 	TCHAR		szDesktop[MAX_PATH];
 	TCHAR		szCurrentItem[MAX_PATH];
-	TCHAR		*pItemName = NULL;
-	TCHAR		*next_token = NULL;
+	TCHAR		*pItemName=NULL;
+	TCHAR		*next_token=NULL;
 	BOOL		bDesktop;
 	BOOL		bFound;
 
-	bDesktop = IsDesktopSubChild(szFullFileName);
+	bDesktop=IsDesktopSubChild(szFullFileName);
 
 	if (!bDesktop)
 		return NULL;
@@ -1305,13 +1305,13 @@ HTREEITEM CMyTreeView::LocateItemOnDesktopTree(TCHAR *szFullFileName)
 	
 	SHGetFolderPath(NULL,CSIDL_DESKTOP,NULL,SHGFP_TYPE_CURRENT,szDesktop);
 
-	pItemName = &szFileName[lstrlen(szDesktop)];
+	pItemName=&szFileName[lstrlen(szDesktop)];
 
 	if (lstrlen(szFullFileName)>lstrlen(szDesktop))
 		pItemName++;  // Skip the "\\" after the desktop folder name
 	
-	next_token = NULL;
-	pItemName = cstrtok_s(pItemName,_T("\\"),&next_token);
+	next_token=NULL;
+	pItemName=cstrtok_s(pItemName,_T("\\"),&next_token);
 
 	hItem=TreeView_GetRoot(m_hTreeView);
 	while (pItemName)
@@ -1337,7 +1337,7 @@ HTREEITEM CMyTreeView::LocateItemOnDesktopTree(TCHAR *szFullFileName)
 			return NULL;
 
 		// Item found, pass to sub-level
-		pItemName = cstrtok_s(next_token,_T("\\"),&next_token);
+		pItemName=cstrtok_s(next_token,_T("\\"),&next_token);
 	}
 
 	return hItem;
@@ -1347,32 +1347,32 @@ void CMyTreeView::EraseItems(HTREEITEM hParent)
 {
 	TVITEMEX	Item;
 	HTREEITEM	hItem;
-	ItemInfo_t	*pItemInfo = NULL;
+	ItemInfo_t	*pItemInfo=NULL;
 
-	hItem = TreeView_GetChild(m_hTreeView,hParent);
+	hItem=TreeView_GetChild(m_hTreeView,hParent);
 
-	while(hItem != NULL)
+	while(hItem!=NULL)
 	{
-		Item.mask		= TVIF_PARAM|TVIF_HANDLE|TVIF_CHILDREN;
-		Item.hItem		= hItem;
+		Item.mask=TVIF_PARAM|TVIF_HANDLE|TVIF_CHILDREN;
+		Item.hItem=hItem;
 		TreeView_GetItem(m_hTreeView,&Item);
 
-		if(Item.cChildren != 0)
+		if (Item.cChildren!=0)
 			EraseItems(hItem);
 
 		EnterCriticalSection(&m_csSubFolders);
 
-		pItemInfo = &m_pItemInfo[(int)Item.lParam];
+		pItemInfo=&m_pItemInfo[(int)Item.lParam];
 
 		CoTaskMemFree((LPVOID)pItemInfo->pidl);
 		CoTaskMemFree((LPVOID)pItemInfo->pridl);
 
 		/* Free up this items id. */
-		m_uItemMap[(int)Item.lParam] = 0;
+		m_uItemMap[(int)Item.lParam]=0;
 
 		LeaveCriticalSection(&m_csSubFolders);
 
-		hItem = TreeView_GetNextSibling(m_hTreeView,hItem);
+		hItem=TreeView_GetNextSibling(m_hTreeView,hItem);
 	}
 }
 
@@ -1396,7 +1396,7 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 						// MUST use "\" in the drive name to allow AddItem() to recognized the path as a disk
 						StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
 
-						if(pdbv->dbcv_flags & DBTF_MEDIA)
+						if (pdbv->dbcv_flags & DBTF_MEDIA)
 						{	
 							// Media changed (es. new CD)
 							HTREEITEM hItem=LocateItemByPath(szDrive,FALSE);
@@ -1434,22 +1434,22 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 			{
 				/* The system is looking for permission to remove
 				a drive. Stop monitoring the drive. */
-				DEV_BROADCAST_HDR *dbh = NULL;
-				DEV_BROADCAST_HANDLE *pdbHandle = NULL;
+				DEV_BROADCAST_HDR *dbh=NULL;
+				DEV_BROADCAST_HANDLE *pdbHandle=NULL;
 				std::list<DriveEvent_t>::iterator	itr;
 
-				dbh = (DEV_BROADCAST_HDR *)lParam;
+				dbh=(DEV_BROADCAST_HDR *)lParam;
 
 				switch(dbh->dbch_devicetype)
 				{
 					case DBT_DEVTYP_HANDLE:
 						{
-							pdbHandle = (DEV_BROADCAST_HANDLE *)dbh;
+							pdbHandle=(DEV_BROADCAST_HANDLE *)dbh;
 
 							/* Loop through each of the registered drives to find the one that requested removal. Once it is
 							found, stop monitoring it, close its handle, and allow the operating system to release the drive.
 							Don't remove the drive from the treeview (until it has actually been removed). */
-							for (itr=m_pDriveList.begin();itr != m_pDriveList.end();itr++)
+							for (itr=m_pDriveList.begin();itr!=m_pDriveList.end();itr++)
 							{
 								if (itr->hDrive==pdbHandle->dbch_handle)
 								{
@@ -1488,7 +1488,7 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 							{
 								StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
 
-								if(pdbv->dbcv_flags & DBTF_MEDIA)
+								if (pdbv->dbcv_flags & DBTF_MEDIA)
 								{	
 									// Media changed (es. new CD)
 									HTREEITEM hItem=LocateItemByPath(szDrive,FALSE);
@@ -1589,12 +1589,12 @@ HRESULT CMyTreeView::InitializeDragDropHelpers(void)
 	HRESULT hr;
 
 	/* Initialize the drag source helper, and use it to initialize the drop target helper. */
-	hr = CoCreateInstance(CLSID_DragDropHelper,NULL,CLSCTX_INPROC_SERVER,
+	hr=CoCreateInstance(CLSID_DragDropHelper,NULL,CLSCTX_INPROC_SERVER,
 	IID_IDragSourceHelper,(LPVOID *)&m_pDragSourceHelper);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		hr = m_pDragSourceHelper->QueryInterface(IID_IDropTargetHelper,(LPVOID *)&m_pDropTargetHelper);
+		hr=m_pDragSourceHelper->QueryInterface(IID_IDropTargetHelper,(LPVOID *)&m_pDropTargetHelper);
 
 		RegisterDragDrop(m_hTreeView,this);
 	}
@@ -1604,9 +1604,9 @@ HRESULT CMyTreeView::InitializeDragDropHelpers(void)
 
 HRESULT __stdcall CMyTreeView::QueryInterface(REFIID iid, void **ppvObject)
 {
-	*ppvObject = NULL;
+	*ppvObject=NULL;
 
-	if(*ppvObject)
+	if (*ppvObject)
 	{
 		AddRef();
 		return S_OK;
@@ -1635,24 +1635,24 @@ void CMyTreeView::RefreshAllIcons(void)
 {
 	HTREEITEM	hRoot;
 	TVITEMEX	tvItem;
-	ItemInfo_t	*pItemInfo = NULL;
+	ItemInfo_t	*pItemInfo=NULL;
 	SHFILEINFO	shfi;
 
 	/* Get the root of the tree (root of namespace). */
-	hRoot = TreeView_GetRoot(m_hTreeView);
+	hRoot=TreeView_GetRoot(m_hTreeView);
 
-	tvItem.mask				= TVIF_HANDLE|TVIF_PARAM;
-	tvItem.hItem			= hRoot;
+	tvItem.mask=TVIF_HANDLE|TVIF_PARAM;
+	tvItem.hItem=hRoot;
 	TreeView_GetItem(m_hTreeView,&tvItem);
 
-	pItemInfo = &m_pItemInfo[(int)tvItem.lParam];
+	pItemInfo=&m_pItemInfo[(int)tvItem.lParam];
 
 	SHGetFileInfo((LPCTSTR)pItemInfo->pidl,0,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_SYSICONINDEX);
 
-	tvItem.mask				= TVIF_HANDLE|TVIF_IMAGE|TVIF_SELECTEDIMAGE;
-	tvItem.hItem			= hRoot;
-	tvItem.iImage			= shfi.iIcon;
-	tvItem.iSelectedImage	= shfi.iIcon;
+	tvItem.mask=TVIF_HANDLE|TVIF_IMAGE|TVIF_SELECTEDIMAGE;
+	tvItem.hItem=hRoot;
+	tvItem.iImage=shfi.iIcon;
+	tvItem.iSelectedImage=shfi.iIcon;
 	TreeView_SetItem(m_hTreeView,&tvItem);
 
 	RefreshAllIconsInternal(TreeView_GetChild(m_hTreeView,hRoot));
@@ -1663,77 +1663,77 @@ void CMyTreeView::RefreshAllIconsInternal(HTREEITEM hFirstSibling)
 	HTREEITEM	hNextSibling;
 	HTREEITEM	hChild;
 	TVITEM		tvItem;
-	ItemInfo_t	*pItemInfo = NULL;
+	ItemInfo_t	*pItemInfo=NULL;
 	SHFILEINFO	shfi;
 
-	hNextSibling = TreeView_GetNextSibling(m_hTreeView,hFirstSibling);
+	hNextSibling=TreeView_GetNextSibling(m_hTreeView,hFirstSibling);
 
-	tvItem.mask				= TVIF_HANDLE|TVIF_PARAM;
-	tvItem.hItem			= hFirstSibling;
+	tvItem.mask=TVIF_HANDLE|TVIF_PARAM;
+	tvItem.hItem=hFirstSibling;
 	TreeView_GetItem(m_hTreeView,&tvItem);
 
-	pItemInfo = &m_pItemInfo[(int)tvItem.lParam];
+	pItemInfo=&m_pItemInfo[(int)tvItem.lParam];
 
 	SHGetFileInfo((LPCTSTR)pItemInfo->pidl,0,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_SYSICONINDEX);
 
-	tvItem.mask				= TVIF_HANDLE|TVIF_IMAGE|TVIF_SELECTEDIMAGE;
-	tvItem.hItem			= hFirstSibling;
-	tvItem.iImage			= shfi.iIcon;
-	tvItem.iSelectedImage	= shfi.iIcon;
+	tvItem.mask=TVIF_HANDLE|TVIF_IMAGE|TVIF_SELECTEDIMAGE;
+	tvItem.hItem=hFirstSibling;
+	tvItem.iImage=shfi.iIcon;
+	tvItem.iSelectedImage=shfi.iIcon;
 	TreeView_SetItem(m_hTreeView,&tvItem);
 
-	hChild = TreeView_GetChild(m_hTreeView,hFirstSibling);
+	hChild=TreeView_GetChild(m_hTreeView,hFirstSibling);
 
-	if(hChild != NULL)
+	if (hChild!=NULL)
 		RefreshAllIconsInternal(hChild);
 
-	while(hNextSibling != NULL)
+	while(hNextSibling!=NULL)
 	{
-		tvItem.mask				= TVIF_HANDLE|TVIF_PARAM;
-		tvItem.hItem			= hNextSibling;
+		tvItem.mask=TVIF_HANDLE|TVIF_PARAM;
+		tvItem.hItem=hNextSibling;
 		TreeView_GetItem(m_hTreeView,&tvItem);
 
-		pItemInfo = &m_pItemInfo[(int)tvItem.lParam];
+		pItemInfo=&m_pItemInfo[(int)tvItem.lParam];
 
 		SHGetFileInfo((LPCTSTR)pItemInfo->pidl,0,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_SYSICONINDEX);
 
-		tvItem.mask				= TVIF_HANDLE|TVIF_IMAGE|TVIF_SELECTEDIMAGE;
-		tvItem.hItem			= hNextSibling;
-		tvItem.iImage			= shfi.iIcon;
-		tvItem.iSelectedImage	= shfi.iIcon;
+		tvItem.mask=TVIF_HANDLE|TVIF_IMAGE|TVIF_SELECTEDIMAGE;
+		tvItem.hItem=hNextSibling;
+		tvItem.iImage=shfi.iIcon;
+		tvItem.iSelectedImage=shfi.iIcon;
 		TreeView_SetItem(m_hTreeView,&tvItem);
 
-		hChild = TreeView_GetChild(m_hTreeView,hNextSibling);
+		hChild=TreeView_GetChild(m_hTreeView,hNextSibling);
 
-		if(hChild != NULL)
+		if (hChild!=NULL)
 			RefreshAllIconsInternal(hChild);
 
-		hNextSibling = TreeView_GetNextSibling(m_hTreeView,hNextSibling);
+		hNextSibling=TreeView_GetNextSibling(m_hTreeView,hNextSibling);
 	}
 }
 
 HRESULT CMyTreeView::OnBeginDrag(int iItemId,DragTypes_t DragType)
 {
-	IDataObject			*pDataObject = NULL;
-	IDragSourceHelper	*pDragSourceHelper = NULL;
-	IShellFolder		*pShellFolder = NULL;
-	LPITEMIDLIST		ridl = NULL;
-	ItemInfo_t			*pItemInfo = NULL;
+	IDataObject			*pDataObject=NULL;
+	IDragSourceHelper	*pDragSourceHelper=NULL;
+	IShellFolder		*pShellFolder=NULL;
+	LPITEMIDLIST		ridl=NULL;
+	ItemInfo_t			*pItemInfo=NULL;
 	DWORD				Effect;
-	POINT				pt = {0,0};
+	POINT				pt={0,0};
 	HRESULT				hr;	
 
-	hr = CoCreateInstance(CLSID_DragDropHelper,NULL,CLSCTX_ALL,
+	hr=CoCreateInstance(CLSID_DragDropHelper,NULL,CLSCTX_ALL,
 		IID_IDragSourceHelper,(LPVOID *)&pDragSourceHelper);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		pItemInfo = &m_pItemInfo[iItemId];
+		pItemInfo=&m_pItemInfo[iItemId];
 
-		hr = SHBindToParent(pItemInfo->pidl,IID_IShellFolder,
+		hr=SHBindToParent(pItemInfo->pidl,IID_IShellFolder,
 			(LPVOID *)&pShellFolder,(LPCITEMIDLIST *)&ridl);
 
-		if(SUCCEEDED(hr))
+		if (SUCCEEDED(hr))
 		{
 			/* Needs to be done from the parent folder for the drag/dop to work correctly.
 			If done from the desktop folder, only links to files are created. They are
@@ -1743,12 +1743,12 @@ HRESULT CMyTreeView::OnBeginDrag(int iItemId,DragTypes_t DragType)
 
 			pDragSourceHelper->InitializeFromWindow(m_hTreeView,&pt,pDataObject);
 
-			m_DragType = DragType;
+			m_DragType=DragType;
 
-			hr = DoDragDrop(pDataObject,this,DROPEFFECT_COPY|DROPEFFECT_MOVE|
+			hr=DoDragDrop(pDataObject,this,DROPEFFECT_COPY|DROPEFFECT_MOVE|
 				DROPEFFECT_LINK,&Effect);
 
-			m_bDragging = FALSE;
+			m_bDragging=FALSE;
 
 			pDataObject->Release();
 			pShellFolder->Release();
@@ -1765,20 +1765,20 @@ void CMyTreeView::RefreshNode(HTREEITEM hItem)
 	TVITEMEX  tvItem;
 	BOOL	  res;
 
-	if(hItem != NULL)
+	if (hItem!=NULL)
 	{
 		/* If the item is expanded, refresh the current item children list. 
 		   To do so, first we collapse the node and then we expand it again. 
 		   The desktop item has no parent and has to be handled separately */
-		tvItem.mask	 = TVIF_STATE;
-		tvItem.hItem = hItem;
-		res = TreeView_GetItem(m_hTreeView,&tvItem);
+		tvItem.mask=TVIF_STATE;
+		tvItem.hItem=hItem;
+		res=TreeView_GetItem(m_hTreeView,&tvItem);
 
 		if (tvItem.state & TVIS_EXPANDED)
 		{
 			SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
 
-			if(TreeView_GetParent(m_hTreeView,hItem) == NULL)
+			if (TreeView_GetParent(m_hTreeView,hItem)==NULL)
 			{
 				// Desktop item
 				AddRoot();

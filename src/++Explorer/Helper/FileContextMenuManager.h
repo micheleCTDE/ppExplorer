@@ -34,7 +34,7 @@ public:
 
 private:
 
-	static const int	CONTEXT_MENU_SUBCLASS_ID = 1;
+	static const int	CONTEXT_MENU_SUBCLASS_ID=1;
 
 	IContextMenu3		*m_pShellContext3;
 	IContextMenu2		*m_pShellContext2;

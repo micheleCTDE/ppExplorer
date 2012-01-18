@@ -8,7 +8,7 @@
 #include "../Helper/Macros.h"
 
 
-BOOL g_bNewFileRenamed = FALSE;
+BOOL g_bNewFileRenamed=FALSE;
 static int iRenamedItem;
 
 void CShellBrowser::DirectoryAltered(void)
@@ -17,7 +17,7 @@ void CShellBrowser::DirectoryAltered(void)
 
 	EnterCriticalSection(&m_csDirectoryAltered);
 
-	bNewItemCreated = m_bNewItemCreated;
+	bNewItemCreated=m_bNewItemCreated;
 
 	SendMessage(m_hListView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
 
@@ -44,7 +44,7 @@ void CShellBrowser::DirectoryAltered(void)
 		index on the modified item and current folder match up
 		(i.e. ensure the directory has not changed since these
 		files were modified). */
-		if(af.iFolderIndex == m_iUniqueFolderIndex)
+		if (af.iFolderIndex==m_iUniqueFolderIndex)
 		{
 			switch(af.dwAction)
 			{
@@ -74,17 +74,17 @@ void CShellBrowser::DirectoryAltered(void)
 	SendMessage(m_hListView,WM_SETREDRAW,(WPARAM)TRUE,(LPARAM)NULL);
 
 	/* Ensure the first dropped item is visible. */
-	if(m_iDropped != -1)
+	if (m_iDropped!=-1)
 	{
-		if(!ListView_IsItemVisible(m_hListView,m_iDropped))
+		if (!ListView_IsItemVisible(m_hListView,m_iDropped))
 			ListView_EnsureVisible(m_hListView,m_iDropped,TRUE);
 
-		m_iDropped = -1;
+		m_iDropped=-1;
 	}
 
 	SendMessage(m_hOwner,WM_USER_DIRECTORYMODIFIED,m_ID,0);
 
-	if(bNewItemCreated && !m_bNewItemCreated)
+	if (bNewItemCreated && !m_bNewItemCreated)
 		SendMessage(m_hOwner,WM_USER_NEWITEMINSERTED,0,m_iIndexNewItem);
 
 	m_AlteredList.clear();
@@ -100,11 +100,11 @@ void CShellBrowser::DirectoryAltered(void)
 		if (iIndex!=-1)
 		{
 			NListView::SelectItem(m_hListView,iIndex,true);
-			if(!bFocusSet)
+			if (!bFocusSet)
 			{
 				NListView::FocusItem(m_hListView,iIndex,true);
 				ListView_EnsureVisible(m_hListView,iIndex,TRUE);
-				bFocusSet = TRUE;
+				bFocusSet=TRUE;
 			}
 			itr=m_FileSelectionList.erase(itr);
 		}
@@ -134,8 +134,8 @@ int EventId,int iFolderIndex)
 	AlteredFile_t af;
 
 	StringCchCopy(af.szFileName,SIZEOF_ARRAY(af.szFileName),FileName);
-	af.dwAction = Action;
-	af.iFolderIndex = iFolderIndex;
+	af.dwAction=Action;
+	af.iFolderIndex=iFolderIndex;
 
 	m_AlteredList.push_back(af);
 
@@ -144,51 +144,51 @@ int EventId,int iFolderIndex)
 
 void CShellBrowser::OnFileActionAdded(TCHAR *szFileName)
 {
-	IShellFolder	*pShellFolder = NULL;
-	LPITEMIDLIST	pidlFull = NULL;
-	LPITEMIDLIST	pidlRelative = NULL;
+	IShellFolder	*pShellFolder=NULL;
+	LPITEMIDLIST	pidlFull=NULL;
+	LPITEMIDLIST	pidlRelative=NULL;
 	Added_t			Added;
 	TCHAR			FullFileName[MAX_PATH];
 	TCHAR			szDisplayName[MAX_PATH];
 	STRRET			str;
-	BOOL			bFileAdded = FALSE;
+	BOOL			bFileAdded=FALSE;
 	HRESULT hr;
 
 	StringCchCopy(FullFileName,SIZEOF_ARRAY(FullFileName),m_CurDir);
 	PathAppend(FullFileName,szFileName);
 
-	hr = GetIdlFromParsingName(FullFileName,&pidlFull);
+	hr=GetIdlFromParsingName(FullFileName,&pidlFull);
 
 	/* It is possible that by the time a file is registered here,
 	it will have already been renamed. In this the following
 	check will fail.
 	If the file is not added, store its filename. */
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		hr = SHBindToParent(pidlFull,IID_IShellFolder,
+		hr=SHBindToParent(pidlFull,IID_IShellFolder,
 			(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
 
-		if(SUCCEEDED(hr))
+		if (SUCCEEDED(hr))
 		{
 			/* If this is a virtual folder, only use SHGDN_INFOLDER. If this is
 			a real folder, combine SHGDN_INFOLDER with SHGDN_FORPARSING. This is
 			so that items in real folders can still be shown with extensions, even
 			if the global, Explorer option is disabled. */
-			if(m_bVirtualFolder)
-				hr = pShellFolder->GetDisplayNameOf(pidlRelative,SHGDN_INFOLDER,&str);
+			if (m_bVirtualFolder)
+				hr=pShellFolder->GetDisplayNameOf(pidlRelative,SHGDN_INFOLDER,&str);
 			else
-				hr = pShellFolder->GetDisplayNameOf(pidlRelative,SHGDN_INFOLDER|SHGDN_FORPARSING,&str);
+				hr=pShellFolder->GetDisplayNameOf(pidlRelative,SHGDN_INFOLDER|SHGDN_FORPARSING,&str);
 
-			if(SUCCEEDED(hr))
+			if (SUCCEEDED(hr))
 			{
 				StrRetToBuf(&str,pidlRelative,szDisplayName,SIZEOF_ARRAY(szDisplayName));
 
-				int iItemId = SetItemInformation(m_pidlDirectory,pidlRelative,szDisplayName);
-				int iSorted = DetermineItemSortedPosition(iItemId);
+				int iItemId=SetItemInformation(m_pidlDirectory,pidlRelative,szDisplayName);
+				int iSorted=DetermineItemSortedPosition(iItemId);
 				AddItemInternal(iSorted,iItemId,TRUE);
 				InsertAwaitingItems();
 
-				bFileAdded = TRUE;
+				bFileAdded=TRUE;
 			}
 
 			pShellFolder->Release();
@@ -197,7 +197,7 @@ void CShellBrowser::OnFileActionAdded(TCHAR *szFileName)
 		CoTaskMemFree(pidlFull);
 	}
 	
-	if(!bFileAdded)
+	if (!bFileAdded)
 	{
 		/* The file does not exist. However, it is possible
 		that is was simply renamed shortly after been created.
@@ -212,25 +212,25 @@ void CShellBrowser::RemoveItemInternal(TCHAR *szFileName)
 {
 	std::list<Added_t>::iterator itr;
 	int iItemInternal;
-	BOOL bFound = FALSE;
+	BOOL bFound=FALSE;
 
 	/* First check if this item is in the queue of awaiting
 	items. If it is, remove it. */
-	for(itr = m_FilesAdded.begin();itr != m_FilesAdded.end();itr++)
+	for (itr=m_FilesAdded.begin(); itr!=m_FilesAdded.end(); itr++)
 	{
-		if(lstrcmp(szFileName,itr->szFileName) == 0)
+		if (lstrcmp(szFileName,itr->szFileName)==0)
 		{
 			m_FilesAdded.erase(itr);
-			bFound = TRUE;
+			bFound=TRUE;
 			break;
 		}
 	}
 
-	if(!bFound)
+	if (!bFound)
 	{
-		iItemInternal = LocateFileItemInternalIndex(szFileName);
+		iItemInternal=LocateFileItemInternalIndex(szFileName);
 
-		if(iItemInternal != -1)
+		if (iItemInternal!=-1)
 			RemoveItem(iItemInternal);
 	}
 }
@@ -244,9 +244,9 @@ void CShellBrowser::ModifyItemInternal(TCHAR *FileName)
 	BOOL			bFolder;
 	BOOL			res;
 	int				iItem;
-	int				iItemInternal = -1;
+	int				iItemInternal=-1;
 
-	iItem = LocateFileItemIndex(FileName);
+	iItem=LocateFileItemIndex(FileName);
 
 	/* Although an item may not have been added to the listview yet, it is critical that its
 	size still be updated if necessary.
@@ -261,11 +261,11 @@ void CShellBrowser::ModifyItemInternal(TCHAR *FileName)
 		to be inserted */
 		std::list<AwaitingAdd_t>::iterator itr;
 
-		for(itr = m_AwaitingAddList.begin();itr!= m_AwaitingAddList.end();itr++)
+		for (itr=m_AwaitingAddList.begin(); itr!=m_AwaitingAddList.end(); itr++)
 		{
-			if(lstrcmp(m_pwfdFiles[itr->iItemInternal].cFileName,FileName) == 0)
+			if (lstrcmp(m_pwfdFiles[itr->iItemInternal].cFileName,FileName)==0)
 			{
-				iItemInternal = itr->iItemInternal;
+				iItemInternal=itr->iItemInternal;
 				break;
 			}
 		}
@@ -273,13 +273,13 @@ void CShellBrowser::ModifyItemInternal(TCHAR *FileName)
 	else
 	{
 		// The item exists in the listview
-		lvItem.mask		= LVIF_PARAM;
-		lvItem.iItem	= iItem;
-		lvItem.iSubItem	= 0;
-		res = ListView_GetItem(m_hListView,&lvItem);
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=iItem;
+		lvItem.iSubItem=0;
+		res=ListView_GetItem(m_hListView,&lvItem);
 
-		if(res != FALSE)
-			iItemInternal = (int)lvItem.lParam;
+		if (res!=FALSE)
+			iItemInternal=(int)lvItem.lParam;
 
 		TCHAR szFullFileName[MAX_PATH];
 		StringCchCopy(szFullFileName,SIZEOF_ARRAY(szFullFileName),m_CurDir);
@@ -302,18 +302,18 @@ void CShellBrowser::ModifyItemInternal(TCHAR *FileName)
 	if (iItemInternal!=-1)
 	{
 		/* Is this item a folder? */
-		bFolder = (m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ==
+		bFolder=(m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ==
 			FILE_ATTRIBUTE_DIRECTORY;
 
-		ulFileSize.LowPart = m_pwfdFiles[iItemInternal].nFileSizeLow;
-		ulFileSize.HighPart = m_pwfdFiles[iItemInternal].nFileSizeHigh;
+		ulFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
+		ulFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
 
 		m_ulTotalDirSize.QuadPart -= ulFileSize.QuadPart;
 
 		if (ListView_GetItemState(m_hListView,iItem,LVIS_SELECTED)==LVIS_SELECTED)
 		{
-			ulFileSize.LowPart = m_pwfdFiles[iItemInternal].nFileSizeLow;
-			ulFileSize.HighPart = m_pwfdFiles[iItemInternal].nFileSizeHigh;
+			ulFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
+			ulFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
 
 			m_ulFileSelectionSize.QuadPart -= ulFileSize.QuadPart;
 		}
@@ -321,12 +321,12 @@ void CShellBrowser::ModifyItemInternal(TCHAR *FileName)
 		StringCchCopy(FullFileName,SIZEOF_ARRAY(FullFileName),m_CurDir);
 		PathAppend(FullFileName,FileName);
 
-		hFirstFile = FindFirstFile(FullFileName,&m_pwfdFiles[iItemInternal]);
+		hFirstFile=FindFirstFile(FullFileName,&m_pwfdFiles[iItemInternal]);
 
 		if (hFirstFile!=INVALID_HANDLE_VALUE)
 		{
-			ulFileSize.LowPart = m_pwfdFiles[iItemInternal].nFileSizeLow;
-			ulFileSize.HighPart = m_pwfdFiles[iItemInternal].nFileSizeHigh;
+			ulFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
+			ulFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
 
 			m_ulTotalDirSize.QuadPart+=ulFileSize.QuadPart;
 
@@ -369,17 +369,17 @@ void CShellBrowser::ModifyItemInternal(TCHAR *FileName)
 void CShellBrowser::OnFileActionRenamedOldName(TCHAR *szFileName)
 {
 	std::list<Added_t>::iterator itrAdded;
-	BOOL bFileHandled = FALSE;
+	BOOL bFileHandled=FALSE;
 
 	/* Loop through each file that is awaiting add to check for the
 	renamed file. */
-	for(itrAdded = m_FilesAdded.begin();itrAdded != m_FilesAdded.end();itrAdded++)
+	for (itrAdded=m_FilesAdded.begin(); itrAdded!=m_FilesAdded.end(); itrAdded++)
 	{
-		if(lstrcmp(szFileName,itrAdded->szFileName) == 0)
+		if (lstrcmp(szFileName,itrAdded->szFileName)==0)
 		{
-			bFileHandled = TRUE;
+			bFileHandled=TRUE;
 
-			g_bNewFileRenamed = TRUE;
+			g_bNewFileRenamed=TRUE;
 
 			m_FilesAdded.erase(itrAdded);
 
@@ -387,24 +387,24 @@ void CShellBrowser::OnFileActionRenamedOldName(TCHAR *szFileName)
 		}
 	}
 
-	if(!bFileHandled)
+	if (!bFileHandled)
 	{
 		/* Find the index of the item that was renamed...
 		Store the index so that it is known which item needs
 		renaming when the files new name is received. */
-		iRenamedItem = LocateFileItemInternalIndex(szFileName);
+		iRenamedItem=LocateFileItemInternalIndex(szFileName);
 	}
 }
 
 void CShellBrowser::OnFileActionRenamedNewName(TCHAR *szFileName)
 {
-	if(g_bNewFileRenamed)
+	if (g_bNewFileRenamed)
 	{
 		/* The file that was previously added was renamed before
 		it could be added. Add the file now. */
 		OnFileActionAdded(szFileName);
 
-		g_bNewFileRenamed = FALSE;
+		g_bNewFileRenamed=FALSE;
 	}
 	else
 	{
@@ -420,9 +420,9 @@ ALL changes to an items name/internal properties/icon/overlay icon
 should go through a central function. */
 void CShellBrowser::RenameItem(int iItemInternal,TCHAR *szNewFileName)
 {
-	IShellFolder	*pShellFolder = NULL;
-	LPITEMIDLIST	pidlFull = NULL;
-	LPITEMIDLIST	pidlRelative = NULL;
+	IShellFolder	*pShellFolder=NULL;
+	LPITEMIDLIST	pidlFull=NULL;
+	LPITEMIDLIST	pidlRelative=NULL;
 	SHFILEINFO		shfi;
 	LVFINDINFO		lvfi;
 	TCHAR			szDisplayName[MAX_PATH];
@@ -432,23 +432,23 @@ void CShellBrowser::RenameItem(int iItemInternal,TCHAR *szNewFileName)
 	HRESULT			hr;
 	int				iItem;
 
-	if(iItemInternal == -1)
+	if (iItemInternal==-1)
 		return;
 
 	StringCchCopy(szFullFileName,MAX_PATH,m_CurDir);
 	PathAppend(szFullFileName,szNewFileName);
 
-	hr = GetIdlFromParsingName(szFullFileName,&pidlFull);
+	hr=GetIdlFromParsingName(szFullFileName,&pidlFull);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		hr = SHBindToParent(pidlFull,IID_IShellFolder,(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
+		hr=SHBindToParent(pidlFull,IID_IShellFolder,(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
 
-		if(SUCCEEDED(hr))
+		if (SUCCEEDED(hr))
 		{
 			if (GetDisplayName(szFullFileName,szDisplayName,SHGDN_INFOLDER|SHGDN_FORPARSING))
 			{
-				m_pExtraItemInfo[iItemInternal].pridl = ILClone(pidlRelative);
+				m_pExtraItemInfo[iItemInternal].pridl=ILClone(pidlRelative);
 				StringCchCopy(m_pExtraItemInfo[iItemInternal].szDisplayName,
 					SIZEOF_ARRAY(m_pExtraItemInfo[iItemInternal].szDisplayName),
 					szDisplayName);
@@ -461,30 +461,30 @@ void CShellBrowser::RenameItem(int iItemInternal,TCHAR *szNewFileName)
 
 				/* The files' type may have changed, so retrieve the files'
 				icon again. */
-				res = SHGetFileInfo((LPTSTR)pidlFull,0,&shfi,
+				res=SHGetFileInfo((LPTSTR)pidlFull,0,&shfi,
 					sizeof(SHFILEINFO),SHGFI_PIDL|SHGFI_ICON|
 					SHGFI_OVERLAYINDEX);
 
-				if(res != 0)
+				if (res!=0)
 				{
 					/* Locate the item within the listview. */
-					lvfi.flags	= LVFI_PARAM;
-					lvfi.lParam	= iItemInternal;
-					iItem = ListView_FindItem(m_hListView,-1,&lvfi);
+					lvfi.flags=LVFI_PARAM;
+					lvfi.lParam=iItemInternal;
+					iItem=ListView_FindItem(m_hListView,-1,&lvfi);
 
-					if(iItem != -1)
+					if (iItem!=-1)
 					{
-						lvItem.mask			= LVIF_TEXT|LVIF_IMAGE|LVIF_STATE;
-						lvItem.iItem		= iItem;
-						lvItem.iSubItem		= 0;
-						lvItem.iImage		= shfi.iIcon;
-						lvItem.pszText		= m_pExtraItemInfo[iItemInternal].szDisplayName;
-						lvItem.stateMask	= LVIS_OVERLAYMASK;
+						lvItem.mask=LVIF_TEXT|LVIF_IMAGE|LVIF_STATE;
+						lvItem.iItem=iItem;
+						lvItem.iSubItem=0;
+						lvItem.iImage=shfi.iIcon;
+						lvItem.pszText=m_pExtraItemInfo[iItemInternal].szDisplayName;
+						lvItem.stateMask=LVIS_OVERLAYMASK;
 
 						/* As well as resetting the items icon, we'll also set
 						it's overlay again (the overlay could change, for example,
 						if the file is changed to a shortcut). */
-						lvItem.state		= INDEXTOOVERLAYMASK(shfi.iIcon >> 24);
+						lvItem.state=INDEXTOOVERLAYMASK(shfi.iIcon >> 24);
 
 						/* Update the item in the listview. */
 						ListView_SetItem(m_hListView,&lvItem);

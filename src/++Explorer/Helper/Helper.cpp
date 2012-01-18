@@ -43,7 +43,7 @@ void FormatSizeString(ULARGE_INTEGER lFileSize,TCHAR *pszFileSize,size_t cchBuf)
 	{
 		if (fFileSize<10)
 			iPrecision=2;
-		else if(fFileSize<100)
+		else if (fFileSize<100)
 			iPrecision=1;
 		else
 			iPrecision=0;
@@ -75,12 +75,12 @@ int CreateFileTimeString(FILETIME *FileTime,TCHAR *Buffer,int MaxCharacters)
 	TCHAR DateBuffer[MAX_STRING_LENGTH];
 	TCHAR TimeBuffer[MAX_STRING_LENGTH];
 	SYSTEMTIME CurrentTime;
-	int iReturn1 = 0;
-	int iReturn2 = 0;
+	int iReturn1=0;
+	int iReturn2=0;
 
-	if(FileTime == NULL)
+	if (FileTime==NULL)
 	{
-		Buffer = NULL;
+		Buffer=NULL;
 		return -1;
 	}
 
@@ -89,20 +89,20 @@ int CreateFileTimeString(FILETIME *FileTime,TCHAR *Buffer,int MaxCharacters)
 	
 	GetLocalTime(&CurrentTime);
 
-	iReturn1 = GetDateFormat(LOCALE_USER_DEFAULT,LOCALE_USE_CP_ACP,&SystemTime,
+	iReturn1=GetDateFormat(LOCALE_USER_DEFAULT,LOCALE_USE_CP_ACP,&SystemTime,
 	NULL,DateBuffer,MAX_STRING_LENGTH);
 
-	iReturn2 = GetTimeFormat(LOCALE_USER_DEFAULT,LOCALE_USE_CP_ACP,&SystemTime,
+	iReturn2=GetTimeFormat(LOCALE_USER_DEFAULT,LOCALE_USE_CP_ACP,&SystemTime,
 	NULL,TimeBuffer,MAX_STRING_LENGTH);
 	
-	if(iReturn1 && iReturn2)
+	if (iReturn1 && iReturn2)
 	{
 		StringCchPrintf(TempBuffer,SIZEOF_ARRAY(TempBuffer),
 			_T("%s, %s"),DateBuffer,TimeBuffer);
 
-		if(MaxCharacters < (lstrlen(TempBuffer) + 1))
+		if (MaxCharacters<(lstrlen(TempBuffer) + 1))
 		{
-			Buffer = NULL;
+			Buffer=NULL;
 
 			return lstrlen(TempBuffer) + 1;
 		}
@@ -114,7 +114,7 @@ int CreateFileTimeString(FILETIME *FileTime,TCHAR *Buffer,int MaxCharacters)
 		}
 	}
 
-	Buffer = NULL;
+	Buffer=NULL;
 
 	return -1;
 }
@@ -123,17 +123,17 @@ HINSTANCE StartCommandPrompt(TCHAR *Directory)
 {
 	TCHAR SystemPath[MAX_PATH];
 	TCHAR FullPath[MAX_PATH];
-	TCHAR Prompt[]			= _T("cmd.exe");
-	HINSTANCE hNewInstance	= NULL;
+	TCHAR Prompt[]=_T("cmd.exe");
+	HINSTANCE hNewInstance=NULL;
 	BOOL bRes;
 
-	bRes = SHGetSpecialFolderPath(NULL,SystemPath,CSIDL_SYSTEM,0);
+	bRes=SHGetSpecialFolderPath(NULL,SystemPath,CSIDL_SYSTEM,0);
 
-	if(bRes)
+	if (bRes)
 	{
 		PathCombine(FullPath,SystemPath,Prompt);
 
-		hNewInstance = ShellExecute(NULL,_T("open"),FullPath,Directory,Directory,
+		hNewInstance=ShellExecute(NULL,_T("open"),FullPath,Directory,Directory,
 		SW_SHOW);
 	}
 
@@ -148,19 +148,19 @@ BOOL GetRealFileSize(const std::wstring &strFilename,PLARGE_INTEGER lpRealFileSi
 	TCHAR szRoot[MAX_PATH];
 
 	/* Get a handle to the file. */
-	hFile = CreateFile(strFilename.c_str(),GENERIC_READ,
+	hFile=CreateFile(strFilename.c_str(),GENERIC_READ,
 	FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,NULL,NULL);
 
-	if(hFile == INVALID_HANDLE_VALUE)
+	if (hFile==INVALID_HANDLE_VALUE)
 		return FALSE;
 
 	/* Get the files size (count of number of actual
 	number of bytes in file). */
 	GetFileSizeEx(hFile,&lFileSize);
 
-	*lpRealFileSize = lFileSize;
+	*lpRealFileSize=lFileSize;
 
-	if(lFileSize.QuadPart != 0)
+	if (lFileSize.QuadPart!=0)
 	{
 		StringCchCopy(szRoot,SIZEOF_ARRAY(szRoot),strFilename.c_str());
 		PathStripToRoot(szRoot);
@@ -170,7 +170,7 @@ BOOL GetRealFileSize(const std::wstring &strFilename,PLARGE_INTEGER lpRealFileSi
 		GetDiskFreeSpace(szRoot,&SectorsPerCluster,&BytesPerSector,NULL,NULL);
 		ClusterSize=BytesPerSector*SectorsPerCluster;
 
-		if((lpRealFileSize->QuadPart % ClusterSize) != 0)
+		if ((lpRealFileSize->QuadPart % ClusterSize)!=0)
 		{
 			/* The real size is the logical file size rounded up to the end of the
 			nearest cluster. */
@@ -246,25 +246,25 @@ TCHAR *PrintComma(unsigned long nPrint)
 TCHAR *PrintCommaLargeNum(LARGE_INTEGER lPrint)
 {
 	static TCHAR szBuffer[14];
-	TCHAR *p = &szBuffer[SIZEOF_ARRAY(szBuffer) - 1];
-	static TCHAR chComma = ',';
-	unsigned long long nTemp = (unsigned long long)(lPrint.LowPart + (lPrint.HighPart * pow(2.0,32.0)));
-	int i = 0;
+	TCHAR *p=&szBuffer[SIZEOF_ARRAY(szBuffer) - 1];
+	static TCHAR chComma=',';
+	unsigned long long nTemp=(unsigned long long)(lPrint.LowPart + (lPrint.HighPart * pow(2.0,32.0)));
+	int i=0;
 
-	if(nTemp == 0)
+	if (nTemp==0)
 	{
 		StringCchPrintf(szBuffer,SIZEOF_ARRAY(szBuffer),_T("%d"),0);
 		return szBuffer;
 	}
 
-	*p = (TCHAR)'\0';
+	*p=(TCHAR)'\0';
 
-	while(nTemp != 0)
+	while(nTemp!=0)
 	{
-		if(i%3 == 0 && i != 0)
-			*--p = chComma;
+		if (i%3==0 && i!=0)
+			*--p=chComma;
 
-		*--p = '0' + (TCHAR)(nTemp % 10);
+		*--p='0' + (TCHAR)(nTemp % 10);
 
 		nTemp /= 10;
 
@@ -313,59 +313,59 @@ size_t GetFileOwner(TCHAR *szFile,TCHAR *szOwner,DWORD BufSize)
 	PSECURITY_DESCRIPTOR pSecurityDescriptor;
 	DWORD dwRes;
 	TCHAR szAccountName[512];
-	DWORD dwAccountName = SIZEOF_ARRAY(szAccountName);
+	DWORD dwAccountName=SIZEOF_ARRAY(szAccountName);
 	TCHAR szDomainName[512];
-	DWORD dwDomainName = SIZEOF_ARRAY(szDomainName);
-	size_t ReturnLength = 0;
+	DWORD dwDomainName=SIZEOF_ARRAY(szDomainName);
+	size_t ReturnLength=0;
 	SID_NAME_USE eUse;
 	LPTSTR StringSid;
 	BOOL bRes;
 
 	/* The SE_SECURITY_NAME privilege is needed to call GetSecurityInfo on the given file. */
-	bRes = SetProcessTokenPrivilege(GetCurrentProcessId(),SE_SECURITY_NAME,TRUE);
+	bRes=SetProcessTokenPrivilege(GetCurrentProcessId(),SE_SECURITY_NAME,TRUE);
 
-	if(!bRes)
+	if (!bRes)
 		return 0;
 
-	hFile = CreateFile(szFile,STANDARD_RIGHTS_READ|ACCESS_SYSTEM_SECURITY,FILE_SHARE_READ,NULL,OPEN_EXISTING,
+	hFile=CreateFile(szFile,STANDARD_RIGHTS_READ|ACCESS_SYSTEM_SECURITY,FILE_SHARE_READ,NULL,OPEN_EXISTING,
 	FILE_FLAG_BACKUP_SEMANTICS,NULL);
 
-	if(hFile != INVALID_HANDLE_VALUE)
+	if (hFile!=INVALID_HANDLE_VALUE)
 	{
-		pSid = (PSID)GlobalAlloc(GMEM_FIXED,sizeof(PSID));
+		pSid=(PSID)GlobalAlloc(GMEM_FIXED,sizeof(PSID));
 
-		pSecurityDescriptor = (PSECURITY_DESCRIPTOR)GlobalAlloc(GMEM_FIXED,sizeof(PSECURITY_DESCRIPTOR));
+		pSecurityDescriptor=(PSECURITY_DESCRIPTOR)GlobalAlloc(GMEM_FIXED,sizeof(PSECURITY_DESCRIPTOR));
 
-		dwRes = GetSecurityInfo(hFile,SE_FILE_OBJECT,OWNER_SECURITY_INFORMATION,&pSid,
+		dwRes=GetSecurityInfo(hFile,SE_FILE_OBJECT,OWNER_SECURITY_INFORMATION,&pSid,
 			NULL,NULL,NULL,&pSecurityDescriptor);
 
-		if(dwRes != ERROR_SUCCESS)
+		if (dwRes!=ERROR_SUCCESS)
 		{
 			CloseHandle(hFile);
 			return 0;
 		}
 
-		bRes = LookupAccountSid(NULL,pSid,szAccountName,&dwAccountName,
+		bRes=LookupAccountSid(NULL,pSid,szAccountName,&dwAccountName,
 			szDomainName,&dwDomainName,&eUse);
 
 		/* LookupAccountSid failed. */
-		if(bRes == 0)
+		if (bRes==0)
 		{
-			bRes = ConvertSidToStringSid(pSid,&StringSid);
+			bRes=ConvertSidToStringSid(pSid,&StringSid);
 
-			if(bRes != 0)
+			if (bRes!=0)
 			{
 				StringCchCopy(szOwner,BufSize,StringSid);
 
 				LocalFree(StringSid);
-				ReturnLength = lstrlen(StringSid);
+				ReturnLength=lstrlen(StringSid);
 			}
 		}
 		else
 		{
 			StringCchPrintf(szOwner,BufSize,_T("%s\\%s"),szDomainName,szAccountName);
 
-			ReturnLength = lstrlen(szAccountName);
+			ReturnLength=lstrlen(szAccountName);
 		}
 
 		LocalFree(&pSecurityDescriptor);
@@ -387,21 +387,21 @@ int ReadFileProperty(TCHAR *lpszFileName,DWORD dwPropertyType,TCHAR *lpszPropert
 	DWORD dwSectionLength;
 	DWORD dwPropertyCount;
 	DWORD dwPropertyId;
-	DWORD dwPropertyOffset = 0;
+	DWORD dwPropertyOffset=0;
 	DWORD dwPropertyLength;
 	DWORD dwPropertyMarker;
 	DWORD dwSectionOffset;
-	DWORD dwCodepageOffset = 0;
-	UINT uCodepage = CP_ACP;
-	BOOL bFound = FALSE;
-	unsigned int i = 0;
+	DWORD dwCodepageOffset=0;
+	UINT uCodepage=CP_ACP;
+	BOOL bFound=FALSE;
+	unsigned int i=0;
 
 	StringCchPrintf(szCommentStreamName,SIZEOF_ARRAY(szCommentStreamName),
 	_T("%s:%cSummaryInformation"),lpszFileName,0x5);
-	hFile = CreateFile(szCommentStreamName,GENERIC_READ,FILE_SHARE_READ,NULL,
+	hFile=CreateFile(szCommentStreamName,GENERIC_READ,FILE_SHARE_READ,NULL,
 	OPEN_EXISTING,NULL,NULL);
 
-	if(hFile == INVALID_HANDLE_VALUE)
+	if (hFile==INVALID_HANDLE_VALUE)
 		return -1;
 
 	/* Constant offset. */
@@ -418,19 +418,19 @@ int ReadFileProperty(TCHAR *lpszFileName,DWORD dwPropertyType,TCHAR *lpszPropert
 	ReadFile(hFile,(LPBYTE)&dwSectionLength,sizeof(DWORD),&dwNumBytesRead,NULL);
 	ReadFile(hFile,(LPBYTE)&dwPropertyCount,sizeof(DWORD),&dwNumBytesRead,NULL);
 
-	for(i = 0;i < dwPropertyCount;i++)
+	for (i=0; i<dwPropertyCount; i++)
 	{
 		ReadFile(hFile,(LPBYTE)&dwPropertyId,sizeof(dwPropertyId),&dwNumBytesRead,NULL);
 
-		if(dwPropertyId == 1)
+		if (dwPropertyId==1)
 		{
 			/* Property id 1 is the codepage that any string properties are encoded in.
 			If present, it occurs before the strings to which it refers. */
 			ReadFile(hFile,(LPBYTE)&dwCodepageOffset,sizeof(dwCodepageOffset),&dwNumBytesRead,NULL);
 		}
-		else if(dwPropertyId == dwPropertyType)
+		else if (dwPropertyId==dwPropertyType)
 		{
-			bFound = TRUE;
+			bFound=TRUE;
 
 			/* The offset is from the start of this section. */
 			ReadFile(hFile,(LPBYTE)&dwPropertyOffset,sizeof(dwPropertyOffset),&dwNumBytesRead,NULL);
@@ -442,13 +442,13 @@ int ReadFileProperty(TCHAR *lpszFileName,DWORD dwPropertyType,TCHAR *lpszPropert
 		}
 	}
 
-	if(!bFound)
+	if (!bFound)
 	{
 		CloseHandle(hFile);
 		return -1;
 	}
 
-	if(dwCodepageOffset)
+	if (dwCodepageOffset)
 	{
 		SetFilePointer(hFile,dwSectionOffset + dwCodepageOffset + 4,0,FILE_BEGIN);
 		ReadFile(hFile,(LPBYTE)&uCodepage,sizeof(uCodepage),&dwNumBytesRead,NULL);
@@ -465,12 +465,12 @@ int ReadFileProperty(TCHAR *lpszFileName,DWORD dwPropertyType,TCHAR *lpszPropert
 	NULL byte). */
 	ReadFile(hFile,(LPBYTE)&dwPropertyLength,sizeof(dwPropertyLength),&dwNumBytesRead,NULL);
 
-	lpszProperty = (LPCSTR)malloc(dwPropertyLength);
+	lpszProperty=(LPCSTR)malloc(dwPropertyLength);
 
 	/* Read out the property of interest. */
 	ReadFile(hFile,(LPBYTE)lpszProperty,dwPropertyLength,&dwNumBytesRead,NULL);
 	
-	if(dwNumBytesRead != dwPropertyLength)
+	if (dwNumBytesRead!=dwPropertyLength)
 	{
 		/* This stream is not valid, and has probably been altered or damaged. */
 		CloseHandle(hFile);
@@ -481,7 +481,7 @@ int ReadFileProperty(TCHAR *lpszFileName,DWORD dwPropertyType,TCHAR *lpszPropert
 	MultiByteToWideChar(uCodepage,MB_PRECOMPOSED,
 		lpszProperty,dwPropertyLength,
 		lpszPropertyBuf,dwBufLen);
-	dwPropertyLength = lstrlen(lpszPropertyBuf) + 1;
+	dwPropertyLength=lstrlen(lpszPropertyBuf) + 1;
 
 	free((LPVOID)lpszProperty);
 	CloseHandle(hFile);
@@ -491,31 +491,31 @@ int ReadFileProperty(TCHAR *lpszFileName,DWORD dwPropertyType,TCHAR *lpszPropert
 
 BOOL GetFileNameFromUser(HWND hwnd,TCHAR *FullFileName,TCHAR *InitialDirectory)
 {
-	TCHAR *Filter = _T("Text Document (*.txt)\0*.txt\0All Files\0*.*\0\0");
+	TCHAR *Filter=_T("Text Document (*.txt)\0*.txt\0All Files\0*.*\0\0");
 	OPENFILENAME ofn;
 	BOOL bRet;
 
-	ofn.lStructSize			= sizeof(ofn);
-	ofn.hwndOwner			= hwnd;
-	ofn.lpstrFilter			= Filter;
-	ofn.lpstrCustomFilter	= NULL;
-	ofn.nMaxCustFilter		= 0;
-	ofn.nFilterIndex		= 0;
-	ofn.lpstrFile			= FullFileName;
-	ofn.nMaxFile			= MAX_PATH;
-	ofn.lpstrFileTitle		= NULL;
-	ofn.nMaxFileTitle		= 0;
-	ofn.lpstrInitialDir		= InitialDirectory;
-	ofn.lpstrTitle			= NULL;
-	ofn.Flags				= OFN_ENABLESIZING|OFN_OVERWRITEPROMPT|OFN_EXPLORER;
-	ofn.lpstrDefExt			= _T("txt");
-	ofn.lCustData			= NULL;
-	ofn.lpfnHook			= NULL;
-	ofn.pvReserved			= NULL;
-	ofn.dwReserved			= NULL;
-	ofn.FlagsEx				= NULL;
+	ofn.lStructSize=sizeof(ofn);
+	ofn.hwndOwner=hwnd;
+	ofn.lpstrFilter=Filter;
+	ofn.lpstrCustomFilter=NULL;
+	ofn.nMaxCustFilter=0;
+	ofn.nFilterIndex=0;
+	ofn.lpstrFile=FullFileName;
+	ofn.nMaxFile=MAX_PATH;
+	ofn.lpstrFileTitle=NULL;
+	ofn.nMaxFileTitle=0;
+	ofn.lpstrInitialDir=InitialDirectory;
+	ofn.lpstrTitle=NULL;
+	ofn.Flags=OFN_ENABLESIZING|OFN_OVERWRITEPROMPT|OFN_EXPLORER;
+	ofn.lpstrDefExt=_T("txt");
+	ofn.lCustData=NULL;
+	ofn.lpfnHook=NULL;
+	ofn.pvReserved=NULL;
+	ofn.dwReserved=NULL;
+	ofn.FlagsEx=NULL;
 
-	bRet = GetSaveFileName(&ofn);
+	bRet=GetSaveFileName(&ofn);
 
 	return bRet;
 }
@@ -542,41 +542,41 @@ void TabCtrl_SwapItems(HWND hTabCtrl,int iItem1,int iItem2)
 	int iImage2;
 	BOOL res;
 
-	tcItem.mask			= TCIF_TEXT|TCIF_PARAM|TCIF_IMAGE;
-	tcItem.pszText		= szText1;
-	tcItem.cchTextMax	= SIZEOF_ARRAY(szText1);
+	tcItem.mask=TCIF_TEXT|TCIF_PARAM|TCIF_IMAGE;
+	tcItem.pszText=szText1;
+	tcItem.cchTextMax=SIZEOF_ARRAY(szText1);
 
-	res = TabCtrl_GetItem(hTabCtrl,iItem1,&tcItem);
+	res=TabCtrl_GetItem(hTabCtrl,iItem1,&tcItem);
 
-	if(!res)
+	if (!res)
 		return;
 
-	lParam1 = tcItem.lParam;
-	iImage1 = tcItem.iImage;
+	lParam1=tcItem.lParam;
+	iImage1=tcItem.iImage;
 
-	tcItem.mask			= TCIF_TEXT|TCIF_PARAM|TCIF_IMAGE;
-	tcItem.pszText		= szText2;
-	tcItem.cchTextMax	= SIZEOF_ARRAY(szText2);
+	tcItem.mask=TCIF_TEXT|TCIF_PARAM|TCIF_IMAGE;
+	tcItem.pszText=szText2;
+	tcItem.cchTextMax=SIZEOF_ARRAY(szText2);
 
-	res = TabCtrl_GetItem(hTabCtrl,iItem2,&tcItem);
+	res=TabCtrl_GetItem(hTabCtrl,iItem2,&tcItem);
 
-	if(!res)
+	if (!res)
 		return;
 
-	lParam2 = tcItem.lParam;
-	iImage2 = tcItem.iImage;
+	lParam2=tcItem.lParam;
+	iImage2=tcItem.iImage;
 
-	tcItem.mask		= TCIF_TEXT|TCIF_PARAM|TCIF_IMAGE;
-	tcItem.pszText	= szText1;
-	tcItem.lParam	= lParam1;
-	tcItem.iImage	= iImage1;
+	tcItem.mask=TCIF_TEXT|TCIF_PARAM|TCIF_IMAGE;
+	tcItem.pszText=szText1;
+	tcItem.lParam=lParam1;
+	tcItem.iImage=iImage1;
 
 	TabCtrl_SetItem(hTabCtrl,iItem2,&tcItem);
 
-	tcItem.mask		= TCIF_TEXT|TCIF_PARAM|TCIF_IMAGE;
-	tcItem.pszText	= szText2;
-	tcItem.lParam	= lParam2;
-	tcItem.iImage	= iImage2;
+	tcItem.mask=TCIF_TEXT|TCIF_PARAM|TCIF_IMAGE;
+	tcItem.pszText=szText2;
+	tcItem.lParam=lParam2;
+	tcItem.iImage=iImage2;
 
 	TabCtrl_SetItem(hTabCtrl,iItem1,&tcItem);
 }
@@ -585,11 +585,11 @@ void TabCtrl_SetItemText(HWND Tab,int iTab,TCHAR *Text)
 {
 	TCITEM tcItem;
 
-	if(Text == NULL)
+	if (Text==NULL)
 		return;
 
-	tcItem.mask			= TCIF_TEXT;
-	tcItem.pszText		= Text;
+	tcItem.mask=TCIF_TEXT;
+	tcItem.pszText=Text;
 
 	SendMessage(Tab,TCM_SETITEM,(WPARAM)(int)iTab,(LPARAM)&tcItem);
 }
@@ -601,7 +601,7 @@ bool CheckWildcardMatch(const TCHAR *szWildcard,const TCHAR *szString,const bool
 	bool bMultiplePattern=false;
 	for (int i=0; i<lstrlen(szWildcard); i++)
 	{
-		if(szWildcard[i]=='|')
+		if (szWildcard[i]=='|')
 		{
 			bMultiplePattern=true;
 			break;
@@ -728,23 +728,23 @@ bool CheckWildcardMatchInternal(const TCHAR *szWildcard,const TCHAR *pszString,c
 
 TCHAR* DecodePrinterStatus(DWORD dwStatus)
 {
-	if(dwStatus == 0)
+	if (dwStatus==0)
 		return _T("Ready");
-	else if(dwStatus & PRINTER_STATUS_BUSY)
+	else if (dwStatus & PRINTER_STATUS_BUSY)
 		return _T("Busy");
-	else if(dwStatus & PRINTER_STATUS_ERROR)
+	else if (dwStatus & PRINTER_STATUS_ERROR)
 		return _T("Error");
-	else if(dwStatus & PRINTER_STATUS_INITIALIZING)
+	else if (dwStatus & PRINTER_STATUS_INITIALIZING)
 		return _T("Initializing");
-	else if(dwStatus & PRINTER_STATUS_IO_ACTIVE)
+	else if (dwStatus & PRINTER_STATUS_IO_ACTIVE)
 		return _T("Active");
-	else if(dwStatus & PRINTER_STATUS_NOT_AVAILABLE)
+	else if (dwStatus & PRINTER_STATUS_NOT_AVAILABLE)
 		return _T("Unavailable");
-	else if(dwStatus & PRINTER_STATUS_OFFLINE)
+	else if (dwStatus & PRINTER_STATUS_OFFLINE)
 		return _T("Offline");
-	else if(dwStatus & PRINTER_STATUS_OUT_OF_MEMORY)
+	else if (dwStatus & PRINTER_STATUS_OUT_OF_MEMORY)
 		return _T("Out of memory");
-	else if(dwStatus & PRINTER_STATUS_NO_TONER)
+	else if (dwStatus & PRINTER_STATUS_NO_TONER)
 		return _T("Out of toner");
 
 	return NULL;
@@ -752,53 +752,53 @@ TCHAR* DecodePrinterStatus(DWORD dwStatus)
 
 void ReplaceCharacters(TCHAR *str,char ch,char replacement)
 {
-	int  i = 0;
+	int  i=0;
 
-	for(i = 0;i < lstrlen(str);i++)
+	for (i=0; i<lstrlen(str); i++)
 	{
-		if(str[i] == ch)
-			str[i] = replacement;
+		if (str[i]==ch)
+			str[i]=replacement;
 	}
 }
 
 TCHAR *GetToken(TCHAR *ptr,TCHAR *Buffer,TCHAR *BufferLength)
 {
 	TCHAR *p;
-	int i = 0;
+	int i=0;
 
-	if(ptr == NULL || *ptr == '\0')
+	if (ptr==NULL || *ptr=='\0')
 	{
-		*Buffer = NULL;
+		*Buffer=NULL;
 		return NULL;
 	}
 
-	p = ptr;
+	p=ptr;
 
-	while(*p == ' ' || *p == '\t')
+	while(*p==' ' || *p=='\t')
 		p++;
 
-	if(*p == '\"')
+	if (*p=='\"')
 	{
 		p++;
-		while(*p != '\0' && *p != '\"')
+		while(*p!='\0' && *p!='\"')
 		{
-			Buffer[i++] = *p;
+			Buffer[i++]=*p;
 			p++;
 		}
 		p++;
 	}
 	else
 	{
-		while(*p != '\0' && *p != ' ' && *p != '\t')
+		while(*p!='\0' && *p!=' ' && *p!='\t')
 		{
-			Buffer[i++] = *p;
+			Buffer[i++]=*p;
 			p++;
 		}
 	}
 
-	Buffer[i] = '\0';
+	Buffer[i]='\0';
 
-	while(*p == ' ' || *p == '\t')
+	while(*p==' ' || *p=='\t')
 		p++;
 
 	return p;
@@ -808,14 +808,14 @@ DWORD GetCurrentProcessImageName(TCHAR *szImageName,DWORD nSize)
 {
 	HANDLE	hProcess;
 	DWORD	dwProcessId;
-	DWORD	dwRet = 0;
+	DWORD	dwRet=0;
 
-	dwProcessId = GetCurrentProcessId();
-	hProcess = OpenProcess(PROCESS_QUERY_INFORMATION|PROCESS_VM_READ,FALSE,dwProcessId);
+	dwProcessId=GetCurrentProcessId();
+	hProcess=OpenProcess(PROCESS_QUERY_INFORMATION|PROCESS_VM_READ,FALSE,dwProcessId);
 
-	if(hProcess != NULL)
+	if (hProcess!=NULL)
 	{
-		dwRet = GetModuleFileNameEx(hProcess,NULL,szImageName,nSize);
+		dwRet=GetModuleFileNameEx(hProcess,NULL,szImageName,nSize);
 		CloseHandle(hProcess);
 	}
 
@@ -825,19 +825,19 @@ DWORD GetCurrentProcessImageName(TCHAR *szImageName,DWORD nSize)
 void ReplaceCharacterWithString(TCHAR *szBaseString,TCHAR *szOutput,UINT cchMax,TCHAR chToReplace,TCHAR *szReplacement)
 {
 	TCHAR szNewString[1024];
-	int iBase = 0;
-	int i = 0;
+	int iBase=0;
+	int i=0;
 
-	szNewString[0] = '\0';
-	for(i = 0;i < lstrlen(szBaseString);i++)
+	szNewString[0]='\0';
+	for (i=0; i<lstrlen(szBaseString); i++)
 	{
-		if(szBaseString[i] == '&')
+		if (szBaseString[i]=='&')
 		{
 			StringCchCatN(szNewString,SIZEOF_ARRAY(szNewString),
 				&szBaseString[iBase],i - iBase);
 			StringCchCat(szNewString,SIZEOF_ARRAY(szNewString),szReplacement);
 
-			iBase = i + 1;
+			iBase=i + 1;
 		}
 	}
 
@@ -864,31 +864,31 @@ void UpdateToolbarBandSizing(HWND hRebar,HWND hToolbar)
 	REBARBANDINFO rbbi;
 	SIZE sz;
 	int nBands;
-	int iBand = -1;
-	int i = 0;
+	int iBand=-1;
+	int i=0;
 
-	nBands = (int)SendMessage(hRebar,RB_GETBANDCOUNT,0,0);
+	nBands=(int)SendMessage(hRebar,RB_GETBANDCOUNT,0,0);
 
-	for(i = 0;i < nBands;i++)
+	for (i=0; i<nBands; i++)
 	{
-		rbbi.cbSize	= sizeof(rbbi);
-		rbbi.fMask	= RBBIM_CHILD;
+		rbbi.cbSize=sizeof(rbbi);
+		rbbi.fMask=RBBIM_CHILD;
 		SendMessage(hRebar,RB_GETBANDINFO,i,(LPARAM)&rbbi);
 
-		if(rbbi.hwndChild == hToolbar)
+		if (rbbi.hwndChild==hToolbar)
 		{
-			iBand = i;
+			iBand=i;
 			break;
 		}
 	}
 
-	if(iBand != -1)
+	if (iBand!=-1)
 	{
 		SendMessage(hToolbar,TB_GETMAXSIZE,0,(LPARAM)&sz);
 
-		rbbi.cbSize		= sizeof(rbbi);
-		rbbi.fMask		= RBBIM_IDEALSIZE;
-		rbbi.cxIdeal	= sz.cx;
+		rbbi.cbSize=sizeof(rbbi);
+		rbbi.fMask=RBBIM_IDEALSIZE;
+		rbbi.cxIdeal=sz.cx;
 		SendMessage(hRebar,RB_SETBANDINFO,iBand,(LPARAM)&rbbi);
 	}
 }
@@ -896,26 +896,26 @@ void UpdateToolbarBandSizing(HWND hRebar,HWND hToolbar)
 void MergeDateTime(SYSTEMTIME *pstOutput,SYSTEMTIME *pstDate,SYSTEMTIME *pstTime)
 {
 	/* Date fields. */
-	pstOutput->wYear		= pstDate->wYear;
-	pstOutput->wMonth		= pstDate->wMonth;
-	pstOutput->wDayOfWeek	= pstDate->wDayOfWeek;
-	pstOutput->wDay			= pstDate->wDay;
+	pstOutput->wYear=pstDate->wYear;
+	pstOutput->wMonth=pstDate->wMonth;
+	pstOutput->wDayOfWeek=pstDate->wDayOfWeek;
+	pstOutput->wDay=pstDate->wDay;
 
 	/* Time fields. */
-	pstOutput->wHour			= pstTime->wHour;
-	pstOutput->wMinute			= pstTime->wMinute;
-	pstOutput->wSecond			= pstTime->wSecond;
-	pstOutput->wMilliseconds	= pstTime->wMilliseconds;
+	pstOutput->wHour=pstTime->wHour;
+	pstOutput->wMinute=pstTime->wMinute;
+	pstOutput->wSecond=pstTime->wSecond;
+	pstOutput->wMilliseconds=pstTime->wMilliseconds;
 }
 
 void GetWindowString(HWND hwnd,std::wstring &str)
 {
 	int iLen=GetWindowTextLength(hwnd);
 
-	TCHAR *szTemp = new TCHAR[iLen + 1];
+	TCHAR *szTemp=new TCHAR[iLen + 1];
 	GetWindowText(hwnd,szTemp,iLen + 1);
 
-	str = szTemp;
+	str=szTemp;
 
 	delete[] szTemp;
 }

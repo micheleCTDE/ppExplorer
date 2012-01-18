@@ -15,7 +15,7 @@
 
 int CALLBACK SortStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 {
-	CShellBrowser	*pShellBrowser = (CShellBrowser *)lParamSort;
+	CShellBrowser	*pShellBrowser=(CShellBrowser *)lParamSort;
 	return pShellBrowser->SortItems(lParam1,lParam2);
 }
 
@@ -27,10 +27,10 @@ int CALLBACK SortByNameStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 
 int CALLBACK CShellBrowser::SortByName(LPARAM lParam1,LPARAM lParam2)
 {
-	WIN32_FIND_DATA	*File1 = &m_pwfdFiles[(int)lParam1];
-	WIN32_FIND_DATA	*File2 = &m_pwfdFiles[(int)lParam2];
-	BOOL IsFolder1 = (File1->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
-	BOOL IsFolder2 = (File2->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
+	WIN32_FIND_DATA	*File1=&m_pwfdFiles[(int)lParam1];
+	WIN32_FIND_DATA	*File2=&m_pwfdFiles[(int)lParam2];
+	BOOL IsFolder1=(File1->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
+	BOOL IsFolder2=(File2->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
 
 	if (IsFolder1 && !IsFolder2)
 		return -1;
@@ -51,24 +51,24 @@ int CALLBACK SortBySizeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 
 int CALLBACK CShellBrowser::SortBySize(LPARAM lParam1,LPARAM lParam2)
 {
-	WIN32_FIND_DATA	*File1 = &m_pwfdFiles[(int)lParam1];
-	WIN32_FIND_DATA	*File2 = &m_pwfdFiles[(int)lParam2];
-	BOOL IsFolder1 = (File1->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
-	BOOL IsFolder2 = (File2->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
+	WIN32_FIND_DATA	*File1=&m_pwfdFiles[(int)lParam1];
+	WIN32_FIND_DATA	*File2=&m_pwfdFiles[(int)lParam2];
+	BOOL IsFolder1=(File1->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
+	BOOL IsFolder2=(File2->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
 
 	if (IsFolder1 && !IsFolder2)
 		return -1;
 	if (IsFolder2 && !IsFolder1)
 		return 1;
 
-	double FileSize1 = File1->nFileSizeLow + (File1->nFileSizeHigh * pow(2.0,32.0));
-	double FileSize2 = File2->nFileSizeLow + (File2->nFileSizeHigh * pow(2.0,32.0));
+	double FileSize1=File1->nFileSizeLow + (File1->nFileSizeHigh * pow(2.0,32.0));
+	double FileSize2=File2->nFileSizeLow + (File2->nFileSizeHigh * pow(2.0,32.0));
 	double fRes=FileSize1-FileSize2;
 
 	int	ReturnValue;
 	if (fRes>0)
 		ReturnValue=1;
-	else if(fRes<0)
+	else if (fRes<0)
 		ReturnValue=-1;
 	else
 		ReturnValue=0;
@@ -86,10 +86,10 @@ int CALLBACK SortByTypeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 
 int CALLBACK CShellBrowser::SortByType(LPARAM lParam1,LPARAM lParam2)
 {
-	WIN32_FIND_DATA	*File1 = &m_pwfdFiles[(int)lParam1];
-	WIN32_FIND_DATA	*File2 = &m_pwfdFiles[(int)lParam2];
-	BOOL IsFolder1 = (File1->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
-	BOOL IsFolder2 = (File2->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
+	WIN32_FIND_DATA	*File1=&m_pwfdFiles[(int)lParam1];
+	WIN32_FIND_DATA	*File2=&m_pwfdFiles[(int)lParam2];
+	BOOL IsFolder1=(File1->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
+	BOOL IsFolder2=(File2->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
 
 	if (IsFolder1 && !IsFolder2)
 		return -1;
@@ -99,11 +99,11 @@ int CALLBACK CShellBrowser::SortByType(LPARAM lParam1,LPARAM lParam2)
 	SHFILEINFO shfi1, shfi2;
 	LPITEMIDLIST pidlComplete;
 
-	pidlComplete = ILCombine(m_pidlDirectory,m_pExtraItemInfo[lParam1].pridl);
+	pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[lParam1].pridl);
 	SHGetFileInfo((LPTSTR)pidlComplete,0,&shfi1,sizeof(shfi1),SHGFI_PIDL|SHGFI_TYPENAME);
 	CoTaskMemFree(pidlComplete);
 
-	pidlComplete = ILCombine(m_pidlDirectory,m_pExtraItemInfo[lParam2].pridl);
+	pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[lParam2].pridl);
 	SHGetFileInfo((LPTSTR)pidlComplete,0,&shfi2,sizeof(shfi2),SHGFI_PIDL|SHGFI_TYPENAME);
 	CoTaskMemFree(pidlComplete);
 
@@ -121,8 +121,8 @@ int CALLBACK SortByDateModifiedStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamS
 
 int CALLBACK CShellBrowser::SortByDateModified(LPARAM lParam1,LPARAM lParam2)
 {
-	BOOL IsFolder1=(m_pwfdFiles[lParam1].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
-	BOOL IsFolder2=(m_pwfdFiles[lParam2].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
+	BOOL IsFolder1=(m_pwfdFiles[lParam1].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
+	BOOL IsFolder2=(m_pwfdFiles[lParam2].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
 	
 	if (IsFolder1 && !IsFolder2)
 		return -1;
@@ -144,15 +144,15 @@ int CALLBACK SortByTotalSizeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort
 
 int CALLBACK CShellBrowser::SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL bTotalSize)
 {
-	IShellFolder	*pShellFolder1 = NULL;
-	IShellFolder	*pShellFolder2 = NULL;
+	IShellFolder	*pShellFolder1=NULL;
+	IShellFolder	*pShellFolder2=NULL;
 	STRRET			str;
 	TCHAR			szItem1[MAX_PATH];
 	TCHAR			szItem2[MAX_PATH];
 	int				ReturnValue;
 
 	LPITEMIDLIST pidlRelative1;
-	LPITEMIDLIST pidlComplete1 = ILCombine(m_pidlDirectory,m_pExtraItemInfo[lParam1].pridl);
+	LPITEMIDLIST pidlComplete1=ILCombine(m_pidlDirectory,m_pExtraItemInfo[lParam1].pridl);
 	SHBindToParent(pidlComplete1,IID_IShellFolder,(void **)&pShellFolder1,
 				  (LPCITEMIDLIST *)&pidlRelative1);
 	pShellFolder1->GetDisplayNameOf(pidlRelative1,SHGDN_FORPARSING,&str);
@@ -161,7 +161,7 @@ int CALLBACK CShellBrowser::SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL b
 	pShellFolder1->Release();
 
 	LPITEMIDLIST pidlRelative2;
-	LPITEMIDLIST pidlComplete2 = ILCombine(m_pidlDirectory,m_pExtraItemInfo[lParam2].pridl);
+	LPITEMIDLIST pidlComplete2=ILCombine(m_pidlDirectory,m_pExtraItemInfo[lParam2].pridl);
 	SHBindToParent(pidlComplete2,IID_IShellFolder,(void **)&pShellFolder2,
 				  (LPCITEMIDLIST *)&pidlRelative2);
 	pShellFolder2->GetDisplayNameOf(pidlRelative2,SHGDN_FORPARSING,&str);
@@ -177,7 +177,7 @@ int CALLBACK CShellBrowser::SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL b
 	if (!bTotalSize)
 	{
 		// Total size
-		if(nFreeBytes1.QuadPart==nFreeBytes2.QuadPart)
+		if (nFreeBytes1.QuadPart==nFreeBytes2.QuadPart)
 			ReturnValue=0;
 		else
 			ReturnValue=(nFreeBytes1.QuadPart>nFreeBytes2.QuadPart) ? 1 : -1;
@@ -185,7 +185,7 @@ int CALLBACK CShellBrowser::SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL b
 	else
 	{
 		// Free space
-		if(nTotalBytes1.QuadPart==nTotalBytes2.QuadPart)
+		if (nTotalBytes1.QuadPart==nTotalBytes2.QuadPart)
 			ReturnValue=0;
 		else
 			ReturnValue=(nTotalBytes1.QuadPart>nTotalBytes2.QuadPart) ? 1 : -1;
@@ -210,10 +210,10 @@ int CALLBACK SortByShortNameStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort
 
 int CALLBACK CShellBrowser::SortByShortName(LPARAM lParam1,LPARAM lParam2)
 {
-	WIN32_FIND_DATA	*File1 = &m_pwfdFiles[(int)lParam1];
-	WIN32_FIND_DATA	*File2 = &m_pwfdFiles[(int)lParam2];
-	BOOL IsFolder1 = (File1->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
-	BOOL IsFolder2 = (File2->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
+	WIN32_FIND_DATA	*File1=&m_pwfdFiles[(int)lParam1];
+	WIN32_FIND_DATA	*File2=&m_pwfdFiles[(int)lParam2];
+	BOOL IsFolder1=(File1->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
+	BOOL IsFolder2=(File2->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
 	
 	if (IsFolder1 && !IsFolder2)
 		return -1;
@@ -232,7 +232,7 @@ int CALLBACK CShellBrowser::SortByShortName(LPARAM lParam1,LPARAM lParam2)
 	else
 		pszAltFileName2=File2->cFileName;
 
-	int ReturnValue = lstrcmp(pszAltFileName1,pszAltFileName2);
+	int ReturnValue=lstrcmp(pszAltFileName1,pszAltFileName2);
 	if (!m_bSortAscending)
 		ReturnValue=-ReturnValue;		
 	return ReturnValue;
@@ -246,10 +246,10 @@ int CALLBACK SortByOwnerStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 
 int CALLBACK CShellBrowser::SortByOwner(LPARAM lParam1,LPARAM lParam2)
 {
-	WIN32_FIND_DATA	*File1 = &m_pwfdFiles[(int)lParam1];
-	WIN32_FIND_DATA	*File2 = &m_pwfdFiles[(int)lParam2];
-	BOOL IsFolder1 = (File1->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
-	BOOL IsFolder2 = (File2->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
+	WIN32_FIND_DATA	*File1=&m_pwfdFiles[(int)lParam1];
+	WIN32_FIND_DATA	*File2=&m_pwfdFiles[(int)lParam2];
+	BOOL IsFolder1=(File1->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
+	BOOL IsFolder2=(File2->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
 
 	if (IsFolder1 && !IsFolder2)
 		return -1;
@@ -266,7 +266,7 @@ int CALLBACK CShellBrowser::SortByOwner(LPARAM lParam1,LPARAM lParam2)
 	GetFileOwner(FullFileName1,szOwner1,SIZEOF_ARRAY(szOwner1));
 	GetFileOwner(FullFileName2,szOwner2,SIZEOF_ARRAY(szOwner2));
 
-	int ReturnValue = lstrcmp(szOwner1,szOwner2);
+	int ReturnValue=lstrcmp(szOwner1,szOwner2);
 	if (!m_bSortAscending)
 		ReturnValue=-ReturnValue;		
 	return ReturnValue;
@@ -281,10 +281,10 @@ int CALLBACK SortByVirtualTypeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSo
 int CALLBACK CShellBrowser::SortByVirtualType(LPARAM lParam1,LPARAM lParam2)
 {
 	STRRET str;
-	IShellFolder *pShellFolder = NULL;
-	LPITEMIDLIST pidlRelative = NULL;
+	IShellFolder *pShellFolder=NULL;
+	LPITEMIDLIST pidlRelative=NULL;
 
-	LPITEMIDLIST pidlComplete = ILCombine(m_pidlDirectory,m_pExtraItemInfo[lParam1].pridl);
+	LPITEMIDLIST pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[lParam1].pridl);
 	SHBindToParent(pidlComplete,IID_IShellFolder,(void **)&pShellFolder,
 				  (LPCITEMIDLIST *)&pidlRelative);
 	TCHAR szItem1[MAX_PATH];
@@ -293,7 +293,7 @@ int CALLBACK CShellBrowser::SortByVirtualType(LPARAM lParam1,LPARAM lParam2)
 	CoTaskMemFree(pidlComplete);
 	pShellFolder->Release();
 
-	pidlComplete = ILCombine(m_pidlDirectory,m_pExtraItemInfo[lParam2].pridl);
+	pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[lParam2].pridl);
 	SHBindToParent(pidlComplete,IID_IShellFolder,
 		(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
 	TCHAR szItem2[MAX_PATH];
@@ -307,19 +307,19 @@ int CALLBACK CShellBrowser::SortByVirtualType(LPARAM lParam1,LPARAM lParam2)
 
 	if (bRoot1 && !bRoot2)
 		return -1;
-	else if(!bRoot1 && bRoot2)
+	else if (!bRoot1 && bRoot2)
 		return 1;
 	else
 	{
-		LPITEMIDLIST pidlComplete1 = ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lParam1].pridl);
-		LPITEMIDLIST pidlComplete2 = ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lParam2].pridl);
+		LPITEMIDLIST pidlComplete1=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lParam1].pridl);
+		LPITEMIDLIST pidlComplete2=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lParam2].pridl);
 
 		SHFILEINFO shfi1;
 		SHFILEINFO shfi2;
 		SHGetFileInfo((LPTSTR)pidlComplete1,0,&shfi1,sizeof(shfi1),SHGFI_PIDL|SHGFI_TYPENAME);
 		SHGetFileInfo((LPTSTR)pidlComplete2,0,&shfi2,sizeof(shfi2),SHGFI_PIDL|SHGFI_TYPENAME);
 
-		int ReturnValue = lstrcmp(shfi1.szTypeName,shfi2.szTypeName);
+		int ReturnValue=lstrcmp(shfi1.szTypeName,shfi2.szTypeName);
 
 		CoTaskMemFree(pidlComplete1);
 		CoTaskMemFree(pidlComplete2);
@@ -335,7 +335,7 @@ HRESULT CShellBrowser::SortFolder(UINT SortMode)
 	m_SortMode=SortMode;
 	SendMessage(m_hListView,LVM_SORTITEMS,(WPARAM)this,(LPARAM)SortStub);
 	// If details view, the column sort arrow needs to be changed to reflect the new sorting mode
-	if(m_ViewMode == VM_DETAILS)
+	if (m_ViewMode==VM_DETAILS)
 		ApplyHeaderSortArrow();
 	return S_OK;
 }

@@ -95,7 +95,7 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 		break;
 
 		case WM_USER_TREEVIEW_GAINEDFOCUS:
-			m_hLastActiveWindow = m_hTreeView;
+			m_hLastActiveWindow=m_hTreeView;
 		break;
 
 		case WM_USER_NEWITEMINSERTED:
@@ -231,9 +231,9 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 	/* Was one of the items on the bookmarks toolbar clicked? */
 	if (LOWORD(wParam)>=TOOLBAR_BOOKMARK_START && LOWORD(wParam)<=TOOLBAR_BOOKMARK_END)
 		OnBookmarksToolbarCommand(wParam,lParam);
-	else if(LOWORD(wParam)>=TOOLBAR_DRIVES_ID_START && LOWORD(wParam)<TOOLBAR_DRIVES_ID_END)
+	else if (LOWORD(wParam)>=TOOLBAR_DRIVES_ID_START && LOWORD(wParam)<TOOLBAR_DRIVES_ID_END)
 		m_pDrivesToolbar->OnCommand(wParam,lParam);
-	else if(LOWORD(wParam)>=TOOLBAR_APPLICATIONS_ID_START && LOWORD(wParam)<TOOLBAR_APPLICATIONS_ID_END)
+	else if (LOWORD(wParam)>=TOOLBAR_APPLICATIONS_ID_START && LOWORD(wParam)<TOOLBAR_APPLICATIONS_ID_END)
 		OnApplicationToolbarCommand(wParam,lParam);
 
 	switch (LOWORD(wParam))
@@ -444,7 +444,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 				/* If the folder is not filtered, 
 				- open the "set filter" dialog if CTRL is not pressed
 				- reapply the last filter is CTRL is pressed */
-				if(!(GetKeyState(VK_CONTROL) & 0x80))
+				if (!(GetKeyState(VK_CONTROL) & 0x80))
 					CFilterDialog::GetClassInstance(g_hLanguageModule,IDD_FILTER,hwnd,this,CFilterDialog::SM_FILTER).ShowModalDialog();
 				else
 					ToggleFilterStatus();
@@ -786,7 +786,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam)
 {
 	NMHDR *nmhdr;
-	nmhdr = (NMHDR *)lParam;
+	nmhdr=(NMHDR *)lParam;
 
 	switch(nmhdr->code)
 	{
@@ -894,8 +894,8 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 
 		case RBN_CHEVRONPUSHED:
 			{
-				NMREBARCHEVRON *pnmrc = NULL;
-				HWND hToolbar = NULL;
+				NMREBARCHEVRON *pnmrc=NULL;
+				HWND hToolbar=NULL;
 				HMENU hMenu;
 				HIMAGELIST himlBackup;
 				HIMAGELIST himlSmall;
@@ -907,65 +907,65 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 				RECT rcIntersect;
 				LRESULT lResult;
 				BOOL bIntersect;
-				int iMenu = 0;
+				int iMenu=0;
 				int nButtons;
-				int i = 0;
+				int i=0;
 
-				hMenu = CreatePopupMenu();
+				hMenu=CreatePopupMenu();
 
-				pnmrc = (NMREBARCHEVRON *)lParam;
+				pnmrc=(NMREBARCHEVRON *)lParam;
 
-				himlBackup = himlMenu;
+				himlBackup=himlMenu;
 
 				Shell_GetImageLists(NULL,&himlSmall);
 
 				switch(pnmrc->wID)
 				{
 				case ID_MAINTOOLBAR:
-					hToolbar = m_hMainToolbar;
+					hToolbar=m_hMainToolbar;
 					break;
 
 				case ID_BOOKMARKSTOOLBAR:
-					hToolbar = m_hBookmarksToolbar;
+					hToolbar=m_hBookmarksToolbar;
 					break;
 
 				case ID_DRIVESTOOLBAR:
-					hToolbar = m_pDrivesToolbar->GetHWND();
-					himlMenu = himlSmall;
+					hToolbar=m_pDrivesToolbar->GetHWND();
+					himlMenu=himlSmall;
 					break;
 
 				case ID_APPLICATIONSTOOLBAR:
-					hToolbar = m_hApplicationToolbar;
-					himlMenu = himlSmall;
+					hToolbar=m_hApplicationToolbar;
+					himlMenu=himlSmall;
 					break;
 				}
 
-				nButtons = (int)SendMessage(hToolbar,TB_BUTTONCOUNT,0,0);
+				nButtons=(int)SendMessage(hToolbar,TB_BUTTONCOUNT,0,0);
 
 				GetClientRect(hToolbar,&rcToolbar);
 
-				for(i = 0;i < nButtons;i++)
+				for (i=0; i<nButtons; i++)
 				{
-					lResult = SendMessage(hToolbar,TB_GETITEMRECT,i,(LPARAM)&rcButton);
+					lResult=SendMessage(hToolbar,TB_GETITEMRECT,i,(LPARAM)&rcButton);
 
-					if(lResult)
+					if (lResult)
 					{
-						bIntersect = IntersectRect(&rcIntersect,&rcToolbar,&rcButton);
+						bIntersect=IntersectRect(&rcIntersect,&rcToolbar,&rcButton);
 
-						if(!bIntersect || rcButton.right > rcToolbar.right)
+						if (!bIntersect || rcButton.right>rcToolbar.right)
 						{
 							SendMessage(hToolbar,TB_GETBUTTON,i,(LPARAM)&tbButton);
 
-							if(tbButton.fsStyle & BTNS_SEP)
+							if (tbButton.fsStyle & BTNS_SEP)
 							{
-								mii.cbSize		= sizeof(mii);
-								mii.fMask		= MIIM_FTYPE;
-								mii.fType		= MFT_SEPARATOR;
+								mii.cbSize=sizeof(mii);
+								mii.fMask=MIIM_FTYPE;
+								mii.fType=MFT_SEPARATOR;
 								InsertMenuItem(hMenu,i,TRUE,&mii);
 							}
 							else
 							{
-								if(IS_INTRESOURCE(tbButton.iString))
+								if (IS_INTRESOURCE(tbButton.iString))
 								{
 									SendMessage(hToolbar,TB_GETSTRING,MAKEWPARAM(SIZEOF_ARRAY(szText),
 										tbButton.iString),(LPARAM)szText);
@@ -975,11 +975,11 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 									StringCchCopy(szText,SIZEOF_ARRAY(szText),(LPCWSTR)tbButton.iString);
 								}
 
-								HMENU hSubMenu = NULL;
+								HMENU hSubMenu=NULL;
 								UINT fMask;
 
-								fMask = MIIM_ID|MIIM_STRING;
-								hSubMenu = NULL;
+								fMask=MIIM_ID|MIIM_STRING;
+								hSubMenu=NULL;
 
 								switch(pnmrc->wID)
 								{
@@ -988,12 +988,12 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 										switch(tbButton.idCommand)
 										{
 										case TOOLBAR_BACK:
-											hSubMenu = CreateRebarHistoryMenu(TRUE);
+											hSubMenu=CreateRebarHistoryMenu(TRUE);
 											fMask |= MIIM_SUBMENU;
 											break;
 
 										case TOOLBAR_FORWARD:
-											hSubMenu = CreateRebarHistoryMenu(FALSE);
+											hSubMenu=CreateRebarHistoryMenu(FALSE);
 											fMask |= MIIM_SUBMENU;
 											break;
 
@@ -1002,25 +1002,25 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 												TCHAR szSubMenuText[512];
 												BOOL bRes;
 												int nItems;
-												int j = 0;
+												int j=0;
 
-												hSubMenu = CreateMenu();
+												hSubMenu=CreateMenu();
 
-												nItems = GetMenuItemCount(m_hViewsMenu);
+												nItems=GetMenuItemCount(m_hViewsMenu);
 
-												for(j = 0;j < nItems;j++)
+												for (j=0; j<nItems; j++)
 												{
-													mii.cbSize		= sizeof(mii);
-													mii.fMask		= MIIM_ID|MIIM_STRING;
-													mii.dwTypeData	= szSubMenuText;
-													mii.cch			= SIZEOF_ARRAY(szSubMenuText);
-													bRes = GetMenuItemInfo(m_hViewsMenu,j,TRUE,&mii);
+													mii.cbSize=sizeof(mii);
+													mii.fMask=MIIM_ID|MIIM_STRING;
+													mii.dwTypeData=szSubMenuText;
+													mii.cch=SIZEOF_ARRAY(szSubMenuText);
+													bRes=GetMenuItemInfo(m_hViewsMenu,j,TRUE,&mii);
 
-													if(bRes)
+													if (bRes)
 													{
-														mii.cbSize		= sizeof(mii);
-														mii.fMask		= MIIM_ID|MIIM_STRING;
-														mii.dwTypeData	= szSubMenuText;
+														mii.cbSize=sizeof(mii);
+														mii.fMask=MIIM_ID|MIIM_STRING;
+														mii.dwTypeData=szSubMenuText;
 														InsertMenuItem(hSubMenu,j,TRUE,&mii);
 													}
 												}
@@ -1044,17 +1044,17 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 
 											m_Bookmark.RetrieveBookmark((void *)tbButton.dwData,&Bookmark);
 
-											if(Bookmark.Type == BOOKMARK_TYPE_FOLDER)
+											if (Bookmark.Type==BOOKMARK_TYPE_FOLDER)
 											{
 												Bookmark_t	ChildBookmark;
 
-												hSubMenu = CreateMenu();
-												m_hBookmarksMenu = CreateMenu();
+												hSubMenu=CreateMenu();
+												m_hBookmarksMenu=CreateMenu();
 
 												MENUINFO mi;
-												mi.cbSize	= sizeof(MENUINFO);
-												mi.fMask	= MIM_STYLE;
-												mi.dwStyle	= MNS_NOTIFYBYPOS;
+												mi.cbSize=sizeof(MENUINFO);
+												mi.fMask=MIM_STYLE;
+												mi.dwStyle=MNS_NOTIFYBYPOS;
 												SetMenuInfo(hSubMenu,&mi);
 
 												if (m_Bookmark.GetChild(&Bookmark,&ChildBookmark))
@@ -1077,11 +1077,11 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 									break;
 								}
 
-								mii.cbSize		= sizeof(mii);
-								mii.fMask		= fMask;
-								mii.wID			= tbButton.idCommand;
-								mii.hSubMenu	= hSubMenu;
-								mii.dwTypeData	= szText;
+								mii.cbSize=sizeof(mii);
+								mii.fMask=fMask;
+								mii.wID=tbButton.idCommand;
+								mii.hSubMenu=hSubMenu;
+								mii.dwTypeData=szText;
 								InsertMenuItem(hMenu,iMenu,TRUE,&mii);
 
 								SetMenuItemOwnerDrawn(hMenu,iMenu);

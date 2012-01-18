@@ -42,7 +42,7 @@ ULONG __stdcall CShellBrowser::Release(void)
 {
 	m_iRefCount--;
 	
-	if(m_iRefCount == 0)
+	if (m_iRefCount==0)
 	{
 		delete this;
 		return 0;
@@ -96,18 +96,18 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 
 	NListView::SetAutoArrange(m_hListView,m_bAutoArrange);
 
-	m_nAwaitingAdd = 0;
-	m_pItemMap = (int *)malloc(m_iCurrentAllocation * sizeof(int));
+	m_nAwaitingAdd=0;
+	m_pItemMap=(int *)malloc(m_iCurrentAllocation * sizeof(int));
 
 	InitializeItemMap(0,m_iCurrentAllocation);
 	InitializeCriticalSection(&m_csDirectoryAltered);
 	InitializeCriticalSection(&m_column_cs);
 	InitializeCriticalSection(&m_folder_cs);
 
-	if(!g_bcsThumbnailInitialized)
+	if (!g_bcsThumbnailInitialized)
 	{
 		InitializeCriticalSection(&g_csThumbnails);
-		g_bcsThumbnailInitialized = TRUE;
+		g_bcsThumbnailInitialized=TRUE;
 	}
 
 	m_hThread=hIconThread;
@@ -116,10 +116,10 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 
 	if (!g_bInitialized)
 	{
-		g_nAPCsRan = 0;
-		g_nAPCsQueued = 0;
+		g_nAPCsRan=0;
+		g_nAPCsQueued=0;
 		InitializeCriticalSection(&g_icon_cs);
-		g_bInitialized = TRUE;
+		g_bInitialized=TRUE;
 	}
 
 	m_hIconEvent=CreateEvent(NULL,TRUE,TRUE,NULL);
@@ -203,7 +203,7 @@ void CShellBrowser::SetCurrentViewModeInternal(DWORD ViewMode)
 	{
 	case VM_EXTRALARGEICONS:
 		{
-			IImageList *pImageList = NULL;
+			IImageList *pImageList=NULL;
 
 			SHGetImageList(SHIL_JUMBO,IID_IImageList,(void **)&pImageList);
 			ListView_SetImageList(m_hListView,(HIMAGELIST)pImageList,LVSIL_NORMAL);
@@ -213,7 +213,7 @@ void CShellBrowser::SetCurrentViewModeInternal(DWORD ViewMode)
 
 	case VM_LARGEICONS:
 		{
-			IImageList *pImageList = NULL;
+			IImageList *pImageList=NULL;
 
 			SHGetImageList(SHIL_EXTRALARGE,IID_IImageList,(void **)&pImageList);
 			ListView_SetImageList(m_hListView,(HIMAGELIST)pImageList,LVSIL_NORMAL);
@@ -231,7 +231,7 @@ void CShellBrowser::SetCurrentViewModeInternal(DWORD ViewMode)
 	case VM_LIST:
 	case VM_DETAILS:
 		{
-			IImageList *pImageList = NULL;
+			IImageList *pImageList=NULL;
 
 			SHGetImageList(SHIL_LARGE,IID_IImageList,(void **)&pImageList);
 			ListView_SetImageList(m_hListView,(HIMAGELIST)pImageList,LVSIL_NORMAL);
@@ -246,7 +246,7 @@ void CShellBrowser::SetCurrentViewModeInternal(DWORD ViewMode)
 	switch (ViewMode)
 	{
 		case VM_TILES:
-			dwStyle = LV_VIEW_TILE;
+			dwStyle=LV_VIEW_TILE;
 
 			InsertTileViewColumns();
 			break;
@@ -305,12 +305,12 @@ HRESULT CShellBrowser::InitializeDragDropHelpers(void)
 	HRESULT hr;
 
 	/* Initialize the drag source helper, and use it to initialize the drop target helper. */
-	hr = CoCreateInstance(CLSID_DragDropHelper,NULL,CLSCTX_INPROC_SERVER,
+	hr=CoCreateInstance(CLSID_DragDropHelper,NULL,CLSCTX_INPROC_SERVER,
 	IID_IDragSourceHelper,(LPVOID *)&m_pDragSourceHelper);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		hr = m_pDragSourceHelper->QueryInterface(IID_IDropTargetHelper,(LPVOID *)&m_pDropTargetHelper);
+		hr=m_pDragSourceHelper->QueryInterface(IID_IDropTargetHelper,(LPVOID *)&m_pDropTargetHelper);
 
 		RegisterDragDrop(m_hListView,this);
 
@@ -339,24 +339,24 @@ void CShellBrowser::InsertTileViewColumns(void)
 	LVCOLUMN lvColumn;
 
 	/* Name. */
-	lvColumn.mask		= LVCF_TEXT;
-	lvColumn.pszText	= EMPTY_STRING;
+	lvColumn.mask=LVCF_TEXT;
+	lvColumn.pszText=EMPTY_STRING;
 	ListView_InsertColumn(m_hListView,1,&lvColumn);
 
 	/* Type. */
-	lvColumn.mask		= LVCF_TEXT;
-	lvColumn.pszText	= EMPTY_STRING;
+	lvColumn.mask=LVCF_TEXT;
+	lvColumn.pszText=EMPTY_STRING;
 	ListView_InsertColumn(m_hListView,2,&lvColumn);
 
 	/* File size. */
-	lvColumn.mask		= LVCF_TEXT;
-	lvColumn.pszText	= EMPTY_STRING;
+	lvColumn.mask=LVCF_TEXT;
+	lvColumn.pszText=EMPTY_STRING;
 	ListView_InsertColumn(m_hListView,3,&lvColumn);
 
-	lvtvi.cbSize	= sizeof(lvtvi);
-	lvtvi.dwMask	= LVTVIM_COLUMNS;
-	lvtvi.dwFlags	= LVTVIF_AUTOSIZE;
-	lvtvi.cLines	= 2;
+	lvtvi.cbSize=sizeof(lvtvi);
+	lvtvi.dwMask=LVTVIM_COLUMNS;
+	lvtvi.dwFlags=LVTVIF_AUTOSIZE;
+	lvtvi.cLines=2;
 	ListView_SetTileViewInfo(m_hListView,&lvtvi);
 }
 
@@ -372,18 +372,18 @@ void CShellBrowser::SetTileViewInfo(void)
 	LVITEM lvItem;
 	BOOL bRes;
 	int nItems;
-	int i = 0;
+	int i=0;
 
-	nItems = ListView_GetItemCount(m_hListView);
+	nItems=ListView_GetItemCount(m_hListView);
 
-	for(i = 0;i < nItems;i++)
+	for (i=0; i<nItems; i++)
 	{
-		lvItem.mask		= LVIF_PARAM;
-		lvItem.iItem	= i;
-		lvItem.iSubItem	= 0;
-		bRes = ListView_GetItem(m_hListView,&lvItem);
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=i;
+		lvItem.iSubItem=0;
+		bRes=ListView_GetItem(m_hListView,&lvItem);
 
-		if(bRes)
+		if (bRes)
 		{
 			SetTileViewItemInfo(i,(int)lvItem.lParam);
 		}
@@ -395,13 +395,13 @@ void CShellBrowser::SetTileViewItemInfo(int iItem,int iItemInternal)
 {
 	SHFILEINFO shfi;
 	LVTILEINFO lvti;
-	UINT uColumns[2] = {1,2};
+	UINT uColumns[2]={1,2};
 	TCHAR FullFileName[MAX_PATH];
 
-	lvti.cbSize		= sizeof(lvti);
-	lvti.iItem		= iItem;
-	lvti.cColumns	= 2;
-	lvti.puColumns	= uColumns;
+	lvti.cbSize=sizeof(lvti);
+	lvti.iItem=iItem;
+	lvti.cColumns=2;
+	lvti.puColumns=uColumns;
 	ListView_SetTileInfo(m_hListView,&lvti);
 
 	QueryFullItemName(iItem,FullFileName);
@@ -411,14 +411,14 @@ void CShellBrowser::SetTileViewItemInfo(int iItem,int iItemInternal)
 
 	ListView_SetItemText(m_hListView,iItem,1,shfi.szTypeName);
 
-	if((m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) !=
+	if ((m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) !=
 		FILE_ATTRIBUTE_DIRECTORY)
 	{
 		TCHAR			lpszFileSize[32];
 		ULARGE_INTEGER	lFileSize;
 
-		lFileSize.LowPart = m_pwfdFiles[iItemInternal].nFileSizeLow;
-		lFileSize.HighPart = m_pwfdFiles[iItemInternal].nFileSizeHigh;
+		lFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
+		lFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
 
 		FormatSizeString(lFileSize,lpszFileSize,SIZEOF_ARRAY(lpszFileSize));
 
@@ -513,9 +513,9 @@ int CShellBrowser::SelectFiles(TCHAR *FileNamePattern)
 {
 	int iItem;
 	
-	iItem = LocateFileItemIndex(FileNamePattern);
+	iItem=LocateFileItemIndex(FileNamePattern);
 
-	if(iItem != -1)
+	if (iItem!=-1)
 	{
 		NListView::FocusItem(m_hListView,iItem,true);
 		NListView::SelectItem(m_hListView,iItem,true);
@@ -532,13 +532,13 @@ int CShellBrowser::LocateFileItemIndex(const TCHAR *szFileName)
 	int			iItem;
 	int			iInternalIndex;
 
-	iInternalIndex = LocateFileItemInternalIndex(szFileName);
+	iInternalIndex=LocateFileItemInternalIndex(szFileName);
 
-	if(iInternalIndex != -1)
+	if (iInternalIndex!=-1)
 	{
-		lvFind.flags	= LVFI_PARAM;
-		lvFind.lParam	= iInternalIndex;
-		iItem			= ListView_FindItem(m_hListView,-1,&lvFind);
+		lvFind.flags=LVFI_PARAM;
+		lvFind.lParam=iInternalIndex;
+		iItem=ListView_FindItem(m_hListView,-1,&lvFind);
 
 		return iItem;
 	}
@@ -549,17 +549,17 @@ int CShellBrowser::LocateFileItemIndex(const TCHAR *szFileName)
 int CShellBrowser::LocateFileItemInternalIndex(const TCHAR *szFileName)
 {
 	LVITEM	lvItem;
-	int		i = 0;
+	int		i=0;
 
-	for(i = 0;i < m_nTotalItems;i++)
+	for (i=0; i<m_nTotalItems; i++)
 	{
-		lvItem.mask		= LVIF_PARAM;
-		lvItem.iItem	= i;
-		lvItem.iSubItem	= 0;
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=i;
+		lvItem.iSubItem=0;
 		ListView_GetItem(m_hListView,&lvItem);
 
-		if((lstrcmp(m_pwfdFiles[(int)lvItem.lParam].cFileName,szFileName) == 0) ||
-			(lstrcmp(m_pwfdFiles[(int)lvItem.lParam].cAlternateFileName,szFileName) == 0))
+		if ((lstrcmp(m_pwfdFiles[(int)lvItem.lParam].cFileName,szFileName)==0) ||
+			(lstrcmp(m_pwfdFiles[(int)lvItem.lParam].cAlternateFileName,szFileName)==0))
 		{
 			return (int)lvItem.lParam;
 			break;
@@ -573,9 +573,9 @@ DWORD CShellBrowser::QueryFileAttributes(int iItem)
 {
 	LVITEM lvItem;
 
-	lvItem.mask		= LVIF_PARAM;
-	lvItem.iItem	= iItem;
-	lvItem.iSubItem	= 0;
+	lvItem.mask=LVIF_PARAM;
+	lvItem.iItem=iItem;
+	lvItem.iSubItem=0;
 	ListView_GetItem(m_hListView,&lvItem);
 
 	return m_pwfdFiles[(int)lvItem.lParam].dwFileAttributes;
@@ -585,9 +585,9 @@ WIN32_FIND_DATA *CShellBrowser::QueryFileFindData(int iItem)
 {
 	LVITEM lvItem;
 
-	lvItem.mask		= LVIF_PARAM;
-	lvItem.iItem	= iItem;
-	lvItem.iSubItem	= 0;
+	lvItem.mask=LVIF_PARAM;
+	lvItem.iItem=iItem;
+	lvItem.iSubItem=0;
 	ListView_GetItem(m_hListView,&lvItem);
 
 	return &m_pwfdFiles[(int)lvItem.lParam];
@@ -596,9 +596,9 @@ WIN32_FIND_DATA *CShellBrowser::QueryFileFindData(int iItem)
 void CShellBrowser::DragStarted(int iFirstItem,POINT *ptCursor)
 {
 	DraggedFile_t	df;
-	int				iSelected = -1;
+	int				iSelected=-1;
 
-	if(iFirstItem != -1)
+	if (iFirstItem!=-1)
 	{
 		POINT	ptOrigin;
 		POINT	ptItem;
@@ -607,36 +607,36 @@ void CShellBrowser::DragStarted(int iFirstItem,POINT *ptCursor)
 
 		ListView_GetOrigin(m_hListView,&ptOrigin);
 
-		m_ptDraggedOffset.x = ptOrigin.x + ptCursor->x - ptItem.x;
-		m_ptDraggedOffset.y = ptOrigin.y + ptCursor->y - ptItem.y;
+		m_ptDraggedOffset.x=ptOrigin.x + ptCursor->x - ptItem.x;
+		m_ptDraggedOffset.y=ptOrigin.y + ptCursor->y - ptItem.y;
 	}
 
-	while((iSelected = ListView_GetNextItem(m_hListView,iSelected,LVNI_SELECTED)) != -1)
+	while((iSelected=ListView_GetNextItem(m_hListView,iSelected,LVNI_SELECTED))!=-1)
 	{
 		QueryDisplayName(iSelected,MAX_PATH,df.szFileName);
 
 		m_DraggedFilesList.push_back(df);
 	}
 
-	m_bDragging = TRUE;
+	m_bDragging=TRUE;
 }
 
 void CShellBrowser::DragStopped(void)
 {
 	m_DraggedFilesList.clear();
 
-	m_bDragging = FALSE;
+	m_bDragging=FALSE;
 }
 
 void CShellBrowser::OnListViewGetDisplayInfo(LPARAM lParam)
 {
-	NMLVDISPINFO	*pnmv = NULL;
-	LVITEM			*plvItem = NULL;
-	NMHDR			*nmhdr = NULL;
+	NMLVDISPINFO	*pnmv=NULL;
+	LVITEM			*plvItem=NULL;
+	NMHDR			*nmhdr=NULL;
 
-	pnmv	= (NMLVDISPINFO *)lParam;
-	plvItem	= &pnmv->item;
-	nmhdr	= &pnmv->hdr;
+	pnmv=(NMLVDISPINFO *)lParam;
+	plvItem=&pnmv->item;
+	nmhdr=&pnmv->hdr;
 
 	/* Construct an image here using the items
 	acual icon. This image will be shown initially.
@@ -647,9 +647,9 @@ void CShellBrowser::OnListViewGetDisplayInfo(LPARAM lParam)
 	first, or else it may be possible for the
 	thumbnail to be drawn before the initial
 	image. */
-	if(m_ViewMode == VM_THUMBNAILS)
+	if (m_ViewMode==VM_THUMBNAILS)
 	{
-		plvItem->iImage = GetIconThumbnail((int)plvItem->lParam);
+		plvItem->iImage=GetIconThumbnail((int)plvItem->lParam);
 		plvItem->mask |= LVIF_DI_SETITEM;
 
 		/* Finally, add this item to the thumbnail queue... */
@@ -659,17 +659,17 @@ void CShellBrowser::OnListViewGetDisplayInfo(LPARAM lParam)
 		return;
 	}
 
-	if((plvItem->mask & LVIF_IMAGE) == LVIF_IMAGE)
+	if ((plvItem->mask & LVIF_IMAGE)==LVIF_IMAGE)
 	{
-		if((m_pwfdFiles[plvItem->lParam].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != FILE_ATTRIBUTE_DIRECTORY)
+		if ((m_pwfdFiles[plvItem->lParam].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)!=FILE_ATTRIBUTE_DIRECTORY)
 		{
 			/* File. */
-			plvItem->iImage	= m_iFileIcon;
+			plvItem->iImage=m_iFileIcon;
 		}
 		else
 		{
 			/* Folder. */
-			plvItem->iImage	= m_iFolderIcon;
+			plvItem->iImage=m_iFolderIcon;
 		}
 
 		if (!m_bNotifiedOfTermination)
@@ -685,10 +685,10 @@ void CShellBrowser::AddToIconFinderQueue(LVITEM *plvItem)
 
 	FolderListViewInfo_t lvil;
 
-	lvil.hListView	= m_hListView;
-	lvil.iItem		= plvItem->iItem;
-	lvil.pidlFull	= ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)plvItem->lParam].pridl);
-	lvil.hEvent		= m_hIconEvent;
+	lvil.hListView=m_hListView;
+	lvil.iItem=plvItem->iItem;
+	lvil.pidlFull=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)plvItem->lParam].pridl);
+	lvil.hEvent=m_hIconEvent;
 
 	g_pListViewInfoList.push_back(lvil);
 
@@ -703,7 +703,7 @@ void CShellBrowser::AddToIconFinderQueue(LVITEM *plvItem)
 	MUST be queued).
 	The awake/asleep status of the thread therefore does
 	NOT matter. */
-	if(g_nAPCsRan == g_nAPCsQueued)
+	if (g_nAPCsRan==g_nAPCsQueued)
 	{
 		g_nAPCsQueued++;
 		QueueUserAPC(FindIconAPC,m_hThread,(ULONG_PTR)this);
@@ -719,14 +719,14 @@ void CShellBrowser::EmptyIconFinderQueue(void)
 	std::list<FolderListViewInfo_t>::iterator last;
 	std::list<FolderListViewInfo_t>::iterator first;
 
-	last = g_pListViewInfoList.end();
+	last=g_pListViewInfoList.end();
 
-	for(first = g_pListViewInfoList.begin();first != g_pListViewInfoList.end();)
+	for (first=g_pListViewInfoList.begin(); first!=g_pListViewInfoList.end(); )
 	{
-		if(first->hListView == m_hListView)
+		if (first->hListView==m_hListView)
 		{
 			CoTaskMemFree(first->pidlFull);
-			first = g_pListViewInfoList.erase(first);
+			first=g_pListViewInfoList.erase(first);
 		}
 		else
 		{
@@ -743,26 +743,26 @@ BOOL RemoveFromIconFinderQueue(FolderListViewInfo_t *pListViewInfo,HANDLE hStopE
 
 	EnterCriticalSection(&g_icon_cs);
 
-	if(hStopEvent != NULL)
+	if (hStopEvent!=NULL)
 	{
 		// Set the event into the signaled state
 		SetEvent(hStopEvent);
 	}
 
-	if(g_pListViewInfoList.empty() == TRUE)
+	if (g_pListViewInfoList.empty()==TRUE)
 	{
-		bQueueNotEmpty = FALSE;
+		bQueueNotEmpty=FALSE;
 		g_nAPCsRan++;
 	}
 	else
 	{
 		std::list<FolderListViewInfo_t>::iterator itr;
 
-		itr = g_pListViewInfoList.end();
+		itr=g_pListViewInfoList.end();
 
 		itr--;
 
-		*pListViewInfo = *itr;
+		*pListViewInfo=*itr;
 
 		/* Set the event to the non-signalled
 		state. */
@@ -770,7 +770,7 @@ BOOL RemoveFromIconFinderQueue(FolderListViewInfo_t *pListViewInfo,HANDLE hStopE
 
 		g_pListViewInfoList.erase(itr);
 
-		bQueueNotEmpty = TRUE;
+		bQueueNotEmpty=TRUE;
 	}
 
 	LeaveCriticalSection(&g_icon_cs);
@@ -791,10 +791,10 @@ void CALLBACK FindIconAPC(ULONG_PTR dwParam)
 	FolderListViewInfo_t	pListViewInfo;
 	LVITEM			lvItem;
 	SHFILEINFO		shfi;
-	DWORD_PTR		res = FALSE;
-	BOOL			bQueueNotEmpty = TRUE;
+	DWORD_PTR		res=FALSE;
+	BOOL			bQueueNotEmpty=TRUE;
 
-	bQueueNotEmpty = RemoveFromIconFinderQueue(&pListViewInfo,NULL);
+	bQueueNotEmpty=RemoveFromIconFinderQueue(&pListViewInfo,NULL);
 
 	while(bQueueNotEmpty)
 	{
@@ -803,20 +803,20 @@ void CALLBACK FindIconAPC(ULONG_PTR dwParam)
 		Running another APC within the middle of this one will crash the program.
 		Note: MUST use SHGFI_ICON here, rather than SHGFO_SYSICONINDEX, or else
 		icon overlays won't be applied. */
-		res = SHGetFileInfo((LPTSTR)pListViewInfo.pidlFull,0,&shfi,
+		res=SHGetFileInfo((LPTSTR)pListViewInfo.pidlFull,0,&shfi,
 			sizeof(SHFILEINFO),SHGFI_PIDL|SHGFI_ICON|SHGFI_OVERLAYINDEX);
 
-		if(res != 0)
+		if (res!=0)
 		{
-			lvItem.mask			= LVIF_IMAGE|LVIF_STATE;
-			lvItem.iItem		= pListViewInfo.iItem;
-			lvItem.iSubItem		= 0;
-			lvItem.iImage		= shfi.iIcon;
-			lvItem.stateMask	= LVIS_OVERLAYMASK;
+			lvItem.mask=LVIF_IMAGE|LVIF_STATE;
+			lvItem.iItem=pListViewInfo.iItem;
+			lvItem.iSubItem=0;
+			lvItem.iImage=shfi.iIcon;
+			lvItem.stateMask=LVIS_OVERLAYMASK;
 
 			/* Any icon overlay will be contained in the upper eight
 			bits of shfi.iIcon. */
-			lvItem.state		= INDEXTOOVERLAYMASK(shfi.iIcon >> 24);
+			lvItem.state=INDEXTOOVERLAYMASK(shfi.iIcon >> 24);
 
 			ListView_SetItem(pListViewInfo.hListView,&lvItem);
 
@@ -824,7 +824,7 @@ void CALLBACK FindIconAPC(ULONG_PTR dwParam)
 			CoTaskMemFree(pListViewInfo.pidlFull);
 		}
 
-		bQueueNotEmpty = RemoveFromIconFinderQueue(&pListViewInfo,pListViewInfo.hEvent);
+		bQueueNotEmpty=RemoveFromIconFinderQueue(&pListViewInfo,pListViewInfo.hEvent);
 	}
 }
 
@@ -833,12 +833,12 @@ LPITEMIDLIST CShellBrowser::QueryItemRelativeIdl(int iItem)
 	LVITEM lvItem;
 	BOOL bRet;
 
-	lvItem.mask		= LVIF_PARAM;
-	lvItem.iItem	= iItem;
-	lvItem.iSubItem	= 0;
-	bRet = ListView_GetItem(m_hListView,&lvItem);
+	lvItem.mask=LVIF_PARAM;
+	lvItem.iItem=iItem;
+	lvItem.iSubItem=0;
+	bRet=ListView_GetItem(m_hListView,&lvItem);
 
-	if(bRet)
+	if (bRet)
 		return ILClone((ITEMIDLIST *)m_pExtraItemInfo[(int)lvItem.lParam].pridl);
 
 	return NULL;
@@ -858,7 +858,7 @@ bool CShellBrowser::CanCreate(void)
 
 void CShellBrowser::SetDirMonitorId(int iDirMonitorId)
 {
-	m_iDirMonitorId = iDirMonitorId;
+	m_iDirMonitorId=iDirMonitorId;
 }
 
 int CShellBrowser::GetDirMonitorId(void)
@@ -871,12 +871,12 @@ HRESULT CShellBrowser::RetrieveItemInfoTip(int iItem,TCHAR *szInfoTip,size_t cch
 	LVITEM	lvItem;
 	BOOL	bItem;
 
-	lvItem.mask		= LVIF_PARAM;
-	lvItem.iItem	= iItem;
-	lvItem.iSubItem	= 0;
-	bItem = ListView_GetItem(m_hListView,&lvItem);
+	lvItem.mask=LVIF_PARAM;
+	lvItem.iItem=iItem;
+	lvItem.iSubItem=0;
+	bItem=ListView_GetItem(m_hListView,&lvItem);
 
-	if(bItem)
+	if (bItem)
 	{
 		return GetFileInfoTip(m_hOwner,m_pidlDirectory,
 			const_cast<LPCITEMIDLIST *>(&m_pExtraItemInfo[(int)lvItem.lParam].pridl),
@@ -890,44 +890,44 @@ HRESULT CShellBrowser::RetrieveItemInfoTip(int iItem,TCHAR *szInfoTip,size_t cch
 
 int CShellBrowser::GenerateUniqueItemId(void)
 {
-	BOOL	bFound = FALSE;
-	int		i = 0;
+	BOOL	bFound=FALSE;
+	int		i=0;
 
 	/* Cache the last position and start searching
 	from there next time. If no free spot is found,
 	search from 0 up to the cached spot. */
 
-	for(i = m_iCachedPosition;i < m_iCurrentAllocation;i++)
+	for (i=m_iCachedPosition; i<m_iCurrentAllocation; i++)
 	{
-		if(m_pItemMap[i] == 0)
+		if (m_pItemMap[i]==0)
 		{
-			m_pItemMap[i] = 1;
-			bFound = TRUE;
+			m_pItemMap[i]=1;
+			bFound=TRUE;
 			break;
 		}
 	}
 
-	if(!bFound)
+	if (!bFound)
 	{
-		for(i = 0;i < m_iCachedPosition;i++)
+		for (i=0; i<m_iCachedPosition; i++)
 		{
-			if(m_pItemMap[i] == 0)
+			if (m_pItemMap[i]==0)
 			{
-				m_pItemMap[i] = 1;
-				bFound = TRUE;
+				m_pItemMap[i]=1;
+				bFound=TRUE;
 				break;
 			}
 		}
 	}
 
-	if(bFound)
+	if (bFound)
 	{
-		m_iCachedPosition = i;
+		m_iCachedPosition=i;
 		return i;
 	}
 	else
 	{
-		m_iCachedPosition = 0;
+		m_iCachedPosition=0;
 		return -1;
 	}
 }
@@ -935,35 +935,35 @@ int CShellBrowser::GenerateUniqueItemId(void)
 void CShellBrowser::PositionDroppedItems(void)
 {
 	std::list<DroppedFile_t>::iterator	itr;
-	BOOL bDropItemSet = FALSE;
+	BOOL bDropItemSet=FALSE;
 	int	iItem;
 
 	/* LVNI_TOLEFT and LVNI_TORIGHT cause exceptions
 	in details view. */
-	if(m_ViewMode == VM_DETAILS)
+	if (m_ViewMode==VM_DETAILS)
 	{
 		m_DroppedFileNameList.clear();
 		return;
 	}
 
-	if(!m_DroppedFileNameList.empty())
+	if (!m_DroppedFileNameList.empty())
 	{
 		/* The auto arrange style must be off for the items
 		to be moved. Therefore, if the style is on, turn it
 		off, move the items, and the turn it back on. */
-		if(m_bAutoArrange)
+		if (m_bAutoArrange)
 			NListView::SetAutoArrange(m_hListView,FALSE);
 
-		for(itr = m_DroppedFileNameList.begin();itr != m_DroppedFileNameList.end();)
+		for (itr=m_DroppedFileNameList.begin(); itr!=m_DroppedFileNameList.end(); )
 		{
-			iItem = LocateFileItemIndex(itr->szFileName);
+			iItem=LocateFileItemIndex(itr->szFileName);
 
-			if(iItem != -1)
+			if (iItem!=-1)
 			{
-				if(!bDropItemSet)
-					m_iDropped = iItem;
+				if (!bDropItemSet)
+					m_iDropped=iItem;
 
-				if(m_bAutoArrange)
+				if (m_bAutoArrange)
 				{
 					/* TODO: Merge this code with RepositionLocalFiles(). */
 					LVFINDINFO lvfi;
@@ -972,99 +972,99 @@ void CShellBrowser::PositionDroppedItems(void)
 					POINT ptOrigin;
 					POINT pt;
 					POINT ptNext;
-					BOOL bRowEnd = FALSE;
-					BOOL bRowStart = FALSE;
+					BOOL bRowEnd=FALSE;
+					BOOL bRowStart=FALSE;
 					int iNext;
 					int iHitItem;
 					int nItems;
 
-					pt = itr->DropPoint;
+					pt=itr->DropPoint;
 
 					ListView_GetOrigin(m_hListView,&ptOrigin);
 					pt.x -= ptOrigin.x;
 					pt.y -= ptOrigin.y;
 
-					lvhti.pt = pt;
-					iHitItem = ListView_HitTest(m_hListView,&lvhti);
+					lvhti.pt=pt;
+					iHitItem=ListView_HitTest(m_hListView,&lvhti);
 
 					/* Based on NListView::HandleInsertionMark() code. */
-					if(iHitItem != -1 && lvhti.flags & LVHT_ONITEM)
+					if (iHitItem!=-1 && lvhti.flags & LVHT_ONITEM)
 					{
 						ListView_GetItemRect(m_hListView,lvhti.iItem,&rcItem,LVIR_BOUNDS);
 
-						if((pt.x - rcItem.left) >
+						if ((pt.x - rcItem.left) >
 							((rcItem.right - rcItem.left)/2))
 						{
-							iNext = iHitItem;
+							iNext=iHitItem;
 						}
 						else
 						{
 							/* Can just insert the item _after_ the item to the
 							left, unless this is the start of a row. */
-							iNext = ListView_GetNextItem(m_hListView,iHitItem,LVNI_TOLEFT);
+							iNext=ListView_GetNextItem(m_hListView,iHitItem,LVNI_TOLEFT);
 
-							if(iNext == -1)
-								iNext = iHitItem;
+							if (iNext==-1)
+								iNext=iHitItem;
 
-							bRowStart = (ListView_GetNextItem(m_hListView,iNext,LVNI_TOLEFT) == -1);
+							bRowStart=(ListView_GetNextItem(m_hListView,iNext,LVNI_TOLEFT)==-1);
 						}
 					}
 					else
 					{
-						lvfi.flags			= LVFI_NEARESTXY;
-						lvfi.pt				= pt;
-						lvfi.vkDirection	= VK_UP;
-						iNext = ListView_FindItem(m_hListView,-1,&lvfi);
+						lvfi.flags=LVFI_NEARESTXY;
+						lvfi.pt=pt;
+						lvfi.vkDirection=VK_UP;
+						iNext=ListView_FindItem(m_hListView,-1,&lvfi);
 
-						if(iNext == -1)
+						if (iNext==-1)
 						{
-							lvfi.flags			= LVFI_NEARESTXY;
-							lvfi.pt				= pt;
-							lvfi.vkDirection	= VK_LEFT;
-							iNext = ListView_FindItem(m_hListView,-1,&lvfi);
+							lvfi.flags=LVFI_NEARESTXY;
+							lvfi.pt=pt;
+							lvfi.vkDirection=VK_LEFT;
+							iNext=ListView_FindItem(m_hListView,-1,&lvfi);
 						}
 
 						ListView_GetItemRect(m_hListView,iNext,&rcItem,LVIR_BOUNDS);
 
-						if(pt.x > rcItem.left +
+						if (pt.x>rcItem.left +
 							((rcItem.right - rcItem.left)/2))
 						{
-							if(pt.y > rcItem.bottom)
+							if (pt.y>rcItem.bottom)
 							{
 								int iBelow;
 
-								iBelow = ListView_GetNextItem(m_hListView,iNext,LVNI_BELOW);
+								iBelow=ListView_GetNextItem(m_hListView,iNext,LVNI_BELOW);
 
-								if(iBelow != -1)
-									iNext = iBelow;
+								if (iBelow!=-1)
+									iNext=iBelow;
 							}
 
-							bRowEnd = TRUE;
+							bRowEnd=TRUE;
 						}
 
-						nItems = ListView_GetItemCount(m_hListView);
+						nItems=ListView_GetItemCount(m_hListView);
 
 						ListView_GetItemRect(m_hListView,nItems - 1,&rcItem,LVIR_BOUNDS);
 
-						if((pt.x > rcItem.left + ((rcItem.right - rcItem.left)/2)) &&
-							pt.x < rcItem.right + ((rcItem.right - rcItem.left)/2) + 2 &&
-							pt.y > rcItem.top)
+						if ((pt.x>rcItem.left + ((rcItem.right - rcItem.left)/2)) &&
+							pt.x<rcItem.right + ((rcItem.right - rcItem.left)/2) + 2 &&
+							pt.y>rcItem.top)
 						{
-							iNext = nItems - 1;
+							iNext=nItems - 1;
 
-							bRowEnd = TRUE;
+							bRowEnd=TRUE;
 						}
 
-						if(!bRowEnd)
+						if (!bRowEnd)
 						{
 							int iLeft;
 
-							iLeft = ListView_GetNextItem(m_hListView,iNext,LVNI_TOLEFT);
+							iLeft=ListView_GetNextItem(m_hListView,iNext,LVNI_TOLEFT);
 
-							if(iLeft != -1)
-								iNext = iLeft;
+							if (iLeft!=-1)
+								iNext=iLeft;
 							else
-								bRowStart = TRUE;
+								bRowStart=TRUE;
 						}
 					}
 
@@ -1072,9 +1072,9 @@ void CShellBrowser::PositionDroppedItems(void)
 
 					/* Offset by 1 pixel in the x-direction. This ensures that
 					the dropped item will always be placed AFTER iNext. */
-					if(bRowStart)
+					if (bRowStart)
 					{
-						/* If at the start of a row, simply place at x = 0
+						/* If at the start of a row, simply place at x=0
 						so that dropped item will be placed before first
 						item... */
 						ListView_SetItemPosition32(m_hListView,
@@ -1094,7 +1094,7 @@ void CShellBrowser::PositionDroppedItems(void)
 				NListView::SelectItem(m_hListView,iItem,true);
 				NListView::FocusItem(m_hListView,iItem,true);
 
-				itr = m_DroppedFileNameList.erase(itr);
+				itr=m_DroppedFileNameList.erase(itr);
 			}
 			else
 			{
@@ -1102,7 +1102,7 @@ void CShellBrowser::PositionDroppedItems(void)
 			}
 		}
 
-		if(m_bAutoArrange)
+		if (m_bAutoArrange)
 			NListView::SetAutoArrange(m_hListView,TRUE);
 	}
 }
@@ -1111,23 +1111,23 @@ int CShellBrowser::DetermineItemSortedPosition(LPARAM lParam)
 {
 	LVITEM	lvItem;
 	BOOL	bItem;
-	int		res = 1;
-	int		nItems = 0;
-	int		i = 0;
+	int		res=1;
+	int		nItems=0;
+	int		i=0;
 
-	nItems = ListView_GetItemCount(m_hListView);
+	nItems=ListView_GetItemCount(m_hListView);
 
-	while(res > 0 && i < nItems)
+	while(res>0 && i<nItems)
 	{
-		lvItem.mask		= LVIF_PARAM;
-		lvItem.iItem	= i;
-		lvItem.iSubItem	= 0;
-		bItem = ListView_GetItem(m_hListView,&lvItem);
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=i;
+		lvItem.iSubItem=0;
+		bItem=ListView_GetItem(m_hListView,&lvItem);
 
-		if(bItem)
-			res = SortItems(lParam,lvItem.lParam);
+		if (bItem)
+			res=SortItems(lParam,lvItem.lParam);
 		else
-			res = 0;
+			res=0;
 
 		i++;
 	}
@@ -1139,7 +1139,7 @@ int CShellBrowser::DetermineItemSortedPosition(LPARAM lParam)
 	the item at 1 (and push 1 to 2).
 	Therefore, to place in the last position, need
 	to place AFTER last item. */
-	if((i - 1) == nItems - 1 && res > 0)
+	if ((i - 1)==nItems - 1 && res>0)
 	{
 		i++;
 	}
@@ -1340,14 +1340,14 @@ void CShellBrowser::UnfilterAllItems(void)
 	std::list<int>::iterator	itr;
 	AwaitingAdd_t		AwaitingAdd;
 
-	for(itr = m_FilteredItemsList.begin();itr != m_FilteredItemsList.end();itr++)
+	for (itr=m_FilteredItemsList.begin(); itr!=m_FilteredItemsList.end(); itr++)
 	{
-		int iSorted = DetermineItemSortedPosition(*itr);
+		int iSorted=DetermineItemSortedPosition(*itr);
 
-		AwaitingAdd.iItem			= iSorted;
-		AwaitingAdd.bPosition		= TRUE;
-		AwaitingAdd.iAfter			= iSorted - 1;
-		AwaitingAdd.iItemInternal	= *itr;
+		AwaitingAdd.iItem=iSorted;
+		AwaitingAdd.bPosition=TRUE;
+		AwaitingAdd.iAfter=iSorted - 1;
+		AwaitingAdd.iItemInternal=*itr;
 
 		m_AwaitingAddList.push_back(AwaitingAdd);
 	}
@@ -1387,11 +1387,11 @@ void CShellBrowser::ResetFolderMemoryAllocations(void)
 	HIMAGELIST himl;
 	HIMAGELIST himlOld;
 	int nItems;
-	int i = 0;
+	int i=0;
 
-	for(i = 0;i < m_iCurrentAllocation;i++)
+	for (i=0; i<m_iCurrentAllocation; i++)
 	{
-		if(m_pItemMap[i] == 1)
+		if (m_pItemMap[i]==1)
 		{
 			CoTaskMemFree(m_pExtraItemInfo[i].pridl);
 		}
@@ -1399,16 +1399,16 @@ void CShellBrowser::ResetFolderMemoryAllocations(void)
 
 	/* If we're in thumbnails view, destroy the current
 	imagelist, and create a new one. */
-	if(m_ViewMode == VM_THUMBNAILS)
+	if (m_ViewMode==VM_THUMBNAILS)
 	{
 		EnterCriticalSection(&g_csThumbnails);
 
-		himlOld = ListView_GetImageList(m_hListView,LVSIL_NORMAL);
+		himlOld=ListView_GetImageList(m_hListView,LVSIL_NORMAL);
 
-		nItems = ListView_GetItemCount(m_hListView);
+		nItems=ListView_GetItemCount(m_hListView);
 
 		/* Create and set the new imagelist. */
-		himl = ImageList_Create(THUMBNAIL_ITEM_WIDTH,THUMBNAIL_ITEM_HEIGHT,
+		himl=ImageList_Create(THUMBNAIL_ITEM_WIDTH,THUMBNAIL_ITEM_HEIGHT,
 			ILC_COLOR32,nItems,nItems + 100);
 		ListView_SetImageList(m_hListView,himl,LVSIL_NORMAL);
 
@@ -1421,15 +1421,15 @@ void CShellBrowser::ResetFolderMemoryAllocations(void)
 	m_AlteredList.clear();
 	LeaveCriticalSection(&m_csDirectoryAltered);
 
-	m_iCurrentAllocation = DEFAULT_MEM_ALLOC;
+	m_iCurrentAllocation=DEFAULT_MEM_ALLOC;
 
-	m_pwfdFiles = (WIN32_FIND_DATA *)realloc(m_pwfdFiles,
+	m_pwfdFiles=(WIN32_FIND_DATA *)realloc(m_pwfdFiles,
 		m_iCurrentAllocation * (sizeof(WIN32_FIND_DATA)));
 
-	m_pExtraItemInfo = (CItemObject *)realloc(m_pExtraItemInfo,
+	m_pExtraItemInfo=(CItemObject *)realloc(m_pExtraItemInfo,
 		m_iCurrentAllocation * sizeof(CItemObject));
 
-	m_pItemMap = (int *)realloc(m_pItemMap,m_iCurrentAllocation * sizeof(int));
+	m_pItemMap=(int *)realloc(m_pItemMap,m_iCurrentAllocation * sizeof(int));
 
 	InitializeItemMap(0,m_iCurrentAllocation);
 
@@ -1579,13 +1579,13 @@ void CShellBrowser::SelectItems(const std::list<std::wstring> &PastedFileList)
 void CShellBrowser::RefreshAllIcons(void)
 {
 	LVITEM lvItem;
-	int i = 0;
+	int i=0;
 
-	for(i = 0;i < m_nTotalItems;i++)
+	for (i=0; i<m_nTotalItems; i++)
 	{
-		lvItem.mask		= LVIF_PARAM;
-		lvItem.iItem	= i;
-		lvItem.iSubItem	= 0;
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=i;
+		lvItem.iSubItem=0;
 		ListView_GetItem(m_hListView,&lvItem);
 
 		/* BUG: If any items' index changes
@@ -1618,7 +1618,7 @@ void CShellBrowser::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 						{
 							StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
 
-							if(pdbv->dbcv_flags & DBTF_MEDIA)
+							if (pdbv->dbcv_flags & DBTF_MEDIA)
 							{	// Media changed (es. new CD)
 								UpdateDriveIcon(szDrive);
 							}
@@ -1647,7 +1647,7 @@ void CShellBrowser::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 						{
 							StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
 
-							if(pdbv->dbcv_flags & DBTF_MEDIA)
+							if (pdbv->dbcv_flags & DBTF_MEDIA)
 							{	// Media changed (es. new CD)
 								UpdateDriveIcon(szDrive);
 							}
@@ -1667,37 +1667,37 @@ void CShellBrowser::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 
 void CShellBrowser::UpdateDriveIcon(TCHAR *szDrive)
 {
-	LPITEMIDLIST			pidlDrive = NULL;
-	LPITEMIDLIST			pidlItem = NULL;
+	LPITEMIDLIST			pidlDrive=NULL;
+	LPITEMIDLIST			pidlItem=NULL;
 	LVITEM					lvItem;
 	SHFILEINFO				shfi;
 	TCHAR					szDisplayName[MAX_PATH];
 	HRESULT					hr;
-	int						iItem = -1;
-	int						iItemInternal = -1;
-	int						i = 0;
+	int						iItem=-1;
+	int						iItemInternal=-1;
+	int						i=0;
 
 	/* Look for the item using its display name, NOT
 	its drive letter/name. */
 	GetDisplayName(szDrive,szDisplayName,SHGDN_INFOLDER);
 
-	hr = GetIdlFromParsingName(szDrive,&pidlDrive);
+	hr=GetIdlFromParsingName(szDrive,&pidlDrive);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		for(i = 0;i < m_nTotalItems;i++)
+		for (i=0; i<m_nTotalItems; i++)
 		{
-			lvItem.mask		= LVIF_PARAM;
-			lvItem.iItem	= i;
-			lvItem.iSubItem	= 0;
+			lvItem.mask=LVIF_PARAM;
+			lvItem.iItem=i;
+			lvItem.iSubItem=0;
 			ListView_GetItem(m_hListView,&lvItem);
 
-			pidlItem = ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lvItem.lParam].pridl);
+			pidlItem=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lvItem.lParam].pridl);
 
-			if(CompareIdls(pidlDrive,pidlItem))
+			if (CompareIdls(pidlDrive,pidlItem))
 			{
-				iItem = i;
-				iItemInternal = (int)lvItem.lParam;
+				iItem=i;
+				iItemInternal=(int)lvItem.lParam;
 
 				CoTaskMemFree(pidlItem);
 
@@ -1710,7 +1710,7 @@ void CShellBrowser::UpdateDriveIcon(TCHAR *szDrive)
 		CoTaskMemFree(pidlDrive);
 	}
 
-	if(iItem != -1)
+	if (iItem!=-1)
 	{
 		SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
 
@@ -1719,11 +1719,11 @@ void CShellBrowser::UpdateDriveIcon(TCHAR *szDrive)
 			szDisplayName);
 
 		/* Update the drives icon and display name. */
-		lvItem.mask		= LVIF_TEXT|LVIF_IMAGE;
-		lvItem.iImage	= shfi.iIcon;
-		lvItem.iItem	= iItem;
-		lvItem.iSubItem	= 0;
-		lvItem.pszText	= m_pExtraItemInfo[iItemInternal].szDisplayName;
+		lvItem.mask=LVIF_TEXT|LVIF_IMAGE;
+		lvItem.iImage=shfi.iIcon;
+		lvItem.iItem=iItem;
+		lvItem.iSubItem=0;
+		lvItem.pszText=m_pExtraItemInfo[iItemInternal].szDisplayName;
 		ListView_SetItem(m_hListView,&lvItem);
 	}
 }
@@ -1731,27 +1731,27 @@ void CShellBrowser::UpdateDriveIcon(TCHAR *szDrive)
 void CShellBrowser::RemoveDrive(TCHAR *szDrive)
 {
 	LVITEM lvItem;
-	int iItemInternal = -1;
-	int i = 0;
+	int iItemInternal=-1;
+	int i=0;
 
-	for(i = 0;i < m_nTotalItems;i++)
+	for (i=0; i<m_nTotalItems; i++)
 	{
-		lvItem.mask		= LVIF_PARAM;
-		lvItem.iItem	= i;
-		lvItem.iSubItem	= 0;
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=i;
+		lvItem.iSubItem=0;
 		ListView_GetItem(m_hListView,&lvItem);
 
-		if(m_pExtraItemInfo[(int)lvItem.lParam].bDrive)
+		if (m_pExtraItemInfo[(int)lvItem.lParam].bDrive)
 		{
-			if(lstrcmp(szDrive,m_pExtraItemInfo[(int)lvItem.lParam].szDrive) == 0)
+			if (lstrcmp(szDrive,m_pExtraItemInfo[(int)lvItem.lParam].szDrive)==0)
 			{
-				iItemInternal = (int)lvItem.lParam;
+				iItemInternal=(int)lvItem.lParam;
 				break;
 			}
 		}
 	}
 
-	if(iItemInternal != -1)
+	if (iItemInternal!=-1)
 		RemoveItem(iItemInternal);
 }
 

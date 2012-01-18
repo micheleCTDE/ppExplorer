@@ -24,18 +24,18 @@ void CHistoryManager::StoreIdl(LPITEMIDLIST pidl)
 {
 	/* Check if the number of idl's stored has reached the number of
 	spaces allocated. If so, allocate a new block. */
-	if(m_iCurrent >= (m_nAllocated - 1))
+	if (m_iCurrent>=(m_nAllocated - 1))
 	{
 		m_nAllocated += DEFAULT_ALLOCATION;
 
-		ppidlList = (LPITEMIDLIST *)realloc(ppidlList,
+		ppidlList=(LPITEMIDLIST *)realloc(ppidlList,
 		m_nAllocated * sizeof(LPITEMIDLIST));
 	}
 
-	ppidlList[m_iCurrent++] = ILClone(pidl);
+	ppidlList[m_iCurrent++]=ILClone(pidl);
 
 	/* "Erases" idl's forward of the current one. */
-	m_nTotal = m_iCurrent;
+	m_nTotal=m_iCurrent;
 }
 
 void CHistoryManager::ShiftIdlArray(int iStart)

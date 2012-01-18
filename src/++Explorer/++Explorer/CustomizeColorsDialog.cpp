@@ -82,7 +82,7 @@ void CCustomizeColorsDialog::InsertColorRuleIntoListView(HWND hListView,const Co
 	lvItem.iItem=iIndex;
 	lvItem.iSubItem=0;
 	int iActualIndex=ListView_InsertItem(hListView,&lvItem);
-	if(iActualIndex!=-1)
+	if (iActualIndex!=-1)
 	{
 		StringCchCopy(szTemp,SIZEOF_ARRAY(szTemp),ColorRule.strFilterPattern.c_str());
 		ListView_SetItemText(hListView,iActualIndex,1,szTemp);

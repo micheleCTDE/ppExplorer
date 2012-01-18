@@ -130,7 +130,7 @@ void CALLBACK CDirectoryMonitor::CompletionRoutine(DWORD dwErrorCode,DWORD Numbe
 		pDirInfo->m_FileNotifyBuffer=NULL;
 		WatchDirectoryInternal((ULONG_PTR)pDirInfo);	// Rewatch the directory
 	}
-	else if(dwErrorCode==ERROR_OPERATION_ABORTED)
+	else if (dwErrorCode==ERROR_OPERATION_ABORTED)
 	{
 		pDirInfo=(CDirInfo*)(lpOverlapped->hEvent);
 		// The specified directory has stop been watched. Remove its entry from the queue
@@ -138,7 +138,7 @@ void CALLBACK CDirectoryMonitor::CompletionRoutine(DWORD dwErrorCode,DWORD Numbe
 		free(pDirInfo->m_FileNotifyBuffer);
 		free(pDirInfo->m_pData);
 		EnterCriticalSection(&pDirectoryMonitor->m_cs);
-		for( auto itr=pDirectoryMonitor->m_DirWatchInfoList.begin(); itr!=pDirectoryMonitor->m_DirWatchInfoList.end(); itr++)
+		for (auto itr=pDirectoryMonitor->m_DirWatchInfoList.begin(); itr!=pDirectoryMonitor->m_DirWatchInfoList.end(); itr++)
 		{
 			if (itr->m_UniqueId==pDirInfo->m_UniqueId)
 			{

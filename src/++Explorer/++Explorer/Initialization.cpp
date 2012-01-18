@@ -10,8 +10,8 @@ void Explorerplusplus::InitializeBookmarks(void)
 	HMENU	hMenu;
 	HMENU	hBookmarkMenu;
 
-	hMenu = GetMenu(m_hContainer);
-	hBookmarkMenu = GetSubMenu(hMenu,6);
+	hMenu=GetMenu(m_hContainer);
+	hBookmarkMenu=GetSubMenu(hMenu,6);
 
 	InitializeBookmarkToolbarMap();
 
@@ -104,7 +104,7 @@ void Explorerplusplus::InitializeMenus(void)
 	SetMenuOwnerDraw(m_hViewsMenu);
 
 	/* CCustomMenu will handle the drawing of all owner drawn menus. */
-	m_pCustomMenu = new CCustomMenu(m_hContainer,hMenu,himlMenu);
+	m_pCustomMenu=new CCustomMenu(m_hContainer,hMenu,himlMenu);
 
 	SetGoMenuName(hMenu,IDM_GO_CONTROLPANEL,CSIDL_CONTROLS);
 	SetGoMenuName(hMenu,IDM_GO_PRINTERS,CSIDL_PRINTERS);

@@ -76,26 +76,26 @@ LRESULT CALLBACK Explorerplusplus::TreeViewSubclass(HWND hwnd,UINT uMsg,WPARAM w
 void Explorerplusplus::OnTreeViewFileRename(void)
 {
 	SetFocus(m_hTreeView);
-	HTREEITEM  hItem = TreeView_GetSelection(m_hTreeView);
+	HTREEITEM  hItem=TreeView_GetSelection(m_hTreeView);
 	TreeView_EditLabel(m_hTreeView,hItem);
 }
 
 void Explorerplusplus::OnTreeViewFileDelete(void)
 {
 	HTREEITEM		hItem, hParentItem;
-	LPITEMIDLIST	pidl = NULL;
+	LPITEMIDLIST	pidl=NULL;
 	HRESULT			hr;
 
-	hItem		= TreeView_GetSelection(m_hTreeView);
-	hParentItem = TreeView_GetParent(m_hTreeView,hItem); 
+	hItem=TreeView_GetSelection(m_hTreeView);
+	hParentItem=TreeView_GetParent(m_hTreeView,hItem); 
 
 	// Select the parent item to release the lock and allow deletion
 	TreeView_Select(m_hTreeView,hParentItem,TVGN_CARET);
 
-	if(hItem != NULL)
+	if (hItem!=NULL)
 	{
-		pidl = m_pMyTreeView->BuildPath(hItem);
-		hr = ExecuteActionFromContextMenu(pidl,NULL,0,_T("delete"),CMIC_MASK_SHIFT_DOWN);
+		pidl=m_pMyTreeView->BuildPath(hItem);
+		hr=ExecuteActionFromContextMenu(pidl,NULL,0,_T("delete"),CMIC_MASK_SHIFT_DOWN);
 
 		CoTaskMemFree(pidl);
 	}
@@ -115,12 +115,12 @@ void Explorerplusplus::OnTreeViewClick()
 
 void Explorerplusplus::OnTreeViewRightClick(WPARAM wParam,LPARAM lParam)
 { 
-	LPITEMIDLIST pidl = NULL;
-	POINT *ppt = NULL;
+	LPITEMIDLIST pidl=NULL;
+	POINT *ppt=NULL;
 	HTREEITEM hItem;
 	HTREEITEM hPrevItem;
-	IShellFolder *pShellParentFolder = NULL;
-	LPITEMIDLIST pidlRelative = NULL;
+	IShellFolder *pShellParentFolder=NULL;
+	LPITEMIDLIST pidlRelative=NULL;
 	HRESULT hr;
 
 	hItem=(HTREEITEM)wParam;
@@ -128,7 +128,7 @@ void Explorerplusplus::OnTreeViewRightClick(WPARAM wParam,LPARAM lParam)
 
 	m_bTreeViewRightClick=TRUE;
 
-	hPrevItem = TreeView_GetSelection(m_hTreeView);
+	hPrevItem=TreeView_GetSelection(m_hTreeView);
 	TreeView_SelectItem(m_hTreeView,hItem);
 	pidl=m_pMyTreeView->BuildPath(hItem);
 	hr=SHBindToParent(pidl,IID_IShellFolder,(void **)&pShellParentFolder,(LPCITEMIDLIST *)&pidlRelative);
@@ -160,7 +160,7 @@ void Explorerplusplus::OnTreeViewRightClick(WPARAM wParam,LPARAM lParam)
 
 	/* Don't switch back to the previous folder if the folder that was right-clicked was opened in
 	a new tab (i.e. can just keep the selection the same). */
-	if(!m_bTreeViewOpenInNewTab)
+	if (!m_bTreeViewOpenInNewTab)
 		TreeView_SelectItem(m_hTreeView,hPrevItem);
 
 	m_bTreeViewRightClick=FALSE;
@@ -169,8 +169,8 @@ void Explorerplusplus::OnTreeViewRightClick(WPARAM wParam,LPARAM lParam)
 
 void Explorerplusplus::OnTreeViewShowFileProperties(void)
 {
-	HTREEITEM hItem = TreeView_GetSelection(m_hTreeView);
-	LPITEMIDLIST pidlDirectory = m_pMyTreeView->BuildPath(hItem);
+	HTREEITEM hItem=TreeView_GetSelection(m_hTreeView);
+	LPITEMIDLIST pidlDirectory=m_pMyTreeView->BuildPath(hItem);
 	ShowMultipleFileProperties(pidlDirectory,NULL,0);
 	CoTaskMemFree(pidlDirectory);
 }
@@ -201,7 +201,7 @@ BOOL Explorerplusplus::OnTreeViewItemExpanding(LPARAM lParam)
 			do 
 			{
 				hItem=TreeView_GetParent(m_hTreeView,hItem);
-			} while (hItem != tvItem->hItem && hItem != NULL);
+			} while (hItem!=tvItem->hItem && hItem!=NULL);
 
 			if (hItem==tvItem->hItem)
 			{
@@ -227,11 +227,11 @@ void Explorerplusplus::OnTreeViewCopyItemPath(void)
 	LPITEMIDLIST	pidl;
 	TCHAR			szFullFileName[MAX_PATH];
 
-	hItem = TreeView_GetSelection(m_hTreeView);
+	hItem=TreeView_GetSelection(m_hTreeView);
 
-	if(hItem != NULL)
+	if (hItem!=NULL)
 	{
-		pidl = m_pMyTreeView->BuildPath(hItem);
+		pidl=m_pMyTreeView->BuildPath(hItem);
 
 		GetDisplayName(pidl,szFullFileName,SHGDN_FORPARSING);
 
@@ -250,18 +250,18 @@ void Explorerplusplus::OnTreeViewCopyUniversalPaths(void)
 	DWORD			dwBufferSize;
 	DWORD			dwRet;
 
-	hItem = TreeView_GetSelection(m_hTreeView);
+	hItem=TreeView_GetSelection(m_hTreeView);
 
-	if(hItem != NULL)
+	if (hItem!=NULL)
 	{
-		pidl = m_pMyTreeView->BuildPath(hItem);
+		pidl=m_pMyTreeView->BuildPath(hItem);
 
 		GetDisplayName(pidl,szFullFileName,SHGDN_FORPARSING);
 
-		dwBufferSize = sizeof(uni);
-		dwRet = WNetGetUniversalName(szFullFileName,UNIVERSAL_NAME_INFO_LEVEL,(void **)&uni,&dwBufferSize);
+		dwBufferSize=sizeof(uni);
+		dwRet=WNetGetUniversalName(szFullFileName,UNIVERSAL_NAME_INFO_LEVEL,(void **)&uni,&dwBufferSize);
 
-		if(dwRet == NO_ERROR)
+		if (dwRet==NO_ERROR)
 			CopyTextToClipboard(uni.lpUniversalName);
 		else
 			CopyTextToClipboard(szFullFileName);
@@ -272,16 +272,16 @@ void Explorerplusplus::OnTreeViewCopyUniversalPaths(void)
 
 void Explorerplusplus::OnTreeViewCopy(BOOL bCopy)
 {
-	IDataObject		*pClipboardDataObject = NULL;
+	IDataObject		*pClipboardDataObject=NULL;
 	HTREEITEM		hItem;
 	TVITEM			tvItem;
 	HRESULT			hr;
 
-	hItem = TreeView_GetSelection(m_hTreeView);
+	hItem=TreeView_GetSelection(m_hTreeView);
 
-	if(hItem != NULL)
+	if (hItem!=NULL)
 	{
-		LPITEMIDLIST pidl = m_pMyTreeView->BuildPath(hItem);
+		LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(hItem);
 
 		std::list<std::wstring> FileNameList;
 		TCHAR szFullFileName[MAX_PATH];
@@ -297,15 +297,15 @@ void Explorerplusplus::OnTreeViewCopy(BOOL bCopy)
 		{
 			hr=CutFiles(FileNameList,&pClipboardDataObject);
 
-			if(SUCCEEDED(hr))
+			if (SUCCEEDED(hr))
 			{
-				m_hCutTreeViewItem = hItem;
-				m_iCutTabInternal = m_iCurrTabId;
+				m_hCutTreeViewItem=hItem;
+				m_iCutTabInternal=m_iCurrTabId;
 
-				tvItem.mask			= TVIF_HANDLE|TVIF_STATE;
-				tvItem.hItem		= hItem;
-				tvItem.state		= TVIS_CUT;
-				tvItem.stateMask	= TVIS_CUT;
+				tvItem.mask=TVIF_HANDLE|TVIF_STATE;
+				tvItem.hItem=hItem;
+				tvItem.state=TVIS_CUT;
+				tvItem.stateMask=TVIS_CUT;
 				TreeView_SetItem(m_hTreeView,&tvItem);
 			}
 		}
@@ -359,16 +359,16 @@ int Explorerplusplus::OnTreeViewBeginLabelEdit(LPARAM lParam)
 
 int Explorerplusplus::OnTreeViewEndLabelEdit(LPARAM lParam)
 {
-	NMTVDISPINFO	*pdi = NULL;
+	NMTVDISPINFO	*pdi=NULL;
 	TCHAR			NewFileName[MAX_PATH];
 
-	pdi = (NMTVDISPINFO *)lParam;
+	pdi=(NMTVDISPINFO *)lParam;
 
-	m_bTreeViewRenaming = FALSE;
+	m_bTreeViewRenaming=FALSE;
 
 	/* No text was entered, so simply notify
 	the control to revert to the previous text. */
-	if(pdi->item.pszText == NULL)
+	if (pdi->item.pszText==NULL)
 		return FALSE;
 
 	/* Build the new filename from the text entered
@@ -378,19 +378,19 @@ int Explorerplusplus::OnTreeViewEndLabelEdit(LPARAM lParam)
 	PathRemoveFileSpec(NewFileName);
 
 	// Remove leading and trailing spaces in new filename
-	std::wstring wText = pdi->item.pszText;
+	std::wstring wText=pdi->item.pszText;
 	TrimString(wText,_T(" "));
 
-	BOOL bRes = PathAppend(NewFileName,wText.c_str());
+	BOOL bRes=PathAppend(NewFileName,wText.c_str());
 
-	if(!bRes)
+	if (!bRes)
 	{
 		return FALSE;
 	}
 
 	CFileActionHandler::RenamedItem_t RenamedItem;
-	RenamedItem.strOldFilename = m_OldTreeViewFileName;
-	RenamedItem.strNewFilename = NewFileName;
+	RenamedItem.strOldFilename=m_OldTreeViewFileName;
+	RenamedItem.strNewFilename=NewFileName;
 
 	std::list<CFileActionHandler::RenamedItem_t> RenamedItemList;
 	RenamedItemList.push_back(RenamedItem);
@@ -564,7 +564,7 @@ LRESULT CALLBACK Explorerplusplus::TreeViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 	(blocked by edit control using WM_GETDLGMESSAGE).
 	So, send custom message instead. */
 	case WM_USER_KEYDOWN:
-		m_bRenamingBeginRename = FALSE;
+		m_bRenamingBeginRename=FALSE;
 		switch(wParam)
 		{
 		case VK_F2:
@@ -575,37 +575,37 @@ LRESULT CALLBACK Explorerplusplus::TreeViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 				   3) file extension only */
 
 				TCHAR szFileName[MAX_PATH];
-				BOOL bExtensionFound = FALSE;
+				BOOL bExtensionFound=FALSE;
 				int i;
 
 				SendMessage(hwnd,WM_GETTEXT,
 					(WPARAM)SIZEOF_ARRAY(szFileName),
 					(LPARAM)szFileName);
 
-				for(i = lstrlen(szFileName) - 1;i >= 0;i--)
+				for (i=lstrlen(szFileName)-1; i>=0; i--)
 				{
-					if(szFileName[i] == '.')
+					if (szFileName[i]=='.')
 					{
-						bExtensionFound = TRUE;
+						bExtensionFound=TRUE;
 						break;
 					}
 				}
 
-				if(bExtensionFound)
+				if (bExtensionFound)
 				{
-					if(m_RenamingEditingStage == TREEVIEW_RENAME_FILENAME)
+					if (m_RenamingEditingStage==TREEVIEW_RENAME_FILENAME)
 					{
-						m_RenamingEditingStage = TREEVIEW_RENAME_ENTIRE;
+						m_RenamingEditingStage=TREEVIEW_RENAME_ENTIRE;
 						SendMessage(hwnd,EM_SETSEL,0,-1);
 					}
-					else if(m_RenamingEditingStage == TREEVIEW_RENAME_EXTENSION)
+					else if (m_RenamingEditingStage==TREEVIEW_RENAME_EXTENSION)
 					{
-						m_RenamingEditingStage = TREEVIEW_RENAME_FILENAME;
+						m_RenamingEditingStage=TREEVIEW_RENAME_FILENAME;
 						SendMessage(hwnd,EM_SETSEL,0,i);
 					}
-					else if(m_RenamingEditingStage == TREEVIEW_RENAME_ENTIRE)
+					else if (m_RenamingEditingStage==TREEVIEW_RENAME_ENTIRE)
 					{
-						m_RenamingEditingStage = TREEVIEW_RENAME_EXTENSION;
+						m_RenamingEditingStage=TREEVIEW_RENAME_EXTENSION;
 						SendMessage(hwnd,EM_SETSEL,i + 1,lstrlen(szFileName));
 					}
 				}
@@ -616,21 +616,21 @@ LRESULT CALLBACK Explorerplusplus::TreeViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 
 	case EM_SETSEL:
 		{
-			if(m_bRenamingBeginRename)
+			if (m_bRenamingBeginRename)
 			{
 				TCHAR	szFileName[MAX_PATH];
-				BOOL	bExtensionFound = FALSE;
+				BOOL	bExtensionFound=FALSE;
 				int		i;
 
 				SendMessage(hwnd,WM_GETTEXT,
 					(WPARAM)SIZEOF_ARRAY(szFileName),
 					(LPARAM)szFileName);
 
-				for(i = lstrlen(szFileName) - 1;i >= 0;i--)
+				for (i=lstrlen(szFileName)-1; i>=0; i--)
 				{
-					if(szFileName[i] == '.')
+					if (szFileName[i]=='.')
 					{
-						bExtensionFound = TRUE;
+						bExtensionFound=TRUE;
 						break;
 					}
 				}
@@ -638,12 +638,12 @@ LRESULT CALLBACK Explorerplusplus::TreeViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 				/* (wParam represents the lower bound; lParam
 				    the upper bound. Modify them so that all the
 				    items text is selected, except for any extension) */
-				m_RenamingEditingStage = TREEVIEW_RENAME_FILENAME;
+				m_RenamingEditingStage=TREEVIEW_RENAME_FILENAME;
 	
-				if(bExtensionFound)
+				if (bExtensionFound)
 				{
-					wParam = 0;
-					lParam = i;
+					wParam=0;
+					lParam=i;
 				}
 			}
 		}

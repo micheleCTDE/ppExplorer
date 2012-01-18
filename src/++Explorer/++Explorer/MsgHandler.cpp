@@ -6,12 +6,12 @@
 #include "++Explorer.h"
 
 
-UINT DirectoryWatchFlags	=	FILE_NOTIFY_CHANGE_FILE_NAME|FILE_NOTIFY_CHANGE_SIZE|
+UINT DirectoryWatchFlags=FILE_NOTIFY_CHANGE_FILE_NAME|FILE_NOTIFY_CHANGE_SIZE|
 								FILE_NOTIFY_CHANGE_DIR_NAME|FILE_NOTIFY_CHANGE_ATTRIBUTES|
 								FILE_NOTIFY_CHANGE_LAST_WRITE|FILE_NOTIFY_CHANGE_LAST_ACCESS|
 								FILE_NOTIFY_CHANGE_CREATION|FILE_NOTIFY_CHANGE_SECURITY;
 
-UINT uParentWatchFlags		=	FILE_NOTIFY_CHANGE_DIR_NAME;
+UINT uParentWatchFlags=FILE_NOTIFY_CHANGE_DIR_NAME;
 
 DWORD WINAPI Thread_IconFinder(LPVOID pParam);
 void CALLBACK IconThreadInitialization(ULONG_PTR dwParam);
@@ -94,7 +94,7 @@ void Explorerplusplus::OnWindowCreate(void)
 	InitializeBookmarks();
 
 	// Place the main window in the clipboard chain. This will allow the 'Paste' button to be enabled/disabled dynamically
-	m_hNextClipboardViewer = SetClipboardViewer(m_hContainer);
+	m_hNextClipboardViewer=SetClipboardViewer(m_hContainer);
 
 	SetFocus(m_hActiveListView);
 }
@@ -250,7 +250,7 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,bool bOpenInNewTab)
 	{
 		/* Check if the parent of the item is the control panel. If it is, pass it to the shell
 		to open, rather than opening it in-place. */
-		if(ILIsParent(pidlControlPanel,pidlItem,FALSE) && !CompareIdls(pidlControlPanel,pidlItem))
+		if (ILIsParent(pidlControlPanel,pidlItem,FALSE) && !CompareIdls(pidlControlPanel,pidlItem))
 			bControlPanelParent=true;
 		CoTaskMemFree(pidlControlPanel);
 	}
@@ -282,7 +282,7 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,bool bOpenInNewTab)
 			{
 				/* Check if the parent of the item is the control panel.
 				If it is, pass it to the shell to open, rather than opening it in-place. */
-				if(ILIsParent(pidlControlPanel,pidlItem,FALSE) && !CompareIdls(pidlControlPanel,pidlItem))
+				if (ILIsParent(pidlControlPanel,pidlItem,FALSE) && !CompareIdls(pidlControlPanel,pidlItem))
 					bControlPanelParent =true;
 				CoTaskMemFree(pidlControlPanel);
 			}
@@ -294,7 +294,7 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,bool bOpenInNewTab)
 	{
 		if ((uAttributes & SFGAO_FOLDER) && !(uAttributes & SFGAO_STREAM) && !bControlPanelParent)
 			BrowseFolder(pidlItem,SBSP_SAMEBROWSER,bOpenInNewTab,false);
-		else if(uAttributes & SFGAO_LINK && !bControlPanelParent)
+		else if (uAttributes & SFGAO_LINK && !bControlPanelParent)
 		{
 			/* This item is a shortcut. */
 			TCHAR	szItemPath[MAX_PATH];
@@ -336,7 +336,7 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,bool bOpenInNewTab)
 			if (FAILED(hr))
 				OpenFileItem(pidlItem,EMPTY_STRING);
 		}
-		else if(bControlPanelParent && (uAttributes & SFGAO_FOLDER))
+		else if (bControlPanelParent && (uAttributes & SFGAO_FOLDER))
 		{
 			TCHAR szParsingPath[MAX_PATH];
 			TCHAR szExplorerPath[MAX_PATH];
@@ -389,11 +389,11 @@ void Explorerplusplus::OnBookmarksToolbarRClick(int iItem)
 	DWORD dwPos;
 
 	SetFocus(m_hMainToolbar);
-	dwPos = GetMessagePos();
-	ptCursor.x = GET_X_LPARAM(dwPos);
-	ptCursor.y = GET_Y_LPARAM(dwPos);
+	dwPos=GetMessagePos();
+	ptCursor.x=GET_X_LPARAM(dwPos);
+	ptCursor.y=GET_Y_LPARAM(dwPos);
 
-	m_iSelectedRClick = iItem;
+	m_iSelectedRClick=iItem;
 
 	TrackPopupMenu(m_hBookmarksRightClickMenu,TPM_LEFTALIGN,
 		ptCursor.x,ptCursor.y,0,m_hMainRebar,NULL);
@@ -403,18 +403,18 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 {
 	RECT			rc;
 	TCITEM			tcItem;
-	int				IndentBottom = 0;
-	int				IndentTop = 0;
-	int				IndentLeft = 0;
-	int				iIndentRebar = 0;
+	int				IndentBottom=0;
+	int				IndentTop=0;
+	int				IndentLeft=0;
+	int				iIndentRebar=0;
 	int				iHolderWidth;
 	int				iHolderHeight;
 	int				iTabBackingWidth;
 	int				iTabBackingLeft;
 	int				nTabs;
-	int				i = 0;
+	int				i=0;
 
-	if(m_hMainRebar)
+	if (m_hMainRebar)
 	{
 		GetWindowRect(m_hMainRebar,&rc);
 		iIndentRebar += GetRectHeight(&rc);
@@ -432,8 +432,8 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 	IndentTop=iIndentRebar+TAB_WINDOW_HEIGHT;
 
 	/* <---- Tab control + backing ----> */
-	iTabBackingLeft = IndentLeft;
-	iTabBackingWidth = MainWindowWidth - IndentLeft;
+	iTabBackingLeft=IndentLeft;
+	iTabBackingWidth=MainWindowWidth - IndentLeft;
 
 	UINT uFlags=SWP_SHOWWINDOW;
 
@@ -450,11 +450,11 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 
 	/* <---- ALL listview windows ----> */
 
-	nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
+	nTabs=TabCtrl_GetItemCount(m_hTabCtrl);
 
-	for(i = 0;i < nTabs;i++)
+	for (i=0; i<nTabs; i++)
 	{
-		tcItem.mask = TCIF_PARAM;
+		tcItem.mask=TCIF_PARAM;
 		TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
 
 		uFlags=SWP_NOZORDER;
@@ -486,9 +486,9 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 
 int Explorerplusplus::OnDestroy(void)
 {
-	if(m_pClipboardDataObject != NULL)
+	if (m_pClipboardDataObject!=NULL)
 	{
-		if(OleIsCurrentClipboard(m_pClipboardDataObject) == S_OK)
+		if (OleIsCurrentClipboard(m_pClipboardDataObject)==S_OK)
 		{
 			/* Ensure that any data that was copied to the clipboard
 			remains there after we exit. */
@@ -508,7 +508,7 @@ int Explorerplusplus::OnDestroy(void)
 
 int Explorerplusplus::OnClose(void)
 {
-	m_iLastSelectedTab = m_iCurrTabNum;
+	m_iLastSelectedTab=m_iCurrTabNum;
 	SaveAllSettings();
 	RevokeDragDrop(m_hTabCtrl);
 	DestroyWindow(m_hContainer);
@@ -522,7 +522,7 @@ void Explorerplusplus::OnDirChanged(int iTabId)
 
 	HandleDirectoryMonitoring(iTabId);
 	UpdateArrangeMenuItems();
-	m_nSelected = 0;
+	m_nSelected=0;
 
 	/* Set the focus back to the first item. */
 	ListView_SetItemState(m_hActiveListView,0,LVIS_FOCUSED,LVIS_FOCUSED);
@@ -534,23 +534,23 @@ void Explorerplusplus::OnTabCtrlGetDispInfo(LPARAM lParam)
 {
 	HWND			ToolTipControl;
 	LPNMTTDISPINFO	lpnmtdi;
-	NMHDR			*nmhdr = NULL;
+	NMHDR			*nmhdr=NULL;
 	static TCHAR	szTabToolTip[512];
 	TCITEM			tcItem;
 
-	lpnmtdi = (LPNMTTDISPINFO)lParam;
-	nmhdr = &lpnmtdi->hdr;
+	lpnmtdi=(LPNMTTDISPINFO)lParam;
+	nmhdr=&lpnmtdi->hdr;
 
-	ToolTipControl = (HWND)SendMessage(m_hTabCtrl,TCM_GETTOOLTIPS,0,0);
+	ToolTipControl=(HWND)SendMessage(m_hTabCtrl,TCM_GETTOOLTIPS,0,0);
 
-	if(nmhdr->hwndFrom == ToolTipControl)
+	if (nmhdr->hwndFrom==ToolTipControl)
 	{
-		tcItem.mask = TCIF_PARAM;
+		tcItem.mask=TCIF_PARAM;
 		TabCtrl_GetItem(m_hTabCtrl,nmhdr->idFrom,&tcItem);
 
 		m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectory(SIZEOF_ARRAY(szTabToolTip),
 			szTabToolTip);
-		lpnmtdi->lpszText = szTabToolTip;
+		lpnmtdi->lpszText=szTabToolTip;
 	}
 }
 
@@ -566,9 +566,9 @@ void Explorerplusplus::OnSetFocus(void)
  */
 void Explorerplusplus::OnDrawClipboard(void)
 {
-	if(m_pClipboardDataObject != NULL)
+	if (m_pClipboardDataObject!=NULL)
 	{
-		if(OleIsCurrentClipboard(m_pClipboardDataObject) == S_FALSE)
+		if (OleIsCurrentClipboard(m_pClipboardDataObject)==S_FALSE)
 		{
 			/* Deghost all items that have been 'cut'. */
 			for each (auto strFile in m_CutFileNameList)
@@ -589,21 +589,21 @@ void Explorerplusplus::OnDrawClipboard(void)
 			m_CutFileNameList.clear();
 
 			/* Deghost any cut treeview items. */
-			if(m_hCutTreeViewItem != NULL)
+			if (m_hCutTreeViewItem!=NULL)
 			{
 				TVITEM tvItem;
 
-				tvItem.mask			= TVIF_HANDLE|TVIF_STATE;
-				tvItem.hItem		= m_hCutTreeViewItem;
-				tvItem.state		= 0;
-				tvItem.stateMask	= TVIS_CUT;
+				tvItem.mask=TVIF_HANDLE|TVIF_STATE;
+				tvItem.hItem=m_hCutTreeViewItem;
+				tvItem.state=0;
+				tvItem.stateMask=TVIS_CUT;
 				TreeView_SetItem(m_hTreeView,&tvItem);
 
-				m_hCutTreeViewItem = NULL;
+				m_hCutTreeViewItem=NULL;
 			}
 
 			m_pClipboardDataObject->Release();
-			m_pClipboardDataObject = NULL;
+			m_pClipboardDataObject=NULL;
 		}
 	}
 
@@ -617,20 +617,20 @@ void Explorerplusplus::OnDrawClipboard(void)
  */
 void Explorerplusplus::OnChangeCBChain(WPARAM wParam,LPARAM lParam)
 {
-	if((HWND)wParam == m_hNextClipboardViewer)
-		m_hNextClipboardViewer = (HWND)lParam;
-	else if(m_hNextClipboardViewer != NULL)
+	if ((HWND)wParam==m_hNextClipboardViewer)
+		m_hNextClipboardViewer=(HWND)lParam;
+	else if (m_hNextClipboardViewer!=NULL)
 		SendMessage(m_hNextClipboardViewer,WM_CHANGECBCHAIN,wParam,lParam);
 }
 
 void Explorerplusplus::HandleDirectoryMonitoring(int iTabId)
 {
-	DirectoryAltered_t	*pDirectoryAltered = NULL;
+	DirectoryAltered_t	*pDirectoryAltered=NULL;
 	TCHAR				szDirectoryToWatch[MAX_PATH];
 	TCHAR				szRecycleBin[MAX_PATH];
 	int					iDirMonitorId;
 
-	iDirMonitorId		= m_pShellBrowser[iTabId]->GetDirMonitorId();
+	iDirMonitorId=m_pShellBrowser[iTabId]->GetDirMonitorId();
 			
 	/* Stop monitoring the directory that was browsed from. */
 	m_pDirMon->StopDirectoryMonitor(iDirMonitorId);
@@ -642,20 +642,20 @@ void Explorerplusplus::HandleDirectoryMonitoring(int iTabId)
 
 	/* Don't watch virtual folders (the 'recycle bin' may be an
 	exception to this). */
-	if(m_pShellBrowser[iTabId]->m_bVirtualFolder)
+	if (m_pShellBrowser[iTabId]->m_bVirtualFolder)
 	{
-		iDirMonitorId = -1;
+		iDirMonitorId=-1;
 	}
 	else
 	{
-		pDirectoryAltered = (DirectoryAltered_t *)malloc(sizeof(DirectoryAltered_t));
+		pDirectoryAltered=(DirectoryAltered_t *)malloc(sizeof(DirectoryAltered_t));
 
-		pDirectoryAltered->iIndex		= iTabId;
-		pDirectoryAltered->iFolderIndex	= m_pShellBrowser[iTabId]->GetFolderIndex();
-		pDirectoryAltered->pData		= this;
+		pDirectoryAltered->iIndex=iTabId;
+		pDirectoryAltered->iFolderIndex=m_pShellBrowser[iTabId]->GetFolderIndex();
+		pDirectoryAltered->pData=this;
 
 		/* Start monitoring the directory that was opened. */
-		iDirMonitorId = m_pDirMon->WatchDirectory(NULL,szDirectoryToWatch,DirectoryWatchFlags,
+		iDirMonitorId=m_pDirMon->WatchDirectory(NULL,szDirectoryToWatch,DirectoryWatchFlags,
 		DirectoryAlteredCallback,FALSE,(void *)pDirectoryAltered);
 	}
 
@@ -802,28 +802,28 @@ void Explorerplusplus::CreateStatusBar(void)
 void Explorerplusplus::SetGoMenuName(HMENU hMenu,UINT uMenuID,UINT csidl)
 {
 	MENUITEMINFO	mii;
-	LPITEMIDLIST	pidl = NULL;
+	LPITEMIDLIST	pidl=NULL;
 	TCHAR			szFolderName[MAX_PATH];
 	HRESULT			hr;
 
-	hr = SHGetFolderLocation(NULL,csidl,NULL,0,&pidl);
+	hr=SHGetFolderLocation(NULL,csidl,NULL,0,&pidl);
 
 	/* Don't use SUCCEEDED(hr). */
-	if(hr == S_OK)
+	if (hr==S_OK)
 	{
 		GetDisplayName(pidl,szFolderName,SHGDN_INFOLDER);
 
-		mii.cbSize		= sizeof(mii);
-		mii.fMask		= MIIM_STRING;
-		mii.dwTypeData	= szFolderName;
+		mii.cbSize=sizeof(mii);
+		mii.fMask=MIIM_STRING;
+		mii.dwTypeData=szFolderName;
 		SetMenuItemInfo(hMenu,uMenuID,FALSE,&mii);
 
 		CoTaskMemFree(pidl);
 	}
 	else
 	{
-		mii.cbSize		= sizeof(mii);
-		mii.fMask		= MIIM_DATA;
+		mii.cbSize=sizeof(mii);
+		mii.fMask=MIIM_DATA;
 		GetMenuItemInfo(hMenu,uMenuID,FALSE,&mii);
 
 		/* Free the custom menu information. */
@@ -856,7 +856,7 @@ HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,bo
 	}
 	else
 		hr=CreateNewTab(pidlDirectory,NULL,bSwitchToNewTab,&iTabObjectIndex);
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 		OnDirChanged(iTabObjectIndex);
 	return hr;
 }
@@ -1013,13 +1013,13 @@ void Explorerplusplus::OnIdaRClick(void)
 {
 	/* Show the context menu (if any) for the window that currently has	the focus.
 	Note: The edit box within the address bar already handles the r-click menu key. */
-	HWND hFocus = GetFocus();
+	HWND hFocus=GetFocus();
 
-	if(hFocus == m_hActiveListView)
+	if (hFocus==m_hActiveListView)
 	{
 		POINT ptMenuOrigin={0,0};
 
-		if(ListView_GetSelectedCount(m_hActiveListView)==0)
+		if (ListView_GetSelectedCount(m_hActiveListView)==0)
 		{
 			GetCursorPos(&ptMenuOrigin);
 		}
@@ -1038,13 +1038,13 @@ void Explorerplusplus::OnIdaRClick(void)
 
 		OnListViewRClick(m_hActiveListView,&ptMenuOrigin);
 	}
-	else if(hFocus == m_hTreeView)
+	else if (hFocus==m_hTreeView)
 	{
 		HTREEITEM hSelection;
 		RECT rcItem;
 		POINT ptOrigin;
 
-		hSelection = TreeView_GetSelection(m_hTreeView);
+		hSelection=TreeView_GetSelection(m_hTreeView);
 
 		TreeView_GetItemRect(m_hTreeView,hSelection,&rcItem,TRUE);
 		ptOrigin.x=rcItem.left;
@@ -1053,7 +1053,7 @@ void Explorerplusplus::OnIdaRClick(void)
 
 		ptOrigin.y += (rcItem.bottom - rcItem.top) / 2;
 
-		if(hSelection != NULL)
+		if (hSelection!=NULL)
 		{
 			OnTreeViewRightClick((WPARAM)hSelection,(LPARAM)&ptOrigin);
 		}
@@ -1086,19 +1086,19 @@ void Explorerplusplus::ShowMainRebarBand(HWND hwnd,BOOL bShow)
 	REBARBANDINFO rbi;
 	LRESULT lResult;
 	UINT nBands;
-	UINT i = 0;
+	UINT i=0;
 
-	nBands = (UINT)SendMessage(m_hMainRebar,RB_GETBANDCOUNT,0,0);
+	nBands=(UINT)SendMessage(m_hMainRebar,RB_GETBANDCOUNT,0,0);
 
-	for(i = 0;i < nBands;i++)
+	for (i=0; i<nBands; i++)
 	{
-		rbi.cbSize	= sizeof(rbi);
-		rbi.fMask	= RBBIM_CHILD;
-		lResult = SendMessage(m_hMainRebar,RB_GETBANDINFO,i,(LPARAM)&rbi);
+		rbi.cbSize=sizeof(rbi);
+		rbi.fMask=RBBIM_CHILD;
+		lResult=SendMessage(m_hMainRebar,RB_GETBANDINFO,i,(LPARAM)&rbi);
 
-		if(lResult)
+		if (lResult)
 		{
-			if(hwnd == rbi.hwndChild)
+			if (hwnd==rbi.hwndChild)
 			{
 				SendMessage(m_hMainRebar,RB_SHOWBAND,i,bShow);
 				break;
@@ -1233,9 +1233,9 @@ int Explorerplusplus::GetViewModeMenuStringId(UINT uViewMode)
 			break;
 
 		case VM_ICONS:
-			if(m_dwMajorVersion >= WINDOWS_VISTA_SEVEN_MAJORVERSION)
+			if (m_dwMajorVersion>=WINDOWS_VISTA_SEVEN_MAJORVERSION)
 				return IDS_VIEW_MEDIUMICONS;
-			else if(m_dwMajorVersion >= WINDOWS_XP_MAJORVERSION)
+			else if (m_dwMajorVersion>=WINDOWS_XP_MAJORVERSION)
 				return IDS_VIEW_ICONS;
 			break;
 

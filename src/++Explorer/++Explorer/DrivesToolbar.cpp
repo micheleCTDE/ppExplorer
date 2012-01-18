@@ -118,7 +118,7 @@ void CDrivesToolbar::RemoveDrive(const TCHAR *szDrive)
 		if (SendMessage(m_hToolbar,TB_GETBUTTON,i,(LPARAM)&tbButton))
 		{
 			TCHAR *pszDrivePath=(TCHAR *)tbButton.dwData;
-			if(lstrcmp(szDrive,pszDrivePath)==0)
+			if (lstrcmp(szDrive,pszDrivePath)==0)
 			{
 				SendMessage(m_hToolbar,TB_DELETEBUTTON,i,0);
 				break;
@@ -131,7 +131,7 @@ void CDrivesToolbar::RemoveDrive(const TCHAR *szDrive)
 
 LRESULT CDrivesToolbar::OnCommand(WPARAM wParam,LPARAM lParam)
 {
-	if(LOWORD(wParam)>=m_iIDStart && LOWORD(wParam)<m_iIDEnd)
+	if (LOWORD(wParam)>=m_iIDStart && LOWORD(wParam)<m_iIDEnd)
 	{
 		int iIndex=(int)SendMessage(m_hToolbar,TB_COMMANDTOINDEX,LOWORD(wParam),0);
 		if (iIndex!=-1)

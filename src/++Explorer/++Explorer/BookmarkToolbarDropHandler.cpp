@@ -17,7 +17,7 @@
 
 Explorerplusplus::CBookmarkToolbarDrop::CBookmarkToolbarDrop(Explorerplusplus *pContainer)
 {
-	m_pContainer = pContainer;
+	m_pContainer=pContainer;
 
 	InitializeDragDropHelpers();
 }
@@ -29,7 +29,7 @@ Explorerplusplus::CBookmarkToolbarDrop::~CBookmarkToolbarDrop()
 
 HRESULT __stdcall Explorerplusplus::CBookmarkToolbarDrop::QueryInterface(REFIID iid, void **ppvObject)
 {
-	*ppvObject = NULL;
+	*ppvObject=NULL;
 
 	return E_NOINTERFACE;
 }
@@ -43,7 +43,7 @@ ULONG __stdcall Explorerplusplus::CBookmarkToolbarDrop::Release(void)
 {
 	m_iRefCount--;
 	
-	if(m_iRefCount == 0)
+	if (m_iRefCount==0)
 	{
 		delete this;
 		return 0;
@@ -55,40 +55,40 @@ ULONG __stdcall Explorerplusplus::CBookmarkToolbarDrop::Release(void)
 HRESULT _stdcall Explorerplusplus::CBookmarkToolbarDrop::DragEnter(IDataObject *pDataObject,
 DWORD grfKeyStat,POINTL pt,DWORD *pdwEffect)
 {
-	FORMATETC	ftc = {CF_HDROP,0,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
+	FORMATETC	ftc={CF_HDROP,0,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
 	STGMEDIUM	stg;
-	DROPFILES	*pdf = NULL;
+	DROPFILES	*pdf=NULL;
 	TCHAR		szFullFileName[MAX_PATH];
 	HRESULT		hr;
-	BOOL		bAllFolders = FALSE;
+	BOOL		bAllFolders=FALSE;
 	int			nDroppedFiles;
-	int			i = 0;
+	int			i=0;
 
 	/* Check whether the drop source has the type of data (CF_HDROP)
 	that is needed for this drag operation. */
-	hr = pDataObject->GetData(&ftc,&stg);
+	hr=pDataObject->GetData(&ftc,&stg);
 
-	if(hr == S_OK)
+	if (hr==S_OK)
 	{
-		bAllFolders = TRUE;
+		bAllFolders=TRUE;
 
-		pdf = (DROPFILES *)GlobalLock(stg.hGlobal);
+		pdf=(DROPFILES *)GlobalLock(stg.hGlobal);
 
-		if(pdf != NULL)
+		if (pdf!=NULL)
 		{
 			/* Request a count of the number of files that have been dropped. */
-			nDroppedFiles = DragQueryFile((HDROP)pdf,0xFFFFFFFF,NULL,NULL);
+			nDroppedFiles=DragQueryFile((HDROP)pdf,0xFFFFFFFF,NULL,NULL);
 
 			/* Only accept dropped folders, NOT files. */
-			for(i = 0;i < nDroppedFiles;i++)
+			for (i=0; i<nDroppedFiles; i++)
 			{
 				/* Determine the name of the dropped file. */
 				DragQueryFile((HDROP)pdf,i,szFullFileName,
 					SIZEOF_ARRAY(szFullFileName));
 
-				if(!PathIsDirectory(szFullFileName))
+				if (!PathIsDirectory(szFullFileName))
 				{
-					bAllFolders = FALSE;
+					bAllFolders=FALSE;
 					break;
 				}
 			}
@@ -99,15 +99,15 @@ DWORD grfKeyStat,POINTL pt,DWORD *pdwEffect)
 		ReleaseStgMedium(&stg);
 	}
 
-	if(bAllFolders)
+	if (bAllFolders)
 	{
-		m_bAcceptData = TRUE;
-		*pdwEffect		= DROPEFFECT_COPY;
+		m_bAcceptData=TRUE;
+		*pdwEffect=DROPEFFECT_COPY;
 	}
 	else
 	{
-		m_bAcceptData = FALSE;
-		*pdwEffect		= DROPEFFECT_NONE;
+		m_bAcceptData=FALSE;
+		*pdwEffect=DROPEFFECT_NONE;
 	}
 
 	/* Notify the drop target helper that an object has been dragged into
@@ -127,24 +127,24 @@ POINTL pt,DWORD *pdwEffect)
 	int nButtons;
 	int iButton;
 
-	if(m_bAcceptData)
-		*pdwEffect = DROPEFFECT_COPY;
+	if (m_bAcceptData)
+		*pdwEffect=DROPEFFECT_COPY;
 	else
-		*pdwEffect = DROPEFFECT_NONE;
+		*pdwEffect=DROPEFFECT_NONE;
 
-	point.x = pt.x;
-	point.y = pt.y;
+	point.x=pt.x;
+	point.y=pt.y;
 	ScreenToClient(m_pContainer->m_hBookmarksToolbar,&point);
-	iButton = (int)SendMessage(m_pContainer->m_hBookmarksToolbar,
+	iButton=(int)SendMessage(m_pContainer->m_hBookmarksToolbar,
 		TB_HITTEST,0,(LPARAM)&point);
 
-	if(iButton < 0)
+	if (iButton<0)
 	{
-		nButtons = (int)SendMessage(m_pContainer->m_hBookmarksToolbar,
+		nButtons=(int)SendMessage(m_pContainer->m_hBookmarksToolbar,
 			TB_BUTTONCOUNT,0,0);
 
-		tbim.iButton	= nButtons - 1;
-		tbim.dwFlags	= TBIMHT_AFTER;
+		tbim.iButton=nButtons - 1;
+		tbim.dwFlags=TBIMHT_AFTER;
 		SendMessage(m_pContainer->m_hBookmarksToolbar,
 			TB_SETINSERTMARK,0,(LPARAM)&tbim);
 	}
@@ -153,12 +153,12 @@ POINTL pt,DWORD *pdwEffect)
 		SendMessage(m_pContainer->m_hBookmarksToolbar,
 			TB_GETITEMRECT,iButton,(LPARAM)&rcItem);
 
-		if(point.x > (rcItem.left + (rcItem.right - rcItem.left) / 2))
-			tbim.dwFlags = TBIMHT_AFTER;
+		if (point.x>(rcItem.left + (rcItem.right - rcItem.left) / 2))
+			tbim.dwFlags=TBIMHT_AFTER;
 		else
-			tbim.dwFlags = 0;
+			tbim.dwFlags=0;
 
-		tbim.iButton = iButton;
+		tbim.iButton=iButton;
 		SendMessage(m_pContainer->m_hBookmarksToolbar,
 			TB_SETINSERTMARK,0,(LPARAM)&tbim);
 	}
@@ -174,7 +174,7 @@ HRESULT _stdcall Explorerplusplus::CBookmarkToolbarDrop::DragLeave(void)
 	TBINSERTMARK tbim;
 
 	/* Stop showing the insertion mark. */
-	tbim.iButton	= -1;
+	tbim.iButton=-1;
 	SendMessage(m_pContainer->m_hBookmarksToolbar,
 		TB_SETINSERTMARK,0,(LPARAM)&tbim);
 
@@ -188,7 +188,7 @@ DWORD grfKeyState,POINTL pt,DWORD *pdwEffect)
 {
 	FORMATETC		ftc;
 	STGMEDIUM		stg;
-	DROPFILES		*pdf = NULL;
+	DROPFILES		*pdf=NULL;
 	TBINSERTMARK	tbim;
 	Bookmark_t		RootBookmark;
 	Bookmark_t		NewBookmark;
@@ -196,21 +196,21 @@ DWORD grfKeyState,POINTL pt,DWORD *pdwEffect)
 	HRESULT			hr;
 	int				nDroppedFiles;
 
-	tbim.iButton	= -1;
+	tbim.iButton=-1;
 	SendMessage(m_pContainer->m_hBookmarksToolbar,
 		TB_SETINSERTMARK,0,(LPARAM)&tbim);
 
-	ftc.cfFormat	= CF_HDROP;
-	ftc.ptd			= NULL;
-	ftc.dwAspect	= DVASPECT_CONTENT;
-	ftc.lindex		= -1;
-	ftc.tymed		= TYMED_HGLOBAL;
+	ftc.cfFormat=CF_HDROP;
+	ftc.ptd=NULL;
+	ftc.dwAspect=DVASPECT_CONTENT;
+	ftc.lindex=-1;
+	ftc.tymed=TYMED_HGLOBAL;
 
 	/* Does the dropped object contain the type of
 	data we need? */
-	hr = pDataObject->GetData(&ftc,&stg);
+	hr=pDataObject->GetData(&ftc,&stg);
 
-	if(hr == S_OK)
+	if (hr==S_OK)
 	{
 		/* Need to remove the drag image before any files are copied/moved.
 		This is because a copy/replace dialog may need to shown (if there
@@ -218,26 +218,26 @@ DWORD grfKeyState,POINTL pt,DWORD *pdwEffect)
 		The insertion mark may stay until the end. */
 		m_pDropTargetHelper->Drop(pDataObject,(POINT *)&pt,*pdwEffect);
 
-		pdf = (DROPFILES *)GlobalLock(stg.hGlobal);
+		pdf=(DROPFILES *)GlobalLock(stg.hGlobal);
 
-		if(pdf != NULL)
+		if (pdf!=NULL)
 		{
 			/* Request a count of the number of files that have been dropped. */
-			nDroppedFiles = DragQueryFile((HDROP)pdf,0xFFFFFFFF,NULL,NULL);
+			nDroppedFiles=DragQueryFile((HDROP)pdf,0xFFFFFFFF,NULL,NULL);
 
 			TCHAR			szFullFileName[MAX_PATH];
-			int				i = 0;
+			int				i=0;
 
 			m_pContainer->m_Bookmark.GetRoot(&RootBookmark);
 
 			/* For each folder item, create a new bookmark. */
-			for(i = 0;i < nDroppedFiles;i++)
+			for (i=0; i<nDroppedFiles; i++)
 			{
 				/* Determine the name of the dropped file. */
 				DragQueryFile((HDROP)pdf,i,szFullFileName,
 					SIZEOF_ARRAY(szFullFileName));
 
-				if(PathIsDirectory(szFullFileName))
+				if (PathIsDirectory(szFullFileName))
 				{
 					/* The name of the bookmark is the stripped folder name. */
 					StringCchCopy(szBookmarkName,SIZEOF_ARRAY(szBookmarkName),szFullFileName);
@@ -245,7 +245,7 @@ DWORD grfKeyState,POINTL pt,DWORD *pdwEffect)
 					StringCchCopy(NewBookmark.szItemName,SIZEOF_ARRAY(NewBookmark.szItemName),szBookmarkName);
 					StringCchCopy(NewBookmark.szLocation,SIZEOF_ARRAY(NewBookmark.szLocation),szFullFileName);
 
-					NewBookmark.Type = BOOKMARK_TYPE_BOOKMARK;
+					NewBookmark.Type=BOOKMARK_TYPE_BOOKMARK;
 					NewBookmark.bShowOnToolbar=true;
 
 					/* Create the bookmark. */
@@ -274,12 +274,12 @@ HRESULT Explorerplusplus::CBookmarkToolbarDrop::InitializeDragDropHelpers(void)
 	HRESULT hr;
 
 	/* Initialize the drag source helper, and use it to initialize the drop target helper. */
-	hr = CoCreateInstance(CLSID_DragDropHelper,NULL,CLSCTX_INPROC_SERVER,
+	hr=CoCreateInstance(CLSID_DragDropHelper,NULL,CLSCTX_INPROC_SERVER,
 	IID_IDragSourceHelper,(LPVOID *)&m_pDragSourceHelper);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		hr = m_pDragSourceHelper->QueryInterface(IID_IDropTargetHelper,(LPVOID *)&m_pDropTargetHelper);
+		hr=m_pDragSourceHelper->QueryInterface(IID_IDropTargetHelper,(LPVOID *)&m_pDropTargetHelper);
 	}
 
 	return hr;

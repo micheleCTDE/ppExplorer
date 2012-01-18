@@ -11,20 +11,20 @@
 properties are updated, and wil cause the
 bookmarks menu and toolbar to be correspondingly
 updated. */
-BOOL g_bBookmarksAltered = FALSE;
+BOOL g_bBookmarksAltered=FALSE;
 
 HMENU	g_hBookmarkMenu;
 int		g_iMenuItem;
 
 INT_PTR CALLBACK OrganizeBookmarksStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
-	static Explorerplusplus *pContainer = NULL;
+	static Explorerplusplus *pContainer=NULL;
 
 	switch(uMsg)
 	{
 		case WM_INITDIALOG:
 			{
-				pContainer = (Explorerplusplus *)lParam;
+				pContainer=(Explorerplusplus *)lParam;
 			}
 			break;
 	}
@@ -120,31 +120,31 @@ void Explorerplusplus::OnOrganizeBookmarksInit(HWND hDlg)
 	LVCOLUMN				col;
 	TCHAR						szTemp[32];
 
-	hListView = GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
+	hListView=GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
 
 	ListView_SetExtendedListViewStyleEx(hListView,LVS_EX_FULLROWSELECT,LVS_EX_FULLROWSELECT);
 	ListView_SetExtendedListViewStyleEx(hListView,LVS_EX_LABELTIP,LVS_EX_LABELTIP);
 
 	LoadString(g_hLanguageModule,IDS_BOOKMARKDLG_NAME,szTemp,SIZEOF_ARRAY(szTemp));
 
-	col.mask	= LVCF_TEXT;
-	col.pszText	= szTemp;
+	col.mask=LVCF_TEXT;
+	col.pszText=szTemp;
 	ListView_InsertColumn(hListView,0,&col);
 
 	LoadString(g_hLanguageModule,IDS_BOOKMARKDLG_LOCATION,szTemp,SIZEOF_ARRAY(szTemp));
 
-	col.mask	= LVCF_TEXT;
-	col.pszText	= szTemp;
+	col.mask=LVCF_TEXT;
+	col.pszText=szTemp;
 	ListView_InsertColumn(hListView,1,&col);
 
 	HWND			hFolders;
 	HIMAGELIST		himl;
 	HBITMAP			hb;
 
-	hFolders = GetDlgItem(hDlg,IDC_ORGANIZE_FOLDERS);
+	hFolders=GetDlgItem(hDlg,IDC_ORGANIZE_FOLDERS);
 
-	himl = ImageList_Create(16,16,ILC_COLOR32 | ILC_MASK,0,1);
-	hb = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
+	himl=ImageList_Create(16,16,ILC_COLOR32 | ILC_MASK,0,1);
+	hb=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(himl,hb,NULL);
 	DeleteObject(hb);
 	SendMessage(hFolders,TVM_SETIMAGELIST,TVSIL_NORMAL,(LPARAM)himl);
@@ -177,7 +177,7 @@ void Explorerplusplus::OnOrganizeBookmarksInit(HWND hDlg)
 
 	ListView_SetImageList(hListView,himl,LVSIL_SMALL);
 
-	if(m_bOrganizeBookmarksDlgStateSaved)
+	if (m_bOrganizeBookmarksDlgStateSaved)
 	{
 		SetWindowPos(hDlg,NULL,m_ptOrganizeBookmarks.x,
 			m_ptOrganizeBookmarks.y,0,0,SWP_NOSIZE|SWP_NOZORDER);
@@ -194,18 +194,18 @@ void Explorerplusplus::OrganizeBookmarksRefreshItem(HWND hDlg,int iItem)
 	Bookmark_t	Bookmark;
 	LVITEM		lvItem;
 
-	hListView = GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
+	hListView=GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
 
-	lvItem.mask		= LVIF_PARAM;
-	lvItem.iItem	= iItem;
-	lvItem.iSubItem	= 0;
+	lvItem.mask=LVIF_PARAM;
+	lvItem.iItem=iItem;
+	lvItem.iSubItem=0;
 	ListView_GetItem(hListView,&lvItem);
 
 	m_Bookmark.RetrieveBookmark((void *)lvItem.lParam,&Bookmark);
 
 	ListView_SetItemText(hListView,iItem,0,Bookmark.szItemName);
 
-	if(Bookmark.Type == BOOKMARK_TYPE_BOOKMARK)
+	if (Bookmark.Type==BOOKMARK_TYPE_BOOKMARK)
 	{
 		ListView_SetItemText(hListView,iItem,1,Bookmark.szLocation);
 	}
@@ -220,37 +220,37 @@ void Explorerplusplus::OrganizeBookmarksMove(HWND hDlg,BOOL bUp)
 	int			iSelected;
 	int			iSwap;
 
-	hListView = GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
+	hListView=GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
 
-	iSelected = ListView_GetNextItem(hListView,-1,LVNI_SELECTED);
+	iSelected=ListView_GetNextItem(hListView,-1,LVNI_SELECTED);
 
-	if(iSelected != -1)
+	if (iSelected!=-1)
 	{
-		lvItem.mask		= LVIF_PARAM;
-		lvItem.iItem	= iSelected;
-		lvItem.iSubItem	= 0;
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=iSelected;
+		lvItem.iSubItem=0;
 		ListView_GetItem(hListView,&lvItem);
 
 		m_Bookmark.RetrieveBookmark((void *)lvItem.lParam,&BookmarkSelected);
 
-		if(bUp)
+		if (bUp)
 		{
-			if(iSelected == 0)
+			if (iSelected==0)
 				return;
 
-			iSwap = iSelected - 1;
+			iSwap=iSelected - 1;
 		}
 		else
 		{
-			if(iSelected == (ListView_GetItemCount(hListView) - 1))
+			if (iSelected==(ListView_GetItemCount(hListView) - 1))
 				return;
 
-			iSwap = iSelected + 1;
+			iSwap=iSelected + 1;
 		}
 
-		lvItem.mask		= LVIF_PARAM;
-		lvItem.iItem	= iSwap;
-		lvItem.iSubItem	= 0;
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=iSwap;
+		lvItem.iSubItem=0;
 		ListView_GetItem(hListView,&lvItem);
 
 		m_Bookmark.RetrieveBookmark((void *)lvItem.lParam,&BookmarkSwap);
@@ -317,14 +317,14 @@ void Explorerplusplus::ShowBookmarkProperties(HWND hDlg,HWND hListView,int iItem
 void Explorerplusplus::OnOrganizeBookmarksDoubleClick(HWND hDlg,LPARAM lParam)
 {
 	HWND			hBookmarks;
-	NMITEMACTIVATE	*pnmItem = NULL;
+	NMITEMACTIVATE	*pnmItem=NULL;
 	LVITEM			lvItem;
 	Bookmark_t		Bookmark;
 	Bookmark_t		Child;
 
-	hBookmarks = GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
+	hBookmarks=GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
 
-	pnmItem = (NMITEMACTIVATE *)lParam;
+	pnmItem=(NMITEMACTIVATE *)lParam;
 
 	/* If this is a folder, open it; if it is a bookmark,
 	open the directory within the main window. */
@@ -358,25 +358,25 @@ void Explorerplusplus::OrganizeBookmarksTrackInTreeView(HWND hDlg,void *pBookmar
 	HTREEITEM	hItemChild;
 	TVITEM		tvItem;
 
-	hTreeViewFolders = GetDlgItem(hDlg,IDC_ORGANIZE_FOLDERS);
+	hTreeViewFolders=GetDlgItem(hDlg,IDC_ORGANIZE_FOLDERS);
 
-	hItemCurrent = TreeView_GetSelection(hTreeViewFolders);
+	hItemCurrent=TreeView_GetSelection(hTreeViewFolders);
 
-	hItemChild = TreeView_GetNextItem(hTreeViewFolders,hItemCurrent,TVGN_CHILD);
+	hItemChild=TreeView_GetNextItem(hTreeViewFolders,hItemCurrent,TVGN_CHILD);
 
-	while(hItemChild != NULL)
+	while(hItemChild!=NULL)
 	{
-		tvItem.mask		= TVIF_PARAM;
-		tvItem.hItem	= hItemChild;
+		tvItem.mask=TVIF_PARAM;
+		tvItem.hItem=hItemChild;
 		TreeView_GetItem(hTreeViewFolders,&tvItem);
 
-		if((void *)tvItem.lParam == pBookmarkHandle)
+		if ((void *)tvItem.lParam==pBookmarkHandle)
 		{
 			TreeView_SelectItem(hTreeViewFolders,hItemChild);
 			break;
 		}
 
-		hItemChild = TreeView_GetNextItem(hTreeViewFolders,
+		hItemChild=TreeView_GetNextItem(hTreeViewFolders,
 			hItemChild,TVGN_NEXT);
 	}
 }
@@ -384,32 +384,32 @@ void Explorerplusplus::OrganizeBookmarksTrackInTreeView(HWND hDlg,void *pBookmar
 void Explorerplusplus::OnOrganizeBookmarksRightClick(HWND hDlg,LPARAM lParam)
 {
 	HWND			hBookmarks;
-	NMITEMACTIVATE	*pnmItem = NULL;
+	NMITEMACTIVATE	*pnmItem=NULL;
 	LV_HITTESTINFO	lvhti;
 	POINT			ptCursor;
 	HMENU			hMenu;
 	DWORD			dwPos;
 
-	hBookmarks = GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
+	hBookmarks=GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
 
-	pnmItem = (NMITEMACTIVATE *)lParam;
+	pnmItem=(NMITEMACTIVATE *)lParam;
 
-	dwPos = GetMessagePos();
-	ptCursor.x = GET_X_LPARAM(dwPos);
-	ptCursor.y = GET_Y_LPARAM(dwPos);
+	dwPos=GetMessagePos();
+	ptCursor.x=GET_X_LPARAM(dwPos);
+	ptCursor.y=GET_Y_LPARAM(dwPos);
 
-	lvhti.pt.x = ptCursor.x;
-	lvhti.pt.y = ptCursor.y;
+	lvhti.pt.x=ptCursor.x;
+	lvhti.pt.y=ptCursor.y;
 	ScreenToClient(hBookmarks,&lvhti.pt);
 
 	ListView_HitTest(hBookmarks,&lvhti);
 
-	if(!((lvhti.flags & LVHT_NOWHERE) == LVHT_NOWHERE) && lvhti.iItem != -1)
+	if (!((lvhti.flags & LVHT_NOWHERE)==LVHT_NOWHERE) && lvhti.iItem!=-1)
 	{
-		hMenu = LoadMenu(GetModuleHandle(0),MAKEINTRESOURCE(IDR_BOOKMARK_MENU));
-		g_hBookmarkMenu = GetSubMenu(hMenu,0);
+		hMenu=LoadMenu(GetModuleHandle(0),MAKEINTRESOURCE(IDR_BOOKMARK_MENU));
+		g_hBookmarkMenu=GetSubMenu(hMenu,0);
 
-		g_iMenuItem = lvhti.iItem;
+		g_iMenuItem=lvhti.iItem;
 
 		TrackPopupMenu(g_hBookmarkMenu,TPM_LEFTALIGN,ptCursor.x,ptCursor.y,0,hDlg,NULL);
 
@@ -423,12 +423,12 @@ void Explorerplusplus::OnOrganizeBookmarksTvnSelChanged(HWND hDlg,LPARAM lParam)
 	HWND		hFolders;
 	Bookmark_t	Parent;
 	Bookmark_t	Child;
-	NMTREEVIEW	*pnmtv = NULL;
+	NMTREEVIEW	*pnmtv=NULL;
 
-	pnmtv = (NMTREEVIEW *)lParam;
+	pnmtv=(NMTREEVIEW *)lParam;
 
-	hFolders = GetDlgItem(hDlg,IDC_ORGANIZE_FOLDERS);
-	hBookmarks = GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
+	hFolders=GetDlgItem(hDlg,IDC_ORGANIZE_FOLDERS);
+	hBookmarks=GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
 
 	ListView_DeleteAllItems(hBookmarks);
 
@@ -447,39 +447,39 @@ void Explorerplusplus::OnOrganizeBookmarksDelete(HWND hDlg)
 	BOOL		bDeleted;
 	int			iSelected;
 
-	hListView = GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
+	hListView=GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
 
-	nItems = ListView_GetItemCount(hListView);
-	iSelected = ListView_GetNextItem(hListView,-1,LVNI_SELECTED);
+	nItems=ListView_GetItemCount(hListView);
+	iSelected=ListView_GetNextItem(hListView,-1,LVNI_SELECTED);
 
-	if(iSelected != -1)
+	if (iSelected!=-1)
 	{
-		lvItem.mask		= LVIF_PARAM;
-		lvItem.iItem	= iSelected;
-		lvItem.iSubItem	= 0;
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=iSelected;
+		lvItem.iSubItem=0;
 		ListView_GetItem(hListView,&lvItem);
 
 		m_Bookmark.RetrieveBookmark((void *)lvItem.lParam,&Bookmark);
 
-		bDeleted = DeleteBookmarkSafe(hDlg,(void *)lvItem.lParam);
+		bDeleted=DeleteBookmarkSafe(hDlg,(void *)lvItem.lParam);
 
 		/* If the bookmark was actually deleted, remove it
 		from the toolbar and rebuild the bookmarks menu. The
 		bookmark may not have actually been deleted if the
 		confirmation dialog was shown, and the user clicked
 		'no'. */
-		if(bDeleted)
+		if (bDeleted)
 		{
 			if (Bookmark.bShowOnToolbar)
 				RemoveItemFromBookmarksToolbar(Bookmark.pHandle);
 
-			g_bBookmarksAltered = TRUE;
+			g_bBookmarksAltered=TRUE;
 			ListView_DeleteItem(hListView,iSelected);
 
 			/* Rebuild the bookmarks menu. */
 			InsertBookmarksIntoMenu();
 
-			if(iSelected == (nItems - 1))
+			if (iSelected==(nItems - 1))
 				iSelected--;
 
 			NListView::SelectItem(hListView,iSelected,true);
@@ -507,16 +507,16 @@ void Explorerplusplus::OnOrganizeBookmarksInitMenu(HWND hDlg,WPARAM wParam)
 	Bookmark_t	Bookmark;
 	BOOL		bRes;
 
-	hListView = GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
+	hListView=GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
 
-	if ((HMENU)wParam == g_hBookmarkMenu)
+	if ((HMENU)wParam==g_hBookmarkMenu)
 	{
-		if (g_iMenuItem != -1)
+		if (g_iMenuItem!=-1)
 		{
-			lvItem.mask		= LVIF_PARAM;
-			lvItem.iItem	= g_iMenuItem;
-			lvItem.iSubItem	= 0;
-			bRes = ListView_GetItem(hListView,&lvItem);
+			lvItem.mask=LVIF_PARAM;
+			lvItem.iItem=g_iMenuItem;
+			lvItem.iSubItem=0;
+			bRes=ListView_GetItem(hListView,&lvItem);
 
 			if (bRes)
 			{

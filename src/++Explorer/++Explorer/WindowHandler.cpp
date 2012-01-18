@@ -56,7 +56,7 @@ void Explorerplusplus::CreateFolderControls(void)
 	SetWindowTheme(m_hTreeView,_T("Explorer"),NULL);
 
 	SetWindowLongPtr(m_hTreeView,GWL_EXSTYLE,WS_EX_CLIENTEDGE);
-	m_pMyTreeView = new CMyTreeView(m_hTreeView,m_hHolder,m_pDirMon,m_hTreeViewIconThread);
+	m_pMyTreeView=new CMyTreeView(m_hTreeView,m_hHolder,m_pDirMon,m_hTreeViewIconThread);
 
 	/* Now, subclass the treeview again. This is needed for messages
 	such as WM_MOUSEWHEEL, which need to be intercepted before they
@@ -80,39 +80,39 @@ void Explorerplusplus::CreateMainControls(void)
 		{
 		case ID_MAINTOOLBAR:
 			CreateMainToolbar();
-			ToolbarSize = (DWORD)SendMessage(m_hMainToolbar,TB_GETBUTTONSIZE,0,0);
-			m_ToolbarInformation[i].cyMinChild = HIWORD(ToolbarSize);
-			m_ToolbarInformation[i].cyMaxChild = HIWORD(ToolbarSize);
-			m_ToolbarInformation[i].cyChild = HIWORD(ToolbarSize);
+			ToolbarSize=(DWORD)SendMessage(m_hMainToolbar,TB_GETBUTTONSIZE,0,0);
+			m_ToolbarInformation[i].cyMinChild=HIWORD(ToolbarSize);
+			m_ToolbarInformation[i].cyMaxChild=HIWORD(ToolbarSize);
+			m_ToolbarInformation[i].cyChild=HIWORD(ToolbarSize);
 			SendMessage(m_hMainToolbar,TB_GETMAXSIZE,0,(LPARAM)&sz);
 
-			if(m_ToolbarInformation[i].cx == 0)
-				m_ToolbarInformation[i].cx = sz.cx;
+			if (m_ToolbarInformation[i].cx==0)
+				m_ToolbarInformation[i].cx=sz.cx;
 
-			m_ToolbarInformation[i].cxIdeal = sz.cx;
-			m_ToolbarInformation[i].hwndChild = m_hMainToolbar;
+			m_ToolbarInformation[i].cxIdeal=sz.cx;
+			m_ToolbarInformation[i].hwndChild=m_hMainToolbar;
 			break;
 
 		case ID_ADDRESSTOOLBAR:
 			CreateAddressBar();
 			GetWindowRect(m_hAddressBar,&rc);
-			m_ToolbarInformation[i].cyMinChild = GetRectHeight(&rc);
-			m_ToolbarInformation[i].hwndChild = m_hAddressBar;
+			m_ToolbarInformation[i].cyMinChild=GetRectHeight(&rc);
+			m_ToolbarInformation[i].hwndChild=m_hAddressBar;
 			break;
 
 		case ID_BOOKMARKSTOOLBAR:
 			CreateBookmarksToolbar();
-			ToolbarSize = (DWORD)SendMessage(m_hBookmarksToolbar,TB_GETBUTTONSIZE,0,0);
-			m_ToolbarInformation[i].cyMinChild = HIWORD(ToolbarSize);
-			m_ToolbarInformation[i].cyMaxChild = HIWORD(ToolbarSize);
-			m_ToolbarInformation[i].cyChild = HIWORD(ToolbarSize);
+			ToolbarSize=(DWORD)SendMessage(m_hBookmarksToolbar,TB_GETBUTTONSIZE,0,0);
+			m_ToolbarInformation[i].cyMinChild=HIWORD(ToolbarSize);
+			m_ToolbarInformation[i].cyMaxChild=HIWORD(ToolbarSize);
+			m_ToolbarInformation[i].cyChild=HIWORD(ToolbarSize);
 			SendMessage(m_hBookmarksToolbar,TB_GETMAXSIZE,0,(LPARAM)&sz);
 
-			if(m_ToolbarInformation[i].cx == 0)
-				m_ToolbarInformation[i].cx = sz.cx;
+			if (m_ToolbarInformation[i].cx==0)
+				m_ToolbarInformation[i].cx=sz.cx;
 
-			m_ToolbarInformation[i].cxIdeal = sz.cx;
-			m_ToolbarInformation[i].hwndChild = m_hBookmarksToolbar;
+			m_ToolbarInformation[i].cxIdeal=sz.cx;
+			m_ToolbarInformation[i].hwndChild=m_hBookmarksToolbar;
 			break;
 
 		case ID_DRIVESTOOLBAR:
@@ -133,21 +133,21 @@ void Explorerplusplus::CreateMainControls(void)
 
 		case ID_APPLICATIONSTOOLBAR:
 			CreateApplicationToolbar();
-			ToolbarSize = (DWORD)SendMessage(m_hApplicationToolbar,TB_GETBUTTONSIZE,0,0);
-			m_ToolbarInformation[i].cyMinChild = HIWORD(ToolbarSize);
-			m_ToolbarInformation[i].cyMaxChild = HIWORD(ToolbarSize);
-			m_ToolbarInformation[i].cyChild = HIWORD(ToolbarSize);
+			ToolbarSize=(DWORD)SendMessage(m_hApplicationToolbar,TB_GETBUTTONSIZE,0,0);
+			m_ToolbarInformation[i].cyMinChild=HIWORD(ToolbarSize);
+			m_ToolbarInformation[i].cyMaxChild=HIWORD(ToolbarSize);
+			m_ToolbarInformation[i].cyChild=HIWORD(ToolbarSize);
 			SendMessage(m_hApplicationToolbar,TB_GETMAXSIZE,0,(LPARAM)&sz);
 
-			if(m_ToolbarInformation[i].cx == 0)
-				m_ToolbarInformation[i].cx = sz.cx;
+			if (m_ToolbarInformation[i].cx==0)
+				m_ToolbarInformation[i].cx=sz.cx;
 
-			m_ToolbarInformation[i].cxIdeal = sz.cx;
-			m_ToolbarInformation[i].hwndChild = m_hApplicationToolbar;
+			m_ToolbarInformation[i].cxIdeal=sz.cx;
+			m_ToolbarInformation[i].hwndChild=m_hApplicationToolbar;
 			break;
 		}
 
-		m_ToolbarInformation[i].cbSize = sizeof(REBARBANDINFO);
+		m_ToolbarInformation[i].cbSize=sizeof(REBARBANDINFO);
 		SendMessage(m_hMainRebar,RB_INSERTBAND,(WPARAM)-1,(LPARAM)&m_ToolbarInformation[i]);
 	}
 }
@@ -233,7 +233,7 @@ LRESULT CALLBACK Explorerplusplus::EditSubclass(HWND hwnd,UINT msg,WPARAM wParam
 			break;
 
 		case WM_MOUSEWHEEL:
-			if(OnMouseWheel(MOUSEWHEEL_SOURCE_OTHER,wParam,lParam))
+			if (OnMouseWheel(MOUSEWHEEL_SOURCE_OTHER,wParam,lParam))
 			{
 				return 0;
 			}
@@ -246,7 +246,7 @@ LRESULT CALLBACK Explorerplusplus::EditSubclass(HWND hwnd,UINT msg,WPARAM wParam
 LRESULT CALLBACK RebarSubclassStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,
 																	 UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
-	Explorerplusplus *pContainer = (Explorerplusplus *)dwRefData;
+	Explorerplusplus *pContainer=(Explorerplusplus *)dwRefData;
 
 	return pContainer->RebarSubclass(hwnd,uMsg,wParam,lParam);
 }
@@ -271,16 +271,16 @@ LRESULT CALLBACK Explorerplusplus::RebarSubclass(HWND hwnd,UINT msg,WPARAM wPara
 						LPNMMOUSE	pnmm;
 						LPNMHDR		pnmh;
 
-						pnmm = (LPNMMOUSE)lParam;
-						pnmh = &pnmm->hdr;
+						pnmm=(LPNMMOUSE)lParam;
+						pnmh=&pnmm->hdr;
 
 						if (pnmh->hwndFrom==m_hBookmarksToolbar)
 						{
-							if(pnmm->dwItemSpec != -1)
+							if (pnmm->dwItemSpec!=-1)
 							{
 								int iItem;
 
-								iItem = (int)SendMessage(m_hBookmarksToolbar,TB_COMMANDTOINDEX,pnmm->dwItemSpec,0);
+								iItem=(int)SendMessage(m_hBookmarksToolbar,TB_COMMANDTOINDEX,pnmm->dwItemSpec,0);
 
 								OnBookmarksToolbarRClick(iItem);
 							}
@@ -291,22 +291,22 @@ LRESULT CALLBACK Explorerplusplus::RebarSubclass(HWND hwnd,UINT msg,WPARAM wPara
 						}
 						else if (pnmh->hwndFrom==m_hApplicationToolbar)
 						{
-							if(pnmm->dwItemSpec != -1)
+							if (pnmm->dwItemSpec!=-1)
 							{
 								int iItem;
 
-								iItem = (int)SendMessage(m_hApplicationToolbar,
+								iItem=(int)SendMessage(m_hApplicationToolbar,
 									TB_COMMANDTOINDEX,pnmm->dwItemSpec,0);
 
-								m_iSelectedRClick = iItem;
+								m_iSelectedRClick=iItem;
 
 								POINT ptCursor;
 								DWORD dwPos;
 
 								SetFocus(m_hApplicationToolbar);
-								dwPos = GetMessagePos();
-								ptCursor.x = GET_X_LPARAM(dwPos);
-								ptCursor.y = GET_Y_LPARAM(dwPos);
+								dwPos=GetMessagePos();
+								ptCursor.x=GET_X_LPARAM(dwPos);
+								ptCursor.y=GET_Y_LPARAM(dwPos);
 
 								TrackPopupMenu(m_hApplicationRightClickMenu,TPM_LEFTALIGN,
 									ptCursor.x,ptCursor.y,0,m_hMainRebar,NULL);
@@ -351,17 +351,17 @@ void Explorerplusplus::SetListViewInitialPosition(HWND hListView)
 	RECT			rc;
 	int				MainWindowWidth;
 	int				MainWindowHeight;
-	int				IndentBottom = 0;
-	int				IndentTop = 0;
-	int				IndentLeft = 0;
-	int				iIndentRebar = 0;
+	int				IndentBottom=0;
+	int				IndentTop=0;
+	int				IndentLeft=0;
+	int				iIndentRebar=0;
 
 	GetClientRect(m_hContainer,&rc);
 
-	MainWindowWidth = GetRectWidth(&rc);
-	MainWindowHeight = GetRectHeight(&rc);
+	MainWindowWidth=GetRectWidth(&rc);
+	MainWindowHeight=GetRectHeight(&rc);
 
-	if(m_hMainRebar)
+	if (m_hMainRebar)
 	{
 		GetWindowRect(m_hMainRebar,&rc);
 		iIndentRebar += GetRectHeight(&rc);
@@ -373,7 +373,7 @@ void Explorerplusplus::SetListViewInitialPosition(HWND hListView)
 	if (m_bShowFolders)
 	{
 		GetClientRect(m_hHolder,&rc);
-		IndentLeft = GetRectWidth(&rc);
+		IndentLeft=GetRectWidth(&rc);
 	}
 
 	IndentTop=iIndentRebar+TAB_WINDOW_HEIGHT;
@@ -418,23 +418,23 @@ void Explorerplusplus::InsertToolbarButtons(void)
 
 BOOL Explorerplusplus::OnTBGetButtonInfo(LPARAM lParam)
 {
-	NMTOOLBAR		*pnmtb = NULL;
+	NMTOOLBAR		*pnmtb=NULL;
 	static TCHAR	szText[64];
 	int				id;
 
-	pnmtb = (NMTOOLBAR *)lParam;
+	pnmtb=(NMTOOLBAR *)lParam;
 
 	/* The cast below is to fix C4018 (signed/unsigned mismatch). */
-	if((pnmtb->iItem >= 0) && ((unsigned int)pnmtb->iItem < sizeof(ToolbarButtonSet) / sizeof(ToolbarButtonSet[0])))
+	if ((pnmtb->iItem>=0) && ((unsigned int)pnmtb->iItem<sizeof(ToolbarButtonSet) / sizeof(ToolbarButtonSet[0])))
 	{
-		id = ToolbarButtonSet[pnmtb->iItem];
+		id=ToolbarButtonSet[pnmtb->iItem];
 
-		pnmtb->tbButton.fsState		= TBSTATE_ENABLED;
-		pnmtb->tbButton.fsStyle		= BTNS_BUTTON | BTNS_AUTOSIZE | LookupToolbarButtonExtraStyles(id);
-		pnmtb->tbButton.idCommand	= id;
-		pnmtb->tbButton.iBitmap		= LookupToolbarButtonImage(id);
-		pnmtb->tbButton.iString		= (INT_PTR)id - TOOLBAR_BACK;
-		pnmtb->tbButton.dwData		= 0;
+		pnmtb->tbButton.fsState=TBSTATE_ENABLED;
+		pnmtb->tbButton.fsStyle=BTNS_BUTTON | BTNS_AUTOSIZE | LookupToolbarButtonExtraStyles(id);
+		pnmtb->tbButton.idCommand=id;
+		pnmtb->tbButton.iBitmap=LookupToolbarButtonImage(id);
+		pnmtb->tbButton.iString=(INT_PTR)id - TOOLBAR_BACK;
+		pnmtb->tbButton.dwData=0;
 
 		StringCchCopy(pnmtb->pszText,pnmtb->cchText,szText);
 

@@ -29,10 +29,10 @@ LONG WINAPI MyUnhandledExceptionFilter(struct _EXCEPTION_POINTERS *pExceptionInf
 	SYSTEMTIME stLocalTime;
 	TCHAR szFileName[MAX_PATH];
 	TCHAR szPath[MAX_PATH];
-	TCHAR szAppName[] = _T("++Explorer");
-	LONG ret = EXCEPTION_CONTINUE_SEARCH;
+	TCHAR szAppName[]=_T("++Explorer");
+	LONG ret=EXCEPTION_CONTINUE_SEARCH;
 
-	hDbgHelp = LoadLibrary(_T("Dbghelp.dll"));
+	hDbgHelp=LoadLibrary(_T("Dbghelp.dll"));
 
 	if (hDbgHelp)
 	{
@@ -46,9 +46,9 @@ LONG WINAPI MyUnhandledExceptionFilter(struct _EXCEPTION_POINTERS *pExceptionInf
 			hFile=CreateFile(szFileName,GENERIC_WRITE,0,NULL,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,NULL);
 			if (hFile!=INVALID_HANDLE_VALUE)
 			{
-				mei.ThreadId			= GetCurrentThreadId();
-				mei.ExceptionPointers	= pExceptionInfo;
-				mei.ClientPointers		= NULL;
+				mei.ThreadId=GetCurrentThreadId();
+				mei.ExceptionPointers=pExceptionInfo;
+				mei.ClientPointers=NULL;
 
 				pMiniDumpWriteDump(GetCurrentProcess(),GetCurrentProcessId(),hFile,
 					MiniDumpNormal,&mei,NULL,NULL);
@@ -59,7 +59,7 @@ LONG WINAPI MyUnhandledExceptionFilter(struct _EXCEPTION_POINTERS *pExceptionInf
 A minidump has been saved to:\n%s\nPlease report this to the developer."),szFileName);
 				MessageBox(NULL,szMsg,szAppName,MB_OK);
 
-				ret = EXCEPTION_EXECUTE_HANDLER;*/
+				ret=EXCEPTION_EXECUTE_HANDLER;*/
 			}
 		}
 	}
@@ -73,7 +73,7 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 	VersionInfo.dwOSVersionInfoSize=sizeof(OSVERSIONINFO);
 	if (GetVersionEx(&VersionInfo)!=0)
 	{
-		if(VersionInfo.dwMajorVersion<WINDOWS_XP_MAJORVERSION)
+		if (VersionInfo.dwMajorVersion<WINDOWS_XP_MAJORVERSION)
 		{
 			MessageBox(NULL,_T("This application needs Windows XP or above to run properly."),_T("++Explorer"),MB_ICONERROR|MB_OK);
 			return 0;

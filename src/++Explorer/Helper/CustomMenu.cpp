@@ -54,9 +54,9 @@ HIMAGELIST	himlMenu;
 
 CCustomMenu::CCustomMenu(HWND hwnd,HMENU hMenu,HIMAGELIST himl)
 {
-	m_hwnd	= hwnd;
-	m_hMenu	= hMenu;
-	m_himl	= himl;
+	m_hwnd=hwnd;
+	m_hMenu=hMenu;
+	m_himl=himl;
 }
 
 CCustomMenu::~CCustomMenu(void)
@@ -70,21 +70,21 @@ BOOL CCustomMenu::OnMeasureItem(WPARAM wParam,LPARAM lParam)
 	MEASUREITEMSTRUCT	*pMeasureItem=(MEASUREITEMSTRUCT *)lParam;
 
 	/* Only process if this notification is actually for a menu. */
-	if(pMeasureItem->CtlType == ODT_MENU)
+	if (pMeasureItem->CtlType==ODT_MENU)
 	{
-		mii.cbSize	= sizeof(mii);
-		mii.fMask	= MIIM_FTYPE;
+		mii.cbSize=sizeof(mii);
+		mii.fMask=MIIM_FTYPE;
 		GetMenuItemInfo(m_hMenu,pMeasureItem->itemID,FALSE,&mii);
 
 		/* Is this item a separator? */
-		if((mii.fType & MFT_SEPARATOR) == MFT_SEPARATOR)
+		if ((mii.fType & MFT_SEPARATOR)==MFT_SEPARATOR)
 		{
 			/* Width of a separator is 0. The separator
 			height should be odd so that a line can be
 			drawn through the middle, with equal space
 			above and below. */
-			pMeasureItem->itemWidth		= SEPARATOR_WIDTH;
-			pMeasureItem->itemHeight	= SEPARATOR_HEIGHT;
+			pMeasureItem->itemWidth=SEPARATOR_WIDTH;
+			pMeasureItem->itemHeight=SEPARATOR_HEIGHT;
 		}
 		else
 		{
@@ -95,23 +95,23 @@ BOOL CCustomMenu::OnMeasureItem(WPARAM wParam,LPARAM lParam)
 			TCHAR	szMenuString[64];
 			DWORD	dwStringDimensions;
 			BOOL	bRet;
-			int		iTabPos = 0;
-			int		nTabs = 0;
+			int		iTabPos=0;
+			int		nTabs=0;
 
-			hdc = GetDC(m_hwnd);
-			hdcTemp = CreateCompatibleDC(hdc);
+			hdc=GetDC(m_hwnd);
+			hdcTemp=CreateCompatibleDC(hdc);
 
-			ncm.cbSize	= sizeof(ncm);
+			ncm.cbSize=sizeof(ncm);
 
-			bRet = SystemParametersInfo(SPI_GETNONCLIENTMETRICS,sizeof(ncm),(PVOID)&ncm,0);
+			bRet=SystemParametersInfo(SPI_GETNONCLIENTMETRICS,sizeof(ncm),(PVOID)&ncm,0);
 
-			if(bRet)
+			if (bRet)
 			{
-				hFont = CreateFontIndirect(&ncm.lfMenuFont);
+				hFont=CreateFontIndirect(&ncm.lfMenuFont);
 			}
 			else
 			{
-				hFont = (HFONT)GetStockObject(SYSTEM_FONT);
+				hFont=(HFONT)GetStockObject(SYSTEM_FONT);
 			}
 			
 			SelectObject(hdcTemp,hFont);
@@ -119,20 +119,20 @@ BOOL CCustomMenu::OnMeasureItem(WPARAM wParam,LPARAM lParam)
 			GetMenuString(m_hMenu,pMeasureItem->itemID,szMenuString,
 			SIZEOF_ARRAY(szMenuString),MF_BYCOMMAND);
 
-			while(szMenuString[iTabPos] != '\0' && szMenuString[iTabPos] != '\t')
+			while(szMenuString[iTabPos]!='\0' && szMenuString[iTabPos]!='\t')
 			{
 				iTabPos++;
 			}
 
-			if(szMenuString[iTabPos] == '\t')
+			if (szMenuString[iTabPos]=='\t')
 				nTabs++;
 
 			/* Determine the dimensions of the menu string. */
-			dwStringDimensions = GetTabbedTextExtent(hdcTemp,
+			dwStringDimensions=GetTabbedTextExtent(hdcTemp,
 			szMenuString,lstrlen(szMenuString),nTabs,&iTabPos);
 
-			pMeasureItem->itemWidth		= LOWORD(dwStringDimensions) + MENU_TEXT_INDENT_LEFT;
-			pMeasureItem->itemHeight	= max(HIWORD(dwStringDimensions) + MENU_TEXT_VERTICAL_SPACING,MINIMUM_MENU_ITEM_HEIGHT);
+			pMeasureItem->itemWidth=LOWORD(dwStringDimensions) + MENU_TEXT_INDENT_LEFT;
+			pMeasureItem->itemHeight=max(HIWORD(dwStringDimensions) + MENU_TEXT_VERTICAL_SPACING,MINIMUM_MENU_ITEM_HEIGHT);
 
 			DeleteObject(hFont);
 			DeleteDC(hdcTemp);
@@ -145,7 +145,7 @@ BOOL CCustomMenu::OnMeasureItem(WPARAM wParam,LPARAM lParam)
 
 BOOL CCustomMenu::OnDrawItem(WPARAM wParam,LPARAM lParam)
 {
-	DRAWITEMSTRUCT	*pDrawItem = NULL;
+	DRAWITEMSTRUCT	*pDrawItem=NULL;
 	HBRUSH			hBrush;
 	MENUITEMINFO	mi;
 	TCHAR			szMenuString[64];
@@ -154,34 +154,34 @@ BOOL CCustomMenu::OnDrawItem(WPARAM wParam,LPARAM lParam)
 	UINT			MenuState;
 	TCHAR			szMenuName[64];
 	TCHAR			szMenuShortcut[64];
-	TCHAR			*ptr = NULL;
+	TCHAR			*ptr=NULL;
 	DWORD			dwPrefixState;
-	int				i = 0;
+	int				i=0;
 
-	pDrawItem = (DRAWITEMSTRUCT*)lParam;
+	pDrawItem=(DRAWITEMSTRUCT*)lParam;
 
 	/* Is this item actually a menu? */
-	if(pDrawItem->CtlType == ODT_MENU)
+	if (pDrawItem->CtlType==ODT_MENU)
 	{
 		if (pDrawItem->itemAction & ODA_DRAWENTIRE ||
 		   (pDrawItem->itemAction & ODA_SELECT))
 		{
-			if(pDrawItem->itemState & ODS_SELECTED)
+			if (pDrawItem->itemState & ODS_SELECTED)
 			{
 				/* <---- Item been selected ----> */
 				COLORREF	BorderColorBase;
 				RECT		rcSelection;
 
-				BorderColorBase = GetSysColor(COLOR_MENUHILIGHT);
+				BorderColorBase=GetSysColor(COLOR_MENUHILIGHT);
 
-				hBrush = CreateSolidBrush(BORDER_SELECTION_COLOUR);
+				hBrush=CreateSolidBrush(BORDER_SELECTION_COLOUR);
 
 				/* Draw the frame around the menu. */
 				FrameRect(pDrawItem->hDC,&pDrawItem->rcItem,hBrush);
 
 				DeleteObject(hBrush);
 
-				rcSelection = pDrawItem->rcItem;
+				rcSelection=pDrawItem->rcItem;
 
 				/* Decrease the width and height of the shaded
 				rectangle so that the border will be seen
@@ -195,12 +195,12 @@ BOOL CCustomMenu::OnDrawItem(WPARAM wParam,LPARAM lParam)
 				graphics.FillRectangle(&SemiTransBrush,rcSelection.left,rcSelection.top,
 					rcSelection.right - rcSelection.left,rcSelection.bottom - rcSelection.top);
 			}
-			else if(!(pDrawItem->itemState & ODS_SELECTED))
+			else if (!(pDrawItem->itemState & ODS_SELECTED))
 			{
-				COLORREF MenuBackColor = GetSysColor(COLOR_MENU);
+				COLORREF MenuBackColor=GetSysColor(COLOR_MENU);
 
 				/* <---- Item been deselected ----> */
-				hBrush = CreateSolidBrush(MenuBackColor);
+				hBrush=CreateSolidBrush(MenuBackColor);
 
 				/* Fill the menu item with the backing colour. */
 				FillRect(pDrawItem->hDC,&pDrawItem->rcItem,hBrush);
@@ -210,20 +210,20 @@ BOOL CCustomMenu::OnDrawItem(WPARAM wParam,LPARAM lParam)
 
 			SetBkMode(pDrawItem->hDC,TRANSPARENT);
 
-			MenuState = GetMenuState((HMENU)pDrawItem->hwndItem,pDrawItem->itemID,MF_BYCOMMAND);
+			MenuState=GetMenuState((HMENU)pDrawItem->hwndItem,pDrawItem->itemID,MF_BYCOMMAND);
 
 			/* A different colour is used for all text on the menu
 			when it is disabled. */
-			if(MenuState & MF_GRAYED)
+			if (MenuState & MF_GRAYED)
 				SetTextColor(pDrawItem->hDC,GetSysColor(COLOR_GRAYTEXT));
 
 			/* If this item is a separator, draw in the separator line. */
-			if((MenuState & MF_SEPARATOR) && !(MenuState & MF_POPUP)
-				|| MenuState == (UINT)-1)
+			if ((MenuState & MF_SEPARATOR) && !(MenuState & MF_POPUP)
+				|| MenuState==(UINT)-1)
 			{
 				RECT rcSeparator;
 
-				rcSeparator = pDrawItem->rcItem;
+				rcSeparator=pDrawItem->rcItem;
 
 				OffsetRect(&rcSeparator,0,(rcSeparator.bottom - rcSeparator.top) / 2);
 				//OffsetRect(&rcSeparator,MENU_TEXT_INDENT_LEFT,(rcSeparator.bottom - rcSeparator.top) / 2);
@@ -233,7 +233,7 @@ BOOL CCustomMenu::OnDrawItem(WPARAM wParam,LPARAM lParam)
 
 			/* If the item is checked, draw a checkmark to the
 			left of the menu text. */
-			if(MenuState & MF_CHECKED)
+			if (MenuState & MF_CHECKED)
 			{
 				/* Draw a check mark next to the menu. */
 				/* SHELLIMAGES_MENUCHECKMARK - Defined within ++Explorer project. */
@@ -242,15 +242,15 @@ BOOL CCustomMenu::OnDrawItem(WPARAM wParam,LPARAM lParam)
 					pDrawItem->rcItem.top + MENU_ICON_INDENT_TOP,ILD_NORMAL);
 			}
 
-			mi.cbSize	= sizeof(mi);
-			mi.fMask	= MIIM_DATA;
+			mi.cbSize=sizeof(mi);
+			mi.fMask=MIIM_DATA;
 			GetMenuItemInfo((HMENU)pDrawItem->hwndItem,pDrawItem->itemID,FALSE,&mi);
 
-			CustomMenuInfo_t *pcmi = NULL;
+			CustomMenuInfo_t *pcmi=NULL;
 
-			pcmi = (CustomMenuInfo_t *)mi.dwItemData;
+			pcmi=(CustomMenuInfo_t *)mi.dwItemData;
 
-			if(pcmi->bUseImage)
+			if (pcmi->bUseImage)
 			{
 				ImageList_Draw(himlMenu,pcmi->iImage,pDrawItem->hDC,
 					pDrawItem->rcItem.left + MENU_ICON_INDENT_LEFT,
@@ -260,49 +260,49 @@ BOOL CCustomMenu::OnDrawItem(WPARAM wParam,LPARAM lParam)
 			GetMenuString((HMENU)pDrawItem->hwndItem,pDrawItem->itemID,
 			szMenuString,SIZEOF_ARRAY(szMenuString),MF_BYCOMMAND);
 
-			ptr = szMenuString;
+			ptr=szMenuString;
 
 			/* Read out the main part of the menu text. This
 			will either be until the end of the string, or until
 			a tab character is reached (depending on whether or not
 			there is a shortcut string in the menu text). */
-			while(*ptr != '\0' && *ptr != '\t')
+			while(*ptr!='\0' && *ptr!='\t')
 			{
-				szMenuName[i] = *ptr;
+				szMenuName[i]=*ptr;
 
 				i++;
 				ptr++;
 			}
 
-			szMenuName[i] = '\0';
+			szMenuName[i]='\0';
 
-			i = 0;
+			i=0;
 
 			/* Now, read out the menu shortcut
 			text (if any). */
-			if(*ptr == '\t')
+			if (*ptr=='\t')
 			{
 				ptr++;
 
-				while(*ptr != '\0')
+				while(*ptr!='\0')
 				{
-					szMenuShortcut[i] = *ptr;
+					szMenuShortcut[i]=*ptr;
 
 					i++;
 					ptr++;
 				}
 			}
 
-			szMenuShortcut[i] = '\0';
+			szMenuShortcut[i]='\0';
 
 			/* Check whether or not the accelerator
 			mnemonics need to be underlined. */
-			if(pDrawItem->itemState & ODS_NOACCEL)
-				dwPrefixState = DT_HIDEPREFIX;
+			if (pDrawItem->itemState & ODS_NOACCEL)
+				dwPrefixState=DT_HIDEPREFIX;
 			else
-				dwPrefixState = 0;
+				dwPrefixState=0;
 
-			rcText = pDrawItem->rcItem;
+			rcText=pDrawItem->rcItem;
 			OffsetRect(&rcText,MENU_TEXT_INDENT_LEFT,0);
 
 			/* Draw the main menu text. */
@@ -313,7 +313,7 @@ BOOL CCustomMenu::OnDrawItem(WPARAM wParam,LPARAM lParam)
 			extend the full width of the menu. There is a
 			small clearance on the right edge to ensure
 			all text is drawn well before the end of the menu. */
-			rcShortcut = pDrawItem->rcItem;
+			rcShortcut=pDrawItem->rcItem;
 			InflateRect(&rcShortcut,MENU_TEXT_INDENT_RIGHT,0);
 
 			/* Now draw the menu shortcut text (if any). */
@@ -327,5 +327,5 @@ BOOL CCustomMenu::OnDrawItem(WPARAM wParam,LPARAM lParam)
 
 void CCustomMenu::OnInitMenu(WPARAM wParam)
 {
-	m_hMenu = (HMENU)wParam;
+	m_hMenu=(HMENU)wParam;
 }

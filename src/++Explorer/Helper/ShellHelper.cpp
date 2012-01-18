@@ -65,20 +65,20 @@ bool GetDisplayName(LPCITEMIDLIST pidlDirectory,TCHAR *szDisplayName,DWORD uFlag
 
 HRESULT GetItemAttributes(TCHAR *szItemParsingPath,SFGAOF *pItemAttributes)
 {
-	if(szItemParsingPath == NULL ||
-		pItemAttributes == NULL)
+	if (szItemParsingPath==NULL ||
+		pItemAttributes==NULL)
 	{
 		return E_FAIL;
 	}
 
-	LPITEMIDLIST pidl = NULL;
+	LPITEMIDLIST pidl=NULL;
 	HRESULT hr;
 
-	hr = GetIdlFromParsingName(szItemParsingPath,&pidl);
+	hr=GetIdlFromParsingName(szItemParsingPath,&pidl);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		hr = GetItemAttributes(pidl,pItemAttributes);
+		hr=GetItemAttributes(pidl,pItemAttributes);
 
 		CoTaskMemFree(pidl);
 	}
@@ -106,16 +106,16 @@ BOOL ExecuteFileAction(HWND hwnd,TCHAR *szVerb,TCHAR *szParameters,TCHAR *szStar
 {
 	SHELLEXECUTEINFO ExecInfo;
 
-	ExecInfo.cbSize			= sizeof(SHELLEXECUTEINFO);
-	ExecInfo.fMask			= SEE_MASK_INVOKEIDLIST;
-	ExecInfo.lpVerb			= szVerb;
-	ExecInfo.lpIDList		= (LPVOID)pidl;
-	ExecInfo.hwnd			= hwnd;
-	ExecInfo.nShow			= SW_SHOW;
-	ExecInfo.lpParameters	= szParameters;
-	ExecInfo.lpDirectory	= szStartDirectory;
-	ExecInfo.lpFile			= NULL;
-	ExecInfo.hInstApp		= NULL;
+	ExecInfo.cbSize=sizeof(SHELLEXECUTEINFO);
+	ExecInfo.fMask=SEE_MASK_INVOKEIDLIST;
+	ExecInfo.lpVerb=szVerb;
+	ExecInfo.lpIDList=(LPVOID)pidl;
+	ExecInfo.hwnd=hwnd;
+	ExecInfo.nShow=SW_SHOW;
+	ExecInfo.lpParameters=szParameters;
+	ExecInfo.lpDirectory=szStartDirectory;
+	ExecInfo.lpFile=NULL;
+	ExecInfo.hInstApp=NULL;
 
 	return ShellExecuteEx(&ExecInfo);
 }
@@ -123,12 +123,12 @@ BOOL ExecuteFileAction(HWND hwnd,TCHAR *szVerb,TCHAR *szParameters,TCHAR *szStar
 void GetVirtualFolderParsingPath(UINT uFolderCSIDL,TCHAR *szParsingPath)
 {
 	IShellFolder *pDesktopFolder=NULL;
-	HRESULT hr = SHGetDesktopFolder(&pDesktopFolder);
+	HRESULT hr=SHGetDesktopFolder(&pDesktopFolder);
 
 	if (SUCCEEDED(hr))
 	{
 		LPITEMIDLIST pidl=NULL;
-		hr = SHGetFolderLocation(NULL,uFolderCSIDL,NULL,0,&pidl);
+		hr=SHGetFolderLocation(NULL,uFolderCSIDL,NULL,0,&pidl);
 
 		if (SUCCEEDED(hr))
 		{
@@ -217,7 +217,7 @@ bool IsIdlDirectory(LPITEMIDLIST pidl)
 
 HRESULT DecodeFriendlyPath(TCHAR *szFriendlyPath,TCHAR *szParsingPath)
 {
-	LPITEMIDLIST pidl = NULL;
+	LPITEMIDLIST pidl=NULL;
 	TCHAR szName[MAX_PATH];
 
 	SHGetFolderLocation(NULL,CSIDL_CONTROLS,NULL,0,&pidl);
@@ -233,7 +233,7 @@ HRESULT DecodeFriendlyPath(TCHAR *szFriendlyPath,TCHAR *szParsingPath)
 	GetDisplayName(pidl,szName,SHGDN_INFOLDER);
 	CoTaskMemFree(pidl);
 
-	if(lstrcmpi(szName,szFriendlyPath) == 0)
+	if (lstrcmpi(szName,szFriendlyPath)==0)
 	{
 		GetVirtualFolderParsingPath(CSIDL_BITBUCKET,szParsingPath);
 		return S_OK;
@@ -243,7 +243,7 @@ HRESULT DecodeFriendlyPath(TCHAR *szFriendlyPath,TCHAR *szParsingPath)
 	GetDisplayName(pidl,szName,SHGDN_INFOLDER);
 	CoTaskMemFree(pidl);
 
-	if(lstrcmpi(szName,szFriendlyPath) == 0)
+	if (lstrcmpi(szName,szFriendlyPath)==0)
 	{
 		GetVirtualFolderParsingPath(CSIDL_DRIVES,szParsingPath);
 		return S_OK;
@@ -253,7 +253,7 @@ HRESULT DecodeFriendlyPath(TCHAR *szFriendlyPath,TCHAR *szParsingPath)
 	GetDisplayName(pidl,szName,SHGDN_INFOLDER);
 	CoTaskMemFree(pidl);
 
-	if(lstrcmpi(szName,szFriendlyPath) == 0)
+	if (lstrcmpi(szName,szFriendlyPath)==0)
 	{
 		GetVirtualFolderParsingPath(CSIDL_NETWORK,szParsingPath);
 		return S_OK;
@@ -263,7 +263,7 @@ HRESULT DecodeFriendlyPath(TCHAR *szFriendlyPath,TCHAR *szParsingPath)
 	GetDisplayName(pidl,szName,SHGDN_INFOLDER);
 	CoTaskMemFree(pidl);
 
-	if(lstrcmpi(szName,szFriendlyPath) == 0)
+	if (lstrcmpi(szName,szFriendlyPath)==0)
 	{
 		GetVirtualFolderParsingPath(CSIDL_CONNECTIONS,szParsingPath);
 		return S_OK;
@@ -273,7 +273,7 @@ HRESULT DecodeFriendlyPath(TCHAR *szFriendlyPath,TCHAR *szParsingPath)
 	GetDisplayName(pidl,szName,SHGDN_INFOLDER);
 	CoTaskMemFree(pidl);
 
-	if(lstrcmpi(szName,szFriendlyPath) == 0)
+	if (lstrcmpi(szName,szFriendlyPath)==0)
 	{
 		GetVirtualFolderParsingPath(CSIDL_PRINTERS,szParsingPath);
 		return S_OK;
@@ -283,7 +283,7 @@ HRESULT DecodeFriendlyPath(TCHAR *szFriendlyPath,TCHAR *szParsingPath)
 	GetDisplayName(pidl,szName,SHGDN_INFOLDER);
 	CoTaskMemFree(pidl);
 
-	if(lstrcmpi(szName,szFriendlyPath) == 0)
+	if (lstrcmpi(szName,szFriendlyPath)==0)
 	{
 		GetVirtualFolderParsingPath(CSIDL_FAVORITES,szParsingPath);
 		return S_OK;
@@ -300,39 +300,39 @@ HRESULT DecodeFriendlyPath(TCHAR *szFriendlyPath,TCHAR *szParsingPath)
 
 BOOL IsDirectoryRoot(TCHAR *Path)
 {
-	TCHAR *Drives	= NULL;
+	TCHAR *Drives=NULL;
 	DWORD Size;
-	BOOL Break		= FALSE;
+	BOOL Break=FALSE;
 
 	/* Find out how much space is needed to hold the list of drive
 	names. */
-	Size = GetLogicalDriveStrings(0,NULL);
+	Size=GetLogicalDriveStrings(0,NULL);
 
-	Drives = (TCHAR *)malloc((Size + 1) * sizeof(TCHAR));
+	Drives=(TCHAR *)malloc((Size + 1) * sizeof(TCHAR));
 
-	if(Drives == NULL)
+	if (Drives==NULL)
 		return FALSE;
 
 	/* Ask the system for a list of the current drives in the system.
 	This list is returned as a double NULL terminated buffer. */
-	Size = GetLogicalDriveStrings(Size,Drives);
+	Size=GetLogicalDriveStrings(Size,Drives);
 
-	if(Size != 0)
+	if (Size!=0)
 	{
-		while(Break == FALSE)
+		while(Break==FALSE)
 		{
 			/* String list containing drive list is double NULL terminated.
 			Detect if the character after the end of the current string is
 			another NULL byte. */
-			if(*(Drives) == '\0')
+			if (*(Drives)=='\0')
 			{
 				/* Break out of the loop at the next iteration (double NULL byte
 				set has being found). */
-				Break = TRUE;
+				Break=TRUE;
 			}
 			else
 			{
-				if(StrCmpI(Drives,Path) == 0)
+				if (StrCmpI(Drives,Path)==0)
 				{
 					/* The path name of this drive matches up with the supplied
 					path. Thus, the supplied path is a directory root. */
@@ -379,21 +379,21 @@ int GetDefaultIcon(int iIconType)
 HRESULT GetFileInfoTip(HWND hwnd,LPCITEMIDLIST pidlDirectory,LPCITEMIDLIST *pridl,
 TCHAR *szInfoTip,UINT cchMax)
 {
-	if(pidlDirectory == NULL ||
-		pridl == NULL ||
-		szInfoTip == NULL ||
-		cchMax == 0)
+	if (pidlDirectory==NULL ||
+		pridl==NULL ||
+		szInfoTip==NULL ||
+		cchMax==0)
 	{
 		return E_FAIL;
 	}
 
-	IShellFolder *pDesktopFolder = NULL;
-	IShellFolder *pShellFolder = NULL;
-	IQueryInfo *pQueryInfo = NULL;
-	LPWSTR ppwszTip = NULL;
+	IShellFolder *pDesktopFolder=NULL;
+	IShellFolder *pShellFolder=NULL;
+	IQueryInfo *pQueryInfo=NULL;
+	LPWSTR ppwszTip=NULL;
 	HRESULT hr;
 
-	hr = SHGetDesktopFolder(&pDesktopFolder);
+	hr=SHGetDesktopFolder(&pDesktopFolder);
 
 	if (SUCCEEDED(hr))
 	{
@@ -402,16 +402,16 @@ TCHAR *szInfoTip,UINT cchMax)
 		else
 			hr=pDesktopFolder->BindToObject(pidlDirectory,NULL,IID_IShellFolder,(void **)&pShellFolder);
 
-		if(SUCCEEDED(hr))
+		if (SUCCEEDED(hr))
 		{
-			hr = pShellFolder->GetUIObjectOf(hwnd,1,pridl,
+			hr=pShellFolder->GetUIObjectOf(hwnd,1,pridl,
 			IID_IQueryInfo,0,(void **)&pQueryInfo);
 
-			if(SUCCEEDED(hr))
+			if (SUCCEEDED(hr))
 			{
-				hr = pQueryInfo->GetInfoTip(QITIPF_USESLOWTIP,&ppwszTip);
+				hr=pQueryInfo->GetInfoTip(QITIPF_USESLOWTIP,&ppwszTip);
 
-				if(SUCCEEDED(hr) && ppwszTip != NULL)
+				if (SUCCEEDED(hr) && ppwszTip!=NULL)
 				{
 					StringCchCopy(szInfoTip,cchMax,ppwszTip);
 					CoTaskMemFree((LPVOID)ppwszTip);
@@ -488,57 +488,57 @@ void CopyTextToClipboard(const std::wstring &str)
 
 DWORD DetermineCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,BOOL bDataAccept,BOOL bOnSameDrive)
 {
-	DWORD dwEffect = DROPEFFECT_NONE;
+	DWORD dwEffect=DROPEFFECT_NONE;
 
-	if(!bDataAccept)
+	if (!bDataAccept)
 	{
-		dwEffect = DROPEFFECT_NONE;
+		dwEffect=DROPEFFECT_NONE;
 	}
 	else
 	{
 		/* Test the state of modifier keys. */
-		if((((grfKeyState & MK_CONTROL) == MK_CONTROL &&
-			(grfKeyState & MK_SHIFT) == MK_SHIFT) ||
-			(grfKeyState & MK_ALT) == MK_ALT) &&
+		if ((((grfKeyState & MK_CONTROL)==MK_CONTROL &&
+			(grfKeyState & MK_SHIFT)==MK_SHIFT) ||
+			(grfKeyState & MK_ALT)==MK_ALT) &&
 			dwCurrentEffect & DROPEFFECT_LINK)
 		{
 			/* Shortcut. */
-			dwEffect = DROPEFFECT_LINK;
+			dwEffect=DROPEFFECT_LINK;
 		}
-		else if((grfKeyState & MK_SHIFT) == MK_SHIFT &&
+		else if ((grfKeyState & MK_SHIFT)==MK_SHIFT &&
 			dwCurrentEffect & DROPEFFECT_MOVE)
 		{
 			/* Move. */
-			dwEffect = DROPEFFECT_MOVE;
+			dwEffect=DROPEFFECT_MOVE;
 		}
-		else if((grfKeyState & MK_CONTROL) == MK_CONTROL &&
+		else if ((grfKeyState & MK_CONTROL)==MK_CONTROL &&
 			dwCurrentEffect & DROPEFFECT_COPY)
 		{
 			/* Copy. */
-			dwEffect = DROPEFFECT_COPY;
+			dwEffect=DROPEFFECT_COPY;
 		}
 		else
 		{
 			/* No modifier. Determine the drag effect from
 			the location of the source and destination
 			directories. */
-			if(bOnSameDrive && (dwCurrentEffect & DROPEFFECT_MOVE))
-				dwEffect = DROPEFFECT_MOVE;
-			else if(dwCurrentEffect & DROPEFFECT_COPY)
-				dwEffect = DROPEFFECT_COPY;
+			if (bOnSameDrive && (dwCurrentEffect & DROPEFFECT_MOVE))
+				dwEffect=DROPEFFECT_MOVE;
+			else if (dwCurrentEffect & DROPEFFECT_COPY)
+				dwEffect=DROPEFFECT_COPY;
 
-			if(dwEffect == DROPEFFECT_NONE)
+			if (dwEffect==DROPEFFECT_NONE)
 			{
 				/* No suitable drop type found above. Use whichever
 				method is available. */
-				if(dwCurrentEffect & DROPEFFECT_MOVE)
-					dwEffect = DROPEFFECT_MOVE;
-				else if(dwCurrentEffect & DROPEFFECT_COPY)
-					dwEffect = DROPEFFECT_COPY;
-				else if(dwCurrentEffect & DROPEFFECT_LINK)
-					dwEffect = DROPEFFECT_LINK;
+				if (dwCurrentEffect & DROPEFFECT_MOVE)
+					dwEffect=DROPEFFECT_MOVE;
+				else if (dwCurrentEffect & DROPEFFECT_COPY)
+					dwEffect=DROPEFFECT_COPY;
+				else if (dwCurrentEffect & DROPEFFECT_LINK)
+					dwEffect=DROPEFFECT_LINK;
 				else
-					dwEffect = DROPEFFECT_NONE;
+					dwEffect=DROPEFFECT_NONE;
 			}
 		}
 	}
@@ -549,18 +549,18 @@ DWORD DetermineCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,BOOL bD
 HRESULT BuildHDropList(OUT FORMATETC *pftc,OUT STGMEDIUM *pstg,
 	IN std::list<std::wstring> FilenameList)
 {
-	if(pftc == NULL ||
-		pstg == NULL ||
-		FilenameList.size() == 0)
+	if (pftc==NULL ||
+		pstg==NULL ||
+		FilenameList.size()==0)
 	{
 		return E_FAIL;
 	}
 
 	SetFORMATETC(pftc,CF_HDROP,NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL);
 
-	UINT uSize = 0;
+	UINT uSize=0;
 
-	uSize = sizeof(DROPFILES);
+	uSize=sizeof(DROPFILES);
 
 	for each(auto Filename in FilenameList)
 	{
@@ -570,45 +570,45 @@ HRESULT BuildHDropList(OUT FORMATETC *pftc,OUT STGMEDIUM *pstg,
 	/* The last string is double-null terminated. */
 	uSize += (1 * sizeof(TCHAR));
 
-	HGLOBAL hglbHDrop = GlobalAlloc(GMEM_MOVEABLE,uSize);
+	HGLOBAL hglbHDrop=GlobalAlloc(GMEM_MOVEABLE,uSize);
 
-	if(hglbHDrop == NULL)
+	if (hglbHDrop==NULL)
 	{
 		return E_FAIL;
 	}
 
-	LPVOID pcidaData = static_cast<LPVOID>(GlobalLock(hglbHDrop));
+	LPVOID pcidaData=static_cast<LPVOID>(GlobalLock(hglbHDrop));
 
-	DROPFILES *pdf = static_cast<DROPFILES *>(pcidaData);
+	DROPFILES *pdf=static_cast<DROPFILES *>(pcidaData);
 
-	pdf->pFiles = sizeof(DROPFILES);
-	pdf->fNC = FALSE;
-	pdf->pt.x = 0;
-	pdf->pt.y = 0;
-	pdf->fWide = TRUE;
+	pdf->pFiles=sizeof(DROPFILES);
+	pdf->fNC=FALSE;
+	pdf->pt.x=0;
+	pdf->pt.y=0;
+	pdf->fWide=TRUE;
 
 	LPBYTE pData;
-	UINT uOffset = 0;
+	UINT uOffset=0;
 
-	TCHAR chNull = '\0';
+	TCHAR chNull='\0';
 
 	for each(auto Filename in FilenameList)
 	{
-		pData = static_cast<LPBYTE>(pcidaData) + sizeof(DROPFILES) + uOffset;
+		pData=static_cast<LPBYTE>(pcidaData) + sizeof(DROPFILES) + uOffset;
 
 		memcpy(pData,Filename.c_str(),(Filename.length() + 1) * sizeof(TCHAR));
 		uOffset += static_cast<UINT>((Filename.length() + 1) * sizeof(TCHAR));
 	}
 
 	/* Copy the last null byte. */
-	pData = static_cast<LPBYTE>(pcidaData) + sizeof(DROPFILES) + uOffset;
+	pData=static_cast<LPBYTE>(pcidaData) + sizeof(DROPFILES) + uOffset;
 	memcpy(pData,&chNull,(1 * sizeof(TCHAR)));
 
 	GlobalUnlock(hglbHDrop);
 
-	pstg->pUnkForRelease	= 0;
-	pstg->hGlobal			= hglbHDrop;
-	pstg->tymed				= TYMED_HGLOBAL;
+	pstg->pUnkForRelease=0;
+	pstg->hGlobal=hglbHDrop;
+	pstg->tymed=TYMED_HGLOBAL;
 
 	return S_OK;
 }
@@ -620,10 +620,10 @@ HRESULT BuildShellIDList(OUT FORMATETC *pftc,OUT STGMEDIUM *pstg,
 	IN LPCITEMIDLIST pidlDirectory,
 	IN std::list<LPITEMIDLIST> pidlList)
 {
-	if(pftc == NULL ||
-		pstg == NULL ||
-		pidlDirectory == NULL ||
-		pidlList.size() == 0)
+	if (pftc==NULL ||
+		pstg==NULL ||
+		pidlDirectory==NULL ||
+		pidlList.size()==0)
 	{
 		return E_FAIL;
 	}
@@ -635,12 +635,12 @@ HRESULT BuildShellIDList(OUT FORMATETC *pftc,OUT STGMEDIUM *pstg,
 	allocate to the structure. This is based on
 	the number of items that will be stored in
 	this structure. */
-	UINT uSize = 0;
+	UINT uSize=0;
 
-	UINT nItems = static_cast<UINT>(pidlList.size());
+	UINT nItems=static_cast<UINT>(pidlList.size());
 
 	/* Size of the base structure + offset array. */
-	UINT uBaseSize = sizeof(CIDA) + (sizeof(UINT) * nItems);
+	UINT uBaseSize=sizeof(CIDA) + (sizeof(UINT) * nItems);
 
 	uSize += uBaseSize;
 
@@ -653,55 +653,55 @@ HRESULT BuildShellIDList(OUT FORMATETC *pftc,OUT STGMEDIUM *pstg,
 		uSize += ILGetSize(pidl);
 	}
 
-	HGLOBAL hglbIDList = GlobalAlloc(GMEM_MOVEABLE,uSize);
+	HGLOBAL hglbIDList=GlobalAlloc(GMEM_MOVEABLE,uSize);
 
-	if(hglbIDList == NULL)
+	if (hglbIDList==NULL)
 	{
 		return E_FAIL;
 	}
 
-	LPVOID pcidaData = static_cast<LPVOID>(GlobalLock(hglbIDList));
+	LPVOID pcidaData=static_cast<LPVOID>(GlobalLock(hglbIDList));
 
-	CIDA *pcida = static_cast<CIDA *>(pcidaData);
+	CIDA *pcida=static_cast<CIDA *>(pcidaData);
 
-	pcida->cidl = nItems;
+	pcida->cidl=nItems;
 
-	UINT *pOffsets = pcida->aoffset;
+	UINT *pOffsets=pcida->aoffset;
 
-	pOffsets[0] = uBaseSize;
+	pOffsets[0]=uBaseSize;
 
 	LPBYTE pData;
 
-	pData = (LPBYTE)(((LPBYTE)pcida) + pcida->aoffset[0]);
+	pData=(LPBYTE)(((LPBYTE)pcida) + pcida->aoffset[0]);
 
 	memcpy(pData,(LPVOID)pidlDirectory,
 		ILGetSize(pidlDirectory));
 
 	UINT uPreviousSize;
-	int i = 0;
+	int i=0;
 
-	uPreviousSize = ILGetSize(pidlDirectory);
+	uPreviousSize=ILGetSize(pidlDirectory);
 
 	/* Store each of the pidl's. */
 	for each(auto pidl in pidlList)
 	{
-		pOffsets[i + 1] = pOffsets[i] + uPreviousSize;
+		pOffsets[i + 1]=pOffsets[i] + uPreviousSize;
 
-		pData = (LPBYTE)(((LPBYTE)pcida) + pcida->aoffset[i + 1]);
+		pData=(LPBYTE)(((LPBYTE)pcida) + pcida->aoffset[i + 1]);
 
 		memcpy(pData,(LPVOID)pidl,
 			ILGetSize(pidl));
 
-		uPreviousSize = ILGetSize(pidl);
+		uPreviousSize=ILGetSize(pidl);
 
 		i++;
 	}
 
 	GlobalUnlock(hglbIDList);
 
-	pstg->pUnkForRelease	= 0;
-	pstg->hGlobal			= hglbIDList;
-	pstg->tymed				= TYMED_HGLOBAL;
+	pstg->pUnkForRelease=0;
+	pstg->hGlobal=hglbIDList;
+	pstg->tymed=TYMED_HGLOBAL;
 
 	return S_OK;
 }
@@ -732,15 +732,15 @@ i.e. of the form:
 */
 BOOL IsPathGUID(TCHAR *szPath)
 {
-	if(szPath == NULL)
+	if (szPath==NULL)
 	{
 		return FALSE;
 	}
 
-	if(lstrlen(szPath) > 2)
+	if (lstrlen(szPath)>2)
 	{
-		if(szPath[0] == ':' &&
-			szPath[1] == ':')
+		if (szPath[0]==':' &&
+			szPath[1]==':')
 		{
 			return TRUE;
 		}
@@ -826,7 +826,7 @@ void SetFORMATETC(FORMATETC *pftc,CLIPFORMAT cfFormat,DVTARGETDEVICE *ptd,DWORD 
 the DLL's and objects returned (http://www.ureader.com/msg/16601280.aspx) */
 void LoadContextMenuHandlers(IN const TCHAR *szRegKey,OUT std::list<ContextMenuHandler_t> *pContextMenuHandlers)
 {
-	HKEY hKey = NULL;
+	HKEY hKey=NULL;
 	if (RegOpenKeyEx(HKEY_CLASSES_ROOT,szRegKey,0,KEY_READ,&hKey)==ERROR_SUCCESS)
 	{
 		TCHAR szKeyName[512];
@@ -875,31 +875,31 @@ BOOL LoadIUnknownFromCLSID(IN TCHAR *szCLSID, OUT ContextMenuHandler_t *pContext
 {
 	HKEY hCLSIDKey;
 	HKEY hDllKey;
-	HMODULE hDLL = NULL;
+	HMODULE hDLL=NULL;
 	TCHAR szCLSIDKey[512];
 	LONG lRes;
-	BOOL bSuccess = FALSE;
+	BOOL bSuccess=FALSE;
 
 	StringCchPrintf(szCLSIDKey,SIZEOF_ARRAY(szCLSIDKey),
 		_T("%s\\%s"),_T("Software\\Classes\\CLSID"),szCLSID);
 
 	/* Open the CLSID key. */
-	lRes = RegOpenKeyEx(HKEY_LOCAL_MACHINE,szCLSIDKey,0,KEY_READ,&hCLSIDKey);
+	lRes=RegOpenKeyEx(HKEY_LOCAL_MACHINE,szCLSIDKey,0,KEY_READ,&hCLSIDKey);
 
-	if(lRes == ERROR_SUCCESS)
+	if (lRes==ERROR_SUCCESS)
 	{
-		lRes = RegOpenKeyEx(hCLSIDKey,_T("InProcServer32"),0,KEY_READ,&hDllKey);
+		lRes=RegOpenKeyEx(hCLSIDKey,_T("InProcServer32"),0,KEY_READ,&hDllKey);
 
-		if(lRes == ERROR_SUCCESS)
+		if (lRes==ERROR_SUCCESS)
 		{
 			TCHAR szDLL[MAX_PATH];
 
-			lRes = NRegistrySettings::ReadString(hDllKey,NULL,szDLL,SIZEOF_ARRAY(szDLL));
+			lRes=NRegistrySettings::ReadString(hDllKey,NULL,szDLL,SIZEOF_ARRAY(szDLL));
 
-			if(lRes == ERROR_SUCCESS)
+			if (lRes==ERROR_SUCCESS)
 			{
 				/* Now, load the DLL it refers to. */
-				hDLL = LoadLibrary(szDLL);
+				hDLL=LoadLibrary(szDLL);
 			}
 
 			RegCloseKey(hDllKey);
@@ -912,27 +912,27 @@ BOOL LoadIUnknownFromCLSID(IN TCHAR *szCLSID, OUT ContextMenuHandler_t *pContext
 
 	/* Regardless of whether or not any DLL was
 	loaded, attempt to create the object. */
-	HRESULT hr = CLSIDFromString(szCLSID,&clsid);
+	HRESULT hr=CLSIDFromString(szCLSID,&clsid);
 
-	if(hr == NO_ERROR)
+	if (hr==NO_ERROR)
 	{
-		IUnknown *pUnknown = NULL;
+		IUnknown *pUnknown=NULL;
 
-		hr = CoCreateInstance(clsid,NULL,CLSCTX_INPROC_SERVER,
+		hr=CoCreateInstance(clsid,NULL,CLSCTX_INPROC_SERVER,
 			IID_IUnknown,(LPVOID *)&pUnknown);
 
-		if(hr == S_OK)
+		if (hr==S_OK)
 		{
-			bSuccess = TRUE;
+			bSuccess=TRUE;
 
-			pContextMenuHandler->hDLL = hDLL;
-			pContextMenuHandler->pUnknown = pUnknown;
+			pContextMenuHandler->hDLL=hDLL;
+			pContextMenuHandler->pUnknown=pUnknown;
 		}
 	}
 
-	if(!bSuccess)
+	if (!bSuccess)
 	{
-		if(hDLL != NULL)
+		if (hDLL!=NULL)
 		{
 			FreeLibrary(hDLL);
 		}
@@ -959,7 +959,7 @@ HRESULT GetItemInfoTip(const TCHAR *szItemPath,TCHAR *szInfoTip,int cchMax)
 {
 	LPITEMIDLIST pidlItem;
 	HRESULT hr=GetIdlFromParsingName(szItemPath,&pidlItem);
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
 		hr=GetItemInfoTip(pidlItem,szInfoTip,cchMax);
 		CoTaskMemFree(pidlItem);
@@ -969,23 +969,23 @@ HRESULT GetItemInfoTip(const TCHAR *szItemPath,TCHAR *szInfoTip,int cchMax)
 
 HRESULT GetItemInfoTip(LPITEMIDLIST pidlComplete,TCHAR *szInfoTip,int cchMax)
 {
-	IShellFolder	*pShellFolder = NULL;
-	IQueryInfo		*pQueryInfo = NULL;
-	LPITEMIDLIST	pidlRelative = NULL;
-	LPCWSTR			ppwszTip = NULL;
+	IShellFolder	*pShellFolder=NULL;
+	IQueryInfo		*pQueryInfo=NULL;
+	LPITEMIDLIST	pidlRelative=NULL;
+	LPCWSTR			ppwszTip=NULL;
 	HRESULT			hr;
 
-	hr = SHBindToParent(pidlComplete,IID_IShellFolder,(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
+	hr=SHBindToParent(pidlComplete,IID_IShellFolder,(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		hr = pShellFolder->GetUIObjectOf(NULL,1,(LPCITEMIDLIST *)&pidlRelative,
+		hr=pShellFolder->GetUIObjectOf(NULL,1,(LPCITEMIDLIST *)&pidlRelative,
 			IID_IQueryInfo,0,(void **)&pQueryInfo);
 
-		if(SUCCEEDED(hr))
+		if (SUCCEEDED(hr))
 		{
-			hr = pQueryInfo->GetInfoTip(QITIPF_USENAME,(WCHAR **)&ppwszTip);
-			if(SUCCEEDED(hr))
+			hr=pQueryInfo->GetInfoTip(QITIPF_USENAME,(WCHAR **)&ppwszTip);
+			if (SUCCEEDED(hr))
 				StringCchCopy(szInfoTip,cchMax,ppwszTip);
 
 			pQueryInfo->Release();

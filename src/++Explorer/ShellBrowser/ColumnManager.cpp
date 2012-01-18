@@ -84,14 +84,14 @@ BOOL CShellBrowser::RemoveFromColumnQueue(int *iItem)
 	if (m_pColumnInfoList.empty())
 	{
 		SetEvent(m_hColumnQueueEvent);
-		bQueueNotEmpty = FALSE;
+		bQueueNotEmpty=FALSE;
 	}
 	else
 	{
-		*iItem = *(m_pColumnInfoList.begin());
+		*iItem=*(m_pColumnInfoList.begin());
 		ResetEvent(m_hColumnQueueEvent);
 		m_pColumnInfoList.erase(m_pColumnInfoList.begin());
-		bQueueNotEmpty = TRUE;
+		bQueueNotEmpty=TRUE;
 	}
 
 	LeaveCriticalSection(&m_column_cs);
@@ -160,25 +160,25 @@ BOOL CShellBrowser::RemoveFromFolderQueue(int *iItem)
 
 	SetEvent(m_hFolderQueueEvent);
 
-	if(m_pFolderInfoList.empty() == TRUE)
+	if (m_pFolderInfoList.empty()==TRUE)
 	{
-		bQueueNotEmpty = FALSE;
+		bQueueNotEmpty=FALSE;
 	}
 	else
 	{
 		std::list<int>::iterator itr;
 
-		itr = m_pFolderInfoList.end();
+		itr=m_pFolderInfoList.end();
 
 		itr--;
 
-		*iItem = *itr;
+		*iItem=*itr;
 
 		ResetEvent(m_hFolderQueueEvent);
 
 		m_pFolderInfoList.erase(itr);
 
-		bQueueNotEmpty = TRUE;
+		bQueueNotEmpty=TRUE;
 	}
 
 	LeaveCriticalSection(&m_folder_cs);
@@ -191,12 +191,12 @@ int CShellBrowser::SetNameColumnData(HWND hListView,int iItem,int iColumn)
 	LVITEM	File;
 	BOOL	bItem;
 
-	File.mask		= LVIF_PARAM;
-	File.iSubItem	= 0;
-	File.iItem		= iItem;
-	bItem = ListView_GetItem(hListView,&File);
+	File.mask=LVIF_PARAM;
+	File.iSubItem=0;
+	File.iItem=iItem;
+	bItem=ListView_GetItem(hListView,&File);
 
-	if(bItem)
+	if (bItem)
 	{
 		ListView_SetItemText(hListView,iItem,iColumn,
 			m_pExtraItemInfo[File.lParam].szDisplayName);
@@ -211,9 +211,9 @@ int CShellBrowser::SetSizeColumnData(HWND hListView,int iItem,int iColumn)
 	TCHAR	lpszFileSize[32];
 	ULARGE_INTEGER lFileSize;
 
-	lvItem.mask		= LVIF_PARAM;
-	lvItem.iSubItem	= 0;
-	lvItem.iItem	= iItem;
+	lvItem.mask=LVIF_PARAM;
+	lvItem.iSubItem=0;
+	lvItem.iItem=iItem;
 	BOOL bItem=ListView_GetItem(hListView,&lvItem);
 
 	if (bItem)
@@ -307,23 +307,23 @@ void CShellBrowser::SetTotalSizeColumnData(int iItem,int iColumn,BOOL bTotalSize
 
 void CShellBrowser::SetFileSystemColumnData(int iItem,int iColumn)
 {
-	LPITEMIDLIST pidlComplete	= NULL;
-	IShellFolder *pShellFolder	= NULL;
-	LPITEMIDLIST pidlRelative	= NULL;
+	LPITEMIDLIST pidlComplete=NULL;
+	IShellFolder *pShellFolder=NULL;
+	LPITEMIDLIST pidlRelative=NULL;
 	LVITEM File;
 	TCHAR szItem[MAX_PATH];
 	STRRET str;
 	BOOL bRoot;
 	BOOL bItem;
 
-	File.mask		= LVIF_PARAM;
-	File.iItem		= iItem;
-	File.iSubItem	= 0;
-	bItem = ListView_GetItem(m_hListView,&File);
+	File.mask=LVIF_PARAM;
+	File.iItem=iItem;
+	File.iSubItem=0;
+	bItem=ListView_GetItem(m_hListView,&File);
 
-	if(bItem)
+	if (bItem)
 	{
-		pidlComplete = ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)File.lParam].pridl);
+		pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)File.lParam].pridl);
 
 		SHBindToParent(pidlComplete,IID_IShellFolder,
 			(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
@@ -331,17 +331,17 @@ void CShellBrowser::SetFileSystemColumnData(int iItem,int iColumn)
 		pShellFolder->GetDisplayNameOf(pidlRelative,SHGDN_FORPARSING,&str);
 		StrRetToBuf(&str,pidlRelative,szItem,SIZEOF_ARRAY(szItem));
 
-		bRoot = PathIsRoot(szItem);
+		bRoot=PathIsRoot(szItem);
 
-		if(bRoot)
+		if (bRoot)
 		{
 			TCHAR szFileSystemName[MAX_PATH];
 			BOOL bRes;
 
-			bRes = GetVolumeInformation(szItem,NULL,0,NULL,NULL,NULL,szFileSystemName,
+			bRes=GetVolumeInformation(szItem,NULL,0,NULL,NULL,NULL,szFileSystemName,
 				SIZEOF_ARRAY(szFileSystemName));
 
-			if(!bRes)
+			if (!bRes)
 			{
 				StringCchCopy(szFileSystemName,SIZEOF_ARRAY(szFileSystemName),EMPTY_STRING);
 			}
@@ -363,19 +363,19 @@ int CShellBrowser::SetDateModifiedColumnData(HWND hListView,int iItem,int iColum
 	LVITEM File;
 	TCHAR lpszFileTime[64];
 	BOOL bItem;
-	int iReturn = -1;
+	int iReturn=-1;
 
-	File.mask		= LVIF_PARAM;
-	File.iItem		= iItem;
-	File.iSubItem	= 0;
-	bItem = ListView_GetItem(hListView,&File);
+	File.mask=LVIF_PARAM;
+	File.iItem=iItem;
+	File.iSubItem=0;
+	bItem=ListView_GetItem(hListView,&File);
 
-	if(bItem)
+	if (bItem)
 	{
-		iReturn = CreateFileTimeString(&m_pwfdFiles[(int)File.lParam].ftLastWriteTime,
+		iReturn=CreateFileTimeString(&m_pwfdFiles[(int)File.lParam].ftLastWriteTime,
 			lpszFileTime,SIZEOF_ARRAY(lpszFileTime));
 
-		if (iReturn != -1)
+		if (iReturn!=-1)
 		{
 			ListView_SetItemText(m_hListView,iItem,iColumn,lpszFileTime);
 		}
@@ -405,14 +405,14 @@ int CShellBrowser::SetShortNameColumnData(HWND hListView,int iItem,int iColumn)
 	LVITEM File;
 	BOOL bItem;
 
-	File.mask		= LVIF_PARAM;
-	File.iItem		= iItem;
-	File.iSubItem	= 0;
-	bItem = ListView_GetItem(hListView,&File);
+	File.mask=LVIF_PARAM;
+	File.iItem=iItem;
+	File.iSubItem=0;
+	bItem=ListView_GetItem(hListView,&File);
 
-	if(bItem)
+	if (bItem)
 	{
-		if(lstrlen(m_pwfdFiles[(int)File.lParam].cAlternateFileName) > 0)
+		if (lstrlen(m_pwfdFiles[(int)File.lParam].cAlternateFileName)>0)
 		{
 			ListView_SetItemText(m_hListView,iItem,iColumn,m_pwfdFiles[(int)File.lParam].cAlternateFileName);
 		}
@@ -445,20 +445,20 @@ int CShellBrowser::SetSummaryColumnData(HWND hListView,int iItem,int iColumn,DWO
 	int iRes;
 	BOOL bItem;
 
-	File.mask		= LVIF_PARAM;
-	File.iItem		= iItem;
-	File.iSubItem	= 0;
-	bItem = ListView_GetItem(hListView,&File);
+	File.mask=LVIF_PARAM;
+	File.iItem=iItem;
+	File.iSubItem=0;
+	bItem=ListView_GetItem(hListView,&File);
 
-	if(bItem)
+	if (bItem)
 	{
 		StringCchCopy(szFullFileName,SIZEOF_ARRAY(szFullFileName),m_CurDir);
 		PathAppend(szFullFileName,m_pwfdFiles[(int)File.lParam].cFileName);
 
-		iRes = ReadFileProperty(szFullFileName,dwPropertyType,szPropertyBuf,
+		iRes=ReadFileProperty(szFullFileName,dwPropertyType,szPropertyBuf,
 			SIZEOF_ARRAY(szPropertyBuf));
 
-		if(iRes == -1)
+		if (iRes==-1)
 		{
 			ListView_SetItemText(m_hListView,iItem,iColumn,EMPTY_STRING);
 		}
@@ -476,32 +476,32 @@ void CShellBrowser::SetNumPrinterDocumentsColumnData(int iItem,int iColumn)
 	HANDLE hPrinter;
 	LVITEM lvItem;
 	PRINTER_INFO_2 *pPrinterInfo2;
-	TCHAR szNumJobs[32]	= EMPTY_STRING;
+	TCHAR szNumJobs[32]=EMPTY_STRING;
 	DWORD cbNeeded;
 	DWORD cbSize;
 	BOOL bRes;
 	BOOL bItem;
 
-	lvItem.mask		= LVIF_PARAM;
-	lvItem.iItem	= iItem;
-	lvItem.iSubItem	= 0;
-	bItem = ListView_GetItem(m_hListView,&lvItem);
+	lvItem.mask=LVIF_PARAM;
+	lvItem.iItem=iItem;
+	lvItem.iSubItem=0;
+	bItem=ListView_GetItem(m_hListView,&lvItem);
 
-	if(bItem)
+	if (bItem)
 	{
-		bRes = OpenPrinter(m_pExtraItemInfo[(int)lvItem.lParam].szDisplayName,&hPrinter,NULL);
+		bRes=OpenPrinter(m_pExtraItemInfo[(int)lvItem.lParam].szDisplayName,&hPrinter,NULL);
 
-		if(bRes)
+		if (bRes)
 		{
 			GetPrinter(hPrinter,2,NULL,0,&cbNeeded);
 
-			pPrinterInfo2 = (PRINTER_INFO_2 *)malloc(cbNeeded);
+			pPrinterInfo2=(PRINTER_INFO_2 *)malloc(cbNeeded);
 
-			cbSize = cbNeeded;
+			cbSize=cbNeeded;
 
-			bRes = GetPrinter(hPrinter,2,(LPBYTE)pPrinterInfo2,cbSize,&cbNeeded);
+			bRes=GetPrinter(hPrinter,2,(LPBYTE)pPrinterInfo2,cbSize,&cbNeeded);
 
-			if(bRes)
+			if (bRes)
 			{
 				StringCchPrintf(szNumJobs,SIZEOF_ARRAY(szNumJobs),
 					_T("%d"),pPrinterInfo2->cJobs);
@@ -519,32 +519,32 @@ void CShellBrowser::SetPrinterStatusColumnData(int iItem,int iColumn)
 	HANDLE hPrinter;
 	LVITEM lvItem;
 	PRINTER_INFO_2 *pPrinterInfo2;
-	TCHAR szNumJobs[32]	= EMPTY_STRING;
+	TCHAR szNumJobs[32]=EMPTY_STRING;
 	DWORD cbNeeded;
 	DWORD cbSize;
 	BOOL bRes;
 	BOOL bItem;
 
-	lvItem.mask		= LVIF_PARAM;
-	lvItem.iItem	= iItem;
-	lvItem.iSubItem	= 0;
-	bItem = ListView_GetItem(m_hListView,&lvItem);
+	lvItem.mask=LVIF_PARAM;
+	lvItem.iItem=iItem;
+	lvItem.iSubItem=0;
+	bItem=ListView_GetItem(m_hListView,&lvItem);
 
-	if(bItem)
+	if (bItem)
 	{
-		bRes = OpenPrinter(m_pExtraItemInfo[(int)lvItem.lParam].szDisplayName,&hPrinter,NULL);
+		bRes=OpenPrinter(m_pExtraItemInfo[(int)lvItem.lParam].szDisplayName,&hPrinter,NULL);
 
-		if(bRes)
+		if (bRes)
 		{
 			GetPrinter(hPrinter,2,NULL,0,&cbNeeded);
 
-			pPrinterInfo2 = (PRINTER_INFO_2 *)malloc(cbNeeded);
+			pPrinterInfo2=(PRINTER_INFO_2 *)malloc(cbNeeded);
 
-			cbSize = cbNeeded;
+			cbSize=cbNeeded;
 
-			bRes = GetPrinter(hPrinter,2,(LPBYTE)pPrinterInfo2,cbSize,&cbNeeded);
+			bRes=GetPrinter(hPrinter,2,(LPBYTE)pPrinterInfo2,cbSize,&cbNeeded);
 
-			if(bRes)
+			if (bRes)
 			{
 				StringCchCopyEx(szNumJobs,SIZEOF_ARRAY(szNumJobs),
 					DecodePrinterStatus(pPrinterInfo2->Status),NULL,NULL,STRSAFE_IGNORE_NULLS);
@@ -563,32 +563,32 @@ void CShellBrowser::SetPrinterCommentsColumnData(int iItem,int iColumn)
 	HANDLE hPrinter;
 	LVITEM lvItem;
 	PRINTER_INFO_2 *pPrinterInfo2;
-	TCHAR szNumJobs[32]	= EMPTY_STRING;
+	TCHAR szNumJobs[32]=EMPTY_STRING;
 	DWORD cbNeeded;
 	DWORD cbSize;
 	BOOL bRes;
 	BOOL bItem;
 
-	lvItem.mask		= LVIF_PARAM;
-	lvItem.iItem	= iItem;
-	lvItem.iSubItem	= 0;
-	bItem = ListView_GetItem(m_hListView,&lvItem);
+	lvItem.mask=LVIF_PARAM;
+	lvItem.iItem=iItem;
+	lvItem.iSubItem=0;
+	bItem=ListView_GetItem(m_hListView,&lvItem);
 
-	if(bItem)
+	if (bItem)
 	{
-		bRes = OpenPrinter(m_pExtraItemInfo[(int)lvItem.lParam].szDisplayName,&hPrinter,NULL);
+		bRes=OpenPrinter(m_pExtraItemInfo[(int)lvItem.lParam].szDisplayName,&hPrinter,NULL);
 
-		if(bRes)
+		if (bRes)
 		{
 			GetPrinter(hPrinter,2,NULL,0,&cbNeeded);
 
-			pPrinterInfo2 = (PRINTER_INFO_2 *)malloc(cbNeeded);
+			pPrinterInfo2=(PRINTER_INFO_2 *)malloc(cbNeeded);
 
-			cbSize = cbNeeded;
+			cbSize=cbNeeded;
 
-			bRes = GetPrinter(hPrinter,2,(LPBYTE)pPrinterInfo2,cbSize,&cbNeeded);
+			bRes=GetPrinter(hPrinter,2,(LPBYTE)pPrinterInfo2,cbSize,&cbNeeded);
 
-			if(bRes)
+			if (bRes)
 			{
 				StringCchCopyEx(szNumJobs,SIZEOF_ARRAY(szNumJobs),
 					pPrinterInfo2->pComment,NULL,NULL,STRSAFE_IGNORE_NULLS);
@@ -606,32 +606,32 @@ void CShellBrowser::SetPrinterLocationColumnData(int iItem,int iColumn)
 	HANDLE hPrinter;
 	LVITEM lvItem;
 	PRINTER_INFO_2 *pPrinterInfo2;
-	TCHAR szNumJobs[32]	= EMPTY_STRING;
+	TCHAR szNumJobs[32]=EMPTY_STRING;
 	DWORD cbNeeded;
 	DWORD cbSize;
 	BOOL bRes;
 	BOOL bItem;
 
-	lvItem.mask		= LVIF_PARAM;
-	lvItem.iItem	= iItem;
-	lvItem.iSubItem	= 0;
-	bItem = ListView_GetItem(m_hListView,&lvItem);
+	lvItem.mask=LVIF_PARAM;
+	lvItem.iItem=iItem;
+	lvItem.iSubItem=0;
+	bItem=ListView_GetItem(m_hListView,&lvItem);
 
-	if(bItem)
+	if (bItem)
 	{
-		bRes = OpenPrinter(m_pExtraItemInfo[(int)lvItem.lParam].szDisplayName,&hPrinter,NULL);
+		bRes=OpenPrinter(m_pExtraItemInfo[(int)lvItem.lParam].szDisplayName,&hPrinter,NULL);
 
-		if(bRes)
+		if (bRes)
 		{
 			GetPrinter(hPrinter,2,NULL,0,&cbNeeded);
 
-			pPrinterInfo2 = (PRINTER_INFO_2 *)malloc(cbNeeded);
+			pPrinterInfo2=(PRINTER_INFO_2 *)malloc(cbNeeded);
 
-			cbSize = cbNeeded;
+			cbSize=cbNeeded;
 
-			bRes = GetPrinter(hPrinter,2,(LPBYTE)pPrinterInfo2,cbSize,&cbNeeded);
+			bRes=GetPrinter(hPrinter,2,(LPBYTE)pPrinterInfo2,cbSize,&cbNeeded);
 
-			if(bRes)
+			if (bRes)
 			{
 				StringCchCopyEx(szNumJobs,SIZEOF_ARRAY(szNumJobs),
 					pPrinterInfo2->pLocation,NULL,NULL,STRSAFE_IGNORE_NULLS);
@@ -649,32 +649,32 @@ void CShellBrowser::SetPrinterModelColumnData(int iItem,int iColumn)
 	HANDLE hPrinter;
 	LVITEM lvItem;
 	PRINTER_INFO_2 *pPrinterInfo2;
-	TCHAR szNumJobs[32]	= EMPTY_STRING;
+	TCHAR szNumJobs[32]=EMPTY_STRING;
 	DWORD cbNeeded;
 	DWORD cbSize;
 	BOOL bRes;
 	BOOL bItem;
 
-	lvItem.mask		= LVIF_PARAM;
-	lvItem.iItem	= iItem;
-	lvItem.iSubItem	= 0;
-	bItem = ListView_GetItem(m_hListView,&lvItem);
+	lvItem.mask=LVIF_PARAM;
+	lvItem.iItem=iItem;
+	lvItem.iSubItem=0;
+	bItem=ListView_GetItem(m_hListView,&lvItem);
 
-	if(bItem)
+	if (bItem)
 	{
-		bRes = OpenPrinter(m_pExtraItemInfo[(int)lvItem.lParam].szDisplayName,&hPrinter,NULL);
+		bRes=OpenPrinter(m_pExtraItemInfo[(int)lvItem.lParam].szDisplayName,&hPrinter,NULL);
 
-		if(bRes)
+		if (bRes)
 		{
 			GetPrinter(hPrinter,2,NULL,0,&cbNeeded);
 
-			pPrinterInfo2 = (PRINTER_INFO_2 *)malloc(cbNeeded);
+			pPrinterInfo2=(PRINTER_INFO_2 *)malloc(cbNeeded);
 
-			cbSize = cbNeeded;
+			cbSize=cbNeeded;
 
-			bRes = GetPrinter(hPrinter,2,(LPBYTE)pPrinterInfo2,cbSize,&cbNeeded);
+			bRes=GetPrinter(hPrinter,2,(LPBYTE)pPrinterInfo2,cbSize,&cbNeeded);
 
-			if(bRes)
+			if (bRes)
 			{
 				StringCchCopyEx(szNumJobs,SIZEOF_ARRAY(szNumJobs),
 					pPrinterInfo2->pDriverName,NULL,NULL,STRSAFE_IGNORE_NULLS);
@@ -702,7 +702,7 @@ void CShellBrowser::PlaceColumns(void)
 	int iActiveColumns=0;
 	for (auto itr=m_pActiveColumnList->begin(); itr!=m_pActiveColumnList->end(); itr++)
 	{
-		if(itr->bChecked)
+		if (itr->bChecked)
 		{
 			InsertColumn(itr->id,iActiveColumns,itr->iWidth);
 			iActiveColumns++;
@@ -722,28 +722,28 @@ void CShellBrowser::InsertColumn(int ColumnId,int iColumnIndex,int iWidth)
 	int			iActualColumnIndex;
 	int			iStringIndex;
 
-	iStringIndex = (int)SendMessage(m_hOwner,WM_USER_GETCOLUMNNAMEINDEX,ColumnId,0);
+	iStringIndex=(int)SendMessage(m_hOwner,WM_USER_GETCOLUMNNAMEINDEX,ColumnId,0);
 
 	LoadString(m_hResourceModule,iStringIndex,
 		szText,SIZEOF_ARRAY(szText));
 
-	lvColumn.mask		= LVCF_TEXT|LVCF_WIDTH;
-	lvColumn.pszText	= szText;
-	lvColumn.cx			= iWidth;
+	lvColumn.mask=LVCF_TEXT|LVCF_WIDTH;
+	lvColumn.pszText=szText;
+	lvColumn.cx=iWidth;
 
-	if(ColumnId == CM_SIZE || ColumnId == CM_TOTALSIZE || ColumnId == CM_FREESPACE)
+	if (ColumnId==CM_SIZE || ColumnId==CM_TOTALSIZE || ColumnId==CM_FREESPACE)
 	{
 		lvColumn.mask|=LVCF_FMT;
 		lvColumn.fmt=LVCFMT_RIGHT;
 	}
 
-	iActualColumnIndex = ListView_InsertColumn(m_hListView,iColumnIndex,&lvColumn);
+	iActualColumnIndex=ListView_InsertColumn(m_hListView,iColumnIndex,&lvColumn);
 
-	hHeader = ListView_GetHeader(m_hListView);
+	hHeader=ListView_GetHeader(m_hListView);
 
 	/* Store the column's ID with the column itself. */
-	hdItem.mask		= HDI_LPARAM;
-	hdItem.lParam	= ColumnId;
+	hdItem.mask=HDI_LPARAM;
+	hdItem.lParam=ColumnId;
 
 	Header_SetItem(hHeader,iActualColumnIndex,&hdItem);
 }
@@ -772,7 +772,7 @@ void CShellBrowser::ApplyHeaderSortArrow(void)
 	HWND hHeader;
 	HDITEM hdItem;
 
-	hHeader = ListView_GetHeader(m_hListView);
+	hHeader=ListView_GetHeader(m_hListView);
 
 	int iPreviousSortedColumn=0;
 	bool bPreviousColumnExists=false;
@@ -790,14 +790,14 @@ void CShellBrowser::ApplyHeaderSortArrow(void)
 		}
 	}
 
-	if(bPreviousColumnExists)
+	if (bPreviousColumnExists)
 	{
-		hdItem.mask = HDI_FORMAT;
+		hdItem.mask=HDI_FORMAT;
 		Header_GetItem(hHeader,iPreviousSortedColumn,&hdItem);
 
 		if (hdItem.fmt & HDF_SORTUP)
 			hdItem.fmt&=~HDF_SORTUP;
-		else if(hdItem.fmt & HDF_SORTDOWN)
+		else if (hdItem.fmt & HDF_SORTDOWN)
 			hdItem.fmt&=~HDF_SORTDOWN;
 
 		/* Remove the up/down arrow from the column by which
@@ -820,10 +820,10 @@ void CShellBrowser::ApplyHeaderSortArrow(void)
 		}
 	}
 
-	hdItem.mask = HDI_FORMAT;
+	hdItem.mask=HDI_FORMAT;
 	Header_GetItem(hHeader,iColumn,&hdItem);
 
-	if(!m_bSortAscending)
+	if (!m_bSortAscending)
 		hdItem.fmt|=HDF_SORTDOWN;
 	else
 		hdItem.fmt|=HDF_SORTUP;

@@ -7,13 +7,13 @@ extern int g_iFolderSelected;
 
 INT_PTR CALLBACK NewBookmarkFolderProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
-	static Explorerplusplus *pContainer = NULL;
+	static Explorerplusplus *pContainer=NULL;
 
 	switch(uMsg)
 	{
 		case WM_INITDIALOG:
 			{
-				pContainer = (Explorerplusplus *)lParam;
+				pContainer=(Explorerplusplus *)lParam;
 			}
 			break;
 	}
@@ -55,8 +55,8 @@ void Explorerplusplus::OnNewBookmarkFolderInit(HWND hDlg)
 	HWND	hName;
 	HWND	hCreateIn;
 
-	hName = GetDlgItem(hDlg,IDC_NEWFOLDER_NAME);
-	hCreateIn = GetDlgItem(hDlg,IDC_NEWFOLDER_CREATEIN);
+	hName=GetDlgItem(hDlg,IDC_NEWFOLDER_NAME);
+	hCreateIn=GetDlgItem(hDlg,IDC_NEWFOLDER_CREATEIN);
 
 	SetWindowText(hName,_T("New Folder"));
 
@@ -66,8 +66,8 @@ void Explorerplusplus::OnNewBookmarkFolderInit(HWND hDlg)
 	HIMAGELIST		himl;
 	HBITMAP			hb;
 
-	himl = ImageList_Create(16,16,ILC_COLOR32 | ILC_MASK,0,1);
-	hb = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
+	himl=ImageList_Create(16,16,ILC_COLOR32 | ILC_MASK,0,1);
+	hb=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(himl,hb,NULL);
 	DeleteObject(hb);
 	SendMessage(hCreateIn,CBEM_SETIMAGELIST,0,(LPARAM)himl);
@@ -98,15 +98,15 @@ void Explorerplusplus::OnNewBookmarkFolderOk(HWND hDlg)
 	TCHAR			szName[256];
 	int				iSel;
 
-	hName = GetDlgItem(hDlg,IDC_NEWFOLDER_NAME);
-	hCreateIn = GetDlgItem(hDlg,IDC_NEWFOLDER_CREATEIN);
+	hName=GetDlgItem(hDlg,IDC_NEWFOLDER_NAME);
+	hCreateIn=GetDlgItem(hDlg,IDC_NEWFOLDER_CREATEIN);
 
 	SendMessage(hName,WM_GETTEXT,256,(LPARAM)szName);
 
-	iSel = (int)SendMessage(hCreateIn,CB_GETCURSEL,0,0);
+	iSel=(int)SendMessage(hCreateIn,CB_GETCURSEL,0,0);
 
-	cbexItem.iItem	= iSel;
-	cbexItem.mask	= CBEIF_LPARAM;
+	cbexItem.iItem=iSel;
+	cbexItem.mask=CBEIF_LPARAM;
 	SendMessage(hCreateIn,CBEM_GETITEM,0,(LPARAM)&cbexItem);
 
 	Bookmark_t Bookmark;

@@ -6,16 +6,16 @@
 
 #define GENERAL_ALLOCATION_UNIT	1024
 
-DWORD ApplicationToolbarStyles	=	WS_CHILD |WS_VISIBLE |WS_CLIPSIBLINGS |WS_CLIPCHILDREN |
+DWORD ApplicationToolbarStyles=WS_CHILD |WS_VISIBLE |WS_CLIPSIBLINGS |WS_CLIPCHILDREN |
 								TBSTYLE_TOOLTIPS | TBSTYLE_LIST | TBSTYLE_TRANSPARENT |
 								TBSTYLE_FLAT | CCS_NODIVIDER| CCS_NORESIZE;
 
 // Application ToolBar Special ParameterS
-static const TCHAR* szAppTBSPS[] = {_T("/++"),_T("/++CD"),_T("/++SI"),_T("/++UI"),_T("/++DI")};
+static const TCHAR* szAppTBSPS[]={_T("/++"),_T("/++CD"),_T("/++SI"),_T("/++UI"),_T("/++DI")};
 
 static enum AppTBSPSEnum
 {
-	AppTBSPS_Prefix = 0,	// prefix for special parameters
+	AppTBSPS_Prefix=0,	// prefix for special parameters
 	AppTBSPS_CD,			// current directory
 	AppTBSPS_SI,			// selected items
 	AppTBSPS_UI,			// unselected items
@@ -28,7 +28,7 @@ void Explorerplusplus::CreateApplicationToolbar(void)
 {
 	HIMAGELIST	himlSmall;
 
-	m_hApplicationToolbar = CreateToolbar(m_hMainRebar,ApplicationToolbarStyles,
+	m_hApplicationToolbar=CreateToolbar(m_hMainRebar,ApplicationToolbarStyles,
 		TBSTYLE_EX_MIXEDBUTTONS|TBSTYLE_EX_DRAWDDARROWS|
 		TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS);
 
@@ -41,23 +41,23 @@ void Explorerplusplus::CreateApplicationToolbar(void)
 
 	ApplicationToolbarAddButtonsToToolbar();
 
-	CApplicationToolbarDrop *patd = NULL;
+	CApplicationToolbarDrop *patd=NULL;
 
-	patd = new CApplicationToolbarDrop(this);
+	patd=new CApplicationToolbarDrop(this);
 
 	RegisterDragDrop(m_hApplicationToolbar,patd);
 }
 
 void Explorerplusplus::InitializeApplicationToolbar(void)
 {
-	m_pAppButtons = NULL;
-	m_nAppButtons = 0;
-	m_iAppIdOffset = 0;
+	m_pAppButtons=NULL;
+	m_nAppButtons=0;
+	m_iAppIdOffset=0;
 }
 
 void Explorerplusplus::ApplicationToolbarNewButton(void)
 {
-	m_bAppTBNewButton = TRUE;
+	m_bAppTBNewButton=TRUE;
 
 	DialogBoxParam(g_hLanguageModule,
 		MAKEINTRESOURCE(IDD_EDITAPPLICATIONBUTTON),
@@ -97,16 +97,16 @@ ApplicationButton_t *Explorerplusplus::ApplicationToolbarAddItem(TCHAR *szName,T
 
 void Explorerplusplus::ApplicationToolbarOpenItem(int iItem,TCHAR *szDroppedParameters)
 {
-	ApplicationButton_t	*pab = NULL;
-	LPITEMIDLIST		pidl = NULL;
+	ApplicationButton_t	*pab=NULL;
+	LPITEMIDLIST		pidl=NULL;
 	TBBUTTON			tbButton;
 	TCHAR				szExpandedPath[MAX_PATH];
 	LRESULT				lResult;
 	HRESULT				hr;
 
-	if(iItem != -1)
+	if (iItem!=-1)
 	{
-		lResult = SendMessage(m_hApplicationToolbar,TB_GETBUTTON,
+		lResult=SendMessage(m_hApplicationToolbar,TB_GETBUTTON,
 			iItem,(LPARAM)&tbButton);
 
 		if (lResult)
@@ -114,7 +114,7 @@ void Explorerplusplus::ApplicationToolbarOpenItem(int iItem,TCHAR *szDroppedPara
 			pab=(ApplicationButton_t *)tbButton.dwData;
 			MyExpandEnvironmentStrings(pab->szCommand,szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
 			hr=GetIdlFromParsingName(szExpandedPath,&pidl);
-			if(SUCCEEDED(hr))
+			if (SUCCEEDED(hr))
 			{
 				int iDestBufLgh=GENERAL_ALLOCATION_UNIT;
 				TCHAR *pszTotalParameters=(TCHAR *)malloc(iDestBufLgh * sizeof(TCHAR));
@@ -139,23 +139,23 @@ void Explorerplusplus::ApplicationToolbarOpenItem(int iItem,TCHAR *szDroppedPara
 
 void Explorerplusplus::ApplicationToolbarShowItemProperties(int iItem)
 {
-	ApplicationButton_t	*pab = NULL;
+	ApplicationButton_t	*pab=NULL;
 	TBBUTTON			tbButton;
 	LRESULT				lResult;
 
-	if(iItem != -1)
+	if (iItem!=-1)
 	{
-		lResult = SendMessage(m_hApplicationToolbar,TB_GETBUTTON,
+		lResult=SendMessage(m_hApplicationToolbar,TB_GETBUTTON,
 			iItem,(LPARAM)&tbButton);
 
-		if(lResult)
+		if (lResult)
 		{
-			pab = (ApplicationButton_t *)tbButton.dwData;
+			pab=(ApplicationButton_t *)tbButton.dwData;
 
 			/* Record which item was selected. */
-			m_pAppButtonSelected = pab;
+			m_pAppButtonSelected=pab;
 
-			m_bAppTBNewButton = FALSE;
+			m_bAppTBNewButton=FALSE;
 
 			DialogBoxParam(g_hLanguageModule,
 				MAKEINTRESOURCE(IDD_EDITAPPLICATIONBUTTON),
@@ -166,16 +166,16 @@ void Explorerplusplus::ApplicationToolbarShowItemProperties(int iItem)
 
 void Explorerplusplus::ApplicationToolbarDeleteItem(int iItem)
 {
-	ApplicationButton_t	*pab = NULL;
+	ApplicationButton_t	*pab=NULL;
 	TBBUTTON			tbButton;
 	LRESULT				lResult;
 
-	if(iItem != -1)
+	if (iItem!=-1)
 	{
-		lResult = SendMessage(m_hApplicationToolbar,TB_GETBUTTON,
+		lResult=SendMessage(m_hApplicationToolbar,TB_GETBUTTON,
 			iItem,(LPARAM)&tbButton);
 
-		if(lResult)
+		if (lResult)
 		{
 			TCHAR szInfoMsg[128];
 			int	iMessageBoxReturn;
@@ -183,22 +183,22 @@ void Explorerplusplus::ApplicationToolbarDeleteItem(int iItem)
 			LoadString(g_hLanguageModule,IDS_APPLICATIONBUTTON_DELETE,
 				szInfoMsg,SIZEOF_ARRAY(szInfoMsg));
 
-			iMessageBoxReturn = MessageBox(m_hContainer,szInfoMsg,
+			iMessageBoxReturn=MessageBox(m_hContainer,szInfoMsg,
 				NExplorerplusplus::WINDOW_NAME,MB_YESNO|MB_ICONINFORMATION|MB_DEFBUTTON2);
 
-			if(iMessageBoxReturn == IDYES)
+			if (iMessageBoxReturn==IDYES)
 			{
-				pab = (ApplicationButton_t *)tbButton.dwData;
+				pab=(ApplicationButton_t *)tbButton.dwData;
 
-				if(m_pAppButtons == pab)
-					m_pAppButtons = pab->pNext;
+				if (m_pAppButtons==pab)
+					m_pAppButtons=pab->pNext;
 
 				/* Patch the pointers. */
-				if(pab->pNext)
-					pab->pNext->pPrevious = pab->pPrevious;
+				if (pab->pNext)
+					pab->pNext->pPrevious=pab->pPrevious;
 
-				if(pab->pPrevious)
-					pab->pPrevious->pNext = pab->pNext;
+				if (pab->pPrevious)
+					pab->pPrevious->pNext=pab->pNext;
 
 				free(pab);  
 
@@ -215,12 +215,12 @@ void Explorerplusplus::ApplicationToolbarDeleteItem(int iItem)
 
 void Explorerplusplus::ApplicationToolbarAddButtonsToToolbar(void)
 {
-	ApplicationButton_t	*pAppButtons = m_pAppButtons;
+	ApplicationButton_t	*pAppButtons=m_pAppButtons;
 
 	while (pAppButtons)
 	{
 		ApplicationToolbarAddButtonToToolbar(pAppButtons);
-		pAppButtons = pAppButtons->pNext;
+		pAppButtons=pAppButtons->pNext;
 	}
 }
 
@@ -240,13 +240,13 @@ void Explorerplusplus::ApplicationToolbarAddButtonToToolbar(ApplicationButton_t 
 		ret=SHGetFileInfo(szExpandedPath,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
 		/* Assign a generic icon if the file was not found. */
 		if (ret==0)
-			shfi.iIcon = 0;
+			shfi.iIcon=0;
 
-		tbButton.iBitmap	= shfi.iIcon;
-		tbButton.idCommand	= TOOLBAR_APPLICATIONS_ID_START + m_iAppIdOffset;
-		tbButton.fsStyle	= BTNS_AUTOSIZE;
-		tbButton.dwData		= (DWORD_PTR)pab;
-		tbButton.iString	= NULL;
+		tbButton.iBitmap=shfi.iIcon;
+		tbButton.idCommand=TOOLBAR_APPLICATIONS_ID_START + m_iAppIdOffset;
+		tbButton.fsStyle=BTNS_AUTOSIZE;
+		tbButton.dwData=(DWORD_PTR)pab;
+		tbButton.iString=NULL;
 
 		if (pab->bShowNameOnToolbar)
 		{
@@ -259,14 +259,14 @@ void Explorerplusplus::ApplicationToolbarAddButtonToToolbar(ApplicationButton_t 
 	else
 	{
 		// Separator
-		tbButton.iBitmap	= 4;
-		tbButton.idCommand	= -1;
-		tbButton.fsStyle	= BTNS_SEP;
-		tbButton.dwData		= NULL;
-		tbButton.iString	= NULL;
+		tbButton.iBitmap=4;
+		tbButton.idCommand=-1;
+		tbButton.fsStyle=BTNS_SEP;
+		tbButton.dwData=NULL;
+		tbButton.iString=NULL;
 	}
 
-	tbButton.fsState = TBSTATE_ENABLED;
+	tbButton.fsState=TBSTATE_ENABLED;
 
 	SendMessage(m_hApplicationToolbar,TB_ADDBUTTONS,
 		(WPARAM)1,(LPARAM)&tbButton);
@@ -290,7 +290,7 @@ void Explorerplusplus::ApplicationToolbarRefreshButton(int iItem)
 	{
 		SHFILEINFO shfi;
 		TCHAR szExpandedPath[MAX_PATH];
-		ApplicationButton_t	*pab = (ApplicationButton_t *)tbButton.dwData;
+		ApplicationButton_t	*pab=(ApplicationButton_t *)tbButton.dwData;
 
 		MyExpandEnvironmentStrings(pab->szCommand, szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
 		SHGetFileInfo(szExpandedPath,0,&shfi,sizeof(shfi), SHGFI_SYSICONINDEX);
@@ -315,13 +315,13 @@ void Explorerplusplus::ApplicationToolbarRefreshButton(int iItem)
 
 INT_PTR CALLBACK ApplicationButtonPropertiesProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
-	static Explorerplusplus *pContainer = NULL;
+	static Explorerplusplus *pContainer=NULL;
 
 	switch(uMsg)
 	{
 		case WM_INITDIALOG:
 		{
-			pContainer = (Explorerplusplus *)lParam;
+			pContainer=(Explorerplusplus *)lParam;
 		}
 		break;
 	}
@@ -346,12 +346,12 @@ INT_PTR CALLBACK Explorerplusplus::ApplicationButtonPropertiesProc(HWND hDlg,UIN
 
 				case IDC_APP_BUTTON_MORE:
 					{
-						HMENU hMenu = GetSubMenu(LoadMenu(GetModuleHandle(0),MAKEINTRESOURCE(IDR_APPTB_MORE_MENU)),0);
+						HMENU hMenu=GetSubMenu(LoadMenu(GetModuleHandle(0),MAKEINTRESOURCE(IDR_APPTB_MORE_MENU)),0);
 
 						RECT rc;
 						GetWindowRect(GetDlgItem(hDlg,IDC_APP_BUTTON_MORE),&rc);
 
-						UINT uCmd = TrackPopupMenu(hMenu,TPM_LEFTALIGN|TPM_VERTICAL|TPM_RETURNCMD,
+						UINT uCmd=TrackPopupMenu(hMenu,TPM_LEFTALIGN|TPM_VERTICAL|TPM_RETURNCMD,
 							rc.right,rc.top,0,hDlg,NULL);
 
 						switch(uCmd)
@@ -438,9 +438,9 @@ void Explorerplusplus::OnApplicationButtonPropertiesOk(HWND hDlg)
 	HWND hEditCommand;
 	HWND hEditParameters;
 
-	hEditName		= GetDlgItem(hDlg,IDC_APP_EDIT_NAME);
-	hEditCommand	= GetDlgItem(hDlg,IDC_APP_EDIT_COMMAND);
-	hEditParameters = GetDlgItem(hDlg,IDC_APP_EDIT_PARAMETERS);
+	hEditName=GetDlgItem(hDlg,IDC_APP_EDIT_NAME);
+	hEditCommand=GetDlgItem(hDlg,IDC_APP_EDIT_COMMAND);
+	hEditParameters=GetDlgItem(hDlg,IDC_APP_EDIT_PARAMETERS);
 
 	/* The name, command and parameters strings have a fixed length.
 	Therefore, do not query the length of the text in the edit control, just get the text directly. If it
@@ -475,37 +475,37 @@ void Explorerplusplus::OnApplicationButtonPropertiesOk(HWND hDlg)
 
 void Explorerplusplus::OnApplicationToolbarCommandButton(HWND hDlg)
 {
-	TCHAR *Filter = _T("Programs (*.exe)\0*.exe\0All Files\0*.*\0\0");
+	TCHAR *Filter=_T("Programs (*.exe)\0*.exe\0All Files\0*.*\0\0");
 	OPENFILENAME ofn;
-	TCHAR FullFileName[MAX_PATH] = EMPTY_STRING;
+	TCHAR FullFileName[MAX_PATH]=EMPTY_STRING;
 	BOOL bRet;
 	HWND				hEditCommand;
 
-	hEditCommand = GetDlgItem(hDlg,IDC_APP_EDIT_COMMAND);
+	hEditCommand=GetDlgItem(hDlg,IDC_APP_EDIT_COMMAND);
 
-	ofn.lStructSize			= sizeof(ofn);
-	ofn.hwndOwner			= hDlg;
-	ofn.lpstrFilter			= Filter;
-	ofn.lpstrCustomFilter	= NULL;
-	ofn.nMaxCustFilter		= 0;
-	ofn.nFilterIndex		= 0;
-	ofn.lpstrFile			= FullFileName;
-	ofn.nMaxFile			= MAX_PATH;
-	ofn.lpstrFileTitle		= NULL;
-	ofn.nMaxFileTitle		= 0;
-	ofn.lpstrInitialDir		= NULL;
-	ofn.lpstrTitle			= NULL;
-	ofn.Flags				= OFN_ENABLESIZING|OFN_FILEMUSTEXIST|OFN_PATHMUSTEXIST;
-	ofn.lpstrDefExt			= _T("exe");
-	ofn.lCustData			= NULL;
-	ofn.lpfnHook			= NULL;
-	ofn.pvReserved			= NULL;
-	ofn.dwReserved			= NULL;
-	ofn.FlagsEx				= NULL;
+	ofn.lStructSize=sizeof(ofn);
+	ofn.hwndOwner=hDlg;
+	ofn.lpstrFilter=Filter;
+	ofn.lpstrCustomFilter=NULL;
+	ofn.nMaxCustFilter=0;
+	ofn.nFilterIndex=0;
+	ofn.lpstrFile=FullFileName;
+	ofn.nMaxFile=MAX_PATH;
+	ofn.lpstrFileTitle=NULL;
+	ofn.nMaxFileTitle=0;
+	ofn.lpstrInitialDir=NULL;
+	ofn.lpstrTitle=NULL;
+	ofn.Flags=OFN_ENABLESIZING|OFN_FILEMUSTEXIST|OFN_PATHMUSTEXIST;
+	ofn.lpstrDefExt=_T("exe");
+	ofn.lCustData=NULL;
+	ofn.lpfnHook=NULL;
+	ofn.pvReserved=NULL;
+	ofn.dwReserved=NULL;
+	ofn.FlagsEx=NULL;
 
-	bRet = GetOpenFileName(&ofn);
+	bRet=GetOpenFileName(&ofn);
 
-	if(bRet)
+	if (bRet)
 	{
 		SetWindowText(hEditCommand,FullFileName);
 	}
@@ -519,25 +519,25 @@ void Explorerplusplus::OnApplicationToolbarRClick(void)
 	TCHAR szTemp[64];
 	LoadString(g_hLanguageModule,IDS_APPLICATIONBUTTON_NEW,
 		szTemp,SIZEOF_ARRAY(szTemp));
-	mii.cbSize		= sizeof(mii);
-	mii.fMask		= MIIM_ID|MIIM_STRING;
-	mii.dwTypeData	= szTemp;
-	mii.wID			= IDM_APP_NEW;
+	mii.cbSize=sizeof(mii);
+	mii.fMask=MIIM_ID|MIIM_STRING;
+	mii.dwTypeData=szTemp;
+	mii.wID=IDM_APP_NEW;
 	InsertMenuItem(m_hToolbarRightClickMenu,7,TRUE,&mii);
 	SetMenuItemOwnerDrawn(m_hToolbarRightClickMenu,7);
 
 	// Add separator
-	mii.cbSize		= sizeof(mii);
-	mii.fMask		= MIIM_ID|MIIM_STRING;
-	mii.dwTypeData	= _T("Add separator");
-	mii.wID			= IDM_APP_ADD_SEP;
+	mii.cbSize=sizeof(mii);
+	mii.fMask=MIIM_ID|MIIM_STRING;
+	mii.dwTypeData=_T("Add separator");
+	mii.wID=IDM_APP_ADD_SEP;
 	InsertMenuItem(m_hToolbarRightClickMenu,8,TRUE,&mii);
 	SetMenuItemOwnerDrawn(m_hToolbarRightClickMenu,8);
 
 	OnMainToolbarRClick();
 
-	mii.cbSize	= sizeof(mii);
-	mii.fMask	= MIIM_DATA;
+	mii.cbSize=sizeof(mii);
+	mii.fMask=MIIM_DATA;
 	GetMenuItemInfo(m_hToolbarRightClickMenu,7,TRUE,&mii);
 
 	/* Free the owner drawn data. */
@@ -551,15 +551,15 @@ void Explorerplusplus::OnApplicationToolbarRClick(void)
 
 static void CheckBufferAndCopy(TCHAR *&szDestBuf,int &iDestBufLgh,int &iCurrentPos,const TCHAR *szSrc)
 {
-	int iNameLgh = lstrlen(szSrc);
+	int iNameLgh=lstrlen(szSrc);
 
-	if (iNameLgh == 0)
+	if (iNameLgh==0)
 		return;
 
-	while((iCurrentPos + iNameLgh + 1) >= iDestBufLgh)
+	while((iCurrentPos + iNameLgh + 1)>=iDestBufLgh)
 	{
 		iDestBufLgh += GENERAL_ALLOCATION_UNIT;
-		szDestBuf = (TCHAR *)realloc(szDestBuf,iDestBufLgh * sizeof(TCHAR));
+		szDestBuf=(TCHAR *)realloc(szDestBuf,iDestBufLgh * sizeof(TCHAR));
 	}
 
 	StringCchCopy(&szDestBuf[iCurrentPos],iNameLgh+1,szSrc);
@@ -573,12 +573,12 @@ void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int 
 	/* Ignores special ++ parameters if additional parameters have been
 	provided (i.e. when dropping items to an application toolbar button)
 	and no special handling is specified (i.e. /++DI not used) */
-	BOOL bIgnoreSpecialParameters = FALSE;
+	BOOL bIgnoreSpecialParameters=FALSE;
 
-	if(lstrlen(szDroppedParameters) > 0 &&
-	   _tcsstr(szParameters,szAppTBSPS[AppTBSPS_DI]) == NULL)
+	if (lstrlen(szDroppedParameters)>0 &&
+	   _tcsstr(szParameters,szAppTBSPS[AppTBSPS_DI])==NULL)
 	{
-		bIgnoreSpecialParameters = TRUE;
+		bIgnoreSpecialParameters=TRUE;
 	}
 
 	/* 
@@ -593,10 +593,10 @@ void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int 
 	- /++DI -> items drag-n-dropped onto toolbar button
 	*/
 
-	const TCHAR *szParam = _tcsstr(szParameters,szAppTBSPS[AppTBSPS_Prefix]);
-	int iCurrentPos = 0;
+	const TCHAR *szParam=_tcsstr(szParameters,szAppTBSPS[AppTBSPS_Prefix]);
+	int iCurrentPos=0;
 
-	if(szParam == NULL)
+	if (szParam==NULL)
 	{
 		// No special parameters found. Simply copy the parameters and return
 		CheckBufferAndCopy(szDestBuf,iDestBufLgh,iCurrentPos,szParameters);
@@ -605,28 +605,28 @@ void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int 
 		return;
 	}
 
-	const TCHAR *szStart = szParameters;
+	const TCHAR *szStart=szParameters;
 
-	while(szParam != NULL)
+	while(szParam!=NULL)
 	{
 		// First copy the section before the special parameter...
-		while((iCurrentPos + (szParam - szStart)) >= iDestBufLgh)
+		while((iCurrentPos + (szParam - szStart))>=iDestBufLgh)
 		{
 			iDestBufLgh += GENERAL_ALLOCATION_UNIT;
-			szDestBuf = (TCHAR *)realloc(szDestBuf,iDestBufLgh * sizeof(TCHAR));
+			szDestBuf=(TCHAR *)realloc(szDestBuf,iDestBufLgh * sizeof(TCHAR));
 		}
 
 		StringCchCopy(&szDestBuf[iCurrentPos],szParam-szStart+1,szStart);
 		iCurrentPos += static_cast<int>(szParam - szStart);
 
 		// ... then decode the special parameter
-		if(_tcsnicmp(szParam,szAppTBSPS[AppTBSPS_CD],lstrlen(szAppTBSPS[AppTBSPS_CD])) == 0)
+		if (_tcsnicmp(szParam,szAppTBSPS[AppTBSPS_CD],lstrlen(szAppTBSPS[AppTBSPS_CD]))==0)
 		{
 			// Current directory
-			szStart = szParam + lstrlen(szAppTBSPS[AppTBSPS_CD]);
-			szParam = _tcsstr(szStart,szAppTBSPS[AppTBSPS_Prefix]);
+			szStart=szParam + lstrlen(szAppTBSPS[AppTBSPS_CD]);
+			szParam=_tcsstr(szStart,szAppTBSPS[AppTBSPS_Prefix]);
 
-			if(!bIgnoreSpecialParameters)
+			if (!bIgnoreSpecialParameters)
 			{
 				TCHAR szCurrentPath[MAX_PATH];
 				m_pActiveShellBrowser->QueryCurrentDirectory(MAX_PATH,szCurrentPath);
@@ -634,19 +634,19 @@ void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int 
 				CheckBufferAndCopy(szDestBuf,iDestBufLgh,iCurrentPos,szCurrentPath);
 			}
 		}
-		else if(_tcsnicmp(szParam,szAppTBSPS[AppTBSPS_SI],lstrlen(szAppTBSPS[AppTBSPS_SI])) == 0)
+		else if (_tcsnicmp(szParam,szAppTBSPS[AppTBSPS_SI],lstrlen(szAppTBSPS[AppTBSPS_SI]))==0)
 		{
 			// Selected items
-			szStart = szParam + lstrlen(szAppTBSPS[AppTBSPS_SI]);
-			szParam = _tcsstr(szStart,szAppTBSPS[AppTBSPS_Prefix]);
+			szStart=szParam + lstrlen(szAppTBSPS[AppTBSPS_SI]);
+			szParam=_tcsstr(szStart,szAppTBSPS[AppTBSPS_Prefix]);
 
-			if(!bIgnoreSpecialParameters)
+			if (!bIgnoreSpecialParameters)
 			{
-				int nItems = ListView_GetItemCount(m_hActiveListView);
+				int nItems=ListView_GetItemCount(m_hActiveListView);
 
-				for(int i = 0;i < nItems;i++)
+				for (int i=0; i<nItems; i++)
 				{
-					if(ListView_GetItemState(m_hActiveListView,i,LVIS_SELECTED) == LVIS_SELECTED)
+					if (ListView_GetItemState(m_hActiveListView,i,LVIS_SELECTED)==LVIS_SELECTED)
 					{
 						TCHAR szFullItemName[MAX_PATH];
 						m_pActiveShellBrowser->QueryFullItemName(i,szFullItemName);
@@ -656,19 +656,19 @@ void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int 
 				}
 			}
 		}
-		else if(_tcsnicmp(szParam,szAppTBSPS[AppTBSPS_UI],lstrlen(szAppTBSPS[AppTBSPS_UI])) == 0)
+		else if (_tcsnicmp(szParam,szAppTBSPS[AppTBSPS_UI],lstrlen(szAppTBSPS[AppTBSPS_UI]))==0)
 		{
 			// Unselected items
-			szStart = szParam + lstrlen(szAppTBSPS[AppTBSPS_UI]);
-			szParam = _tcsstr(szStart,szAppTBSPS[AppTBSPS_Prefix]);
+			szStart=szParam + lstrlen(szAppTBSPS[AppTBSPS_UI]);
+			szParam=_tcsstr(szStart,szAppTBSPS[AppTBSPS_Prefix]);
 
-			if(!bIgnoreSpecialParameters)
+			if (!bIgnoreSpecialParameters)
 			{
-				int nItems = ListView_GetItemCount(m_hActiveListView);
+				int nItems=ListView_GetItemCount(m_hActiveListView);
 
-				for(int i = 0;i < nItems;i++)
+				for (int i=0; i<nItems; i++)
 				{
-					if(ListView_GetItemState(m_hActiveListView,i,LVIS_SELECTED) != LVIS_SELECTED)
+					if (ListView_GetItemState(m_hActiveListView,i,LVIS_SELECTED)!=LVIS_SELECTED)
 					{
 						TCHAR szFullItemName[MAX_PATH];
 						m_pActiveShellBrowser->QueryFullItemName(i,szFullItemName);
@@ -678,13 +678,13 @@ void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int 
 				}
 			}
 		}
-		else if(_tcsnicmp(szParam,szAppTBSPS[AppTBSPS_DI],lstrlen(szAppTBSPS[AppTBSPS_DI])) == 0)
+		else if (_tcsnicmp(szParam,szAppTBSPS[AppTBSPS_DI],lstrlen(szAppTBSPS[AppTBSPS_DI]))==0)
 		{
 			// Drag-n-dropped items
-			szStart = szParam + lstrlen(szAppTBSPS[AppTBSPS_DI]);
-			szParam = _tcsstr(szStart,szAppTBSPS[AppTBSPS_Prefix]);
+			szStart=szParam + lstrlen(szAppTBSPS[AppTBSPS_DI]);
+			szParam=_tcsstr(szStart,szAppTBSPS[AppTBSPS_Prefix]);
 
-			if(!bIgnoreSpecialParameters)
+			if (!bIgnoreSpecialParameters)
 			{
 				CheckBufferAndCopy(szDestBuf,iDestBufLgh,iCurrentPos,szDroppedParameters);
 			}
@@ -692,8 +692,8 @@ void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int 
 		else
 		{
 			// No special parameter, just copy at the next iteration
-			szStart = szParam;
-			szParam = _tcsstr(szStart + lstrlen(szAppTBSPS[AppTBSPS_Prefix]),
+			szStart=szParam;
+			szParam=_tcsstr(szStart + lstrlen(szAppTBSPS[AppTBSPS_Prefix]),
 							  szAppTBSPS[AppTBSPS_Prefix]);
 		}
 	}
@@ -701,7 +701,7 @@ void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int 
 	// Copy the last part of the parameter's string, if any left
 	CheckBufferAndCopy(szDestBuf,iDestBufLgh,iCurrentPos,szStart);
 	
-	if(bIgnoreSpecialParameters)
+	if (bIgnoreSpecialParameters)
 	{
 		CheckBufferAndCopy(szDestBuf,iDestBufLgh,iCurrentPos,szDroppedParameters);
 	}

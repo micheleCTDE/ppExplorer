@@ -18,24 +18,24 @@
 
 HRESULT _stdcall CMyTreeView::QueryContinueDrag(BOOL fEscapePressed,DWORD grfKeyState)
 {
-	DWORD dwStopButton = 0;
+	DWORD dwStopButton=0;
 
-	if(m_DragType == DRAG_TYPE_LEFTCLICK)
+	if (m_DragType==DRAG_TYPE_LEFTCLICK)
 	{
-		if((grfKeyState & MK_LBUTTON) == 0)
+		if ((grfKeyState & MK_LBUTTON)==0)
 			return DRAGDROP_S_DROP;
 
-		dwStopButton = MK_RBUTTON;
+		dwStopButton=MK_RBUTTON;
 	}
-	else if(m_DragType == DRAG_TYPE_RIGHTCLICK)
+	else if (m_DragType==DRAG_TYPE_RIGHTCLICK)
 	{
-		if((grfKeyState & MK_RBUTTON) == 0)
+		if ((grfKeyState & MK_RBUTTON)==0)
 			return DRAGDROP_S_DROP;
 
-		dwStopButton = MK_LBUTTON;
+		dwStopButton=MK_LBUTTON;
 	}
 
-	if(fEscapePressed == TRUE || grfKeyState & dwStopButton)
+	if (fEscapePressed==TRUE || grfKeyState & dwStopButton)
 		return DRAGDROP_S_CANCEL;
 
 	return S_OK;

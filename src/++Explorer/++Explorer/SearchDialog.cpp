@@ -375,7 +375,7 @@ void CSearchDialog::OnSearch()
 		m_bSearching=TRUE;
 
 		// Create a background thread, and search using it...
-		HANDLE hThread = CreateThread(NULL,0,SearchThread,(LPVOID)(m_pSearch),0,NULL);
+		HANDLE hThread=CreateThread(NULL,0,SearchThread,(LPVOID)(m_pSearch),0,NULL);
 		CloseHandle(hThread);
 	}
 	else
@@ -399,7 +399,7 @@ void CSearchDialog::UpdateListViewHeader()
 
 		if (hdItem.fmt & HDF_SORTUP)
 			hdItem.fmt&=~HDF_SORTUP;
-		else if(hdItem.fmt & HDF_SORTDOWN)
+		else if (hdItem.fmt & HDF_SORTDOWN)
 			hdItem.fmt&=~HDF_SORTDOWN;
 
 		Header_SetItem(hHeader,m_iPreviousSelectedColumn,&hdItem);
@@ -470,8 +470,8 @@ int CALLBACK CSearchDialog::SortResults(LPARAM lParam1,LPARAM lParam2)
 
 int CALLBACK CSearchDialog::SortResultsByName(LPARAM lParam1,LPARAM lParam2)
 {
-	auto itr1 = m_SearchFilesMap.find(static_cast<int>(lParam1));
-	auto itr2 = m_SearchFilesMap.find(static_cast<int>(lParam2));
+	auto itr1=m_SearchFilesMap.find(static_cast<int>(lParam1));
+	auto itr2=m_SearchFilesMap.find(static_cast<int>(lParam2));
 
 	TCHAR szFilename1[MAX_PATH];
 	TCHAR szFilename2[MAX_PATH];
@@ -487,8 +487,8 @@ int CALLBACK CSearchDialog::SortResultsByName(LPARAM lParam1,LPARAM lParam2)
 
 int CALLBACK CSearchDialog::SortResultsByType(LPARAM lParam1,LPARAM lParam2)
 {
-	auto itr1 = m_SearchFilesMap.find(static_cast<int>(lParam1));
-	auto itr2 = m_SearchFilesMap.find(static_cast<int>(lParam2));
+	auto itr1=m_SearchFilesMap.find(static_cast<int>(lParam1));
+	auto itr2=m_SearchFilesMap.find(static_cast<int>(lParam2));
 
 	TCHAR szType1[MAX_PATH];
 	TCHAR szType2[MAX_PATH];
@@ -516,8 +516,8 @@ int CALLBACK CSearchDialog::SortResultsByType(LPARAM lParam1,LPARAM lParam2)
 
 int CALLBACK CSearchDialog::SortResultsByPath(LPARAM lParam1,LPARAM lParam2)
 {
-	auto itr1 = m_SearchFilesMap.find(static_cast<int>(lParam1));
-	auto itr2 = m_SearchFilesMap.find(static_cast<int>(lParam2));
+	auto itr1=m_SearchFilesMap.find(static_cast<int>(lParam1));
+	auto itr2=m_SearchFilesMap.find(static_cast<int>(lParam2));
 
 	TCHAR szPath1[MAX_PATH];
 	TCHAR szPath2[MAX_PATH];
@@ -533,8 +533,8 @@ int CALLBACK CSearchDialog::SortResultsByPath(LPARAM lParam1,LPARAM lParam2)
 
 int CALLBACK CSearchDialog::SortResultsByDateModified(LPARAM lParam1,LPARAM lParam2)
 {
-	auto itr1 = m_SearchFilesMap.find(static_cast<int>(lParam1));
-	auto itr2 = m_SearchFilesMap.find(static_cast<int>(lParam2));
+	auto itr1=m_SearchFilesMap.find(static_cast<int>(lParam1));
+	auto itr2=m_SearchFilesMap.find(static_cast<int>(lParam2));
 
 	WIN32_FILE_ATTRIBUTE_DATA FileExtraData1=itr1->second.FileAttributeData;
 	WIN32_FILE_ATTRIBUTE_DATA FileExtraData2=itr2->second.FileAttributeData;
@@ -584,7 +584,7 @@ void CSearchDialog::HandleCustomMenuItem(LPITEMIDLIST pidlParent,const std::list
 		{
 			m_pexpp->BrowseFolder(pidlParent,SBSP_ABSOLUTE,true,true);
 			TCHAR szFilename[MAX_PATH];
-			LPITEMIDLIST pidlComplete = ILCombine(pidlParent,pidlItemList.front());
+			LPITEMIDLIST pidlComplete=ILCombine(pidlParent,pidlItemList.front());
 			GetDisplayName(pidlComplete,szFilename,SHGDN_INFOLDER|SHGDN_FORPARSING);
 			CoTaskMemFree(pidlComplete);
 			m_pexpp->m_pActiveShellBrowser->SelectFiles(szFilename);
@@ -688,10 +688,10 @@ void CSearchDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 		case WM_APP_SEARCHITEMFOUND:
 		{
 			m_AwaitingSearchItems.push_back((LPITEMIDLIST)(wParam));
-			if(m_bSetSearchTimer)
+			if (m_bSetSearchTimer)
 			{
 				SetTimer(m_hDlg,SEARCH_PROCESSITEMS_TIMER_ID,SEARCH_PROCESSITEMS_TIMER_ELAPSED,NULL);
-				m_bSetSearchTimer = FALSE;
+				m_bSetSearchTimer=FALSE;
 			}
 		}
 		break;
@@ -721,9 +721,9 @@ void CSearchDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 		case WM_APP_SEARCHCHANGEDDIRECTORY:
 		{
 			TCHAR szStatus[512];
-			TCHAR *pszDirectory = NULL;
+			TCHAR *pszDirectory=NULL;
 
-			pszDirectory = reinterpret_cast<TCHAR *>(wParam);
+			pszDirectory=reinterpret_cast<TCHAR *>(wParam);
 
 			StringCchPrintf(szStatus,SIZEOF_ARRAY(szStatus),_T("Searching %s..."),pszDirectory);
 			SetDlgItemText(m_hDlg,IDC_STATIC_STATUS,szStatus);
@@ -735,7 +735,7 @@ void CSearchDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 			if (m_pSearch)
 			{
 				m_pSearch->Release();
-				m_pSearch = NULL;
+				m_pSearch=NULL;
 			}
 			m_bSearching=FALSE;
 			m_bStopSearching=FALSE;
@@ -764,7 +764,7 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 		SHFILEINFO shfi;
 		int iIndex;
 
-		LPITEMIDLIST pidl = *itr;
+		LPITEMIDLIST pidl=*itr;
 
 		GetDisplayName(pidl,szDirectory,SHGDN_FORPARSING);
 		PathRemoveFileSpec(szDirectory);
@@ -777,13 +777,13 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 		SearchedFileInfo_t sfi;
 
 		// Filename
-		lvItem.mask		= LVIF_IMAGE|LVIF_TEXT|LVIF_PARAM;
-		lvItem.pszText	= szFileName;
-		lvItem.iItem	= nListViewItems + i;
-		lvItem.iSubItem	= 0;
-		lvItem.iImage	= shfi.iIcon;
-		lvItem.lParam	= m_iInternalIndex;
-		iIndex = ListView_InsertItem(m_hListView,&lvItem);
+		lvItem.mask=LVIF_IMAGE|LVIF_TEXT|LVIF_PARAM;
+		lvItem.pszText=szFileName;
+		lvItem.iItem=nListViewItems + i;
+		lvItem.iSubItem=0;
+		lvItem.iImage=shfi.iIcon;
+		lvItem.lParam=m_iInternalIndex;
+		iIndex=ListView_InsertItem(m_hListView,&lvItem);
 
 		sfi.FullFilename=szFullFileName;
 
@@ -829,7 +829,7 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 		m_SearchFilesMap.insert(std::unordered_map<int,SearchedFileInfo_t>::value_type(m_iInternalIndex,sfi));
 		m_iInternalIndex++;
 
-		itr = m_AwaitingSearchItems.erase(itr);
+		itr=m_AwaitingSearchItems.erase(itr);
 		i++;
 
 		CoTaskMemFree(pidl);
@@ -889,34 +889,34 @@ void CSearchDialog::SaveState()
 
 void CSearchDialog::OnListRClick()
 {
-	int iSelected = ListView_GetNextItem(m_hListView,-1,LVNI_ALL|LVNI_SELECTED);
+	int iSelected=ListView_GetNextItem(m_hListView,-1,LVNI_ALL|LVNI_SELECTED);
 
-	if(iSelected != -1)
+	if (iSelected!=-1)
 	{
 		LVITEM lvItem;
-		lvItem.mask		= LVIF_PARAM;
-		lvItem.iItem	= iSelected;
-		lvItem.iSubItem	= 0;
-		BOOL bRet = ListView_GetItem(m_hListView,&lvItem);
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=iSelected;
+		lvItem.iSubItem=0;
+		BOOL bRet=ListView_GetItem(m_hListView,&lvItem);
 
-		if(bRet)
+		if (bRet)
 		{
-			auto itr = m_SearchFilesMap.find(static_cast<int>(lvItem.lParam));
+			auto itr=m_SearchFilesMap.find(static_cast<int>(lvItem.lParam));
 			
-			if (itr != m_SearchFilesMap.end())
+			if (itr!=m_SearchFilesMap.end())
 			{
-				LPITEMIDLIST pidlFull = NULL;
+				LPITEMIDLIST pidlFull=NULL;
 
-				HRESULT hr = GetIdlFromParsingName(itr->second.FullFilename.c_str(),&pidlFull);
+				HRESULT hr=GetIdlFromParsingName(itr->second.FullFilename.c_str(),&pidlFull);
 
-				if(hr == S_OK)
+				if (hr==S_OK)
 				{
-					LPITEMIDLIST pidlDirectory = ILClone(pidlFull);
+					LPITEMIDLIST pidlDirectory=ILClone(pidlFull);
 					ILRemoveLastID(pidlDirectory);
 
 					std::list<LPITEMIDLIST> pidlList;
-					int iItem = -1;
-					while ((iItem=ListView_GetNextItem(m_hListView,iItem,LVNI_SELECTED)) != -1)
+					int iItem=-1;
+					while ((iItem=ListView_GetNextItem(m_hListView,iItem,LVNI_SELECTED))!=-1)
 					{
 						auto itr=m_SearchFilesMap.find(iItem);
 			
@@ -1004,27 +1004,27 @@ void CSearchDialog::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
 	if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_0)==0)
 		m_Columns[0].iWidth=_wtoi(bstrValue);
-	else if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_1) == 0)
+	else if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_1)==0)
 		m_Columns[1].iWidth=_wtoi(bstrValue);
-	else if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_2) == 0)
+	else if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_2)==0)
 		m_Columns[2].iWidth=_wtoi(bstrValue);
-	else if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_3) == 0)
+	else if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_3)==0)
 		m_Columns[3].iWidth=_wtoi(bstrValue);
-	else if (lstrcmpi(bstrName,REG_SEARCH_SUB_FOLDERS) == 0)
+	else if (lstrcmpi(bstrName,REG_SEARCH_SUB_FOLDERS)==0)
 		m_bSearchSubFolders=(lstrcmp(bstrValue,_T("1"))==0);
-	else if (lstrcmpi(bstrName,REG_SEARCH_USE_REGEX) == 0)
+	else if (lstrcmpi(bstrName,REG_SEARCH_USE_REGEX)==0)
 		m_bUseRegularExpressions=(lstrcmp(bstrValue,_T("1"))==0);
-	else if (lstrcmpi(bstrName,REG_SEARCH_CASEINSENSITIVE) == 0)
+	else if (lstrcmpi(bstrName,REG_SEARCH_CASEINSENSITIVE)==0)
 		m_bCaseInsensitive=(lstrcmp(bstrValue,_T("1"))==0);
-	else if (lstrcmpi(bstrName,REG_SEARCH_USESTARPATTERN) == 0)
+	else if (lstrcmpi(bstrName,REG_SEARCH_USESTARPATTERN)==0)
 		m_bUseStarPattern=(lstrcmp(bstrValue,_T("1"))==0);
-	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_DIRECTORY) == 0)
+	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_DIRECTORY)==0)
 		m_bDirectory=(lstrcmp(bstrValue,_T("1"))==0);
-	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_HIDDEN) == 0)
+	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_HIDDEN)==0)
 		m_bHidden=(lstrcmp(bstrValue,_T("1"))==0);
-	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_READONLY) == 0)
+	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_READONLY)==0)
 		m_bReadOnly=(lstrcmp(bstrValue,_T("1"))==0);
-	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_SYSTEM) == 0)
+	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_SYSTEM)==0)
 		m_bSystem=(lstrcmp(bstrValue,_T("1"))==0);
 	else if (CheckWildcardMatch(REG_SEARCH_FILENAME_PATTERN,bstrName,true,false))
 		m_ACBFilename.AddItemOnlyToHistory(bstrValue);
@@ -1071,7 +1071,7 @@ void CSearch::StartSearching()
 	{
 		try
 		{
-			if(m_bCaseInsensitive)
+			if (m_bCaseInsensitive)
 				m_rxPattern.assign(m_szSearchPattern,std::regex_constants::icase);
 			else
 				m_rxPattern.assign(m_szSearchPattern);
@@ -1087,7 +1087,7 @@ void CSearch::StartSearching()
 	BOOL bMultipleFolders=FALSE;
 	for (int i=0; i<lstrlen(m_szBaseDirectory); i++)
 	{
-		if(m_szBaseDirectory[i] == '|')
+		if (m_szBaseDirectory[i]=='|')
 		{
 			bMultipleFolders=TRUE;
 			break;
@@ -1160,7 +1160,7 @@ void CSearch::SearchDirectoryInternal(const TCHAR *szSearchDirectory,std::list<s
 				{
 					if (m_bUseRegularExpressions)
 					{
-						if(std::tr1::regex_match(wfd.cFileName,m_rxPattern))
+						if (std::tr1::regex_match(wfd.cFileName,m_rxPattern))
 							bMatchFileName=true;
 					}
 					else

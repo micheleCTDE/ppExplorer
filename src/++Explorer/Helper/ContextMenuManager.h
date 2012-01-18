@@ -44,7 +44,7 @@ private:
 		UINT uEndID;
 	};
 
-	static const int	CONTEXT_MENU_SUBCLASS_ID = 1;
+	static const int	CONTEXT_MENU_SUBCLASS_ID=1;
 
 	/* Context menu handler registry entries. */
 	static const TCHAR CMH_DIRECTORY_BACKGROUND[];

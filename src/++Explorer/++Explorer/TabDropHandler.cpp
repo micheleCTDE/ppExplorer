@@ -25,27 +25,27 @@ BOOL	g_bTabDragTimerElapsed;
 HRESULT _stdcall Explorerplusplus::DragEnter(IDataObject *pDataObject,DWORD grfKeyState,
 																						 POINTL pt,DWORD *pdwEffect)
 {
-	m_iTabDragTab = m_iCurrTabNum;
-	g_bTabDragTimerElapsed = FALSE;
+	m_iTabDragTab=m_iCurrTabNum;
+	g_bTabDragTimerElapsed=FALSE;
 
 	std::list<FORMATETC> ftcList;
 	CDropHandler::GetDropFormats(ftcList);
 
-	BOOL bDataAccept = FALSE;
+	BOOL bDataAccept=FALSE;
 
 	// Check whether the drop source has the type of data that is needed for this drag operation
 	for each(auto ftc in ftcList)
 	{
-		if(pDataObject->QueryGetData(&ftc) == S_OK)
+		if (pDataObject->QueryGetData(&ftc)==S_OK)
 		{
-			bDataAccept = TRUE;
+			bDataAccept=TRUE;
 			break;
 		}
 	}
 
-	if(bDataAccept)
+	if (bDataAccept)
 	{
-		m_bDataAccept	= TRUE;
+		m_bDataAccept=TRUE;
 
 		GetSourceFileName(pDataObject);
 
@@ -54,36 +54,36 @@ HRESULT _stdcall Explorerplusplus::DragEnter(IDataObject *pDataObject,DWORD grfK
 		BOOL			bOnSameDrive;
 		int				iTab;
 
-		tchi.pt.x = pt.x;
-		tchi.pt.y = pt.y;
+		tchi.pt.x=pt.x;
+		tchi.pt.y=pt.y;
 		ScreenToClient(m_hTabCtrl,&tchi.pt);
-		iTab = TabCtrl_HitTest(m_hTabCtrl,&tchi);
+		iTab=TabCtrl_HitTest(m_hTabCtrl,&tchi);
 
-		if(iTab != -1)
+		if (iTab!=-1)
 		{
-			tcItem.mask = TCIF_PARAM;
+			tcItem.mask=TCIF_PARAM;
 			TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
 
-			bOnSameDrive = CheckItemLocations((int)tcItem.lParam);
+			bOnSameDrive=CheckItemLocations((int)tcItem.lParam);
 
-			*pdwEffect = DetermineCurrentDragEffect(grfKeyState,
+			*pdwEffect=DetermineCurrentDragEffect(grfKeyState,
 				*pdwEffect,m_bDataAccept,bOnSameDrive);
 		}
 		else
 		{
-			*pdwEffect = DROPEFFECT_NONE;
+			*pdwEffect=DROPEFFECT_NONE;
 		}
 	}
 	else
 	{
-		m_bDataAccept	= FALSE;
-		*pdwEffect		= DROPEFFECT_NONE;
+		m_bDataAccept=FALSE;
+		*pdwEffect=DROPEFFECT_NONE;
 	}
 
-	if(grfKeyState & MK_LBUTTON)
-		m_DragType = DRAG_TYPE_LEFTCLICK;
-	else if(grfKeyState & MK_RBUTTON)
-		m_DragType = DRAG_TYPE_RIGHTCLICK;
+	if (grfKeyState & MK_LBUTTON)
+		m_DragType=DRAG_TYPE_LEFTCLICK;
+	else if (grfKeyState & MK_RBUTTON)
+		m_DragType=DRAG_TYPE_RIGHTCLICK;
 
 	m_pDropTargetHelper->DragEnter(m_hTabCtrl,pDataObject,(POINT *)&pt,*pdwEffect);
 
@@ -96,36 +96,36 @@ HRESULT _stdcall Explorerplusplus::DragOver(DWORD grfKeyState,POINTL pt,DWORD *p
 	BOOL bOnSameDrive;
 	int iTab;
 
-	HitTestInfo.pt.x	= pt.x;
-	HitTestInfo.pt.y	= pt.y;
+	HitTestInfo.pt.x=pt.x;
+	HitTestInfo.pt.y=pt.y;
 
 	ScreenToClient(m_hTabCtrl,&HitTestInfo.pt);
 
-	iTab = TabCtrl_HitTest(m_hTabCtrl,&HitTestInfo);
+	iTab=TabCtrl_HitTest(m_hTabCtrl,&HitTestInfo);
 
-	if(iTab == -1)
+	if (iTab==-1)
 	{
-		*pdwEffect = DROPEFFECT_NONE;
+		*pdwEffect=DROPEFFECT_NONE;
 	}
 	else
 	{
 		TCITEM tcItem;
 
-		tcItem.mask	= TCIF_PARAM;
+		tcItem.mask=TCIF_PARAM;
 		TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
 
-		if(iTab != m_iCurrTabNum)
+		if (iTab!=m_iCurrTabNum)
 		{
 			/* Set a timer. If the mouse does not move outside this tab before the timer expires,
 			and the item is still been dragged, switch focus to this tab.
 			The timer will be set if the tab the item is currently above does not match the
 			tab it was above initially (when the timer was previously set). */
-			if(iTab != m_iTabDragTab)
+			if (iTab!=m_iTabDragTab)
 			{
 				SetTimer(m_hTabCtrl,TABDRAG_TIMER_ID,TABDRAG_TIMER_ELAPSED,TabDragTimerProc);
-				m_iTabDragTab = iTab;
+				m_iTabDragTab=iTab;
 			}
-			else if(g_bTabDragTimerElapsed)
+			else if (g_bTabDragTimerElapsed)
 			{
 				SelectTab(m_iCurrTabNum,true);
 				g_bTabDragTimerElapsed=FALSE;
@@ -134,20 +134,20 @@ HRESULT _stdcall Explorerplusplus::DragOver(DWORD grfKeyState,POINTL pt,DWORD *p
 		else
 		{
 			KillTimer(m_hTabCtrl,TABDRAG_TIMER_ID);
-			m_iTabDragTab = iTab;
+			m_iTabDragTab=iTab;
 		}
 
 		/* If the tab contains a virtual folder,
 		then files cannot be dropped. */
-		if(m_pShellBrowser[(int)tcItem.lParam]->m_bVirtualFolder)
+		if (m_pShellBrowser[(int)tcItem.lParam]->m_bVirtualFolder)
 		{
-			*pdwEffect = DROPEFFECT_NONE;
+			*pdwEffect=DROPEFFECT_NONE;
 		}
 		else
 		{
-			bOnSameDrive = CheckItemLocations((int)tcItem.lParam);
+			bOnSameDrive=CheckItemLocations((int)tcItem.lParam);
 
-			*pdwEffect = DetermineCurrentDragEffect(grfKeyState,
+			*pdwEffect=DetermineCurrentDragEffect(grfKeyState,
 				*pdwEffect,m_bDataAccept,bOnSameDrive);
 		}
 	}
@@ -163,28 +163,28 @@ void Explorerplusplus::GetSourceFileName(IDataObject *pDataObject)
 {
 	FORMATETC	ftc;
 	STGMEDIUM	stg;
-	DROPFILES	*pdf = NULL;
+	DROPFILES	*pdf=NULL;
 	HRESULT		hr;
 	int			nDroppedFiles;
 
-	ftc.cfFormat	= CF_HDROP;
-	ftc.ptd			= NULL;
-	ftc.dwAspect	= DVASPECT_CONTENT;
-	ftc.lindex		= -1;
-	ftc.tymed		= TYMED_HGLOBAL;
+	ftc.cfFormat=CF_HDROP;
+	ftc.ptd=NULL;
+	ftc.dwAspect=DVASPECT_CONTENT;
+	ftc.lindex=-1;
+	ftc.tymed=TYMED_HGLOBAL;
 
-	hr = pDataObject->GetData(&ftc,&stg);
+	hr=pDataObject->GetData(&ftc,&stg);
 
-	if(hr == S_OK)
+	if (hr==S_OK)
 	{
-		pdf = (DROPFILES *)GlobalLock(stg.hGlobal);
+		pdf=(DROPFILES *)GlobalLock(stg.hGlobal);
 
-		if(pdf != NULL)
+		if (pdf!=NULL)
 		{
 			/* Request a count of the number of files that have been dropped. */
-			nDroppedFiles = DragQueryFile((HDROP)pdf,0xFFFFFFFF,NULL,NULL);
+			nDroppedFiles=DragQueryFile((HDROP)pdf,0xFFFFFFFF,NULL,NULL);
 
-			if(nDroppedFiles >= 1)
+			if (nDroppedFiles>=1)
 			{
 				/* Determine the name of the first dropped file. */
 				DragQueryFile((HDROP)pdf,0,m_pszSource,
@@ -210,12 +210,12 @@ first file). */
 BOOL Explorerplusplus::CheckItemLocations(int iTabId)
 {
 	TCHAR			szDestDirectory[MAX_PATH];
-	BOOL			bOnSameDrive = FALSE;
+	BOOL			bOnSameDrive=FALSE;
 
 	m_pShellBrowser[iTabId]->QueryCurrentDirectory(SIZEOF_ARRAY(szDestDirectory),
 		szDestDirectory);
 
-	bOnSameDrive = PathIsSameRoot(szDestDirectory,m_pszSource);
+	bOnSameDrive=PathIsSameRoot(szDestDirectory,m_pszSource);
 
 	return bOnSameDrive;
 }
@@ -223,7 +223,7 @@ BOOL Explorerplusplus::CheckItemLocations(int iTabId)
 void CALLBACK TabDragTimerProc(HWND hwnd,UINT uMsg,
 UINT_PTR idEvent,DWORD dwTime)
 {
-	g_bTabDragTimerElapsed = TRUE;
+	g_bTabDragTimerElapsed=TRUE;
 }
 
 HRESULT _stdcall Explorerplusplus::DragLeave(void)
@@ -243,14 +243,14 @@ HRESULT _stdcall Explorerplusplus::Drop(IDataObject *pDataObject,DWORD grfKeySta
 
 	m_pDropTargetHelper->Drop(pDataObject,(POINT *)&pt,*pdwEffect);
 
-	tchi.pt.x = pt.x;
-	tchi.pt.y = pt.y;
+	tchi.pt.x=pt.x;
+	tchi.pt.y=pt.y;
 	ScreenToClient(m_hTabCtrl,&tchi.pt);
-	iTab = TabCtrl_HitTest(m_hTabCtrl,&tchi);
+	iTab=TabCtrl_HitTest(m_hTabCtrl,&tchi);
 
-	if(iTab != -1)
+	if (iTab!=-1)
 	{
-		tcItem.mask = TCIF_PARAM;
+		tcItem.mask=TCIF_PARAM;
 		TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
 
 		m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectory(SIZEOF_ARRAY(szDestDirectory),
@@ -261,9 +261,9 @@ HRESULT _stdcall Explorerplusplus::Drop(IDataObject *pDataObject,DWORD grfKeySta
 		return S_OK;
 	}
 	
-	if(m_bDataAccept)
+	if (m_bDataAccept)
 	{
-		CDropHandler *pDropHandler = CDropHandler::CreateNew();
+		CDropHandler *pDropHandler=CDropHandler::CreateNew();
 		pDropHandler->Drop(pDataObject,grfKeyState,pt,pdwEffect,m_hTabCtrl,
 						   m_DragType,szDestDirectory,NULL);
 		pDropHandler->Release();

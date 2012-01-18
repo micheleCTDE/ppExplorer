@@ -112,14 +112,14 @@ void Explorerplusplus::ApplyToolbarSettings(void)
 void Explorerplusplus::AdjustFolderPanePosition(void)
 {
 	RECT rc;
-	int IndentTop		= 0;
-	int IndentBottom	= 0;
+	int IndentTop=0;
+	int IndentBottom=0;
 	int height;
 
 	GetClientRect(m_hContainer,&rc);
-	height = GetRectHeight(&rc);
+	height=GetRectHeight(&rc);
 
-	if(m_hMainRebar)
+	if (m_hMainRebar)
 	{
 		RECT RebarRect;
 		GetWindowRect(m_hMainRebar,&RebarRect);
@@ -212,23 +212,23 @@ HRESULT Explorerplusplus::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 
 HRESULT Explorerplusplus::TestListViewSelectionAttributes(SFGAOF *pItemAttributes)
 {
-	LPITEMIDLIST	pidlDirectory = NULL;
-	LPITEMIDLIST	ridl = NULL;
-	LPITEMIDLIST	pidlComplete = NULL;
-	HRESULT			hr = E_FAIL;
+	LPITEMIDLIST	pidlDirectory=NULL;
+	LPITEMIDLIST	ridl=NULL;
+	LPITEMIDLIST	pidlComplete=NULL;
+	HRESULT			hr=E_FAIL;
 	int				iSelected;
 
-	iSelected = ListView_GetNextItem(m_hActiveListView,-1,LVNI_SELECTED);
+	iSelected=ListView_GetNextItem(m_hActiveListView,-1,LVNI_SELECTED);
 
-	if(iSelected != -1)
+	if (iSelected!=-1)
 	{
-		pidlDirectory = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+		pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 
-		ridl = m_pActiveShellBrowser->QueryItemRelativeIdl(iSelected);
+		ridl=m_pActiveShellBrowser->QueryItemRelativeIdl(iSelected);
 
-		pidlComplete = ILCombine(pidlDirectory,ridl);
+		pidlComplete=ILCombine(pidlDirectory,ridl);
 
-		hr = GetItemAttributes(pidlComplete,pItemAttributes);
+		hr=GetItemAttributes(pidlComplete,pItemAttributes);
 
 		CoTaskMemFree(pidlComplete);
 		CoTaskMemFree(ridl);
@@ -241,16 +241,16 @@ HRESULT Explorerplusplus::TestListViewSelectionAttributes(SFGAOF *pItemAttribute
 HRESULT Explorerplusplus::TestTreeViewSelectionAttributes(SFGAOF *pItemAttributes)
 {
 	HTREEITEM		hItem;
-	LPITEMIDLIST	pidl = NULL;
-	HRESULT			hr = E_FAIL;
+	LPITEMIDLIST	pidl=NULL;
+	HRESULT			hr=E_FAIL;
 
-	hItem = TreeView_GetSelection(m_hTreeView);
+	hItem=TreeView_GetSelection(m_hTreeView);
 
-	if(hItem != NULL)
+	if (hItem!=NULL)
 	{
-		pidl = m_pMyTreeView->BuildPath(hItem);
+		pidl=m_pMyTreeView->BuildPath(hItem);
 
-		hr = GetItemAttributes(pidl,pItemAttributes);
+		hr=GetItemAttributes(pidl,pItemAttributes);
 
 		CoTaskMemFree(pidl);
 	}
@@ -355,7 +355,7 @@ bool Explorerplusplus::AreAllSelectedFilesReal(void)
 	int iItem=-1;
 	while ((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
 	{
-		if(!m_pActiveShellBrowser->IsFileReal(iItem))
+		if (!m_pActiveShellBrowser->IsFileReal(iItem))
 			return false;
 	}
 

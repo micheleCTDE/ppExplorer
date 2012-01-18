@@ -556,25 +556,25 @@ void Explorerplusplus::SaveWindowPositionToXML(MSXML2::IXMLDOMDocument *pXMLDom,
 
 void Explorerplusplus::LoadApplicationToolbarFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 {
-	if(!pXMLDom)
+	if (!pXMLDom)
 		return;
 
-	MSXML2::IXMLDOMNodeList	*pNodes = NULL;
+	MSXML2::IXMLDOMNodeList	*pNodes=NULL;
 	pXMLDom->selectNodes(_T("//ApplicationToolbar/*"),&pNodes);
-	if(!pNodes)
+	if (!pNodes)
 		return;
 
 	long lNodeNum;
 	pNodes->get_length(&lNodeNum);
 	for (int j=0; j<lNodeNum; j++)
 	{
-		MSXML2::IXMLDOMNode *pNode = NULL;
+		MSXML2::IXMLDOMNode *pNode=NULL;
 		pNodes->get_item(j, &pNode);
 		if (pNode)
 		{
-			MSXML2::IXMLDOMNamedNodeMap	*am = NULL;
+			MSXML2::IXMLDOMNamedNodeMap	*am=NULL;
 			pNode->get_attributes(&am);
-			if(am)
+			if (am)
 			{
 				long nAttributeNodes;
 				am->get_length(&nAttributeNodes);
@@ -592,22 +592,22 @@ void Explorerplusplus::LoadApplicationToolbarFromXML(MSXML2::IXMLDOMDocument *pX
 						BSTR bAttribValue;
 						pAttribNode->get_nodeName(&bAttribName);
 						pAttribNode->get_text(&bAttribValue);
-						if(lstrcmpi(bAttribName,L"Name")==0)
+						if (lstrcmpi(bAttribName,L"Name")==0)
 						{
 							StringCchCopy(szName,SIZEOF_ARRAY(szName),bAttribValue);
 							bName=true;
 						}
-						else if(lstrcmpi(bAttribName,L"Command")==0)
+						else if (lstrcmpi(bAttribName,L"Command")==0)
 						{
 							StringCchCopy(szCommand,SIZEOF_ARRAY(szCommand),bAttribValue);
 							bCommand=true;
 						}
-						else if(lstrcmpi(bAttribName,L"Parameters")==0)
+						else if (lstrcmpi(bAttribName,L"Parameters")==0)
 						{
 							StringCchCopy(szParameters,SIZEOF_ARRAY(szParameters),bAttribValue);
 							bParameters=true;
 						}
-						else if(lstrcmpi(bAttribName,L"ShowNameOnToolbar")==0)
+						else if (lstrcmpi(bAttribName,L"ShowNameOnToolbar")==0)
 							bShowNameOnToolbar=(lstrcmp(bAttribValue,_T("1"))==0);
 						ReleasePointer<MSXML2::IXMLDOMNode>(pAttribNode);
 					}
@@ -891,7 +891,7 @@ void Explorerplusplus::SaveToolbarInformationToXML(MSXML2::IXMLDOMDocument *pXML
 
 void Explorerplusplus::LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 {
-	if(!pXMLDom)
+	if (!pXMLDom)
 		return;
 
 	MSXML2::IXMLDOMNodeList	*pNodes;
@@ -926,19 +926,19 @@ void Explorerplusplus::LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 						CSearchDialog::GetClassInstance().LoadXMLSettings(pNode);
 					else if (lstrcmpi(bNodeValue,_T("Filter"))==0)
 						CFilterDialog::GetClassInstance().LoadXMLSettings(pNode);
-					else if(lstrcmpi(bNodeValue,_T("SplitFile"))==0)
+					else if (lstrcmpi(bNodeValue,_T("SplitFile"))==0)
 						CSplitFileDialog::GetClassInstance().LoadXMLSettings(pNode);
-					else if(lstrcmpi(bNodeValue,_T("MergeFiles")) == 0)
+					else if (lstrcmpi(bNodeValue,_T("MergeFiles"))==0)
 						CMergeFilesDialog::GetClassInstance().LoadXMLSettings(pNode);
-					else if(lstrcmpi(bNodeValue,_T("MassRename")) == 0)
+					else if (lstrcmpi(bNodeValue,_T("MassRename"))==0)
 						CMassRenameDialog::GetClassInstance().LoadXMLSettings(pNode);
-					else if(lstrcmpi(bNodeValue,_T("ColorRules")) == 0)
+					else if (lstrcmpi(bNodeValue,_T("ColorRules"))==0)
 						CColorRuleDialog::GetClassInstance().LoadXMLSettings(pNode);
-					else if(lstrcmpi(bNodeValue,_T("CustomizeColors")) == 0)
+					else if (lstrcmpi(bNodeValue,_T("CustomizeColors"))==0)
 						CCustomizeColorsDialog::GetClassInstance().LoadXMLSettings(pNode);
-					else if(lstrcmpi(bNodeValue,_T("DestroyFiles")) == 0)
+					else if (lstrcmpi(bNodeValue,_T("DestroyFiles"))==0)
 						CDestroyFilesDialog::GetClassInstance().LoadXMLSettings(pNode);
-					else if(lstrcmpi(bNodeValue,_T("SetFileAttributes")) == 0)
+					else if (lstrcmpi(bNodeValue,_T("SetFileAttributes"))==0)
 						CSetFileAttributesDialog::GetClassInstance().LoadXMLSettings(pNode);
 				}
 				ReleasePointer<MSXML2::IXMLDOMNamedNodeMap>(am);
@@ -974,7 +974,7 @@ Explorerplusplus::CLoadSaveXML::CLoadSaveXML(Explorerplusplus *pContainer,BOOL b
 {
 	m_pContainer=pContainer;
 	m_bLoad=bLoad;
-	if(bLoad)
+	if (bLoad)
 		InitializeLoadEnvironment();		// Load the configuration file
 	else
 		InitializeSaveEnvironment();		// Initialize the save environment
@@ -1011,7 +1011,7 @@ void Explorerplusplus::CLoadSaveXML::InitializeLoadEnvironment()
 void Explorerplusplus::CLoadSaveXML::InitializeSaveEnvironment()
 {
 	m_pXMLDom=NXMLSettings::DomFromCOM();
-	if(!m_pXMLDom)
+	if (!m_pXMLDom)
 		return;
 
 	MSXML2::IXMLDOMProcessingInstruction	*pi;
@@ -1182,7 +1182,7 @@ bool LoadWindowPositionFromXML(WINDOWPLACEMENT *pwndpl)
 					pwndpl->rcNormalPosition.top=_wtoi(bAttribVal);
 				else if (lstrcmp(bAttribName,_T("NormalPositionRight"))==0)
 					pwndpl->rcNormalPosition.right=_wtoi(bAttribVal);
-				else if(lstrcmp(bAttribName,_T("NormalPositionBottom"))==0)
+				else if (lstrcmp(bAttribName,_T("NormalPositionBottom"))==0)
 					pwndpl->rcNormalPosition.bottom=_wtoi(bAttribVal);
 
 				ReleasePointer<MSXML2::IXMLDOMNode>(pAttribNode);

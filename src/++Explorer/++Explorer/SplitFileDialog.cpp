@@ -402,7 +402,7 @@ void CSplitFileOperation::SplitFileInternal(HANDLE hInputFile,const LARGE_INTEGE
 		lRunningSplitSize.QuadPart+=dwNumberOfBytesRead;
 		nSplitsMade++;
 		EnterCriticalSection(&m_csStop);
-		if(m_bStopSplitting)
+		if (m_bStopSplitting)
 			bStop=true;
 		LeaveCriticalSection(&m_csStop);
 	}
@@ -447,6 +447,6 @@ void CSplitFileDialog::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
 {
 	if (lstrcmpi(bstrName,REG_SPLITFILE_SIZE)==0)
 		m_strSplitSize=_bstr_t(bstrValue);
-	else if(lstrcmpi(bstrName,REG_SPLITFILE_SIZEGROUP)==0)
+	else if (lstrcmpi(bstrName,REG_SPLITFILE_SIZEGROUP)==0)
 		m_strSplitGroup=_bstr_t(bstrValue);
 }

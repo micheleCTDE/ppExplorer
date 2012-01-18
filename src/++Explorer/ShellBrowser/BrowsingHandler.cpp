@@ -49,11 +49,11 @@ HRESULT CShellBrowser::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 	ListView_DeleteAllItems(m_hListView);
 
 	/* Window updates needs these to be set. */
-	m_NumFilesSelected		= 0;
-	m_NumFoldersSelected	= 0;
+	m_NumFilesSelected=0;
+	m_NumFoldersSelected=0;
 
-	m_ulTotalDirSize.QuadPart = 0;
-	m_ulFileSelectionSize.QuadPart = 0;
+	m_ulTotalDirSize.QuadPart=0;
+	m_ulFileSelectionSize.QuadPart=0;
 
 	SetActiveColumnSet();
 	SetCurrentViewModeInternal(m_ViewMode);
@@ -67,7 +67,7 @@ HRESULT CShellBrowser::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 	/* Allow the listview to redraw itself once again. */
 	SendMessage(m_hListView,WM_SETREDRAW,(WPARAM)TRUE,(LPARAM)NULL);
 
-	m_bFolderVisited = TRUE;
+	m_bFolderVisited=TRUE;
 	SetCursor(LoadCursor(NULL,IDC_ARROW));
 	m_iUniqueFolderIndex++;
 	return S_OK;
@@ -78,21 +78,21 @@ void CShellBrowser::InsertAwaitingItems()
 	LVITEM lv;
 	ULARGE_INTEGER ulFileSize;
 	unsigned int nPrevItems;
-	int nAdded = 0;
+	int nAdded=0;
 	int iItemIndex;
 
-	nPrevItems = ListView_GetItemCount(m_hListView);
+	nPrevItems=ListView_GetItemCount(m_hListView);
 
-	m_nAwaitingAdd = (int)m_AwaitingAddList.size();
+	m_nAwaitingAdd=(int)m_AwaitingAddList.size();
 
-	if((nPrevItems + m_nAwaitingAdd) == 0)
+	if ((nPrevItems + m_nAwaitingAdd)==0)
 	{
 		if (m_bApplyFilter)
 			SendMessage(m_hOwner,WM_USER_FILTERINGAPPLIED,m_ID,TRUE);
 		else
 			SendMessage(m_hOwner,WM_USER_FOLDEREMPTY,m_ID,TRUE);
 
-		m_nTotalItems = 0;
+		m_nTotalItems=0;
 
 		return;
 	}
@@ -105,52 +105,52 @@ void CShellBrowser::InsertAwaitingItems()
 	lv.mask=LVIF_TEXT|LVIF_IMAGE|LVIF_PARAM;
 	lv.iSubItem=0;
 
-	if(m_bAutoArrange)
+	if (m_bAutoArrange)
 		NListView::SetAutoArrange(m_hListView,FALSE);
 
-	for(auto itr = m_AwaitingAddList.begin();itr != m_AwaitingAddList.end();itr++)
+	for (auto itr=m_AwaitingAddList.begin(); itr!=m_AwaitingAddList.end(); itr++)
 	{
 		if (!FileToBeFiltered(itr->iItemInternal))
 		{
-			lv.iItem	= itr->iItem;
-			lv.pszText	= m_pExtraItemInfo[itr->iItemInternal].szDisplayName;
-			lv.iImage	= I_IMAGECALLBACK;
-			lv.lParam	= itr->iItemInternal;
+			lv.iItem=itr->iItem;
+			lv.pszText=m_pExtraItemInfo[itr->iItemInternal].szDisplayName;
+			lv.iImage=I_IMAGECALLBACK;
+			lv.lParam=itr->iItemInternal;
 
 			/* Insert the item into the list view control. */
-			iItemIndex = ListView_InsertItem(m_hListView,&lv);
+			iItemIndex=ListView_InsertItem(m_hListView,&lv);
 
-			if(itr->bPosition && m_ViewMode != VM_DETAILS)
+			if (itr->bPosition && m_ViewMode!=VM_DETAILS)
 			{
 				POINT ptItem;
 
-				if(itr->iAfter != -1)
+				if (itr->iAfter!=-1)
 				{
 					ListView_GetItemPosition(m_hListView,itr->iAfter,&ptItem);
 				}
 				else
 				{
-					ptItem.x = 0;
-					ptItem.y = 0;
+					ptItem.x=0;
+					ptItem.y=0;
 				}
 
 				/* The item will end up in the position AFTER iAfter. */
 				ListView_SetItemPosition32(m_hListView,iItemIndex,ptItem.x,ptItem.y);
 			}
 
-			if(m_ViewMode == VM_TILES)
+			if (m_ViewMode==VM_TILES)
 			{
 				SetTileViewItemInfo(iItemIndex,itr->iItemInternal);
 			}
 
-			if(m_bNewItemCreated)
+			if (m_bNewItemCreated)
 			{
-				LPITEMIDLIST pidlComplete = NULL;
+				LPITEMIDLIST pidlComplete=NULL;
 
-				pidlComplete = ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)itr->iItemInternal].pridl);
+				pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)itr->iItemInternal].pridl);
 
-				if(CompareIdls(pidlComplete,m_pidlNewItem))
-					m_bNewItemCreated = FALSE;
+				if (CompareIdls(pidlComplete,m_pidlNewItem))
+					m_bNewItemCreated=FALSE;
 				else
 				{
 					/* In case a new folder is created on the desktop, the CompareIDs
@@ -167,11 +167,11 @@ void CShellBrowser::InsertAwaitingItems()
 					GetDisplayName((LPITEMIDLIST)pidlComplete, szPath1, SHGDN_FORPARSING);
 					GetDisplayName((LPITEMIDLIST)m_pidlNewItem, szPath2, SHGDN_FORPARSING);
 
-					if(wcscmp(szPath1,szPath2)==0 && IsDesktopSubChild(szPath1))
-						m_bNewItemCreated = FALSE;
+					if (wcscmp(szPath1,szPath2)==0 && IsDesktopSubChild(szPath1))
+						m_bNewItemCreated=FALSE;
 				}
 
-				m_iIndexNewItem = iItemIndex;
+				m_iIndexNewItem=iItemIndex;
 
 				CoTaskMemFree(pidlComplete);
 			}
@@ -186,15 +186,15 @@ void CShellBrowser::InsertAwaitingItems()
 			m_FilteredItemsList.push_back(itr->iItemInternal);
 	}
 
-	if(m_bAutoArrange)
+	if (m_bAutoArrange)
 		NListView::SetAutoArrange(m_hListView,TRUE);
 
-	m_nTotalItems = nPrevItems + nAdded;
+	m_nTotalItems=nPrevItems + nAdded;
 
 	if (m_ViewMode==VM_DETAILS)
 	{
 		TCHAR szDrive[MAX_PATH];
-		BOOL bNetworkRemovable = FALSE;
+		BOOL bNetworkRemovable=FALSE;
 
 		this->AddRef();
 		QueueUserAPC(SetAllColumnDataAPC,m_hThread,(ULONG_PTR)this);
@@ -202,17 +202,17 @@ void CShellBrowser::InsertAwaitingItems()
 		StringCchCopy(szDrive,SIZEOF_ARRAY(szDrive),m_CurDir);
 		PathStripToRoot(szDrive);
 
-		if(GetDriveType(szDrive) == DRIVE_REMOVABLE ||
-			GetDriveType(szDrive) == DRIVE_REMOTE)
+		if (GetDriveType(szDrive)==DRIVE_REMOVABLE ||
+			GetDriveType(szDrive)==DRIVE_REMOTE)
 		{
-			bNetworkRemovable = TRUE;
+			bNetworkRemovable=TRUE;
 		}
 	}
 
 	PositionDroppedItems();
 
 	m_AwaitingAddList.clear();
-	m_nAwaitingAdd = 0;
+	m_nAwaitingAdd=0;
 }
 
 bool CShellBrowser::FileToBeFiltered(int iItemInternal) const
@@ -240,19 +240,19 @@ void CShellBrowser::RemoveItem(int iItemInternal)
 	int				iItem;
 	int				nItems;
 
-	if(iItemInternal == -1)
+	if (iItemInternal==-1)
 		return;
 
 	CoTaskMemFree(m_pExtraItemInfo[iItemInternal].pridl);
 
 	/* Is this item a folder? */
-	bFolder = (m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ==
+	bFolder=(m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ==
 	FILE_ATTRIBUTE_DIRECTORY;
 
 	/* Take the file size of the removed file away from the total
 	directory size. */
-	ulFileSize.LowPart = m_pwfdFiles[iItemInternal].nFileSizeLow;
-	ulFileSize.HighPart = m_pwfdFiles[iItemInternal].nFileSizeHigh;
+	ulFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
+	ulFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
 
 	m_ulTotalDirSize.QuadPart -= ulFileSize.QuadPart;
 
@@ -260,11 +260,11 @@ void CShellBrowser::RemoveItem(int iItemInternal)
 	Could use filename, providing removed
 	items are always deleted before new
 	items are inserted. */
-	lvfi.flags	= LVFI_PARAM;
-	lvfi.lParam	= iItemInternal;
-	iItem = ListView_FindItem(m_hListView,-1,&lvfi);
+	lvfi.flags=LVFI_PARAM;
+	lvfi.lParam=iItemInternal;
+	iItem=ListView_FindItem(m_hListView,-1,&lvfi);
 	
-	if(iItem != -1)
+	if (iItem!=-1)
 	{
 		/* Remove the item from the listview. */
 		ListView_DeleteItem(m_hListView,iItem);
@@ -273,9 +273,9 @@ void CShellBrowser::RemoveItem(int iItemInternal)
 	/* Invalidate the items internal data.
 	This will mark it as free, so that it
 	can be used by another item. */
-	m_pItemMap[iItemInternal] = 0;
+	m_pItemMap[iItemInternal]=0;
 
-	nItems = ListView_GetItemCount(m_hListView);
+	nItems=ListView_GetItemCount(m_hListView);
 
 	m_nTotalItems--;
 
@@ -336,20 +336,20 @@ int CShellBrowser::BrowseVirtualFolder(TCHAR *szParsingName)
 
 int CShellBrowser::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 {
-	IShellFolder	*pDesktopFolder = NULL;
-	IShellFolder	*pShellFolder = NULL;
-	IEnumIDList		*pEnumIDList = NULL;
-	LPITEMIDLIST	rgelt = NULL;
+	IShellFolder	*pDesktopFolder=NULL;
+	IShellFolder	*pShellFolder=NULL;
+	IEnumIDList		*pEnumIDList=NULL;
+	LPITEMIDLIST	rgelt=NULL;
 	STRRET			str;
 	SHCONTF			EnumFlags;
 	TCHAR			szFileName[MAX_PATH];
 	ULONG			uFetched;
 	HRESULT			hr;
-	int				nItems = 0;
+	int				nItems=0;
 
 	DetermineFolderVirtual(pidlDirectory);
 
-	hr = SHGetDesktopFolder(&pDesktopFolder);
+	hr=SHGetDesktopFolder(&pDesktopFolder);
 
 	if (SUCCEEDED(hr))
 	{
@@ -358,19 +358,19 @@ int CShellBrowser::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 		else
 			hr=pDesktopFolder->BindToObject(pidlDirectory,NULL,IID_IShellFolder,(LPVOID *)&pShellFolder);
 
-		m_pidlDirectory = ILClone(pidlDirectory);
+		m_pidlDirectory=ILClone(pidlDirectory);
 
-		if(SUCCEEDED(hr))
+		if (SUCCEEDED(hr))
 		{
-			EnumFlags = SHCONTF_FOLDERS|SHCONTF_NONFOLDERS|SHCONTF_INCLUDEHIDDEN;
-			hr = pShellFolder->EnumObjects(m_hOwner,EnumFlags,&pEnumIDList);
+			EnumFlags=SHCONTF_FOLDERS|SHCONTF_NONFOLDERS|SHCONTF_INCLUDEHIDDEN;
+			hr=pShellFolder->EnumObjects(m_hOwner,EnumFlags,&pEnumIDList);
 
-			if(SUCCEEDED(hr) && pEnumIDList != NULL)
+			if (SUCCEEDED(hr) && pEnumIDList!=NULL)
 			{
-				uFetched = 1;
-				while(pEnumIDList->Next(1,&rgelt,&uFetched) == S_OK && (uFetched == 1))
+				uFetched=1;
+				while(pEnumIDList->Next(1,&rgelt,&uFetched)==S_OK && (uFetched==1))
 				{
-					ULONG uAttributes = SFGAO_FOLDER;
+					ULONG uAttributes=SFGAO_FOLDER;
 
 					pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&rgelt,&uAttributes);
 
@@ -381,17 +381,17 @@ int CShellBrowser::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 					Also use only SHGDN_INFOLDER if this item is a folder. This is to ensure
 					that specific folders in Windows 7 (those under C:\Users\Username) appear
 					correctly. */
-					if(m_bVirtualFolder || (uAttributes & SFGAO_FOLDER))
-						hr = pShellFolder->GetDisplayNameOf(rgelt,SHGDN_INFOLDER,&str);
+					if (m_bVirtualFolder || (uAttributes & SFGAO_FOLDER))
+						hr=pShellFolder->GetDisplayNameOf(rgelt,SHGDN_INFOLDER,&str);
 					else
-						hr = pShellFolder->GetDisplayNameOf(rgelt,SHGDN_INFOLDER|SHGDN_FORPARSING,&str);
+						hr=pShellFolder->GetDisplayNameOf(rgelt,SHGDN_INFOLDER|SHGDN_FORPARSING,&str);
 
 					/* If we are browsing the desktop folder, do not add the item
 					"::{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}" which is the control panel,
 					since it is already added as "Control panel" */
 					if (!(IsNamespaceRoot(pidlDirectory) && !lstrcmp(str.pOleStr,_T("::{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}"))) )
 					{
-						if(SUCCEEDED(hr))
+						if (SUCCEEDED(hr))
 						{
 							StrRetToBuf(&str,rgelt,szFileName,MAX_PATH);
 
@@ -427,14 +427,14 @@ HRESULT CShellBrowser::AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition
 {
 	AwaitingAdd_t	AwaitingAdd;
 
-	if(iItemIndex == -1)
-		AwaitingAdd.iItem = m_nTotalItems + m_nAwaitingAdd - 1;
+	if (iItemIndex==-1)
+		AwaitingAdd.iItem=m_nTotalItems + m_nAwaitingAdd - 1;
 	else
-		AwaitingAdd.iItem = iItemIndex;
+		AwaitingAdd.iItem=iItemIndex;
 
-	AwaitingAdd.iItemInternal = iItemId;
-	AwaitingAdd.bPosition = bPosition;
-	AwaitingAdd.iAfter = iItemIndex - 1;
+	AwaitingAdd.iItemInternal=iItemId;
+	AwaitingAdd.bPosition=bPosition;
+	AwaitingAdd.iAfter=iItemIndex - 1;
 
 	m_AwaitingAddList.push_back(AwaitingAdd);
 	m_pColumnInfoList.push_back(AwaitingAdd.iItem);
@@ -446,45 +446,45 @@ HRESULT CShellBrowser::AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition
 int CShellBrowser::SetItemInformation(LPITEMIDLIST pidlDirectory,
 LPITEMIDLIST pidlRelative,TCHAR *szFileName)
 {
-	LPITEMIDLIST	pidlItem = NULL;
+	LPITEMIDLIST	pidlItem=NULL;
 	HANDLE			hFirstFile;
 	TCHAR			szPath[MAX_PATH];
 	int				uItemId;
 
 	m_nAwaitingAdd++;
 
-	if((m_nTotalItems + m_nAwaitingAdd) > (m_iCurrentAllocation - 1))
+	if ((m_nTotalItems + m_nAwaitingAdd)>(m_iCurrentAllocation - 1))
 	{
-		int PrevSize = m_iCurrentAllocation;
+		int PrevSize=m_iCurrentAllocation;
 
-		if(m_iCurrentAllocation > MEM_ALLOCATION_LEVEL_MEDIUM)
+		if (m_iCurrentAllocation>MEM_ALLOCATION_LEVEL_MEDIUM)
 			m_iCurrentAllocation += MEM_ALLOCATION_LEVEL_MEDIUM;
-		else if(m_iCurrentAllocation > MEM_ALLOCATION_LEVEL_LOW)
+		else if (m_iCurrentAllocation>MEM_ALLOCATION_LEVEL_LOW)
 			m_iCurrentAllocation += MEM_ALLOCATION_LEVEL_LOW;
 		else
 			m_iCurrentAllocation += DEFAULT_MEM_ALLOC;
 
-		m_pwfdFiles = (WIN32_FIND_DATA *)realloc(m_pwfdFiles,
+		m_pwfdFiles=(WIN32_FIND_DATA *)realloc(m_pwfdFiles,
 			m_iCurrentAllocation * (sizeof(WIN32_FIND_DATA)));
 
-		m_pExtraItemInfo = (CItemObject *)realloc(m_pExtraItemInfo,
+		m_pExtraItemInfo=(CItemObject *)realloc(m_pExtraItemInfo,
 			m_iCurrentAllocation * sizeof(CItemObject));
 
-		m_pItemMap = (int *)realloc(m_pItemMap,m_iCurrentAllocation * sizeof(int));
+		m_pItemMap=(int *)realloc(m_pItemMap,m_iCurrentAllocation * sizeof(int));
 
 		InitializeItemMap(PrevSize,m_iCurrentAllocation);
 
-		if(m_pwfdFiles == NULL || m_pExtraItemInfo == NULL)
+		if (m_pwfdFiles==NULL || m_pExtraItemInfo==NULL)
 			return E_OUTOFMEMORY;
 	}
 
-	uItemId = GenerateUniqueItemId();
+	uItemId=GenerateUniqueItemId();
 
 	m_pExtraItemInfo[uItemId].pridl=ILClone(pidlRelative);
 	m_pExtraItemInfo[uItemId].bIconRetrieved=FALSE;
 	StringCchCopy(m_pExtraItemInfo[uItemId].szDisplayName,MAX_PATH,szFileName);
 
-	pidlItem = ILCombine(pidlDirectory,pidlRelative);
+	pidlItem=ILCombine(pidlDirectory,pidlRelative);
 
 	SHGetPathFromIDList(pidlItem,szPath);
 
@@ -492,37 +492,37 @@ LPITEMIDLIST pidlRelative,TCHAR *szFileName)
 
 	/* DO NOT call FindFirstFile() on root drives (especially
 	floppy drives). Doing so may cause a delay of up to a few seconds. */
-	if(!PathIsRoot(szPath))
+	if (!PathIsRoot(szPath))
 	{
-		m_pExtraItemInfo[uItemId].bDrive = FALSE;
-		hFirstFile = FindFirstFile(szPath,&m_pwfdFiles[uItemId]);
+		m_pExtraItemInfo[uItemId].bDrive=FALSE;
+		hFirstFile=FindFirstFile(szPath,&m_pwfdFiles[uItemId]);
 	}
 	else
 	{
-		m_pExtraItemInfo[uItemId].bDrive = TRUE;
+		m_pExtraItemInfo[uItemId].bDrive=TRUE;
 		StringCchCopy(m_pExtraItemInfo[uItemId].szDrive,
 			SIZEOF_ARRAY(m_pExtraItemInfo[uItemId].szDrive),
 			szPath);
 
-		hFirstFile = INVALID_HANDLE_VALUE;
+		hFirstFile=INVALID_HANDLE_VALUE;
 	}
 
 	/* Need to use this, since may be in a virtual folder
 	(such as the recycle bin), but items still exist. */
-	if(hFirstFile != INVALID_HANDLE_VALUE)
+	if (hFirstFile!=INVALID_HANDLE_VALUE)
 	{
-		m_pExtraItemInfo[uItemId].bReal = TRUE;
+		m_pExtraItemInfo[uItemId].bReal=TRUE;
 		FindClose(hFirstFile);
 	}
 	else
 	{
 		StringCchCopy(m_pwfdFiles[uItemId].cFileName,
 			sizeof(m_pwfdFiles[uItemId].cFileName)/sizeof(m_pwfdFiles[uItemId].cFileName[0]),szFileName);
-		m_pwfdFiles[uItemId].nFileSizeLow			= 0;
-		m_pwfdFiles[uItemId].nFileSizeHigh			= 0;
-		m_pwfdFiles[uItemId].dwFileAttributes		= FILE_ATTRIBUTE_DIRECTORY;
+		m_pwfdFiles[uItemId].nFileSizeLow=0;
+		m_pwfdFiles[uItemId].nFileSizeHigh=0;
+		m_pwfdFiles[uItemId].dwFileAttributes=FILE_ATTRIBUTE_DIRECTORY;
 
-		m_pExtraItemInfo[uItemId].bReal = FALSE;
+		m_pExtraItemInfo[uItemId].bReal=FALSE;
 	}
 
 	return uItemId;

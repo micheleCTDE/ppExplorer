@@ -7,7 +7,7 @@ int g_iFolderSelected;
 
 INT_PTR CALLBACK BookmarkTabDlgProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
-	static Explorerplusplus *pContainer = NULL;
+	static Explorerplusplus *pContainer=NULL;
 
 	switch(uMsg)
 	{
@@ -15,9 +15,9 @@ INT_PTR CALLBACK BookmarkTabDlgProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM
 			{
 				AddBookmarkInfo_t *pabi;
 
-				pabi = (AddBookmarkInfo_t *)lParam;
+				pabi=(AddBookmarkInfo_t *)lParam;
 
-				pContainer = (Explorerplusplus *)pabi->pContainer;
+				pContainer=(Explorerplusplus *)pabi->pContainer;
 			}
 			break;
 	}
@@ -62,7 +62,7 @@ INT_PTR CALLBACK Explorerplusplus::BookmarkTabDlgProc(HWND hDlg,UINT uMsg,WPARAM
 
 void Explorerplusplus::OnAddBookmarkInit(HWND hDlg,LPARAM lParam)
 {
-	AddBookmarkInfo_t	*pabi = NULL;
+	AddBookmarkInfo_t	*pabi=NULL;
 	Bookmark_t			ParentBookmark;
 	TCHAR				szTabTitle[MAX_PATH];
 	TCHAR				szDirectory[MAX_PATH];
@@ -72,15 +72,15 @@ void Explorerplusplus::OnAddBookmarkInit(HWND hDlg,LPARAM lParam)
 	DWORD				dwParsingFlags;
 	int					iParentBookmark;
 
-	pabi = (AddBookmarkInfo_t *)lParam;
+	pabi=(AddBookmarkInfo_t *)lParam;
 
-	hName = GetDlgItem(hDlg,IDC_BOOKMARK_NAME);
-	hLocation = GetDlgItem(hDlg,IDC_BOOKMARK_LOCATION);
-	hCreateIn = GetDlgItem(hDlg,IDC_BOOKMARK_CREATEIN);
+	hName=GetDlgItem(hDlg,IDC_BOOKMARK_NAME);
+	hLocation=GetDlgItem(hDlg,IDC_BOOKMARK_LOCATION);
+	hCreateIn=GetDlgItem(hDlg,IDC_BOOKMARK_CREATEIN);
 
 	/* No text will be set if a directory to bookmark
 	has not been specified. */
-	if(pabi->pidlDirectory != NULL)
+	if (pabi->pidlDirectory!=NULL)
 	{
 		/* Use the in-folder name of the directory as
 		the bookmarks name. */
@@ -91,10 +91,10 @@ void Explorerplusplus::OnAddBookmarkInit(HWND hDlg,LPARAM lParam)
 
 		/* Don't show full paths for virtual folders (as only the folders
 		GUID will be shown). */
-		if(!m_pActiveShellBrowser->m_bVirtualFolder)
-			dwParsingFlags = SHGDN_FORPARSING;
+		if (!m_pActiveShellBrowser->m_bVirtualFolder)
+			dwParsingFlags=SHGDN_FORPARSING;
 		else
-			dwParsingFlags = SHGDN_NORMAL;
+			dwParsingFlags=SHGDN_NORMAL;
 
 		GetDisplayName(pabi->pidlDirectory,szDirectory,dwParsingFlags);
 
@@ -106,8 +106,8 @@ void Explorerplusplus::OnAddBookmarkInit(HWND hDlg,LPARAM lParam)
 	HIMAGELIST		himl;
 	HBITMAP			hb;
 
-	himl = ImageList_Create(16,16,ILC_COLOR32 | ILC_MASK,0,1);
-	hb = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
+	himl=ImageList_Create(16,16,ILC_COLOR32 | ILC_MASK,0,1);
+	hb=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(himl,hb,NULL);
 	DeleteObject(hb);
 	SendMessage(hCreateIn,CBEM_SETIMAGELIST,0,(LPARAM)himl);
@@ -117,16 +117,16 @@ void Explorerplusplus::OnAddBookmarkInit(HWND hDlg,LPARAM lParam)
 
 	InsertFolderItemsIntoComboBox(hCreateIn,&ParentBookmark);
 
-	if(pabi->pParentBookmark != NULL)
-		iParentBookmark = LocateBookmarkInComboBox(hCreateIn,pabi->pParentBookmark);
+	if (pabi->pParentBookmark!=NULL)
+		iParentBookmark=LocateBookmarkInComboBox(hCreateIn,pabi->pParentBookmark);
 	else
-		iParentBookmark = 0;
+		iParentBookmark=0;
 
 	// Now, select the parent bookmark from the list
 	SendMessage(hCreateIn,CB_SETCURSEL,iParentBookmark,0);
 	SetFocus(hName);
 
-	if(m_bAddBookmarkDlgStateSaved)
+	if (m_bAddBookmarkDlgStateSaved)
 	{
 		SetWindowPos(hDlg,NULL,m_ptAddBookmark.x,
 			m_ptAddBookmark.y,0,0,SWP_NOSIZE|SWP_NOZORDER);
@@ -143,29 +143,29 @@ void Explorerplusplus::OnAddBookmarkOk(HWND hDlg)
 	HWND			hLocation;
 	HWND			hCreateIn;
 	COMBOBOXEXITEM	cbexItem;
-	TCHAR			*pszBookmarkName = NULL;
-	TCHAR			*pszLocation = NULL;
+	TCHAR			*pszBookmarkName=NULL;
+	TCHAR			*pszLocation=NULL;
 	int				iBufSize;
 	int				iSel;
 
-	hEditName = GetDlgItem(hDlg,IDC_BOOKMARK_NAME);
-	hLocation = GetDlgItem(hDlg,IDC_BOOKMARK_LOCATION);
-	hCreateIn = GetDlgItem(hDlg,IDC_BOOKMARK_CREATEIN);
+	hEditName=GetDlgItem(hDlg,IDC_BOOKMARK_NAME);
+	hLocation=GetDlgItem(hDlg,IDC_BOOKMARK_LOCATION);
+	hCreateIn=GetDlgItem(hDlg,IDC_BOOKMARK_CREATEIN);
 
-	iBufSize = GetWindowTextLength(hEditName);
-	pszBookmarkName = (TCHAR *)malloc((iBufSize + 1) * sizeof(TCHAR));
+	iBufSize=GetWindowTextLength(hEditName);
+	pszBookmarkName=(TCHAR *)malloc((iBufSize + 1) * sizeof(TCHAR));
 	if (pszBookmarkName)
 		SendMessage(hEditName,WM_GETTEXT,iBufSize + 1,(LPARAM)pszBookmarkName);
 
-	iBufSize = GetWindowTextLength(hLocation);
-	pszLocation = (TCHAR *)malloc((iBufSize + 1) * sizeof(TCHAR));
+	iBufSize=GetWindowTextLength(hLocation);
+	pszLocation=(TCHAR *)malloc((iBufSize + 1) * sizeof(TCHAR));
 	if (pszLocation)
 		SendMessage(hLocation,WM_GETTEXT,iBufSize + 1,(LPARAM)pszLocation);
 
 	iSel=(int)SendMessage(hCreateIn,CB_GETCURSEL,0,0);
 
-	cbexItem.iItem	= iSel;
-	cbexItem.mask	= CBEIF_LPARAM;
+	cbexItem.iItem=iSel;
+	cbexItem.mask=CBEIF_LPARAM;
 	SendMessage(hCreateIn,CBEM_GETITEM,0,(LPARAM)&cbexItem);
 
 	Bookmark_t NewBookmark;
@@ -176,14 +176,14 @@ void Explorerplusplus::OnAddBookmarkOk(HWND hDlg)
 	HRESULT hr;
 
 	/* The item may be virtual. */
-	hr = DecodeFriendlyPath(pszLocation,szParsingPath);
+	hr=DecodeFriendlyPath(pszLocation,szParsingPath);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 		StringCchCopy(NewBookmark.szLocation,SIZEOF_ARRAY(NewBookmark.szLocation),szParsingPath);
 	else
 		StringCchCopy(NewBookmark.szLocation,SIZEOF_ARRAY(NewBookmark.szLocation),pszLocation);
 
-	NewBookmark.Type = BOOKMARK_TYPE_BOOKMARK;
+	NewBookmark.Type=BOOKMARK_TYPE_BOOKMARK;
 	NewBookmark.bShowOnToolbar=GetDlgButtonStatus(hDlg,IDC_BOOKMARK_TOOLBAR);
 	m_Bookmark.CreateNewBookmark((void *)cbexItem.lParam,&NewBookmark);
 
@@ -201,14 +201,14 @@ void Explorerplusplus::OnAddBookmarkNewFolder(HWND hDlg)
 {
 	HWND	hCreateIn;
 
-	hCreateIn = GetDlgItem(hDlg,IDC_BOOKMARK_CREATEIN);
+	hCreateIn=GetDlgItem(hDlg,IDC_BOOKMARK_CREATEIN);
 
-	g_iFolderSelected = (int)SendMessage(hCreateIn,CB_GETCURSEL,0,0);
+	g_iFolderSelected=(int)SendMessage(hCreateIn,CB_GETCURSEL,0,0);
 
 	/* Show the 'New Folder' dialog box. If the OK button was pressed
 	(i.e. a new folder was created), refresh the folder list in this dialog. */
-	if(DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_NEWBOOKMARKFOLDER),
-		hDlg,NewBookmarkFolderProcStub,(LPARAM)this) == 1)
+	if (DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_NEWBOOKMARKFOLDER),
+		hDlg,NewBookmarkFolderProcStub,(LPARAM)this)==1)
 	{
 		Bookmark_t RootBookmark;
 
@@ -230,8 +230,8 @@ void Explorerplusplus::AddBookmarkSaveState(HWND hDlg)
 	RECT rcTemp;
 
 	GetWindowRect(hDlg,&rcTemp);
-	m_ptAddBookmark.x = rcTemp.left;
-	m_ptAddBookmark.y = rcTemp.top;
+	m_ptAddBookmark.x=rcTemp.left;
+	m_ptAddBookmark.y=rcTemp.top;
 
-	m_bAddBookmarkDlgStateSaved = TRUE;
+	m_bAddBookmarkDlgStateSaved=TRUE;
 }

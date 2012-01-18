@@ -50,9 +50,9 @@ BOOL CSetFileAttributesDialog::OnInitDialog()
 			nArchivedFile++;
 		if (File.wfd.dwFileAttributes & FILE_ATTRIBUTE_HIDDEN)
 			nHiddenFile++;
-		if(File.wfd.dwFileAttributes & FILE_ATTRIBUTE_SYSTEM)
+		if (File.wfd.dwFileAttributes & FILE_ATTRIBUTE_SYSTEM)
 			nSystemFile++;
-		if(File.wfd.dwFileAttributes & FILE_ATTRIBUTE_READONLY)
+		if (File.wfd.dwFileAttributes & FILE_ATTRIBUTE_READONLY)
 			nReadOnlyFile++;
 	}
 
@@ -155,26 +155,26 @@ BOOL CSetFileAttributesDialog::OnNotify(NMHDR *pnmhdr)
 	{
 	case DTN_DATETIMECHANGE:
 		{
-			NMDATETIMECHANGE *pdtc = reinterpret_cast<NMDATETIMECHANGE *>(pnmhdr);
+			NMDATETIMECHANGE *pdtc=reinterpret_cast<NMDATETIMECHANGE *>(pnmhdr);
 
 			switch(pnmhdr->idFrom)
 			{
 			case IDC_MODIFICATIONDATE:
-				m_bModificationDateEnabled = (pdtc->dwFlags == GDT_VALID);
-				EnableWindow(GetDlgItem(m_hDlg,IDC_MODIFICATIONTIME),pdtc->dwFlags == GDT_VALID);
-				EnableWindow(GetDlgItem(m_hDlg,IDC_MODIFICATION_RESET),pdtc->dwFlags == GDT_VALID);
+				m_bModificationDateEnabled=(pdtc->dwFlags==GDT_VALID);
+				EnableWindow(GetDlgItem(m_hDlg,IDC_MODIFICATIONTIME),pdtc->dwFlags==GDT_VALID);
+				EnableWindow(GetDlgItem(m_hDlg,IDC_MODIFICATION_RESET),pdtc->dwFlags==GDT_VALID);
 				break;
 
 			case IDC_CREATIONDATE:
-				m_bCreationDateEnabled = (pdtc->dwFlags == GDT_VALID);
-				EnableWindow(GetDlgItem(m_hDlg,IDC_CREATIONTIME),pdtc->dwFlags == GDT_VALID);
-				EnableWindow(GetDlgItem(m_hDlg,IDC_CREATION_RESET),pdtc->dwFlags == GDT_VALID);
+				m_bCreationDateEnabled=(pdtc->dwFlags==GDT_VALID);
+				EnableWindow(GetDlgItem(m_hDlg,IDC_CREATIONTIME),pdtc->dwFlags==GDT_VALID);
+				EnableWindow(GetDlgItem(m_hDlg,IDC_CREATION_RESET),pdtc->dwFlags==GDT_VALID);
 				break;
 
 			case IDC_ACCESSDATE:
-				m_bAccessDateEnabled = (pdtc->dwFlags == GDT_VALID);
-				EnableWindow(GetDlgItem(m_hDlg,IDC_ACCESSTIME),pdtc->dwFlags == GDT_VALID);
-				EnableWindow(GetDlgItem(m_hDlg,IDC_ACCESS_RESET),pdtc->dwFlags == GDT_VALID);
+				m_bAccessDateEnabled=(pdtc->dwFlags==GDT_VALID);
+				EnableWindow(GetDlgItem(m_hDlg,IDC_ACCESSTIME),pdtc->dwFlags==GDT_VALID);
+				EnableWindow(GetDlgItem(m_hDlg,IDC_ACCESS_RESET),pdtc->dwFlags==GDT_VALID);
 				break;
 			}
 		}
@@ -185,13 +185,13 @@ BOOL CSetFileAttributesDialog::OnNotify(NMHDR *pnmhdr)
 
 void CSetFileAttributesDialog::OnOk()
 {
-	FILETIME *plw = NULL;
-	FILETIME *plc = NULL;
-	FILETIME *pla = NULL;
+	FILETIME *plw=NULL;
+	FILETIME *plc=NULL;
+	FILETIME *pla=NULL;
 	FILETIME LastWriteTime;
 	FILETIME CreationTime;
 	FILETIME AccessTime;
-	DWORD AllFileAttributes = FILE_ATTRIBUTE_NORMAL;
+	DWORD AllFileAttributes=FILE_ATTRIBUTE_NORMAL;
 	DWORD FileAttributes;
 
 	if (m_bModificationDateEnabled)
@@ -206,10 +206,10 @@ void CSetFileAttributesDialog::OnOk()
 		MergeDateTime(&LocalWrite,&LocalWriteDate,&LocalWriteTime);
 
 		LocalSystemTimeToFileTime(&LocalWrite,&LastWriteTime);
-		plw = &LastWriteTime;
+		plw=&LastWriteTime;
 	}
 
-	if(m_bCreationDateEnabled)
+	if (m_bCreationDateEnabled)
 	{
 		SYSTEMTIME LocalCreation;
 		SYSTEMTIME LocalCreationDate;
@@ -221,10 +221,10 @@ void CSetFileAttributesDialog::OnOk()
 		MergeDateTime(&LocalCreation,&LocalCreationDate,&LocalCreationTime);
 
 		LocalSystemTimeToFileTime(&LocalCreation,&CreationTime);
-		plc = &CreationTime;
+		plc=&CreationTime;
 	}
 
-	if(m_bAccessDateEnabled)
+	if (m_bAccessDateEnabled)
 	{
 		SYSTEMTIME LocalAccess;
 		SYSTEMTIME LocalAccessDate;
@@ -236,7 +236,7 @@ void CSetFileAttributesDialog::OnOk()
 		MergeDateTime(&LocalAccess,&LocalAccessDate,&LocalAccessTime);
 
 		LocalSystemTimeToFileTime(&LocalAccess,&AccessTime);
-		pla = &AccessTime;
+		pla=&AccessTime;
 	}
 
 	/* Build up list of attributes. Add all positive attributes (i.e. those that are active for all files).
@@ -314,7 +314,7 @@ void CSetFileAttributesDialog::SetAttributeCheckState(HWND hwnd,int nAttributes,
 
 void CSetFileAttributesDialog::ResetButtonState(HWND hwnd,BOOL bReset)
 {
-	if(!bReset)
+	if (!bReset)
 		return;
 
 	SendMessage(hwnd,BM_SETSTYLE,BS_AUTOCHECKBOX,MAKELPARAM(FALSE,0));

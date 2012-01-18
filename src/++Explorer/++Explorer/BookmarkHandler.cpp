@@ -6,16 +6,16 @@
 
 #define BOOKMARK_SUBMENU_POSITION_START	2
 
-DWORD BookmarksTreeViewStyles	= WS_CHILD|WS_VISIBLE|TVS_SHOWSELALWAYS|TVS_HASBUTTONS|
+DWORD BookmarksTreeViewStyles=WS_CHILD|WS_VISIBLE|TVS_SHOWSELALWAYS|TVS_HASBUTTONS|
 								  TVS_EDITLABELS|TVS_HASLINES;
 
-int g_iStartId = MENU_BOOKMARK_STARTID;
+int g_iStartId=MENU_BOOKMARK_STARTID;
 extern int g_iFolderSelected;
 
 LRESULT CALLBACK BookmarksToolbarSubclassStub(HWND hwnd,UINT uMsg,
 WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
-	Explorerplusplus *pContainer = (Explorerplusplus *)dwRefData;
+	Explorerplusplus *pContainer=(Explorerplusplus *)dwRefData;
 
 	return pContainer->BookmarksToolbarSubclass(hwnd,uMsg,wParam,lParam);
 }
@@ -32,9 +32,9 @@ LRESULT CALLBACK Explorerplusplus::BookmarksToolbarSubclass(HWND hwnd,UINT uMsg,
 			DWORD dwPos;
 			int iIndex;
 
-			dwPos = GetMessagePos();
-			ptCursor.x = GET_X_LPARAM(dwPos);
-			ptCursor.y = GET_Y_LPARAM(dwPos);
+			dwPos=GetMessagePos();
+			ptCursor.x=GET_X_LPARAM(dwPos);
+			ptCursor.y=GET_Y_LPARAM(dwPos);
 			MapWindowPoints(HWND_DESKTOP,m_hBookmarksToolbar,&ptCursor,1);
 
 			iIndex=(int)SendMessage(m_hBookmarksToolbar,TB_HITTEST,0,(LPARAM)&ptCursor);
@@ -65,7 +65,7 @@ void Explorerplusplus::InsertBookmarksIntoMenu(void)
 void Explorerplusplus::InsertBookmarksIntoMenuInternal(HMENU hMenu,
 Bookmark_t *pBookmark,int iStartPos,int iStartId)
 {
-	g_iStartId = iStartId;
+	g_iStartId=iStartId;
 
 	InsertBookmarksIntoMenuInternal(hMenu,pBookmark,iStartPos);
 }
@@ -76,72 +76,72 @@ Bookmark_t *pBookmark,int iStartPos)
 	MENUITEMINFO		mi;
 	Bookmark_t			ChildBookmark;
 	Bookmark_t			SiblingBookmark;
-	CustomMenuInfo_t	*pcmi = NULL;
+	CustomMenuInfo_t	*pcmi=NULL;
 	BOOL				res;
 
 	/* pBookmark may be NULL when creating a menu
 	for a folder on the bookmarks toolbar, when that
 	folder has no children. */
-	if(pBookmark == NULL)
+	if (pBookmark==NULL)
 	{
-		mi.cbSize		= sizeof(mi);
-		mi.fMask		= MIIM_STRING|MIIM_ID;
-		mi.wID			= IDM_BOOKMARKS_BOOKMARKTHISTAB;
-		mi.dwTypeData	= _T("Bookmark This Tab...");
-		res = InsertMenuItem(hMenu,0,TRUE,&mi);
+		mi.cbSize=sizeof(mi);
+		mi.fMask=MIIM_STRING|MIIM_ID;
+		mi.wID=IDM_BOOKMARKS_BOOKMARKTHISTAB;
+		mi.dwTypeData=_T("Bookmark This Tab...");
+		res=InsertMenuItem(hMenu,0,TRUE,&mi);
 
 		SetMenuItemOwnerDrawn(hMenu,0);
 
 		return;
 	}
 
-	if(pBookmark->Type == BOOKMARK_TYPE_BOOKMARK)
+	if (pBookmark->Type==BOOKMARK_TYPE_BOOKMARK)
 	{
-		mi.cbSize		= sizeof(mi);
-		mi.fMask		= MIIM_STRING|MIIM_ID;
-		mi.wID			= g_iStartId++;
-		mi.dwTypeData	= pBookmark->szItemName;
-		res = InsertMenuItem(hMenu,iStartPos,TRUE,&mi);
+		mi.cbSize=sizeof(mi);
+		mi.fMask=MIIM_STRING|MIIM_ID;
+		mi.wID=g_iStartId++;
+		mi.dwTypeData=pBookmark->szItemName;
+		res=InsertMenuItem(hMenu,iStartPos,TRUE,&mi);
 
 		SetMenuItemOwnerDrawn(hMenu,iStartPos);
 
-		mi.cbSize		= sizeof(mi);
-		mi.fMask		= MIIM_DATA;
-		res = GetMenuItemInfo(hMenu,iStartPos,TRUE,&mi);
+		mi.cbSize=sizeof(mi);
+		mi.fMask=MIIM_DATA;
+		res=GetMenuItemInfo(hMenu,iStartPos,TRUE,&mi);
 
-		pcmi = (CustomMenuInfo_t *)mi.dwItemData;
+		pcmi=(CustomMenuInfo_t *)mi.dwItemData;
 
-		pcmi->dwItemData = (ULONG_PTR)pBookmark->pHandle;
+		pcmi->dwItemData=(ULONG_PTR)pBookmark->pHandle;
 	}
 	else
 	{
 		HMENU hSubMenu;
 
-		hSubMenu = CreateMenu();
+		hSubMenu=CreateMenu();
 
 		InsertMenu(hMenu,iStartPos,MF_BYPOSITION|MF_POPUP,1010,pBookmark->szItemName);
 
-		mi.cbSize		= sizeof(mi);
-		mi.fMask		= MIIM_SUBMENU;
-		mi.hSubMenu		= hSubMenu;
+		mi.cbSize=sizeof(mi);
+		mi.fMask=MIIM_SUBMENU;
+		mi.hSubMenu=hSubMenu;
 		SetMenuItemInfo(hMenu,iStartPos,TRUE,&mi);
 		SetMenuItemOwnerDrawn(hMenu,iStartPos);
 
-		mi.cbSize		= sizeof(mi);
-		mi.fMask		= MIIM_STRING|MIIM_ID;
-		mi.wID			= IDM_BOOKMARKS_BOOKMARKTHISTAB;
-		mi.dwTypeData	= _T("Bookmark This Tab...");
-		res = InsertMenuItem(hSubMenu,0,TRUE,&mi);
+		mi.cbSize=sizeof(mi);
+		mi.fMask=MIIM_STRING|MIIM_ID;
+		mi.wID=IDM_BOOKMARKS_BOOKMARKTHISTAB;
+		mi.dwTypeData=_T("Bookmark This Tab...");
+		res=InsertMenuItem(hSubMenu,0,TRUE,&mi);
 		SetMenuItemOwnerDrawn(hSubMenu,0);
 
 		if (m_Bookmark.GetChild(pBookmark,&ChildBookmark))
 		{
 			/* Only insert a separator if this item actually
 			has children. */
-			mi.cbSize		= sizeof(mi);
-			mi.fMask		= MIIM_FTYPE;
-			mi.fType		= MFT_SEPARATOR;
-			res = InsertMenuItem(hSubMenu,1,TRUE,&mi);
+			mi.cbSize=sizeof(mi);
+			mi.fMask=MIIM_FTYPE;
+			mi.fType=MFT_SEPARATOR;
+			res=InsertMenuItem(hSubMenu,1,TRUE,&mi);
 			SetMenuItemOwnerDrawn(hSubMenu,1);
 
 			InsertBookmarksIntoMenuInternal(hSubMenu,&ChildBookmark,
@@ -161,8 +161,8 @@ void Explorerplusplus::InsertBookmarkToolbarButtons(void)
 	HIMAGELIST		himl;
 	HBITMAP			hb;
 
-	himl = ImageList_Create(16,16,ILC_COLOR32 | ILC_MASK,0,1);
-	hb = LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
+	himl=ImageList_Create(16,16,ILC_COLOR32 | ILC_MASK,0,1);
+	hb=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(himl,hb,NULL);
 	DeleteObject(hb);
 
@@ -202,17 +202,17 @@ void Explorerplusplus::InsertBookmarkIntoToolbar(Bookmark_t *pBookmark,int id)
 	TBBUTTON	tbButton;
 	int			iImage;
 
-	if(pBookmark->Type == BOOKMARK_TYPE_FOLDER)
-		iImage = SHELLIMAGES_NEWTAB;
+	if (pBookmark->Type==BOOKMARK_TYPE_FOLDER)
+		iImage=SHELLIMAGES_NEWTAB;
 	else
-		iImage = SHELLIMAGES_FAV;
+		iImage=SHELLIMAGES_FAV;
 
-	tbButton.iBitmap	= iImage;
-	tbButton.idCommand	= id;
-	tbButton.fsState	= TBSTATE_ENABLED;
-	tbButton.fsStyle	= BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT | BTNS_NOPREFIX;
-	tbButton.dwData		= (DWORD)pBookmark->pHandle;
-	tbButton.iString	= (INT_PTR)pBookmark->szItemName;
+	tbButton.iBitmap=iImage;
+	tbButton.idCommand=id;
+	tbButton.fsState=TBSTATE_ENABLED;
+	tbButton.fsStyle=BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT | BTNS_NOPREFIX;
+	tbButton.dwData=(DWORD)pBookmark->pHandle;
+	tbButton.iString=(INT_PTR)pBookmark->szItemName;
 
 	SendMessage(m_hBookmarksToolbar,TB_ADDBUTTONS,(WPARAM)1,(LPARAM)&tbButton);
 
@@ -226,29 +226,29 @@ void Explorerplusplus::UpdateToolbarButton(Bookmark_t *pBookmark)
 	int iImage;
 	LRESULT lResult;
 	int nButtons;
-	int i = 0;
+	int i=0;
 
-	nButtons = (int)SendMessage(m_hBookmarksToolbar,TB_BUTTONCOUNT,0,0);
+	nButtons=(int)SendMessage(m_hBookmarksToolbar,TB_BUTTONCOUNT,0,0);
 
-	for(i = 0;i < nButtons;i++)
+	for (i=0; i<nButtons; i++)
 	{
-		lResult = SendMessage(m_hBookmarksToolbar,TB_GETBUTTON,
+		lResult=SendMessage(m_hBookmarksToolbar,TB_GETBUTTON,
 			i,(LPARAM)&tbButton);
 
-		if(lResult)
+		if (lResult)
 		{
-			if((void *)tbButton.dwData == pBookmark->pHandle)
+			if ((void *)tbButton.dwData==pBookmark->pHandle)
 			{
-				if(pBookmark->Type == BOOKMARK_TYPE_FOLDER)
-					iImage = SHELLIMAGES_NEWTAB;
+				if (pBookmark->Type==BOOKMARK_TYPE_FOLDER)
+					iImage=SHELLIMAGES_NEWTAB;
 				else
-					iImage = SHELLIMAGES_FAV;
+					iImage=SHELLIMAGES_FAV;
 
-				tbbi.cbSize		= sizeof(tbbi);
-				tbbi.dwMask		= TBIF_TEXT;
-				tbbi.iImage		= iImage;
-				tbbi.pszText	= pBookmark->szItemName;
-				tbbi.lParam		= (DWORD_PTR)pBookmark->pHandle;
+				tbbi.cbSize=sizeof(tbbi);
+				tbbi.dwMask=TBIF_TEXT;
+				tbbi.iImage=iImage;
+				tbbi.pszText=pBookmark->szItemName;
+				tbbi.lParam=(DWORD_PTR)pBookmark->pHandle;
 				SendMessage(m_hBookmarksToolbar,TB_SETBUTTONINFO,tbButton.idCommand,(LPARAM)&tbbi);
 
 				break;
@@ -267,17 +267,17 @@ HTREEITEM hParent,Bookmark_t *pBookmark)
 
 	bool bFlag=m_Bookmark.GetChild(pBookmark,&Child);
 
-	tvItemEx.mask			= TVIF_TEXT|TVIF_CHILDREN|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM;
-	tvItemEx.pszText		= pBookmark->szItemName;
-	tvItemEx.cChildren		= bFlag;
-	tvItemEx.iImage			= SHELLIMAGES_NEWTAB;
-	tvItemEx.iSelectedImage	= SHELLIMAGES_NEWTAB;
-	tvItemEx.lParam			= (LPARAM)pBookmark->pHandle;
+	tvItemEx.mask=TVIF_TEXT|TVIF_CHILDREN|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM;
+	tvItemEx.pszText=pBookmark->szItemName;
+	tvItemEx.cChildren=bFlag;
+	tvItemEx.iImage=SHELLIMAGES_NEWTAB;
+	tvItemEx.iSelectedImage=SHELLIMAGES_NEWTAB;
+	tvItemEx.lParam=(LPARAM)pBookmark->pHandle;
 
-	tvis.hParent		= hParent;
-	tvis.hInsertAfter	= TVI_ROOT;
-	tvis.itemex			= tvItemEx;
-	hTreeItem = TreeView_InsertItem(hTreeView,&tvis);
+	tvis.hParent=hParent;
+	tvis.hInsertAfter=TVI_ROOT;
+	tvis.itemex=tvItemEx;
+	hTreeItem=TreeView_InsertItem(hTreeView,&tvis);
 
 	InsertBookmarksIntoTreeViewInternal(hTreeView,hTreeItem,pBookmark);
 }
@@ -294,30 +294,30 @@ void Explorerplusplus::InsertBookmarksIntoTreeViewInternal(HWND hTreeView,HTREEI
 	bool bFlag=m_Bookmark.GetChild(pBookmark,&FirstChild);
 	while (bFlag)
 	{
-		if(FirstChild.Type == BOOKMARK_TYPE_BOOKMARK)
+		if (FirstChild.Type==BOOKMARK_TYPE_BOOKMARK)
 		{
-			cChildren = 0;
-			iImage = SHELLIMAGES_FAV;
+			cChildren=0;
+			iImage=SHELLIMAGES_FAV;
 		}
 		else
 		{
-			cChildren = 1;
-			iImage = SHELLIMAGES_NEWTAB;
+			cChildren=1;
+			iImage=SHELLIMAGES_NEWTAB;
 		}
 
-		tvItemEx.mask			= TVIF_TEXT|TVIF_CHILDREN|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM;
-		tvItemEx.pszText		= FirstChild.szItemName;
-		tvItemEx.cChildren		= cChildren;
-		tvItemEx.iImage			= iImage;
-		tvItemEx.iSelectedImage	= iImage;
-		tvItemEx.lParam			= (LPARAM)FirstChild.pHandle;
+		tvItemEx.mask=TVIF_TEXT|TVIF_CHILDREN|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM;
+		tvItemEx.pszText=FirstChild.szItemName;
+		tvItemEx.cChildren=cChildren;
+		tvItemEx.iImage=iImage;
+		tvItemEx.iSelectedImage=iImage;
+		tvItemEx.lParam=(LPARAM)FirstChild.pHandle;
 
-		tvis.hParent		= hParent;
-		tvis.hInsertAfter	= TVI_LAST;
-		tvis.itemex			= tvItemEx;
-		hTreeItem = TreeView_InsertItem(hTreeView,&tvis);
+		tvis.hParent=hParent;
+		tvis.hInsertAfter=TVI_LAST;
+		tvis.itemex=tvItemEx;
+		hTreeItem=TreeView_InsertItem(hTreeView,&tvis);
 
-		if(FirstChild.Type == BOOKMARK_TYPE_FOLDER)
+		if (FirstChild.Type==BOOKMARK_TYPE_FOLDER)
 		{
 			InsertBookmarksIntoTreeViewInternal(hTreeView,hTreeItem,&FirstChild);
 		}
@@ -337,17 +337,17 @@ HTREEITEM hParent,Bookmark_t *pBookmark)
 
 	bool bFlag=m_Bookmark.GetChildFolder(pBookmark,&Child);
 
-	tvItemEx.mask			= TVIF_TEXT | TVIF_CHILDREN | TVIF_IMAGE | TVIF_SELECTEDIMAGE | TVIF_PARAM;
-	tvItemEx.pszText		= pBookmark->szItemName;
-	tvItemEx.cChildren		= bFlag;
-	tvItemEx.iImage			= SHELLIMAGES_NEWTAB;
-	tvItemEx.iSelectedImage	= SHELLIMAGES_NEWTAB;
-	tvItemEx.lParam			= (LPARAM)pBookmark->pHandle;
+	tvItemEx.mask=TVIF_TEXT | TVIF_CHILDREN | TVIF_IMAGE | TVIF_SELECTEDIMAGE | TVIF_PARAM;
+	tvItemEx.pszText=pBookmark->szItemName;
+	tvItemEx.cChildren=bFlag;
+	tvItemEx.iImage=SHELLIMAGES_NEWTAB;
+	tvItemEx.iSelectedImage=SHELLIMAGES_NEWTAB;
+	tvItemEx.lParam=(LPARAM)pBookmark->pHandle;
 
-	tvis.hParent		= hParent;
-	tvis.hInsertAfter	= TVI_SORT;
-	tvis.itemex			= tvItemEx;
-	hTreeItem = TreeView_InsertItem(hFolders,&tvis);
+	tvis.hParent=hParent;
+	tvis.hInsertAfter=TVI_SORT;
+	tvis.itemex=tvItemEx;
+	hTreeItem=TreeView_InsertItem(hFolders,&tvis);
 
 	if (bFlag)
 	{
@@ -382,7 +382,7 @@ void Explorerplusplus::InsertBookmarksIntoListView(HWND hBookmarks,Bookmark_t *p
 		lvItem.lParam=(LPARAM)pCurrentBookmark->pHandle;
 		ListView_InsertItem(hBookmarks,&lvItem);
 
-		if(pCurrentBookmark->Type == BOOKMARK_TYPE_BOOKMARK)
+		if (pCurrentBookmark->Type==BOOKMARK_TYPE_BOOKMARK)
 		{
 			ListView_SetItemText(hBookmarks,iItem,1,pCurrentBookmark->szLocation);
 		}
@@ -407,13 +407,13 @@ int iIndent,int iBookmarkFolderItem)
 	Bookmark_t		Child;
 	Bookmark_t		Sibling;
 
-	cbexItem.mask			= CBEIF_TEXT | CBEIF_IMAGE | CBEIF_SELECTEDIMAGE | CBEIF_LPARAM | CBEIF_INDENT;
-	cbexItem.iItem			= iBookmarkFolderItem++;
-	cbexItem.pszText		= pBookmark->szItemName;
-	cbexItem.iImage			= SHELLIMAGES_NEWTAB;
-	cbexItem.iSelectedImage	= SHELLIMAGES_NEWTAB;
-	cbexItem.iIndent		= iIndent;
-	cbexItem.lParam			= (LPARAM)pBookmark->pHandle;
+	cbexItem.mask=CBEIF_TEXT | CBEIF_IMAGE | CBEIF_SELECTEDIMAGE | CBEIF_LPARAM | CBEIF_INDENT;
+	cbexItem.iItem=iBookmarkFolderItem++;
+	cbexItem.pszText=pBookmark->szItemName;
+	cbexItem.iImage=SHELLIMAGES_NEWTAB;
+	cbexItem.iSelectedImage=SHELLIMAGES_NEWTAB;
+	cbexItem.iIndent=iIndent;
+	cbexItem.lParam=(LPARAM)pBookmark->pHandle;
 	SendMessage(hCreateIn,CBEM_INSERTITEM,0,(LPARAM)&cbexItem);
 
 	if (m_Bookmark.GetChildFolder(pBookmark,&Child))
@@ -431,51 +431,43 @@ int iIndent,int iBookmarkFolderItem)
 
 int Explorerplusplus::LocateBookmarkInComboBox(HWND hComboBox,void *pBookmarkHandle)
 {
-	LONG_PTR	lResult;
-	int			nItems;
-	int			i = 0;
-
-	/* Should always be at least one. */
-	nItems = (int)SendMessage(hComboBox,CB_GETCOUNT,0,0);
-
-	for(i = 0;i <nItems;i++)
+	int nItems=(int)SendMessage(hComboBox,CB_GETCOUNT,0,0);
+	for (int i=0; i<nItems; i++)
 	{
-		lResult = SendMessage(hComboBox,CB_GETITEMDATA,i,0);
-
-		if(lResult != CB_ERR)
+		LONG_PTR lResult=SendMessage(hComboBox,CB_GETITEMDATA,i,0);
+		if (lResult!=CB_ERR)
 		{
-			if((void *)lResult == pBookmarkHandle)
+			if ((void*)lResult==pBookmarkHandle)
 				return i;
 		}
 	}
-
 	return -1;
 }
 
 void Explorerplusplus::InitializeBookmarkToolbarMap(void)
 {
-	int i = 0;
+	int i=0;
 
-	for(i = 0;i < MAX_BOOKMARKTOOLBAR_ITEMS;i++)
-		m_uBookmarkToolbarMap[i] = 0;
+	for (i=0; i<MAX_BOOKMARKTOOLBAR_ITEMS; i++)
+		m_uBookmarkToolbarMap[i]=0;
 }
 
 int Explorerplusplus::GenerateUniqueBookmarkToolbarId(void)
 {
-	BOOL	bFound = FALSE;
-	int		i = 0;
+	BOOL	bFound=FALSE;
+	int		i=0;
 
-	for(i = 0;i < MAX_BOOKMARKTOOLBAR_ITEMS;i++)
+	for (i=0; i<MAX_BOOKMARKTOOLBAR_ITEMS; i++)
 	{
-		if(m_uBookmarkToolbarMap[i] == 0)
+		if (m_uBookmarkToolbarMap[i]==0)
 		{
-			m_uBookmarkToolbarMap[i] = 1;
-			bFound = TRUE;
+			m_uBookmarkToolbarMap[i]=1;
+			bFound=TRUE;
 			break;
 		}
 	}
 
-	if(bFound)
+	if (bFound)
 		return TOOLBAR_BOOKMARK_START + i;
 	else
 		return -1;
@@ -485,13 +477,13 @@ void Explorerplusplus::GetBookmarkMenuItemDirectory(HMENU hMenu,int iBookmarkId,
 {
 	MENUITEMINFO		mii;
 	Bookmark_t			Bookmark;
-	CustomMenuInfo_t	*pcmi = NULL;
+	CustomMenuInfo_t	*pcmi=NULL;
 
-	mii.cbSize	= sizeof(mii);
-	mii.fMask	= MIIM_DATA;
+	mii.cbSize=sizeof(mii);
+	mii.fMask=MIIM_DATA;
 	GetMenuItemInfo(hMenu,iBookmarkId,FALSE,&mii);
 
-	pcmi = (CustomMenuInfo_t *)mii.dwItemData;
+	pcmi=(CustomMenuInfo_t *)mii.dwItemData;
 
 	m_Bookmark.RetrieveBookmark((void *)pcmi->dwItemData,&Bookmark);
 
@@ -516,14 +508,14 @@ void Explorerplusplus::BookmarkToolbarDeleteItem(int iItem)
 	TBBUTTON	tbButton;
 	BOOL		bDeleted;
 
-	if(iItem != -1)
+	if (iItem!=-1)
 	{
 		SendMessage(m_hBookmarksToolbar,TB_GETBUTTON,iItem,(LPARAM)&tbButton);
 
 		/* Delete the bookmark. */
-		bDeleted = DeleteBookmarkSafe(m_hContainer,(void *)tbButton.dwData);
+		bDeleted=DeleteBookmarkSafe(m_hContainer,(void *)tbButton.dwData);
 
-		if(bDeleted)
+		if (bDeleted)
 		{
 			/* Now, remove it from the toolbar. */
 			SendMessage(m_hBookmarksToolbar,TB_DELETEBUTTON,iItem,0);
@@ -539,16 +531,16 @@ void Explorerplusplus::BookmarkToolbarShowItemProperties(int iItem)
 	Bookmark_t					Bookmark;
 	BookmarkPropertiesInfo_t	bpi;
 	TBBUTTON					tbButton;
-	INT_PTR						nResult = 0;
+	INT_PTR						nResult=0;
 
-	if(iItem != -1)
+	if (iItem!=-1)
 	{
 		SendMessage(m_hBookmarksToolbar,TB_GETBUTTON,iItem,(LPARAM)&tbButton);
 
 		m_Bookmark.RetrieveBookmark((void *)tbButton.dwData,&Bookmark);
 
-		bpi.pContainer		= this;
-		bpi.pBookmarkHandle	= (void *)tbButton.dwData;
+		bpi.pContainer=this;
+		bpi.pBookmarkHandle=(void *)tbButton.dwData;
 
 		if (Bookmark.Type==BOOKMARK_TYPE_FOLDER)
 		{
@@ -567,24 +559,24 @@ void Explorerplusplus::BookmarkToolbarNewBookmark(int iItem)
 	Bookmark_t			Bookmark;
 	void				*pParentBookmark;
 
-	if(iItem != -1)
+	if (iItem!=-1)
 	{
 		SendMessage(m_hBookmarksToolbar,TB_GETBUTTON,iItem,(LPARAM)&tbButton);
 
 		m_Bookmark.RetrieveBookmark((void *)tbButton.dwData,&Bookmark);
 
-		if(Bookmark.Type == BOOKMARK_TYPE_FOLDER)
+		if (Bookmark.Type==BOOKMARK_TYPE_FOLDER)
 		{
-			pParentBookmark = (void *)tbButton.dwData;
+			pParentBookmark=(void *)tbButton.dwData;
 		}
 		else
 		{
-			pParentBookmark = NULL;
+			pParentBookmark=NULL;
 		}
 
-		abi.pContainer		= (void *)this;
-		abi.pParentBookmark	= (void *)pParentBookmark;
-		abi.pidlDirectory	= NULL;
+		abi.pContainer=(void *)this;
+		abi.pParentBookmark=(void *)pParentBookmark;
+		abi.pidlDirectory=NULL;
 
 		DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_ADD_BOOKMARK),
 			m_hContainer,BookmarkTabDlgProcStub,(LPARAM)&abi);
@@ -593,7 +585,7 @@ void Explorerplusplus::BookmarkToolbarNewBookmark(int iItem)
 
 void Explorerplusplus::BookmarkToolbarNewFolder(int iItem)
 {
-	g_iFolderSelected = 0;
+	g_iFolderSelected=0;
 	DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_NEWBOOKMARKFOLDER),
 		m_hContainer,NewBookmarkFolderProcStub,(LPARAM)this);
 }
@@ -603,18 +595,18 @@ void Explorerplusplus::RemoveItemFromBookmarksToolbar(void *pBookmarkHandle)
 	TBBUTTON	tbButton;
 	LRESULT		lResult;
 	int			nButtons;
-	int			i = 0;
+	int			i=0;
 
-	nButtons = (int)SendMessage(m_hBookmarksToolbar,TB_BUTTONCOUNT,0,0);
+	nButtons=(int)SendMessage(m_hBookmarksToolbar,TB_BUTTONCOUNT,0,0);
 
-	for(i = 0;i < nButtons;i++)
+	for (i=0; i<nButtons; i++)
 	{
-		lResult = SendMessage(m_hBookmarksToolbar,TB_GETBUTTON,
+		lResult=SendMessage(m_hBookmarksToolbar,TB_GETBUTTON,
 			i,(LPARAM)&tbButton);
 
-		if(lResult)
+		if (lResult)
 		{
-			if((void *)tbButton.dwData == pBookmarkHandle)
+			if ((void *)tbButton.dwData==pBookmarkHandle)
 			{
 				SendMessage(m_hBookmarksToolbar,TB_DELETEBUTTON,i,0);
 
@@ -629,16 +621,16 @@ void Explorerplusplus::RemoveAllBookmarksFromMenu(void)
 {
 	MENUITEMINFO mii;
 	int			 nBookmarksAddedToMenu;
-	int			 i = 0;
+	int			 i=0;
 
-	nBookmarksAddedToMenu = GetMenuItemCount(m_hBookmarksMenu) - MENU_BOOKMARK_STARTPOS;
+	nBookmarksAddedToMenu=GetMenuItemCount(m_hBookmarksMenu) - MENU_BOOKMARK_STARTPOS;
 
-	if(nBookmarksAddedToMenu > 0)
+	if (nBookmarksAddedToMenu>0)
 	{
-		for(i = nBookmarksAddedToMenu - 1;i >= 0;i--)
+		for (i=nBookmarksAddedToMenu-1; i>=0; i--)
 		{
-			mii.cbSize	= sizeof(mii);
-			mii.fMask	= MIIM_DATA;
+			mii.cbSize=sizeof(mii);
+			mii.fMask=MIIM_DATA;
 			GetMenuItemInfo(m_hBookmarksMenu,MENU_BOOKMARK_STARTPOS + i,TRUE,&mii);
 
 			free(reinterpret_cast<void *>(mii.dwItemData));
@@ -646,18 +638,18 @@ void Explorerplusplus::RemoveAllBookmarksFromMenu(void)
 			DeleteMenu(m_hBookmarksMenu,MENU_BOOKMARK_STARTPOS + i,MF_BYPOSITION);
 		}
 
-		g_iStartId = MENU_BOOKMARK_STARTID;
+		g_iStartId=MENU_BOOKMARK_STARTID;
 	}
 }
 
 void Explorerplusplus::RemoveAllItemFromBookmarksToolbar()
 {
 	int			nButtons;
-	int			i = 0;
+	int			i=0;
 
-	nButtons = (int)SendMessage(m_hBookmarksToolbar,TB_BUTTONCOUNT,0,0);
+	nButtons=(int)SendMessage(m_hBookmarksToolbar,TB_BUTTONCOUNT,0,0);
 
-	for(i = nButtons-1;i >= 0;i--)
+	for (i=nButtons-1; i>=0; i--)
 	{
 		SendMessage(m_hBookmarksToolbar,TB_DELETEBUTTON,i,0);
 	}
@@ -680,10 +672,10 @@ BOOL Explorerplusplus::DeleteBookmarkSafe(HWND hwnd,void *pBookmarkHandle)
 	LoadString(g_hLanguageModule,IDS_BOOKMARK_DELETE,
 		szInfoMsg,SIZEOF_ARRAY(szInfoMsg));
 
-	iMessageBoxReturn = MessageBox(hwnd,szInfoMsg,
+	iMessageBoxReturn=MessageBox(hwnd,szInfoMsg,
 		NExplorerplusplus::WINDOW_NAME,MB_YESNO|MB_ICONINFORMATION|MB_DEFBUTTON2);
 
-	if(iMessageBoxReturn == IDYES)
+	if (iMessageBoxReturn==IDYES)
 	{
 		m_Bookmark.DeleteBookmark(pBookmarkHandle);
 		return TRUE;

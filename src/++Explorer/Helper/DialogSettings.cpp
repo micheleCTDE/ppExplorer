@@ -69,7 +69,7 @@ void CDialogSettings::LoadXMLSettings(MSXML2::IXMLDOMNode *pDialogNode)
 	DecodeNodeAttributes(pDialogNode);
 
 	// Load children subnodes
-	MSXML2::IXMLDOMNodeList *pChildrenNodes = NULL;
+	MSXML2::IXMLDOMNodeList *pChildrenNodes=NULL;
 	pDialogNode->get_childNodes(&pChildrenNodes);
 	if (pChildrenNodes)
 	{
@@ -130,7 +130,7 @@ void CDialogSettings::DecodeXMLSettings(BSTR bstrName,BSTR bstrValue)
 		bHandled=true;
 	}
 
-	if(!bHandled)
+	if (!bHandled)
 		DecodeExtraXMLSettings(bstrName,bstrValue);
 }
 
@@ -168,10 +168,10 @@ void CDialogSettings::SaveDialogPosition(HWND hDlg)
 {
 	RECT rc;
 	GetWindowRect(hDlg,&rc);
-	m_ptDialog.x = rc.left;
-	m_ptDialog.y = rc.top;
-	m_iWidth = GetRectWidth(&rc);
-	m_iHeight = GetRectHeight(&rc);
+	m_ptDialog.x=rc.left;
+	m_ptDialog.y=rc.top;
+	m_iWidth=GetRectWidth(&rc);
+	m_iHeight=GetRectHeight(&rc);
 }
 
 void CDialogSettings::RestoreDialogPosition(HWND hDlg,bool bRestoreSize)

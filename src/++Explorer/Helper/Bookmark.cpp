@@ -24,9 +24,9 @@ CBookmark::CBookmark(void)
 {
 	/* Fill out information for the root. */
 	StringCchCopy(m_Root.szItemName,SIZEOF_ARRAY(m_Root.szItemName),ROOT_NAME);
-	m_Root.Type			= BOOKMARK_TYPE_FOLDER;
-	m_Root.NextSibling	= NULL;
-	m_Root.FirstChild	= NULL;
+	m_Root.Type=BOOKMARK_TYPE_FOLDER;
+	m_Root.NextSibling=NULL;
+	m_Root.FirstChild=NULL;
 }
 
 CBookmark::~CBookmark(void)
@@ -136,7 +136,7 @@ void CBookmark::ImportBookmarkInternal(BookmarkInternal_t *pbi,Bookmark_t *pBook
 			pBookmark->szLocation);
 	}
 
-	pBookmark->pHandle	= (void *)pbi;
+	pBookmark->pHandle=(void *)pbi;
 }
 
 void CBookmark::ExportBookmarkInternal(BookmarkInternal_t *pbi,Bookmark_t *pBookmark)
@@ -153,7 +153,7 @@ void CBookmark::ExportBookmarkInternal(BookmarkInternal_t *pbi,Bookmark_t *pBook
 			SIZEOF_ARRAY(pBookmark->szLocation),pbi->szLocation);
 	}
 
-	pBookmark->pHandle	= (void *)pbi;
+	pBookmark->pHandle=(void *)pbi;
 }
 
 void CBookmark::RetrieveBookmark(void *pBookmarkHandle,Bookmark_t *pBookmark)
@@ -163,61 +163,61 @@ void CBookmark::RetrieveBookmark(void *pBookmarkHandle,Bookmark_t *pBookmark)
 
 void CBookmark::CreateNewBookmark(void *pParentHandle,Bookmark_t *pFolder)
 {
-	BookmarkInternal_t	*pbiParent = NULL;
-	BookmarkInternal_t	*pNewBookmark = NULL;
-	BookmarkInternal_t	*pChild = NULL;
+	BookmarkInternal_t	*pbiParent=NULL;
+	BookmarkInternal_t	*pNewBookmark=NULL;
+	BookmarkInternal_t	*pChild=NULL;
 
-	pbiParent = (BookmarkInternal_t *)pParentHandle;
+	pbiParent=(BookmarkInternal_t *)pParentHandle;
 
-	pNewBookmark = (BookmarkInternal_t *)malloc(sizeof(BookmarkInternal_t));
+	pNewBookmark=(BookmarkInternal_t *)malloc(sizeof(BookmarkInternal_t));
 
 	ImportBookmarkInternal(pNewBookmark,pFolder);
 
-	pNewBookmark->Parent = (void *)pbiParent;
+	pNewBookmark->Parent=(void *)pbiParent;
 
-	if(pbiParent->FirstChild == NULL)
+	if (pbiParent->FirstChild==NULL)
 	{
-		pbiParent->FirstChild			= pNewBookmark;
-		pNewBookmark->PreviousSibling	= NULL;
+		pbiParent->FirstChild=pNewBookmark;
+		pNewBookmark->PreviousSibling=NULL;
 	}
 	else
 	{
-		pChild = (BookmarkInternal_t *)pbiParent->FirstChild;
+		pChild=(BookmarkInternal_t *)pbiParent->FirstChild;
 
-		while(pChild->NextSibling != NULL)
+		while(pChild->NextSibling!=NULL)
 		{
-			pChild = (BookmarkInternal_t *)pChild->NextSibling;
+			pChild=(BookmarkInternal_t *)pChild->NextSibling;
 		}
 
-		pChild->NextSibling				= pNewBookmark;
-		pNewBookmark->PreviousSibling	= pChild;
+		pChild->NextSibling=pNewBookmark;
+		pNewBookmark->PreviousSibling=pChild;
 	}
 }
 
 void CBookmark::DeleteBookmark(void *pBookmarkHandle)
 {
-	BookmarkInternal_t	*pbiBookmark = NULL;
-	BookmarkInternal_t	*pChild = NULL;
-	BookmarkInternal_t  *pSibling = NULL;
+	BookmarkInternal_t	*pbiBookmark=NULL;
+	BookmarkInternal_t	*pChild=NULL;
+	BookmarkInternal_t  *pSibling=NULL;
 
-	pbiBookmark = (BookmarkInternal_t *)pBookmarkHandle;
+	pbiBookmark=(BookmarkInternal_t *)pBookmarkHandle;
 
 	/* If this is a bookmark, it can just be deleted.
 	If it is a folder, all its children will need
 	to be deleted as well. */
-	if(pbiBookmark->Type == BOOKMARK_TYPE_FOLDER)
+	if (pbiBookmark->Type==BOOKMARK_TYPE_FOLDER)
 	{
-		pChild = (BookmarkInternal_t *)pbiBookmark->FirstChild;
+		pChild=(BookmarkInternal_t *)pbiBookmark->FirstChild;
 
 		/* A bookmark folder may be empty. We need to check pChild as well,
 		otherwise ++E would crash. Also previous delete logic was incorrect */
-		while(pChild != NULL)
+		while(pChild!=NULL)
 		{
-			pSibling = (BookmarkInternal_t *)pChild->NextSibling;
+			pSibling=(BookmarkInternal_t *)pChild->NextSibling;
 
 			DeleteBookmark((void *)pChild);
 
-			pChild = pSibling;
+			pChild=pSibling;
 		}
 	}
 
@@ -226,21 +226,21 @@ void CBookmark::DeleteBookmark(void *pBookmarkHandle)
 	will have it's next pointer remapped
 	to the next sibling from the current
 	item (if any). */
-	if(pbiBookmark->PreviousSibling == NULL)
+	if (pbiBookmark->PreviousSibling==NULL)
 	{
-		((BookmarkInternal_t *)pbiBookmark->Parent)->FirstChild = pbiBookmark->NextSibling;
+		((BookmarkInternal_t *)pbiBookmark->Parent)->FirstChild=pbiBookmark->NextSibling;
 
 		/* If there is a next sibling, set its previous pointer. */
-		if(pbiBookmark->NextSibling != NULL)
-			((BookmarkInternal_t *)pbiBookmark->NextSibling)->PreviousSibling = NULL;
+		if (pbiBookmark->NextSibling!=NULL)
+			((BookmarkInternal_t *)pbiBookmark->NextSibling)->PreviousSibling=NULL;
 	}
 	else
 	{
-		((BookmarkInternal_t *)pbiBookmark->PreviousSibling)->NextSibling = pbiBookmark->NextSibling;
+		((BookmarkInternal_t *)pbiBookmark->PreviousSibling)->NextSibling=pbiBookmark->NextSibling;
 
 		/* If there is a next sibling, set its previous pointer. */
-		if(pbiBookmark->NextSibling != NULL)
-			((BookmarkInternal_t *)pbiBookmark->NextSibling)->PreviousSibling = pbiBookmark->PreviousSibling;
+		if (pbiBookmark->NextSibling!=NULL)
+			((BookmarkInternal_t *)pbiBookmark->NextSibling)->PreviousSibling=pbiBookmark->PreviousSibling;
 	}
 
 	free(pbiBookmark);
@@ -248,7 +248,7 @@ void CBookmark::DeleteBookmark(void *pBookmarkHandle)
 
 void CBookmark::UpdateBookmark(void *pBookmarkHandle,Bookmark_t *pUpdatedBookmark)
 {
-	BookmarkInternal_t *pbi = (BookmarkInternal_t *)pBookmarkHandle;
+	BookmarkInternal_t *pbi=(BookmarkInternal_t *)pBookmarkHandle;
 	StringCchCopy(pbi->szItemName,SIZEOF_ARRAY(pbi->szItemName),pUpdatedBookmark->szItemName);
 	pbi->bShowOnToolbar=pUpdatedBookmark->bShowOnToolbar;
 	if (pbi->Type==BOOKMARK_TYPE_BOOKMARK)
@@ -259,12 +259,12 @@ void CBookmark::UpdateBookmark(void *pBookmarkHandle,Bookmark_t *pUpdatedBookmar
 
 void CBookmark::SwapBookmarks(Bookmark_t *pBookmark1,Bookmark_t *pBookmark2)
 {
-	BookmarkInternal_t	*pbi1 = NULL;
-	BookmarkInternal_t	*pbi2 = NULL;
+	BookmarkInternal_t	*pbi1=NULL;
+	BookmarkInternal_t	*pbi2=NULL;
 	BookmarkInternal_t	biTemp;
 
-	pbi1 = (BookmarkInternal_t *)pBookmark1->pHandle;
-	pbi2 = (BookmarkInternal_t *)pBookmark2->pHandle;
+	pbi1=(BookmarkInternal_t *)pBookmark1->pHandle;
+	pbi2=(BookmarkInternal_t *)pBookmark2->pHandle;
 
 	/* Note that the previous and next sibling members
 	DO NOT need to be altered, since the members in each
@@ -292,8 +292,8 @@ void CBookmark::SwapBookmarks(Bookmark_t *pBookmark1,Bookmark_t *pBookmark2)
 	pbi2->FirstChild=biTemp.FirstChild;
 }
 
-UINT Bookmark::m_IDCounter = 0;
-UINT BookmarkFolder::m_IDCounter = 0;
+UINT Bookmark::m_IDCounter=0;
+UINT BookmarkFolder::m_IDCounter=0;
 
 Bookmark::Bookmark(const std::wstring &strName,LPITEMIDLIST pidlLocation,const std::wstring &strDescription) :
 	m_ID(++m_IDCounter),
@@ -321,12 +321,12 @@ std::wstring Bookmark::GetDescription()
 
 void Bookmark::SetName(const std::wstring &strName)
 {
-	m_strName = strName;
+	m_strName=strName;
 }
 
 void Bookmark::SetDescription(const std::wstring &strDescription)
 {
-	m_strDescription = strDescription;
+	m_strDescription=strDescription;
 }
 
 UINT Bookmark::GetID()
@@ -359,12 +359,12 @@ std::wstring BookmarkFolder::GetDescription()
 
 void BookmarkFolder::SetName(const std::wstring &strName)
 {
-	m_strName = strName;
+	m_strName=strName;
 }
 
 void BookmarkFolder::SetDescription(const std::wstring &strDescription)
 {
-	m_strDescription = strDescription;
+	m_strDescription=strDescription;
 }
 
 UINT BookmarkFolder::GetID()

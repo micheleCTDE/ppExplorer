@@ -32,12 +32,12 @@ HWND Explorerplusplus::CreateListView(HWND hParent,DWORD Style)
 
 LRESULT CALLBACK ListViewSubclassProcStub(HWND ListView,UINT msg,WPARAM wParam,LPARAM lParam)
 {
-	ListViewInfo_t	*plvi = NULL;
-	Explorerplusplus		*pContainer = NULL;
+	ListViewInfo_t	*plvi=NULL;
+	Explorerplusplus		*pContainer=NULL;
 
-	plvi = (ListViewInfo_t *)GetWindowLongPtr(ListView,GWLP_USERDATA);
+	plvi=(ListViewInfo_t *)GetWindowLongPtr(ListView,GWLP_USERDATA);
 
-	pContainer = (Explorerplusplus *)plvi->pContainer;
+	pContainer=(Explorerplusplus *)plvi->pContainer;
 
 	/* Jump across to the member window function (will handle all requests). */
 	return pContainer->ListViewSubclassProc(ListView,msg,wParam,lParam);
@@ -110,10 +110,10 @@ LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,W
 		mouse button was clicked, it was over an item, start dragging. */
 		case WM_MOUSEMOVE:
 			{
-				m_bBlockNext = FALSE;
-				if(!m_bDragging && !m_bDragCancelled && m_bDragAllowed)
+				m_bBlockNext=FALSE;
+				if (!m_bDragging && !m_bDragCancelled && m_bDragAllowed)
 				{
-					if((wParam & MK_RBUTTON) && !(wParam & MK_LBUTTON)
+					if ((wParam & MK_RBUTTON) && !(wParam & MK_LBUTTON)
 						&& !(wParam & MK_MBUTTON))
 					{
 						NMLISTVIEW nmlv;
@@ -121,29 +121,29 @@ LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,W
 						DWORD dwPos;
 						HRESULT hr;
 
-						dwPos = GetMessagePos();
-						pt.x = GET_X_LPARAM(dwPos);
-						pt.y = GET_Y_LPARAM(dwPos);
+						dwPos=GetMessagePos();
+						pt.x=GET_X_LPARAM(dwPos);
+						pt.y=GET_Y_LPARAM(dwPos);
 						MapWindowPoints(HWND_DESKTOP,m_hActiveListView,&pt,1);
 
 						LV_HITTESTINFO lvhti;
 
-						lvhti.pt = pt;
+						lvhti.pt=pt;
 
 						/* Test to see if the mouse click was
 						on an item or not. */
 						ListView_HitTest(m_hActiveListView,&lvhti);
 
-						if(!(lvhti.flags & LVHT_NOWHERE) && ListView_GetSelectedCount(m_hActiveListView) > 0)
+						if (!(lvhti.flags & LVHT_NOWHERE) && ListView_GetSelectedCount(m_hActiveListView)>0)
 						{
-							nmlv.iItem = 0;
-							nmlv.ptAction = pt;
+							nmlv.iItem=0;
+							nmlv.ptAction=pt;
 
-							hr = OnListViewBeginDrag((LPARAM)&nmlv,DRAG_TYPE_RIGHTCLICK);
+							hr=OnListViewBeginDrag((LPARAM)&nmlv,DRAG_TYPE_RIGHTCLICK);
 
-							if(hr == DRAGDROP_S_CANCEL)
+							if (hr==DRAGDROP_S_CANCEL)
 							{
-								m_bDragCancelled = TRUE;
+								m_bDragCancelled=TRUE;
 							}
 						}
 					}
@@ -152,7 +152,7 @@ LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,W
 		break;
 
 		case WM_MOUSEWHEEL:
-			if(OnMouseWheel(MOUSEWHEEL_SOURCE_LISTVIEW,wParam,lParam))
+			if (OnMouseWheel(MOUSEWHEEL_SOURCE_LISTVIEW,wParam,lParam))
 			{
 				return 0;
 			}
@@ -224,8 +224,8 @@ LRESULT Explorerplusplus::OnListViewLButtonDown(WPARAM wParam,LPARAM lParam)
 void Explorerplusplus::OnListViewMButtonDown(WPARAM wParam,LPARAM lParam)
 {
 	LV_HITTESTINFO ht;
-	ht.pt.x = LOWORD(lParam);
-	ht.pt.y = HIWORD(lParam);
+	ht.pt.x=LOWORD(lParam);
+	ht.pt.y=HIWORD(lParam);
 	ListView_HitTest(m_hActiveListView,&ht);
 	if (ht.flags!=LVHT_NOWHERE && ht.iItem!=-1)
 	{
@@ -336,7 +336,7 @@ LRESULT Explorerplusplus::OnListViewKeyDown(LPARAM lParam)
 		break;
 
 		case 'X':
-			if((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
+			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
 				OnListViewCopy(FALSE);
 		break;
 
@@ -346,7 +346,7 @@ LRESULT Explorerplusplus::OnListViewKeyDown(LPARAM lParam)
 		break;
 
 		case 'V':
-			if((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
+			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
 				OnListViewPaste();
 		break;
 	}
@@ -437,7 +437,7 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 				int i;
 				for (i=lstrlen(szFileName)-1; i>=0; i--)
 				{
-					if(szFileName[i]=='.')
+					if (szFileName[i]=='.')
 					{
 						bExtensionFound=true;
 						break;
@@ -445,17 +445,17 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 				}
 				if (bExtensionFound)
 				{
-					if(m_RenamingEditingStage==LISTVIEW_RENAME_FILENAME)
+					if (m_RenamingEditingStage==LISTVIEW_RENAME_FILENAME)
 					{
 						m_RenamingEditingStage=LISTVIEW_RENAME_ENTIRE;
 						SendMessage(hwnd,EM_SETSEL,0,-1);
 					}
-					else if(m_RenamingEditingStage==LISTVIEW_RENAME_EXTENSION)
+					else if (m_RenamingEditingStage==LISTVIEW_RENAME_EXTENSION)
 					{
 						m_RenamingEditingStage=LISTVIEW_RENAME_FILENAME;
 						SendMessage(hwnd,EM_SETSEL,0,i);
 					}
-					else if(m_RenamingEditingStage==LISTVIEW_RENAME_ENTIRE)
+					else if (m_RenamingEditingStage==LISTVIEW_RENAME_ENTIRE)
 					{
 						m_RenamingEditingStage=LISTVIEW_RENAME_EXTENSION;
 						SendMessage(hwnd,EM_SETSEL,i + 1,lstrlen(szFileName));
@@ -495,7 +495,7 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 
 		case EM_SETSEL:
 		{
-			if(m_bRenamingBeginRename)
+			if (m_bRenamingBeginRename)
 			{
 				TCHAR	szFileName[MAX_PATH];
 				SendMessage(hwnd,WM_GETTEXT,(WPARAM)SIZEOF_ARRAY(szFileName),(LPARAM)szFileName);
@@ -503,7 +503,7 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 				bool	bExtensionFound=false;
 				for (i=lstrlen(szFileName)-1; i>=0; i--)
 				{
-					if(szFileName[i]==_T('.'))
+					if (szFileName[i]==_T('.'))
 					{
 						bExtensionFound=true;
 						break;
@@ -541,8 +541,8 @@ BOOL Explorerplusplus::OnListViewBeginLabelEdit(LPARAM lParam)
 
 bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 {
-	NMLVDISPINFO	*pdi = NULL;
-	LVITEM			*pItem = NULL;
+	NMLVDISPINFO	*pdi=NULL;
+	LVITEM			*pItem=NULL;
 	TCHAR			NewFileName[MAX_PATH + 1];
 	TCHAR			OldFileName[MAX_PATH + 1];
 	TCHAR			CurrentDirectory[MAX_PATH];
@@ -553,13 +553,13 @@ bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 	DWORD			dwAttributes;
 	bool			bRet;
 
-	pdi = (NMLVDISPINFO *) lParam;
-	pItem = &pdi->item;
+	pdi=(NMLVDISPINFO *) lParam;
+	pItem=&pdi->item;
 
-	m_bListViewRenaming = FALSE;
+	m_bListViewRenaming=FALSE;
 
 	/* Did the user cancel the editing? */
-	if(pItem->pszText == NULL)
+	if (pItem->pszText==NULL)
 		return FALSE;
 
 	/* Handle drive label rename. Do not need to check for invalid characters 
@@ -571,7 +571,7 @@ bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 		PathRemoveBlanks(pItem->pszText);
 		
 		bRet=false;
-		if (lstrlen(OldName) >= 4)
+		if (lstrlen(OldName)>=4)
 		{
 			TCHAR szDrive[10];
 	
@@ -584,9 +584,9 @@ bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 			(i.e. "newlabel (D:)". To avoid duplicates, remove the drive letter
 			part if needed (i.e. the last 4 characters of OldName and pItem->iItem
 			are identicals)*/
-			if (lstrlen(pItem->pszText) >= 4 &&
+			if (lstrlen(pItem->pszText)>=4 &&
 			    wcsncmp(&OldName[lstrlen(OldName)-4],
-						&pItem->pszText[lstrlen(pItem->pszText)-4],4) == 0)
+						&pItem->pszText[lstrlen(pItem->pszText)-4],4)==0)
 			{
 				pItem->pszText[lstrlen(pItem->pszText)-4]=L'\0';
 				PathRemoveBlanks(pItem->pszText);
@@ -608,7 +608,7 @@ bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 	}
 
 	/* Is the new filename empty? */
-	if(lstrcmp(pItem->pszText,EMPTY_STRING) == 0)
+	if (lstrcmp(pItem->pszText,EMPTY_STRING)==0)
 		return FALSE;
 
 	/*
@@ -625,7 +625,7 @@ bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 	may support such names, the operating system does not.
 	However, it is acceptable to start a name with a period."	
 	*/
-	if(pItem->pszText[lstrlen(pItem->pszText) - 1] == '.')
+	if (pItem->pszText[lstrlen(pItem->pszText) - 1]=='.')
 		return FALSE;
 
 	/*
@@ -635,15 +635,15 @@ bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 
 	See: http://msdn.microsoft.com/en-us/library/aa365247.aspx
 	*/
-	if(StrChr(pItem->pszText,'\\') != NULL ||
-		StrChr(pItem->pszText,'/') != NULL ||
-		StrChr(pItem->pszText,':') != NULL ||
-		StrChr(pItem->pszText,'*') != NULL ||
-		StrChr(pItem->pszText,'?') != NULL ||
-		StrChr(pItem->pszText,'"') != NULL ||
-		StrChr(pItem->pszText,'<') != NULL ||
-		StrChr(pItem->pszText,'>') != NULL ||
-		StrChr(pItem->pszText,'|') != NULL)
+	if (StrChr(pItem->pszText,'\\')!=NULL ||
+		StrChr(pItem->pszText,'/')!=NULL ||
+		StrChr(pItem->pszText,':')!=NULL ||
+		StrChr(pItem->pszText,'*')!=NULL ||
+		StrChr(pItem->pszText,'?')!=NULL ||
+		StrChr(pItem->pszText,'"')!=NULL ||
+		StrChr(pItem->pszText,'<')!=NULL ||
+		StrChr(pItem->pszText,'>')!=NULL ||
+		StrChr(pItem->pszText,'|')!=NULL)
 	{
 		LoadString(g_hLanguageModule,IDS_ERR_FILENAMEINVALID,
 			szError,SIZEOF_ARRAY(szError));
@@ -663,18 +663,18 @@ bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 	PathAppend(OldFileName,OldName);
 
 	// Remove leading and trailing spaces in new filename
-	std::wstring wText = pItem->pszText;
+	std::wstring wText=pItem->pszText;
 	TrimString(wText,_T(" "));
 
 	BOOL bRes=PathAppend(NewFileName,wText.c_str());
 	if (!bRes)
 		return 0;
 
-	dwAttributes = m_pActiveShellBrowser->QueryFileAttributes(pItem->iItem);
+	dwAttributes=m_pActiveShellBrowser->QueryFileAttributes(pItem->iItem);
 
 	CFileActionHandler::RenamedItem_t RenamedItem;
-	RenamedItem.strOldFilename = OldFileName;
-	RenamedItem.strNewFilename = NewFileName;
+	RenamedItem.strOldFilename=OldFileName;
+	RenamedItem.strNewFilename=NewFileName;
 
 	std::list<CFileActionHandler::RenamedItem_t> RenamedItemList;
 	RenamedItemList.push_back(RenamedItem);
@@ -695,28 +695,28 @@ bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 
 void Explorerplusplus::OnListViewGetDisplayInfo(LPARAM lParam)
 {
-	NMLVDISPINFO	*pnmv = NULL;
-	LVITEM			*plvItem = NULL;
-	NMHDR			*nmhdr = NULL;
-	int				iIndex = 0;
+	NMLVDISPINFO	*pnmv=NULL;
+	LVITEM			*plvItem=NULL;
+	NMHDR			*nmhdr=NULL;
+	int				iIndex=0;
 	TCITEM			tcItem;
-	int				nTabsProcessed = 0;
+	int				nTabsProcessed=0;
 	int				nTabs;
 
-	pnmv = (NMLVDISPINFO *)lParam;
+	pnmv=(NMLVDISPINFO *)lParam;
 
-	plvItem = &pnmv->item;
-	nmhdr = &pnmv->hdr;
+	plvItem=&pnmv->item;
+	nmhdr=&pnmv->hdr;
 
-	nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
+	nTabs=TabCtrl_GetItemCount(m_hTabCtrl);
 
 	// Find the tab associated with this call
-	while ((nmhdr->hwndFrom != m_hListView[iIndex])  && nTabsProcessed < nTabs)
+	while ((nmhdr->hwndFrom!=m_hListView[iIndex])  && nTabsProcessed<nTabs)
 	{
-		tcItem.mask = TCIF_PARAM;
+		tcItem.mask=TCIF_PARAM;
 		TabCtrl_GetItem(m_hTabCtrl,nTabsProcessed,&tcItem);
 
-		iIndex = (int)tcItem.lParam;
+		iIndex=(int)tcItem.lParam;
 
 		nTabsProcessed++;
 	}
@@ -728,9 +728,9 @@ void Explorerplusplus::OnListViewGetDisplayInfo(LPARAM lParam)
 
 void Explorerplusplus::OnListViewColumnClick(LPARAM lParam)
 {
-	NMLISTVIEW *pnmlv = NULL;
+	NMLISTVIEW *pnmlv=NULL;
 
-	pnmlv = (NMLISTVIEW *)lParam;
+	pnmlv=(NMLISTVIEW *)lParam;
 
 	m_pActiveShellBrowser->ColumnClicked(pnmlv->iSubItem);
 
@@ -757,19 +757,19 @@ void Explorerplusplus::OnListViewRClick(HWND hParent,POINT *pCursorPos)
 
 	SetForegroundWindow(m_hContainer);
 
-	if((GetKeyState(VK_SHIFT) & 0x80) &&
+	if ((GetKeyState(VK_SHIFT) & 0x80) &&
 		!(GetKeyState(VK_CONTROL) & 0x80) &&
 		!(GetKeyState(VK_MENU) & 0x80))
 	{
 		LVHITTESTINFO lvhti;
 
-		lvhti.pt = *pCursorPos;
+		lvhti.pt=*pCursorPos;
 		ScreenToClient(m_hActiveListView,&lvhti.pt);
 		ListView_HitTest(m_hActiveListView,&lvhti);
 
-		if(!(lvhti.flags & LVHT_NOWHERE) && lvhti.iItem != -1)
+		if (!(lvhti.flags & LVHT_NOWHERE) && lvhti.iItem!=-1)
 		{
-			if(ListView_GetItemState(m_hActiveListView,lvhti.iItem,LVIS_SELECTED) !=
+			if (ListView_GetItemState(m_hActiveListView,lvhti.iItem,LVIS_SELECTED) !=
 				LVIS_SELECTED)
 			{
 				NListView::SelectAllItems(m_hActiveListView,false);
@@ -778,7 +778,7 @@ void Explorerplusplus::OnListViewRClick(HWND hParent,POINT *pCursorPos)
 		}
 	}
 
-	if(ListView_GetSelectedCount(m_hActiveListView) == 0)
+	if (ListView_GetSelectedCount(m_hActiveListView)==0)
 	{
 		OnListViewBackgroundRClick(pCursorPos);
 	}
@@ -790,34 +790,34 @@ void Explorerplusplus::OnListViewRClick(HWND hParent,POINT *pCursorPos)
 
 void Explorerplusplus::OnListViewBackgroundRClick(POINT *pCursorPos)
 {
-	HMENU hMenu = InitializeRightClickMenu();
-	LPITEMIDLIST pidlDirectory = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+	HMENU hMenu=InitializeRightClickMenu();
+	LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 
-	LPITEMIDLIST pidlParent = ILClone(pidlDirectory);
+	LPITEMIDLIST pidlParent=ILClone(pidlDirectory);
 	ILRemoveLastID(pidlParent);
 
-	LPCITEMIDLIST pidlChildFolder = ILFindLastID(pidlDirectory);
+	LPCITEMIDLIST pidlChildFolder=ILFindLastID(pidlDirectory);
 
-	IShellFolder *pShellFolder = NULL;
+	IShellFolder *pShellFolder=NULL;
 	HRESULT hr;
 
 	if (IsNamespaceRoot(pidlParent))
 		hr=SHGetDesktopFolder(&pShellFolder);
 	else
 	{
-		IShellFolder *pDesktopFolder = NULL;
+		IShellFolder *pDesktopFolder=NULL;
 		SHGetDesktopFolder(&pDesktopFolder);
 		hr=pDesktopFolder->BindToObject(pidlParent,NULL,IID_IShellFolder,reinterpret_cast<void **>(&pShellFolder));
 		pDesktopFolder->Release();
 	}
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		IDataObject *pDataObject = NULL;
-		hr = pShellFolder->GetUIObjectOf(NULL,1,&pidlChildFolder,IID_IDataObject,
+		IDataObject *pDataObject=NULL;
+		hr=pShellFolder->GetUIObjectOf(NULL,1,&pidlChildFolder,IID_IDataObject,
 			NULL,reinterpret_cast<void **>(&pDataObject));
 
-		if(SUCCEEDED(hr))
+		if (SUCCEEDED(hr))
 		{
 			CContextMenuManager cmm(CContextMenuManager::CONTEXT_MENU_TYPE_BACKGROUND,pidlDirectory,
 				pDataObject,reinterpret_cast<IUnknown *>(this));
@@ -918,30 +918,30 @@ void Explorerplusplus::OnListViewHeaderRClick(POINT *pCursorPos)
 
 HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType)
 {
-	IDropSource			*pDropSource = NULL;
-	IDragSourceHelper	*pDragSourceHelper = NULL;
-	NMLISTVIEW			*pnmlv = NULL;
-	POINT				pt = {0,0};
+	IDropSource			*pDropSource=NULL;
+	IDragSourceHelper	*pDragSourceHelper=NULL;
+	NMLISTVIEW			*pnmlv=NULL;
+	POINT				pt={0,0};
 	HRESULT				hr;
 	int					iDragStartObjectIndex;
 
-	pnmlv = reinterpret_cast<NMLISTVIEW *>(lParam);
+	pnmlv=reinterpret_cast<NMLISTVIEW *>(lParam);
 
-	if(ListView_GetSelectedCount(m_hActiveListView) == 0)
+	if (ListView_GetSelectedCount(m_hActiveListView)==0)
 	{
 		return E_FAIL;
 	}
 
-	LPITEMIDLIST pidlDirectory = NULL;
+	LPITEMIDLIST pidlDirectory=NULL;
 	std::list<LPITEMIDLIST> ItemList;
 	std::list<std::wstring> FilenameList;
-	int iItem = -1;
+	int iItem=-1;
 
 	/* Store the pidl of the current folder, as well as the relative
 	pidl's of the dragged items. */
-	pidlDirectory = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+	pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 
-	while((iItem = ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED)) != -1)
+	while((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
 	{
 		ItemList.push_back(m_pActiveShellBrowser->QueryItemRelativeIdl(iItem));
 
@@ -954,10 +954,10 @@ HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType
 		FilenameList.push_back(stringFilename);
 	}
 
-	hr = CoCreateInstance(CLSID_DragDropHelper,NULL,CLSCTX_ALL,
+	hr=CoCreateInstance(CLSID_DragDropHelper,NULL,CLSCTX_ALL,
 		IID_IDragSourceHelper,reinterpret_cast<LPVOID *>(&pDragSourceHelper));
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
 		pDropSource=new CDropSource(DragType);
 
@@ -968,10 +968,10 @@ HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType
 		BuildHDropList(&ftc[0],&stg[0],FilenameList);
 		BuildShellIDList(&ftc[1],&stg[1],pidlDirectory,ItemList);
 
-		IDataObject *pDataObject = NULL;
-		IAsyncOperation *pAsyncOperation = NULL;
+		IDataObject *pDataObject=NULL;
+		IAsyncOperation *pAsyncOperation=NULL;
 			
-		hr = CreateDataObject(ftc,stg,&pDataObject,2);
+		hr=CreateDataObject(ftc,stg,&pDataObject,2);
 		pDataObject->QueryInterface(IID_IAsyncOperation,(void **)&pAsyncOperation);
 
 		/* Docs mention setting the argument to VARIANT_TRUE/VARIANT_FALSE.
@@ -982,17 +982,17 @@ HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType
 		hr=pDragSourceHelper->InitializeFromWindow(m_hActiveListView,&pt,pDataObject);
 
 		m_pActiveShellBrowser->DragStarted(pnmlv->iItem,&pnmlv->ptAction);
-		m_bDragging = TRUE;
+		m_bDragging=TRUE;
 
 		// Need to remember which tab started the drag (as it may be different from the tab in which the drag finishes)
-		iDragStartObjectIndex = m_iCurrTabId;
+		iDragStartObjectIndex=m_iCurrTabId;
 
 		DWORD dwEffect;
 
-		hr = DoDragDrop(pDataObject,pDropSource,DROPEFFECT_COPY|DROPEFFECT_MOVE|
+		hr=DoDragDrop(pDataObject,pDropSource,DROPEFFECT_COPY|DROPEFFECT_MOVE|
 			DROPEFFECT_LINK,&dwEffect);
 
-		m_bDragging = FALSE;
+		m_bDragging=FALSE;
 
 		/* The object that starts any drag may NOT be the
 		object that stops it (i.e. when a file is dragged
@@ -1002,7 +1002,7 @@ HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType
 
 		BOOL bInAsyncOp;
 
-		hr = pAsyncOperation->InOperation(&bInAsyncOp);
+		hr=pAsyncOperation->InOperation(&bInAsyncOp);
 
 		pAsyncOperation->Release();
 		pDataObject->Release();
@@ -1060,7 +1060,7 @@ void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)
 				CoTaskMemFree(pidl);
 				CoTaskMemFree(pidlDirectory);
 			}
-			else if(GetKeyState(VK_CONTROL) & 0x80)
+			else if (GetKeyState(VK_CONTROL) & 0x80)
 				OpenListViewItem(ht.iItem,true);	// Open the item in a new tab
 			else
 				OpenListViewItem(ht.iItem,false);
@@ -1091,20 +1091,20 @@ void Explorerplusplus::OnListViewFileRename(void)
 	/* If there is only item selected, start editing
 	it in-place. If multiple items are selected,
 	show the mass rename dialog. */
-	if(nSelected == 1)
+	if (nSelected==1)
 	{
-		int iSelected = ListView_GetNextItem(m_hActiveListView,
+		int iSelected=ListView_GetNextItem(m_hActiveListView,
 			-1,LVNI_SELECTED|LVNI_FOCUSED);
 
-		if(iSelected != -1)
+		if (iSelected!=-1)
 		{
 			if (bIsMyComputer)
 			{
-				m_bRenamingDrive = TRUE;
+				m_bRenamingDrive=TRUE;
 			}
 			else
 			{
-				m_bRenamingDrive = FALSE;
+				m_bRenamingDrive=FALSE;
 			}
 			
 			/* Start editing the label for this item. */
@@ -1133,37 +1133,37 @@ void Explorerplusplus::OnListViewFileRename(void)
 
 void Explorerplusplus::OnListViewShowFileProperties(void)
 {
-	LPITEMIDLIST	*ppidl = NULL;
-	LPITEMIDLIST	pidlDirectory = NULL;
+	LPITEMIDLIST	*ppidl=NULL;
+	LPITEMIDLIST	pidlDirectory=NULL;
 	int				iItem;
 	int				nSelected;
-	int				i = 0;
+	int				i=0;
 
-	nSelected = ListView_GetSelectedCount(m_hActiveListView);
+	nSelected=ListView_GetSelectedCount(m_hActiveListView);
 
-	if(nSelected == 0)
+	if (nSelected==0)
 	{
-		ppidl = NULL;
+		ppidl=NULL;
 	}
 	else
 	{
-		ppidl = (LPITEMIDLIST *)malloc(nSelected * sizeof(LPCITEMIDLIST));
+		ppidl=(LPITEMIDLIST *)malloc(nSelected * sizeof(LPCITEMIDLIST));
 
-		iItem = -1;
+		iItem=-1;
 
-		while((iItem = ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED)) != -1)
+		while((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
 		{
-			ppidl[i] = m_pActiveShellBrowser->QueryItemRelativeIdl(iItem);
+			ppidl[i]=m_pActiveShellBrowser->QueryItemRelativeIdl(iItem);
 
 			i++;
 		}
 	}
 
-	pidlDirectory = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+	pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 	ShowMultipleFileProperties(pidlDirectory,(LPCITEMIDLIST *)ppidl,nSelected);
 	CoTaskMemFree(pidlDirectory);
 
-	for(i = 0;i < nSelected;i++)
+	for (i=0; i<nSelected; i++)
 	{
 		CoTaskMemFree(ppidl[i]);
 	}
@@ -1173,15 +1173,15 @@ void Explorerplusplus::OnListViewShowFileProperties(void)
 
 void Explorerplusplus::OnListViewCopyItemPath(void)
 {
-	if(ListView_GetSelectedCount(m_hActiveListView) == 0)
+	if (ListView_GetSelectedCount(m_hActiveListView)==0)
 	{
 		return;
 	}
 
 	std::wstring strItemPaths;
-	int iItem = -1;
+	int iItem=-1;
 
-	while((iItem = ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED)) != -1)
+	while((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
 	{
 		TCHAR szFullFilename[MAX_PATH];
 		m_pActiveShellBrowser->QueryFullItemName(iItem,szFullFilename);
@@ -1189,7 +1189,7 @@ void Explorerplusplus::OnListViewCopyItemPath(void)
 		strItemPaths += szFullFilename + std::wstring(_T("\r\n"));
 	}
 
-	strItemPaths = strItemPaths.substr(0,strItemPaths.size() - 2);
+	strItemPaths=strItemPaths.substr(0,strItemPaths.size() - 2);
 
 	CopyTextToClipboard(strItemPaths);
 }
@@ -1200,21 +1200,21 @@ void Explorerplusplus::OnListViewCopyUniversalPaths(void)
 		return;
 
 	std::wstring strUniversalPaths;
-	int iItem = -1;
+	int iItem=-1;
 
-	while((iItem = ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED)) != -1)
+	while((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
 	{
 		TCHAR szFullFilename[MAX_PATH];
 		m_pActiveShellBrowser->QueryFullItemName(iItem,szFullFilename);
 
 		TCHAR szBuffer[1024];
 
-		DWORD dwBufferSize = SIZEOF_ARRAY(szBuffer);
-		UNIVERSAL_NAME_INFO *puni = reinterpret_cast<UNIVERSAL_NAME_INFO *>(&szBuffer);
-		DWORD dwRet = WNetGetUniversalName(szFullFilename,UNIVERSAL_NAME_INFO_LEVEL,
+		DWORD dwBufferSize=SIZEOF_ARRAY(szBuffer);
+		UNIVERSAL_NAME_INFO *puni=reinterpret_cast<UNIVERSAL_NAME_INFO *>(&szBuffer);
+		DWORD dwRet=WNetGetUniversalName(szFullFilename,UNIVERSAL_NAME_INFO_LEVEL,
 			reinterpret_cast<LPVOID>(puni),&dwBufferSize);
 
-		if(dwRet == NO_ERROR)
+		if (dwRet==NO_ERROR)
 		{
 			strUniversalPaths += puni->lpUniversalName + std::wstring(_T("\r\n"));
 		}
@@ -1224,7 +1224,7 @@ void Explorerplusplus::OnListViewCopyUniversalPaths(void)
 		}
 	}
 
-	strUniversalPaths = strUniversalPaths.substr(0,strUniversalPaths.size() - 2);
+	strUniversalPaths=strUniversalPaths.substr(0,strUniversalPaths.size() - 2);
 
 	CopyTextToClipboard(strUniversalPaths);
 }
@@ -1286,14 +1286,14 @@ void Explorerplusplus::OnListViewSetFileAttributes(void)
 
 void Explorerplusplus::OnListViewPaste(void)
 {
-	IDataObject *pClipboardObject = NULL;
+	IDataObject *pClipboardObject=NULL;
 	HRESULT hr;
 
-	hr = OleGetClipboard(&pClipboardObject);
+	hr=OleGetClipboard(&pClipboardObject);
 
-	if(hr == S_OK)
+	if (hr==S_OK)
 	{
-		CDropHandler *pDropHandler = CDropHandler::CreateNew();
+		CDropHandler *pDropHandler=CDropHandler::CreateNew();
 
 		TCHAR szDestination[MAX_PATH + 1];
 
@@ -1305,7 +1305,7 @@ void Explorerplusplus::OnListViewPaste(void)
 			m_CurrentDirectory);
 
 		/* Also, the string must be double NULL terminated. */
-		szDestination[lstrlen(szDestination) + 1] = '\0';
+		szDestination[lstrlen(szDestination) + 1]='\0';
 
 		pDropHandler->CopyClipboardData(pClipboardObject,
 					m_hContainer,szDestination,this);
@@ -1324,16 +1324,16 @@ void Explorerplusplus::OnDropFile(const std::list<std::wstring> &PastedFileList,
 void Explorerplusplus::BuildListViewFileSelectionList(HWND hListView,
 	std::list<std::wstring> *pFileSelectionList)
 {
-	if(pFileSelectionList == NULL)
+	if (pFileSelectionList==NULL)
 	{
 		return;
 	}
 
 	std::list<std::wstring> FileSelectionList;
-	int iItem = -1;
+	int iItem=-1;
 
-	while((iItem = ListView_GetNextItem(hListView,
-		iItem,LVNI_SELECTED)) != -1)
+	while((iItem=ListView_GetNextItem(hListView,
+		iItem,LVNI_SELECTED))!=-1)
 	{
 		TCHAR szFullFileName[MAX_PATH];
 

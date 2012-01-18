@@ -23,59 +23,59 @@ void Explorerplusplus::OnShowOptions(void)
 	HIMAGELIST himl;
 	HBITMAP	hBitmap;
 	TCHAR	szTitle[64];
-	unsigned int	nSheet = 0;
+	unsigned int	nSheet=0;
 
-	himl = ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
+	himl=ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
 
 	/* Contains all images used on the menus. */
 	hBitmap=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(himl,hBitmap,NULL);
 
 	/* General options page. */
-	psp[nSheet].dwSize		= sizeof(PROPSHEETPAGE);
-	psp[nSheet].dwFlags		= PSP_DEFAULT;
-	psp[nSheet].hInstance	= g_hLanguageModule;
-	psp[nSheet].pszTemplate	= MAKEINTRESOURCE(IDD_OPTIONS_GENERAL);
-	psp[nSheet].lParam		= (LPARAM)this;
-	psp[nSheet].pfnDlgProc	= GeneralSettingsProcStub;
+	psp[nSheet].dwSize=sizeof(PROPSHEETPAGE);
+	psp[nSheet].dwFlags=PSP_DEFAULT;
+	psp[nSheet].hInstance=g_hLanguageModule;
+	psp[nSheet].pszTemplate=MAKEINTRESOURCE(IDD_OPTIONS_GENERAL);
+	psp[nSheet].lParam=(LPARAM)this;
+	psp[nSheet].pfnDlgProc=GeneralSettingsProcStub;
 
-	hpsp[nSheet] = CreatePropertySheetPage(&psp[nSheet]);
+	hpsp[nSheet]=CreatePropertySheetPage(&psp[nSheet]);
 	nSheet++;
 
 	/* Files and Folders options page. */
-	psp[nSheet].dwSize		= sizeof(PROPSHEETPAGE);
-	psp[nSheet].dwFlags		= PSP_DEFAULT;
-	psp[nSheet].hInstance	= g_hLanguageModule;
-	psp[nSheet].pszTemplate	= MAKEINTRESOURCE(IDD_OPTIONS_FILESFOLDERS);
-	psp[nSheet].lParam		= (LPARAM)this;
-	psp[nSheet].pfnDlgProc	= FilesFoldersProcStub;
+	psp[nSheet].dwSize=sizeof(PROPSHEETPAGE);
+	psp[nSheet].dwFlags=PSP_DEFAULT;
+	psp[nSheet].hInstance=g_hLanguageModule;
+	psp[nSheet].pszTemplate=MAKEINTRESOURCE(IDD_OPTIONS_FILESFOLDERS);
+	psp[nSheet].lParam=(LPARAM)this;
+	psp[nSheet].pfnDlgProc=FilesFoldersProcStub;
 
-	hpsp[nSheet] = CreatePropertySheetPage(&psp[nSheet]);
+	hpsp[nSheet]=CreatePropertySheetPage(&psp[nSheet]);
 	nSheet++;
 
 	/* Load the main dialog title. */
 	LoadString(g_hLanguageModule,IDS_OPTIONSDIALOG_TITLE,
 		szTitle,SIZEOF_ARRAY(szTitle));
 
-	psh.dwSize		= sizeof(PROPSHEETHEADER);
-	psh.dwFlags		= PSH_DEFAULT|PSH_USECALLBACK|PSH_NOCONTEXTHELP|PSH_USEHICON|PSH_MODELESS;
-	psh.hwndParent	= m_hContainer;
-	psh.pszCaption	= szTitle;
-	psh.nPages		= nSheet;
-	psh.nStartPage	= 0;
+	psh.dwSize=sizeof(PROPSHEETHEADER);
+	psh.dwFlags=PSH_DEFAULT|PSH_USECALLBACK|PSH_NOCONTEXTHELP|PSH_USEHICON|PSH_MODELESS;
+	psh.hwndParent=m_hContainer;
+	psh.pszCaption=szTitle;
+	psh.nPages=nSheet;
+	psh.nStartPage=0;
 
-	psh.hIcon		= ImageList_GetIcon(himl,SHELLIMAGES_OPTIONS,ILD_TRANSPARENT);
+	psh.hIcon=ImageList_GetIcon(himl,SHELLIMAGES_OPTIONS,ILD_TRANSPARENT);
 
-	psh.ppsp		= psp;
-	psh.phpage		= hpsp;
-	psh.pfnCallback	= PropSheetProcStub;
+	psh.ppsp=psp;
+	psh.phpage=hpsp;
+	psh.pfnCallback=PropSheetProcStub;
 
 	DeleteObject(hBitmap);
 	ImageList_Destroy(himl);
 
 	/* Create the property dialog itself, which
 	will hold each of the above property pages. */
-	g_hwndOptions = (HWND)PropertySheet(&psh);
+	g_hwndOptions=(HWND)PropertySheet(&psh);
 }
 
 int CALLBACK PropSheetProcStub(HWND hDlg,UINT msg,LPARAM lParam)
@@ -83,7 +83,7 @@ int CALLBACK PropSheetProcStub(HWND hDlg,UINT msg,LPARAM lParam)
 	switch(msg)
 	{
 		case PSCB_INITIALIZED:
-			g_hOptionsPropertyDialog = hDlg;
+			g_hOptionsPropertyDialog=hDlg;
 			break;
 	}
 
@@ -100,8 +100,8 @@ INT_PTR CALLBACK GeneralSettingsProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARA
 			{
 				PROPSHEETPAGE *ppsp;
 
-				ppsp = (PROPSHEETPAGE *)lParam;
-				pContainer = (Explorerplusplus *)ppsp->lParam;
+				ppsp=(PROPSHEETPAGE *)lParam;
+				pContainer=(Explorerplusplus *)ppsp->lParam;
 			}
 			break;
 	}
@@ -138,17 +138,17 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 
 					SendMessage(hCBMiddleClickTab,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
 					SendMessage(hCBMiddleClickTab,CB_SETITEMDATA,i,g_TabActions[i].uType);
-					if(g_TabActions[i].uType==m_MiddleClickTab)
+					if (g_TabActions[i].uType==m_MiddleClickTab)
 						SendMessage(hCBMiddleClickTab,CB_SETCURSEL,i,0);
 
 					SendMessage(hCBDoubleClickBar,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
 					SendMessage(hCBDoubleClickBar,CB_SETITEMDATA,i,g_TabActions[i].uType);
-					if(g_TabActions[i].uType==m_DoubleClickBar)
+					if (g_TabActions[i].uType==m_DoubleClickBar)
 						SendMessage(hCBDoubleClickBar,CB_SETCURSEL,i,0);
 
 					SendMessage(hCBMiddleClickBar,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
 					SendMessage(hCBMiddleClickBar,CB_SETITEMDATA,i,g_TabActions[i].uType);
-					if(g_TabActions[i].uType==m_MiddleClickBar)
+					if (g_TabActions[i].uType==m_MiddleClickBar)
 						SendMessage(hCBMiddleClickBar,CB_SETCURSEL,i,0);
 				}
 
@@ -186,8 +186,8 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 
 		case WM_NOTIFY:
 		{
-			NMHDR	*nmhdr = NULL;
-			nmhdr = (NMHDR *)lParam;
+			NMHDR	*nmhdr=NULL;
+			nmhdr=(NMHDR *)lParam;
 
 			switch(nmhdr->code)
 			{
@@ -245,8 +245,8 @@ INT_PTR CALLBACK FilesFoldersProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM l
 			{
 				PROPSHEETPAGE *ppsp;
 
-				ppsp = (PROPSHEETPAGE *)lParam;
-				pContainer = (Explorerplusplus *)ppsp->lParam;
+				ppsp=(PROPSHEETPAGE *)lParam;
+				pContainer=(Explorerplusplus *)ppsp->lParam;
 			}
 			break;
 	}
@@ -289,8 +289,8 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 
 		case WM_NOTIFY:
 			{
-				NMHDR	*nmhdr = NULL;
-				nmhdr = (NMHDR *)lParam;
+				NMHDR	*nmhdr=NULL;
+				nmhdr=(NMHDR *)lParam;
 
 				switch(nmhdr->code)
 				{
@@ -305,7 +305,7 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 						for (int i=0; i<nTabs; i++)
 						{
 							TCITEM tcItem;
-							tcItem.mask	= TCIF_PARAM;
+							tcItem.mask=TCIF_PARAM;
 							TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
 							RefreshTab((int)tcItem.lParam);
 							NListView::ActivateOneClickSelect(m_hListView[(int)tcItem.lParam],m_bOneClickActivate,m_OneClickActivateHoverTime);

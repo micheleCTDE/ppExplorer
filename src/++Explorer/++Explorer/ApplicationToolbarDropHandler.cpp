@@ -20,7 +20,7 @@
 
 Explorerplusplus::CApplicationToolbarDrop::CApplicationToolbarDrop(Explorerplusplus *pContainer)
 {
-	m_pContainer = pContainer;
+	m_pContainer=pContainer;
 
 	InitializeDragDropHelpers();
 }
@@ -32,7 +32,7 @@ Explorerplusplus::CApplicationToolbarDrop::~CApplicationToolbarDrop()
 
 HRESULT __stdcall Explorerplusplus::CApplicationToolbarDrop::QueryInterface(REFIID iid, void **ppvObject)
 {
-	*ppvObject = NULL;
+	*ppvObject=NULL;
 
 	return E_NOINTERFACE;
 }
@@ -46,7 +46,7 @@ ULONG __stdcall Explorerplusplus::CApplicationToolbarDrop::Release(void)
 {
 	m_iRefCount--;
 	
-	if(m_iRefCount == 0)
+	if (m_iRefCount==0)
 	{
 		delete this;
 		return 0;
@@ -58,22 +58,22 @@ ULONG __stdcall Explorerplusplus::CApplicationToolbarDrop::Release(void)
 HRESULT _stdcall Explorerplusplus::CApplicationToolbarDrop::DragEnter(IDataObject *pDataObject,
 								DWORD grfKeyStat,POINTL pt,DWORD *pdwEffect)
 {
-	FORMATETC	ftc = {CF_HDROP,0,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
+	FORMATETC	ftc={CF_HDROP,0,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
 	HRESULT		hr;
 
 	/* Check whether the drop source has the type of data (CF_HDROP)
 	that is needed for this drag operation. */
-	hr = pDataObject->QueryGetData(&ftc);
+	hr=pDataObject->QueryGetData(&ftc);
 
 	/* DON'T use SUCCEEDED (QueryGetData() will return S_FALSE on
 	failure). */
-	if(hr == S_OK)
+	if (hr==S_OK)
 	{
-		*pdwEffect		= DROPEFFECT_COPY;
+		*pdwEffect=DROPEFFECT_COPY;
 	}
 	else
 	{
-		*pdwEffect		= DROPEFFECT_NONE;
+		*pdwEffect=DROPEFFECT_NONE;
 	}
 
 	/* Notify the drop target helper that an object has been dragged into
@@ -87,7 +87,7 @@ HRESULT _stdcall Explorerplusplus::CApplicationToolbarDrop::DragEnter(IDataObjec
 HRESULT _stdcall Explorerplusplus::CApplicationToolbarDrop::DragOver(DWORD grfKeyState,
 POINTL pt,DWORD *pdwEffect)
 {
-	*pdwEffect = DROPEFFECT_COPY;
+	*pdwEffect=DROPEFFECT_COPY;
 
 	/* Notify the drop helper of the current operation. */
 	m_pDropTargetHelper->DragOver((LPPOINT)&pt,*pdwEffect);
@@ -107,23 +107,23 @@ DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect)
 {
 	FORMATETC		ftc;
 	STGMEDIUM		stg;
-	DROPFILES		*pdf = NULL;
-	ApplicationButton_t	*pab = NULL;
+	DROPFILES		*pdf=NULL;
+	ApplicationButton_t	*pab=NULL;
 	TCHAR			szName[512];
 	HRESULT			hr;
 	int				nDroppedFiles;
 
-	ftc.cfFormat	= CF_HDROP;
-	ftc.ptd			= NULL;
-	ftc.dwAspect	= DVASPECT_CONTENT;
-	ftc.lindex		= -1;
-	ftc.tymed		= TYMED_HGLOBAL;
+	ftc.cfFormat=CF_HDROP;
+	ftc.ptd=NULL;
+	ftc.dwAspect=DVASPECT_CONTENT;
+	ftc.lindex=-1;
+	ftc.tymed=TYMED_HGLOBAL;
 
 	/* Does the dropped object contain the type of
 	data we need? */
-	hr = pDataObject->GetData(&ftc,&stg);
+	hr=pDataObject->GetData(&ftc,&stg);
 
-	if(hr == S_OK)
+	if (hr==S_OK)
 	{
 		/* Need to remove the drag image before any files are copied/moved.
 		This is because a copy/replace dialog may need to shown (if there
@@ -131,52 +131,52 @@ DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect)
 		The insertion mark may stay until the end. */
 		m_pDropTargetHelper->Drop(pDataObject,(POINT *)&ptl,*pdwEffect);
 
-		pdf = (DROPFILES *)GlobalLock(stg.hGlobal);
+		pdf=(DROPFILES *)GlobalLock(stg.hGlobal);
 
-		if(pdf != NULL)
+		if (pdf!=NULL)
 		{
 			TCHAR	szFullFileName[MAX_PATH];
 			POINT	pt;
 			int		iButton;
-			int		i = 0;
+			int		i=0;
 
 			/* Request a count of the number of files that have been dropped. */
-			nDroppedFiles = DragQueryFile((HDROP)pdf,0xFFFFFFFF,NULL,NULL);
+			nDroppedFiles=DragQueryFile((HDROP)pdf,0xFFFFFFFF,NULL,NULL);
 
-			pt.x = ptl.x;
-			pt.y = ptl.y;
+			pt.x=ptl.x;
+			pt.y=ptl.y;
 
 			ScreenToClient(m_pContainer->m_hApplicationToolbar,&pt);
 
 			/* Check whether the files were dropped over another toolbar button. If
 			they were, open the dropped file in the application represented by the
 			button. */
-			iButton = (int)SendMessage(m_pContainer->m_hApplicationToolbar,TB_HITTEST,0,(LPARAM)&pt);
+			iButton=(int)SendMessage(m_pContainer->m_hApplicationToolbar,TB_HITTEST,0,(LPARAM)&pt);
 
 			/* Pass the dropped files to the application... */
-			if(iButton >= 0)
+			if (iButton>=0)
 			{
-				TCHAR *pszDroppedParameters = NULL;
+				TCHAR *pszDroppedParameters=NULL;
 				TCHAR szParameter[512];
-				int iAllocated = 0;
+				int iAllocated=0;
 
-				iAllocated = GENERAL_ALLOCATION_UNIT;
-				pszDroppedParameters = (TCHAR *)malloc(iAllocated * sizeof(TCHAR));
+				iAllocated=GENERAL_ALLOCATION_UNIT;
+				pszDroppedParameters=(TCHAR *)malloc(iAllocated * sizeof(TCHAR));
 
-				if(pszDroppedParameters != NULL)
+				if (pszDroppedParameters!=NULL)
 				{
 					memset(pszDroppedParameters,0,iAllocated * sizeof(TCHAR));
 
 					/* Build the command line... */
-					for(i = 0;i < nDroppedFiles;i++)
+					for (i=0; i<nDroppedFiles; i++)
 					{
 						DragQueryFile((HDROP)pdf,i,szFullFileName,
 							SIZEOF_ARRAY(szFullFileName));
 
-						if((lstrlen(szFullFileName) + lstrlen(pszDroppedParameters)) > iAllocated)
+						if ((lstrlen(szFullFileName) + lstrlen(pszDroppedParameters))>iAllocated)
 						{
 							iAllocated += GENERAL_ALLOCATION_UNIT;
-							pszDroppedParameters = (TCHAR *)realloc(pszDroppedParameters,iAllocated * sizeof(TCHAR));
+							pszDroppedParameters=(TCHAR *)realloc(pszDroppedParameters,iAllocated * sizeof(TCHAR));
 						}
 
 						StringCchPrintf(szParameter,SIZEOF_ARRAY(szParameter),_T("%s "),szFullFileName);
@@ -190,7 +190,7 @@ DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect)
 			}
 			else
 			{
-				for(i = 0;i < nDroppedFiles;i++)
+				for (i=0; i<nDroppedFiles; i++)
 				{
 					/* Determine the name of the dropped file. */
 					DragQueryFile((HDROP)pdf,i,szFullFileName,
@@ -203,7 +203,7 @@ DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect)
 					StringCchCopy(szName,SIZEOF_ARRAY(szName),szFullFileName);
 					PathStripPath(szName);
 
-					if(szName[0] != '.')
+					if (szName[0]!='.')
 						PathRemoveExtension(szName);
 
 					pab=m_pContainer->ApplicationToolbarAddItem(szName,szFullFileName,EMPTY_STRING,false);
@@ -227,12 +227,12 @@ HRESULT Explorerplusplus::CApplicationToolbarDrop::InitializeDragDropHelpers(voi
 	HRESULT hr;
 
 	/* Initialize the drag source helper, and use it to initialize the drop target helper. */
-	hr = CoCreateInstance(CLSID_DragDropHelper,NULL,CLSCTX_INPROC_SERVER,
+	hr=CoCreateInstance(CLSID_DragDropHelper,NULL,CLSCTX_INPROC_SERVER,
 	IID_IDragSourceHelper,(LPVOID *)&m_pDragSourceHelper);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		hr = m_pDragSourceHelper->QueryInterface(IID_IDropTargetHelper,(LPVOID *)&m_pDropTargetHelper);
+		hr=m_pDragSourceHelper->QueryInterface(IID_IDropTargetHelper,(LPVOID *)&m_pDropTargetHelper);
 	}
 
 	return hr;

@@ -52,8 +52,8 @@ LRESULT CALLBACK DropWindowSubclass(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lPa
 
 CDropSource::CDropSource(DragTypes_t DragType)
 {
-	m_lRefCount = 1;
-	m_DragType = DragType;
+	m_lRefCount=1;
+	m_DragType=DragType;
 }
 
 CDropSource::~CDropSource()
@@ -64,14 +64,14 @@ CDropSource::~CDropSource()
 /* IUnknown interface members. */
 HRESULT __stdcall CDropSource::QueryInterface(REFIID iid, void **ppvObject)
 {
-	*ppvObject = NULL;
+	*ppvObject=NULL;
 
 	if (iid==IID_IDropSource || iid==IID_IUnknown)
 	{
-		*ppvObject = this;
+		*ppvObject=this;
 	}
 
-	if(*ppvObject)
+	if (*ppvObject)
 	{
 		AddRef();
 		return S_OK;
@@ -87,9 +87,9 @@ ULONG __stdcall CDropSource::AddRef(void)
 
 ULONG __stdcall CDropSource::Release(void)
 {
-	LONG lCount = InterlockedDecrement(&m_lRefCount);
+	LONG lCount=InterlockedDecrement(&m_lRefCount);
 
-	if(lCount == 0)
+	if (lCount==0)
 	{
 		delete this;
 		return 0;
@@ -101,24 +101,24 @@ ULONG __stdcall CDropSource::Release(void)
 
 HRESULT _stdcall CDropSource::QueryContinueDrag(BOOL fEscapePressed,DWORD grfKeyState)
 {
-	DWORD dwStopButton = 0;
+	DWORD dwStopButton=0;
 
-	if(m_DragType == DRAG_TYPE_LEFTCLICK)
+	if (m_DragType==DRAG_TYPE_LEFTCLICK)
 	{
-		if((grfKeyState & MK_LBUTTON) == 0)
+		if ((grfKeyState & MK_LBUTTON)==0)
 			return DRAGDROP_S_DROP;
 
-		dwStopButton = MK_RBUTTON;
+		dwStopButton=MK_RBUTTON;
 	}
-	else if(m_DragType == DRAG_TYPE_RIGHTCLICK)
+	else if (m_DragType==DRAG_TYPE_RIGHTCLICK)
 	{
-		if((grfKeyState & MK_RBUTTON) == 0)
+		if ((grfKeyState & MK_RBUTTON)==0)
 			return DRAGDROP_S_DROP;
 
-		dwStopButton = MK_LBUTTON;
+		dwStopButton=MK_LBUTTON;
 	}
 
-	if(fEscapePressed == TRUE || grfKeyState & dwStopButton)
+	if (fEscapePressed==TRUE || grfKeyState & dwStopButton)
 		return DRAGDROP_S_CANCEL;
 
 	return S_OK;
@@ -130,13 +130,13 @@ HRESULT _stdcall CDropSource::GiveFeedback(DWORD dwEffect)
 }
 
 /* Drop formats supported. */
-FORMATETC	CDropHandler::m_ftcHDrop = {CF_HDROP,NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
-FORMATETC	CDropHandler::m_ftcFileDescriptorA = {(CLIPFORMAT)RegisterClipboardFormat(CFSTR_FILEDESCRIPTORA),NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
-FORMATETC	CDropHandler::m_ftcFileDescriptorW = {(CLIPFORMAT)RegisterClipboardFormat(CFSTR_FILEDESCRIPTORW),NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
-FORMATETC	CDropHandler::m_ftcShellIDList = {(CLIPFORMAT)RegisterClipboardFormat(CFSTR_SHELLIDLIST),NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
-FORMATETC	CDropHandler::m_ftcText = {CF_TEXT,NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
-FORMATETC	CDropHandler::m_ftcUnicodeText = {CF_UNICODETEXT,NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
-FORMATETC	CDropHandler::m_ftcDIBV5 = {CF_DIBV5,NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
+FORMATETC	CDropHandler::m_ftcHDrop={CF_HDROP,NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
+FORMATETC	CDropHandler::m_ftcFileDescriptorA={(CLIPFORMAT)RegisterClipboardFormat(CFSTR_FILEDESCRIPTORA),NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
+FORMATETC	CDropHandler::m_ftcFileDescriptorW={(CLIPFORMAT)RegisterClipboardFormat(CFSTR_FILEDESCRIPTORW),NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
+FORMATETC	CDropHandler::m_ftcShellIDList={(CLIPFORMAT)RegisterClipboardFormat(CFSTR_SHELLIDLIST),NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
+FORMATETC	CDropHandler::m_ftcText={CF_TEXT,NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
+FORMATETC	CDropHandler::m_ftcUnicodeText={CF_UNICODETEXT,NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
+FORMATETC	CDropHandler::m_ftcDIBV5={CF_DIBV5,NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
 
 CDropHandler::CDropHandler()
 {
@@ -170,14 +170,14 @@ void CDropHandler::Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL ptl,DW
 						HWND hwndDrop,DragTypes_t DragType,TCHAR *szDestDirectory,
 						IDropFilesCallback *pDropFilesCallback)
 {
-	m_pDataObject		= pDataObject;
-	m_grfKeyState		= grfKeyState;
-	m_ptl						= ptl;
-	m_dwEffect			= *pdwEffect;
-	m_hwndDrop			= hwndDrop;
-	m_DragType			= DragType;
-	m_szDestDirectory	= szDestDirectory;
-	m_pDropFilesCallback	= pDropFilesCallback;
+	m_pDataObject=pDataObject;
+	m_grfKeyState=grfKeyState;
+	m_ptl=ptl;
+	m_dwEffect=*pdwEffect;
+	m_hwndDrop=hwndDrop;
+	m_DragType=DragType;
+	m_szDestDirectory=szDestDirectory;
+	m_pDropFilesCallback=pDropFilesCallback;
 
 	switch(m_DragType)
 	{
@@ -194,13 +194,13 @@ void CDropHandler::Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL ptl,DW
 void CDropHandler::CopyClipboardData(IDataObject *pDataObject,HWND hwndDrop,
 						TCHAR *szDestDirectory,IDropFilesCallback *pDropFilesCallback)
 {
-	m_pDataObject		= pDataObject;
-	m_dwEffect			= DROPEFFECT_COPY;
-	m_hwndDrop			= hwndDrop;
-	m_szDestDirectory	= szDestDirectory;
+	m_pDataObject=pDataObject;
+	m_dwEffect=DROPEFFECT_COPY;
+	m_hwndDrop=hwndDrop;
+	m_szDestDirectory=szDestDirectory;
 	m_pDropFilesCallback= pDropFilesCallback;
 
-	POINTL ptl = {0,0};
+	POINTL ptl={0,0};
 
 	HandleLeftClickDrop(m_pDataObject,&ptl);
 }
@@ -209,31 +209,31 @@ void CDropHandler::HandleLeftClickDrop(IDataObject *pDataObject,POINTL *pptl)
 {
 	FORMATETC ftc;
 	STGMEDIUM stg;
-	DWORD *pdwEffect = NULL;
-	DWORD dwEffect = DROPEFFECT_NONE;
-	BOOL bPrefferedEffect = FALSE;
+	DWORD *pdwEffect=NULL;
+	DWORD dwEffect=DROPEFFECT_NONE;
+	BOOL bPrefferedEffect=FALSE;
 	POINT pt;
 
-	pt.x = pptl->x;
-	pt.y = pptl->y;
+	pt.x=pptl->x;
+	pt.y=pptl->y;
 
 	SetFORMATETC(&ftc,(CLIPFORMAT)RegisterClipboardFormat(CFSTR_PREFERREDDROPEFFECT),
 		NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL);
 
 	/* Check if the data has a preferred drop effect
 	(i.e. copy or move). */
-	HRESULT hr = pDataObject->GetData(&ftc,&stg);
+	HRESULT hr=pDataObject->GetData(&ftc,&stg);
 
-	if(hr == S_OK)
+	if (hr==S_OK)
 	{
-		pdwEffect = (DWORD *)GlobalLock(stg.hGlobal);
+		pdwEffect=(DWORD *)GlobalLock(stg.hGlobal);
 
-		if(pdwEffect != NULL)
+		if (pdwEffect!=NULL)
 		{
-			if(*pdwEffect != DROPEFFECT_NONE)
+			if (*pdwEffect!=DROPEFFECT_NONE)
 			{
-				dwEffect = *pdwEffect;
-				bPrefferedEffect = TRUE;
+				dwEffect=*pdwEffect;
+				bPrefferedEffect=TRUE;
 
 				GlobalUnlock(stg.hGlobal);
 			}
@@ -242,45 +242,45 @@ void CDropHandler::HandleLeftClickDrop(IDataObject *pDataObject,POINTL *pptl)
 		ReleaseStgMedium(&stg);
 	}
 
-	HRESULT hrCopy = E_FAIL;
+	HRESULT hrCopy=E_FAIL;
 	std::list<std::wstring> PastedFileList;
 
-	if(CheckDropFormatSupported(pDataObject,&m_ftcHDrop))
+	if (CheckDropFormatSupported(pDataObject,&m_ftcHDrop))
 	{
-		hrCopy = CopyHDropData(pDataObject,bPrefferedEffect,dwEffect,
+		hrCopy=CopyHDropData(pDataObject,bPrefferedEffect,dwEffect,
 			PastedFileList);
 	}
-	else if(CheckDropFormatSupported(pDataObject,&m_ftcShellIDList))
+	else if (CheckDropFormatSupported(pDataObject,&m_ftcShellIDList))
 	{
-		hrCopy = CopyShellIDListData(pDataObject,PastedFileList);
+		hrCopy=CopyShellIDListData(pDataObject,PastedFileList);
 	}
-	else if(CheckDropFormatSupported(pDataObject,&m_ftcFileDescriptorA))
+	else if (CheckDropFormatSupported(pDataObject,&m_ftcFileDescriptorA))
 	{
-		hrCopy = CopyAnsiFileDescriptorData(pDataObject,PastedFileList);
+		hrCopy=CopyAnsiFileDescriptorData(pDataObject,PastedFileList);
 	}
-	else if(CheckDropFormatSupported(pDataObject,&m_ftcFileDescriptorW))
+	else if (CheckDropFormatSupported(pDataObject,&m_ftcFileDescriptorW))
 	{
-		hrCopy = CopyUnicodeFileDescriptorData(pDataObject,PastedFileList);
+		hrCopy=CopyUnicodeFileDescriptorData(pDataObject,PastedFileList);
 	}
-	else if(CheckDropFormatSupported(pDataObject,&m_ftcUnicodeText))
+	else if (CheckDropFormatSupported(pDataObject,&m_ftcUnicodeText))
 	{
-		hrCopy = CopyUnicodeTextData(pDataObject,PastedFileList);
+		hrCopy=CopyUnicodeTextData(pDataObject,PastedFileList);
 	}
-	else if(CheckDropFormatSupported(pDataObject,&m_ftcText))
+	else if (CheckDropFormatSupported(pDataObject,&m_ftcText))
 	{
-		hrCopy = CopyAnsiTextData(pDataObject,PastedFileList);
+		hrCopy=CopyAnsiTextData(pDataObject,PastedFileList);
 	}
-	else if(CheckDropFormatSupported(pDataObject,&m_ftcDIBV5))
+	else if (CheckDropFormatSupported(pDataObject,&m_ftcDIBV5))
 	{
-		hrCopy = CopyDIBV5Data(pDataObject,PastedFileList);
+		hrCopy=CopyDIBV5Data(pDataObject,PastedFileList);
 	}
 
-	if(hrCopy == S_OK &&
-		PastedFileList.size() > 0)
+	if (hrCopy==S_OK &&
+		PastedFileList.size()>0)
 	{
 		/* The data was copied successfully, so notify
 		the caller via the specified callback interface. */
-		if(m_pDropFilesCallback != NULL)
+		if (m_pDropFilesCallback!=NULL)
 		{
 			m_pDropFilesCallback->OnDropFile(PastedFileList,&pt);
 		}
@@ -299,22 +299,22 @@ BOOL CDropHandler::CheckDropFormatSupported(IDataObject *pDataObject,FORMATETC *
 	/* When using QueryGetData(), the line index
 	must be -1. This may not be the case when calling
 	GetData(). */
-	LONG lindex = pftc->lindex;
-	pftc->lindex = -1;
+	LONG lindex=pftc->lindex;
+	pftc->lindex=-1;
 	
-	hr = pDataObject->QueryGetData(pftc);
+	hr=pDataObject->QueryGetData(pftc);
 
-	pftc->lindex = lindex;
+	pftc->lindex=lindex;
 
-	if(hr != S_OK)
+	if (hr!=S_OK)
 	{
 		return FALSE;
 	}
 
 	STGMEDIUM stg;
-	hr = pDataObject->GetData(pftc,&stg);
+	hr=pDataObject->GetData(pftc,&stg);
 
-	if(hr != S_OK)
+	if (hr!=S_OK)
 	{
 		return FALSE;
 	}
@@ -328,13 +328,13 @@ HRESULT CDropHandler::CopyHDropData(IDataObject *pDataObject,
 	BOOL bPrefferedEffect,DWORD dwEffect,std::list<std::wstring> &PastedFileList)
 {
 	STGMEDIUM stg;
-	HRESULT hr = pDataObject->GetData(&m_ftcHDrop,&stg);
+	HRESULT hr=pDataObject->GetData(&m_ftcHDrop,&stg);
 
-	if(hr == S_OK)
+	if (hr==S_OK)
 	{
-		HDROP hd = reinterpret_cast<HDROP>(GlobalLock(stg.hGlobal));
+		HDROP hd=reinterpret_cast<HDROP>(GlobalLock(stg.hGlobal));
 
-		if(hd != NULL)
+		if (hd!=NULL)
 		{
 			CopyDroppedFiles(hd,bPrefferedEffect,dwEffect);
 			GlobalUnlock(stg.hGlobal);
@@ -352,32 +352,32 @@ HRESULT CDropHandler::CopyShellIDListData(IDataObject *pDataObject,
 	STGMEDIUM stg;
 	HRESULT hr;
 
-	hr = pDataObject->GetData(&m_ftcShellIDList,&stg);
+	hr=pDataObject->GetData(&m_ftcShellIDList,&stg);
 
-	if(hr == S_OK)
+	if (hr==S_OK)
 	{
-		CIDA *pcida = (CIDA *)GlobalLock(stg.hGlobal);
+		CIDA *pcida=(CIDA *)GlobalLock(stg.hGlobal);
 
-		if(pcida != NULL)
+		if (pcida!=NULL)
 		{
-			IShellFolder *pShellFolder = NULL;
+			IShellFolder *pShellFolder=NULL;
 
-			LPCITEMIDLIST pidlDirectory = HIDA_GetPIDLFolder(pcida);
+			LPCITEMIDLIST pidlDirectory=HIDA_GetPIDLFolder(pcida);
 
-			hr = BindToShellFolder(pidlDirectory,&pShellFolder);
+			hr=BindToShellFolder(pidlDirectory,&pShellFolder);
 
-			if(SUCCEEDED(hr))
+			if (SUCCEEDED(hr))
 			{
-				LPCITEMIDLIST pidlItem = NULL;
-				IStorage *pStorage = NULL;
+				LPCITEMIDLIST pidlItem=NULL;
+				IStorage *pStorage=NULL;
 
-				for(unsigned int i = 0;i < pcida->cidl;i++)
+				for (unsigned int i=0; i<pcida->cidl; i++)
 				{
-					pidlItem = HIDA_GetPIDLItem(pcida,i);
+					pidlItem=HIDA_GetPIDLItem(pcida,i);
 
-					hr = pShellFolder->BindToStorage(pidlItem,NULL,IID_IStorage,(LPVOID *)&pStorage);
+					hr=pShellFolder->BindToStorage(pidlItem,NULL,IID_IStorage,(LPVOID *)&pStorage);
 
-					if(SUCCEEDED(hr))
+					if (SUCCEEDED(hr))
 					{
 						/* TODO: Copy the files. */
 						pStorage->Release();
@@ -402,29 +402,29 @@ HRESULT CDropHandler::CopyAnsiFileDescriptorData(IDataObject *pDataObject,
 	STGMEDIUM stg;
 	HRESULT hr;
 
-	hr = pDataObject->GetData(&m_ftcFileDescriptorA,&stg);
+	hr=pDataObject->GetData(&m_ftcFileDescriptorA,&stg);
 
-	if(hr == S_OK)
+	if (hr==S_OK)
 	{
-		FILEGROUPDESCRIPTORA *pfgd = (FILEGROUPDESCRIPTORA *)GlobalLock(stg.hGlobal);
+		FILEGROUPDESCRIPTORA *pfgd=(FILEGROUPDESCRIPTORA *)GlobalLock(stg.hGlobal);
 
-		if(pfgd != NULL)
+		if (pfgd!=NULL)
 		{
-			FILEGROUPDESCRIPTORW *pfgdw = (FILEGROUPDESCRIPTORW *)malloc(sizeof(FILEGROUPDESCRIPTORW) + ((pfgd->cItems - 1) * sizeof(FILEDESCRIPTORW)));
-			pfgdw->cItems = pfgd->cItems;
+			FILEGROUPDESCRIPTORW *pfgdw=(FILEGROUPDESCRIPTORW *)malloc(sizeof(FILEGROUPDESCRIPTORW) + ((pfgd->cItems - 1) * sizeof(FILEDESCRIPTORW)));
+			pfgdw->cItems=pfgd->cItems;
 
-			for(UINT i = 0;i < pfgd->cItems;i++)
+			for (UINT i=0; i<pfgd->cItems; i++)
 			{
-				pfgdw->fgd[i].dwFlags = pfgd->fgd[i].dwFlags;
-				pfgdw->fgd[i].clsid = pfgd->fgd[i].clsid;
-				pfgdw->fgd[i].sizel = pfgd->fgd[i].sizel;
-				pfgdw->fgd[i].pointl = pfgd->fgd[i].pointl;
-				pfgdw->fgd[i].dwFileAttributes = pfgd->fgd[i].dwFileAttributes;
-				pfgdw->fgd[i].ftCreationTime = pfgd->fgd[i].ftCreationTime;
-				pfgdw->fgd[i].ftLastAccessTime = pfgd->fgd[i].ftLastAccessTime;
-				pfgdw->fgd[i].ftLastWriteTime = pfgd->fgd[i].ftLastWriteTime;
-				pfgdw->fgd[i].nFileSizeHigh = pfgd->fgd[i].nFileSizeHigh;
-				pfgdw->fgd[i].nFileSizeLow = pfgd->fgd[i].nFileSizeLow;
+				pfgdw->fgd[i].dwFlags=pfgd->fgd[i].dwFlags;
+				pfgdw->fgd[i].clsid=pfgd->fgd[i].clsid;
+				pfgdw->fgd[i].sizel=pfgd->fgd[i].sizel;
+				pfgdw->fgd[i].pointl=pfgd->fgd[i].pointl;
+				pfgdw->fgd[i].dwFileAttributes=pfgd->fgd[i].dwFileAttributes;
+				pfgdw->fgd[i].ftCreationTime=pfgd->fgd[i].ftCreationTime;
+				pfgdw->fgd[i].ftLastAccessTime=pfgd->fgd[i].ftLastAccessTime;
+				pfgdw->fgd[i].ftLastWriteTime=pfgd->fgd[i].ftLastWriteTime;
+				pfgdw->fgd[i].nFileSizeHigh=pfgd->fgd[i].nFileSizeHigh;
+				pfgdw->fgd[i].nFileSizeLow=pfgd->fgd[i].nFileSizeLow;
 				MultiByteToWideChar(CP_ACP,0,pfgd->fgd[i].cFileName,-1,pfgdw->fgd[i].cFileName,SIZEOF_ARRAY(pfgdw->fgd[i].cFileName));
 			}
 
@@ -447,13 +447,13 @@ HRESULT CDropHandler::CopyUnicodeFileDescriptorData(IDataObject *pDataObject,
 	STGMEDIUM stg;
 	HRESULT hr;
 
-	hr = pDataObject->GetData(&m_ftcFileDescriptorW,&stg);
+	hr=pDataObject->GetData(&m_ftcFileDescriptorW,&stg);
 
-	if(hr == S_OK)
+	if (hr==S_OK)
 	{
-		FILEGROUPDESCRIPTORW *pfgd = (FILEGROUPDESCRIPTORW *)GlobalLock(stg.hGlobal);
+		FILEGROUPDESCRIPTORW *pfgd=(FILEGROUPDESCRIPTORW *)GlobalLock(stg.hGlobal);
 
-		if(pfgd != NULL)
+		if (pfgd!=NULL)
 		{
 			CopyFileDescriptorData(pDataObject,pfgd,PastedFileList);
 			GlobalUnlock(stg.hGlobal);
@@ -468,57 +468,57 @@ HRESULT CDropHandler::CopyUnicodeFileDescriptorData(IDataObject *pDataObject,
 HRESULT CDropHandler::CopyFileDescriptorData(IDataObject *pDataObject,
 	FILEGROUPDESCRIPTORW *pfgd,std::list<std::wstring> &PastedFileList)
 {
-			FILETIME *pftCreationTime = NULL;
-			FILETIME *pftLastAccessTime = NULL;
-			FILETIME *pftLastWriteTime = NULL;
-			DWORD dwFileAttributes = FILE_ATTRIBUTE_NORMAL;
-			DWORD nBytesToWrite = 0;
+			FILETIME *pftCreationTime=NULL;
+			FILETIME *pftLastAccessTime=NULL;
+			FILETIME *pftLastWriteTime=NULL;
+			DWORD dwFileAttributes=FILE_ATTRIBUTE_NORMAL;
+			DWORD nBytesToWrite=0;
 
-	HRESULT hr = E_FAIL;
+	HRESULT hr=E_FAIL;
 
-	for(unsigned int i = 0;i < pfgd->cItems;i++)
+	for (unsigned int i=0; i<pfgd->cItems; i++)
 	{
-		if(pfgd->fgd[i].dwFlags & FD_ATTRIBUTES)
+		if (pfgd->fgd[i].dwFlags & FD_ATTRIBUTES)
 		{
-			dwFileAttributes = pfgd->fgd[i].dwFileAttributes;
+			dwFileAttributes=pfgd->fgd[i].dwFileAttributes;
 		}
 
-		if(pfgd->fgd[i].dwFlags & FD_FILESIZE)
+		if (pfgd->fgd[i].dwFlags & FD_FILESIZE)
 		{
-			nBytesToWrite = pfgd->fgd[i].nFileSizeLow;
+			nBytesToWrite=pfgd->fgd[i].nFileSizeLow;
 		}
 
-		if(pfgd->fgd[i].dwFlags & FD_LINKUI)
+		if (pfgd->fgd[i].dwFlags & FD_LINKUI)
 		{
 			/* TODO: Complete. */
 		}
 
-		if(pfgd->fgd[i].dwFlags & FD_CREATETIME)
+		if (pfgd->fgd[i].dwFlags & FD_CREATETIME)
 		{
-			pftCreationTime = &pfgd->fgd[i].ftCreationTime;
+			pftCreationTime=&pfgd->fgd[i].ftCreationTime;
 		}
 
-		if(pfgd->fgd[i].dwFlags & FD_ACCESSTIME)
+		if (pfgd->fgd[i].dwFlags & FD_ACCESSTIME)
 		{
-			pftLastAccessTime = &pfgd->fgd[i].ftLastAccessTime;
+			pftLastAccessTime=&pfgd->fgd[i].ftLastAccessTime;
 		}
 
-		if(pfgd->fgd[i].dwFlags & FD_WRITESTIME)
+		if (pfgd->fgd[i].dwFlags & FD_WRITESTIME)
 		{
-			pftLastWriteTime = &pfgd->fgd[i].ftLastWriteTime;
+			pftLastWriteTime=&pfgd->fgd[i].ftLastWriteTime;
 		}
 
-		/*if(pfgd->fgd[i].dwFlags & FD_UNICODE)
+		/*if (pfgd->fgd[i].dwFlags & FD_UNICODE)
 		{
 		}*/
 
 		FORMATETC ftcfchg;
 		FORMATETC ftcfcis;
 		FORMATETC ftcfcstg;
-		STGMEDIUM stgFileContents = {0};
-		BOOL bDataCopied = FALSE;
-		BOOL bDataRetrieved = FALSE;
-		LPBYTE pBuffer = NULL;
+		STGMEDIUM stgFileContents={0};
+		BOOL bDataCopied=FALSE;
+		BOOL bDataRetrieved=FALSE;
+		LPBYTE pBuffer=NULL;
 
 		SetFORMATETC(&ftcfchg,(CLIPFORMAT)RegisterClipboardFormat(CFSTR_FILECONTENTS),
 			NULL,DVASPECT_CONTENT,i,TYMED_HGLOBAL);
@@ -527,37 +527,37 @@ HRESULT CDropHandler::CopyFileDescriptorData(IDataObject *pDataObject,
 		SetFORMATETC(&ftcfcstg,(CLIPFORMAT)RegisterClipboardFormat(CFSTR_FILECONTENTS),
 			NULL,DVASPECT_CONTENT,i,TYMED_ISTORAGE);
 
-		BOOL bDataExtracted = FALSE;
+		BOOL bDataExtracted=FALSE;
 
-		if(CheckDropFormatSupported(pDataObject,&ftcfchg))
+		if (CheckDropFormatSupported(pDataObject,&ftcfchg))
 		{
-			hr = pDataObject->GetData(&ftcfchg,&stgFileContents);
+			hr=pDataObject->GetData(&ftcfchg,&stgFileContents);
 
-			if(hr == S_OK)
+			if (hr==S_OK)
 			{
-				bDataExtracted = TRUE;
+				bDataExtracted=TRUE;
 			}
 		}
-		else if(CheckDropFormatSupported(pDataObject,&ftcfcis))
+		else if (CheckDropFormatSupported(pDataObject,&ftcfcis))
 		{
-			hr = pDataObject->GetData(&ftcfcis,&stgFileContents);
+			hr=pDataObject->GetData(&ftcfcis,&stgFileContents);
 
-			if(hr == S_OK)
+			if (hr==S_OK)
 			{
-				bDataExtracted = TRUE;
+				bDataExtracted=TRUE;
 			}
 		}
-		else if(CheckDropFormatSupported(pDataObject,&ftcfcstg))
+		else if (CheckDropFormatSupported(pDataObject,&ftcfcstg))
 		{
-			hr = pDataObject->GetData(&ftcfcstg,&stgFileContents);
+			hr=pDataObject->GetData(&ftcfcstg,&stgFileContents);
 
-			if(hr == S_OK)
+			if (hr==S_OK)
 			{
-				bDataExtracted = TRUE;
+				bDataExtracted=TRUE;
 			}
 		}
 
-		if(bDataExtracted)
+		if (bDataExtracted)
 		{
 			/* Some applications (e.g. Thunderbird) may return data
 			in a different format than the one requested. So, take
@@ -567,22 +567,22 @@ HRESULT CDropHandler::CopyFileDescriptorData(IDataObject *pDataObject,
 			{
 			case TYMED_HGLOBAL:
 				{
-					pBuffer = (LPBYTE)malloc(GlobalSize(stgFileContents.hGlobal) * sizeof(BYTE));
+					pBuffer=(LPBYTE)malloc(GlobalSize(stgFileContents.hGlobal) * sizeof(BYTE));
 
-					if(pBuffer != NULL)
+					if (pBuffer!=NULL)
 					{
-						if(!(pfgd->fgd[i].dwFlags & FD_FILESIZE))
-							nBytesToWrite = (DWORD)GlobalSize(stgFileContents.hGlobal);
+						if (!(pfgd->fgd[i].dwFlags & FD_FILESIZE))
+							nBytesToWrite=(DWORD)GlobalSize(stgFileContents.hGlobal);
 
-						LPBYTE pTemp = (LPBYTE)GlobalLock(stgFileContents.hGlobal);
+						LPBYTE pTemp=(LPBYTE)GlobalLock(stgFileContents.hGlobal);
 
-						if(pTemp != NULL)
+						if (pTemp!=NULL)
 						{
 							memcpy(pBuffer,pTemp,GlobalSize(stgFileContents.hGlobal));
 
 							GlobalUnlock(stgFileContents.hGlobal);
 
-							bDataRetrieved = TRUE;
+							bDataRetrieved=TRUE;
 						}
 					}
 				}
@@ -593,22 +593,22 @@ HRESULT CDropHandler::CopyFileDescriptorData(IDataObject *pDataObject,
 					STATSTG sstg;
 					ULONG cbRead;
 
-					hr = stgFileContents.pstm->Stat(&sstg,STATFLAG_NONAME);
+					hr=stgFileContents.pstm->Stat(&sstg,STATFLAG_NONAME);
 
-					if(hr == S_OK)
+					if (hr==S_OK)
 					{
-						pBuffer = (LPBYTE)malloc(sstg.cbSize.LowPart * sizeof(BYTE));
+						pBuffer=(LPBYTE)malloc(sstg.cbSize.LowPart * sizeof(BYTE));
 
-						if(pBuffer != NULL)
+						if (pBuffer!=NULL)
 						{
 							/* If the file size isn't explicitly given,
 							use the size of the stream. */
-							if(!(pfgd->fgd[i].dwFlags & FD_FILESIZE))
-								nBytesToWrite = sstg.cbSize.LowPart;
+							if (!(pfgd->fgd[i].dwFlags & FD_FILESIZE))
+								nBytesToWrite=sstg.cbSize.LowPart;
 
 							stgFileContents.pstm->Read(pBuffer,sstg.cbSize.LowPart,&cbRead);
 
-							bDataRetrieved = TRUE;
+							bDataRetrieved=TRUE;
 						}
 					}
 				}
@@ -620,23 +620,23 @@ HRESULT CDropHandler::CopyFileDescriptorData(IDataObject *pDataObject,
 					StringCchCopy(szFullFileName,SIZEOF_ARRAY(szFullFileName),m_szDestDirectory);
 					PathAppend(szFullFileName,pfgd->fgd[i].cFileName);
 
-					IStorage *pStorage = NULL;
-					hr = StgCreateStorageEx(szFullFileName,STGM_READWRITE|STGM_TRANSACTED|STGM_CREATE,STGFMT_STORAGE,
+					IStorage *pStorage=NULL;
+					hr=StgCreateStorageEx(szFullFileName,STGM_READWRITE|STGM_TRANSACTED|STGM_CREATE,STGFMT_STORAGE,
 						0,NULL,NULL,IID_IStorage,reinterpret_cast<void **>(&pStorage));
 
-					if(hr == S_OK)
+					if (hr==S_OK)
 					{
-						hr = stgFileContents.pstg->CopyTo(0,NULL,NULL,pStorage);
+						hr=stgFileContents.pstg->CopyTo(0,NULL,NULL,pStorage);
 
-						if(hr == S_OK)
+						if (hr==S_OK)
 						{
-							hr = pStorage->Commit(STGC_DEFAULT);
+							hr=pStorage->Commit(STGC_DEFAULT);
 
-							if(hr == S_OK)
+							if (hr==S_OK)
 							{
 								PastedFileList.push_back(pfgd->fgd[i].cFileName);
 
-								bDataCopied = TRUE;
+								bDataCopied=TRUE;
 							}
 						}
 
@@ -649,7 +649,7 @@ HRESULT CDropHandler::CopyFileDescriptorData(IDataObject *pDataObject,
 			ReleaseStgMedium(&stgFileContents);
 		}
 
-		if(bDataRetrieved &&
+		if (bDataRetrieved &&
 			!bDataCopied)
 		{
 			TCHAR szFullFileName[MAX_PATH];
@@ -657,10 +657,10 @@ HRESULT CDropHandler::CopyFileDescriptorData(IDataObject *pDataObject,
 			StringCchCopy(szFullFileName,SIZEOF_ARRAY(szFullFileName),m_szDestDirectory);
 			PathAppend(szFullFileName,pfgd->fgd[i].cFileName);
 
-			HANDLE hFile = CreateFile(szFullFileName,GENERIC_WRITE,0,NULL,
+			HANDLE hFile=CreateFile(szFullFileName,GENERIC_WRITE,0,NULL,
 				CREATE_ALWAYS,dwFileAttributes,NULL);
 
-			if(hFile != INVALID_HANDLE_VALUE)
+			if (hFile!=INVALID_HANDLE_VALUE)
 			{
 				DWORD nBytesWritten;
 
@@ -677,33 +677,33 @@ HRESULT CDropHandler::CopyFileDescriptorData(IDataObject *pDataObject,
 				PastedFileList.push_back(szFileName);
 			}
 
-			HGLOBAL hglb = NULL;
-			DWORD *pdwCopyEffect = NULL;
+			HGLOBAL hglb=NULL;
+			DWORD *pdwCopyEffect=NULL;
 			FORMATETC ftc;
 			STGMEDIUM stg1;
 
-			ftc.cfFormat	= (CLIPFORMAT)RegisterClipboardFormat(CFSTR_PERFORMEDDROPEFFECT);
-			ftc.ptd			= NULL;
-			ftc.dwAspect	= DVASPECT_CONTENT;
-			ftc.lindex		= -1;
-			ftc.tymed		= TYMED_HGLOBAL;
+			ftc.cfFormat=(CLIPFORMAT)RegisterClipboardFormat(CFSTR_PERFORMEDDROPEFFECT);
+			ftc.ptd=NULL;
+			ftc.dwAspect=DVASPECT_CONTENT;
+			ftc.lindex=-1;
+			ftc.tymed=TYMED_HGLOBAL;
 
-			hglb = GlobalAlloc(GMEM_MOVEABLE,sizeof(DWORD));
+			hglb=GlobalAlloc(GMEM_MOVEABLE,sizeof(DWORD));
 
-			pdwCopyEffect = (DWORD *)GlobalLock(hglb);
+			pdwCopyEffect=(DWORD *)GlobalLock(hglb);
 
-			*pdwCopyEffect = DROPEFFECT_COPY;
+			*pdwCopyEffect=DROPEFFECT_COPY;
 
 			GlobalUnlock(hglb);
 
-			stg1.tymed			= TYMED_HGLOBAL;
-			stg1.pUnkForRelease	= 0;
-			stg1.hGlobal		= hglb;
+			stg1.tymed=TYMED_HGLOBAL;
+			stg1.pUnkForRelease=0;
+			stg1.hGlobal=hglb;
 
 			pDataObject->SetData(&ftc,&stg1,FALSE);
 		}
 
-		if(pBuffer != NULL)
+		if (pBuffer!=NULL)
 		{
 			free(pBuffer);
 		}
@@ -718,19 +718,19 @@ HRESULT CDropHandler::CopyUnicodeTextData(IDataObject *pDataObject,
 	STGMEDIUM stg;
 	HRESULT hr;
 
-	hr = pDataObject->GetData(&m_ftcUnicodeText,&stg);
+	hr=pDataObject->GetData(&m_ftcUnicodeText,&stg);
 
-	if(hr == S_OK)
+	if (hr==S_OK)
 	{
-		WCHAR *pText = static_cast<WCHAR *>(GlobalLock(stg.hGlobal));
+		WCHAR *pText=static_cast<WCHAR *>(GlobalLock(stg.hGlobal));
 
-		if(pText != NULL)
+		if (pText!=NULL)
 		{
 			TCHAR szFullFileName[MAX_PATH];
 
-			hr = CopyTextToFile(m_szDestDirectory,pText,szFullFileName);
+			hr=CopyTextToFile(m_szDestDirectory,pText,szFullFileName);
 
-			if(hr == S_OK)
+			if (hr==S_OK)
 			{
 				TCHAR szFileName[MAX_PATH];
 				StringCchCopy(szFileName,SIZEOF_ARRAY(szFileName),szFullFileName);
@@ -754,23 +754,23 @@ HRESULT CDropHandler::CopyAnsiTextData(IDataObject *pDataObject,
 	STGMEDIUM stg;
 	HRESULT hr;
 
-	hr = pDataObject->GetData(&m_ftcText,&stg);
+	hr=pDataObject->GetData(&m_ftcText,&stg);
 
-	if(hr == S_OK)
+	if (hr==S_OK)
 	{
-		char *pText = static_cast<char *>(GlobalLock(stg.hGlobal));
+		char *pText=static_cast<char *>(GlobalLock(stg.hGlobal));
 
-		if(pText != NULL)
+		if (pText!=NULL)
 		{
-			WCHAR *pszUnicodeText = new WCHAR[strlen(pText) + 1];
+			WCHAR *pszUnicodeText=new WCHAR[strlen(pText) + 1];
 
 			MultiByteToWideChar(CP_ACP,0,pText,-1,pszUnicodeText,(int)(strlen(pText)+1));
 
 			TCHAR szFullFileName[MAX_PATH];
 
-			hr = CopyTextToFile(m_szDestDirectory,pszUnicodeText,szFullFileName);
+			hr=CopyTextToFile(m_szDestDirectory,pszUnicodeText,szFullFileName);
 
-			if(hr == S_OK)
+			if (hr==S_OK)
 			{
 				TCHAR szFileName[MAX_PATH];
 				StringCchCopy(szFileName,SIZEOF_ARRAY(szFileName),szFullFileName);
@@ -796,13 +796,13 @@ HRESULT CDropHandler::CopyDIBV5Data(IDataObject *pDataObject,
 	STGMEDIUM stg;
 	HRESULT hr;
 
-	hr = pDataObject->GetData(&m_ftcDIBV5,&stg);
+	hr=pDataObject->GetData(&m_ftcDIBV5,&stg);
 
-	if(hr == S_OK)
+	if (hr==S_OK)
 	{
-		BITMAPINFO *pbmp = static_cast<BITMAPINFO *>(GlobalLock(stg.hGlobal));
+		BITMAPINFO *pbmp=static_cast<BITMAPINFO *>(GlobalLock(stg.hGlobal));
 
-		if(pbmp != NULL)
+		if (pbmp!=NULL)
 		{
 			SYSTEMTIME st;
 			FILETIME ft;
@@ -814,15 +814,15 @@ HRESULT CDropHandler::CopyDIBV5Data(IDataObject *pDataObject,
 			LocalFileTimeToFileTime(&ft,&lft);
 			CreateFileTimeString(&lft,szTime,SIZEOF_ARRAY(szTime));
 
-			for(int i = 0;i < lstrlen(szTime);i++)
+			for (int i=0; i<lstrlen(szTime); i++)
 			{
-				if(szTime[i] == '/')
+				if (szTime[i]=='/')
 				{
-					szTime[i] = '-';
+					szTime[i]='-';
 				}
-				else if(szTime[i] == ':')
+				else if (szTime[i]==':')
 				{
-					szTime[i] = '.';
+					szTime[i]='.';
 				}
 			}
 
@@ -836,31 +836,31 @@ HRESULT CDropHandler::CopyDIBV5Data(IDataObject *pDataObject,
 			PathCombine(szFullFileName,m_szDestDirectory,
 				szFileName);
 
-			HANDLE hFile = CreateFile(szFullFileName,
+			HANDLE hFile=CreateFile(szFullFileName,
 				GENERIC_WRITE,0,NULL,CREATE_NEW,
 				FILE_ATTRIBUTE_NORMAL,NULL);
 
-			if(hFile != INVALID_HANDLE_VALUE)
+			if (hFile!=INVALID_HANDLE_VALUE)
 			{
-				DWORD dwSize = static_cast<DWORD>(sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER) + (GlobalSize(stg.hGlobal) - sizeof(BITMAPINFOHEADER)));
+				DWORD dwSize=static_cast<DWORD>(sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER) + (GlobalSize(stg.hGlobal) - sizeof(BITMAPINFOHEADER)));
 
-				LPBYTE pData = new BYTE[dwSize];
+				LPBYTE pData=new BYTE[dwSize];
 
-				BITMAPFILEHEADER *pbfh = (BITMAPFILEHEADER *)pData;
+				BITMAPFILEHEADER *pbfh=(BITMAPFILEHEADER *)pData;
 
 				/* 'BM'. */
-				pbfh->bfType		= 0x4D42;
+				pbfh->bfType=0x4D42;
 
-				pbfh->bfSize		= pbmp->bmiHeader.biSize;
-				pbfh->bfReserved1	= 0;
-				pbfh->bfReserved2	= 0;
-				pbfh->bfOffBits		= sizeof(BITMAPFILEHEADER);
+				pbfh->bfSize=pbmp->bmiHeader.biSize;
+				pbfh->bfReserved1=0;
+				pbfh->bfReserved2=0;
+				pbfh->bfOffBits=sizeof(BITMAPFILEHEADER);
 
-				BITMAPINFOHEADER *pb5h = (BITMAPINFOHEADER *)(pData + sizeof(BITMAPFILEHEADER));
+				BITMAPINFOHEADER *pb5h=(BITMAPINFOHEADER *)(pData + sizeof(BITMAPFILEHEADER));
 
 				memcpy(pb5h,&pbmp->bmiHeader,sizeof(BITMAPINFOHEADER));
 
-				RGBQUAD *prgb = (RGBQUAD *)(pData + sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER));
+				RGBQUAD *prgb=(RGBQUAD *)(pData + sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER));
 
 				memcpy(prgb,pbmp->bmiColors,GlobalSize(stg.hGlobal) - sizeof(BITMAPINFOHEADER));
 
@@ -892,34 +892,34 @@ HRESULT CDropHandler::CopyDIBV5Data(IDataObject *pDataObject,
 
 void CDropHandler::HandleRightClickDrop(void)
 {
-	IShellFolder *pDesktop = NULL;
-	IShellFolder *pShellFolder = NULL;
-	IDropTarget *pDrop = NULL;
-	LPITEMIDLIST pidlDirectory = NULL;
+	IShellFolder *pDesktop=NULL;
+	IShellFolder *pShellFolder=NULL;
+	IDropTarget *pDrop=NULL;
+	LPITEMIDLIST pidlDirectory=NULL;
 	DWORD dwe;
 	HRESULT hr;
 
-	hr = GetIdlFromParsingName(m_szDestDirectory,&pidlDirectory);
+	hr=GetIdlFromParsingName(m_szDestDirectory,&pidlDirectory);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		hr = SHGetDesktopFolder(&pDesktop);
+		hr=SHGetDesktopFolder(&pDesktop);
 
-		if(SUCCEEDED(hr))
+		if (SUCCEEDED(hr))
 		{
-			hr = pDesktop->BindToObject(pidlDirectory,0,IID_IShellFolder,(void **)&pShellFolder);
+			hr=pDesktop->BindToObject(pidlDirectory,0,IID_IShellFolder,(void **)&pShellFolder);
 
-			if(SUCCEEDED(hr))
+			if (SUCCEEDED(hr))
 			{
-				dwe = m_dwEffect;
+				dwe=m_dwEffect;
 
-				hr = pShellFolder->CreateViewObject(m_hwndDrop,IID_IDropTarget,(void **)&pDrop);
+				hr=pShellFolder->CreateViewObject(m_hwndDrop,IID_IDropTarget,(void **)&pDrop);
 
-				if(SUCCEEDED(hr))
+				if (SUCCEEDED(hr))
 				{
 					pDrop->DragEnter(m_pDataObject,MK_RBUTTON,m_ptl,&dwe);
 
-					dwe = m_dwEffect;
+					dwe=m_dwEffect;
 					pDrop->Drop(m_pDataObject,m_grfKeyState,m_ptl,&dwe);
 
 					pDrop->DragLeave();
@@ -952,11 +952,11 @@ void CDropHandler::CopyDroppedFiles(const HDROP &hd,BOOL bPreferredEffect,DWORD 
 {
 	std::list<std::wstring> CopyFilenameList;
 	std::list<std::wstring> MoveFilenameList;
-	BOOL bRenameOnCollision = FALSE;
+	BOOL bRenameOnCollision=FALSE;
 
-	int nDroppedFiles = DragQueryFile(hd,0xFFFFFFFF,NULL,NULL);
+	int nDroppedFiles=DragQueryFile(hd,0xFFFFFFFF,NULL,NULL);
 
-	for(int i = 0;i < nDroppedFiles;i++)
+	for (int i=0; i<nDroppedFiles; i++)
 	{
 		TCHAR szFullFileName[MAX_PATH];
 		DragQueryFile(hd,i,szFullFileName,SIZEOF_ARRAY(szFullFileName));
@@ -967,16 +967,16 @@ void CDropHandler::CopyDroppedFiles(const HDROP &hd,BOOL bPreferredEffect,DWORD 
 
 		/* Force files to be renamed when they are copied and pasted
 		in the same directory. */
-		if(lstrcmpi(m_szDestDirectory,szSourceDirectory) == 0)
+		if (lstrcmpi(m_szDestDirectory,szSourceDirectory)==0)
 		{
-			bRenameOnCollision = TRUE;
+			bRenameOnCollision=TRUE;
 		}
 
 		DWORD dwEffect;
 
-		if(bPreferredEffect)
+		if (bPreferredEffect)
 		{
-			dwEffect = dwPreferredEffect;
+			dwEffect=dwPreferredEffect;
 		}
 		else
 		{
@@ -985,9 +985,9 @@ void CDropHandler::CopyDroppedFiles(const HDROP &hd,BOOL bPreferredEffect,DWORD 
 			/* If no preferred drop effect is specified,
 			decide whether to copy/move files based on their
 			locations. */
-			bOnSameDrive = CheckItemLocations(i);
+			bOnSameDrive=CheckItemLocations(i);
 
-			dwEffect = DetermineCurrentDragEffect(m_grfKeyState,
+			dwEffect=DetermineCurrentDragEffect(m_grfKeyState,
 			m_dwEffect,TRUE,bOnSameDrive);
 		}
 
@@ -995,15 +995,15 @@ void CDropHandler::CopyDroppedFiles(const HDROP &hd,BOOL bPreferredEffect,DWORD 
 		StringCchCopy(szFileName,SIZEOF_ARRAY(szFileName),szFullFileName);
 		PathStripPath(szFileName);
 
-		if(dwEffect & DROPEFFECT_MOVE)
+		if (dwEffect & DROPEFFECT_MOVE)
 		{
 			MoveFilenameList.push_back(szFullFileName);
 		}
-		else if(dwEffect & DROPEFFECT_COPY)
+		else if (dwEffect & DROPEFFECT_COPY)
 		{
 			CopyFilenameList.push_back(szFullFileName);
 		}
-		else if(dwEffect & DROPEFFECT_LINK)
+		else if (dwEffect & DROPEFFECT_LINK)
 		{
 			CreateShortcutToDroppedFile(szFullFileName);
 		}
@@ -1016,44 +1016,44 @@ void CDropHandler::CopyDroppedFiles(const HDROP &hd,BOOL bPreferredEffect,DWORD 
 void CDropHandler::CopyDroppedFilesInternal(const std::list<std::wstring> &FullFilenameList,
 						BOOL bCopy,BOOL bRenameOnCollision)
 {
-	if(FullFilenameList.size() == 0)
+	if (FullFilenameList.size()==0)
 	{
 		return;
 	}
 
-	PastedFilesInfo_t *ppfi = new PastedFilesInfo_t;
-	ppfi->pReferenceCount		= this;
-	ppfi->hwnd					= m_hwndDrop;
-	ppfi->FullFilenameList		= FullFilenameList;
-	ppfi->strDestDirectory		= m_szDestDirectory;
-	ppfi->bCopy					= bCopy;
-	ppfi->bRenameOnCollision	= bRenameOnCollision;
-	ppfi->pao					= NULL;
-	ppfi->pDropFilesCallback	= m_pDropFilesCallback;
-	ppfi->pt.x					= m_ptl.x;
-	ppfi->pt.y					= m_ptl.y;
+	PastedFilesInfo_t *ppfi=new PastedFilesInfo_t;
+	ppfi->pReferenceCount=this;
+	ppfi->hwnd=m_hwndDrop;
+	ppfi->FullFilenameList=FullFilenameList;
+	ppfi->strDestDirectory=m_szDestDirectory;
+	ppfi->bCopy=bCopy;
+	ppfi->bRenameOnCollision=bRenameOnCollision;
+	ppfi->pao=NULL;
+	ppfi->pDropFilesCallback=m_pDropFilesCallback;
+	ppfi->pt.x=m_ptl.x;
+	ppfi->pt.y=m_ptl.y;
 
-	IAsyncOperation *pao = NULL;
-	BOOL bAsyncSupported = FALSE;
+	IAsyncOperation *pao=NULL;
+	BOOL bAsyncSupported=FALSE;
 
 	/* Does the drop source support asynchronous copy? */
-	HRESULT hr = m_pDataObject->QueryInterface(IID_IAsyncOperation,reinterpret_cast<void **>(&pao));
+	HRESULT hr=m_pDataObject->QueryInterface(IID_IAsyncOperation,reinterpret_cast<void **>(&pao));
 
-	if(hr == S_OK)
+	if (hr==S_OK)
 	{
 		pao->GetAsyncMode(&bAsyncSupported);
 
-		if(!bAsyncSupported)
+		if (!bAsyncSupported)
 		{
 			pao->Release();
 		}
 	}
 
-	if(bAsyncSupported)
+	if (bAsyncSupported)
 	{
 		pao->StartOperation(NULL);
 
-		ppfi->pao = pao;
+		ppfi->pao=pao;
 
 		/* The copy operation is going to occur on a background thread,
 		which means that we can't release this object until the background
@@ -1084,7 +1084,7 @@ WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 	{
 	case WM_APP_COPYOPERATIONFINISHED:
 		{
-			AsyncOperationInfo_t *paoi = reinterpret_cast<AsyncOperationInfo_t *>(wParam);
+			AsyncOperationInfo_t *paoi=reinterpret_cast<AsyncOperationInfo_t *>(wParam);
 			paoi->pao->EndOperation(paoi->hr,NULL,paoi->dwEffect);
 			paoi->pao->Release();
 
@@ -1110,7 +1110,7 @@ DWORD WINAPI CopyDroppedFilesInternalAsyncStub(LPVOID lpParameter)
 		return (DWORD)(-1);
 
 	CoInitializeEx(0,COINIT_APARTMENTTHREADED);
-	PastedFilesInfo_t *ppfi = reinterpret_cast<PastedFilesInfo_t *>(lpParameter);
+	PastedFilesInfo_t *ppfi=reinterpret_cast<PastedFilesInfo_t *>(lpParameter);
 	BOOL bRes=CopyDroppedFilesInternalAsync(ppfi);
 	CoUninitialize();
 
@@ -1120,7 +1120,7 @@ DWORD WINAPI CopyDroppedFilesInternalAsyncStub(LPVOID lpParameter)
 	if (bRes)
 	{
 		aoi.hr=S_OK;
-		if(ppfi->bCopy)
+		if (ppfi->bCopy)
 			aoi.dwEffect=FO_COPY;
 		else
 			aoi.dwEffect=FO_MOVE;
@@ -1141,37 +1141,37 @@ DWORD WINAPI CopyDroppedFilesInternalAsyncStub(LPVOID lpParameter)
 
 BOOL CopyDroppedFilesInternalAsync(PastedFilesInfo_t *ppfi)
 {
-	TCHAR *pszFullFilenames = NFileOperations::BuildFilenameList(ppfi->FullFilenameList);
+	TCHAR *pszFullFilenames=NFileOperations::BuildFilenameList(ppfi->FullFilenameList);
 
-	UINT wFunc = 0;
+	UINT wFunc=0;
 
-	if(ppfi->bCopy)
+	if (ppfi->bCopy)
 	{
-		wFunc = FO_COPY;
+		wFunc=FO_COPY;
 	}
 	else
 	{
-		wFunc = FO_MOVE;
+		wFunc=FO_MOVE;
 	}
 
-	FILEOP_FLAGS fFlags = FOF_WANTMAPPINGHANDLE;
+	FILEOP_FLAGS fFlags=FOF_WANTMAPPINGHANDLE;
 
-	if(ppfi->bRenameOnCollision)
+	if (ppfi->bRenameOnCollision)
 	{
 		fFlags |= FOF_RENAMEONCOLLISION;
 	}
 
 	SHFILEOPSTRUCT shfo;
-	shfo.hwnd	= ppfi->hwnd;
-	shfo.wFunc	= wFunc;
-	shfo.pFrom	= pszFullFilenames;
-	shfo.pTo	= ppfi->strDestDirectory.c_str();
-	shfo.fFlags	= fFlags;
-	BOOL bRes = (!SHFileOperation(&shfo) && !shfo.fAnyOperationsAborted);
+	shfo.hwnd=ppfi->hwnd;
+	shfo.wFunc=wFunc;
+	shfo.pFrom=pszFullFilenames;
+	shfo.pTo=ppfi->strDestDirectory.c_str();
+	shfo.fFlags=fFlags;
+	BOOL bRes=(!SHFileOperation(&shfo) && !shfo.fAnyOperationsAborted);
 
 	free(pszFullFilenames);
 
-	if(bRes)
+	if (bRes)
 	{
 		std::list<std::wstring> FilenameList;
 
@@ -1184,27 +1184,27 @@ BOOL CopyDroppedFilesInternalAsync(PastedFilesInfo_t *ppfi)
 			FilenameList.push_back(szFilename);
 		}
 
-		if(shfo.hNameMappings != NULL)
+		if (shfo.hNameMappings!=NULL)
 		{
-			HANDLETOMAPPINGS *phtm = reinterpret_cast<HANDLETOMAPPINGS *>(shfo.hNameMappings);
+			HANDLETOMAPPINGS *phtm=reinterpret_cast<HANDLETOMAPPINGS *>(shfo.hNameMappings);
 
-			for(int i = 0;i < static_cast<int>(phtm->uNumberOfMappings);i++)
+			for (int i=0; i<static_cast<int>(phtm->uNumberOfMappings); i++)
 			{
-				for(auto itr = FilenameList.begin();itr != FilenameList.end();itr++)
+				for (auto itr=FilenameList.begin(); itr!=FilenameList.end(); itr++)
 				{
 					TCHAR szOldFileName[MAX_PATH];
 					StringCchCopy(szOldFileName,SIZEOF_ARRAY(szOldFileName),
 						phtm->lpSHNameMapping[i].pszOldPath);
 					PathStripPath(szOldFileName);
 
-					if(lstrcmp(szOldFileName,itr->c_str()) == 0)
+					if (lstrcmp(szOldFileName,itr->c_str())==0)
 					{
 						TCHAR szNewFileName[MAX_PATH];
 						StringCchCopy(szNewFileName,SIZEOF_ARRAY(szNewFileName),
 							phtm->lpSHNameMapping[i].pszNewPath);
 						PathStripPath(szNewFileName);
 
-						*itr = szNewFileName;
+						*itr=szNewFileName;
 						break;
 					}
 				}
@@ -1213,7 +1213,7 @@ BOOL CopyDroppedFilesInternalAsync(PastedFilesInfo_t *ppfi)
 			SHFreeNameMappings(shfo.hNameMappings);
 		}
 
-		if(ppfi->pDropFilesCallback != NULL)
+		if (ppfi->pDropFilesCallback!=NULL)
 		{
 			ppfi->pDropFilesCallback->OnDropFile(FilenameList,&ppfi->pt);
 		}
@@ -1241,7 +1241,7 @@ HRESULT CDropHandler::CopyTextToFile(IN TCHAR *pszDestDirectory,IN WCHAR *pszTex
 	SYSTEMTIME st;
 	FILETIME ft;
 	FILETIME lft;
-	HRESULT hr = E_FAIL;
+	HRESULT hr=E_FAIL;
 	TCHAR szTime[512];
 
 	GetLocalTime(&st);
@@ -1253,7 +1253,7 @@ HRESULT CDropHandler::CopyTextToFile(IN TCHAR *pszDestDirectory,IN WCHAR *pszTex
 	{
 		if (szTime[i]=='/')
 			szTime[i]='-';
-		else if(szTime[i]==':')
+		else if (szTime[i]==':')
 			szTime[i]='.';
 	}
 
@@ -1281,39 +1281,39 @@ BOOL CDropHandler::CheckItemLocations(int iDroppedItem)
 {
 	FORMATETC	ftc;
 	STGMEDIUM	stg;
-	DROPFILES	*pdf = NULL;
+	DROPFILES	*pdf=NULL;
 	TCHAR		szFullFileName[MAX_PATH];
 	HRESULT		hr;
-	BOOL		bOnSameDrive = FALSE;
+	BOOL		bOnSameDrive=FALSE;
 	int			nDroppedFiles;
 
-	ftc.cfFormat	= CF_HDROP;
-	ftc.ptd			= NULL;
-	ftc.dwAspect	= DVASPECT_CONTENT;
-	ftc.lindex		= -1;
-	ftc.tymed		= TYMED_HGLOBAL;
+	ftc.cfFormat=CF_HDROP;
+	ftc.ptd=NULL;
+	ftc.dwAspect=DVASPECT_CONTENT;
+	ftc.lindex=-1;
+	ftc.tymed=TYMED_HGLOBAL;
 
-	hr = m_pDataObject->GetData(&ftc,&stg);
+	hr=m_pDataObject->GetData(&ftc,&stg);
 
-	if(hr == S_OK)
+	if (hr==S_OK)
 	{
-		pdf = (DROPFILES *)GlobalLock(stg.hGlobal);
+		pdf=(DROPFILES *)GlobalLock(stg.hGlobal);
 
-		if(pdf != NULL)
+		if (pdf!=NULL)
 		{
 			/* Request a count of the number of files that have been dropped. */
-			nDroppedFiles = DragQueryFile((HDROP)pdf,0xFFFFFFFF,NULL,NULL);
+			nDroppedFiles=DragQueryFile((HDROP)pdf,0xFFFFFFFF,NULL,NULL);
 
-			if(iDroppedItem < nDroppedFiles)
+			if (iDroppedItem<nDroppedFiles)
 			{
 				/* Determine the name of the first dropped file. */
 				DragQueryFile((HDROP)pdf,iDroppedItem,szFullFileName,
 					SIZEOF_ARRAY(szFullFileName));
 
-				if(PathIsSameRoot(m_szDestDirectory,szFullFileName))
-					bOnSameDrive = TRUE;
+				if (PathIsSameRoot(m_szDestDirectory,szFullFileName))
+					bOnSameDrive=TRUE;
 				else
-					bOnSameDrive = FALSE;
+					bOnSameDrive=FALSE;
 			}
 
 			GlobalUnlock(stg.hGlobal);

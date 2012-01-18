@@ -58,10 +58,10 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	SetMenuItem_Enable(hProgramMenu,IDM_ACTIONS_MERGEFILES,m_nSelected>1);
 	SetMenuItem_Enable(hProgramMenu,IDM_ACTIONS_DESTROYFILES,m_nSelected!=0);
 
-	WindowStyle = GetWindowLong(m_hActiveListView,GWL_STYLE);
-	ListViewStyle = (WindowStyle & LVS_TYPEMASK);
+	WindowStyle=GetWindowLong(m_hActiveListView,GWL_STYLE);
+	ListViewStyle=(WindowStyle & LVS_TYPEMASK);
 
-	ItemToCheck = GetViewModeMenuId(uViewMode);
+	ItemToCheck=GetViewModeMenuId(uViewMode);
 	CheckMenuRadioItem(hProgramMenu,IDM_VIEW_THUMBNAILS,IDM_VIEW_EXTRALARGEICONS,ItemToCheck,MF_BYCOMMAND);
 
 	SetMenuItem_Enable(hProgramMenu,IDM_FILE_CLOSETAB,TabCtrl_GetItemCount(m_hTabCtrl)!=0);
@@ -99,15 +99,15 @@ void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
 		CheckMenuItem(m_hRClickSortBySubMenu,i,MF_BYPOSITION|MF_UNCHECKED);
 	}
 
-	hMenu = m_hSortBySubMenu;
-	hMenuRClick = m_hRClickSortBySubMenu;
+	hMenu=m_hSortBySubMenu;
+	hMenuRClick=m_hRClickSortBySubMenu;
 
 	ItemToCheck=DetermineSortModeMenuId(SortMode);
-	if(ItemToCheck==-1)
+	if (ItemToCheck==-1)
 		ItemToCheck=IDM_SORTBY_NAME;
 
-	uFirst = SORTBY_BASE;
-	uLast = SORTBY_END;
+	uFirst=SORTBY_BASE;
+	uLast=SORTBY_END;
 
 	SetMenuItem_Enable(m_hSortBySubMenu,IDM_ARRANGEICONSBY_ASCENDING,TRUE);
 	SetMenuItem_Enable(m_hSortBySubMenu,IDM_ARRANGEICONSBY_DESCENDING,TRUE);
@@ -117,7 +117,7 @@ void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
 	CheckMenuRadioItem(hMenu,uFirst,uLast,ItemToCheck,MF_BYCOMMAND);
 	CheckMenuRadioItem(hMenuRClick,uFirst,uLast,ItemToCheck,MF_BYCOMMAND);
 
-	if(m_pShellBrowser[m_iCurrTabId]->m_bSortAscending)
+	if (m_pShellBrowser[m_iCurrTabId]->m_bSortAscending)
 		ItemToCheck=IDM_ARRANGEICONSBY_ASCENDING;
 	else
 		ItemToCheck=IDM_ARRANGEICONSBY_DESCENDING;
@@ -154,7 +154,7 @@ void Explorerplusplus::HandleAddressBarTitle(void)
 	/* If the path is a GUID (i.e. of the form ::{20D04FE0-3AEA-1069-A2D8-08002B30309D}), we'll
 	switch to showing the folder name. Otherwise, we'll show the full path */
 	TCHAR szAddressBarTitle[MAX_PATH];
-	if(IsPathGUID(szParsingPath))
+	if (IsPathGUID(szParsingPath))
 		GetDisplayName(pidl,szAddressBarTitle,SHGDN_INFOLDER);
 	else
 		StringCchCopy(szAddressBarTitle,SIZEOF_ARRAY(szAddressBarTitle),szParsingPath);
@@ -166,11 +166,11 @@ void Explorerplusplus::HandleAddressBarTitle(void)
 
 void Explorerplusplus::HandleTabCtrlRange(void)
 {
-	int iNumTabs = TabCtrl_GetItemCount(m_hTabCtrl);
+	int iNumTabs=TabCtrl_GetItemCount(m_hTabCtrl);
 
-	HWND hUpDown = FindWindowEx(m_hTabCtrl,NULL,UPDOWN_CLASS,NULL);
+	HWND hUpDown=FindWindowEx(m_hTabCtrl,NULL,UPDOWN_CLASS,NULL);
 
-	if(hUpDown != NULL)
+	if (hUpDown!=NULL)
 	{
 		SendMessage(hUpDown,UDM_SETRANGE32,0,iNumTabs-1);
 	}
@@ -183,11 +183,11 @@ void Explorerplusplus::HandleTabText(void)
 
 void Explorerplusplus::HandleTabText(int iTab,int iTabId)
 {
-	LPITEMIDLIST pidlDirectory = NULL;
+	LPITEMIDLIST pidlDirectory=NULL;
 	TCHAR szTabText[MAX_PATH];
 	TCHAR szExpandedTabText[MAX_PATH];
 
-	pidlDirectory = m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
+	pidlDirectory=m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
 	GetDisplayName(pidlDirectory,szTabText,SHGDN_INFOLDER);
 
 	ReplaceCharacterWithString(szTabText,szExpandedTabText,
@@ -200,9 +200,9 @@ void Explorerplusplus::HandleTabText(int iTab,int iTabId)
 
 void Explorerplusplus::SetTabIcon(void)
 {
-	LPITEMIDLIST pidl = NULL;
+	LPITEMIDLIST pidl=NULL;
 
-	pidl = m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+	pidl=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 
 	SetTabIcon(m_iCurrTabNum,m_iCurrTabId,pidl);
 
@@ -211,21 +211,21 @@ void Explorerplusplus::SetTabIcon(void)
 
 void Explorerplusplus::SetTabIcon(int iTabId)
 {
-	LPITEMIDLIST pidl = NULL;
+	LPITEMIDLIST pidl=NULL;
 	TCITEM tcItem;
 	int nTabs;
-	int i = 0;
+	int i=0;
 
-	pidl = m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
+	pidl=m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
 
-	nTabs = TabCtrl_GetItemCount(m_hTabCtrl);
+	nTabs=TabCtrl_GetItemCount(m_hTabCtrl);
 
-	for(i = 0;i < nTabs;i++)
+	for (i=0; i<nTabs; i++)
 	{
-		tcItem.mask = TCIF_PARAM;
+		tcItem.mask=TCIF_PARAM;
 		TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
 
-		if((int)tcItem.lParam == iTabId)
+		if ((int)tcItem.lParam==iTabId)
 		{
 			SetTabIcon(i,iTabId,pidl);
 			break;
@@ -237,9 +237,9 @@ void Explorerplusplus::SetTabIcon(int iTabId)
 
 void Explorerplusplus::SetTabIcon(int iIndex,int iTabId)
 {
-	LPITEMIDLIST pidl = NULL;
+	LPITEMIDLIST pidl=NULL;
 
-	pidl = m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
+	pidl=m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
 
 	SetTabIcon(iIndex,iTabId,pidl);
 
@@ -261,7 +261,7 @@ void Explorerplusplus::SetTabIcon(int iIndex,int iTabId,LPITEMIDLIST pidlDirecto
 		SHGFI_PIDL|SHGFI_ICON|SHGFI_SMALLICON);
 
 	GetIconInfo(shfi.hIcon,&IconInfo);
-	iImage = ImageList_Add(TabCtrl_GetImageList(m_hTabCtrl),
+	iImage=ImageList_Add(TabCtrl_GetImageList(m_hTabCtrl),
 		IconInfo.hbmColor,IconInfo.hbmMask);
 
 	DeleteObject(IconInfo.hbmColor);
@@ -275,8 +275,8 @@ void Explorerplusplus::SetTabIcon(int iIndex,int iTabId,LPITEMIDLIST pidlDirecto
 	iRemoveImage=tcItem.iImage;
 
 	/* Set the new image. */
-	tcItem.mask		= TCIF_IMAGE;
-	tcItem.iImage	= iImage;
+	tcItem.mask=TCIF_IMAGE;
+	tcItem.iImage=iImage;
 	TabCtrl_SetItem(m_hTabCtrl,iIndex,&tcItem);
 
 	if (iRemoveImage)

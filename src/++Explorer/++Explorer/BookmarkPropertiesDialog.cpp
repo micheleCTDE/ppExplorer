@@ -11,17 +11,17 @@ bool g_bShownOnToolbar;
 
 INT_PTR CALLBACK BookmarkPropertiesProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
-	static Explorerplusplus *pContainer = NULL;
+	static Explorerplusplus *pContainer=NULL;
 
 	switch(uMsg)
 	{
 		case WM_INITDIALOG:
 			{
-				BookmarkPropertiesInfo_t	*pbpi = NULL;
+				BookmarkPropertiesInfo_t	*pbpi=NULL;
 
-				pbpi = (BookmarkPropertiesInfo_t *)lParam;
+				pbpi=(BookmarkPropertiesInfo_t *)lParam;
 
-				pContainer = (Explorerplusplus *)pbpi->pContainer;
+				pContainer=(Explorerplusplus *)pbpi->pContainer;
 			}
 			break;
 	}
@@ -63,17 +63,17 @@ void Explorerplusplus::OnBookmarkPropertiesInit(HWND hDlg,LPARAM lParam)
 	HWND	hEditName;
 	HWND	hEditLocation;
 	Bookmark_t	Bookmark;
-	BookmarkPropertiesInfo_t	*pbpi = NULL;
+	BookmarkPropertiesInfo_t	*pbpi=NULL;
 
-	pbpi = (BookmarkPropertiesInfo_t *)lParam;
+	pbpi=(BookmarkPropertiesInfo_t *)lParam;
 
 	m_Bookmark.RetrieveBookmark(pbpi->pBookmarkHandle,&Bookmark);
 
 	g_pBookmarkHandle=Bookmark.pHandle;
 	g_bShownOnToolbar=Bookmark.bShowOnToolbar;
 
-	hEditName = GetDlgItem(hDlg,IDC_BP_EDIT_NAME);
-	hEditLocation = GetDlgItem(hDlg,IDC_BP_EDIT_LOCATION);
+	hEditName=GetDlgItem(hDlg,IDC_BP_EDIT_NAME);
+	hEditLocation=GetDlgItem(hDlg,IDC_BP_EDIT_LOCATION);
 
 	SetWindowText(hEditName,Bookmark.szItemName);
 	SetWindowText(hEditLocation,Bookmark.szLocation);

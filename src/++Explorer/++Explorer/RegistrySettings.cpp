@@ -225,7 +225,7 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 	HKEY	hColumnsKey;
 	TCITEM	tcItem;
 	TCHAR	szItemKey[128];
-	LPITEMIDLIST	pidlDirectory = NULL;
+	LPITEMIDLIST	pidlDirectory=NULL;
 	DWORD	Disposition;
 	LONG	ReturnValue;
 
@@ -233,7 +233,7 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 	SHDeleteKey(HKEY_CURRENT_USER,REG_TABS_KEY);
 
 	ReturnValue=RegCreateKeyEx(HKEY_CURRENT_USER,REG_TABS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,&Disposition);
-	if(ReturnValue==ERROR_SUCCESS)
+	if (ReturnValue==ERROR_SUCCESS)
 	{
 		int iNumTabs=TabCtrl_GetItemCount(m_hTabCtrl);
 		tcItem.mask=TCIF_PARAM;
@@ -247,7 +247,7 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 
 			if (ReturnValue==ERROR_SUCCESS)
 			{
-				pidlDirectory = m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
+				pidlDirectory=m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
 				RegSetValueEx(hTabKey,_T("Directory"),0,REG_BINARY,(LPBYTE)pidlDirectory,ILGetSize(pidlDirectory));
 				CoTaskMemFree((LPVOID)pidlDirectory);
 
@@ -600,13 +600,13 @@ void Explorerplusplus::SaveAddBookmarkStateToRegistry(HKEY hParentKey)
 	DWORD	Disposition;
 	LONG	ReturnValue;
 
-	ReturnValue = RegCreateKeyEx(hParentKey,REG_ADDBOOKMARK_KEY,
+	ReturnValue=RegCreateKeyEx(hParentKey,REG_ADDBOOKMARK_KEY,
 		0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,
 		&Disposition);
 
-	if(ReturnValue == ERROR_SUCCESS)
+	if (ReturnValue==ERROR_SUCCESS)
 	{
-		if(m_bAddBookmarkDlgStateSaved)
+		if (m_bAddBookmarkDlgStateSaved)
 		{
 			RegSetValueEx(hKey,_T("Position"),0,
 				REG_BINARY,(LPBYTE)&m_ptAddBookmark,
@@ -623,13 +623,13 @@ void Explorerplusplus::SaveOrganizeBookmarksStateToRegistry(HKEY hParentKey)
 	DWORD	Disposition;
 	LONG	ReturnValue;
 
-	ReturnValue = RegCreateKeyEx(hParentKey,REG_ORGANIZEBOOKMARKS_KEY,
+	ReturnValue=RegCreateKeyEx(hParentKey,REG_ORGANIZEBOOKMARKS_KEY,
 		0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,
 		&Disposition);
 
-	if(ReturnValue == ERROR_SUCCESS)
+	if (ReturnValue==ERROR_SUCCESS)
 	{
-		if(m_bOrganizeBookmarksDlgStateSaved)
+		if (m_bOrganizeBookmarksDlgStateSaved)
 		{
 			RegSetValueEx(hKey,_T("Position"),0,
 				REG_BINARY,(LPBYTE)&m_ptOrganizeBookmarks,
@@ -645,9 +645,9 @@ void Explorerplusplus::LoadStateFromRegistry(void)
 	HKEY				hKey;
 	LONG				ReturnValue;
 
-	ReturnValue = RegOpenKeyEx(HKEY_CURRENT_USER,REG_DIALOGS_KEY,0,KEY_READ,&hKey);
+	ReturnValue=RegOpenKeyEx(HKEY_CURRENT_USER,REG_DIALOGS_KEY,0,KEY_READ,&hKey);
 
-	if(ReturnValue == ERROR_SUCCESS)
+	if (ReturnValue==ERROR_SUCCESS)
 	{
 		LoadAddBookmarkStateFromRegistry(hKey);
 		LoadOrganizeBookmarksStateFromRegistry(hKey);
@@ -672,18 +672,18 @@ void Explorerplusplus::LoadAddBookmarkStateFromRegistry(HKEY hParentKey)
 	DWORD				dwSize;
 	LONG				ReturnValue;
 
-	ReturnValue = RegOpenKeyEx(hParentKey,REG_ADDBOOKMARK_KEY,0,
+	ReturnValue=RegOpenKeyEx(hParentKey,REG_ADDBOOKMARK_KEY,0,
 		KEY_READ,&hKey);
 
-	if(ReturnValue == ERROR_SUCCESS)
+	if (ReturnValue==ERROR_SUCCESS)
 	{
-		dwSize = sizeof(POINT);
-		ReturnValue = RegQueryValueEx(hKey,_T("Position"),
+		dwSize=sizeof(POINT);
+		ReturnValue=RegQueryValueEx(hKey,_T("Position"),
 			NULL,NULL,(LPBYTE)&m_ptAddBookmark,&dwSize);
 
-		if(ReturnValue == ERROR_SUCCESS)
+		if (ReturnValue==ERROR_SUCCESS)
 		{
-			m_bAddBookmarkDlgStateSaved = TRUE;
+			m_bAddBookmarkDlgStateSaved=TRUE;
 		}
 
 		RegCloseKey(hKey);
@@ -696,18 +696,18 @@ void Explorerplusplus::LoadOrganizeBookmarksStateFromRegistry(HKEY hParentKey)
 	DWORD				dwSize;
 	LONG				ReturnValue;
 
-	ReturnValue = RegOpenKeyEx(hParentKey,REG_ORGANIZEBOOKMARKS_KEY,0,
+	ReturnValue=RegOpenKeyEx(hParentKey,REG_ORGANIZEBOOKMARKS_KEY,0,
 		KEY_READ,&hKey);
 
-	if(ReturnValue == ERROR_SUCCESS)
+	if (ReturnValue==ERROR_SUCCESS)
 	{
-		dwSize = sizeof(POINT);
-		ReturnValue = RegQueryValueEx(hKey,_T("Position"),
+		dwSize=sizeof(POINT);
+		ReturnValue=RegQueryValueEx(hKey,_T("Position"),
 			NULL,NULL,(LPBYTE)&m_ptOrganizeBookmarks,&dwSize);
 
-		if(ReturnValue == ERROR_SUCCESS)
+		if (ReturnValue==ERROR_SUCCESS)
 		{
-			m_bOrganizeBookmarksDlgStateSaved = TRUE;
+			m_bOrganizeBookmarksDlgStateSaved=TRUE;
 		}
 
 		RegCloseKey(hKey);

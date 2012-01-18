@@ -54,9 +54,9 @@ void NListView::SetBackgroundImage(HWND hListView,UINT uImage)
 	GetModuleFileName(NULL,szModuleName,SIZEOF_ARRAY(szModuleName));
 
 	LVBKIMAGE lvbki;
-	lvbki.ulFlags = LVBKIF_STYLE_NORMAL|LVBKIF_SOURCE_URL;
-	lvbki.xOffsetPercent = 45;
-	lvbki.yOffsetPercent = 50;
+	lvbki.ulFlags=LVBKIF_STYLE_NORMAL|LVBKIF_SOURCE_URL;
+	lvbki.xOffsetPercent=45;
+	lvbki.yOffsetPercent=50;
 
 	TCHAR szBitmap[512];
 
@@ -66,7 +66,7 @@ void NListView::SetBackgroundImage(HWND hListView,UINT uImage)
 	{
 		/* 2 means an image resource, 3 would mean an icon. */
 		StringCchPrintf(szBitmap,SIZEOF_ARRAY(szBitmap),_T("res://%s/#2/#%d"),szModuleName,uImage);
-		lvbki.pszImage = szBitmap;
+		lvbki.pszImage=szBitmap;
 	}
 
 	ListView_SetBkImage(hListView,&lvbki);
@@ -85,48 +85,48 @@ void NListView::SwapItems(HWND hListView,int iItem1,int iItem2)
 	UINT Item2StateMask;
 	BOOL res;
 
-	lvItem.mask			= LVIF_TEXT | LVIF_PARAM;
-	lvItem.iItem		= iItem1;
-	lvItem.iSubItem		= 0;
-	lvItem.pszText		= szText1;
-	lvItem.cchTextMax	= SIZEOF_ARRAY(szText1);
+	lvItem.mask=LVIF_TEXT | LVIF_PARAM;
+	lvItem.iItem=iItem1;
+	lvItem.iSubItem=0;
+	lvItem.pszText=szText1;
+	lvItem.cchTextMax=SIZEOF_ARRAY(szText1);
 
-	res = ListView_GetItem(hListView,&lvItem);
+	res=ListView_GetItem(hListView,&lvItem);
 
-	if(!res)
+	if (!res)
 	{
 		return;
 	}
 
-	lParam1 = lvItem.lParam;
+	lParam1=lvItem.lParam;
 
-	lvItem.mask			= LVIF_TEXT | LVIF_PARAM;
-	lvItem.iItem		= iItem2;
-	lvItem.iSubItem		= 0;
-	lvItem.pszText		= szText2;
-	lvItem.cchTextMax	= SIZEOF_ARRAY(szText2);
+	lvItem.mask=LVIF_TEXT | LVIF_PARAM;
+	lvItem.iItem=iItem2;
+	lvItem.iSubItem=0;
+	lvItem.pszText=szText2;
+	lvItem.cchTextMax=SIZEOF_ARRAY(szText2);
 
-	res = ListView_GetItem(hListView,&lvItem);
+	res=ListView_GetItem(hListView,&lvItem);
 
-	if(!res)
+	if (!res)
 	{
 		return;
 	}
 
-	lParam2 = lvItem.lParam;
+	lParam2=lvItem.lParam;
 
-	lvItem.mask		= LVIF_TEXT | LVIF_PARAM;
-	lvItem.iItem	= iItem1;
-	lvItem.iSubItem	= 0;
-	lvItem.pszText	= szText2;
-	lvItem.lParam	= lParam2;
+	lvItem.mask=LVIF_TEXT | LVIF_PARAM;
+	lvItem.iItem=iItem1;
+	lvItem.iSubItem=0;
+	lvItem.pszText=szText2;
+	lvItem.lParam=lParam2;
 	ListView_SetItem(hListView,&lvItem);
 
-	lvItem.mask		= LVIF_TEXT | LVIF_PARAM;
-	lvItem.iItem	= iItem2;
-	lvItem.iSubItem	= 0;
-	lvItem.pszText	= szText1;
-	lvItem.lParam	= lParam1;
+	lvItem.mask=LVIF_TEXT | LVIF_PARAM;
+	lvItem.iItem=iItem2;
+	lvItem.iSubItem=0;
+	lvItem.pszText=szText1;
+	lvItem.lParam=lParam1;
 	ListView_SetItem(hListView,&lvItem);
 
 	/* Swap all sub-items. */
@@ -134,54 +134,54 @@ void NListView::SwapItems(HWND hListView,int iItem1,int iItem2)
 	TCHAR szBuffer1[512];
 	TCHAR szBuffer2[512];
 	int nColumns;
-	int iSubItem = 1;
-	int i = 0;
+	int iSubItem=1;
+	int i=0;
 
-	hHeader = ListView_GetHeader(hListView);
+	hHeader=ListView_GetHeader(hListView);
 
-	nColumns = Header_GetItemCount(hHeader);
+	nColumns=Header_GetItemCount(hHeader);
 
-	for(i = 1;i < nColumns;i++)
+	for (i=1; i<nColumns; i++)
 	{
-		lvItem.mask			= LVIF_TEXT;
-		lvItem.iItem		= iItem1;
-		lvItem.iSubItem		= iSubItem;
-		lvItem.pszText		= szBuffer1;
-		lvItem.cchTextMax	= SIZEOF_ARRAY(szBuffer1);
+		lvItem.mask=LVIF_TEXT;
+		lvItem.iItem=iItem1;
+		lvItem.iSubItem=iSubItem;
+		lvItem.pszText=szBuffer1;
+		lvItem.cchTextMax=SIZEOF_ARRAY(szBuffer1);
 
 		ListView_GetItem(hListView,&lvItem);
 
-		lvItem.mask			= LVIF_TEXT;
-		lvItem.iItem		= iItem2;
-		lvItem.iSubItem		= iSubItem;
-		lvItem.pszText		= szBuffer2;
-		lvItem.cchTextMax	= SIZEOF_ARRAY(szBuffer2);
+		lvItem.mask=LVIF_TEXT;
+		lvItem.iItem=iItem2;
+		lvItem.iSubItem=iSubItem;
+		lvItem.pszText=szBuffer2;
+		lvItem.cchTextMax=SIZEOF_ARRAY(szBuffer2);
 
 		ListView_GetItem(hListView,&lvItem);
 
-		lvItem.mask		= LVIF_TEXT;
-		lvItem.iItem	= iItem1;
-		lvItem.iSubItem	= iSubItem;
-		lvItem.pszText	= szBuffer2;
+		lvItem.mask=LVIF_TEXT;
+		lvItem.iItem=iItem1;
+		lvItem.iSubItem=iSubItem;
+		lvItem.pszText=szBuffer2;
 		ListView_SetItem(hListView,&lvItem);
 
-		lvItem.mask		= LVIF_TEXT;
-		lvItem.iItem	= iItem2;
-		lvItem.iSubItem	= iSubItem;
-		lvItem.pszText	= szBuffer1;
+		lvItem.mask=LVIF_TEXT;
+		lvItem.iItem=iItem2;
+		lvItem.iSubItem=iSubItem;
+		lvItem.pszText=szBuffer1;
 		ListView_SetItem(hListView,&lvItem);
 
 		iSubItem++;
 	}
 
-	Item1StateMask = ListView_GetItemState(hListView,iItem1,LVIS_CUT | LVIS_FOCUSED | LVIS_SELECTED);
-	Item2StateMask = ListView_GetItemState(hListView,iItem2,LVIS_CUT | LVIS_FOCUSED | LVIS_SELECTED);
+	Item1StateMask=ListView_GetItemState(hListView,iItem1,LVIS_CUT | LVIS_FOCUSED | LVIS_SELECTED);
+	Item2StateMask=ListView_GetItemState(hListView,iItem2,LVIS_CUT | LVIS_FOCUSED | LVIS_SELECTED);
 
 	ListView_SetItemState(hListView,iItem1,Item2StateMask,LVIS_CUT | LVIS_FOCUSED | LVIS_SELECTED);
 	ListView_SetItemState(hListView,iItem2,Item1StateMask,LVIS_CUT | LVIS_FOCUSED | LVIS_SELECTED);
 
-	bItem1Checked = ListView_GetCheckState(hListView,iItem1);
-	bItem2Checked = ListView_GetCheckState(hListView,iItem2);
+	bItem1Checked=ListView_GetCheckState(hListView,iItem1);
+	bItem2Checked=ListView_GetCheckState(hListView,iItem2);
 
 	ListView_SetCheckState(hListView,iItem1,bItem2Checked);
 	ListView_SetCheckState(hListView,iItem2,bItem1Checked);
@@ -198,42 +198,42 @@ void NListView::SwapItemsNolParam(HWND hListView,int iItem1,int iItem2)
 	UINT Item2StateMask;
 	BOOL res;
 
-	lvItem.mask			= LVIF_TEXT;
-	lvItem.iItem		= iItem1;
-	lvItem.iSubItem		= 0;
-	lvItem.pszText		= szText1;
-	lvItem.cchTextMax	= SIZEOF_ARRAY(szText1);
+	lvItem.mask=LVIF_TEXT;
+	lvItem.iItem=iItem1;
+	lvItem.iSubItem=0;
+	lvItem.pszText=szText1;
+	lvItem.cchTextMax=SIZEOF_ARRAY(szText1);
 
-	res = ListView_GetItem(hListView,&lvItem);
+	res=ListView_GetItem(hListView,&lvItem);
 
-	if(!res)
+	if (!res)
 	{
 		return;
 	}
 
-	lvItem.mask			= LVIF_TEXT;
-	lvItem.iItem		= iItem2;
-	lvItem.iSubItem		= 0;
-	lvItem.pszText		= szText2;
-	lvItem.cchTextMax	= SIZEOF_ARRAY(szText2);
+	lvItem.mask=LVIF_TEXT;
+	lvItem.iItem=iItem2;
+	lvItem.iSubItem=0;
+	lvItem.pszText=szText2;
+	lvItem.cchTextMax=SIZEOF_ARRAY(szText2);
 
-	res = ListView_GetItem(hListView,&lvItem);
+	res=ListView_GetItem(hListView,&lvItem);
 
-	if(!res)
+	if (!res)
 	{
 		return;
 	}
 
-	lvItem.mask		= LVIF_TEXT;
-	lvItem.iItem	= iItem1;
-	lvItem.iSubItem	= 0;
-	lvItem.pszText	= szText2;
+	lvItem.mask=LVIF_TEXT;
+	lvItem.iItem=iItem1;
+	lvItem.iSubItem=0;
+	lvItem.pszText=szText2;
 	ListView_SetItem(hListView,&lvItem);
 
-	lvItem.mask		= LVIF_TEXT;
-	lvItem.iItem	= iItem2;
-	lvItem.iSubItem	= 0;
-	lvItem.pszText	= szText1;
+	lvItem.mask=LVIF_TEXT;
+	lvItem.iItem=iItem2;
+	lvItem.iSubItem=0;
+	lvItem.pszText=szText1;
 	ListView_SetItem(hListView,&lvItem);
 
 	/* Swap all sub-items. */
@@ -241,54 +241,54 @@ void NListView::SwapItemsNolParam(HWND hListView,int iItem1,int iItem2)
 	TCHAR szBuffer1[512];
 	TCHAR szBuffer2[512];
 	int nColumns;
-	int iSubItem = 1;
-	int i = 0;
+	int iSubItem=1;
+	int i=0;
 
-	hHeader = ListView_GetHeader(hListView);
+	hHeader=ListView_GetHeader(hListView);
 
-	nColumns = Header_GetItemCount(hHeader);
+	nColumns=Header_GetItemCount(hHeader);
 
-	for(i = 0;i < nColumns;i++)
+	for (i=0; i<nColumns; i++)
 	{
-		lvItem.mask			= LVIF_TEXT;
-		lvItem.iItem		= iItem1;
-		lvItem.iSubItem		= iSubItem;
-		lvItem.pszText		= szBuffer1;
-		lvItem.cchTextMax	= SIZEOF_ARRAY(szBuffer1);
+		lvItem.mask=LVIF_TEXT;
+		lvItem.iItem=iItem1;
+		lvItem.iSubItem=iSubItem;
+		lvItem.pszText=szBuffer1;
+		lvItem.cchTextMax=SIZEOF_ARRAY(szBuffer1);
 
 		ListView_GetItem(hListView,&lvItem);
 
-		lvItem.mask			= LVIF_TEXT;
-		lvItem.iItem		= iItem2;
-		lvItem.iSubItem		= iSubItem;
-		lvItem.pszText		= szBuffer2;
-		lvItem.cchTextMax	= SIZEOF_ARRAY(szBuffer2);
+		lvItem.mask=LVIF_TEXT;
+		lvItem.iItem=iItem2;
+		lvItem.iSubItem=iSubItem;
+		lvItem.pszText=szBuffer2;
+		lvItem.cchTextMax=SIZEOF_ARRAY(szBuffer2);
 
 		ListView_GetItem(hListView,&lvItem);
 
-		lvItem.mask		= LVIF_TEXT;
-		lvItem.iItem	= iItem1;
-		lvItem.iSubItem	= iSubItem;
-		lvItem.pszText	= szBuffer2;
+		lvItem.mask=LVIF_TEXT;
+		lvItem.iItem=iItem1;
+		lvItem.iSubItem=iSubItem;
+		lvItem.pszText=szBuffer2;
 		ListView_SetItem(hListView,&lvItem);
 
-		lvItem.mask		= LVIF_TEXT;
-		lvItem.iItem	= iItem2;
-		lvItem.iSubItem	= iSubItem;
-		lvItem.pszText	= szBuffer1;
+		lvItem.mask=LVIF_TEXT;
+		lvItem.iItem=iItem2;
+		lvItem.iSubItem=iSubItem;
+		lvItem.pszText=szBuffer1;
 		ListView_SetItem(hListView,&lvItem);
 
 		iSubItem++;
 	}
 
-	Item1StateMask = ListView_GetItemState(hListView,iItem1,LVIS_CUT | LVIS_FOCUSED | LVIS_SELECTED);
-	Item2StateMask = ListView_GetItemState(hListView,iItem2,LVIS_CUT | LVIS_FOCUSED | LVIS_SELECTED);
+	Item1StateMask=ListView_GetItemState(hListView,iItem1,LVIS_CUT | LVIS_FOCUSED | LVIS_SELECTED);
+	Item2StateMask=ListView_GetItemState(hListView,iItem2,LVIS_CUT | LVIS_FOCUSED | LVIS_SELECTED);
 
 	ListView_SetItemState(hListView,iItem1,Item2StateMask,LVIS_CUT | LVIS_FOCUSED | LVIS_SELECTED);
 	ListView_SetItemState(hListView,iItem2,Item1StateMask,LVIS_CUT | LVIS_FOCUSED | LVIS_SELECTED);
 
-	bItem1Checked = ListView_GetCheckState(hListView,iItem1);
-	bItem2Checked = ListView_GetCheckState(hListView,iItem2);
+	bItem1Checked=ListView_GetCheckState(hListView,iItem1);
+	bItem2Checked=ListView_GetCheckState(hListView,iItem2);
 
 	ListView_SetCheckState(hListView,iItem1,bItem2Checked);
 	ListView_SetCheckState(hListView,iItem2,bItem1Checked);
@@ -297,27 +297,27 @@ void NListView::SwapItemsNolParam(HWND hListView,int iItem1,int iItem2)
 void NListView::HandleInsertionMark(HWND hListView,int iItemFocus,POINT *ppt)
 {
 	/* Remove the insertion mark. */
-	if(ppt == NULL)
+	if (ppt==NULL)
 	{
 		LVINSERTMARK lvim;
-		lvim.cbSize		= sizeof(LVINSERTMARK);
-		lvim.dwFlags	= 0;
-		lvim.iItem		= -1;
+		lvim.cbSize=sizeof(LVINSERTMARK);
+		lvim.dwFlags=0;
+		lvim.iItem=-1;
 		ListView_SetInsertMark(hListView,&lvim);
 
 		return;
 	}
 
 	RECT ItemRect;
-	DWORD dwFlags = 0;
+	DWORD dwFlags=0;
 	int iNext;
 
 	LV_HITTESTINFO item;
-	item.pt = *ppt;
+	item.pt=*ppt;
 
-	int iItem = ListView_HitTest(hListView,&item);
+	int iItem=ListView_HitTest(hListView,&item);
 
-	if(iItem != -1 && item.flags & LVHT_ONITEM)
+	if (iItem!=-1 && item.flags & LVHT_ONITEM)
 	{
 		ListView_GetItemRect(hListView,item.iItem,&ItemRect,LVIR_BOUNDS);
 
@@ -326,21 +326,21 @@ void NListView::HandleInsertionMark(HWND hListView,int iItemFocus,POINT *ppt)
 		this item; if it is on the right side
 		of this item, set the insertion mark
 		after this item. */
-		if((ppt->x - ItemRect.left) >
+		if ((ppt->x - ItemRect.left) >
 			((ItemRect.right - ItemRect.left)/2))
 		{
-			iNext = iItem;
-			dwFlags = LVIM_AFTER;
+			iNext=iItem;
+			dwFlags=LVIM_AFTER;
 		}
 		else
 		{
-			iNext = iItem;
-			dwFlags = 0;
+			iNext=iItem;
+			dwFlags=0;
 		}
 	}
 	else
 	{
-		dwFlags = 0;
+		dwFlags=0;
 
 		/* VK_UP finds whichever item is "above" the cursor.
 		This item may be in the same row as the cursor is in
@@ -348,17 +348,17 @@ void NListView::HandleInsertionMark(HWND hListView,int iItemFocus,POINT *ppt)
 		cursor passes into that row). Appears to find the item
 		on the right side. */
 		LVFINDINFO lvfi;
-		lvfi.flags			= LVFI_NEARESTXY;
-		lvfi.pt				= *ppt;
-		lvfi.vkDirection	= VK_UP;
-		iNext = ListView_FindItem(hListView,-1,&lvfi);
+		lvfi.flags=LVFI_NEARESTXY;
+		lvfi.pt=*ppt;
+		lvfi.vkDirection=VK_UP;
+		iNext=ListView_FindItem(hListView,-1,&lvfi);
 
-		if(iNext == -1)
+		if (iNext==-1)
 		{
-			lvfi.flags			= LVFI_NEARESTXY;
-			lvfi.pt				= *ppt;
-			lvfi.vkDirection	= VK_LEFT;
-			iNext = ListView_FindItem(hListView,-1,&lvfi);
+			lvfi.flags=LVFI_NEARESTXY;
+			lvfi.pt=*ppt;
+			lvfi.vkDirection=VK_LEFT;
+			iNext=ListView_FindItem(hListView,-1,&lvfi);
 		}
 
 		ListView_GetItemRect(hListView,iNext,&ItemRect,LVIR_BOUNDS);
@@ -367,44 +367,44 @@ void NListView::HandleInsertionMark(HWND hListView,int iItemFocus,POINT *ppt)
 		always the item on the right side that is found, with the insertion mark been
 		inserted before that item. Once the end of the row is reached, the
 		item found will be on the left side of the cursor. */
-		if(ppt->x > ItemRect.left +
+		if (ppt->x>ItemRect.left +
 			((ItemRect.right - ItemRect.left)/2))
 		{
 			/* At the end of a row, VK_UP appears to find the next item up. Therefore, if we're
 			at the end of a row, and the cursor is completely below the "next" item, find the one
 			under it instead (if there is an item under it), and anchor the insertion mark there. */
-			if(ppt->y > ItemRect.bottom)
+			if (ppt->y>ItemRect.bottom)
 			{
 				int iBelow;
 
-				iBelow = ListView_GetNextItem(hListView,iNext,LVNI_BELOW);
+				iBelow=ListView_GetNextItem(hListView,iNext,LVNI_BELOW);
 
-				if(iBelow != -1)
-					iNext = iBelow;
+				if (iBelow!=-1)
+					iNext=iBelow;
 			}
 
-			dwFlags = LVIM_AFTER;
+			dwFlags=LVIM_AFTER;
 		}
 
-		int nItems = ListView_GetItemCount(hListView);
+		int nItems=ListView_GetItemCount(hListView);
 
 		/* Last item is at position nItems - 1. */
 		ListView_GetItemRect(hListView,nItems - 1,&ItemRect,LVIR_BOUNDS);
 
 		/* Special case needed for very last item. If cursor is within 0.5 to 1.5 width of last
 		item, and is greater than it's y coordinate, snap the insertion mark to this item. */
-		if((ppt->x > ItemRect.left + ((ItemRect.right - ItemRect.left)/2)) &&
-			ppt->x < ItemRect.right + ((ItemRect.right - ItemRect.left)/2) + 2 &&
-			ppt->y > ItemRect.top)
+		if ((ppt->x>ItemRect.left + ((ItemRect.right - ItemRect.left)/2)) &&
+			ppt->x<ItemRect.right + ((ItemRect.right - ItemRect.left)/2) + 2 &&
+			ppt->y>ItemRect.top)
 		{
-			iNext = nItems - 1;
-			dwFlags = LVIM_AFTER;
+			iNext=nItems - 1;
+			dwFlags=LVIM_AFTER;
 		}
 	}
 
 	LVINSERTMARK lvim;
-	lvim.cbSize			= sizeof(LVINSERTMARK);
-	lvim.dwFlags		= dwFlags;
-	lvim.iItem			= iNext;
+	lvim.cbSize=sizeof(LVINSERTMARK);
+	lvim.dwFlags=dwFlags;
+	lvim.iItem=iNext;
 	ListView_SetInsertMark(hListView,&lvim);
 }

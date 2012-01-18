@@ -18,8 +18,8 @@ LONG NRegistrySettings::ReadString(HKEY hKey,const TCHAR *szKey,TCHAR *szOutput,
 	of the incoming buffer. */
 	if (dwBufSize==0 || dwType!=REG_SZ || dwBufSize>(BufferSize-2))
 	{
-		szOutput[0] = '\0';
-		szOutput[1] = '\0';  // Double null-terminated in case we are reading unicode strings
+		szOutput[0]='\0';
+		szOutput[1]='\0';  // Double null-terminated in case we are reading unicode strings
 	}
 	return lRes;
 }

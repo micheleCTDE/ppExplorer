@@ -28,7 +28,7 @@ CHolderWindow::CHolderWindow(HWND hHolder)
 
 	OSVERSIONINFO VersionInfo;
 
-	VersionInfo.dwOSVersionInfoSize	= sizeof(OSVERSIONINFO);
+	VersionInfo.dwOSVersionInfoSize=sizeof(OSVERSIONINFO);
 }
 
 CHolderWindow::~CHolderWindow()
@@ -56,13 +56,13 @@ HWND CreateHolderWindow(HWND hParent,UINT uStyle)
 
 LRESULT CALLBACK HolderWndProcStub(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam)
 {
-	CHolderWindow *pHolderWindow = (CHolderWindow *)GetWindowLongPtr(hwnd,GWLP_USERDATA);
+	CHolderWindow *pHolderWindow=(CHolderWindow *)GetWindowLongPtr(hwnd,GWLP_USERDATA);
 
 	switch(msg)
 	{
 		case WM_CREATE:
 			{
-				pHolderWindow = new CHolderWindow(hwnd);
+				pHolderWindow=new CHolderWindow(hwnd);
 				SetWindowLongPtr(hwnd,GWLP_USERDATA,(LONG_PTR)pHolderWindow);
 			}
 			break;
@@ -101,14 +101,14 @@ void CHolderWindow::OnHolderWindowLButtonDown(LPARAM lParam)
 	POINTS CursorPos;
 	RECT rc;
 
-	CursorPos = MAKEPOINTS(lParam);
+	CursorPos=MAKEPOINTS(lParam);
 	GetClientRect(m_hHolder,&rc);
 
-	if(CursorPos.x >= (rc.right - 10))
+	if (CursorPos.x>=(rc.right - 10))
 	{
 		SetCursor(LoadCursor(NULL,IDC_SIZEWE));
 
-		m_bHolderResizing = TRUE;
+		m_bHolderResizing=TRUE;
 
 		SetFocus(m_hHolder);
 		SetCapture(m_hHolder);
@@ -126,26 +126,26 @@ int CHolderWindow::OnHolderWindowMouseMove(LPARAM lParam)
 	static POINTS	ptsPrevCursor;
 	POINTS ptsCursor;
 	RECT rc;
-	ptsCursor = MAKEPOINTS(lParam);
+	ptsCursor=MAKEPOINTS(lParam);
 	GetClientRect(m_hHolder,&rc);
 
 	/* Is the window in the process of been resized? */
-	if(m_bHolderResizing)
+	if (m_bHolderResizing)
 	{
 		/* Mouse hasn't moved. */
-		if((ptsPrevCursor.x == ptsCursor.x)
-			&& (ptsPrevCursor.y == ptsCursor.y))
+		if ((ptsPrevCursor.x==ptsCursor.x)
+			&& (ptsPrevCursor.y==ptsCursor.y))
 			return 0;
 
-		ptsPrevCursor.x = ptsCursor.x;
-		ptsPrevCursor.y = ptsCursor.y;
+		ptsPrevCursor.x=ptsCursor.x;
+		ptsPrevCursor.y=ptsCursor.y;
 
 		SendMessage(GetParent(m_hHolder),WM_USER_HOLDERRESIZED,(WPARAM)m_hHolder,(LPARAM)ptsCursor.x);
 
 		return 1;
 	}
 
-	if(ptsCursor.x >= (rc.right - 10))
+	if (ptsCursor.x>=(rc.right - 10))
 	{
 		SetCursor(LoadCursor(NULL,IDC_SIZEWE));
 	}

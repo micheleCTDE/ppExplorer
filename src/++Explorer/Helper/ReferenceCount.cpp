@@ -31,7 +31,7 @@ ULONG CReferenceCount::AddRef()
 
 ULONG CReferenceCount::Release()
 {
-	LONG lCount = InterlockedDecrement(&m_RefCount);
+	LONG lCount=InterlockedDecrement(&m_RefCount);
 
 	if (lCount<0)
 		return 0;

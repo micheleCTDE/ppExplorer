@@ -21,7 +21,7 @@ ULONG __stdcall Explorerplusplus::Release(void)
 {
 	m_iRefCount--;
 	
-	if(m_iRefCount == 0)
+	if (m_iRefCount==0)
 	{
 		delete this;
 		return 0;
@@ -171,13 +171,13 @@ void Explorerplusplus::SetDefaultValues(void)
 
 HMENU Explorerplusplus::CreateRebarHistoryMenu(BOOL bBack)
 {
-	HMENU hSubMenu = NULL;
+	HMENU hSubMenu=NULL;
 	std::list<LPITEMIDLIST> lHistory;
 	std::list<LPITEMIDLIST>::iterator itr;
 	MENUITEMINFO mii;
 	TCHAR szDisplayName[MAX_PATH];
 	int iBase;
-	int i = 0;
+	int i=0;
 
 	if (bBack)
 	{
@@ -190,18 +190,18 @@ HMENU Explorerplusplus::CreateRebarHistoryMenu(BOOL bBack)
 		iBase=ID_REBAR_MENU_FORWARD_START;
 	}
 
-	if(lHistory.size() > 0)
+	if (lHistory.size()>0)
 	{
-		hSubMenu = CreateMenu();
+		hSubMenu=CreateMenu();
 
-		for(itr = lHistory.begin();itr != lHistory.end();itr++)
+		for (itr=lHistory.begin(); itr!=lHistory.end(); itr++)
 		{
 			GetDisplayName(*itr,szDisplayName,SHGDN_INFOLDER);
 
-			mii.cbSize		= sizeof(mii);
-			mii.fMask		= MIIM_ID|MIIM_STRING;
-			mii.wID			= iBase + i + 1;
-			mii.dwTypeData	= szDisplayName;
+			mii.cbSize=sizeof(mii);
+			mii.fMask=MIIM_ID|MIIM_STRING;
+			mii.wID=iBase + i + 1;
+			mii.dwTypeData=szDisplayName;
 			InsertMenuItem(hSubMenu,i,TRUE,&mii);
 
 			i++;

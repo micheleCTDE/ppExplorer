@@ -88,10 +88,10 @@ int Explorerplusplus::SetArrangeMenuItems(HMENU hMenu,const std::list<int> &Arra
 		uStringIndex=GetArrangeMenuItemStringIndex(*itr);
 		LoadString(g_hLanguageModule,uStringIndex,szStringTemp,SIZEOF_ARRAY(szStringTemp));
 
-		mi.cbSize		= sizeof(mi);
-		mi.fMask		= MIIM_ID|MIIM_STRING;
-		mi.dwTypeData	= szStringTemp;
-		mi.wID			= *itr;
+		mi.cbSize=sizeof(mi);
+		mi.fMask=MIIM_ID|MIIM_STRING;
+		mi.dwTypeData=szStringTemp;
+		mi.wID=*itr;
 		InsertMenuItem(hMenu,i,TRUE,&mi);										// Main menu -> View -> SortBy
 		InsertMenuItem(m_hRClickSortBySubMenu,i,TRUE,&mi);  // Listview R-click menu -> SortBy
 		i++;

@@ -29,21 +29,21 @@ int PasteFilesFromClipboardSpecial(TCHAR *szDestination,UINT fPasteType);
 BOOL NFileOperations::RenameFile(const std::wstring &strOldFilename,
 	const std::wstring &strNewFilename)
 {
-	TCHAR *pszOldFilename = new TCHAR[strOldFilename.size() + 2];
-	TCHAR *pszNewFilename = new TCHAR[strNewFilename.size() + 2];
+	TCHAR *pszOldFilename=new TCHAR[strOldFilename.size() + 2];
+	TCHAR *pszNewFilename=new TCHAR[strNewFilename.size() + 2];
 
 	StringCchCopy(pszOldFilename,strOldFilename.size() + 2,strOldFilename.c_str());
-	pszOldFilename[lstrlen(pszOldFilename) + 1] = '\0';
+	pszOldFilename[lstrlen(pszOldFilename) + 1]='\0';
 	StringCchCopy(pszNewFilename,strNewFilename.size() + 2,strNewFilename.c_str());
-	pszNewFilename[lstrlen(pszNewFilename) + 1] = '\0';
+	pszNewFilename[lstrlen(pszNewFilename) + 1]='\0';
 
 	SHFILEOPSTRUCT shfo;
-	shfo.hwnd	= NULL;
-	shfo.wFunc	= FO_RENAME;
-	shfo.pFrom	= pszOldFilename;
-	shfo.pTo	= pszNewFilename;
-	shfo.fFlags	= FOF_ALLOWUNDO;
-	BOOL bRes = (!SHFileOperation(&shfo) && !shfo.fAnyOperationsAborted);
+	shfo.hwnd=NULL;
+	shfo.wFunc=FO_RENAME;
+	shfo.pFrom=pszOldFilename;
+	shfo.pTo=pszNewFilename;
+	shfo.fFlags=FOF_ALLOWUNDO;
+	BOOL bRes=(!SHFileOperation(&shfo) && !shfo.fAnyOperationsAborted);
 
 	delete[] pszOldFilename;
 	delete[] pszNewFilename;
@@ -72,12 +72,12 @@ BOOL NFileOperations::DeleteFiles(HWND hwnd,const std::list<std::wstring> &FullF
 
 TCHAR *NFileOperations::BuildFilenameList(const std::list<std::wstring> &FilenameList)
 {
-	TCHAR *pszFilenames = NULL;
-	int iTotalSize = 0;
+	TCHAR *pszFilenames=NULL;
+	int iTotalSize=0;
 
 	for each(auto Filename in FilenameList)
 	{
-		pszFilenames = reinterpret_cast<TCHAR *>(realloc(pszFilenames,
+		pszFilenames=reinterpret_cast<TCHAR *>(realloc(pszFilenames,
 			(iTotalSize + Filename.size() + 1) * sizeof(TCHAR)));
 		memcpy(pszFilenames + iTotalSize,Filename.c_str(),(Filename.size() + 1) * sizeof(TCHAR));
 		iTotalSize += static_cast<int>(Filename.size() + 1);
@@ -85,8 +85,8 @@ TCHAR *NFileOperations::BuildFilenameList(const std::list<std::wstring> &Filenam
 
 	/* The list of strings must end with a second
 	terminating NULL character, so add it now. */
-	pszFilenames = reinterpret_cast<TCHAR *>(realloc(pszFilenames,(iTotalSize + 1) * sizeof(TCHAR)));
-	pszFilenames[iTotalSize] = '\0';
+	pszFilenames=reinterpret_cast<TCHAR *>(realloc(pszFilenames,(iTotalSize + 1) * sizeof(TCHAR)));
+	pszFilenames[iTotalSize]='\0';
 
 	/* Note that it is up to the caller to free this. */
 	return pszFilenames;
@@ -129,7 +129,7 @@ HRESULT CreateNewFolder(TCHAR *Directory,TCHAR *szNewFolderName,int cchMax)
 		else
 			StringCchPrintf(FolderName,SIZEOF_ARRAY(FolderName),_T("%s\\New Folder (%d)"),Directory,i);
 
-		if(PathIsUNC(FolderName))
+		if (PathIsUNC(FolderName))
 			StringCchPrintf(szLongPath,SIZEOF_ARRAY(szLongPath),_T("\\\\?\\UNC\\%s"),&FolderName[2]);
 		else
 			StringCchPrintf(szLongPath,SIZEOF_ARRAY(szLongPath),_T("\\\\?\\%s"),FolderName);
@@ -145,7 +145,7 @@ HRESULT CreateNewFolder(TCHAR *Directory,TCHAR *szNewFolderName,int cchMax)
 
 BOOL NFileOperations::SaveDirectoryListing(const std::wstring &strDirectory,const std::wstring &strFilename)
 {
-	std::wstring strContents = _T("Directory\r\n---------\r\n") + strDirectory + _T("\r\n\r\n");
+	std::wstring strContents=_T("Directory\r\n---------\r\n") + strDirectory + _T("\r\n\r\n");
 
 	SYSTEMTIME st;
 	FILETIME ft;
@@ -158,25 +158,25 @@ BOOL NFileOperations::SaveDirectoryListing(const std::wstring &strDirectory,cons
 	CreateFileTimeString(&lft,szTime,SIZEOF_ARRAY(szTime));
 	strContents += _T("Date\r\n----\r\n") + std::wstring(szTime) + _T("\r\n\r\n");
 
-	std::wstring strSearch = strDirectory + _T("\\*");
+	std::wstring strSearch=strDirectory + _T("\\*");
 
 	WIN32_FIND_DATA wfd;
-	HANDLE hFirstFile = FindFirstFile(strSearch.c_str(),&wfd);
+	HANDLE hFirstFile=FindFirstFile(strSearch.c_str(),&wfd);
 
 	std::list<std::wstring> FolderList;
 	std::list<std::wstring> FileList;
 	ULARGE_INTEGER ulTotalSize;
 
-	ulTotalSize.QuadPart = 0;
+	ulTotalSize.QuadPart=0;
 
-	if(hFirstFile != INVALID_HANDLE_VALUE)
+	if (hFirstFile!=INVALID_HANDLE_VALUE)
 	{
 		ULARGE_INTEGER ulFileSize;
 
-		if(lstrcmpi(wfd.cFileName,_T(".")) != 0 &&
-			lstrcmpi(wfd.cFileName,_T("..")) != 0)
+		if (lstrcmpi(wfd.cFileName,_T("."))!=0 &&
+			lstrcmpi(wfd.cFileName,_T(".."))!=0)
 		{
-			if((wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ==
+			if ((wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ==
 			FILE_ATTRIBUTE_DIRECTORY)
 			{
 				FolderList.push_back(wfd.cFileName);
@@ -185,19 +185,19 @@ BOOL NFileOperations::SaveDirectoryListing(const std::wstring &strDirectory,cons
 			{
 				FileList.push_back(wfd.cFileName);
 
-				ulFileSize.LowPart = wfd.nFileSizeLow;
-				ulFileSize.HighPart = wfd.nFileSizeHigh;
+				ulFileSize.LowPart=wfd.nFileSizeLow;
+				ulFileSize.HighPart=wfd.nFileSizeHigh;
 
 				ulTotalSize.QuadPart += ulFileSize.QuadPart;
 			}
 		}
 
-		while(FindNextFile(hFirstFile,&wfd) != 0)
+		while(FindNextFile(hFirstFile,&wfd)!=0)
 		{
-			if(lstrcmpi(wfd.cFileName,_T(".")) != 0 &&
-				lstrcmpi(wfd.cFileName,_T("..")) != 0)
+			if (lstrcmpi(wfd.cFileName,_T("."))!=0 &&
+				lstrcmpi(wfd.cFileName,_T(".."))!=0)
 			{
-				if((wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ==
+				if ((wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ==
 					FILE_ATTRIBUTE_DIRECTORY)
 				{
 					FolderList.push_back(wfd.cFileName);
@@ -206,8 +206,8 @@ BOOL NFileOperations::SaveDirectoryListing(const std::wstring &strDirectory,cons
 				{
 					FileList.push_back(wfd.cFileName);
 
-					ulFileSize.LowPart = wfd.nFileSizeLow;
-					ulFileSize.HighPart = wfd.nFileSizeHigh;
+					ulFileSize.LowPart=wfd.nFileSizeLow;
+					ulFileSize.HighPart=wfd.nFileSizeHigh;
 
 					ulTotalSize.QuadPart += ulFileSize.QuadPart;
 				}
@@ -249,12 +249,12 @@ BOOL NFileOperations::SaveDirectoryListing(const std::wstring &strDirectory,cons
 	}
 
 	/* Remove the trailing newline. */
-	strContents = strContents.substr(0,strContents.size() - 2);
+	strContents=strContents.substr(0,strContents.size() - 2);
 
-	HANDLE hFile = CreateFile(strFilename.c_str(),FILE_WRITE_DATA,0,NULL,
+	HANDLE hFile=CreateFile(strFilename.c_str(),FILE_WRITE_DATA,0,NULL,
 		CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,NULL);
 
-	if(hFile != INVALID_HANDLE_VALUE)
+	if (hFile!=INVALID_HANDLE_VALUE)
 	{
 		DWORD nBytesWritten;
 
@@ -265,7 +265,7 @@ BOOL NFileOperations::SaveDirectoryListing(const std::wstring &strDirectory,cons
 		WriteFile(hFile,reinterpret_cast<LPCVOID>(strContents.c_str()),static_cast<DWORD>(strContents.size() * sizeof(WCHAR)),
 			&nBytesWritten,NULL);
 
-		if(nBytesWritten == strContents.size())
+		if (nBytesWritten==strContents.size())
 		{
 			return TRUE;
 		}
@@ -295,40 +295,40 @@ BOOL bMove,IDataObject **pClipboardDataObject)
 
 	BuildHDropList(&ftc[0],&stg[0],FileNameList);
 
-	ftc[1].cfFormat			= (CLIPFORMAT)RegisterClipboardFormat(CFSTR_PREFERREDDROPEFFECT);
-	ftc[1].ptd				= NULL;
-	ftc[1].dwAspect			= DVASPECT_CONTENT;
-	ftc[1].lindex			= -1;
-	ftc[1].tymed			= TYMED_HGLOBAL;
+	ftc[1].cfFormat=(CLIPFORMAT)RegisterClipboardFormat(CFSTR_PREFERREDDROPEFFECT);
+	ftc[1].ptd=NULL;
+	ftc[1].dwAspect=DVASPECT_CONTENT;
+	ftc[1].lindex=-1;
+	ftc[1].tymed=TYMED_HGLOBAL;
 	
-	HGLOBAL hglb = GlobalAlloc(GMEM_MOVEABLE,sizeof(DWORD));
+	HGLOBAL hglb=GlobalAlloc(GMEM_MOVEABLE,sizeof(DWORD));
 
-	DWORD *pdwCopyEffect = static_cast<DWORD *>(GlobalLock(hglb));
+	DWORD *pdwCopyEffect=static_cast<DWORD *>(GlobalLock(hglb));
 
-	if(bMove)
-		*pdwCopyEffect = DROPEFFECT_MOVE;
+	if (bMove)
+		*pdwCopyEffect=DROPEFFECT_MOVE;
 	else
-		*pdwCopyEffect = DROPEFFECT_COPY;
+		*pdwCopyEffect=DROPEFFECT_COPY;
 
 	GlobalUnlock(hglb);
 
-	stg[1].pUnkForRelease	= 0;
+	stg[1].pUnkForRelease=0;
 
-	stg[1].hGlobal			= hglb;
-	stg[1].tymed			= TYMED_HGLOBAL;
+	stg[1].hGlobal=hglb;
+	stg[1].tymed=TYMED_HGLOBAL;
 
-	hr = CreateDataObject(ftc,stg,pClipboardDataObject,2);
+	hr=CreateDataObject(ftc,stg,pClipboardDataObject,2);
 
-	IAsyncOperation *pAsyncOperation = NULL;
+	IAsyncOperation *pAsyncOperation=NULL;
 
 	(*pClipboardDataObject)->QueryInterface(IID_IAsyncOperation,(void **)&pAsyncOperation);
 
 	pAsyncOperation->SetAsyncMode(TRUE);
 	pAsyncOperation->Release();
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		hr = OleSetClipboard(*pClipboardDataObject);
+		hr=OleSetClipboard(*pClipboardDataObject);
 	}
 
 	return hr;
@@ -347,39 +347,39 @@ int PasteHardLinks(TCHAR *szDestination)
 /* TODO: Use CDropHandler. */
 int PasteFilesFromClipboardSpecial(TCHAR *szDestination,UINT fPasteType)
 {
-	IDataObject	*ClipboardObject = NULL;
-	DROPFILES	*pdf = NULL;
+	IDataObject	*ClipboardObject=NULL;
+	DROPFILES	*pdf=NULL;
 	FORMATETC	ftc;
 	STGMEDIUM	stg;
 	HRESULT		hr;
 	TCHAR		szFileName[MAX_PATH];
 	TCHAR		szLinkFileName[MAX_PATH];
 	TCHAR		szOldFileName[MAX_PATH];
-	int			nFilesCopied = -1;
-	int			i = 0;
+	int			nFilesCopied=-1;
+	int			i=0;
 
-	hr = OleGetClipboard(&ClipboardObject);
+	hr=OleGetClipboard(&ClipboardObject);
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
-		ftc.cfFormat	= CF_HDROP;
-		ftc.ptd			= NULL;
-		ftc.dwAspect	= DVASPECT_CONTENT;
-		ftc.lindex		= -1;
-		ftc.tymed		= TYMED_HGLOBAL;
+		ftc.cfFormat=CF_HDROP;
+		ftc.ptd=NULL;
+		ftc.dwAspect=DVASPECT_CONTENT;
+		ftc.lindex=-1;
+		ftc.tymed=TYMED_HGLOBAL;
 
-		hr = ClipboardObject->GetData(&ftc,&stg);
+		hr=ClipboardObject->GetData(&ftc,&stg);
 
-		if(SUCCEEDED(hr))
+		if (SUCCEEDED(hr))
 		{
-			pdf = (DROPFILES *)GlobalLock(stg.hGlobal);
+			pdf=(DROPFILES *)GlobalLock(stg.hGlobal);
 
-			if(pdf != NULL)
+			if (pdf!=NULL)
 			{
-				nFilesCopied = DragQueryFile((HDROP)pdf,
+				nFilesCopied=DragQueryFile((HDROP)pdf,
 					0xFFFFFFFF,NULL,0);
 
-				for(i = 0;i < nFilesCopied;i++)
+				for (i=0; i<nFilesCopied; i++)
 				{
 					DragQueryFile((HDROP)pdf,i,szOldFileName,SIZEOF_ARRAY(szOldFileName));
 
@@ -417,19 +417,19 @@ int PasteFilesFromClipboardSpecial(TCHAR *szDestination,UINT fPasteType)
 HRESULT NFileOperations::CreateLinkToFile(const std::wstring &strTargetFilename,
 		const std::wstring &strLinkFilename,const std::wstring &strLinkDescription)
 {
-	IShellLink *pShellLink = NULL;
-	HRESULT hr = CoCreateInstance(CLSID_ShellLink,NULL,CLSCTX_INPROC_SERVER,
+	IShellLink *pShellLink=NULL;
+	HRESULT hr=CoCreateInstance(CLSID_ShellLink,NULL,CLSCTX_INPROC_SERVER,
 		IID_IShellLink,reinterpret_cast<LPVOID *>(&pShellLink));
 
-	if(SUCCEEDED(hr))
+	if (SUCCEEDED(hr))
 	{
 		pShellLink->SetPath(strTargetFilename.c_str());
 		pShellLink->SetDescription(strLinkDescription.c_str());
 
-		IPersistFile *pPersistFile = NULL;
-		hr = pShellLink->QueryInterface(IID_IPersistFile,reinterpret_cast<LPVOID *>(&pPersistFile));
+		IPersistFile *pPersistFile=NULL;
+		hr=pShellLink->QueryInterface(IID_IPersistFile,reinterpret_cast<LPVOID *>(&pPersistFile));
 
-		if(SUCCEEDED(hr))
+		if (SUCCEEDED(hr))
 		{
 			pPersistFile->Save(strLinkFilename.c_str(),TRUE);
 			pPersistFile->Release();
@@ -444,28 +444,28 @@ HRESULT NFileOperations::CreateLinkToFile(const std::wstring &strTargetFilename,
 HRESULT NFileOperations::ResolveLink(HWND hwnd,DWORD fFlags,TCHAR *szLinkFilename,TCHAR *szResolvedPath,int nBufferSize)
 {
 	SHFILEINFO shfi;
-	DWORD_PTR dwRet = SHGetFileInfo(szLinkFilename,NULL,&shfi,sizeof(shfi),SHGFI_ATTRIBUTES);
+	DWORD_PTR dwRet=SHGetFileInfo(szLinkFilename,NULL,&shfi,sizeof(shfi),SHGFI_ATTRIBUTES);
 
-	if(dwRet == 0 ||
+	if (dwRet==0 ||
 		!(shfi.dwAttributes & SFGAO_LINK))
 	{
 		return E_FAIL;
 	}
 
-	IShellLink *pShellLink = NULL;
-	HRESULT hr = CoCreateInstance(CLSID_ShellLink,NULL,CLSCTX_INPROC_SERVER,
+	IShellLink *pShellLink=NULL;
+	HRESULT hr=CoCreateInstance(CLSID_ShellLink,NULL,CLSCTX_INPROC_SERVER,
 		IID_IShellLink,reinterpret_cast<LPVOID *>(&pShellLink));
 
-	if(hr == S_OK)
+	if (hr==S_OK)
 	{
-		IPersistFile *pPersistFile = NULL;
-		hr = pShellLink->QueryInterface(IID_IPersistFile,reinterpret_cast<LPVOID *>(&pPersistFile));
+		IPersistFile *pPersistFile=NULL;
+		hr=pShellLink->QueryInterface(IID_IPersistFile,reinterpret_cast<LPVOID *>(&pPersistFile));
 
-		if(hr == S_OK)
+		if (hr==S_OK)
 		{
-			hr = pPersistFile->Load(szLinkFilename,STGM_READ);
+			hr=pPersistFile->Load(szLinkFilename,STGM_READ);
 
-			if(hr == S_OK)
+			if (hr==S_OK)
 			{
 				pShellLink->Resolve(hwnd,fFlags);
 
@@ -486,14 +486,14 @@ HRESULT NFileOperations::ResolveLink(HWND hwnd,DWORD fFlags,TCHAR *szLinkFilenam
 
 BOOL NFileOperations::CreateBrowseDialog(HWND hOwner,const std::wstring &strTitle,std::wstring &strOutputFilename)
 {
-	LPITEMIDLIST pidl = NULL;
-	BOOL bRes = NFileOperations::CreateBrowseDialog(hOwner,strTitle,&pidl);
+	LPITEMIDLIST pidl=NULL;
+	BOOL bRes=NFileOperations::CreateBrowseDialog(hOwner,strTitle,&pidl);
 
-	if(bRes)
+	if (bRes)
 	{
 		TCHAR szOutputFilename[MAX_PATH];
 		SHGetPathFromIDList(pidl,szOutputFilename);
-		strOutputFilename = szOutputFilename;
+		strOutputFilename=szOutputFilename;
 		CoTaskMemFree(pidl);
 	}
 
@@ -507,15 +507,15 @@ BOOL NFileOperations::CreateBrowseDialog(HWND hOwner,const std::wstring &strTitl
 	TCHAR szDisplayName[MAX_PATH];
 
 	BROWSEINFO bi;
-	bi.hwndOwner		= hOwner;
-	bi.pidlRoot			= NULL;
-	bi.pszDisplayName	= szDisplayName;
-	bi.lpszTitle		= strTitle.c_str();
-	bi.ulFlags			= BIF_NEWDIALOGSTYLE;
-	bi.lpfn				= NULL;
-	*ppidl = SHBrowseForFolder(&bi);
+	bi.hwndOwner=hOwner;
+	bi.pidlRoot=NULL;
+	bi.pszDisplayName=szDisplayName;
+	bi.lpszTitle=strTitle.c_str();
+	bi.ulFlags=BIF_NEWDIALOGSTYLE;
+	bi.lpfn=NULL;
+	*ppidl=SHBrowseForFolder(&bi);
 
-	BOOL bSuccessful = (*ppidl != NULL);
+	BOOL bSuccessful=(*ppidl!=NULL);
 
 	CoUninitialize();
 
@@ -554,7 +554,7 @@ void NFileOperations::DeleteFileSecurely(const std::wstring &strFilename,int uOv
 	write in the first-pass data, 0x00 over
 	the length of the whole file. */
 	SetFilePointer(hFile,0,NULL,FILE_BEGIN);
-	Pass1Data = 0x00;
+	Pass1Data=0x00;
 
 	for (int i=0; i<lRealFileSize.QuadPart; i++)
 		WriteFile(hFile,(LPVOID)&Pass1Data,1,&nBytesWritten,NULL);
@@ -565,7 +565,7 @@ void NFileOperations::DeleteFileSecurely(const std::wstring &strFilename,int uOv
 		write in the second-pass data, 0xFF over
 		the length of the whole file. */
 		SetFilePointer(hFile,0,NULL,FILE_BEGIN);
-		Pass2Data = 0xFF;
+		Pass2Data=0xFF;
 		for (int i=0; i<lRealFileSize.QuadPart; i++)
 			WriteFile(hFile,(LPVOID)&Pass2Data,1,&nBytesWritten,NULL);
 

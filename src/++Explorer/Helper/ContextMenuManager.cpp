@@ -20,9 +20,9 @@
 #include "Macros.h"
 
 
-const TCHAR CContextMenuManager::CMH_FOLDER_DRAG_AND_DROP[] = _T("Folder\\ShellEx\\DragDropHandlers");
-const TCHAR CContextMenuManager::CMH_DIRECTORY_BACKGROUND[] = _T("Directory\\Background\\shellex\\ContextMenuHandlers");
-const TCHAR CContextMenuManager::CMH_DIRECTORY_DRAG_AND_DROP[] = _T("Directory\\shellex\\DragDropHandlers");
+const TCHAR CContextMenuManager::CMH_FOLDER_DRAG_AND_DROP[]=_T("Folder\\ShellEx\\DragDropHandlers");
+const TCHAR CContextMenuManager::CMH_DIRECTORY_BACKGROUND[]=_T("Directory\\Background\\shellex\\ContextMenuHandlers");
+const TCHAR CContextMenuManager::CMH_DIRECTORY_DRAG_AND_DROP[]=_T("Directory\\shellex\\DragDropHandlers");
 
 /* The following steps are taken when showing shell
 extensions on an existing menu:
@@ -51,7 +51,7 @@ CContextMenuManager::CContextMenuManager(ContextMenuType_t ContextMenuType,
 		{
 			pszRegContext=CMH_DIRECTORY_BACKGROUND;
 		}
-		else if(ContextMenuType==CONTEXT_MENU_TYPE_DRAG_AND_DROP)
+		else if (ContextMenuType==CONTEXT_MENU_TYPE_DRAG_AND_DROP)
 		{
 			pszRegContext=CMH_DIRECTORY_DRAG_AND_DROP;
 		}
@@ -83,7 +83,7 @@ CContextMenuManager::CContextMenuManager(ContextMenuType_t ContextMenuType,
 				{
 					IObjectWithSite *pObjectSite;
 					hr=pUnknown->QueryInterface(IID_IObjectWithSite,reinterpret_cast<void **>(&pObjectSite));
-					if(SUCCEEDED(hr))
+					if (SUCCEEDED(hr))
 					{
 						pObjectSite->SetSite(pUnkSite);
 						pObjectSite->Release();
@@ -213,7 +213,7 @@ void CContextMenuManager::AddMenuEntries(HMENU hMenu,UINT uIDPrevious,int iMinID
 LRESULT CALLBACK ContextMenuHookProc(HWND hwnd,UINT uMsg,
 	WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
-	CContextMenuManager *pcmm = reinterpret_cast<CContextMenuManager *>(dwRefData);
+	CContextMenuManager *pcmm=reinterpret_cast<CContextMenuManager *>(dwRefData);
 
 	switch(uMsg)
 	{
@@ -223,11 +223,11 @@ LRESULT CALLBACK ContextMenuHookProc(HWND hwnd,UINT uMsg,
 	case WM_MENUCHAR:
 		{
 			LRESULT lRes;
-			HRESULT hr = pcmm->HandleMenuMessage(uMsg,wParam,lParam,lRes);
+			HRESULT hr=pcmm->HandleMenuMessage(uMsg,wParam,lParam,lRes);
 
-			if(SUCCEEDED(hr))
+			if (SUCCEEDED(hr))
 			{
-				if(uMsg == WM_INITMENUPOPUP)
+				if (uMsg==WM_INITMENUPOPUP)
 				{
 					return 0;
 				}
@@ -250,45 +250,45 @@ LRESULT CALLBACK ContextMenuHookProc(HWND hwnd,UINT uMsg,
 HRESULT CContextMenuManager::HandleMenuMessage(UINT uMsg,WPARAM wParam,
 	LPARAM lParam,LRESULT &lRes)
 {
-	UINT uItemID = static_cast<UINT>(-1);
-	bool bContextMenu3Required = false;
+	UINT uItemID=static_cast<UINT>(-1);
+	bool bContextMenu3Required=false;
 
 	switch(uMsg)
 	{
 	case WM_INITMENUPOPUP:
-		uItemID = GetMenuItemID(reinterpret_cast<HMENU>(wParam),0);
+		uItemID=GetMenuItemID(reinterpret_cast<HMENU>(wParam),0);
 		break;
 
 	case WM_MEASUREITEM:
-		uItemID = reinterpret_cast<MEASUREITEMSTRUCT *>(lParam)->itemID;
+		uItemID=reinterpret_cast<MEASUREITEMSTRUCT *>(lParam)->itemID;
 		break;
 
 	case WM_DRAWITEM:
-		uItemID = reinterpret_cast<DRAWITEMSTRUCT *>(lParam)->itemID;
+		uItemID=reinterpret_cast<DRAWITEMSTRUCT *>(lParam)->itemID;
 		break;
 
 	case WM_MENUCHAR:
-		uItemID = GetMenuItemID(reinterpret_cast<HMENU>(lParam),0);
-		bContextMenu3Required = true;
+		uItemID=GetMenuItemID(reinterpret_cast<HMENU>(lParam),0);
+		bContextMenu3Required=true;
 		break;
 	}
 
-	HRESULT hr = E_FAIL;
+	HRESULT hr=E_FAIL;
 
-	if(uItemID != -1)
+	if (uItemID!=-1)
 	{
 		for each(auto MenuHandler in m_MenuHandlers)
 		{
-			if(uItemID >= MenuHandler.uStartID &&
-				uItemID < MenuHandler.uEndID)
+			if (uItemID>=MenuHandler.uStartID &&
+				uItemID<MenuHandler.uEndID)
 			{
-				if(MenuHandler.pContextMenu3 != NULL)
+				if (MenuHandler.pContextMenu3!=NULL)
 				{
-					hr = MenuHandler.pContextMenu3->HandleMenuMsg2(uMsg,wParam,lParam,&lRes);
+					hr=MenuHandler.pContextMenu3->HandleMenuMsg2(uMsg,wParam,lParam,&lRes);
 				}
-				else if(MenuHandler.pContextMenu2 != NULL && !bContextMenu3Required)
+				else if (MenuHandler.pContextMenu2!=NULL && !bContextMenu3Required)
 				{
-					hr = MenuHandler.pContextMenu2->HandleMenuMsg(uMsg,wParam,lParam);
+					hr=MenuHandler.pContextMenu2->HandleMenuMsg(uMsg,wParam,lParam);
 				}
 
 				break;
@@ -303,9 +303,9 @@ int CContextMenuManager::GetMenuItemPos(HMENU hMenu,UINT uID)
 {
 	int iPos=-1;
 
-	for(int i=0; i<GetMenuItemCount(hMenu); i++)
+	for (int i=0; i<GetMenuItemCount(hMenu); i++)
 	{
-		if(GetMenuItemID(hMenu,i)==uID)
+		if (GetMenuItemID(hMenu,i)==uID)
 		{
 			iPos=i;
 			break;
@@ -322,13 +322,13 @@ void CContextMenuManager::InvokeMenuEntry(HWND hwnd,UINT uCmd)
 		if (uCmd>=MenuHandler.uStartID && uCmd<MenuHandler.uEndID)
 		{
 			CMINVOKECOMMANDINFO	cmici;
-			cmici.cbSize		= sizeof(CMINVOKECOMMANDINFO);
-			cmici.fMask			= 0;
-			cmici.hwnd			= hwnd;
-			cmici.lpVerb		= reinterpret_cast<LPCSTR>(MAKEWORD(uCmd - MenuHandler.uStartID,0));
-			cmici.lpParameters	= NULL;
-			cmici.lpDirectory	= NULL;
-			cmici.nShow			= SW_SHOW;
+			cmici.cbSize=sizeof(CMINVOKECOMMANDINFO);
+			cmici.fMask=0;
+			cmici.hwnd=hwnd;
+			cmici.lpVerb=reinterpret_cast<LPCSTR>(MAKEWORD(uCmd - MenuHandler.uStartID,0));
+			cmici.lpParameters=NULL;
+			cmici.lpDirectory=NULL;
+			cmici.nShow=SW_SHOW;
 
 			MenuHandler.pContextMenuActual->InvokeCommand(&cmici);
 			break;
@@ -343,7 +343,7 @@ CContextMenuManager::ItemType_t CContextMenuManager::GetItemType(LPCITEMIDLIST p
 
 	if ((Attributes & SFGAO_FOLDER) && (Attributes & SFGAO_FILESYSTEM))
 		return ITEM_TYPE_DIRECTORY;
-	else if((Attributes & SFGAO_FOLDER) && !(Attributes & SFGAO_FILESYSTEM))
+	else if ((Attributes & SFGAO_FOLDER) && !(Attributes & SFGAO_FILESYSTEM))
 		return ITEM_TYPE_FOLDER;
 	else
 		return ITEM_TYPE_FILE;

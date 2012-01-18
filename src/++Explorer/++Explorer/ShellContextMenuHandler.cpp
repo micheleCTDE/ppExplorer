@@ -147,13 +147,13 @@ HRESULT Explorerplusplus::ExecuteActionFromContextMenu(LPITEMIDLIST pidlDirector
 	if (!pidlDirectory || !szAction)
 		return -1;
 
-	IShellFolder		*pDesktopFolder = NULL;
-	IShellFolder		*pShellParentFolder = NULL;
-	IShellFolder		*pShellFolder = NULL;
-	IContextMenu		*pContext = NULL;
-	LPITEMIDLIST		pidlRelative = NULL;
+	IShellFolder		*pDesktopFolder=NULL;
+	IShellFolder		*pShellParentFolder=NULL;
+	IShellFolder		*pShellFolder=NULL;
+	IContextMenu		*pContext=NULL;
+	LPITEMIDLIST		pidlRelative=NULL;
 	CMINVOKECOMMANDINFO	cmici;
-	HRESULT				hr = S_FALSE;
+	HRESULT				hr=S_FALSE;
 	char				szActionA[32];
 
 	if (!nFiles)
@@ -169,7 +169,7 @@ HRESULT Explorerplusplus::ExecuteActionFromContextMenu(LPITEMIDLIST pidlDirector
 	else
 	{
 		hr=SHGetDesktopFolder(&pDesktopFolder);
-		if(SUCCEEDED(hr))
+		if (SUCCEEDED(hr))
 		{
 			if (IsNamespaceRoot(pidlDirectory))
 				hr=pDesktopFolder->GetUIObjectOf(m_hContainer,nFiles,(LPCITEMIDLIST *)ppidl,IID_IContextMenu,0,(LPVOID *)&pContext);
@@ -192,18 +192,18 @@ HRESULT Explorerplusplus::ExecuteActionFromContextMenu(LPITEMIDLIST pidlDirector
 	{
 		/* Action string MUST be ANSI. */
 		WideCharToMultiByte(CP_ACP,0,szAction,-1,szActionA,SIZEOF_ARRAY(szActionA),NULL,NULL);
-		cmici.cbSize		= sizeof(CMINVOKECOMMANDINFO);
-		cmici.fMask			= fMask;
-		cmici.hwnd			= m_hContainer;
-		cmici.lpVerb		= szActionA;
-		cmici.lpParameters	= NULL;
-		cmici.lpDirectory	= NULL;
-		cmici.nShow			= SW_SHOW;
+		cmici.cbSize=sizeof(CMINVOKECOMMANDINFO);
+		cmici.fMask=fMask;
+		cmici.hwnd=m_hContainer;
+		cmici.lpVerb=szActionA;
+		cmici.lpParameters=NULL;
+		cmici.lpDirectory=NULL;
+		cmici.nShow=SW_SHOW;
 
-		hr = pContext->InvokeCommand(&cmici);
+		hr=pContext->InvokeCommand(&cmici);
 
 		pContext->Release();
-		pContext = NULL;
+		pContext=NULL;
 	}
 
 	return hr;

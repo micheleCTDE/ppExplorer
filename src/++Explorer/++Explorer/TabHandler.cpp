@@ -317,10 +317,10 @@ LRESULT CALLBACK Explorerplusplus::TabSubclassProc(HWND hTab,UINT msg,WPARAM wPa
 
 		case WM_CAPTURECHANGED:
 			{
-				if((HWND)lParam != hTab)
+				if ((HWND)lParam!=hTab)
 					ReleaseCapture();
 
-				m_bTabBeenDragged = FALSE;
+				m_bTabBeenDragged=FALSE;
 			}
 			break;
 
@@ -348,12 +348,12 @@ void Explorerplusplus::OnTabCtrlLButtonDown(WPARAM wParam,LPARAM lParam)
 
 	/* The cursor position will be tested to see if
 	there is a tab beneath it. */
-	info.pt.x	= LOWORD(lParam);
-	info.pt.y	= HIWORD(lParam);
+	info.pt.x=LOWORD(lParam);
+	info.pt.y=HIWORD(lParam);
 
-	ItemNum = TabCtrl_HitTest(m_hTabCtrl,&info);
+	ItemNum=TabCtrl_HitTest(m_hTabCtrl,&info);
 
-	if(info.flags != TCHT_NOWHERE)
+	if (info.flags!=TCHT_NOWHERE)
 	{
 		/* Save the bounds of the dragged tab. */
 		TabCtrl_GetItemRect(m_hTabCtrl,ItemNum,&m_rcDraggedTab);
@@ -362,22 +362,22 @@ void Explorerplusplus::OnTabCtrlLButtonDown(WPARAM wParam,LPARAM lParam)
 		the mouse button is released. */
 		SetCapture(m_hTabCtrl);
 
-		m_bTabBeenDragged = TRUE;
+		m_bTabBeenDragged=TRUE;
 	}
 }
 
 void Explorerplusplus::OnTabCtrlLButtonUp(void)
 {
-	if(GetCapture() == m_hTabCtrl)
+	if (GetCapture()==m_hTabCtrl)
 		ReleaseCapture();
 
-	m_bTabBeenDragged = FALSE;
+	m_bTabBeenDragged=FALSE;
 }
 
 void Explorerplusplus::OnTabCtrlMouseMove(WPARAM wParam,LPARAM lParam)
 {
 	/* Is a tab currently been dragged? */
-	if(m_bTabBeenDragged)
+	if (m_bTabBeenDragged)
 	{
 		TCHITTESTINFO HitTestInfo;
 		POINT MousePos;
@@ -385,24 +385,24 @@ void Explorerplusplus::OnTabCtrlMouseMove(WPARAM wParam,LPARAM lParam)
 		int iSelected;
 
 		/* Dragged tab. */
-		iSelected = TabCtrl_GetCurFocus(m_hTabCtrl);
+		iSelected=TabCtrl_GetCurFocus(m_hTabCtrl);
 
-		MousePos.x	= LOWORD(lParam);
-		MousePos.y	= HIWORD(lParam);
+		MousePos.x=LOWORD(lParam);
+		MousePos.y=HIWORD(lParam);
 
-		HitTestInfo.pt		= MousePos;
+		HitTestInfo.pt=MousePos;
 
-		iSwap = TabCtrl_HitTest(m_hTabCtrl,&HitTestInfo);
+		iSwap=TabCtrl_HitTest(m_hTabCtrl,&HitTestInfo);
 
 		/* Check:
 		- If the cursor is over an item.
 		- If the cursor is not over the dragged item itself.
 		- If the cursor has passed to the left of the dragged tab, or
 		- If the cursor has passed to the right of the dragged tab. */
-		if(HitTestInfo.flags != TCHT_NOWHERE &&
-			iSwap != iSelected &&
-			(MousePos.x < m_rcDraggedTab.left ||
-			MousePos.x > m_rcDraggedTab.right))
+		if (HitTestInfo.flags!=TCHT_NOWHERE &&
+			iSwap!=iSelected &&
+			(MousePos.x<m_rcDraggedTab.left ||
+			MousePos.x>m_rcDraggedTab.right))
 		{
 			RECT rcSwap;
 
@@ -412,19 +412,19 @@ void Explorerplusplus::OnTabCtrlMouseMove(WPARAM wParam,LPARAM lParam)
 			tabs are adjusted whenever the dragged tab
 			passes a boundary, not when the cursor is
 			released. */
-			if(MousePos.x > m_rcDraggedTab.right)
+			if (MousePos.x>m_rcDraggedTab.right)
 			{
 				/* Cursor has gone past the right edge of
 				the dragged tab. */
-				m_rcDraggedTab.left		= m_rcDraggedTab.right;
-				m_rcDraggedTab.right	= rcSwap.right;
+				m_rcDraggedTab.left=m_rcDraggedTab.right;
+				m_rcDraggedTab.right=rcSwap.right;
 			}
 			else
 			{
 				/* Cursor has gone past the left edge of
 				the dragged tab. */
-				m_rcDraggedTab.right	= m_rcDraggedTab.left;
-				m_rcDraggedTab.left		= rcSwap.left;
+				m_rcDraggedTab.right=m_rcDraggedTab.left;
+				m_rcDraggedTab.left=rcSwap.left;
 			}
 
 			// Swap the dragged tab with the tab the cursor finished up on
@@ -433,7 +433,7 @@ void Explorerplusplus::OnTabCtrlMouseMove(WPARAM wParam,LPARAM lParam)
 			/* The index of the selected tab has now changed
 			(but the actual tab/browser selected remains the
 			same). */
-			m_iCurrTabNum = iSwap;
+			m_iCurrTabNum=iSwap;
 			TabCtrl_SetCurFocus(m_hTabCtrl,iSwap);
 		}
 	}
@@ -588,30 +588,30 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 		{
 			if (m_zDeltaTotal<0)
 			{
-				for(int i = 0;i < abs(m_zDeltaTotal / WHEEL_DELTA);i++)
+				for (int i=0; i<abs(m_zDeltaTotal/WHEEL_DELTA); i++)
 					BrowseFolder(EMPTY_STRING,SBSP_NAVIGATEBACK|SBSP_SAMEBROWSER);
 			}
 			else
 			{
-				for(int i = 0;i < abs(m_zDeltaTotal / WHEEL_DELTA);i++)
+				for (int i=0; i<abs(m_zDeltaTotal/WHEEL_DELTA); i++)
 					BrowseFolder(EMPTY_STRING,SBSP_NAVIGATEFORWARD|SBSP_SAMEBROWSER);
 			}
 		}
-		else if(GetKeyState(VK_MENU) & 0x80)
+		else if (GetKeyState(VK_MENU) & 0x80)
 		{
 			m_pMyTreeView->SelectItemRelativePos(-zDelta / WHEEL_DELTA);
-			bMessageHandled = TRUE;
+			bMessageHandled=TRUE;
 		}
 		else
 		{
-			if(MousewheelSource != MOUSEWHEEL_SOURCE_LISTVIEW)
+			if (MousewheelSource!=MOUSEWHEEL_SOURCE_LISTVIEW)
 			{
-				bMessageHandled = TRUE;
+				bMessageHandled=TRUE;
 				SendMessage(m_hActiveListView,WM_MOUSEWHEEL,wParam,lParam);
 			}
 		}
 	}
-	else if(hwnd==m_hTreeView)
+	else if (hwnd==m_hTreeView)
 	{
 		if (GetKeyState(VK_MENU) & 0x80)
 		{
