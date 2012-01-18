@@ -69,7 +69,7 @@ void Explorerplusplus::OnWindowCreate(void)
 	m_hApplicationRightClickMenu=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_APPLICATIONTOOLBAR_MENU)),0);
 	m_hViewsMenu								=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_VIEWS_MENU)),0);
 
-	CreateDirectoryMonitor(&m_pDirMon);
+	m_pDirMon=new CDirectoryMonitor();
 
 	CreateStatusBar();
 	CreateMainControls();

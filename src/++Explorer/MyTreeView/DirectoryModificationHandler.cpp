@@ -227,12 +227,10 @@ void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 		// Sort treeview items after rename
 		HTREEITEM hParent=TreeView_GetParent(m_hTreeView,hItem);
 		if (hParent)
-		{
 			TreeView_SortChildren(m_hTreeView,hParent,0);
-		}
 	}
 
-    if(!hDeskItem && !hItem)
+  if(!hDeskItem && !hItem)
 	{
 		BOOL bFound = FALSE;
 
@@ -248,19 +246,16 @@ void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 				StringCchCopy(itr->szFileName,SIZEOF_ARRAY(itr->szFileName),
 					szFullFileName);
 
-				for(auto itrAltered = m_AlteredList.begin();itrAltered != m_AlteredList.end();itrAltered++)
+				for (auto itrAltered=m_AlteredList.begin(); itrAltered!=m_AlteredList.end(); itrAltered++)
 				{
-					if(itrAltered->dwAction == FILE_ACTION_RENAMED_NEW_NAME &&
-						lstrcmp(itrAltered->szFileName,szFullFileName) == 0)
+					if (itrAltered->dwAction==FILE_ACTION_RENAMED_NEW_NAME && lstrcmp(itrAltered->szFileName,szFullFileName)==0)
 					{
 						m_AlteredList.insert(++itrAltered,*itr);
 						break;
 					}
 				}
-
 				m_AlteredTrackingList.erase(itr);
-
-				bFound = TRUE;
+				bFound=TRUE;
 				break;
 			}
 		}
@@ -284,37 +279,24 @@ void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 	}
 }
 
-void CMyTreeView::DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,
-void *pData)
+void CMyTreeView::DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,void *pData)
 {
-	TVDirectoryAltered_t	*pDirectoryAltered = NULL;
-	CMyTreeView			*pMyTreeView = NULL;
-	TCHAR				szFullFileName[MAX_PATH];
-
-	pDirectoryAltered = (TVDirectoryAltered_t *)pData;
-
-	pMyTreeView = (CMyTreeView *)pDirectoryAltered->pMyTreeView;
-
+	TVDirectoryAltered_t *pDirectoryAltered=(TVDirectoryAltered_t*)pData;
+	CMyTreeView *pMyTreeView=(CMyTreeView*)pDirectoryAltered->pMyTreeView;
+	TCHAR	szFullFileName[MAX_PATH];
 	StringCchCopy(szFullFileName,MAX_PATH,pDirectoryAltered->szPath);
 	PathAppend(szFullFileName,szFileName);
-
 	pMyTreeView->DirectoryModified(dwAction,szFullFileName);
 }
 
 void CMyTreeView::DirectoryModified(DWORD dwAction,TCHAR *szFullFileName)
 {
 	EnterCriticalSection(&m_cs);
-
-	SetTimer(m_hTreeView,DIRECTORYMODIFIED_TIMER_ID,
-		DIRECTORYMODIFIED_TIMER_ELAPSE,NULL);
-
+	SetTimer(m_hTreeView,DIRECTORYMODIFIED_TIMER_ID,DIRECTORYMODIFIED_TIMER_ELAPSE,NULL);
 	AlteredFile_t af;
-
 	StringCchCopy(af.szFileName,SIZEOF_ARRAY(af.szFileName),szFullFileName);
-	af.dwAction = dwAction;
-
+	af.dwAction=dwAction;
 	m_AlteredList.push_back(af);
-
 	LeaveCriticalSection(&m_cs);
 }
 

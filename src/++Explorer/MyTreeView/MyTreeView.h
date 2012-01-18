@@ -6,7 +6,7 @@
 #include <list>
 #include <vector>
 #include <unordered_map>
-#include "../Helper/iDirectoryMonitor.h"
+#include "../Helper/DirectoryMonitor.h"
 #include "../Helper/DropHandler.h"
 
 #define WM_USER_TREEVIEW_GAINEDFOCUS	WM_APP + 72
@@ -21,7 +21,7 @@ public:
 	ULONG __stdcall		AddRef(void);
 	ULONG __stdcall		Release(void);
 
-	CMyTreeView(HWND hTreeView,HWND hParent,IDirectoryMonitor *pDirMon,HANDLE hIconsThread);
+	CMyTreeView(HWND hTreeView,HWND hParent,CDirectoryMonitor *pDirMon,HANDLE hIconsThread);
 	~CMyTreeView();
 	static void		DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,void *pData);
 
@@ -42,7 +42,7 @@ public:
 	HTREEITEM			LocateItem(LPITEMIDLIST pidlDirectory);
 	HTREEITEM			LocateItemByPath(TCHAR *szItemPath,BOOL bExpand);
 	HTREEITEM			LocateItemOnDesktopTree(TCHAR *szFullFileName);
-	void					MonitorDrivePublic(TCHAR *szDrive);
+	void					MonitorDrive(TCHAR *szDrive);
 	void					RefreshAllIcons(void);
 	void					RefreshNode(HTREEITEM hItem);
 	inline void		RefreshSelectedNode(void);
@@ -114,7 +114,6 @@ private:
 	HTREEITEM	LocateExistingItem(LPITEMIDLIST pidlDirectory);
 	HTREEITEM	LocateItemInternal(LPITEMIDLIST pidlDirectory,BOOL bOnlyLocateExistingItem);
 	void			MonitorAllDrives(void);
-	void			MonitorDrive(TCHAR *szDrive);
 	HTREEITEM	DetermineDriveSortedPosition(HTREEITEM hParent,TCHAR *szItemName);
 	HTREEITEM	DetermineItemSortedPosition(HTREEITEM hParent,TCHAR *szItem);
 
@@ -156,7 +155,7 @@ private:
 	HWND				m_hTreeView;
 	HWND				m_hParent;
 	int					m_iRefCount;
-	IDirectoryMonitor	*m_pDirMon;
+	CDirectoryMonitor	*m_pDirMon;
 	TCHAR				m_szOldName[MAX_PATH];
 
 	/* Subfolder thread. */

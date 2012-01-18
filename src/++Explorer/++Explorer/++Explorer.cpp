@@ -94,7 +94,6 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 
 Explorerplusplus::~Explorerplusplus()
 {
-	m_pDirMon->Release();
 }
 
 void Explorerplusplus::InitializeMainToolbars(void)

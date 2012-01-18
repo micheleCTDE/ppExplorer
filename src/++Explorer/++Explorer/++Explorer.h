@@ -711,7 +711,7 @@ private:
 
 	CShellBrowser				*m_pShellBrowser[MAX_TABS];
 	CShellBrowser				*m_pActiveShellBrowser;
-	IDirectoryMonitor *m_pDirMon;
+	CDirectoryMonitor *m_pDirMon;
 	CMyTreeView				*m_pMyTreeView;
 	CBookmark					 m_Bookmark;
 	CCustomMenu				*m_pCustomMenu;

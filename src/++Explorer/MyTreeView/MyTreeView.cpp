@@ -23,7 +23,7 @@ int g_ntvAPCsQueued = 0;
 
 std::list<TreeViewInfo_t> g_pTreeViewInfoList;
 
-CMyTreeView::CMyTreeView(HWND hTreeView,HWND hParent,IDirectoryMonitor *pDirMon,HANDLE hIconsThread)
+CMyTreeView::CMyTreeView(HWND hTreeView,HWND hParent,CDirectoryMonitor *pDirMon,HANDLE hIconsThread)
 {
 	m_hTreeView = hTreeView;
 	m_hParent = hParent;
@@ -50,12 +50,9 @@ CMyTreeView::CMyTreeView(HWND hTreeView,HWND hParent,IDirectoryMonitor *pDirMon,
 	m_bDragAllowed	 =FALSE;
 
 	InitializeDragDropHelpers();
-
-	HANDLE hThread = CreateThread(NULL,0,Thread_MonitorAllDrives,this,0,NULL);
+	HANDLE hThread=CreateThread(NULL,0,Thread_MonitorAllDrives,this,0,NULL);
 	CloseHandle(hThread);
-
-	m_iProcessing = 0;
-
+	m_iProcessing=0;
 	g_Trees.insert(std::unordered_map<HWND,CMyTreeView*>::value_type(m_hTreeView,this));
 }
 
@@ -1534,56 +1531,34 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 
 DWORD WINAPI Thread_MonitorAllDrives(LPVOID pParam)
 {
-	CMyTreeView *pMyTreeView = NULL;
-	TCHAR	*pszDriveStrings = NULL;
-	TCHAR	*ptrDrive = NULL;
-	DWORD	dwSize;
-
-	pMyTreeView = (CMyTreeView *)pParam;
-
-	dwSize = GetLogicalDriveStrings(0,NULL);
-
-	pszDriveStrings = (TCHAR *)malloc((dwSize + 1) * sizeof(TCHAR));
-
-	if(pszDriveStrings == NULL)
+	CMyTreeView *pMyTreeView=(CMyTreeView*)pParam;
+	DWORD dwSize=GetLogicalDriveStrings(0,NULL);
+	TCHAR	*pszDriveStrings=(TCHAR*)malloc((dwSize+1)*sizeof(TCHAR));
+	if (!pszDriveStrings)
 		return 0;
-
-	dwSize = GetLogicalDriveStrings(dwSize,pszDriveStrings);
-
-	if(dwSize != 0)
+	dwSize=GetLogicalDriveStrings(dwSize,pszDriveStrings);
+	if (dwSize)
 	{
-		ptrDrive = pszDriveStrings;
-
-		while(*ptrDrive != '\0')
+		TCHAR	*ptrDrive=pszDriveStrings;
+		while (*ptrDrive!='\0')
 		{
-			pMyTreeView->MonitorDrivePublic(ptrDrive);
-
-			ptrDrive += lstrlen(ptrDrive) + 1;
+			pMyTreeView->MonitorDrive(ptrDrive);
+			ptrDrive+=lstrlen(ptrDrive)+1;
 		}
 	}
-
 	free(pszDriveStrings);
-
 	return 1;
-}
-
-void CMyTreeView::MonitorDrivePublic(TCHAR *szDrive)
-{
-	MonitorDrive(szDrive);
 }
 
 void CMyTreeView::MonitorDrive(TCHAR *szDrive)
 {
-	/* Remote (i.e. network) drives will NOT be monitored.
-	   CreateFile is slow for floppy drives (and makes a loud sound).
-	   so ignore drives of type: *-Inch Floppy Disk. */
+	// CreateFile is slow for floppy drives (and makes a loud sound). So ignore drives of type: *-Inch Floppy Disk
 	SHFILEINFO shfi;
 	SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_TYPENAME);
-
-	if (/*GetDriveType(szDrive)!=DRIVE_REMOTE &&*/ StrStrI(shfi.szTypeName,_T("Inch Floppy Disk"))==0)
+	if (StrStrI(shfi.szTypeName,_T("Inch Floppy Disk"))==0)
 	{
 		HANDLE hDrive=CreateFile(szDrive,FILE_LIST_DIRECTORY,FILE_SHARE_READ|FILE_SHARE_DELETE|FILE_SHARE_WRITE,
-											NULL,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS|FILE_FLAG_OVERLAPPED,NULL);
+														 NULL,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS|FILE_FLAG_OVERLAPPED,NULL);
 		if (hDrive!=INVALID_HANDLE_VALUE)
 		{
 			TVDirectoryAltered_t *pTVDirectoryAltered=(TVDirectoryAltered_t*)malloc(sizeof(TVDirectoryAltered_t));

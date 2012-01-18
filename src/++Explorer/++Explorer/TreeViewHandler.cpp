@@ -661,9 +661,7 @@ void Explorerplusplus::HandleTreeViewSelection(void)
 
 	bool bNetworkPath=false;
 	if (PathIsUNC(szDirectory))
-	{
 		bNetworkPath=true;
-	}
 	else
 	{
 		TCHAR	szRoot[MAX_PATH];

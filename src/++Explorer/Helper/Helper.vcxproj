@@ -177,7 +177,7 @@
     <ClCompile Include="FileOperations.cpp" />
     <ClCompile Include="Helper.cpp" />
     <ClCompile Include="iDataObject.cpp" />
-    <ClCompile Include="iDirectoryMonitor.cpp" />
+    <ClCompile Include="DirectoryMonitor.cpp" />
     <ClCompile Include="iEnumFormatEtc.cpp" />
     <ClCompile Include="ListViewHelper.cpp" />
     <ClCompile Include="ReferenceCount.cpp" />
@@ -204,7 +204,7 @@
     <ClInclude Include="FileOperations.h" />
     <ClInclude Include="Helper.h" />
     <ClInclude Include="iDataObject.h" />
-    <ClInclude Include="iDirectoryMonitor.h" />
+    <ClInclude Include="DirectoryMonitor.h" />
     <ClInclude Include="iEnumFormatEtc.h" />
     <ClInclude Include="ListViewHelper.h" />
     <ClInclude Include="Macros.h" />
