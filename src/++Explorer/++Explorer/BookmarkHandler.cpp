@@ -82,7 +82,7 @@ Bookmark_t *pBookmark,int iStartPos)
 	/* pBookmark may be NULL when creating a menu
 	for a folder on the bookmarks toolbar, when that
 	folder has no children. */
-	if (pBookmark==NULL)
+	if (!pBookmark)
 	{
 		mi.cbSize=sizeof(mi);
 		mi.fMask=MIIM_STRING|MIIM_ID;

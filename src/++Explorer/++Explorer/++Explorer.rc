@@ -729,8 +729,7 @@ END
 
 STRINGTABLE
 BEGIN
-    IDM_FILE_SAVEDIRECTORYLISTING 
-                            "Saves a directory listing for the current directory."
+    IDM_FILE_SAVEDIRECTORYLISTING "Saves a directory listing for the current directory."
     IDS_OK                  "OK"
     IDS_SORTBY_NAME         "Name"
     IDS_SORTBY_SIZE         "Size"
@@ -738,10 +737,6 @@ BEGIN
     IDS_SORTBY_DATEMODIFIED "Date Modified"
     IDS_SORTBY_TOTALSIZE    "Total Size"
     IDS_SORTBY_FREESPACE    "Free Space"
-END
-
-STRINGTABLE
-BEGIN
     IDS_SORTBY_ATTRIBUTES   "Attributes"
     IDS_SORTBY_SHORTNAME    "Short Name"
     IDS_SORTBY_OWNER        "Owner"
@@ -759,24 +754,12 @@ BEGIN
     IDS_SORTBY_PRINTERSTATUS "Status"
     IDS_SORTBY_PRINTERLOCATION "Location"
     IDS_VERSION             "Version"
-END
-
-STRINGTABLE
-BEGIN
     IDS_FILERENAMEERROR     "The specified file could not be renamed. Please ensure that it is not in use."
     IDS_TOOLBAR_BACK        "Back"
     IDS_TOOLBAR_FORWARD     "Forward"
-END
-
-STRINGTABLE
-BEGIN
     IDS_TOOLBAR_SHOWCOMMANDPROMPT "Show Command Prompt"
     IDS_SEPARATOR           "Separator"
     IDS_TOOLBAR_APPLYFILTER "Apply filter"
-END
-
-STRINGTABLE
-BEGIN
     IDS_TOOLBAR_VIEWS       "Views"
 END
 
@@ -784,11 +767,6 @@ STRINGTABLE
 BEGIN
     IDS_BOOKMARKDLG_NAME    "Name"
     IDS_BOOKMARKDLG_LOCATION "Location"
-    IDS_ERR_FILENAMEINVALID "A file name cannot contain any of the following characters:\n\t \\ / : * ? ""<> |"
-END
-
-STRINGTABLE
-BEGIN
     IDS_BOOKMARK_DELETE     "Are you sure you want to delete this bookmark?"
     IDS_APPLICATIONBUTTON_DELETE 
                             "Are you sure you want to delete this application button?"
@@ -796,14 +774,9 @@ BEGIN
     IDS_VIEW_LARGEICONS     "Large Icons"
     IDS_VIEW_MEDIUMICONS    "Medium Icons"
     IDS_VIEW_ICONS          "Icons"
-END
-
-STRINGTABLE
-BEGIN
     IDS_SEARCH_COLUMN_TYPE  "Type"
     IDS_SEARCH_COLUMN_DATE_MODIFIED "Date modified"
-    IDS_BOOKMARK_DELETE_SELECTITEM 
-                            "Please select an item to delete in the listview"
+    IDS_BOOKMARK_DELETE_SELECTITEM "Please select an item to delete in the listview"
 END
 
 STRINGTABLE
@@ -836,7 +809,6 @@ END
 
 STRINGTABLE
 BEGIN
-    IDS_ERR_FILENAMEINVALID_MSGTITLE "File name invalid"
     IDS_OPTIONSDIALOG_TITLE "Options"
     IDS_GENERAL_DATEMODIFIED "Date Modified"
     IDS_GENERAL_NEW         "Ne&w"

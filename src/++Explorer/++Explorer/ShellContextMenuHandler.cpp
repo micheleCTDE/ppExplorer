@@ -188,7 +188,7 @@ HRESULT Explorerplusplus::ExecuteActionFromContextMenu(LPITEMIDLIST pidlDirector
 		}
 	}
 
-	if (pContext!=NULL)
+	if (pContext)
 	{
 		/* Action string MUST be ANSI. */
 		WideCharToMultiByte(CP_ACP,0,szAction,-1,szActionA,SIZEOF_ARRAY(szActionA),NULL,NULL);

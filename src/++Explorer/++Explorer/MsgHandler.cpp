@@ -21,7 +21,7 @@ DWORD WINAPI Thread_IconFinder(LPVOID pParam)
 {
 	// Warning C4127 (conditional expression is constant) temporarily disabled for this funtion
 	#pragma warning (disable:4127)
-	while(TRUE)
+	while (TRUE)
 	{
 		SleepEx(INFINITE,TRUE);
 	}
@@ -486,7 +486,7 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 
 int Explorerplusplus::OnDestroy(void)
 {
-	if (m_pClipboardDataObject!=NULL)
+	if (m_pClipboardDataObject)
 	{
 		if (OleIsCurrentClipboard(m_pClipboardDataObject)==S_OK)
 		{
@@ -566,7 +566,7 @@ void Explorerplusplus::OnSetFocus(void)
  */
 void Explorerplusplus::OnDrawClipboard(void)
 {
-	if (m_pClipboardDataObject!=NULL)
+	if (m_pClipboardDataObject)
 	{
 		if (OleIsCurrentClipboard(m_pClipboardDataObject)==S_FALSE)
 		{
@@ -589,7 +589,7 @@ void Explorerplusplus::OnDrawClipboard(void)
 			m_CutFileNameList.clear();
 
 			/* Deghost any cut treeview items. */
-			if (m_hCutTreeViewItem!=NULL)
+			if (m_hCutTreeViewItem)
 			{
 				TVITEM tvItem;
 
@@ -619,7 +619,7 @@ void Explorerplusplus::OnChangeCBChain(WPARAM wParam,LPARAM lParam)
 {
 	if ((HWND)wParam==m_hNextClipboardViewer)
 		m_hNextClipboardViewer=(HWND)lParam;
-	else if (m_hNextClipboardViewer!=NULL)
+	else if (m_hNextClipboardViewer)
 		SendMessage(m_hNextClipboardViewer,WM_CHANGECBCHAIN,wParam,lParam);
 }
 
@@ -1053,7 +1053,7 @@ void Explorerplusplus::OnIdaRClick(void)
 
 		ptOrigin.y += (rcItem.bottom - rcItem.top) / 2;
 
-		if (hSelection!=NULL)
+		if (hSelection)
 		{
 			OnTreeViewRightClick((WPARAM)hSelection,(LPARAM)&ptOrigin);
 		}

@@ -63,7 +63,7 @@ void Explorerplusplus::AddPathsToAddressBar(HWND CbEx,TCHAR *Path)
 
 	if (hFirstFile!=INVALID_HANDLE_VALUE)
 	{
-		while(FindNextFile(hFirstFile,&wfd)!=NULL)
+		while (FindNextFile(hFirstFile,&wfd))
 		{
 			/* If the specified item is a folder, add it to the combo box list box. */
 			if ((wfd.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY &&

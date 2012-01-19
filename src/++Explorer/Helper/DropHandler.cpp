@@ -228,7 +228,7 @@ void CDropHandler::HandleLeftClickDrop(IDataObject *pDataObject,POINTL *pptl)
 	{
 		pdwEffect=(DWORD *)GlobalLock(stg.hGlobal);
 
-		if (pdwEffect!=NULL)
+		if (pdwEffect)
 		{
 			if (*pdwEffect!=DROPEFFECT_NONE)
 			{
@@ -280,7 +280,7 @@ void CDropHandler::HandleLeftClickDrop(IDataObject *pDataObject,POINTL *pptl)
 	{
 		/* The data was copied successfully, so notify
 		the caller via the specified callback interface. */
-		if (m_pDropFilesCallback!=NULL)
+		if (m_pDropFilesCallback)
 		{
 			m_pDropFilesCallback->OnDropFile(PastedFileList,&pt);
 		}
@@ -334,7 +334,7 @@ HRESULT CDropHandler::CopyHDropData(IDataObject *pDataObject,
 	{
 		HDROP hd=reinterpret_cast<HDROP>(GlobalLock(stg.hGlobal));
 
-		if (hd!=NULL)
+		if (hd)
 		{
 			CopyDroppedFiles(hd,bPrefferedEffect,dwEffect);
 			GlobalUnlock(stg.hGlobal);
@@ -358,7 +358,7 @@ HRESULT CDropHandler::CopyShellIDListData(IDataObject *pDataObject,
 	{
 		CIDA *pcida=(CIDA *)GlobalLock(stg.hGlobal);
 
-		if (pcida!=NULL)
+		if (pcida)
 		{
 			IShellFolder *pShellFolder=NULL;
 
@@ -408,7 +408,7 @@ HRESULT CDropHandler::CopyAnsiFileDescriptorData(IDataObject *pDataObject,
 	{
 		FILEGROUPDESCRIPTORA *pfgd=(FILEGROUPDESCRIPTORA *)GlobalLock(stg.hGlobal);
 
-		if (pfgd!=NULL)
+		if (pfgd)
 		{
 			FILEGROUPDESCRIPTORW *pfgdw=(FILEGROUPDESCRIPTORW *)malloc(sizeof(FILEGROUPDESCRIPTORW) + ((pfgd->cItems - 1) * sizeof(FILEDESCRIPTORW)));
 			pfgdw->cItems=pfgd->cItems;
@@ -453,7 +453,7 @@ HRESULT CDropHandler::CopyUnicodeFileDescriptorData(IDataObject *pDataObject,
 	{
 		FILEGROUPDESCRIPTORW *pfgd=(FILEGROUPDESCRIPTORW *)GlobalLock(stg.hGlobal);
 
-		if (pfgd!=NULL)
+		if (pfgd)
 		{
 			CopyFileDescriptorData(pDataObject,pfgd,PastedFileList);
 			GlobalUnlock(stg.hGlobal);
@@ -569,14 +569,14 @@ HRESULT CDropHandler::CopyFileDescriptorData(IDataObject *pDataObject,
 				{
 					pBuffer=(LPBYTE)malloc(GlobalSize(stgFileContents.hGlobal) * sizeof(BYTE));
 
-					if (pBuffer!=NULL)
+					if (pBuffer)
 					{
 						if (!(pfgd->fgd[i].dwFlags & FD_FILESIZE))
 							nBytesToWrite=(DWORD)GlobalSize(stgFileContents.hGlobal);
 
 						LPBYTE pTemp=(LPBYTE)GlobalLock(stgFileContents.hGlobal);
 
-						if (pTemp!=NULL)
+						if (pTemp)
 						{
 							memcpy(pBuffer,pTemp,GlobalSize(stgFileContents.hGlobal));
 
@@ -599,7 +599,7 @@ HRESULT CDropHandler::CopyFileDescriptorData(IDataObject *pDataObject,
 					{
 						pBuffer=(LPBYTE)malloc(sstg.cbSize.LowPart * sizeof(BYTE));
 
-						if (pBuffer!=NULL)
+						if (pBuffer)
 						{
 							/* If the file size isn't explicitly given,
 							use the size of the stream. */
@@ -703,7 +703,7 @@ HRESULT CDropHandler::CopyFileDescriptorData(IDataObject *pDataObject,
 			pDataObject->SetData(&ftc,&stg1,FALSE);
 		}
 
-		if (pBuffer!=NULL)
+		if (pBuffer)
 		{
 			free(pBuffer);
 		}
@@ -724,7 +724,7 @@ HRESULT CDropHandler::CopyUnicodeTextData(IDataObject *pDataObject,
 	{
 		WCHAR *pText=static_cast<WCHAR *>(GlobalLock(stg.hGlobal));
 
-		if (pText!=NULL)
+		if (pText)
 		{
 			TCHAR szFullFileName[MAX_PATH];
 
@@ -760,7 +760,7 @@ HRESULT CDropHandler::CopyAnsiTextData(IDataObject *pDataObject,
 	{
 		char *pText=static_cast<char *>(GlobalLock(stg.hGlobal));
 
-		if (pText!=NULL)
+		if (pText)
 		{
 			WCHAR *pszUnicodeText=new WCHAR[strlen(pText) + 1];
 
@@ -802,7 +802,7 @@ HRESULT CDropHandler::CopyDIBV5Data(IDataObject *pDataObject,
 	{
 		BITMAPINFO *pbmp=static_cast<BITMAPINFO *>(GlobalLock(stg.hGlobal));
 
-		if (pbmp!=NULL)
+		if (pbmp)
 		{
 			SYSTEMTIME st;
 			FILETIME ft;
@@ -1184,7 +1184,7 @@ BOOL CopyDroppedFilesInternalAsync(PastedFilesInfo_t *ppfi)
 			FilenameList.push_back(szFilename);
 		}
 
-		if (shfo.hNameMappings!=NULL)
+		if (shfo.hNameMappings)
 		{
 			HANDLETOMAPPINGS *phtm=reinterpret_cast<HANDLETOMAPPINGS *>(shfo.hNameMappings);
 
@@ -1213,7 +1213,7 @@ BOOL CopyDroppedFilesInternalAsync(PastedFilesInfo_t *ppfi)
 			SHFreeNameMappings(shfo.hNameMappings);
 		}
 
-		if (ppfi->pDropFilesCallback!=NULL)
+		if (ppfi->pDropFilesCallback)
 		{
 			ppfi->pDropFilesCallback->OnDropFile(FilenameList,&ppfi->pt);
 		}
@@ -1299,7 +1299,7 @@ BOOL CDropHandler::CheckItemLocations(int iDroppedItem)
 	{
 		pdf=(DROPFILES *)GlobalLock(stg.hGlobal);
 
-		if (pdf!=NULL)
+		if (pdf)
 		{
 			/* Request a count of the number of files that have been dropped. */
 			nDroppedFiles=DragQueryFile((HDROP)pdf,0xFFFFFFFF,NULL,NULL);

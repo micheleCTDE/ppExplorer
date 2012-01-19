@@ -595,36 +595,29 @@ WIN32_FIND_DATA *CShellBrowser::QueryFileFindData(int iItem)
 
 void CShellBrowser::DragStarted(int iFirstItem,POINT *ptCursor)
 {
-	DraggedFile_t	df;
-	int				iSelected=-1;
-
 	if (iFirstItem!=-1)
 	{
 		POINT	ptOrigin;
 		POINT	ptItem;
-
 		ListView_GetItemPosition(m_hListView,iFirstItem,&ptItem);
-
 		ListView_GetOrigin(m_hListView,&ptOrigin);
-
-		m_ptDraggedOffset.x=ptOrigin.x + ptCursor->x - ptItem.x;
-		m_ptDraggedOffset.y=ptOrigin.y + ptCursor->y - ptItem.y;
+		m_ptDraggedOffset.x=ptOrigin.x+ptCursor->x-ptItem.x;
+		m_ptDraggedOffset.y=ptOrigin.y+ptCursor->y-ptItem.y;
 	}
 
-	while((iSelected=ListView_GetNextItem(m_hListView,iSelected,LVNI_SELECTED))!=-1)
+	int iSelected=-1;
+	while ((iSelected=ListView_GetNextItem(m_hListView,iSelected,LVNI_SELECTED))!=-1)
 	{
+		DraggedFile_t	df;
 		QueryDisplayName(iSelected,MAX_PATH,df.szFileName);
-
 		m_DraggedFilesList.push_back(df);
 	}
-
 	m_bDragging=TRUE;
 }
 
 void CShellBrowser::DragStopped(void)
 {
 	m_DraggedFilesList.clear();
-
 	m_bDragging=FALSE;
 }
 
@@ -743,7 +736,7 @@ BOOL RemoveFromIconFinderQueue(FolderListViewInfo_t *pListViewInfo,HANDLE hStopE
 
 	EnterCriticalSection(&g_icon_cs);
 
-	if (hStopEvent!=NULL)
+	if (hStopEvent)
 	{
 		// Set the event into the signaled state
 		SetEvent(hStopEvent);
@@ -796,7 +789,7 @@ void CALLBACK FindIconAPC(ULONG_PTR dwParam)
 
 	bQueueNotEmpty=RemoveFromIconFinderQueue(&pListViewInfo,NULL);
 
-	while(bQueueNotEmpty)
+	while (bQueueNotEmpty)
 	{
 		/* This call may cause this thread to sleep. If another APC has been
 		queued, it will be allowed through once this call has been made.
@@ -1117,7 +1110,7 @@ int CShellBrowser::DetermineItemSortedPosition(LPARAM lParam)
 
 	nItems=ListView_GetItemCount(m_hListView);
 
-	while(res>0 && i<nItems)
+	while (res>0 && i<nItems)
 	{
 		lvItem.mask=LVIF_PARAM;
 		lvItem.iItem=i;

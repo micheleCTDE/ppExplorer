@@ -133,7 +133,7 @@ DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect)
 
 		pdf=(DROPFILES *)GlobalLock(stg.hGlobal);
 
-		if (pdf!=NULL)
+		if (pdf)
 		{
 			TCHAR	szFullFileName[MAX_PATH];
 			POINT	pt;
@@ -163,7 +163,7 @@ DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect)
 				iAllocated=GENERAL_ALLOCATION_UNIT;
 				pszDroppedParameters=(TCHAR *)malloc(iAllocated * sizeof(TCHAR));
 
-				if (pszDroppedParameters!=NULL)
+				if (pszDroppedParameters)
 				{
 					memset(pszDroppedParameters,0,iAllocated * sizeof(TCHAR));
 

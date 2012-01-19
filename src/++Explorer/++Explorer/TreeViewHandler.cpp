@@ -92,7 +92,7 @@ void Explorerplusplus::OnTreeViewFileDelete(void)
 	// Select the parent item to release the lock and allow deletion
 	TreeView_Select(m_hTreeView,hParentItem,TVGN_CARET);
 
-	if (hItem!=NULL)
+	if (hItem)
 	{
 		pidl=m_pMyTreeView->BuildPath(hItem);
 		hr=ExecuteActionFromContextMenu(pidl,NULL,0,_T("delete"),CMIC_MASK_SHIFT_DOWN);
@@ -182,7 +182,7 @@ BOOL Explorerplusplus::OnTreeViewItemExpanding(LPARAM lParam)
 	TVITEM *tvItem=&pnmtv->itemNew;
 	HTREEITEM *pItem=&tvItem->hItem;
 
-	if (TreeView_GetParent(nmhdr->hwndFrom,*pItem)==NULL)
+	if (!TreeView_GetParent(nmhdr->hwndFrom,*pItem))
 		return FALSE;
 
 	if (pnmtv->action==TVE_EXPAND)
@@ -201,7 +201,7 @@ BOOL Explorerplusplus::OnTreeViewItemExpanding(LPARAM lParam)
 			do 
 			{
 				hItem=TreeView_GetParent(m_hTreeView,hItem);
-			} while (hItem!=tvItem->hItem && hItem!=NULL);
+			} while (hItem!=tvItem->hItem && hItem);
 
 			if (hItem==tvItem->hItem)
 			{
@@ -229,7 +229,7 @@ void Explorerplusplus::OnTreeViewCopyItemPath(void)
 
 	hItem=TreeView_GetSelection(m_hTreeView);
 
-	if (hItem!=NULL)
+	if (hItem)
 	{
 		pidl=m_pMyTreeView->BuildPath(hItem);
 
@@ -252,7 +252,7 @@ void Explorerplusplus::OnTreeViewCopyUniversalPaths(void)
 
 	hItem=TreeView_GetSelection(m_hTreeView);
 
-	if (hItem!=NULL)
+	if (hItem)
 	{
 		pidl=m_pMyTreeView->BuildPath(hItem);
 
@@ -279,7 +279,7 @@ void Explorerplusplus::OnTreeViewCopy(BOOL bCopy)
 
 	hItem=TreeView_GetSelection(m_hTreeView);
 
-	if (hItem!=NULL)
+	if (hItem)
 	{
 		LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(hItem);
 
@@ -368,7 +368,7 @@ int Explorerplusplus::OnTreeViewEndLabelEdit(LPARAM lParam)
 
 	/* No text was entered, so simply notify
 	the control to revert to the previous text. */
-	if (pdi->item.pszText==NULL)
+	if (!pdi->item.pszText)
 		return FALSE;
 
 	/* Build the new filename from the text entered

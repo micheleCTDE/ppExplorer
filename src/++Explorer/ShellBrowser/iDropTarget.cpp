@@ -162,7 +162,7 @@ DWORD CShellBrowser::CheckItemLocations(IDataObject *pDataObject,int iDroppedIte
 	{
 		pdf=(DROPFILES *)GlobalLock(stg.hGlobal);
 
-		if (pdf!=NULL)
+		if (pdf)
 		{
 			/* Request a count of the number of files that have been dropped. */
 			nDroppedFiles=DragQueryFile((HDROP)pdf,0xFFFFFFFF,NULL,NULL);
@@ -449,7 +449,7 @@ HRESULT _stdcall CShellBrowser::Drop(IDataObject *pDataObject,DWORD grfKeyState,
 			{
 				pdf=(DROPFILES *)GlobalLock(stg.hGlobal);
 
-				if (pdf!=NULL)
+				if (pdf)
 				{
 					nDroppedFiles=DragQueryFile((HDROP)pdf,0xFFFFFFFF,NULL,NULL);
 

@@ -168,7 +168,7 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 				DispatchMessage(&msg);
 			}
 		}
-		if (PropSheet_GetCurrentPageHwnd(g_hwndOptions)==NULL)
+		if (!PropSheet_GetCurrentPageHwnd(g_hwndOptions))
 		{
 			DestroyWindow(g_hwndOptions);
 			g_hwndOptions=NULL;

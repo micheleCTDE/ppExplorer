@@ -170,7 +170,7 @@ void Explorerplusplus::HandleTabCtrlRange(void)
 
 	HWND hUpDown=FindWindowEx(m_hTabCtrl,NULL,UPDOWN_CLASS,NULL);
 
-	if (hUpDown!=NULL)
+	if (hUpDown)
 	{
 		SendMessage(hUpDown,UDM_SETRANGE32,0,iNumTabs-1);
 	}
@@ -190,10 +190,12 @@ void Explorerplusplus::HandleTabText(int iTab,int iTabId)
 	pidlDirectory=m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
 	GetDisplayName(pidlDirectory,szTabText,SHGDN_INFOLDER);
 
-	ReplaceCharacterWithString(szTabText,szExpandedTabText,
-			SIZEOF_ARRAY(szExpandedTabText),'&',_T("&&"));
+	ReplaceCharacterWithString(szTabText,szExpandedTabText,SIZEOF_ARRAY(szExpandedTabText),'&',_T("&&"));
 
-	TabCtrl_SetItemText(m_hTabCtrl,iTab,szExpandedTabText);
+	TCITEM tcItem;
+	tcItem.mask=TCIF_TEXT;
+	tcItem.pszText=szExpandedTabText;
+	SendMessage(m_hTabCtrl,TCM_SETITEM,(WPARAM)(int)iTab,(LPARAM)&tcItem);
 
 	CoTaskMemFree(pidlDirectory);
 }

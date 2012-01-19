@@ -110,7 +110,7 @@ CFileContextMenuManager::CFileContextMenuManager(HWND hwnd,
 		}
 	}
 
-	if (pContextMenu!=NULL)
+	if (pContextMenu)
 	{
 		pContextMenu->Release();
 	}
@@ -125,15 +125,15 @@ CFileContextMenuManager::~CFileContextMenuManager()
 
 	CoTaskMemFree(m_pidlParent);
 
-	if (m_pShellContext3!=NULL)
+	if (m_pShellContext3)
 	{
 		m_pShellContext3->Release();
 	}
-	else if (m_pShellContext2!=NULL)
+	else if (m_pShellContext2)
 	{
 		m_pShellContext2->Release();
 	}
-	else if (m_pShellContext!=NULL)
+	else if (m_pShellContext)
 	{
 		m_pShellContext->Release();
 	}
@@ -142,7 +142,7 @@ CFileContextMenuManager::~CFileContextMenuManager()
 HRESULT CFileContextMenuManager::ShowMenu(IFileContextMenuExternal *pfcme,int iMinID,int iMaxID,
 			POINT *ppt,DWORD_PTR dwData,BOOL bRename,BOOL bExtended)
 {
-	if (m_pActualContext==NULL || pfcme==NULL || iMaxID<=iMinID || ppt==NULL)
+	if (!m_pActualContext || !pfcme || iMaxID<=iMinID || !ppt)
 		return E_FAIL;
 
 	m_iMinID=iMinID;
@@ -160,7 +160,7 @@ HRESULT CFileContextMenuManager::ShowMenu(IFileContextMenuExternal *pfcme,int iM
 	/* Allow the caller to add custom entries to the menu. */
 	pfcme->AddMenuEntries(m_pidlParent,m_pidlItemList,dwData,hMenu);
 
-	if (m_pShellContext3!=NULL || m_pShellContext2!=NULL)
+	if (m_pShellContext3 || m_pShellContext2)
 	{
 		// Subclass the owner window, so that the shell can handle menu messages
 		SetWindowSubclass(m_hwnd,ShellMenuHookProcStub,CONTEXT_MENU_SUBCLASS_ID,(DWORD_PTR)(this));
@@ -168,7 +168,7 @@ HRESULT CFileContextMenuManager::ShowMenu(IFileContextMenuExternal *pfcme,int iM
 
 	int iCmd=TrackPopupMenu(hMenu,TPM_LEFTALIGN|TPM_RETURNCMD,ppt->x,ppt->y,0,m_hwnd,NULL);
 
-	if (m_pShellContext3!=NULL || m_pShellContext2!=NULL)
+	if (m_pShellContext3 || m_pShellContext2)
 	{
 		// Restore previous window procedure
 		RemoveWindowSubclass(m_hwnd,ShellMenuHookProcStub,CONTEXT_MENU_SUBCLASS_ID);
@@ -232,9 +232,9 @@ LRESULT CALLBACK CFileContextMenuManager::ShellMenuHookProc(HWND hwnd,UINT uMsg,
 			/* wParam is 0 if this item was sent by a menu. */
 			if (wParam==0)
 			{
-				if (m_pShellContext3!=NULL)
+				if (m_pShellContext3)
 					m_pShellContext3->HandleMenuMsg2(uMsg,wParam,lParam,NULL);
-				else if (m_pShellContext2!=NULL)
+				else if (m_pShellContext2)
 					m_pShellContext2->HandleMenuMsg(uMsg,wParam,lParam);
 
 				return TRUE;
@@ -244,9 +244,9 @@ LRESULT CALLBACK CFileContextMenuManager::ShellMenuHookProc(HWND hwnd,UINT uMsg,
 		case WM_DRAWITEM:
 			if (wParam==0)
 			{
-				if (m_pShellContext3!=NULL)
+				if (m_pShellContext3)
 					m_pShellContext3->HandleMenuMsg2(uMsg,wParam,lParam,NULL);
-				else if (m_pShellContext2!=NULL)
+				else if (m_pShellContext2)
 					m_pShellContext2->HandleMenuMsg(uMsg,wParam,lParam);
 			}
 			return TRUE;
@@ -254,9 +254,9 @@ LRESULT CALLBACK CFileContextMenuManager::ShellMenuHookProc(HWND hwnd,UINT uMsg,
 
 		case WM_INITMENUPOPUP:
 			{
-				if (m_pShellContext3!=NULL)
+				if (m_pShellContext3)
 					m_pShellContext3->HandleMenuMsg2(uMsg,wParam,lParam,NULL);
-				else if (m_pShellContext2!=NULL)
+				else if (m_pShellContext2)
 					m_pShellContext2->HandleMenuMsg(uMsg,wParam,lParam);
 			}
 			break;

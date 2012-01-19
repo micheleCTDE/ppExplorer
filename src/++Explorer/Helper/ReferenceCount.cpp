@@ -1,22 +1,8 @@
-/******************************************************************
- *
- * Project: Helper
- * File: ReferenceCount.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Basic reference counting class.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "ReferenceCount.h"
 
 
-CReferenceCount::CReferenceCount() :
-m_RefCount(1)
+CReferenceCount::CReferenceCount() : m_RefCount(1)
 {
 }
 

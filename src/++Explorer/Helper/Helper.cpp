@@ -78,7 +78,7 @@ int CreateFileTimeString(FILETIME *FileTime,TCHAR *Buffer,int MaxCharacters)
 	int iReturn1=0;
 	int iReturn2=0;
 
-	if (FileTime==NULL)
+	if (!FileTime)
 	{
 		Buffer=NULL;
 		return -1;
@@ -259,7 +259,7 @@ TCHAR *PrintCommaLargeNum(LARGE_INTEGER lPrint)
 
 	*p=(TCHAR)'\0';
 
-	while(nTemp!=0)
+	while (nTemp!=0)
 	{
 		if (i%3==0 && i!=0)
 			*--p=chComma;
@@ -477,10 +477,8 @@ int ReadFileProperty(TCHAR *lpszFileName,DWORD dwPropertyType,TCHAR *lpszPropert
 		return -1;
 	}
 
-	/* Convert the property string from its current codepage to UTF-16, as expected by our caller. */
-	MultiByteToWideChar(uCodepage,MB_PRECOMPOSED,
-		lpszProperty,dwPropertyLength,
-		lpszPropertyBuf,dwBufLen);
+	// Convert the property string from its current codepage to UTF-16, as expected by our caller
+	MultiByteToWideChar(uCodepage,MB_PRECOMPOSED,lpszProperty,dwPropertyLength,lpszPropertyBuf,dwBufLen);
 	dwPropertyLength=lstrlen(lpszPropertyBuf) + 1;
 
 	free((LPVOID)lpszProperty);
@@ -579,19 +577,6 @@ void TabCtrl_SwapItems(HWND hTabCtrl,int iItem1,int iItem2)
 	tcItem.iImage=iImage2;
 
 	TabCtrl_SetItem(hTabCtrl,iItem1,&tcItem);
-}
-
-void TabCtrl_SetItemText(HWND Tab,int iTab,TCHAR *Text)
-{
-	TCITEM tcItem;
-
-	if (Text==NULL)
-		return;
-
-	tcItem.mask=TCIF_TEXT;
-	tcItem.pszText=Text;
-
-	SendMessage(Tab,TCM_SETITEM,(WPARAM)(int)iTab,(LPARAM)&tcItem);
 }
 
 bool CheckWildcardMatch(const TCHAR *szWildcard,const TCHAR *szString,const bool bCaseSensitive, const bool bStarPattern)
@@ -766,7 +751,7 @@ TCHAR *GetToken(TCHAR *ptr,TCHAR *Buffer,TCHAR *BufferLength)
 	TCHAR *p;
 	int i=0;
 
-	if (ptr==NULL || *ptr=='\0')
+	if (!ptr || *ptr=='\0')
 	{
 		*Buffer=NULL;
 		return NULL;
@@ -774,13 +759,13 @@ TCHAR *GetToken(TCHAR *ptr,TCHAR *Buffer,TCHAR *BufferLength)
 
 	p=ptr;
 
-	while(*p==' ' || *p=='\t')
+	while (*p==' ' || *p=='\t')
 		p++;
 
 	if (*p=='\"')
 	{
 		p++;
-		while(*p!='\0' && *p!='\"')
+		while (*p!='\0' && *p!='\"')
 		{
 			Buffer[i++]=*p;
 			p++;
@@ -789,7 +774,7 @@ TCHAR *GetToken(TCHAR *ptr,TCHAR *Buffer,TCHAR *BufferLength)
 	}
 	else
 	{
-		while(*p!='\0' && *p!=' ' && *p!='\t')
+		while (*p!='\0' && *p!=' ' && *p!='\t')
 		{
 			Buffer[i++]=*p;
 			p++;
@@ -798,7 +783,7 @@ TCHAR *GetToken(TCHAR *ptr,TCHAR *Buffer,TCHAR *BufferLength)
 
 	Buffer[i]='\0';
 
-	while(*p==' ' || *p=='\t')
+	while (*p==' ' || *p=='\t')
 		p++;
 
 	return p;
@@ -813,7 +798,7 @@ DWORD GetCurrentProcessImageName(TCHAR *szImageName,DWORD nSize)
 	dwProcessId=GetCurrentProcessId();
 	hProcess=OpenProcess(PROCESS_QUERY_INFORMATION|PROCESS_VM_READ,FALSE,dwProcessId);
 
-	if (hProcess!=NULL)
+	if (hProcess)
 	{
 		dwRet=GetModuleFileNameEx(hProcess,NULL,szImageName,nSize);
 		CloseHandle(hProcess);

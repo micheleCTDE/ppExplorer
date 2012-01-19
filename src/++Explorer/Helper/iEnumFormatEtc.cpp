@@ -61,7 +61,7 @@ CEnumFormatEtc::CEnumFormatEtc(std::list<FORMATETC> feList)
 		{
 			ftc.ptd=(DVTARGETDEVICE *)CoTaskMemAlloc(sizeof(DVTARGETDEVICE));
 
-			if (ftc.ptd!=NULL)
+			if (ftc.ptd)
 			{
 				*ftc.ptd=*fe.ptd;
 			}
@@ -124,7 +124,7 @@ HRESULT __stdcall CEnumFormatEtc::Next(ULONG celt,FORMATETC *rgelt,ULONG *pceltF
 {
 	if (m_iIndex>=m_iNumFormats)
 	{
-		if (pceltFetched!=NULL)
+		if (pceltFetched)
 			*pceltFetched=0;
 
 		return S_FALSE;
@@ -142,10 +142,10 @@ HRESULT __stdcall CEnumFormatEtc::Next(ULONG celt,FORMATETC *rgelt,ULONG *pceltF
 			{
 				rgelt->ptd=(DVTARGETDEVICE *)CoTaskMemAlloc(sizeof(DVTARGETDEVICE));
 
-				if (rgelt->ptd==NULL)
+				if (!rgelt->ptd)
 					return S_FALSE;
 
-				if (itr->ptd!=NULL)
+				if (itr->ptd)
 					*rgelt->ptd=*itr->ptd;
 				else
 					rgelt->ptd=NULL;
@@ -159,7 +159,7 @@ HRESULT __stdcall CEnumFormatEtc::Next(ULONG celt,FORMATETC *rgelt,ULONG *pceltF
 
 	m_iIndex++;
 
-	if (pceltFetched!=NULL)
+	if (pceltFetched)
 		*pceltFetched=1;
 
 	return S_OK;

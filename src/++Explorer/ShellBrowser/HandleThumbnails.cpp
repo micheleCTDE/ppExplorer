@@ -204,7 +204,7 @@ void CALLBACK FindThumbnailAPC(ULONG_PTR dwParam)
 
 	bQueueNotEmpty=RemoveFromThumbnailsFinderQueue(&pListViewInfo,NULL);
 
-	while(bQueueNotEmpty)
+	while (bQueueNotEmpty)
 	{
 		pidlParent=ILClone(pListViewInfo.pidlFull);
 		ILRemoveLastID(pidlParent);

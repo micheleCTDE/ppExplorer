@@ -177,7 +177,7 @@ int iDroppedItem)
 	{
 		pdf=(DROPFILES *)GlobalLock(stg.hGlobal);
 
-		if (pdf!=NULL)
+		if (pdf)
 		{
 			/* Request a count of the number of files that have been dropped. */
 			nDroppedFiles=DragQueryFile((HDROP)pdf,0xFFFFFFFF,NULL,NULL);
@@ -186,7 +186,7 @@ int iDroppedItem)
 			{
 				pidlDest=BuildPath(hItem);
 
-				if (pidlDest!=NULL)
+				if (pidlDest)
 				{
 					/* Determine the name of the first dropped file. */
 					DragQueryFile((HDROP)pdf,iDroppedItem,szFullFileName,

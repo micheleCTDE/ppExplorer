@@ -192,7 +192,7 @@ BOOL NFileOperations::SaveDirectoryListing(const std::wstring &strDirectory,cons
 			}
 		}
 
-		while(FindNextFile(hFirstFile,&wfd)!=0)
+		while (FindNextFile(hFirstFile,&wfd)!=0)
 		{
 			if (lstrcmpi(wfd.cFileName,_T("."))!=0 &&
 				lstrcmpi(wfd.cFileName,_T(".."))!=0)
@@ -374,7 +374,7 @@ int PasteFilesFromClipboardSpecial(TCHAR *szDestination,UINT fPasteType)
 		{
 			pdf=(DROPFILES *)GlobalLock(stg.hGlobal);
 
-			if (pdf!=NULL)
+			if (pdf)
 			{
 				nFilesCopied=DragQueryFile((HDROP)pdf,
 					0xFFFFFFFF,NULL,0);

@@ -246,7 +246,7 @@ HRESULT Explorerplusplus::TestTreeViewSelectionAttributes(SFGAOF *pItemAttribute
 
 	hItem=TreeView_GetSelection(m_hTreeView);
 
-	if (hItem!=NULL)
+	if (hItem)
 	{
 		pidl=m_pMyTreeView->BuildPath(hItem);
 

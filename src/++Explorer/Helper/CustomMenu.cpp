@@ -119,7 +119,7 @@ BOOL CCustomMenu::OnMeasureItem(WPARAM wParam,LPARAM lParam)
 			GetMenuString(m_hMenu,pMeasureItem->itemID,szMenuString,
 			SIZEOF_ARRAY(szMenuString),MF_BYCOMMAND);
 
-			while(szMenuString[iTabPos]!='\0' && szMenuString[iTabPos]!='\t')
+			while (szMenuString[iTabPos]!='\0' && szMenuString[iTabPos]!='\t')
 			{
 				iTabPos++;
 			}
@@ -266,7 +266,7 @@ BOOL CCustomMenu::OnDrawItem(WPARAM wParam,LPARAM lParam)
 			will either be until the end of the string, or until
 			a tab character is reached (depending on whether or not
 			there is a shortcut string in the menu text). */
-			while(*ptr!='\0' && *ptr!='\t')
+			while (*ptr!='\0' && *ptr!='\t')
 			{
 				szMenuName[i]=*ptr;
 
@@ -284,7 +284,7 @@ BOOL CCustomMenu::OnDrawItem(WPARAM wParam,LPARAM lParam)
 			{
 				ptr++;
 
-				while(*ptr!='\0')
+				while (*ptr!='\0')
 				{
 					szMenuShortcut[i]=*ptr;
 

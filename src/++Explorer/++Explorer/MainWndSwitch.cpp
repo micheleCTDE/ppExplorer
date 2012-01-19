@@ -143,7 +143,7 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 		case WM_COPYDATA:
 			{
 				COPYDATASTRUCT *pcds=(COPYDATASTRUCT*)lParam;
-				if (pcds->lpData!=NULL)
+				if (pcds->lpData)
 					BrowseFolder((TCHAR *)pcds->lpData,SBSP_ABSOLUTE,true,true);
 				else
 					CreateNewDefaultTab();

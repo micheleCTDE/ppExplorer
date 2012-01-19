@@ -310,7 +310,7 @@ BOOL IsDirectoryRoot(TCHAR *Path)
 
 	Drives=(TCHAR *)malloc((Size + 1) * sizeof(TCHAR));
 
-	if (Drives==NULL)
+	if (!Drives)
 		return FALSE;
 
 	/* Ask the system for a list of the current drives in the system.
@@ -319,7 +319,7 @@ BOOL IsDirectoryRoot(TCHAR *Path)
 
 	if (Size!=0)
 	{
-		while(Break==FALSE)
+		while (Break==FALSE)
 		{
 			/* String list containing drive list is double NULL terminated.
 			Detect if the character after the end of the current string is
@@ -411,7 +411,7 @@ TCHAR *szInfoTip,UINT cchMax)
 			{
 				hr=pQueryInfo->GetInfoTip(QITIPF_USESLOWTIP,&ppwszTip);
 
-				if (SUCCEEDED(hr) && ppwszTip!=NULL)
+				if (SUCCEEDED(hr) && ppwszTip)
 				{
 					StringCchCopy(szInfoTip,cchMax,ppwszTip);
 					CoTaskMemFree((LPVOID)ppwszTip);
@@ -572,10 +572,8 @@ HRESULT BuildHDropList(OUT FORMATETC *pftc,OUT STGMEDIUM *pstg,
 
 	HGLOBAL hglbHDrop=GlobalAlloc(GMEM_MOVEABLE,uSize);
 
-	if (hglbHDrop==NULL)
-	{
+	if (!hglbHDrop)
 		return E_FAIL;
-	}
 
 	LPVOID pcidaData=static_cast<LPVOID>(GlobalLock(hglbHDrop));
 
@@ -655,10 +653,8 @@ HRESULT BuildShellIDList(OUT FORMATETC *pftc,OUT STGMEDIUM *pstg,
 
 	HGLOBAL hglbIDList=GlobalAlloc(GMEM_MOVEABLE,uSize);
 
-	if (hglbIDList==NULL)
-	{
+	if (!hglbIDList)
 		return E_FAIL;
-	}
 
 	LPVOID pcidaData=static_cast<LPVOID>(GlobalLock(hglbIDList));
 
@@ -732,20 +728,14 @@ i.e. of the form:
 */
 BOOL IsPathGUID(TCHAR *szPath)
 {
-	if (szPath==NULL)
-	{
+	if (!szPath)
 		return FALSE;
-	}
 
 	if (lstrlen(szPath)>2)
 	{
-		if (szPath[0]==':' &&
-			szPath[1]==':')
-		{
+		if (szPath[0]==':' &&	szPath[1]==':')
 			return TRUE;
-		}
 	}
-
 	return FALSE;
 }
 
@@ -932,7 +922,7 @@ BOOL LoadIUnknownFromCLSID(IN TCHAR *szCLSID, OUT ContextMenuHandler_t *pContext
 
 	if (!bSuccess)
 	{
-		if (hDLL!=NULL)
+		if (hDLL)
 		{
 			FreeLibrary(hDLL);
 		}

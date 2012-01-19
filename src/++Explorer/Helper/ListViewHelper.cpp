@@ -297,7 +297,7 @@ void NListView::SwapItemsNolParam(HWND hListView,int iItem1,int iItem2)
 void NListView::HandleInsertionMark(HWND hListView,int iItemFocus,POINT *ppt)
 {
 	/* Remove the insertion mark. */
-	if (ppt==NULL)
+	if (!ppt)
 	{
 		LVINSERTMARK lvim;
 		lvim.cbSize=sizeof(LVINSERTMARK);

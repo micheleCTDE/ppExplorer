@@ -556,7 +556,7 @@ static void CheckBufferAndCopy(TCHAR *&szDestBuf,int &iDestBufLgh,int &iCurrentP
 	if (iNameLgh==0)
 		return;
 
-	while((iCurrentPos + iNameLgh + 1)>=iDestBufLgh)
+	while ((iCurrentPos+iNameLgh+1)>=iDestBufLgh)
 	{
 		iDestBufLgh += GENERAL_ALLOCATION_UNIT;
 		szDestBuf=(TCHAR *)realloc(szDestBuf,iDestBufLgh * sizeof(TCHAR));
@@ -575,11 +575,8 @@ void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int 
 	and no special handling is specified (i.e. /++DI not used) */
 	BOOL bIgnoreSpecialParameters=FALSE;
 
-	if (lstrlen(szDroppedParameters)>0 &&
-	   _tcsstr(szParameters,szAppTBSPS[AppTBSPS_DI])==NULL)
-	{
+	if (lstrlen(szDroppedParameters)>0 && !_tcsstr(szParameters,szAppTBSPS[AppTBSPS_DI]))
 		bIgnoreSpecialParameters=TRUE;
-	}
 
 	/* 
 	If "bIgnoreSpecialParameters" is false, decode and replace ++'s 
@@ -596,7 +593,7 @@ void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int 
 	const TCHAR *szParam=_tcsstr(szParameters,szAppTBSPS[AppTBSPS_Prefix]);
 	int iCurrentPos=0;
 
-	if (szParam==NULL)
+	if (!szParam)
 	{
 		// No special parameters found. Simply copy the parameters and return
 		CheckBufferAndCopy(szDestBuf,iDestBufLgh,iCurrentPos,szParameters);
@@ -607,10 +604,10 @@ void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int 
 
 	const TCHAR *szStart=szParameters;
 
-	while(szParam!=NULL)
+	while (szParam)
 	{
 		// First copy the section before the special parameter...
-		while((iCurrentPos + (szParam - szStart))>=iDestBufLgh)
+		while ((iCurrentPos + (szParam - szStart))>=iDestBufLgh)
 		{
 			iDestBufLgh += GENERAL_ALLOCATION_UNIT;
 			szDestBuf=(TCHAR *)realloc(szDestBuf,iDestBufLgh * sizeof(TCHAR));

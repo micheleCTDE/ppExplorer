@@ -364,7 +364,7 @@ void Explorerplusplus::OrganizeBookmarksTrackInTreeView(HWND hDlg,void *pBookmar
 
 	hItemChild=TreeView_GetNextItem(hTreeViewFolders,hItemCurrent,TVGN_CHILD);
 
-	while(hItemChild!=NULL)
+	while (hItemChild)
 	{
 		tvItem.mask=TVIF_PARAM;
 		tvItem.hItem=hItemChild;

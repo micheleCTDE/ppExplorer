@@ -80,7 +80,7 @@ void Explorerplusplus::OnAddBookmarkInit(HWND hDlg,LPARAM lParam)
 
 	/* No text will be set if a directory to bookmark
 	has not been specified. */
-	if (pabi->pidlDirectory!=NULL)
+	if (pabi->pidlDirectory)
 	{
 		/* Use the in-folder name of the directory as
 		the bookmarks name. */
@@ -117,7 +117,7 @@ void Explorerplusplus::OnAddBookmarkInit(HWND hDlg,LPARAM lParam)
 
 	InsertFolderItemsIntoComboBox(hCreateIn,&ParentBookmark);
 
-	if (pabi->pParentBookmark!=NULL)
+	if (pabi->pParentBookmark)
 		iParentBookmark=LocateBookmarkInComboBox(hCreateIn,pabi->pParentBookmark);
 	else
 		iParentBookmark=0;

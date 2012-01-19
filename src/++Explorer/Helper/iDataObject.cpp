@@ -95,10 +95,8 @@ CDataObject::~CDataObject()
 /* IUnknown interface members. */
 HRESULT __stdcall CDataObject::QueryInterface(REFIID iid, void **ppvObject)
 {
-	if (ppvObject==NULL)
-	{
+	if (!ppvObject)
 		return E_POINTER;
-	}
 
 	*ppvObject=NULL;
 
@@ -141,15 +139,11 @@ ULONG __stdcall CDataObject::Release(void)
 
 HRESULT __stdcall CDataObject::GetData(FORMATETC *pFormatEtc,STGMEDIUM *pMedium)
 {
-	if (pFormatEtc==NULL || pMedium==NULL)
-	{
+	if (!pFormatEtc || !pMedium)
 		return E_INVALIDARG;
-	}
 
 	if (QueryGetData(pFormatEtc)==DV_E_FORMATETC)
-	{
 		return DV_E_FORMATETC;
-	}
 
 	for each(auto dao in m_daoList)
 	{
@@ -170,7 +164,7 @@ void CDataObject::DuplicateStorageMedium(STGMEDIUM *pstgDest,STGMEDIUM *pstgSrc,
 	pstgDest->tymed=pstgSrc->tymed;
 	pstgDest->pUnkForRelease=NULL;
 
-	if (pstgSrc->pUnkForRelease!=NULL)
+	if (pstgSrc->pUnkForRelease)
 	{
 		pstgDest->pUnkForRelease=pstgSrc->pUnkForRelease;
 		pstgSrc->pUnkForRelease->AddRef();
@@ -220,80 +214,50 @@ HRESULT __stdcall CDataObject::GetDataHere(FORMATETC *pFormatEtc,STGMEDIUM *pMed
 
 HRESULT	__stdcall CDataObject::QueryGetData(FORMATETC *pFormatEtc)
 {
-	if (pFormatEtc==NULL)
-	{
+	if (!pFormatEtc)
 		return E_INVALIDARG;
-	}
-
-	for each(auto dao in m_daoList)
+	for each (auto dao in m_daoList)
 	{
-		if (dao.fe.cfFormat==pFormatEtc->cfFormat &&
-		   dao.fe.tymed & pFormatEtc->tymed &&
-		   dao.fe.dwAspect==pFormatEtc->dwAspect)
-		{
+		if (dao.fe.cfFormat==pFormatEtc->cfFormat && dao.fe.tymed & pFormatEtc->tymed && dao.fe.dwAspect==pFormatEtc->dwAspect)
 			return S_OK;
-		}
 	}
-
 	return DV_E_FORMATETC;
 }
 
 HRESULT __stdcall CDataObject::GetCanonicalFormatEtc(FORMATETC *pFormatEtcIn,FORMATETC *pFormatEtcOut)
 {
-	if (pFormatEtcOut==NULL)
-	{
+	if (!pFormatEtcOut)
 		return E_INVALIDARG;
-	}
-
 	pFormatEtcOut->ptd=NULL;
-
 	return E_NOTIMPL;
 }
 
 HRESULT __stdcall CDataObject::SetData(FORMATETC *pFormatEtc,STGMEDIUM *pMedium,BOOL fRelease)
 {
-	if (pFormatEtc==NULL || pMedium==NULL)
-	{
+	if (!pFormatEtc || !pMedium)
 		return E_INVALIDARG;
-	}
 
 	DataObjectInternal dao;
-
 	dao.fe=*pFormatEtc;
-
 	if (fRelease)
-	{
 		dao.stg=*pMedium;
-	}
 	else
-	{
 		DuplicateStorageMedium(&dao.stg,pMedium,pFormatEtc);
-	}
-
 	m_daoList.push_back(dao);
-
 	return S_OK;
 }
 
 HRESULT __stdcall CDataObject::EnumFormatEtc(DWORD dwDirection,IEnumFORMATETC **ppEnumFormatEtc)
 {
-	if (ppEnumFormatEtc==NULL)
-	{
+	if (!ppEnumFormatEtc)
 		return E_INVALIDARG;
-	}
-
 	if (dwDirection==DATADIR_GET)
 	{
 		std::list<FORMATETC> feList;
-
 		for each(auto dao in m_daoList)
-		{
 			feList.push_back(dao.fe);
-		}
-
 		return CreateEnumFormatEtc(feList,ppEnumFormatEtc);
 	}
-
 	return E_NOTIMPL;
 }
 

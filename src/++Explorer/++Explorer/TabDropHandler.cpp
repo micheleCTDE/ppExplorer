@@ -179,7 +179,7 @@ void Explorerplusplus::GetSourceFileName(IDataObject *pDataObject)
 	{
 		pdf=(DROPFILES *)GlobalLock(stg.hGlobal);
 
-		if (pdf!=NULL)
+		if (pdf)
 		{
 			/* Request a count of the number of files that have been dropped. */
 			nDroppedFiles=DragQueryFile((HDROP)pdf,0xFFFFFFFF,NULL,NULL);

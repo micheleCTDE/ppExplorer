@@ -841,7 +841,7 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 
 BOOL CSearchDialog::OnDestroy()
 {
-	if (m_pSearch!=NULL)
+	if (m_pSearch)
 	{
 		m_pSearch->StopSearching();
 		m_pSearch->Release();

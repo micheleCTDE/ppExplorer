@@ -125,13 +125,13 @@ void CMyTreeView::DirectoryAlteredRemoveFile(TCHAR *szFullFileName)
 	hDeskParent=LocateItemOnDesktopTree(szParent);  
 	hDeskItem=LocateItemOnDesktopTree(szFullFileName); 
 
-	if (hDeskItem!=NULL)
+	if (hDeskItem)
 	{
 		RemoveItem(hDeskItem);
 	}
 
 	hItem=LocateDeletedItem(szFullFileName);
-	if (hItem!=NULL)
+	if (hItem)
 	{
 		RemoveItem(szFullFileName);
 	}
@@ -142,7 +142,7 @@ void CMyTreeView::DirectoryAlteredRemoveFile(TCHAR *szFullFileName)
 	UpdateParent(hDeskParent);
 	UpdateParent(szParent);
 
-	if (hDeskItem==NULL && hItem==NULL)
+	if (!hDeskItem && !hItem)
 	{
 		/* The file does not currently exist within the treeview.
 		   It should appear in the tracking list however. */
@@ -195,7 +195,7 @@ void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 	/* Check if the file currently exists in the treeview. */
 	HTREEITEM hItem=LocateItemByPath(m_szAlteredOldFileName,FALSE);
 
-	if (hItem!=NULL)
+	if (hItem)
 	{
 		RenameItem(hItem,szFullFileName);
 
@@ -312,7 +312,7 @@ void CMyTreeView::AddDrive(TCHAR *szDrive)
 	{
 		hMyComputer=LocateExistingItem(pidlMyComputer);
 
-		if (hMyComputer!=NULL)
+		if (hMyComputer)
 		{
 			AddItemInternal(hMyComputer,szDrive);
 		}
@@ -345,12 +345,12 @@ void CMyTreeView::AddItem(TCHAR *szFullFileName)
 		/* If this items' parent isn't currently shown on the
 		treeview and the item is not on the desktop, exit without
 		doing anything further. */
-		if (hParent==NULL && hDeskParent==NULL)
+		if (!hParent && !hDeskParent)
 			return;
 
 		AddItemInternal(hParent,szFullFileName);
 
-		if (hDeskParent!=NULL)
+		if (hDeskParent)
 		{
 			/* If the item is on the desktop, it is a special
 			case. We need to update the treeview also starting
@@ -447,7 +447,7 @@ void CMyTreeView::RenameItem(HTREEITEM hItem,TCHAR *szFullFileName)
 	HRESULT		hr;
 	BOOL		res;
 
-	if (hItem==NULL)
+	if (!hItem)
 		return;
 
 	tvItem.mask=TVIF_PARAM;
@@ -494,7 +494,7 @@ void CMyTreeView::UpdateChildren(HTREEITEM hParent,LPITEMIDLIST pidlParent)
 
 	hChild=TreeView_GetChild(m_hTreeView,hParent);
 
-	if (hChild!=NULL)
+	if (hChild)
 	{
 		tvItem.mask=TVIF_PARAM;
 		tvItem.hItem=hChild;
@@ -506,18 +506,18 @@ void CMyTreeView::UpdateChildren(HTREEITEM hParent,LPITEMIDLIST pidlParent)
 
 			UpdateChildren(hChild,pidl);
 
-			while((hChild=TreeView_GetNextItem(m_hTreeView,hChild,TVGN_NEXT))!=NULL)
+			hChild=TreeView_GetNextItem(m_hTreeView,hChild,TVGN_NEXT);
+			while (hChild)
 			{
 				tvItem.mask=TVIF_PARAM;
 				tvItem.hItem=hChild;
 				bRes=TreeView_GetItem(m_hTreeView,&tvItem);
-
 				if (bRes)
 				{
 					pidl=UpdateItemInfo(pidlParent,(int)tvItem.lParam);
-
 					UpdateChildren(hChild,pidl);
 				}
+				hChild=TreeView_GetNextItem(m_hTreeView,hChild,TVGN_NEXT);
 			}
 		}
 	}
@@ -543,7 +543,7 @@ void CMyTreeView::RemoveItem(TCHAR *szFullFileName)
 
 	hItem=LocateDeletedItem(szFullFileName);
 
-	if (hItem!=NULL)
+	if (hItem)
 	{
 		RemoveItem(hItem);
 	}
@@ -566,7 +566,7 @@ void CMyTreeView::UpdateParent(TCHAR *szParent)
 
 void CMyTreeView::UpdateParent(HTREEITEM hParent)
 {
-	if (hParent!=NULL)
+	if (hParent)
 	{
 		TVITEM tvItem;
 		SFGAOF Attributes=SFGAO_HASSUBFOLDER;

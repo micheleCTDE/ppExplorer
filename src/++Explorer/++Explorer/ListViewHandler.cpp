@@ -548,8 +548,6 @@ bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 	TCHAR			CurrentDirectory[MAX_PATH];
 	TCHAR			OldName[MAX_PATH];
 	TCHAR			szTemp[128];
-	TCHAR			szError[256];
-	TCHAR			szTitle[256];
 	DWORD			dwAttributes;
 	bool			bRet;
 
@@ -559,7 +557,7 @@ bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 	m_bListViewRenaming=FALSE;
 
 	/* Did the user cancel the editing? */
-	if (pItem->pszText==NULL)
+	if (!pItem->pszText)
 		return FALSE;
 
 	/* Handle drive label rename. Do not need to check for invalid characters 
@@ -635,23 +633,11 @@ bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 
 	See: http://msdn.microsoft.com/en-us/library/aa365247.aspx
 	*/
-	if (StrChr(pItem->pszText,'\\')!=NULL ||
-		StrChr(pItem->pszText,'/')!=NULL ||
-		StrChr(pItem->pszText,':')!=NULL ||
-		StrChr(pItem->pszText,'*')!=NULL ||
-		StrChr(pItem->pszText,'?')!=NULL ||
-		StrChr(pItem->pszText,'"')!=NULL ||
-		StrChr(pItem->pszText,'<')!=NULL ||
-		StrChr(pItem->pszText,'>')!=NULL ||
-		StrChr(pItem->pszText,'|')!=NULL)
+	if (StrChr(pItem->pszText,'\\') || StrChr(pItem->pszText,'/') || StrChr(pItem->pszText,':') ||
+	  	StrChr(pItem->pszText,'*')  || StrChr(pItem->pszText,'?') || StrChr(pItem->pszText,'"') ||
+		  StrChr(pItem->pszText,'<')  || StrChr(pItem->pszText,'>') || StrChr(pItem->pszText,'|'))
 	{
-		LoadString(g_hLanguageModule,IDS_ERR_FILENAMEINVALID,
-			szError,SIZEOF_ARRAY(szError));
-		LoadString(g_hLanguageModule,IDS_ERR_FILENAMEINVALID_MSGTITLE,
-			szTitle,SIZEOF_ARRAY(szTitle));
-
-		MessageBox(m_hContainer,szError,szTitle,MB_ICONERROR);
-
+		MessageBox(m_hContainer,_T("A filename cannot contain the following characters:\\n \\t \\ / : * ? \" < > |"),_T("Invalid filename"),MB_ICONERROR);
 		return 0;
 	}
 
@@ -941,7 +927,7 @@ HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType
 	pidl's of the dragged items. */
 	pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 
-	while((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
+	while ((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
 	{
 		ItemList.push_back(m_pActiveShellBrowser->QueryItemRelativeIdl(iItem));
 
@@ -1151,7 +1137,7 @@ void Explorerplusplus::OnListViewShowFileProperties(void)
 
 		iItem=-1;
 
-		while((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
+		while ((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
 		{
 			ppidl[i]=m_pActiveShellBrowser->QueryItemRelativeIdl(iItem);
 
@@ -1181,7 +1167,7 @@ void Explorerplusplus::OnListViewCopyItemPath(void)
 	std::wstring strItemPaths;
 	int iItem=-1;
 
-	while((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
+	while ((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
 	{
 		TCHAR szFullFilename[MAX_PATH];
 		m_pActiveShellBrowser->QueryFullItemName(iItem,szFullFilename);
@@ -1202,7 +1188,7 @@ void Explorerplusplus::OnListViewCopyUniversalPaths(void)
 	std::wstring strUniversalPaths;
 	int iItem=-1;
 
-	while((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
+	while ((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
 	{
 		TCHAR szFullFilename[MAX_PATH];
 		m_pActiveShellBrowser->QueryFullItemName(iItem,szFullFilename);
@@ -1324,16 +1310,13 @@ void Explorerplusplus::OnDropFile(const std::list<std::wstring> &PastedFileList,
 void Explorerplusplus::BuildListViewFileSelectionList(HWND hListView,
 	std::list<std::wstring> *pFileSelectionList)
 {
-	if (pFileSelectionList==NULL)
-	{
+	if (!pFileSelectionList)
 		return;
-	}
 
 	std::list<std::wstring> FileSelectionList;
 	int iItem=-1;
 
-	while((iItem=ListView_GetNextItem(hListView,
-		iItem,LVNI_SELECTED))!=-1)
+	while ((iItem=ListView_GetNextItem(hListView,iItem,LVNI_SELECTED))!=-1)
 	{
 		TCHAR szFullFileName[MAX_PATH];
 

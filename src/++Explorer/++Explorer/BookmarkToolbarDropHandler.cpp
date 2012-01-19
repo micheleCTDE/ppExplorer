@@ -74,7 +74,7 @@ DWORD grfKeyStat,POINTL pt,DWORD *pdwEffect)
 
 		pdf=(DROPFILES *)GlobalLock(stg.hGlobal);
 
-		if (pdf!=NULL)
+		if (pdf)
 		{
 			/* Request a count of the number of files that have been dropped. */
 			nDroppedFiles=DragQueryFile((HDROP)pdf,0xFFFFFFFF,NULL,NULL);
@@ -220,7 +220,7 @@ DWORD grfKeyState,POINTL pt,DWORD *pdwEffect)
 
 		pdf=(DROPFILES *)GlobalLock(stg.hGlobal);
 
-		if (pdf!=NULL)
+		if (pdf)
 		{
 			/* Request a count of the number of files that have been dropped. */
 			nDroppedFiles=DragQueryFile((HDROP)pdf,0xFFFFFFFF,NULL,NULL);

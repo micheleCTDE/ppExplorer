@@ -282,11 +282,11 @@ HRESULT CContextMenuManager::HandleMenuMessage(UINT uMsg,WPARAM wParam,
 			if (uItemID>=MenuHandler.uStartID &&
 				uItemID<MenuHandler.uEndID)
 			{
-				if (MenuHandler.pContextMenu3!=NULL)
+				if (MenuHandler.pContextMenu3)
 				{
 					hr=MenuHandler.pContextMenu3->HandleMenuMsg2(uMsg,wParam,lParam,&lRes);
 				}
-				else if (MenuHandler.pContextMenu2!=NULL && !bContextMenu3Required)
+				else if (MenuHandler.pContextMenu2 && !bContextMenu3Required)
 				{
 					hr=MenuHandler.pContextMenu2->HandleMenuMsg(uMsg,wParam,lParam);
 				}

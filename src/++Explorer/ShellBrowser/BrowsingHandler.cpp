@@ -365,10 +365,10 @@ int CShellBrowser::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 			EnumFlags=SHCONTF_FOLDERS|SHCONTF_NONFOLDERS|SHCONTF_INCLUDEHIDDEN;
 			hr=pShellFolder->EnumObjects(m_hOwner,EnumFlags,&pEnumIDList);
 
-			if (SUCCEEDED(hr) && pEnumIDList!=NULL)
+			if (SUCCEEDED(hr) && pEnumIDList)
 			{
 				uFetched=1;
-				while(pEnumIDList->Next(1,&rgelt,&uFetched)==S_OK && (uFetched==1))
+				while (pEnumIDList->Next(1,&rgelt,&uFetched)==S_OK && (uFetched==1))
 				{
 					ULONG uAttributes=SFGAO_FOLDER;
 
@@ -474,7 +474,7 @@ LPITEMIDLIST pidlRelative,TCHAR *szFileName)
 
 		InitializeItemMap(PrevSize,m_iCurrentAllocation);
 
-		if (m_pwfdFiles==NULL || m_pExtraItemInfo==NULL)
+		if (!m_pwfdFiles || !m_pExtraItemInfo)
 			return E_OUTOFMEMORY;
 	}
 

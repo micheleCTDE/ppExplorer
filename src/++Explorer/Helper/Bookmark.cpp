@@ -175,7 +175,7 @@ void CBookmark::CreateNewBookmark(void *pParentHandle,Bookmark_t *pFolder)
 
 	pNewBookmark->Parent=(void *)pbiParent;
 
-	if (pbiParent->FirstChild==NULL)
+	if (!pbiParent->FirstChild)
 	{
 		pbiParent->FirstChild=pNewBookmark;
 		pNewBookmark->PreviousSibling=NULL;
@@ -184,7 +184,7 @@ void CBookmark::CreateNewBookmark(void *pParentHandle,Bookmark_t *pFolder)
 	{
 		pChild=(BookmarkInternal_t *)pbiParent->FirstChild;
 
-		while(pChild->NextSibling!=NULL)
+		while (pChild->NextSibling)
 		{
 			pChild=(BookmarkInternal_t *)pChild->NextSibling;
 		}
@@ -196,53 +196,40 @@ void CBookmark::CreateNewBookmark(void *pParentHandle,Bookmark_t *pFolder)
 
 void CBookmark::DeleteBookmark(void *pBookmarkHandle)
 {
-	BookmarkInternal_t	*pbiBookmark=NULL;
-	BookmarkInternal_t	*pChild=NULL;
-	BookmarkInternal_t  *pSibling=NULL;
+	BookmarkInternal_t *pChild=NULL;
+	BookmarkInternal_t *pSibling=NULL;
 
-	pbiBookmark=(BookmarkInternal_t *)pBookmarkHandle;
+	BookmarkInternal_t *pbiBookmark=(BookmarkInternal_t*)pBookmarkHandle;
 
-	/* If this is a bookmark, it can just be deleted.
-	If it is a folder, all its children will need
-	to be deleted as well. */
+	// If this is a bookmark, it can just be deleted. If it is a folder, all its children will need to be deleted as well
 	if (pbiBookmark->Type==BOOKMARK_TYPE_FOLDER)
 	{
 		pChild=(BookmarkInternal_t *)pbiBookmark->FirstChild;
 
 		/* A bookmark folder may be empty. We need to check pChild as well,
 		otherwise ++E would crash. Also previous delete logic was incorrect */
-		while(pChild!=NULL)
+		while (pChild)
 		{
-			pSibling=(BookmarkInternal_t *)pChild->NextSibling;
-
-			DeleteBookmark((void *)pChild);
-
+			pSibling=(BookmarkInternal_t*)pChild->NextSibling;
+			DeleteBookmark((void*)pChild);
 			pChild=pSibling;
 		}
 	}
 
-	/* Now, remap the pointers for the parent
-	item. The previous sibling (if any) will
-	will have it's next pointer remapped
-	to the next sibling from the current
-	item (if any). */
-	if (pbiBookmark->PreviousSibling==NULL)
+	/* Now, remap the pointers for the parent item. The previous sibling (if any) will
+	will have it's next pointer remapped to the next sibling from the current item (if any). */
+	if (!pbiBookmark->PreviousSibling)
 	{
 		((BookmarkInternal_t *)pbiBookmark->Parent)->FirstChild=pbiBookmark->NextSibling;
-
-		/* If there is a next sibling, set its previous pointer. */
-		if (pbiBookmark->NextSibling!=NULL)
+		if (pbiBookmark->NextSibling)
 			((BookmarkInternal_t *)pbiBookmark->NextSibling)->PreviousSibling=NULL;
 	}
 	else
 	{
 		((BookmarkInternal_t *)pbiBookmark->PreviousSibling)->NextSibling=pbiBookmark->NextSibling;
-
-		/* If there is a next sibling, set its previous pointer. */
-		if (pbiBookmark->NextSibling!=NULL)
+		if (pbiBookmark->NextSibling)
 			((BookmarkInternal_t *)pbiBookmark->NextSibling)->PreviousSibling=pbiBookmark->PreviousSibling;
 	}
-
 	free(pbiBookmark);
 }
 

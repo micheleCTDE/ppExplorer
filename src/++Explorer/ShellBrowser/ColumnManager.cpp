@@ -285,7 +285,7 @@ void CShellBrowser::SetTotalSizeColumnData(int iItem,int iColumn,BOOL bTotalSize
 			SHFILEINFO shfi;
 			SHGetFileInfo(szItem,0,&shfi,sizeof(shfi),SHGFI_TYPENAME);
 			// GetDiskFreeSpaceEx is slow for floppy drives, so ignore drives of type: *-Inch Floppy Disk.
-			if (StrStrI(shfi.szTypeName,_T("Inch Floppy Disk"))==NULL)
+			if (!StrStrI(shfi.szTypeName,_T("Inch Floppy Disk")))
 			{
 				ULARGE_INTEGER nTotalBytes;
 				ULARGE_INTEGER nFreeBytes;
