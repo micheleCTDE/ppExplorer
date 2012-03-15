@@ -20,11 +20,11 @@ protected:
 	BOOL	OnInitDialog();
 	BOOL	OnCommand(WPARAM wParam,LPARAM lParam);
 	BOOL	OnDestroy();
+	BOOL  OnNotify(NMHDR *pnmhdr);
 	void	ApplyStandardTarget(const std::wstring &strTarget,const std::wstring &strFilename,int iFileIndex,std::wstring &strOutput);
 	void	OnApply();
 	void  OnPatternChange();
 	void	SaveState();
-	void  SetPatternTypeControls();
 
 	// CDialogSettings members
 	void SaveExtraRegistrySettings(HKEY hKey);

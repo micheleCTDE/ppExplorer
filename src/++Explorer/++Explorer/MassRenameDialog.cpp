@@ -145,8 +145,6 @@ BOOL CMassRenameDialog::OnInitDialog()
 	else
 		m_ACBMatch.SetFocusOnControl();
 
-	SetPatternTypeControls();
-
 	AddResizableControl(CResizableControl(IDC_MRD_GROUPBOX,RBIT_RESIZE|RBIT_RX));
 	AddResizableControl(CResizableControl(IDC_MRD_STANDARD_TARGET,RBIT_RESIZE|RBIT_RX));
 	AddResizableControl(CResizableControl(IDC_MRD_CLEAR_STANDARD,RBIT_MOVE|RBIT_MX));
@@ -167,8 +165,29 @@ BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 {
 	if (HIWORD(wParam))
 	{
-		if (HIWORD(wParam)==CBN_EDITCHANGE)
-			OnPatternChange();
+		switch (HIWORD(wParam))
+		{
+//			case CBN_EDITCHANGE:
+			case CBN_SETFOCUS:
+				switch (LOWORD(wParam))
+				{
+					case IDC_MRD_STANDARD_TARGET:
+						m_iPatternType=MRD_STANDARD;
+						CheckDlgButton(m_hDlg,IDC_MRD_RB_STANDARD,BST_CHECKED);
+						CheckDlgButton(m_hDlg,IDC_MRD_RB_REGEX,BST_UNCHECKED);
+						OnPatternChange();
+					break;
+
+					case IDC_MRD_REGEX_MATCH:
+					case IDC_MRD_REGEX_REPLACE:
+						m_iPatternType=MRD_REGEX;
+						CheckDlgButton(m_hDlg,IDC_MRD_RB_STANDARD,BST_UNCHECKED);
+						CheckDlgButton(m_hDlg,IDC_MRD_RB_REGEX,BST_CHECKED);
+						OnPatternChange();
+					break;
+				}
+			break;
+		}
 	}
 	else
 	{
@@ -218,7 +237,10 @@ BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 
 			case IDC_MRD_RB_STANDARD:
 			case IDC_MRD_RB_REGEX:
-				SetPatternTypeControls();
+				if (GetDlgButtonStatus(m_hDlg,IDC_MRD_RB_STANDARD))
+					m_iPatternType=MRD_STANDARD;
+				else
+					m_iPatternType=MRD_REGEX;
 				OnPatternChange();
 			break;
 
@@ -250,6 +272,35 @@ BOOL CMassRenameDialog::OnDestroy()
 	return 0;
 }
 
+BOOL CMassRenameDialog::OnNotify(NMHDR *pnmhdr)
+{
+	switch (pnmhdr->code)
+	{
+		case CBEN_BEGINEDIT:
+		{
+			switch (pnmhdr->idFrom)
+			{
+				case IDC_MRD_STANDARD_TARGET:
+					m_iPatternType=MRD_STANDARD;
+					CheckDlgButton(m_hDlg,IDC_MRD_RB_STANDARD,BST_CHECKED);
+					CheckDlgButton(m_hDlg,IDC_MRD_RB_REGEX,BST_UNCHECKED);
+					OnPatternChange();
+				break;
+
+				case IDC_MRD_REGEX_MATCH:
+				case IDC_MRD_REGEX_REPLACE:
+					m_iPatternType=MRD_REGEX;
+					CheckDlgButton(m_hDlg,IDC_MRD_RB_STANDARD,BST_UNCHECKED);
+					CheckDlgButton(m_hDlg,IDC_MRD_RB_REGEX,BST_CHECKED);
+					OnPatternChange();
+				break;
+			}
+		}
+		break;
+	}
+	return 0;
+}
+	
 void CMassRenameDialog::OnApply()
 {
 	// Save search patterns
@@ -372,36 +423,6 @@ void CMassRenameDialog::ApplyStandardTarget(const std::wstring &strTarget, const
 		strOutput.replace(iPos,2,szBaseName);
 	while ((iPos=strOutput.find(_T("/E")))!=std::wstring::npos)
 		strOutput.replace(iPos,2,pExt);
-}
-
-void CMassRenameDialog::SetPatternTypeControls()
-{
-	if (GetDlgButtonStatus(m_hDlg,IDC_MRD_RB_STANDARD))
-	{
-		m_iPatternType=MRD_STANDARD;
-		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_STANDARD_TARGET),true);
-		m_ACBStandard.EnableGUIControl(true);
-		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_STANDARD),true);
-		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_REGEX_MATCH),false);
-		m_ACBMatch.EnableGUIControl(false);
-		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_MATCH),false);
-		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_REGEX_REPLACE),false);
-		m_ACBReplace.EnableGUIControl(false);
-		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_REPLACE),false);
-	}
-	else
-	{
-		m_iPatternType=MRD_REGEX;
-		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_STANDARD_TARGET),false);
-		m_ACBStandard.EnableGUIControl(false);
-		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_STANDARD),false);
-		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_REGEX_MATCH),true);
-		m_ACBMatch.EnableGUIControl(true);
-		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_MATCH),true);
-		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_LABEL_REGEX_REPLACE),true);
-		m_ACBReplace.EnableGUIControl(true);
-		EnableWindow(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_REPLACE),true);
-	}
 }
 
 void CMassRenameDialog::OnPatternChange()

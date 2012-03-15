@@ -73,7 +73,7 @@ private:
 	LRESULT						OnSetCursor(void);
 
 	void							AddDrive(TCHAR *szDrive);
-	HTREEITEM					AddRoot(void);
+	void							AddRoot(void);
 	void							AddItem(TCHAR *szFullFileName);
 	void							AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName);
 	LRESULT CALLBACK	OnDeviceChange(WPARAM wParam,LPARAM lParam);

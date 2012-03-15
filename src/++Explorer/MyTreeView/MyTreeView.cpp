@@ -191,34 +191,23 @@ LRESULT CMyTreeView::OnSetCursor(void)
 	return FALSE;
 }
 
-HTREEITEM CMyTreeView::AddRoot(void)
+void CMyTreeView::AddRoot(void)
 {
-	IShellFolder	*pDesktopFolder=NULL;
-	LPITEMIDLIST	pidl=NULL;
-	TCHAR			szDesktopParsingPath[MAX_PATH];
-	TCHAR			szDesktopDisplayName[MAX_PATH];
-	SHFILEINFO		shfi;
-	HRESULT			hr;
-	TVINSERTSTRUCT	tvis;
-	TVITEMEX		tvItem;
-	HTREEITEM		hDesktop=NULL;
-	int				iItemId;
-
 	TreeView_DeleteAllItems(m_hTreeView);
-
-	hr=SHGetFolderLocation(NULL,CSIDL_DESKTOP,NULL,0,&pidl);
-
-	if (SUCCEEDED(hr))
+	LPITEMIDLIST pidl;
+	if (SUCCEEDED(SHGetFolderLocation(NULL,CSIDL_DESKTOP,NULL,0,&pidl)))
 	{
+		TCHAR szDesktopParsingPath[MAX_PATH], szDesktopDisplayName[MAX_PATH];
 		GetVirtualFolderParsingPath(CSIDL_DESKTOP,szDesktopParsingPath);
 		GetDisplayName(szDesktopParsingPath,szDesktopDisplayName,SHGDN_INFOLDER);
-
+		SHFILEINFO shfi;
 		SHGetFileInfo((LPTSTR)pidl,NULL,&shfi,NULL,SHGFI_PIDL|SHGFI_SYSICONINDEX);
 
-		iItemId=GenerateUniqueItemId();
+		int iItemId=GenerateUniqueItemId();
 		m_pItemInfo[iItemId].pidl=ILClone(pidl);
 		m_uItemMap[iItemId]=1;
 
+		TVITEMEX tvItem;
 		tvItem.mask=TVIF_TEXT|TVIF_IMAGE|TVIF_CHILDREN|TVIF_SELECTEDIMAGE|TVIF_PARAM;
 		tvItem.pszText=szDesktopDisplayName;
 		tvItem.cchTextMax=lstrlen(szDesktopDisplayName);
@@ -227,15 +216,16 @@ HTREEITEM CMyTreeView::AddRoot(void)
 		tvItem.cChildren=1;
 		tvItem.lParam=(LPARAM)iItemId;
 
+		TVINSERTSTRUCT tvis;
 		tvis.hParent=NULL;
 		tvis.hInsertAfter=TVI_LAST;
 		tvis.itemex=tvItem;
 
-		hDesktop=TreeView_InsertItem(m_hTreeView,&tvis);
+		HTREEITEM hDesktop=TreeView_InsertItem(m_hTreeView,&tvis);
 		if (hDesktop)
 		{
-			hr=SHGetDesktopFolder(&pDesktopFolder);
-			if (SUCCEEDED(hr))
+			IShellFolder *pDesktopFolder;
+			if (SUCCEEDED(SHGetDesktopFolder(&pDesktopFolder)))
 			{
 				AddDirectoryInternal(pDesktopFolder,pidl,hDesktop);
 				SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_EXPAND,(LPARAM)hDesktop);
@@ -244,7 +234,6 @@ HTREEITEM CMyTreeView::AddRoot(void)
 		}
 		CoTaskMemFree(pidl);
 	}
-	return hDesktop;
 }
 
 
@@ -518,8 +507,7 @@ void CMyTreeView::AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST p
 
 	SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
 
-	EnumFlags=SHCONTF_FOLDERS|SHCONTF_INCLUDEHIDDEN;
-	hr=pShellFolder->EnumObjects(NULL,EnumFlags,&pEnumIDList);
+	hr=pShellFolder->EnumObjects(NULL,SHCONTF_FOLDERS|SHCONTF_INCLUDEHIDDEN,&pEnumIDList);
 
 	std::vector<ItemStore_t> vItems;
 	std::vector<ItemStore_t>::iterator itr;
@@ -546,9 +534,7 @@ void CMyTreeView::AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST p
 
 						bool bSkipItem=false;
 						// Hides $RECYCLE.BIN folder
-						if (lstrcmpi(ItemName,_T("$RECYCLE.BIN"))==0 ||
-							  lstrcmpi(ItemName,_T("RECYCLER"))==0 ||
-							  lstrcmpi(ItemName,_T("RECYCLE BIN"))==0)
+						if (lstrcmpi(ItemName,_T("$RECYCLE.BIN"))==0 || lstrcmpi(ItemName,_T("RECYCLER"))==0 || lstrcmpi(ItemName,_T("RECYCLE BIN"))==0)
 							bSkipItem=true;
 						// Hides "System Volume Information" folder
 						if (lstrcmpi(ItemName,_T("System Volume Information"))==0)
@@ -566,9 +552,7 @@ void CMyTreeView::AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST p
 							/* If this is a virtual directory, we'll post sort the items,
 							otherwise we'll pre-sort. */
 							if (bVirtualFolder)
-							{
 								vItems.push_back(ItemStore);
-							}
 							else
 							{
 								itr=vItems.end();
@@ -576,27 +560,21 @@ void CMyTreeView::AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST p
 								{
 									itr--;
 									while (StrCmpLogicalW(ItemName,itr->ItemName)<0 && itr!=vItems.begin())
-									{
 										itr--;
-									}
 									if (itr!=vItems.begin() || StrCmpLogicalW(ItemName,itr->ItemName)>0)
 										itr++;
 								}
 
 								vItems.insert(itr,ItemStore);
 							}
-
 							CoTaskMemFree(pidlComplete);
 						}
 					}
 				}
 			}
-
 			CoTaskMemFree(rgelt);
 		}
-
 		pEnumIDList->Release();
-
 		if (vItems.size()>0)
 		{
 			for (itr=vItems.begin(); itr!=vItems.end(); itr++)
@@ -1425,8 +1403,7 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 
 		case DBT_DEVICEQUERYREMOVE:
 			{
-				/* The system is looking for permission to remove
-				a drive. Stop monitoring the drive. */
+				// The system is looking for permission to remove a drive. Stop monitoring the drive
 				DEV_BROADCAST_HDR *dbh=NULL;
 				DEV_BROADCAST_HANDLE *pdbHandle=NULL;
 				std::list<DriveEvent_t>::iterator	itr;
