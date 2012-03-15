@@ -743,9 +743,7 @@ void Explorerplusplus::OnListViewRClick(HWND hParent,POINT *pCursorPos)
 
 	SetForegroundWindow(m_hContainer);
 
-	if ((GetKeyState(VK_SHIFT) & 0x80) &&
-		!(GetKeyState(VK_CONTROL) & 0x80) &&
-		!(GetKeyState(VK_MENU) & 0x80))
+	if ((GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
 	{
 		LVHITTESTINFO lvhti;
 
@@ -755,8 +753,7 @@ void Explorerplusplus::OnListViewRClick(HWND hParent,POINT *pCursorPos)
 
 		if (!(lvhti.flags & LVHT_NOWHERE) && lvhti.iItem!=-1)
 		{
-			if (ListView_GetItemState(m_hActiveListView,lvhti.iItem,LVIS_SELECTED) !=
-				LVIS_SELECTED)
+			if (!NListView::IsItemSelected(m_hActiveListView,lvhti.iItem))
 			{
 				NListView::SelectAllItems(m_hActiveListView,false);
 				NListView::SelectItem(m_hActiveListView,lvhti.iItem,true);
@@ -765,13 +762,9 @@ void Explorerplusplus::OnListViewRClick(HWND hParent,POINT *pCursorPos)
 	}
 
 	if (ListView_GetSelectedCount(m_hActiveListView)==0)
-	{
 		OnListViewBackgroundRClick(pCursorPos);
-	}
 	else
-	{
 		OnListViewItemRClick(pCursorPos);
-	}
 }
 
 void Explorerplusplus::OnListViewBackgroundRClick(POINT *pCursorPos)

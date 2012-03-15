@@ -13,6 +13,7 @@ namespace NListView
 
 	// Inline functions
 	void	FocusItem(HWND hListView,int iItem,bool bFocus);
+	bool	IsItemSelected(HWND hListView,int iItem);
 	void	SelectAllItems(HWND hListView,bool bSelect);
 	void	SelectItem(HWND hListView,int iItem,bool bSelect);
 }
@@ -22,6 +23,11 @@ namespace NListView
 inline void NListView::FocusItem(HWND hListView,int iItem,bool bFocus)
 {
 	ListView_SetItemState(hListView,iItem,(bFocus ? LVIS_FOCUSED : 0),LVIS_FOCUSED);
+}
+
+inline bool	NListView::IsItemSelected(HWND hListView,int iItem)
+{
+	return (ListView_GetItemState(hListView,iItem,LVIS_SELECTED)==LVIS_SELECTED);
 }
 
 inline void NListView::SelectItem(HWND hListView,int iItem,bool bSelect)

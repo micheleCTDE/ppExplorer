@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "++Explorer.h"
 #include "../Helper/Helper.h"
+#include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
 
@@ -643,11 +644,10 @@ void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int 
 
 				for (int i=0; i<nItems; i++)
 				{
-					if (ListView_GetItemState(m_hActiveListView,i,LVIS_SELECTED)==LVIS_SELECTED)
+					if (NListView::IsItemSelected(m_hActiveListView,i))
 					{
 						TCHAR szFullItemName[MAX_PATH];
 						m_pActiveShellBrowser->QueryFullItemName(i,szFullItemName);
-						
 						CheckBufferAndCopy(szDestBuf,iDestBufLgh,iCurrentPos,szFullItemName);
 					}
 				}
@@ -665,7 +665,7 @@ void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int 
 
 				for (int i=0; i<nItems; i++)
 				{
-					if (ListView_GetItemState(m_hActiveListView,i,LVIS_SELECTED)!=LVIS_SELECTED)
+					if (!NListView::IsItemSelected(m_hActiveListView,i))
 					{
 						TCHAR szFullItemName[MAX_PATH];
 						m_pActiveShellBrowser->QueryFullItemName(i,szFullItemName);

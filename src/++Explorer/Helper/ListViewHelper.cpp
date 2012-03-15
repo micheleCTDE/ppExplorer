@@ -10,7 +10,7 @@ int NListView::InvertSelection(HWND hListView)
 	int nSelected=0;
 	for (int i=0; i<nTotalItems; i++)
 	{
-		if (ListView_GetItemState(hListView,i,LVIS_SELECTED)==LVIS_SELECTED)
+		if (NListView::IsItemSelected(hListView,i))
 			SelectItem(hListView,i,false);
 		else
 		{

@@ -310,12 +310,11 @@ void CShellBrowser::ModifyItemInternal(TCHAR *FileName)
 
 		m_ulTotalDirSize.QuadPart -= ulFileSize.QuadPart;
 
-		if (ListView_GetItemState(m_hListView,iItem,LVIS_SELECTED)==LVIS_SELECTED)
+		if (NListView::IsItemSelected(m_hListView,iItem))
 		{
 			ulFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
 			ulFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
-
-			m_ulFileSelectionSize.QuadPart -= ulFileSize.QuadPart;
+			m_ulFileSelectionSize.QuadPart-=ulFileSize.QuadPart;
 		}
 
 		StringCchCopy(FullFileName,SIZEOF_ARRAY(FullFileName),m_CurDir);
@@ -330,7 +329,7 @@ void CShellBrowser::ModifyItemInternal(TCHAR *FileName)
 
 			m_ulTotalDirSize.QuadPart+=ulFileSize.QuadPart;
 
-			if (ListView_GetItemState(m_hListView,iItem,LVIS_SELECTED)==LVIS_SELECTED)
+			if (NListView::IsItemSelected(m_hListView,iItem))
 			{
 				ulFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
 				ulFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;

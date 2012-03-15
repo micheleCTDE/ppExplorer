@@ -1263,7 +1263,7 @@ void CShellBrowser::FilterItem(int iItem,int iItemInternal)
 	ulFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
 	ulFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
 	m_ulTotalDirSize.QuadPart-=ulFileSize.QuadPart;
-	if (ListView_GetItemState(m_hListView,iItem,LVIS_SELECTED)==LVIS_SELECTED)
+	if (NListView::IsItemSelected(m_hListView,iItem))
 		m_ulFileSelectionSize.QuadPart-=ulFileSize.QuadPart;
 
 	ListView_DeleteItem(m_hListView,iItem);

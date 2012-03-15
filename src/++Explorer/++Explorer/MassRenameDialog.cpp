@@ -4,6 +4,7 @@
 #include <regex>
 #include <boost/regex.hpp>
 #include "../Helper/Helper.h"
+#include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/RegistrySettings.h"
 #include "../Helper/XMLSettings.h"
@@ -325,6 +326,12 @@ void CMassRenameDialog::OnApply()
 		m_ACBReplace.AddItem(szPattern,0,true);  
 	}
 
+	// If only some items are selected, only rename those ones. Otherwise rename all items.
+	bool bRenameAll=true;
+	int nSelected=ListView_GetSelectedCount(m_hListView);
+	if (nSelected && nSelected!=ListView_GetItemCount(m_hListView))
+		bRenameAll=false;
+
 	std::list<std::wstring>	NewFilenameList;
 	std::list<CFileActionHandler::RenamedItem_t> RenamedItemList;
 	int iItem=0;
@@ -334,7 +341,7 @@ void CMassRenameDialog::OnApply()
 		ListView_GetItemText(m_hListView,iItem,0,szOldName,SIZEOF_ARRAY(szOldName));
 		ListView_GetItemText(m_hListView,iItem,1,szNewName,SIZEOF_ARRAY(szNewName));
 
-		if (lstrcmp(szOldName,szNewName)!=0)
+		if (lstrcmp(szOldName,szNewName)!=0 && (bRenameAll || NListView::IsItemSelected(m_hListView,iItem)))
 		{
 			// Only rename files whose name has been changed
 			TCHAR szFilename[MAX_PATH];

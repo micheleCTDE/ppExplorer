@@ -279,46 +279,32 @@ void CShellBrowser::HandleDragSelection(POINT *ppt)
 
 		m_bOverFolder=FALSE;
 
-		/* Now, if the dragged item is over an item in
-		the listview, test it to see whether or not it
-		is a folder. */
+		// Now, if the dragged item is over an item in the listview, test it to see whether or not it is a folder
 		if (bOverItem)
 		{
 			/* Check for a clash (only if over a folder). */
-			if ((m_pwfdFiles[iInternalIndex].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
-==FILE_ATTRIBUTE_DIRECTORY)
+			if ((m_pwfdFiles[iInternalIndex].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
 			{
 				if (m_bDragging)
 				{
 					std::list<DraggedFile_t>::iterator itr;
-
 					for (itr=m_DraggedFilesList.begin(); itr!=m_DraggedFilesList.end(); itr++)
 					{
 						iItem=LocateFileItemIndex(itr->szFileName);
-
 						if (info.iItem==iItem)
 							bClash=TRUE;
 					}
 				}
 
-				/* The dragged item is over a valid folder
-				(that isn't itself). */
+				// The dragged item is over a valid folder (that isn't itself)
 				if (!bClash)
 				{
-					UINT mask;
-
-					/* Get the original selection state of the item. */
-					mask=ListView_GetItemState(m_hListView,info.iItem,LVIS_SELECTED);
-
-					if ((mask & LVIS_SELECTED)==LVIS_SELECTED)
+					if (NListView::IsItemSelected(m_hListView,info.iItem))
 						m_bDeselectDropFolder=FALSE;
 					else
 						m_bDeselectDropFolder=TRUE;
 
-					/* Select the item. */
-					ListView_SetItemState(m_hListView,info.iItem,
-						LVIS_SELECTED,LVIS_SELECTED);
-
+					ListView_SetItemState(m_hListView,info.iItem,LVIS_SELECTED,LVIS_SELECTED);
 					m_iDropFolder=info.iItem;
 					m_bOverFolder=TRUE;
 				}
