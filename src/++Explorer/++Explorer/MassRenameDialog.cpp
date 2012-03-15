@@ -167,7 +167,10 @@ BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 	{
 		switch (HIWORD(wParam))
 		{
-//			case CBN_EDITCHANGE:
+			case CBN_EDITCHANGE:
+				OnPatternChange();
+			break;
+
 			case CBN_SETFOCUS:
 				switch (LOWORD(wParam))
 				{
