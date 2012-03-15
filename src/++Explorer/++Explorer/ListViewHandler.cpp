@@ -1300,8 +1300,7 @@ void Explorerplusplus::OnDropFile(const std::list<std::wstring> &PastedFileList,
 		m_pActiveShellBrowser->SelectItems(PastedFileList);
 }
 
-void Explorerplusplus::BuildListViewFileSelectionList(HWND hListView,
-	std::list<std::wstring> *pFileSelectionList)
+void Explorerplusplus::BuildListViewFileSelectionList(HWND hListView,std::list<std::wstring> *pFileSelectionList)
 {
 	if (!pFileSelectionList)
 		return;
@@ -1312,16 +1311,11 @@ void Explorerplusplus::BuildListViewFileSelectionList(HWND hListView,
 	while ((iItem=ListView_GetNextItem(hListView,iItem,LVNI_SELECTED))!=-1)
 	{
 		TCHAR szFullFileName[MAX_PATH];
-
-		m_pActiveShellBrowser->QueryFullItemName(iItem,
-			szFullFileName);
-
+		m_pActiveShellBrowser->QueryFullItemName(iItem,szFullFileName);
 		std::wstring stringFileName(szFullFileName);
 		FileSelectionList.push_back(stringFileName);
 	}
-
-	pFileSelectionList->assign(FileSelectionList.begin(),
-		FileSelectionList.end());
+	pFileSelectionList->assign(FileSelectionList.begin(),FileSelectionList.end());
 }
 
 int Explorerplusplus::HighlightSimilarFiles(HWND ListView)

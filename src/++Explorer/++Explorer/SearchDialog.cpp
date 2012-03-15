@@ -901,15 +901,11 @@ void CSearchDialog::OnListRClick()
 
 		if (bRet)
 		{
-			auto itr=m_SearchFilesMap.find(static_cast<int>(lvItem.lParam));
-			
+			auto itr=m_SearchFilesMap.find((int)(lvItem.lParam));
 			if (itr!=m_SearchFilesMap.end())
 			{
-				LPITEMIDLIST pidlFull=NULL;
-
-				HRESULT hr=GetIdlFromParsingName(itr->second.FullFilename.c_str(),&pidlFull);
-
-				if (hr==S_OK)
+				LPITEMIDLIST pidlFull;
+				if (GetIdlFromParsingName(itr->second.FullFilename.c_str(),&pidlFull)==S_OK)
 				{
 					LPITEMIDLIST pidlDirectory=ILClone(pidlFull);
 					ILRemoveLastID(pidlDirectory);
@@ -919,7 +915,6 @@ void CSearchDialog::OnListRClick()
 					while ((iItem=ListView_GetNextItem(m_hListView,iItem,LVNI_SELECTED))!=-1)
 					{
 						auto itr=m_SearchFilesMap.find(iItem);
-			
 						if (itr!=m_SearchFilesMap.end())
 						{
 							GetIdlFromParsingName(itr->second.FullFilename.c_str(),&pidlFull);
@@ -930,11 +925,9 @@ void CSearchDialog::OnListRClick()
 					CFileContextMenuManager fcmm(m_hDlg,pidlDirectory,pidlList);
 
 					DWORD dwCursorPos=GetMessagePos();
-
 					POINT ptCursor;
 					ptCursor.x=GET_X_LPARAM(dwCursorPos);
 					ptCursor.y=GET_Y_LPARAM(dwCursorPos);
-
 					fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,&ptCursor,NULL,FALSE,GetKeyState(VK_SHIFT) & 0x80);
 
 					CoTaskMemFree(pidlDirectory);

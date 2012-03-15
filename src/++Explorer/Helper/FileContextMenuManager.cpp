@@ -18,11 +18,9 @@
 #include "Macros.h"
 
 
-LRESULT CALLBACK ShellMenuHookProcStub(HWND hwnd,UINT Msg,WPARAM wParam,
-	LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
+LRESULT CALLBACK ShellMenuHookProcStub(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
 
-CFileContextMenuManager::CFileContextMenuManager(HWND hwnd,
-	LPITEMIDLIST pidlParent,std::list<LPITEMIDLIST> pidlItemList)
+CFileContextMenuManager::CFileContextMenuManager(HWND hwnd,LPITEMIDLIST pidlParent,std::list<LPITEMIDLIST> pidlItemList)
 {
 	m_pShellContext3=NULL;
 	m_pShellContext2=NULL;
@@ -34,10 +32,8 @@ CFileContextMenuManager::CFileContextMenuManager(HWND hwnd,
 	m_hwnd=hwnd;
 	m_pidlParent=ILClone(pidlParent);
 
-	for each(auto pidl in pidlItemList)
-	{
+	for each (auto pidl in pidlItemList)
 		m_pidlItemList.push_back(ILClone(pidl));
-	}
 
 	m_pActualContext=NULL;
 
@@ -45,17 +41,10 @@ CFileContextMenuManager::CFileContextMenuManager(HWND hwnd,
 	{
 		IShellFolder *pShellParentFolder=NULL;
 		LPCITEMIDLIST pidlRelative=NULL;
-
-		hr=SHBindToParent(pidlParent,IID_IShellFolder,
-			reinterpret_cast<void **>(&pShellParentFolder),
-			&pidlRelative);
-
+		hr=SHBindToParent(pidlParent,IID_IShellFolder,(void**)(&pShellParentFolder),&pidlRelative);
 		if (SUCCEEDED(hr))
 		{
-			hr=pShellParentFolder->GetUIObjectOf(hwnd,1,
-				&pidlRelative,IID_IContextMenu,0,
-				reinterpret_cast<void **>(&pContextMenu));
-
+			hr=pShellParentFolder->GetUIObjectOf(hwnd,1,&pidlRelative,IID_IContextMenu,0,(void**)(&pContextMenu));
 			pShellParentFolder->Release();
 		}
 	}
@@ -67,76 +56,56 @@ CFileContextMenuManager::CFileContextMenuManager(HWND hwnd,
 			hr=SHGetDesktopFolder(&pShellFolder);
 		else
 		{
-			IShellFolder *pDesktopFolder=NULL;
-
+			IShellFolder *pDesktopFolder;
 			SHGetDesktopFolder(&pDesktopFolder);
-			hr=pDesktopFolder->BindToObject(pidlParent,NULL,
-				IID_IShellFolder,reinterpret_cast<void **>(&pShellFolder));
+			hr=pDesktopFolder->BindToObject(pidlParent,NULL,IID_IShellFolder,(void**)(&pShellFolder));
 			pDesktopFolder->Release();
 		}
 
 		if (SUCCEEDED(hr))
 		{
 			std::vector<LPITEMIDLIST> pidlItemVector(pidlItemList.begin(),pidlItemList.end());
-
-			hr=pShellFolder->GetUIObjectOf(hwnd,static_cast<UINT>(pidlItemList.size()),
-				const_cast<LPCITEMIDLIST *>(&pidlItemVector[0]),IID_IContextMenu,
-				0,reinterpret_cast<void **>(&pContextMenu));
-
+			hr=pShellFolder->GetUIObjectOf(hwnd,static_cast<UINT>(pidlItemList.size()),const_cast<LPCITEMIDLIST*>(&pidlItemVector[0]),
+																		 IID_IContextMenu,0,(void**)(&pContextMenu));
 			pShellFolder->Release();
 		}
 	}
 
 	if (SUCCEEDED(hr))
 	{
-		/* First, try to get IContextMenu3, then IContextMenu2, and if neither of these
-		are available, IContextMenu. */
-		hr=pContextMenu->QueryInterface(IID_IContextMenu3,
-			reinterpret_cast<void **>(&m_pShellContext3));
+		// First, try to get IContextMenu3, then IContextMenu2, and if neither of these are available, IContextMenu
+		hr=pContextMenu->QueryInterface(IID_IContextMenu3,(void**)(&m_pShellContext3));
 		m_pActualContext=m_pShellContext3;
 
 		if (FAILED(hr))
 		{
-			hr=pContextMenu->QueryInterface(IID_IContextMenu2,
-				reinterpret_cast<void **>(&m_pShellContext2));
+			hr=pContextMenu->QueryInterface(IID_IContextMenu2,(void**)(&m_pShellContext2));
 			m_pActualContext=m_pShellContext2;
 
 			if (FAILED(hr))
 			{
-				hr=pContextMenu->QueryInterface(IID_IContextMenu,
-					reinterpret_cast<void **>(&m_pShellContext));
+				hr=pContextMenu->QueryInterface(IID_IContextMenu,(void**)(&m_pShellContext));
 				m_pActualContext=m_pShellContext;
 			}
 		}
 	}
 
 	if (pContextMenu)
-	{
 		pContextMenu->Release();
-	}
 }
 
 CFileContextMenuManager::~CFileContextMenuManager()
 {
-	for each(auto pidl in m_pidlItemList)
-	{
+	for each (auto pidl in m_pidlItemList)
 		CoTaskMemFree(pidl);
-	}
 
 	CoTaskMemFree(m_pidlParent);
-
 	if (m_pShellContext3)
-	{
 		m_pShellContext3->Release();
-	}
 	else if (m_pShellContext2)
-	{
 		m_pShellContext2->Release();
-	}
 	else if (m_pShellContext)
-	{
 		m_pShellContext->Release();
-	}
 }
 
 HRESULT CFileContextMenuManager::ShowMenu(IFileContextMenuExternal *pfcme,int iMinID,int iMaxID,
@@ -177,18 +146,11 @@ HRESULT CFileContextMenuManager::ShowMenu(IFileContextMenuExternal *pfcme,int iM
 	// Was a shell menu item selected, or one of the custom entries?
 	if (iCmd>=iMinID && iCmd<=iMaxID)
 	{
-		TCHAR szCmd[64];
-
-		HRESULT hr=m_pActualContext->GetCommandString(iCmd - iMinID,GCS_VERB,
-			NULL,reinterpret_cast<LPSTR>(szCmd),SIZEOF_ARRAY(szCmd));
-
 		BOOL bHandled=FALSE;
-
-		// Pass the menu back to the caller to give it the chance to handle it
+		TCHAR szCmd[64];
+		HRESULT hr=m_pActualContext->GetCommandString(iCmd - iMinID,GCS_VERB,NULL,(LPSTR)(szCmd),SIZEOF_ARRAY(szCmd));
 		if (SUCCEEDED(hr))
-		{
 			bHandled=pfcme->HandleShellMenuItem(m_pidlParent,m_pidlItemList,dwData,szCmd);
-		}
 
 		if (!bHandled)
 		{
