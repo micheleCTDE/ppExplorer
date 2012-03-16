@@ -6,73 +6,76 @@
 
 LRESULT CALLBACK ShellMenuHookProcStub(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
 
-CFileContextMenuManager::CFileContextMenuManager(HWND hwnd,LPITEMIDLIST pidlParent,std::list<LPITEMIDLIST> pidlItemList)
+CFileContextMenuManager::CFileContextMenuManager(HWND hwnd,std::list<CFCMIdlList> idlLists)
 {
 	m_hwnd=hwnd;
 
-	HRESULT hr;
-	IShellFolder *pShellFolder;
-	IContextMenu *pContextMenu=NULL;
-	if (pidlItemList.size()==0)
+	for each (auto listEntry in idlLists)
 	{
-		// Context menu for drive toolbar item
-		LPCITEMIDLIST pidlRelative;
-		hr=SHBindToParent(pidlParent,IID_IShellFolder,(void**)(&pShellFolder),&pidlRelative);
-		if (SUCCEEDED(hr))
+		HRESULT hr;
+		IShellFolder *pShellFolder;
+		IContextMenu *pContextMenu=NULL;
+		if (listEntry.idlItems.size()==0)
 		{
-			hr=pShellFolder->GetUIObjectOf(hwnd,1,&pidlRelative,IID_IContextMenu,0,(void**)(&pContextMenu));
-			pShellFolder->Release();
-		}
-	}
-	else
-	{
-		// Context menu for list of files
-		if (IsDesktop(pidlParent))
-			hr=SHGetDesktopFolder(&pShellFolder);
-		else
-		{
-			IShellFolder *pDesktopFolder;
-			SHGetDesktopFolder(&pDesktopFolder);
-			hr=pDesktopFolder->BindToObject(pidlParent,NULL,IID_IShellFolder,(void**)(&pShellFolder));
-			pDesktopFolder->Release();
-		}
-		if (SUCCEEDED(hr))
-		{
-			std::vector<LPITEMIDLIST> pidlItemVector(pidlItemList.begin(),pidlItemList.end());
-			hr=pShellFolder->GetUIObjectOf(hwnd,(UINT)(pidlItemList.size()),const_cast<LPCITEMIDLIST*>(&pidlItemVector[0]),
-																		 IID_IContextMenu,0,(void**)(&pContextMenu));
-			pShellFolder->Release();
-		}
-	}
-
-	if (SUCCEEDED(hr))
-	{
-		CFCMIdlList idlList;
-		idlList.pCM1=NULL;
-		idlList.pCM2=NULL;
-		idlList.pCM3=NULL;
-		idlList.pContext=NULL;
-		idlList.pidlParent=ILClone(pidlParent);
-		for each (auto pidl in pidlItemList)
-			idlList.idlItems.push_back(ILClone(pidl));
-
-		// First, try to get IContextMenu3, then IContextMenu2, and if neither of these are available, IContextMenu
-		hr=pContextMenu->QueryInterface(IID_IContextMenu3,(void**)(&idlList.pCM3));
-		idlList.pContext=idlList.pCM3;
-		if (FAILED(hr))
-		{
-			hr=pContextMenu->QueryInterface(IID_IContextMenu2,(void**)(&idlList.pCM2));
-			idlList.pContext=idlList.pCM2;
-			if (FAILED(hr))
+			// Context menu for drive toolbar item
+			LPCITEMIDLIST pidlRelative;
+			hr=SHBindToParent(listEntry.idlParent,IID_IShellFolder,(void**)(&pShellFolder),&pidlRelative);
+			if (SUCCEEDED(hr))
 			{
-				hr=pContextMenu->QueryInterface(IID_IContextMenu,(void**)(&idlList.pCM1));
-				idlList.pContext=idlList.pCM1;
+				hr=pShellFolder->GetUIObjectOf(hwnd,1,&pidlRelative,IID_IContextMenu,0,(void**)(&pContextMenu));
+				pShellFolder->Release();
 			}
 		}
-		m_idlLists.push_back(idlList);
+		else
+		{
+			// Context menu for list of files
+			if (IsDesktop(listEntry.idlParent))
+				hr=SHGetDesktopFolder(&pShellFolder);
+			else
+			{
+				IShellFolder *pDesktopFolder;
+				SHGetDesktopFolder(&pDesktopFolder);
+				hr=pDesktopFolder->BindToObject(listEntry.idlParent,NULL,IID_IShellFolder,(void**)(&pShellFolder));
+				pDesktopFolder->Release();
+			}
+			if (SUCCEEDED(hr))
+			{
+				std::vector<LPITEMIDLIST> pidlItemVector(listEntry.idlItems.begin(),listEntry.idlItems.end());
+				hr=pShellFolder->GetUIObjectOf(hwnd,(UINT)(listEntry.idlItems.size()),const_cast<LPCITEMIDLIST*>(&pidlItemVector[0]),
+																			 IID_IContextMenu,0,(void**)(&pContextMenu));
+				pShellFolder->Release();
+			}
+		}
 
-		if (pContextMenu)
-			pContextMenu->Release();
+		if (SUCCEEDED(hr))
+		{
+			CFCMIdlList idlList;
+			idlList.pCM1=NULL;
+			idlList.pCM2=NULL;
+			idlList.pCM3=NULL;
+			idlList.pContext=NULL;
+			idlList.idlParent=ILClone(listEntry.idlParent);
+			for each (auto pidl in listEntry.idlItems)
+				idlList.idlItems.push_back(ILClone(pidl));
+
+			// First, try to get IContextMenu3, then IContextMenu2, and if neither of these are available, IContextMenu
+			hr=pContextMenu->QueryInterface(IID_IContextMenu3,(void**)(&idlList.pCM3));
+			idlList.pContext=idlList.pCM3;
+			if (FAILED(hr))
+			{
+				hr=pContextMenu->QueryInterface(IID_IContextMenu2,(void**)(&idlList.pCM2));
+				idlList.pContext=idlList.pCM2;
+				if (FAILED(hr))
+				{
+					hr=pContextMenu->QueryInterface(IID_IContextMenu,(void**)(&idlList.pCM1));
+					idlList.pContext=idlList.pCM1;
+				}
+			}
+			m_idlLists.push_back(idlList);
+
+			if (pContextMenu)
+				pContextMenu->Release();
+		}
 	}
 }
 
@@ -80,7 +83,7 @@ CFileContextMenuManager::~CFileContextMenuManager()
 {
 	for each (auto list in m_idlLists)
 	{
-		CoTaskMemFree(list.pidlParent);
+		CoTaskMemFree(list.idlParent);
 		list.pContext=NULL;
 		if (list.pCM1)
 			list.pCM1->Release();

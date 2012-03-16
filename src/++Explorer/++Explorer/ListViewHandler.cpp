@@ -842,22 +842,20 @@ void Explorerplusplus::OnListViewItemRClick(POINT *pCursorPos)
 	int nSelected=ListView_GetSelectedCount(m_hActiveListView);
 	if (nSelected>0)
 	{
-		std::list<LPITEMIDLIST> pidlList;
+		CFCMIdlList idlList;
+		idlList.idlParent=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 		int iItem=-1;
 		while ((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
-			pidlList.push_back(m_pActiveShellBrowser->QueryItemRelativeIdl(iItem));
-
-		LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-		CFileContextMenuManager fcmm(m_hActiveListView,pidlDirectory,pidlList);
+			idlList.idlItems.push_back(m_pActiveShellBrowser->QueryItemRelativeIdl(iItem));
+		std::list<CFCMIdlList> idlLists;
+		idlLists.push_back(idlList);
+		CFileContextMenuManager fcmm(m_hActiveListView,idlLists);
 		DWORD dwFrom=FROM_LISTVIEW;
-		fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,pCursorPos,
-									(DWORD_PTR)(&dwFrom),TRUE,GetKeyState(VK_SHIFT)&0x80);
+		fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,pCursorPos,(DWORD_PTR)(&dwFrom),TRUE,GetKeyState(VK_SHIFT)&0x80);
 
-		CoTaskMemFree(pidlDirectory);
-		for each(auto pidl in pidlList)
-		{
-			CoTaskMemFree(pidl);
-		}
+		CoTaskMemFree(idlList.idlParent);
+		for each(auto idl in idlList.idlItems)
+			CoTaskMemFree(idl);
 	}
 }
 

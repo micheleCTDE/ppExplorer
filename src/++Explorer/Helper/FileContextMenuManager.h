@@ -10,7 +10,7 @@
 
 struct CFCMIdlList
 {
-	LPITEMIDLIST  pidlParent;
+	LPITEMIDLIST  idlParent;
 	std::list<LPITEMIDLIST> idlItems;
 	IContextMenu  *pContext;
 	IContextMenu  *pCM1;
@@ -34,7 +34,7 @@ class CFileContextMenuManager
 {
 public:
 
-	 CFileContextMenuManager(HWND hwnd,LPITEMIDLIST pidlParent,std::list<LPITEMIDLIST> pidlItemList);
+	 CFileContextMenuManager(HWND hwnd,std::list<CFCMIdlList> idlLists);
 	~CFileContextMenuManager();
 
 	HRESULT	ShowMenu(IFileContextMenuExternal *pfcme,int iMinID,int iMaxID,POINT *ppt,DWORD_PTR dwData,BOOL bRename,BOOL bExtended);

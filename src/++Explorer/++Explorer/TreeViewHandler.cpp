@@ -142,18 +142,16 @@ void Explorerplusplus::OnTreeViewRightClick(WPARAM wParam,LPARAM lParam)
 
 		if (hParent)
 		{
-			LPITEMIDLIST pidlParent=m_pMyTreeView->BuildPath(hParent);
-			if (pidlParent)
-			{
-				m_bTreeViewOpenInNewTab=FALSE;
-				std::list<LPITEMIDLIST> pidlList;
-				pidlList.push_back(pidlRelative);
-				CFileContextMenuManager fcmm(m_hContainer,pidlParent,pidlList);
-				DWORD dwFrom=FROM_TREEVIEW;
-				fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,ppt,
-											(DWORD_PTR)(&dwFrom),TRUE,GetKeyState(VK_SHIFT) & 0x80);
-				CoTaskMemFree(pidlParent);
-			}
+			m_bTreeViewOpenInNewTab=FALSE;
+			CFCMIdlList idlList;
+			idlList.idlParent=m_pMyTreeView->BuildPath(hParent);
+			idlList.idlItems.push_back(pidlRelative);
+			std::list<CFCMIdlList> idlLists;
+			idlLists.push_back(idlList);
+			CFileContextMenuManager fcmm(m_hContainer,idlLists);
+			DWORD dwFrom=FROM_TREEVIEW;
+			fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,ppt,(DWORD_PTR)(&dwFrom),TRUE,GetKeyState(VK_SHIFT) & 0x80);
+			CoTaskMemFree(idlList.idlParent);
 		}
 		pShellParentFolder->Release();
 	}

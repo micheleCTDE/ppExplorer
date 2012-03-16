@@ -30,7 +30,7 @@ void Explorerplusplus::AddMenuEntries(CFCMIdlList& idlList,DWORD_PTR dwData,HMEN
 		if (idlList.idlItems.size()==1)
 		{
 			SFGAOF FileAttributes=SFGAO_FOLDER;
-			LPITEMIDLIST pidlComplete=ILCombine(idlList.pidlParent,idlList.idlItems.front());
+			LPITEMIDLIST pidlComplete=ILCombine(idlList.idlParent,idlList.idlItems.front());
 			GetItemAttributes(pidlComplete,&FileAttributes);
 			CoTaskMemFree(pidlComplete);
 
@@ -61,12 +61,12 @@ BOOL Explorerplusplus::HandleShellMenuItem(CFCMIdlList& idlList,DWORD_PTR dwData
 		/* If ppidl is NULL, open the item specified by pidlParent in the current listview. 
 		If ppidl is not NULL, open each of the items specified in ppidl. */
 		if (idlList.idlItems.size()==0)
-			OpenItem(idlList.pidlParent,false);
+			OpenItem(idlList.idlParent,false);
 		else
 		{
 			for each (auto pidl in idlList.idlItems)
 			{
-				LPITEMIDLIST pidlComplete=ILCombine(idlList.pidlParent,pidl);
+				LPITEMIDLIST pidlComplete=ILCombine(idlList.idlParent,pidl);
 				OpenItem(pidlComplete,false);
 				CoTaskMemFree(pidlComplete);
 			}
@@ -113,12 +113,12 @@ void Explorerplusplus::HandleCustomMenuItem(CFCMIdlList& idlList,int iCmd)
 				if (idlList.idlItems.size()!=0)
 				{
 					std::vector<LPITEMIDLIST> pidlItemVector(idlList.idlItems.begin(),idlList.idlItems.end());
-					pidlComplete=ILCombine(idlList.pidlParent,pidlItemVector[0]);
+					pidlComplete=ILCombine(idlList.idlParent,pidlItemVector[0]);
 					bOpenInNewTab=false;
 				}
 				else
 				{
-					pidlComplete=ILClone(idlList.pidlParent);
+					pidlComplete=ILClone(idlList.idlParent);
 					bOpenInNewTab=true;
 				}
 

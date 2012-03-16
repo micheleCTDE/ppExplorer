@@ -169,8 +169,11 @@ bool CDrivesToolbar::HandleRClick(LPNMHDR pnmh,LPNMMOUSE pnmm)
 				if (SUCCEEDED(hr))
 				{
 					ClientToScreen(m_hToolbar,&pnmm->pt);
-					std::list<LPITEMIDLIST> pidlItemList;
-					CFileContextMenuManager fcmm(m_hToolbar,pidlItem,pidlItemList);
+					CFCMIdlList idlList;
+					idlList.idlParent=pidlItem;
+					std::list<CFCMIdlList> idlLists;
+					idlLists.push_back(idlList);
+					CFileContextMenuManager fcmm(m_hToolbar,idlLists);
 					DWORD dwFrom=FROM_DRIVEBAR;
 					fcmm.ShowMenu(m_pexpp,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,&pnmm->pt,(DWORD_PTR)(&dwFrom),FALSE,GetKeyState(VK_SHIFT) & 0x80);
 					CoTaskMemFree(pidlItem);
