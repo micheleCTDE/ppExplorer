@@ -20,7 +20,7 @@ bool			IsIdlDirectory(LPITEMIDLIST pidl);
 void			GetVirtualFolderParsingPath(UINT uFolderCSIDL,TCHAR *szParsingPath);
 bool			CompareVirtualFolders(const TCHAR *pDir, const UINT uFolderCSIDL);
 HRESULT		GetVirtualParentPath(LPITEMIDLIST pidlDirectory,LPITEMIDLIST *pidlParent);
-bool			IsNamespaceRoot(LPCITEMIDLIST pidl);
+bool			IsDesktop(LPCITEMIDLIST pidl);
 bool			IsDesktop(TCHAR *szPath);
 bool			IsDesktopSubChild(TCHAR *szFullFileName);
 HRESULT		GetItemInfoTip(const TCHAR *szItemPath,TCHAR *szInfoTip,int cchMax);

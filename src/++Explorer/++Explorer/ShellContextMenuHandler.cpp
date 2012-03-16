@@ -17,8 +17,7 @@
 
 #define MENU_OPEN_IN_NEW_TAB	(MAX_SHELL_MENU_ID + 1)
 
-void Explorerplusplus::AddMenuEntries(LPITEMIDLIST pidlParent,
-						const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,HMENU hMenu)
+void Explorerplusplus::AddMenuEntries(CFCMIdlList& idlList,DWORD_PTR dwData,HMENU hMenu)
 {
 	if (!dwData)
 		return;
@@ -28,10 +27,10 @@ void Explorerplusplus::AddMenuEntries(LPITEMIDLIST pidlParent,
 	bool AddNewTabMenuItem=false;
 	if (dwFrom==FROM_LISTVIEW)
 	{
-		if (pidlItemList.size()==1)
+		if (idlList.idlItems.size()==1)
 		{
 			SFGAOF FileAttributes=SFGAO_FOLDER;
-			LPITEMIDLIST pidlComplete=ILCombine(pidlParent,pidlItemList.front());
+			LPITEMIDLIST pidlComplete=ILCombine(idlList.pidlParent,idlList.idlItems.front());
 			GetItemAttributes(pidlComplete,&FileAttributes);
 			CoTaskMemFree(pidlComplete);
 
@@ -44,18 +43,16 @@ void Explorerplusplus::AddMenuEntries(LPITEMIDLIST pidlParent,
 
 	if (AddNewTabMenuItem)
 	{
-		TCHAR szTemp[64];
-		LoadString(g_hLanguageModule,IDS_GENERAL_OPEN_IN_NEW_TAB,szTemp,SIZEOF_ARRAY(szTemp));
 		MENUITEMINFO mii;
 		mii.cbSize=sizeof(mii);
 		mii.fMask=MIIM_STRING|MIIM_ID;
 		mii.wID=MENU_OPEN_IN_NEW_TAB;
-		mii.dwTypeData=szTemp;
+		mii.dwTypeData=_T("Open in New Tab");
 		InsertMenuItem(hMenu,1,TRUE,&mii);
 	}
 }
 
-BOOL Explorerplusplus::HandleShellMenuItem(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,TCHAR *szCmd)
+BOOL Explorerplusplus::HandleShellMenuItem(CFCMIdlList& idlList,DWORD_PTR dwData,TCHAR *szCmd)
 {
 	DWORD dwFrom=*((DWORD*)(dwData));
 
@@ -63,13 +60,13 @@ BOOL Explorerplusplus::HandleShellMenuItem(LPITEMIDLIST pidlParent,const std::li
 	{
 		/* If ppidl is NULL, open the item specified by pidlParent in the current listview. 
 		If ppidl is not NULL, open each of the items specified in ppidl. */
-		if (pidlItemList.size()==0)
-			OpenItem(pidlParent,false);
+		if (idlList.idlItems.size()==0)
+			OpenItem(idlList.pidlParent,false);
 		else
 		{
-			for each (auto pidl in pidlItemList)
+			for each (auto pidl in idlList.idlItems)
 			{
-				LPITEMIDLIST pidlComplete=ILCombine(pidlParent,pidl);
+				LPITEMIDLIST pidlComplete=ILCombine(idlList.pidlParent,pidl);
 				OpenItem(pidlComplete,false);
 				CoTaskMemFree(pidlComplete);
 			}
@@ -104,8 +101,7 @@ BOOL Explorerplusplus::HandleShellMenuItem(LPITEMIDLIST pidlParent,const std::li
 	return FALSE;
 }
 
-void Explorerplusplus::HandleCustomMenuItem(LPITEMIDLIST pidlParent,
-					const std::list<LPITEMIDLIST> &pidlItemList,int iCmd)
+void Explorerplusplus::HandleCustomMenuItem(CFCMIdlList& idlList,int iCmd)
 {
 	switch(iCmd)
 	{
@@ -114,15 +110,15 @@ void Explorerplusplus::HandleCustomMenuItem(LPITEMIDLIST pidlParent,
 				LPITEMIDLIST pidlComplete;
 				TCHAR szParsingPath[MAX_PATH];
 				bool bOpenInNewTab;
-				if (pidlItemList.size()!=0)
+				if (idlList.idlItems.size()!=0)
 				{
-					std::vector<LPITEMIDLIST> pidlItemVector(pidlItemList.begin(),pidlItemList.end());
-					pidlComplete=ILCombine(pidlParent,pidlItemVector[0]);
+					std::vector<LPITEMIDLIST> pidlItemVector(idlList.idlItems.begin(),idlList.idlItems.end());
+					pidlComplete=ILCombine(idlList.pidlParent,pidlItemVector[0]);
 					bOpenInNewTab=false;
 				}
 				else
 				{
-					pidlComplete=ILClone(pidlParent);
+					pidlComplete=ILClone(idlList.pidlParent);
 					bOpenInNewTab=true;
 				}
 
@@ -135,8 +131,7 @@ void Explorerplusplus::HandleCustomMenuItem(LPITEMIDLIST pidlParent,
 	}
 }
 
-HRESULT Explorerplusplus::ShowMultipleFileProperties(LPITEMIDLIST pidlDirectory,
-LPCITEMIDLIST *ppidl,int nFiles)
+HRESULT Explorerplusplus::ShowMultipleFileProperties(LPITEMIDLIST pidlDirectory,LPCITEMIDLIST *ppidl,int nFiles)
 {
 	return ExecuteActionFromContextMenu(pidlDirectory,ppidl,nFiles,_T("properties"),0);
 }
@@ -171,7 +166,7 @@ HRESULT Explorerplusplus::ExecuteActionFromContextMenu(LPITEMIDLIST pidlDirector
 		hr=SHGetDesktopFolder(&pDesktopFolder);
 		if (SUCCEEDED(hr))
 		{
-			if (IsNamespaceRoot(pidlDirectory))
+			if (IsDesktop(pidlDirectory))
 				hr=pDesktopFolder->GetUIObjectOf(m_hContainer,nFiles,(LPCITEMIDLIST *)ppidl,IID_IContextMenu,0,(LPVOID *)&pContext);
 			else
 			{
@@ -190,7 +185,7 @@ HRESULT Explorerplusplus::ExecuteActionFromContextMenu(LPITEMIDLIST pidlDirector
 
 	if (pContext)
 	{
-		/* Action string MUST be ANSI. */
+		// Action string MUST be ANSI
 		WideCharToMultiByte(CP_ACP,0,szAction,-1,szActionA,SIZEOF_ARRAY(szActionA),NULL,NULL);
 		cmici.cbSize=sizeof(CMINVOKECOMMANDINFO);
 		cmici.fMask=fMask;
@@ -199,29 +194,10 @@ HRESULT Explorerplusplus::ExecuteActionFromContextMenu(LPITEMIDLIST pidlDirector
 		cmici.lpParameters=NULL;
 		cmici.lpDirectory=NULL;
 		cmici.nShow=SW_SHOW;
-
 		hr=pContext->InvokeCommand(&cmici);
-
 		pContext->Release();
 		pContext=NULL;
 	}
 
 	return hr;
-}
-
-HRESULT Explorerplusplus::ProcessShellMenuCommand(IContextMenu *pContextMenu,UINT CmdIDOffset,UINT iStartOffset)
-{
-	if (!pContextMenu)
-		return -1;
-
-	CMINVOKECOMMANDINFO	cmici;
-	cmici.cbSize=sizeof(CMINVOKECOMMANDINFO);
-	cmici.fMask=0;
-	cmici.hwnd=m_hContainer;
-	cmici.lpVerb=(LPCSTR)MAKEWORD(CmdIDOffset - iStartOffset,0);
-	cmici.lpParameters=NULL;
-	cmici.lpDirectory=NULL;
-	cmici.nShow=SW_SHOW;
-
-	return pContextMenu->InvokeCommand(&cmici);
 }

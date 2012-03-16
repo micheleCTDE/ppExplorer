@@ -542,9 +542,9 @@ int CALLBACK CSearchDialog::SortResultsByDateModified(LPARAM lParam1,LPARAM lPar
 	return CompareFileTime(&FileExtraData1.ftLastWriteTime,&FileExtraData2.ftLastWriteTime);
 }
 
-void CSearchDialog::AddMenuEntries(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,HMENU hMenu)
+void CSearchDialog::AddMenuEntries(CFCMIdlList& idlList,DWORD_PTR dwData,HMENU hMenu)
 {
-	LPITEMIDLIST pidlComplete=ILCombine(pidlParent,pidlItemList.front());
+	LPITEMIDLIST pidlComplete=ILCombine(idlList.pidlParent,idlList.idlItems.front());
 	SFGAOF ItemAttributes=SFGAO_FOLDER;
 	GetItemAttributes(pidlComplete,&ItemAttributes);
 	CoTaskMemFree(pidlComplete);
@@ -560,14 +560,13 @@ void CSearchDialog::AddMenuEntries(LPITEMIDLIST pidlParent,const std::list<LPITE
 	InsertMenuItem(hMenu,1,TRUE,&mii);
 }
 
-BOOL CSearchDialog::HandleShellMenuItem(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,
-																				TCHAR *szCmd)
+BOOL CSearchDialog::HandleShellMenuItem(CFCMIdlList& idlList,DWORD_PTR dwData,TCHAR *szCmd)
 {
 	if (StrCmpI(szCmd,_T("open"))==0)
 	{
-		for each(auto pidlItem in pidlItemList)
+		for each(auto pidlItem in idlList.idlItems)
 		{
-			LPITEMIDLIST pidlComplete=ILCombine(pidlParent,pidlItem);
+			LPITEMIDLIST pidlComplete=ILCombine(idlList.pidlParent,pidlItem);
 			m_pexpp->OpenItem(pidlComplete,false);
 			CoTaskMemFree(pidlComplete);
 		}
@@ -576,15 +575,15 @@ BOOL CSearchDialog::HandleShellMenuItem(LPITEMIDLIST pidlParent,const std::list<
 	return FALSE;
 }
 
-void CSearchDialog::HandleCustomMenuItem(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,int iCmd)
+void CSearchDialog::HandleCustomMenuItem(CFCMIdlList& idlList,int iCmd)
 {
 	switch(iCmd)
 	{
 		case MENU_ID_OPEN_FILE_LOCATION:
 		{
-			m_pexpp->BrowseFolder(pidlParent,SBSP_ABSOLUTE,true,true);
+			m_pexpp->BrowseFolder(idlList.pidlParent,SBSP_ABSOLUTE,true,true);
 			TCHAR szFilename[MAX_PATH];
-			LPITEMIDLIST pidlComplete=ILCombine(pidlParent,pidlItemList.front());
+			LPITEMIDLIST pidlComplete=ILCombine(idlList.pidlParent,idlList.idlItems.front());
 			GetDisplayName(pidlComplete,szFilename,SHGDN_INFOLDER|SHGDN_FORPARSING);
 			CoTaskMemFree(pidlComplete);
 			m_pexpp->m_pActiveShellBrowser->SelectFiles(szFilename);

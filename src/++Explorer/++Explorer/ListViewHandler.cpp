@@ -780,7 +780,7 @@ void Explorerplusplus::OnListViewBackgroundRClick(POINT *pCursorPos)
 	IShellFolder *pShellFolder=NULL;
 	HRESULT hr;
 
-	if (IsNamespaceRoot(pidlParent))
+	if (IsDesktop(pidlParent))
 		hr=SHGetDesktopFolder(&pShellFolder);
 	else
 	{

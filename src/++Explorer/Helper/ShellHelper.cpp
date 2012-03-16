@@ -168,7 +168,7 @@ bool CompareVirtualFolders(const TCHAR *pDir, const UINT uFolderCSIDL)
 
 HRESULT GetVirtualParentPath(LPITEMIDLIST pidlDirectory,LPITEMIDLIST *pidlParent)
 {
-	if (IsNamespaceRoot(pidlDirectory))
+	if (IsDesktop(pidlDirectory))
 		*pidlParent=NULL;
 	else
 	{
@@ -178,7 +178,7 @@ HRESULT GetVirtualParentPath(LPITEMIDLIST pidlDirectory,LPITEMIDLIST *pidlParent
 	return S_OK;
 }
 
-bool IsNamespaceRoot(LPCITEMIDLIST pidl)
+bool IsDesktop(LPCITEMIDLIST pidl)
 {
 	bool bNamespaceRoot=false;
 	LPITEMIDLIST pidlDesktop;
@@ -188,6 +188,20 @@ bool IsNamespaceRoot(LPCITEMIDLIST pidl)
 		CoTaskMemFree(pidlDesktop);
 	}
 	return bNamespaceRoot;
+}
+
+bool IsDesktop(TCHAR *szPath)
+{
+	TCHAR szDesktop[MAX_PATH];
+	SHGetFolderPath(NULL,CSIDL_DESKTOP,NULL,SHGFP_TYPE_CURRENT,szDesktop);
+	return (lstrcmp(szPath,szDesktop)==0);
+}
+
+bool IsDesktopSubChild(TCHAR *szFullFileName)
+{
+	TCHAR szDesktop[MAX_PATH];
+	SHGetFolderPath(NULL,CSIDL_DESKTOP,NULL,SHGFP_TYPE_CURRENT,szDesktop);
+	return (wcsncmp(szFullFileName,szDesktop,lstrlen(szDesktop))==0);
 }
 
 bool CheckIdl(LPITEMIDLIST pidl)
@@ -393,7 +407,7 @@ TCHAR *szInfoTip,UINT cchMax)
 
 	if (SUCCEEDED(hr))
 	{
-		if (IsNamespaceRoot(pidlDirectory))
+		if (IsDesktop(pidlDirectory))
 			hr=SHGetDesktopFolder(&pShellFolder);
 		else
 			hr=pDesktopFolder->BindToObject(pidlDirectory,NULL,IID_IShellFolder,(void **)&pShellFolder);
@@ -708,7 +722,7 @@ HRESULT BindToShellFolder(LPCITEMIDLIST pidlDirectory,IShellFolder **pShellFolde
 	HRESULT hr=SHGetDesktopFolder(&pDesktopFolder);
 	if (SUCCEEDED(hr))
 	{
-		if (IsNamespaceRoot(pidlDirectory))
+		if (IsDesktop(pidlDirectory))
 			hr=SHGetDesktopFolder(pShellFolder);
 		else
 			hr=pDesktopFolder->BindToObject(pidlDirectory,NULL,IID_IShellFolder,(LPVOID *)pShellFolder);
@@ -866,12 +880,10 @@ BOOL LoadIUnknownFromCLSID(IN TCHAR *szCLSID, OUT ContextMenuHandler_t *pContext
 	LONG lRes;
 	BOOL bSuccess=FALSE;
 
-	StringCchPrintf(szCLSIDKey,SIZEOF_ARRAY(szCLSIDKey),
-		_T("%s\\%s"),_T("Software\\Classes\\CLSID"),szCLSID);
+	StringCchPrintf(szCLSIDKey,SIZEOF_ARRAY(szCLSIDKey),_T("%s\\%s"),_T("Software\\Classes\\CLSID"),szCLSID);
 
 	/* Open the CLSID key. */
 	lRes=RegOpenKeyEx(HKEY_LOCAL_MACHINE,szCLSIDKey,0,KEY_READ,&hCLSIDKey);
-
 	if (lRes==ERROR_SUCCESS)
 	{
 		lRes=RegOpenKeyEx(hCLSIDKey,_T("InProcServer32"),0,KEY_READ,&hDllKey);
@@ -925,20 +937,6 @@ BOOL LoadIUnknownFromCLSID(IN TCHAR *szCLSID, OUT ContextMenuHandler_t *pContext
 	}
 
 	return bSuccess;
-}
-
-bool IsDesktop(TCHAR *szPath)
-{
-	TCHAR szDesktop[MAX_PATH];
-	SHGetFolderPath(NULL,CSIDL_DESKTOP,NULL,SHGFP_TYPE_CURRENT,szDesktop);
-	return (lstrcmp(szPath,szDesktop)==0);
-}
-
-bool IsDesktopSubChild(TCHAR *szFullFileName)
-{
-	TCHAR szDesktop[MAX_PATH];
-	SHGetFolderPath(NULL,CSIDL_DESKTOP,NULL,SHGFP_TYPE_CURRENT,szDesktop);
-	return (wcsncmp(szFullFileName,szDesktop,lstrlen(szDesktop))==0);
 }
 
 HRESULT GetItemInfoTip(const TCHAR *szItemPath,TCHAR *szInfoTip,int cchMax)

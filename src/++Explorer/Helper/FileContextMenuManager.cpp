@@ -12,7 +12,7 @@ CFileContextMenuManager::CFileContextMenuManager(HWND hwnd,LPITEMIDLIST pidlPare
 
 	HRESULT hr;
 	IShellFolder *pShellFolder;
-	IContextMenu *pContextMenu;
+	IContextMenu *pContextMenu=NULL;
 	if (pidlItemList.size()==0)
 	{
 		// Context menu for drive toolbar item
@@ -27,7 +27,7 @@ CFileContextMenuManager::CFileContextMenuManager(HWND hwnd,LPITEMIDLIST pidlPare
 	else
 	{
 		// Context menu for list of files
-		if (IsNamespaceRoot(pidlParent))
+		if (IsDesktop(pidlParent))
 			hr=SHGetDesktopFolder(&pShellFolder);
 		else
 		{
@@ -111,7 +111,7 @@ HRESULT CFileContextMenuManager::ShowMenu(IFileContextMenuExternal *pfcme,int iM
 	auto idlGroupItr=m_idlLists.begin();
 	idlGroupItr->pContext->QueryContextMenu(hMenu,0,iMinID,iMaxID,uFlags);
 	// Allow the caller to add custom entries to the menu
-	pfcme->AddMenuEntries(idlGroupItr->pidlParent,idlGroupItr->idlItems,dwData,hMenu);
+	pfcme->AddMenuEntries(*idlGroupItr,dwData,hMenu);
 
 	if (idlGroupItr->pCM3 || idlGroupItr->pCM2)
 	{
@@ -132,7 +132,7 @@ HRESULT CFileContextMenuManager::ShowMenu(IFileContextMenuExternal *pfcme,int iM
 		TCHAR szCmd[64];
 		HRESULT hr=idlGroupItr->pContext->GetCommandString(iCmd-iMinID,GCS_VERB,NULL,(LPSTR)(szCmd),SIZEOF_ARRAY(szCmd));
 		if (SUCCEEDED(hr))
-			bHandled=pfcme->HandleShellMenuItem(idlGroupItr->pidlParent,idlGroupItr->idlItems,dwData,szCmd);
+			bHandled=pfcme->HandleShellMenuItem(*idlGroupItr,dwData,szCmd);
 
 		if (!bHandled)
 		{
@@ -150,7 +150,7 @@ HRESULT CFileContextMenuManager::ShowMenu(IFileContextMenuExternal *pfcme,int iM
 	else
 	{
 		// Custom menu entry, so pass back to caller
-		pfcme->HandleCustomMenuItem(idlGroupItr->pidlParent,idlGroupItr->idlItems,iCmd);
+		pfcme->HandleCustomMenuItem(*idlGroupItr,iCmd);
 	}
 
 	DestroyMenu(hMenu);

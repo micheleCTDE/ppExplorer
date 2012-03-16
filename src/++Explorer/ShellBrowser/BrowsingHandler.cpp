@@ -353,7 +353,7 @@ int CShellBrowser::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 
 	if (SUCCEEDED(hr))
 	{
-		if (IsNamespaceRoot(pidlDirectory))
+		if (IsDesktop(pidlDirectory))
 			hr=SHGetDesktopFolder(&pShellFolder);
 		else
 			hr=pDesktopFolder->BindToObject(pidlDirectory,NULL,IID_IShellFolder,(LPVOID *)&pShellFolder);
@@ -389,7 +389,7 @@ int CShellBrowser::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 					/* If we are browsing the desktop folder, do not add the item
 					"::{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}" which is the control panel,
 					since it is already added as "Control panel" */
-					if (!(IsNamespaceRoot(pidlDirectory) && !lstrcmp(str.pOleStr,_T("::{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}"))) )
+					if (!(IsDesktop(pidlDirectory) && !lstrcmp(str.pOleStr,_T("::{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}"))) )
 					{
 						if (SUCCEEDED(hr))
 						{

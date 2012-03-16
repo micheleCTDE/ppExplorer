@@ -8,18 +8,6 @@
 #define CONTEXT_MENU_SUBCLASS_ID		1
 
 
-__interface IFileContextMenuExternal
-{
-	// Allows the caller to add custom entries to the context menu before it is shown
-	virtual void	AddMenuEntries(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,HMENU hMenu);
-
-	// Allows the caller to handle the processing of a shell menu item. Returns TRUE if the item was processed, FALSE otherwise
-	virtual BOOL	HandleShellMenuItem(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,TCHAR *szCmd);
-
-	// Handles the processing for one of the menu	items that was added by the caller
-	virtual void	HandleCustomMenuItem(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,int iCmd);
-};
-
 struct CFCMIdlList
 {
 	LPITEMIDLIST  pidlParent;
@@ -28,6 +16,18 @@ struct CFCMIdlList
 	IContextMenu  *pCM1;
 	IContextMenu2 *pCM2;
 	IContextMenu3 *pCM3;
+};
+
+__interface IFileContextMenuExternal
+{
+	// Allows the caller to add custom entries to the context menu before it is shown
+	virtual void	AddMenuEntries(CFCMIdlList& idlList,DWORD_PTR dwData,HMENU hMenu);
+
+	// Allows the caller to handle the processing of a shell menu item. Returns TRUE if the item was processed, FALSE otherwise
+	virtual BOOL	HandleShellMenuItem(CFCMIdlList& idlList,DWORD_PTR dwData,TCHAR *szCmd);
+
+	// Handles the processing for one of the menu	items that was added by the caller
+	virtual void	HandleCustomMenuItem(CFCMIdlList& idlList,int iCmd);
 };
 
 class CFileContextMenuManager

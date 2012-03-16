@@ -55,9 +55,9 @@ public:
 	void SetSearchDirectory(TCHAR *szSearchDirectory);
 
 	// IFileContextMenuExternal methods (R-Click context menu)
-	void AddMenuEntries(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,HMENU hMenu);
-	BOOL HandleShellMenuItem(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,DWORD_PTR dwData,TCHAR *szCmd);
-	void HandleCustomMenuItem(LPITEMIDLIST pidlParent,const std::list<LPITEMIDLIST> &pidlItemList,int iCmd);
+	void AddMenuEntries(CFCMIdlList& idlList,DWORD_PTR dwData,HMENU hMenu);
+	BOOL HandleShellMenuItem(CFCMIdlList& idlList,DWORD_PTR dwData,TCHAR *szCmd);
+	void HandleCustomMenuItem(CFCMIdlList& idlList,int iCmd);
 
 	// Sorting methods
 	int CALLBACK SortResults(LPARAM lParam1,LPARAM lParam2);

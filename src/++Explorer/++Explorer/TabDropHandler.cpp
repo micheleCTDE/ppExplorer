@@ -198,30 +198,17 @@ void Explorerplusplus::GetSourceFileName(IDataObject *pDataObject)
 	}
 }
 
-/* Determines the drop effect based on the
-location of the source and destination
-directories.
-Note that the first dropped file is taken
-as representative of the rest (meaning that
-if the files come from different drives,
-whether this operation is classed as a copy
-or move is only based on the location of the
-first file). */
+// Determines the drop effect based on the location of the source and destination directories
 BOOL Explorerplusplus::CheckItemLocations(int iTabId)
 {
-	TCHAR			szDestDirectory[MAX_PATH];
-	BOOL			bOnSameDrive=FALSE;
-
-	m_pShellBrowser[iTabId]->QueryCurrentDirectory(SIZEOF_ARRAY(szDestDirectory),
-		szDestDirectory);
-
+	TCHAR	szDestDirectory[MAX_PATH];
+	BOOL bOnSameDrive=FALSE;
+	m_pShellBrowser[iTabId]->QueryCurrentDirectory(SIZEOF_ARRAY(szDestDirectory),szDestDirectory);
 	bOnSameDrive=PathIsSameRoot(szDestDirectory,m_pszSource);
-
 	return bOnSameDrive;
 }
 
-void CALLBACK TabDragTimerProc(HWND hwnd,UINT uMsg,
-UINT_PTR idEvent,DWORD dwTime)
+void CALLBACK TabDragTimerProc(HWND hwnd,UINT uMsg,UINT_PTR idEvent,DWORD dwTime)
 {
 	g_bTabDragTimerElapsed=TRUE;
 }
@@ -229,12 +216,10 @@ UINT_PTR idEvent,DWORD dwTime)
 HRESULT _stdcall Explorerplusplus::DragLeave(void)
 {
 	m_pDropTargetHelper->DragLeave();
-
 	return S_OK;
 }
 
-HRESULT _stdcall Explorerplusplus::Drop(IDataObject *pDataObject,DWORD grfKeyState,
-					POINTL pt,DWORD *pdwEffect)
+HRESULT _stdcall Explorerplusplus::Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL pt,DWORD *pdwEffect)
 {
 	TCHITTESTINFO tchi;
 	TCITEM tcItem;
@@ -252,20 +237,15 @@ HRESULT _stdcall Explorerplusplus::Drop(IDataObject *pDataObject,DWORD grfKeySta
 	{
 		tcItem.mask=TCIF_PARAM;
 		TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
-
-		m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectory(SIZEOF_ARRAY(szDestDirectory),
-			szDestDirectory);
+		m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectory(SIZEOF_ARRAY(szDestDirectory),szDestDirectory);
 	}
 	else
-	{
 		return S_OK;
-	}
 	
 	if (m_bDataAccept)
 	{
 		CDropHandler *pDropHandler=CDropHandler::CreateNew();
-		pDropHandler->Drop(pDataObject,grfKeyState,pt,pdwEffect,m_hTabCtrl,
-						   m_DragType,szDestDirectory,NULL);
+		pDropHandler->Drop(pDataObject,grfKeyState,pt,pdwEffect,m_hTabCtrl, m_DragType,szDestDirectory,NULL);
 		pDropHandler->Release();
 	}
 

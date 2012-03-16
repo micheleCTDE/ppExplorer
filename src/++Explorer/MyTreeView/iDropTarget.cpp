@@ -152,8 +152,7 @@ if the files come from different drives,
 whether this operation is classed as a copy
 or move is only based on the location of the
 first file). */
-BOOL CMyTreeView::CheckItemLocations(IDataObject *pDataObject,HTREEITEM hItem,
-int iDroppedItem)
+BOOL CMyTreeView::CheckItemLocations(IDataObject *pDataObject,HTREEITEM hItem,int iDroppedItem)
 {
 	FORMATETC	ftc;
 	STGMEDIUM	stg;

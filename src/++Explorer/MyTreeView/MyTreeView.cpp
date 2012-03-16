@@ -264,7 +264,7 @@ HRESULT CMyTreeView::AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory)
 
 	if (SUCCEEDED(hr))
 	{
-		if (IsNamespaceRoot(pidlDirectory))
+		if (IsDesktop(pidlDirectory))
 			hr=SHGetDesktopFolder(&pShellFolder);
 		else
 			hr=pDesktopFolder->BindToObject(pidlDirectory,NULL,IID_IShellFolder,(LPVOID *)&pShellFolder);
@@ -478,7 +478,6 @@ void CMyTreeView::AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST p
 	LPITEMIDLIST	pidl=NULL;
 	LPITEMIDLIST	rgelt=NULL;
 	ThreadInfo_t	*pThreadInfo=NULL;
-	SHCONTF			EnumFlags;
 	TCHAR			szDirectory[MAX_PATH];
 	TCHAR			szDirectory2[MAX_PATH];
 	ULONG			uFetched;
@@ -489,7 +488,7 @@ void CMyTreeView::AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST p
 
 	BOOL bVirtualFolder=!SHGetPathFromIDList(pidlDirectory,szDirectory);
 
-	if (IsNamespaceRoot(pidlDirectory))
+	if (IsDesktop(pidlDirectory))
 		bVirtualFolder=TRUE;
 
 	GetDisplayName(pidlDirectory,szDirectory,SHGDN_FORPARSING);
