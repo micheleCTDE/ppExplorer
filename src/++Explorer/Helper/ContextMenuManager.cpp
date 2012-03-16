@@ -147,8 +147,7 @@ bool CContextMenuManager::ShowMenu(HWND hwnd,HMENU hMenu,UINT uIDPrevious,UINT u
 	AddMenuEntries(hMenu,uIDPrevious,uMinID,uMaxID);
 
 	SetWindowSubclass(hwnd,ContextMenuHookProc,CONTEXT_MENU_SUBCLASS_ID,(DWORD_PTR)this);
-	UINT uCmd=TrackPopupMenu(hMenu,TPM_LEFTALIGN|TPM_RIGHTBUTTON|TPM_VERTICAL|TPM_RETURNCMD,
-							 pt.x,pt.y,0,hwnd,NULL);
+	UINT uCmd=TrackPopupMenu(hMenu,TPM_LEFTALIGN|TPM_RIGHTBUTTON|TPM_VERTICAL|TPM_RETURNCMD,pt.x,pt.y,0,hwnd,NULL);
 	RemoveWindowSubclass(hwnd,ContextMenuHookProc,CONTEXT_MENU_SUBCLASS_ID);
 
 	if (uCmd!=0)

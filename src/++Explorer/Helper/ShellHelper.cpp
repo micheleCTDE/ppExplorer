@@ -208,11 +208,7 @@ bool IsIdlDirectory(LPITEMIDLIST pidl)
 {
 	SFGAOF Attributes=SFGAO_FOLDER;
 	GetItemAttributes(pidl,&Attributes);
-
-	if (Attributes & SFGAO_FOLDER)
-		return true;
-
-	return false;
+	return (((Attributes & SFGAO_FOLDER)==SFGAO_FOLDER));
 }
 
 HRESULT DecodeFriendlyPath(TCHAR *szFriendlyPath,TCHAR *szParsingPath)

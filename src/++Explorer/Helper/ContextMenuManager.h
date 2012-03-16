@@ -5,6 +5,8 @@
 #include <ShObjIdl.h>
 #include "ShellHelper.h"
 
+#define CONTEXT_MENU_SUBCLASS_ID		1
+
 class CContextMenuManager
 {
 	friend LRESULT CALLBACK ContextMenuHookProc(HWND hwnd,UINT Msg,WPARAM wParam,
@@ -43,8 +45,6 @@ private:
 		UINT uStartID;
 		UINT uEndID;
 	};
-
-	static const int	CONTEXT_MENU_SUBCLASS_ID=1;
 
 	/* Context menu handler registry entries. */
 	static const TCHAR CMH_DIRECTORY_BACKGROUND[];
