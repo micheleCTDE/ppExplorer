@@ -111,49 +111,57 @@ HRESULT CFileContextMenuManager::ShowMenu(IFileContextMenuExternal *pfcme,int iM
 		uFlags|=CMF_CANRENAME;
 	HMENU hMenu=CreatePopupMenu();
 
-	auto idlGroupItr=m_idlLists.begin();
-	idlGroupItr->pContext->QueryContextMenu(hMenu,0,iMinID,iMaxID,uFlags);
-	// Allow the caller to add custom entries to the menu
-	pfcme->AddMenuEntries(*idlGroupItr,dwData,hMenu);
-
-	if (idlGroupItr->pCM3 || idlGroupItr->pCM2)
+	bool bMenuTracked=false;
+	int iCmd;
+	for each (auto idlList in m_idlLists)
 	{
-		// Subclass the owner window, so that the shell can handle menu messages
-		SetWindowSubclass(m_hwnd,ShellMenuHookProcStub,CONTEXT_MENU_SUBCLASS_ID,(DWORD_PTR)(this));
-	}
-	int iCmd=TrackPopupMenu(hMenu,TPM_LEFTALIGN|TPM_RETURNCMD,ppt->x,ppt->y,0,m_hwnd,NULL);
-	if (idlGroupItr->pCM3 || idlGroupItr->pCM2)
-	{
-		// Restore previous window procedure
-		RemoveWindowSubclass(m_hwnd,ShellMenuHookProcStub,CONTEXT_MENU_SUBCLASS_ID);
-	}
+		idlList.pContext->QueryContextMenu(hMenu,0,iMinID,iMaxID,uFlags);
+		// Allow the caller to add custom entries to the menu
+		pfcme->AddMenuEntries(idlList,dwData,hMenu);
 
-	// Was a shell menu item selected, or one of the custom entries?
-	if (iCmd>=iMinID && iCmd<=iMaxID)
-	{
-		BOOL bHandled=FALSE;
-		TCHAR szCmd[64];
-		HRESULT hr=idlGroupItr->pContext->GetCommandString(iCmd-iMinID,GCS_VERB,NULL,(LPSTR)(szCmd),SIZEOF_ARRAY(szCmd));
-		if (SUCCEEDED(hr))
-			bHandled=pfcme->HandleShellMenuItem(*idlGroupItr,dwData,szCmd);
-
-		if (!bHandled)
+		if (!bMenuTracked)
 		{
-			CMINVOKECOMMANDINFO	cmici;
-			cmici.cbSize=sizeof(CMINVOKECOMMANDINFO);
-			cmici.fMask=0;
-			cmici.hwnd=m_hwnd;
-			cmici.lpVerb=(LPCSTR)MAKEWORD(iCmd - iMinID,0);
-			cmici.lpParameters=NULL;
-			cmici.lpDirectory=NULL;
-			cmici.nShow=SW_SHOW;
-			idlGroupItr->pContext->InvokeCommand(&cmici);
+			bMenuTracked=true;
+			if (idlList.pCM3 || idlList.pCM2)
+			{
+				// Subclass the owner window, so that the shell can handle menu messages
+				SetWindowSubclass(m_hwnd,ShellMenuHookProcStub,CONTEXT_MENU_SUBCLASS_ID,(DWORD_PTR)(this));
+			}
+			iCmd=TrackPopupMenu(hMenu,TPM_LEFTALIGN|TPM_RETURNCMD,ppt->x,ppt->y,0,m_hwnd,NULL);
+			if (idlList.pCM3 || idlList.pCM2)
+			{
+				// Restore previous window procedure
+				RemoveWindowSubclass(m_hwnd,ShellMenuHookProcStub,CONTEXT_MENU_SUBCLASS_ID);
+			}
 		}
-	}
-	else
-	{
-		// Custom menu entry, so pass back to caller
-		pfcme->HandleCustomMenuItem(*idlGroupItr,iCmd);
+
+		// Was a shell menu item selected, or one of the custom entries?
+		if (iCmd>=iMinID && iCmd<=iMaxID)
+		{
+			BOOL bHandled=FALSE;
+			TCHAR szCmd[64];
+			HRESULT hr=idlList.pContext->GetCommandString(iCmd-iMinID,GCS_VERB,NULL,(LPSTR)(szCmd),SIZEOF_ARRAY(szCmd));
+			if (SUCCEEDED(hr))
+				bHandled=pfcme->HandleShellMenuItem(idlList,dwData,szCmd);
+
+			if (!bHandled)
+			{
+				CMINVOKECOMMANDINFO	cmici;
+				cmici.cbSize=sizeof(CMINVOKECOMMANDINFO);
+				cmici.fMask=0;
+				cmici.hwnd=m_hwnd;
+				cmici.lpVerb=(LPCSTR)MAKEWORD(iCmd - iMinID,0);
+				cmici.lpParameters=NULL;
+				cmici.lpDirectory=NULL;
+				cmici.nShow=SW_SHOW;
+				idlList.pContext->InvokeCommand(&cmici);
+			}
+		}
+		else
+		{
+			// Custom menu entry, so pass back to caller
+			pfcme->HandleCustomMenuItem(idlList,iCmd);
+		}
 	}
 
 	DestroyMenu(hMenu);

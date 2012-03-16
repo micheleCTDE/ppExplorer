@@ -8,14 +8,18 @@
 #define CONTEXT_MENU_SUBCLASS_ID		1
 
 
-struct CFCMIdlList
+class CFCMIdlList
 {
+public:
+
 	LPITEMIDLIST  idlParent;
 	std::list<LPITEMIDLIST> idlItems;
 	IContextMenu  *pContext;
 	IContextMenu  *pCM1;
 	IContextMenu2 *pCM2;
 	IContextMenu3 *pCM3;
+
+	CFCMIdlList() : idlParent(0),pContext(NULL),pCM1(NULL),pCM2(NULL),pCM3(NULL) {}
 };
 
 __interface IFileContextMenuExternal

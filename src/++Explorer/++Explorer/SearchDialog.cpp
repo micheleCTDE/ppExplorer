@@ -888,54 +888,54 @@ void CSearchDialog::SaveState()
 
 void CSearchDialog::OnListRClick()
 {
-	int iSelected=ListView_GetNextItem(m_hListView,-1,LVNI_ALL|LVNI_SELECTED);
-
-	if (iSelected!=-1)
+	std::unordered_map<std::wstring,CFCMIdlList> idlMap;
+	std::list<CFCMIdlList> idlLists;
+	std::list<LPITEMIDLIST> idlListGarbage;
+	int iItem=-1;
+	while ((iItem=ListView_GetNextItem(m_hListView,iItem,LVNI_SELECTED))!=-1)
 	{
 		LVITEM lvItem;
 		lvItem.mask=LVIF_PARAM;
-		lvItem.iItem=iSelected;
+		lvItem.iItem=iItem;
 		lvItem.iSubItem=0;
-		BOOL bRet=ListView_GetItem(m_hListView,&lvItem);
-
-		if (bRet)
+		if (ListView_GetItem(m_hListView,&lvItem))
 		{
 			auto itr=m_SearchFilesMap.find((int)(lvItem.lParam));
 			if (itr!=m_SearchFilesMap.end())
 			{
-				LPITEMIDLIST pidlFullName, pidlFull;
-				if (GetIdlFromParsingName(itr->second.FullFilename.c_str(),&pidlFullName)==S_OK)
+				LPITEMIDLIST pidlFull;
+				if (GetIdlFromParsingName(itr->second.FullFilename.c_str(),&pidlFull)==S_OK)
 				{
-					CFCMIdlList idlList;
-					idlList.idlParent=ILClone(pidlFullName);
-					ILRemoveLastID(idlList.idlParent);
-					std::list<LPITEMIDLIST> pidlListTmp;
-					int iItem=-1;
-					while ((iItem=ListView_GetNextItem(m_hListView,iItem,LVNI_SELECTED))!=-1)
+					TCHAR szDirectory[MAX_PATH];
+					StringCchCopy(szDirectory,SIZEOF_ARRAY(szDirectory),itr->second.FullFilename.c_str());
+					PathRemoveFileSpec(szDirectory);
+					CFCMIdlList &idlList=idlMap[szDirectory];
+					if (!idlList.idlParent)
 					{
-						auto itr=m_SearchFilesMap.find(iItem);
-						if (itr!=m_SearchFilesMap.end())
-						{
-							GetIdlFromParsingName(itr->second.FullFilename.c_str(),&pidlFull);
-							idlList.idlItems.push_back(ILFindLastID(pidlFull));
-							pidlListTmp.push_back(pidlFull);
-						}
+						idlList.idlParent=ILClone(pidlFull);
+						ILRemoveLastID(idlList.idlParent);
 					}
-					std::list<CFCMIdlList> idlLists;
-					idlLists.push_back(idlList);
-					CFileContextMenuManager fcmm(m_hDlg,idlLists);
-					DWORD dwCursorPos=GetMessagePos();
-					POINT ptCursor;
-					ptCursor.x=GET_X_LPARAM(dwCursorPos);
-					ptCursor.y=GET_Y_LPARAM(dwCursorPos);
-					fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,&ptCursor,NULL,FALSE,GetKeyState(VK_SHIFT) & 0x80);
-					CoTaskMemFree(pidlFullName);
-					CoTaskMemFree(idlList.idlParent);
-					for each (auto idl in pidlListTmp)
-						CoTaskMemFree(idl);
+					idlList.idlItems.push_back(ILFindLastID(pidlFull));
+					idlListGarbage.push_back(pidlFull);
 				}
 			}
 		}
+	}
+	for each (auto entry in idlMap)
+		idlLists.push_back(entry.second);
+
+	if (idlLists.size())
+	{
+		CFileContextMenuManager fcmm(m_hDlg,idlLists);
+		DWORD dwCursorPos=GetMessagePos();
+		POINT ptCursor;
+		ptCursor.x=GET_X_LPARAM(dwCursorPos);
+		ptCursor.y=GET_Y_LPARAM(dwCursorPos);
+		fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,&ptCursor,NULL,FALSE,GetKeyState(VK_SHIFT) & 0x80);
+		for each (auto list in idlLists)
+			CoTaskMemFree(list.idlParent);
+		for each (auto idl in idlListGarbage)
+			CoTaskMemFree(idl);
 	} 
 }
 
