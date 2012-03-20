@@ -774,8 +774,6 @@ BEGIN
     IDS_VIEW_LARGEICONS     "Large Icons"
     IDS_VIEW_MEDIUMICONS    "Medium Icons"
     IDS_VIEW_ICONS          "Icons"
-    IDS_SEARCH_COLUMN_TYPE  "Type"
-    IDS_SEARCH_COLUMN_DATE_MODIFIED "Date modified"
     IDS_BOOKMARK_DELETE_SELECTITEM "Please select an item to delete in the listview"
 END
 
@@ -813,8 +811,6 @@ BEGIN
     IDS_GENERAL_DATEMODIFIED "Date Modified"
     IDS_GENERAL_NEW         "Ne&w"
     IDS_COLUMN_NAME_PRINTERMODEL "Model"
-    IDS_SEARCH_COLUMN_NAME  "Name"
-    IDS_SEARCH_COLUMN_PATH  "Path"
     IDS_APPLICATIONBUTTON_NEW "New Application Button"
 END
 

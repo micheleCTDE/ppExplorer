@@ -218,7 +218,6 @@ int CShellBrowser::SetSizeColumnData(HWND hListView,int iItem,int iColumn)
 
 	if (bItem)
 	{
-		/* Is this item a file or a folder? */
 		if (!(m_pwfdFiles[(int)lvItem.lParam].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
 		{
 			lFileSize.LowPart=m_pwfdFiles[(int)lvItem.lParam].nFileSizeLow;

@@ -234,49 +234,28 @@ bool CShellBrowser::FileToBeFiltered(int iItemInternal) const
 
 void CShellBrowser::RemoveItem(int iItemInternal)
 {
-	ULARGE_INTEGER	ulFileSize;
-	LVFINDINFO		lvfi;
-	BOOL			bFolder;
-	int				iItem;
-	int				nItems;
-
 	if (iItemInternal==-1)
 		return;
 
 	CoTaskMemFree(m_pExtraItemInfo[iItemInternal].pridl);
 
-	/* Is this item a folder? */
-	bFolder=(m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ==
-	FILE_ATTRIBUTE_DIRECTORY;
-
-	/* Take the file size of the removed file away from the total
-	directory size. */
+	// Take the file size of the removed file away from the total directory size
+	ULARGE_INTEGER ulFileSize;
 	ulFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
 	ulFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
+	m_ulTotalDirSize.QuadPart-=ulFileSize.QuadPart;
 
-	m_ulTotalDirSize.QuadPart -= ulFileSize.QuadPart;
-
-	/* Locate the item within the listview.
-	Could use filename, providing removed
-	items are always deleted before new
-	items are inserted. */
+	LVFINDINFO lvfi;
 	lvfi.flags=LVFI_PARAM;
 	lvfi.lParam=iItemInternal;
-	iItem=ListView_FindItem(m_hListView,-1,&lvfi);
-	
+	int iItem=ListView_FindItem(m_hListView,-1,&lvfi);
 	if (iItem!=-1)
-	{
-		/* Remove the item from the listview. */
 		ListView_DeleteItem(m_hListView,iItem);
-	}
 
-	/* Invalidate the items internal data.
-	This will mark it as free, so that it
-	can be used by another item. */
+	// Invalidate the items internal data. This will mark it as free, so that it can be used by another item
 	m_pItemMap[iItemInternal]=0;
 
-	nItems=ListView_GetItemCount(m_hListView);
-
+	int nItems=ListView_GetItemCount(m_hListView);
 	m_nTotalItems--;
 
 	if (nItems==0 && !m_bApplyFilter)
@@ -394,30 +373,23 @@ int CShellBrowser::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 						if (SUCCEEDED(hr))
 						{
 							StrRetToBuf(&str,rgelt,szFileName,MAX_PATH);
-
 							AddItemInternal(pidlDirectory,rgelt,szFileName,-1,FALSE);
-
 							nItems++;
 						}
 					}
-
 					CoTaskMemFree((LPVOID)rgelt);
 				}
-
 				pEnumIDList->Release();
 			}
-
 			pShellFolder->Release();
 		}
-
 		pDesktopFolder->Release();
 	}
 
 	return nItems;
 }
 
-HRESULT CShellBrowser::AddItemInternal(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,
-																						TCHAR *szFileName,int iItemIndex,BOOL bPosition)
+HRESULT CShellBrowser::AddItemInternal(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName,int iItemIndex,BOOL bPosition)
 {
 	int uItemId=SetItemInformation(pidlDirectory,pidlRelative,szFileName);
 	return AddItemInternal(iItemIndex,uItemId,bPosition);
@@ -443,37 +415,28 @@ HRESULT CShellBrowser::AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition
 	return S_OK;
 }
 
-int CShellBrowser::SetItemInformation(LPITEMIDLIST pidlDirectory,
-LPITEMIDLIST pidlRelative,TCHAR *szFileName)
+int CShellBrowser::SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName)
 {
-	LPITEMIDLIST	pidlItem=NULL;
-	HANDLE			hFirstFile;
-	TCHAR			szPath[MAX_PATH];
-	int				uItemId;
+	LPITEMIDLIST pidlItem=NULL;
+	HANDLE hFirstFile;
+	TCHAR szPath[MAX_PATH];
+	int uItemId;
 
 	m_nAwaitingAdd++;
 
-	if ((m_nTotalItems + m_nAwaitingAdd)>(m_iCurrentAllocation - 1))
+	if ((m_nTotalItems+m_nAwaitingAdd)>(m_iCurrentAllocation-1))
 	{
 		int PrevSize=m_iCurrentAllocation;
-
 		if (m_iCurrentAllocation>MEM_ALLOCATION_LEVEL_MEDIUM)
-			m_iCurrentAllocation += MEM_ALLOCATION_LEVEL_MEDIUM;
+			m_iCurrentAllocation+=MEM_ALLOCATION_LEVEL_MEDIUM;
 		else if (m_iCurrentAllocation>MEM_ALLOCATION_LEVEL_LOW)
-			m_iCurrentAllocation += MEM_ALLOCATION_LEVEL_LOW;
+			m_iCurrentAllocation+=MEM_ALLOCATION_LEVEL_LOW;
 		else
-			m_iCurrentAllocation += DEFAULT_MEM_ALLOC;
-
-		m_pwfdFiles=(WIN32_FIND_DATA *)realloc(m_pwfdFiles,
-			m_iCurrentAllocation * (sizeof(WIN32_FIND_DATA)));
-
-		m_pExtraItemInfo=(CItemObject *)realloc(m_pExtraItemInfo,
-			m_iCurrentAllocation * sizeof(CItemObject));
-
-		m_pItemMap=(int *)realloc(m_pItemMap,m_iCurrentAllocation * sizeof(int));
-
+			m_iCurrentAllocation+=DEFAULT_MEM_ALLOC;
+		m_pwfdFiles=(WIN32_FIND_DATA *)realloc(m_pwfdFiles,m_iCurrentAllocation*(sizeof(WIN32_FIND_DATA)));
+		m_pExtraItemInfo=(CItemObject*)realloc(m_pExtraItemInfo,m_iCurrentAllocation*sizeof(CItemObject));
+		m_pItemMap=(int*)realloc(m_pItemMap,m_iCurrentAllocation*sizeof(int));
 		InitializeItemMap(PrevSize,m_iCurrentAllocation);
-
 		if (!m_pwfdFiles || !m_pExtraItemInfo)
 			return E_OUTOFMEMORY;
 	}
@@ -500,15 +463,11 @@ LPITEMIDLIST pidlRelative,TCHAR *szFileName)
 	else
 	{
 		m_pExtraItemInfo[uItemId].bDrive=TRUE;
-		StringCchCopy(m_pExtraItemInfo[uItemId].szDrive,
-			SIZEOF_ARRAY(m_pExtraItemInfo[uItemId].szDrive),
-			szPath);
-
+		StringCchCopy(m_pExtraItemInfo[uItemId].szDrive,SIZEOF_ARRAY(m_pExtraItemInfo[uItemId].szDrive),szPath);
 		hFirstFile=INVALID_HANDLE_VALUE;
 	}
 
-	/* Need to use this, since may be in a virtual folder
-	(such as the recycle bin), but items still exist. */
+	// Need to use this, since may be in a virtual folder (such as the recycle bin), but items still exist
 	if (hFirstFile!=INVALID_HANDLE_VALUE)
 	{
 		m_pExtraItemInfo[uItemId].bReal=TRUE;
@@ -516,12 +475,10 @@ LPITEMIDLIST pidlRelative,TCHAR *szFileName)
 	}
 	else
 	{
-		StringCchCopy(m_pwfdFiles[uItemId].cFileName,
-			sizeof(m_pwfdFiles[uItemId].cFileName)/sizeof(m_pwfdFiles[uItemId].cFileName[0]),szFileName);
+		StringCchCopy(m_pwfdFiles[uItemId].cFileName,SIZEOF_ARRAY(m_pwfdFiles[uItemId].cFileName),szFileName);
 		m_pwfdFiles[uItemId].nFileSizeLow=0;
 		m_pwfdFiles[uItemId].nFileSizeHigh=0;
 		m_pwfdFiles[uItemId].dwFileAttributes=FILE_ATTRIBUTE_DIRECTORY;
-
 		m_pExtraItemInfo[uItemId].bReal=FALSE;
 	}
 

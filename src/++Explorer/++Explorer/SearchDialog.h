@@ -62,9 +62,11 @@ public:
 	// Sorting methods
 	int CALLBACK SortResults(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK SortResultsByName(LPARAM lParam1,LPARAM lParam2);
+	int CALLBACK SortResultsBySize(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK SortResultsByType(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK SortResultsByPath(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK SortResultsByDateModified(LPARAM lParam1,LPARAM lParam2);
+	int CALLBACK SortResultsByAttributes(LPARAM lParam1,LPARAM lParam2);
 
 protected:
 
@@ -95,6 +97,8 @@ private:
 	struct SearchedFileInfo_t
 	{
 		std::wstring FullFilename;  // including extension
+		bool bIsFolder;
+		LARGE_INTEGER Size;
 		std::wstring Extension;
 		WIN32_FILE_ATTRIBUTE_DATA FileAttributeData;
 	};
@@ -102,7 +106,7 @@ private:
 	struct ColumnInfo_t
 	{
 		int SortMode;
-		UINT uStringID;
+		TCHAR szName[32];
 		int iWidth;
 	};
 
