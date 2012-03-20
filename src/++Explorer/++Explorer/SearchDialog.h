@@ -100,6 +100,7 @@ private:
 		bool bIsFolder;
 		LARGE_INTEGER Size;
 		std::wstring Extension;
+		std::wstring Attributes;
 		WIN32_FILE_ATTRIBUTE_DATA FileAttributeData;
 	};
 

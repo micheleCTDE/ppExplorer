@@ -176,15 +176,6 @@ BOOL CSearchDialog::OnInitDialog()
 		i++;
 	}
 
-	RECT rc;
-	GetClientRect(m_hListView,&rc);
-	ListView_SetColumnWidth(m_hListView,0,(1.0/5.0)*GetRectWidth(&rc));
-	ListView_SetColumnWidth(m_hListView,1,(0.4/5.0)*GetRectWidth(&rc));
-	ListView_SetColumnWidth(m_hListView,2,(0.4/5.0)*GetRectWidth(&rc));
-	ListView_SetColumnWidth(m_hListView,3,(1.8/5.0)*GetRectWidth(&rc));
-	ListView_SetColumnWidth(m_hListView,4,(1.0/5.0)*GetRectWidth(&rc));
-	ListView_SetColumnWidth(m_hListView,5,(0.4/5.0)*GetRectWidth(&rc));
-
 	SetDlgButtonStatus(m_hDlg,IDC_CHECK_DIRECTORY,m_bDirectory);
 	SetDlgButtonStatus(m_hDlg,IDC_CHECK_HIDDEN,m_bHidden);
 	SetDlgButtonStatus(m_hDlg,IDC_CHECK_READONLY,m_bReadOnly);
@@ -218,14 +209,23 @@ BOOL CSearchDialog::OnInitDialog()
 	AddResizableControl(CResizableControl(IDC_BUTTON_FILE_CLEAR_HISTORY,RBIT_MOVE|RBIT_MX));
 	AddResizableControl(CResizableControl(IDC_BUTTON_DIR_CLEAR_HISTORY,RBIT_MOVE|RBIT_MX));
 	AddResizableControl(CResizableControl(IDC_LISTVIEW_SEARCHRESULTS,RBIT_RESIZE|RBIT_RX|RBIT_RY));
-	AddResizableControl(CResizableControl(IDC_STATIC_STATUSLABEL,RBIT_MOVE|RBIT_MY));
-	AddResizableControl(CResizableControl(IDC_STATIC_STATUS,RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX));
+	AddResizableControl(CResizableControl(IDC_SEARCH_STATUS,RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX));
 	AddResizableControl(CResizableControl(IDC_STATIC_ETCHEDHORZ,RBIT_MOVE|RBIT_MY|RBIT_RESIZE|RBIT_RX));
 	AddResizableControl(CResizableControl(IDC_BUTTON_HIDE,RBIT_MOVE|RBIT_MY));
 	AddResizableControl(CResizableControl(IDSEARCH,RBIT_MOVE|RBIT_MX|RBIT_MY));
 	AddResizableControl(CResizableControl(IDC_BUTTON_EXIT,RBIT_MOVE|RBIT_MX|RBIT_MY));
 	AddResizableControl(CResizableControl(IDC_GRIPPER,RBIT_MOVE|RBIT_MX|RBIT_MY));
+
 	RestoreDialogPosition(m_hDlg,true);
+	RECT rc;
+	GetClientRect(m_hListView,&rc);
+	ListView_SetColumnWidth(m_hListView,SORT_NAME-1,0.20*GetRectWidth(&rc));
+	ListView_SetColumnWidth(m_hListView,SORT_SIZE-1,0.08*GetRectWidth(&rc));
+	ListView_SetColumnWidth(m_hListView,SORT_TYPE-1,0.08*GetRectWidth(&rc));
+	ListView_SetColumnWidth(m_hListView,SORT_PATH-1,0.36*GetRectWidth(&rc));
+	ListView_SetColumnWidth(m_hListView,SORT_DATE_MODIFIED-1,0.20*GetRectWidth(&rc));
+	ListView_SetColumnWidth(m_hListView,SORT_ATTRIBUTES-1,0.08*GetRectWidth(&rc));
+
 	return FALSE;
 }
 
@@ -562,31 +562,9 @@ int CALLBACK CSearchDialog::SortResultsByDateModified(LPARAM lParam1,LPARAM lPar
 
 int CALLBACK CSearchDialog::SortResultsByAttributes(LPARAM lParam1,LPARAM lParam2)
 {
-	auto itr1=m_SearchFilesMap.find(static_cast<int>(lParam1));
-	auto itr2=m_SearchFilesMap.find(static_cast<int>(lParam2));
-
-	TCHAR szType1[MAX_PATH];
-	TCHAR szType2[MAX_PATH];
-
-	StringCchCopy(szType1,SIZEOF_ARRAY(szType1),itr1->second.Extension.c_str());
-	StringCchCopy(szType2,SIZEOF_ARRAY(szType2),itr2->second.Extension.c_str());
-
-	// Folders comes before files
-	bool bType1IsFolder=(lstrcmp(szType1,SEARCH_TYPE_FOLDER)==0);
-	bool bType2IsFolder=(lstrcmp(szType2,SEARCH_TYPE_FOLDER)==0);
-
-	if (bType1IsFolder)  // In case Type2 is a folder too, just put Type1 first
-		return -1;        // In case Type2 is not a folder, Type1 comes first being a folder 
-	else if (bType2IsFolder)
-		return 1;
-	
-	// In case Type1 and Type2 are both files
-	if (szType1[0] && szType2[0])
-		return StrCmpLogicalW(szType1,szType2);
-	else if (szType1[0])
-		return 1;
-	else
-		return -1;
+	auto itr1=m_SearchFilesMap.find((int)(lParam1));
+	auto itr2=m_SearchFilesMap.find((int)(lParam2));
+	return _wcsicmp(itr1->second.Attributes.c_str(),itr2->second.Attributes.c_str());
 }
 
 void CSearchDialog::AddMenuEntries(CFCMIdlList& idlList,DWORD_PTR dwData,HMENU hMenu)
@@ -750,7 +728,7 @@ void CSearchDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 				StringCchPrintf(szStatus,SIZEOF_ARRAY(szStatus),_T("Finished. %d folder(s) and %d file(s) found"),LOWORD(lParam),HIWORD(lParam));
 			else
 				StringCchPrintf(szStatus,SIZEOF_ARRAY(szStatus),_T("Cancelled. %d folder(s) and %d file(s) found"),LOWORD(lParam),HIWORD(lParam));
-			SetDlgItemText(m_hDlg,IDC_STATIC_STATUS,szStatus);
+			SetDlgItemText(m_hDlg,IDC_SEARCH_STATUS,szStatus);
 
 			if (m_pSearch)
 			{
@@ -767,12 +745,9 @@ void CSearchDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 		case WM_APP_SEARCHCHANGEDDIRECTORY:
 		{
 			TCHAR szStatus[512];
-			TCHAR *pszDirectory=NULL;
-
-			pszDirectory=reinterpret_cast<TCHAR *>(wParam);
-
-			StringCchPrintf(szStatus,SIZEOF_ARRAY(szStatus),_T("Searching %s..."),pszDirectory);
-			SetDlgItemText(m_hDlg,IDC_STATIC_STATUS,szStatus);
+			TCHAR *pszDirectory=(TCHAR*)(wParam);
+			StringCchPrintf(szStatus,SIZEOF_ARRAY(szStatus),_T("Searching %s"),pszDirectory);
+			SetDlgItemText(m_hDlg,IDC_SEARCH_STATUS,szStatus);
 		}
 		break;
 
@@ -850,7 +825,7 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 				StringCchCopy(szFileSize,SIZEOF_ARRAY(szFileSize),_T("[Unknown]"));
 			}
 		}
-		ListView_SetItemText(m_hListView,iIndex,1,szFileSize);
+		ListView_SetItemText(m_hListView,iIndex,SORT_SIZE-1,szFileSize);
 
 		// Type
 		if (sfi.bIsFolder)
@@ -863,23 +838,28 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 			else
 				sfi.Extension=EMPTY_STRING;
 		}
-		ListView_SetItemText(m_hListView,iIndex,2,(TCHAR*)sfi.Extension.c_str());
+		ListView_SetItemText(m_hListView,iIndex,SORT_TYPE-1,(TCHAR*)sfi.Extension.c_str());
 
 		// Path
-		ListView_SetItemText(m_hListView,iIndex,3,szDirectory);
+		ListView_SetItemText(m_hListView,iIndex,SORT_PATH-1,szDirectory);
 
 		// Date modified
 		WIN32_FILE_ATTRIBUTE_DATA FileExtraData;
 		TCHAR szFileDateModified[MAX_PATH];
-
-		if (GetFileAttributesEx(szFullFileName, GetFileExInfoStandard, &FileExtraData))
+		if (GetFileAttributesEx(szFullFileName,GetFileExInfoStandard,&FileExtraData))
 		{
-			CreateFileTimeString(&FileExtraData.ftLastWriteTime,szFileDateModified, SIZEOF_ARRAY(szFileDateModified));
-			ListView_SetItemText(m_hListView,iIndex,4,szFileDateModified);
+			CreateFileTimeString(&FileExtraData.ftLastWriteTime,szFileDateModified,SIZEOF_ARRAY(szFileDateModified));
+			ListView_SetItemText(m_hListView,iIndex,SORT_DATE_MODIFIED-1,szFileDateModified);
 		}
 		else
-			ListView_SetItemText(m_hListView,iIndex,4,EMPTY_STRING);
+			ListView_SetItemText(m_hListView,iIndex,SORT_DATE_MODIFIED-1,EMPTY_STRING);
 		sfi.FileAttributeData=FileExtraData;
+
+		// Attributes
+		TCHAR lpszAttributes[32];
+		BuildFileAttributeString(szFullFileName,lpszAttributes,SIZEOF_ARRAY(lpszAttributes));
+		ListView_SetItemText(m_hListView,iIndex,SORT_ATTRIBUTES-1,lpszAttributes);
+		sfi.Attributes=lpszAttributes;
 
 		m_SearchFilesMap.insert(std::unordered_map<int,SearchedFileInfo_t>::value_type(m_iInternalIndex,sfi));
 		m_iInternalIndex++;

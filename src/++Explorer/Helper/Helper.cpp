@@ -157,9 +157,7 @@ BOOL GetRealFileSize(const std::wstring &strFilename,PLARGE_INTEGER lpRealFileSi
 	/* Get the files size (count of number of actual
 	number of bytes in file). */
 	GetFileSizeEx(hFile,&lFileSize);
-
 	*lpRealFileSize=lFileSize;
-
 	if (lFileSize.QuadPart!=0)
 	{
 		StringCchCopy(szRoot,SIZEOF_ARRAY(szRoot),strFilename.c_str());
