@@ -197,15 +197,15 @@ void CFilterDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2
 	m_ACBPattern.SaveToXML(pXMLDom,pParentNode,REG_FILTER_PATTERN_KEY,REG_FILTER_PATTERN_ENTRY);
 }
 
-void CFilterDialog::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
+void CFilterDialog::DecodeExtraXMLSettings(TCHAR *szStrName,TCHAR *szStrValue)
 {
-	if (CheckWildcardMatch(REG_FILTER_PATTERN,bstrName,true,false))
-		m_ACBPattern.AddItemOnlyToHistory(bstrValue);
+	if (CheckWildcardMatch(REG_FILTER_PATTERN,szStrName,true,false))
+		m_ACBPattern.AddItemOnlyToHistory(szStrValue);
 }
 
 void CFilterDialog::LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode)
 {
-	BSTR bNodeName;
+	TCHAR *bNodeName;
 	pNode->get_nodeName(&bNodeName);
 	if (lstrcmpi(bNodeName,REG_FILTER_PATTERN_KEY)==0)
 		DecodeNodeAttributes(pNode);

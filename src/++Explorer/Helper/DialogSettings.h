@@ -25,8 +25,8 @@ protected:
 	virtual void	LoadExtraRegistrySettings(HKEY hKey);
 
 	virtual void	SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode);
-	virtual void	DecodeXMLSettings(BSTR bstrName,BSTR bstrValue);
-	virtual void	DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue);
+	virtual void	DecodeXMLSettings(TCHAR *szStrName,TCHAR *szStrValue);
+	virtual void	DecodeExtraXMLSettings(TCHAR *szStrName,TCHAR *szStrValue);
 	virtual void	LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode);
 	virtual void	DecodeNodeAttributes(MSXML2::IXMLDOMNode *pNode);
 

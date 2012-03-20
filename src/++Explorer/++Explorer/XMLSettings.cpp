@@ -42,46 +42,46 @@ void Explorerplusplus::LoadGenericSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLD
 			am->get_length(&lAttribNum);
 			for (long i=0; i<lAttribNum; i++)
 			{
-				BSTR bAttribName, bAttribVal;
+				TCHAR *szStrName, *szStrValue;
 				MSXML2::IXMLDOMNode *pAttribNode;
 				am->get_item(i,&pAttribNode);
-				pAttribNode->get_nodeName(&bAttribName);
-				pAttribNode->get_text(&bAttribVal);
+				pAttribNode->get_nodeName(&szStrName);
+				pAttribNode->get_text(&szStrValue);
 
-				if (lstrcmpi(bAttribName,_T("DoubleClickBar"))==0)
-					m_DoubleClickBar=_wtoi(bAttribVal);
-				else if (lstrcmpi(bAttribName,_T("DoubleClickTab"))==0)
-					m_DoubleClickTab=_wtoi(bAttribVal);
-				else if (lstrcmpi(bAttribName,_T("LastSelectedTab"))==0)
-					m_iLastSelectedTab=_wtoi(bAttribVal);
-				else if (lstrcmpi(bAttribName,_T("LockToolbars"))==0)
-					m_bLockToolbars=(lstrcmp(bAttribVal,_T("1"))==0);
-				else if (lstrcmpi(bAttribName,_T("MiddleClickBar"))==0)
-					m_MiddleClickBar=_wtoi(bAttribVal);
-				else if (lstrcmpi(bAttribName,_T("MiddleClickTab"))==0)
-					m_MiddleClickTab=_wtoi(bAttribVal);
-				else if (lstrcmpi(bAttribName,_T("OneClickActivate"))==0)
-					m_bOneClickActivate=(lstrcmp(bAttribVal,_T("1"))==0);
-				else if (lstrcmpi(bAttribName,_T("OneClickActivateHoverTime"))==0)
-					m_OneClickActivateHoverTime=_wtoi(bAttribVal);
-				else if (lstrcmpi(bAttribName,_T("ReplaceExplorerMode"))==0)
-					m_ReplaceExplorerMode=(ReplaceExplorerModes_t)(_wtoi(bAttribVal));
-				else if (lstrcmpi(bAttribName,_T("ShowAddressBar"))==0)
-					m_bShowAddressBar=(lstrcmp(bAttribVal,_T("1"))==0);
-				else if (lstrcmpi(bAttribName,_T("ShowApplicationToolbar"))==0)
-					m_bShowApplicationToolbar=(lstrcmp(bAttribVal,_T("1"))==0);
-				else if (lstrcmpi(bAttribName,_T("ShowBookmarksToolbar"))==0)
-					m_bShowBookmarksToolbar=(lstrcmp(bAttribVal,_T("1"))==0);
-				else if (lstrcmpi(bAttribName,_T("ShowDrivesToolbar"))==0)
-					m_bShowDrivesToolbar=(lstrcmp(bAttribVal,_T("1"))==0);
-				else if (lstrcmpi(bAttribName,_T("ShowFolders"))==0)
-					m_bShowFolders=(lstrcmp(bAttribVal,_T("1"))==0);
-				else if (lstrcmpi(bAttribName,_T("ShowMainToolbar"))==0)
-					m_bShowMainToolbar=(lstrcmp(bAttribVal,_T("1"))==0);
-				else if (lstrcmpi(bAttribName,_T("SynchronizeTreeviewUNCPath"))==0)
-					m_bSynchronizeTreeviewUNCPath=(lstrcmp(bAttribVal,_T("1"))==0);
-				else if (lstrcmpi(bAttribName,_T("TreeViewWidth"))==0)
-					m_TreeViewWidth=_wtoi(bAttribVal);
+				if (lstrcmpi(szStrName,_T("DoubleClickBar"))==0)
+					m_DoubleClickBar=_wtoi(szStrValue);
+				else if (lstrcmpi(szStrName,_T("DoubleClickTab"))==0)
+					m_DoubleClickTab=_wtoi(szStrValue);
+				else if (lstrcmpi(szStrName,_T("LastSelectedTab"))==0)
+					m_iLastSelectedTab=_wtoi(szStrValue);
+				else if (lstrcmpi(szStrName,_T("LockToolbars"))==0)
+					m_bLockToolbars=(lstrcmp(szStrValue,_T("1"))==0);
+				else if (lstrcmpi(szStrName,_T("MiddleClickBar"))==0)
+					m_MiddleClickBar=_wtoi(szStrValue);
+				else if (lstrcmpi(szStrName,_T("MiddleClickTab"))==0)
+					m_MiddleClickTab=_wtoi(szStrValue);
+				else if (lstrcmpi(szStrName,_T("OneClickActivate"))==0)
+					m_bOneClickActivate=(lstrcmp(szStrValue,_T("1"))==0);
+				else if (lstrcmpi(szStrName,_T("OneClickActivateHoverTime"))==0)
+					m_OneClickActivateHoverTime=_wtoi(szStrValue);
+				else if (lstrcmpi(szStrName,_T("ReplaceExplorerMode"))==0)
+					m_ReplaceExplorerMode=(ReplaceExplorerModes_t)(_wtoi(szStrValue));
+				else if (lstrcmpi(szStrName,_T("ShowAddressBar"))==0)
+					m_bShowAddressBar=(lstrcmp(szStrValue,_T("1"))==0);
+				else if (lstrcmpi(szStrName,_T("ShowApplicationToolbar"))==0)
+					m_bShowApplicationToolbar=(lstrcmp(szStrValue,_T("1"))==0);
+				else if (lstrcmpi(szStrName,_T("ShowBookmarksToolbar"))==0)
+					m_bShowBookmarksToolbar=(lstrcmp(szStrValue,_T("1"))==0);
+				else if (lstrcmpi(szStrName,_T("ShowDrivesToolbar"))==0)
+					m_bShowDrivesToolbar=(lstrcmp(szStrValue,_T("1"))==0);
+				else if (lstrcmpi(szStrName,_T("ShowFolders"))==0)
+					m_bShowFolders=(lstrcmp(szStrValue,_T("1"))==0);
+				else if (lstrcmpi(szStrName,_T("ShowMainToolbar"))==0)
+					m_bShowMainToolbar=(lstrcmp(szStrValue,_T("1"))==0);
+				else if (lstrcmpi(szStrName,_T("SynchronizeTreeviewUNCPath"))==0)
+					m_bSynchronizeTreeviewUNCPath=(lstrcmp(szStrValue,_T("1"))==0);
+				else if (lstrcmpi(szStrName,_T("TreeViewWidth"))==0)
+					m_TreeViewWidth=_wtoi(szStrValue);
 
 				ReleasePointer<MSXML2::IXMLDOMNode>(pAttribNode);
 			}
@@ -154,32 +154,32 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 				am->get_length(&lAttribNum);
 				for (long j=0; j<lAttribNum; j++)
 				{
-					BSTR bAttribName, bAttribVal;
+					TCHAR *szStrName, *szStrValue;
 					MSXML2::IXMLDOMNode *pAttribNode;
 					am->get_item(j,&pAttribNode);
-					pAttribNode->get_nodeName(&bAttribName);
-					pAttribNode->get_text(&bAttribVal);
+					pAttribNode->get_nodeName(&szStrName);
+					pAttribNode->get_text(&szStrValue);
 
-					if (lstrcmp(bAttribName,_T("Directory"))==0)
-						StringCchCopy(szDirectory,MAX_PATH,bAttribVal);
-					else if (lstrcmp(bAttribName,_T("ApplyFilter"))==0)
-						Settings.bApplyFilter=(lstrcmp(bAttribVal,_T("1"))==0);
-					else if (lstrcmp(bAttribName,_T("AutoArrange"))==0)
-						Settings.bAutoArrange=(lstrcmp(bAttribVal,_T("1"))==0);
-					else if (lstrcmp(bAttribName,_T("FilterCaseSensitive"))==0)
-						Settings.bFilterCaseSensitive=(lstrcmp(bAttribVal,_T("1"))==0);
-					else if (lstrcmp(bAttribName,_T("FilterPattern"))==0)
-						StringCchCopy(Settings.szFilterPattern,SIZEOF_ARRAY(Settings.szFilterPattern),bAttribVal);
-					else if (lstrcmp(bAttribName,_T("FilterUseRegex"))==0)
-						Settings.bFilterUseRegex=(lstrcmp(bAttribVal,_T("1"))==0);
-					else if (lstrcmp(bAttribName,_T("FilterUseStarPattern"))==0)
-						Settings.bFilterUseStarPattern=(lstrcmp(bAttribVal,_T("1"))==0);
-					else if (lstrcmp(bAttribName,_T("SortAscending"))==0)
-						Settings.bSortAscending=(lstrcmp(bAttribVal,_T("1"))==0);
-					else if (lstrcmp(bAttribName,_T("SortMode"))==0)
-						Settings.SortMode=_wtoi(bAttribVal);
-					else if (lstrcmp(bAttribName,_T("ViewMode"))==0)
-						Settings.ViewMode=_wtoi(bAttribVal);					
+					if (lstrcmp(szStrName,_T("Directory"))==0)
+						StringCchCopy(szDirectory,MAX_PATH,szStrValue);
+					else if (lstrcmp(szStrName,_T("ApplyFilter"))==0)
+						Settings.bApplyFilter=(lstrcmp(szStrValue,_T("1"))==0);
+					else if (lstrcmp(szStrName,_T("AutoArrange"))==0)
+						Settings.bAutoArrange=(lstrcmp(szStrValue,_T("1"))==0);
+					else if (lstrcmp(szStrName,_T("FilterCaseSensitive"))==0)
+						Settings.bFilterCaseSensitive=(lstrcmp(szStrValue,_T("1"))==0);
+					else if (lstrcmp(szStrName,_T("FilterPattern"))==0)
+						StringCchCopy(Settings.szFilterPattern,SIZEOF_ARRAY(Settings.szFilterPattern),szStrValue);
+					else if (lstrcmp(szStrName,_T("FilterUseRegex"))==0)
+						Settings.bFilterUseRegex=(lstrcmp(szStrValue,_T("1"))==0);
+					else if (lstrcmp(szStrName,_T("FilterUseStarPattern"))==0)
+						Settings.bFilterUseStarPattern=(lstrcmp(szStrValue,_T("1"))==0);
+					else if (lstrcmp(szStrName,_T("SortAscending"))==0)
+						Settings.bSortAscending=(lstrcmp(szStrValue,_T("1"))==0);
+					else if (lstrcmp(szStrName,_T("SortMode"))==0)
+						Settings.SortMode=_wtoi(szStrValue);
+					else if (lstrcmp(szStrName,_T("ViewMode"))==0)
+						Settings.ViewMode=_wtoi(szStrValue);					
 
 					ReleasePointer<MSXML2::IXMLDOMNode>(pAttribNode);
 				}
@@ -313,18 +313,18 @@ void Explorerplusplus::LoadBookmarksFromXMLInternal(MSXML2::IXMLDOMNode *pNode,v
 	{
 		MSXML2::IXMLDOMNode *pAttributeNode;
 		am->get_item(i, &pAttributeNode);
-		BSTR bstrName, bstrValue;
-		pAttributeNode->get_nodeName(&bstrName);
-		pAttributeNode->get_text(&bstrValue);
+		TCHAR *szStrName, *szStrValue;
+		pAttributeNode->get_nodeName(&szStrName);
+		pAttributeNode->get_text(&szStrValue);
 
-		if (lstrcmpi(bstrName,_T("Name"))==0)
-			StringCchCopy(NewBookmark.szItemName,SIZEOF_ARRAY(NewBookmark.szItemName),bstrValue);
-		else if (lstrcmpi(bstrName,_T("Location"))==0)
-			StringCchCopy(NewBookmark.szLocation,SIZEOF_ARRAY(NewBookmark.szLocation),bstrValue);
-		else if (lstrcmpi(bstrName,_T("Type"))==0)
-			NewBookmark.Type=_wtoi(bstrValue);
-		else if (lstrcmpi(bstrName,_T("ShowOnBookmarksToolbar"))==0)
-			NewBookmark.bShowOnToolbar=(lstrcmp(bstrValue,_T("1"))==0);
+		if (lstrcmpi(szStrName,_T("Name"))==0)
+			StringCchCopy(NewBookmark.szItemName,SIZEOF_ARRAY(NewBookmark.szItemName),szStrValue);
+		else if (lstrcmpi(szStrName,_T("Location"))==0)
+			StringCchCopy(NewBookmark.szLocation,SIZEOF_ARRAY(NewBookmark.szLocation),szStrValue);
+		else if (lstrcmpi(szStrName,_T("Type"))==0)
+			NewBookmark.Type=_wtoi(szStrValue);
+		else if (lstrcmpi(szStrName,_T("ShowOnBookmarksToolbar"))==0)
+			NewBookmark.bShowOnToolbar=(lstrcmp(szStrValue,_T("1"))==0);
 
 		ReleasePointer<MSXML2::IXMLDOMNode>(pAttributeNode);
 	}
@@ -480,33 +480,33 @@ int Explorerplusplus::LoadColumnFromXML(MSXML2::IXMLDOMNode *pNode,std::list<Col
 	int iColumnType=-1;
 	for (long i=0; i<lAttribNum; i++)
 	{
-		BSTR bAttribName, bAttribVal;
+		TCHAR *szStrName, *szStrValue;
 		MSXML2::IXMLDOMNode *pAttribNode;
 		am->get_item(i,&pAttribNode);
-		pAttribNode->get_nodeName(&bAttribName);
-		pAttribNode->get_text(&bAttribVal);
+		pAttribNode->get_nodeName(&szStrName);
+		pAttribNode->get_text(&szStrValue);
 
-		if (lstrcmp(bAttribName,_T("name"))==0)
+		if (lstrcmp(szStrName,_T("name"))==0)
 		{
-			if (lstrcmp(bAttribVal,_T("Generic"))==0)
+			if (lstrcmp(szStrValue,_T("Generic"))==0)
 				iColumnType=COLUMN_TYPE_GENERIC;
-			else if (lstrcmp(bAttribVal,_T("MyComputer"))==0)
+			else if (lstrcmp(szStrValue,_T("MyComputer"))==0)
 				iColumnType=COLUMN_TYPE_MYCOMPUTER;
-			else if (lstrcmp(bAttribVal,_T("Printers"))==0)
+			else if (lstrcmp(szStrValue,_T("Printers"))==0)
 				iColumnType=COLUMN_TYPE_PRINTERS;
-			else if (lstrcmp(bAttribVal,_T("Others"))==0)
+			else if (lstrcmp(szStrValue,_T("Others"))==0)
 				iColumnType=COLUMN_TYPE_OTHERS;
 		}
 		else
 		{
-			if (wcsncmp(bAttribName,_T("id_"),3)==0)
+			if (wcsncmp(szStrName,_T("id_"),3)==0)
 			{
-				Column.id=_wtoi(bAttribName+3);
-				Column.bChecked=(lstrcmp(bAttribVal,_T("1"))==0);
+				Column.id=_wtoi(szStrName+3);
+				Column.bChecked=(lstrcmp(szStrValue,_T("1"))==0);
 			}
-			else if (wcsncmp(bAttribName,_T("width_"),6)==0)
+			else if (wcsncmp(szStrName,_T("width_"),6)==0)
 			{
-				Column.iWidth=_wtoi(bAttribVal);
+				Column.iWidth=_wtoi(szStrValue);
 				pColumns->push_back(Column);
 			}
 		}
@@ -588,27 +588,26 @@ void Explorerplusplus::LoadApplicationToolbarFromXML(MSXML2::IXMLDOMDocument *pX
 					am->get_item(i,&pAttribNode);
 					if (pAttribNode)
 					{
-						BSTR bAttribName;
-						BSTR bAttribValue;
-						pAttribNode->get_nodeName(&bAttribName);
-						pAttribNode->get_text(&bAttribValue);
-						if (lstrcmpi(bAttribName,L"Name")==0)
+						TCHAR *szStrName, *szStrValue;
+						pAttribNode->get_nodeName(&szStrName);
+						pAttribNode->get_text(&szStrValue);
+						if (lstrcmpi(szStrName,L"Name")==0)
 						{
-							StringCchCopy(szName,SIZEOF_ARRAY(szName),bAttribValue);
+							StringCchCopy(szName,SIZEOF_ARRAY(szName),szStrValue);
 							bName=true;
 						}
-						else if (lstrcmpi(bAttribName,L"Command")==0)
+						else if (lstrcmpi(szStrName,L"Command")==0)
 						{
-							StringCchCopy(szCommand,SIZEOF_ARRAY(szCommand),bAttribValue);
+							StringCchCopy(szCommand,SIZEOF_ARRAY(szCommand),szStrValue);
 							bCommand=true;
 						}
-						else if (lstrcmpi(bAttribName,L"Parameters")==0)
+						else if (lstrcmpi(szStrName,L"Parameters")==0)
 						{
-							StringCchCopy(szParameters,SIZEOF_ARRAY(szParameters),bAttribValue);
+							StringCchCopy(szParameters,SIZEOF_ARRAY(szParameters),szStrValue);
 							bParameters=true;
 						}
-						else if (lstrcmpi(bAttribName,L"ShowNameOnToolbar")==0)
-							bShowNameOnToolbar=(lstrcmp(bAttribValue,_T("1"))==0);
+						else if (lstrcmpi(szStrName,L"ShowNameOnToolbar")==0)
+							bShowNameOnToolbar=(lstrcmp(szStrValue,_T("1"))==0);
 						ReleasePointer<MSXML2::IXMLDOMNode>(pAttribNode);
 					}
 				}
@@ -680,27 +679,27 @@ void Explorerplusplus::LoadColorRulesFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 					MSXML2::IXMLDOMNode *pAttributeNode;
 					am->get_item(i,&pAttributeNode);
 
-					BSTR bstrName, bstrValue;
-					pAttributeNode->get_nodeName(&bstrName);
-					pAttributeNode->get_text(&bstrValue);
-					if (lstrcmpi(bstrName,_T("Description"))==0)
-						ColorRule.strDescription=_bstr_t(bstrValue);
-					else if (lstrcmpi(bstrName,_T("Pattern"))==0)
-						ColorRule.strFilterPattern=_bstr_t(bstrValue);
-					else if (lstrcmpi(bstrName,L"Attributes")==0)
-						ColorRule.dwFilterAttributes=_wtoi(bstrValue);
-					else if (lstrcmpi(bstrName,L"FgColorR")==0)
-						FgR=(BYTE)_wtoi(bstrValue);
-					else if (lstrcmpi(bstrName,L"FgColorG")==0)
-						FgG=(BYTE)_wtoi(bstrValue);
-					else if (lstrcmpi(bstrName,L"FgColorB")==0)
-						FgB=(BYTE)_wtoi(bstrValue);
-					else if (lstrcmpi(bstrName,L"BgColorR")==0)
-						BgR=(BYTE)_wtoi(bstrValue);
-					else if (lstrcmpi(bstrName,L"BgColorG")==0)
-						BgG=(BYTE)_wtoi(bstrValue);
-					else if (lstrcmpi(bstrName,L"BgColorB")==0)
-						BgB=(BYTE)_wtoi(bstrValue);
+					TCHAR *szStrName, *szStrValue;
+					pAttributeNode->get_nodeName(&szStrName);
+					pAttributeNode->get_text(&szStrValue);
+					if (lstrcmpi(szStrName,_T("Description"))==0)
+						ColorRule.strDescription=_bstr_t(szStrValue);
+					else if (lstrcmpi(szStrName,_T("Pattern"))==0)
+						ColorRule.strFilterPattern=_bstr_t(szStrValue);
+					else if (lstrcmpi(szStrName,L"Attributes")==0)
+						ColorRule.dwFilterAttributes=_wtoi(szStrValue);
+					else if (lstrcmpi(szStrName,L"FgColorR")==0)
+						FgR=(BYTE)_wtoi(szStrValue);
+					else if (lstrcmpi(szStrName,L"FgColorG")==0)
+						FgG=(BYTE)_wtoi(szStrValue);
+					else if (lstrcmpi(szStrName,L"FgColorB")==0)
+						FgB=(BYTE)_wtoi(szStrValue);
+					else if (lstrcmpi(szStrName,L"BgColorR")==0)
+						BgR=(BYTE)_wtoi(szStrValue);
+					else if (lstrcmpi(szStrName,L"BgColorG")==0)
+						BgG=(BYTE)_wtoi(szStrValue);
+					else if (lstrcmpi(szStrName,L"BgColorB")==0)
+						BgB=(BYTE)_wtoi(szStrValue);
 
 					ReleasePointer<MSXML2::IXMLDOMNode>(pAttributeNode);
 				}
@@ -771,18 +770,18 @@ void Explorerplusplus::LoadToolbarInformationFromXML(MSXML2::IXMLDOMDocument *pX
 				am->get_length(&lAttribNum);
 				for (long j=0; j<lAttribNum; j++)
 				{
-					BSTR bAttribName, bAttribVal;
+					TCHAR *szStrName, *szStrValue;
 					MSXML2::IXMLDOMNode *pAttribNode;
 					am->get_item(j,&pAttribNode);
-					pAttribNode->get_nodeName(&bAttribName);
-					pAttribNode->get_text(&bAttribVal);
+					pAttribNode->get_nodeName(&szStrName);
+					pAttribNode->get_text(&szStrValue);
 
-					if (lstrcmp(bAttribName,_T("id"))==0)
-						m_ToolbarInformation[i].wID=_wtoi(bAttribVal);
-					else if (lstrcmp(bAttribName,_T("Style"))==0)
-						m_ToolbarInformation[i].fStyle=_wtoi(bAttribVal);
-					else if (lstrcmp(bAttribName,_T("Length"))==0)
-						m_ToolbarInformation[i].cx=_wtoi(bAttribVal);
+					if (lstrcmp(szStrName,_T("id"))==0)
+						m_ToolbarInformation[i].wID=_wtoi(szStrValue);
+					else if (lstrcmp(szStrName,_T("Style"))==0)
+						m_ToolbarInformation[i].fStyle=_wtoi(szStrValue);
+					else if (lstrcmp(szStrName,_T("Length"))==0)
+						m_ToolbarInformation[i].cx=_wtoi(szStrValue);
 
 					ReleasePointer<MSXML2::IXMLDOMNode>(pAttribNode);
 				}
@@ -809,24 +808,24 @@ void Explorerplusplus::LoadToolbarInformationFromXML(MSXML2::IXMLDOMDocument *pX
 			am->get_length(&lAttribNum);
 			for (long i=0; i<lAttribNum; i++)
 			{
-				BSTR bAttribName, bAttribVal;
+				TCHAR *szStrName, *szStrValue;
 				MSXML2::IXMLDOMNode *pAttribNode;
 				am->get_item(i,&pAttribNode);
-				pAttribNode->get_nodeName(&bAttribName);
-				pAttribNode->get_text(&bAttribVal);
+				pAttribNode->get_nodeName(&szStrName);
+				pAttribNode->get_text(&szStrValue);
 
 				int iItemID=0;
-				if (lstrcmpi(bAttribVal,_T("Separator"))==0)
+				if (lstrcmpi(szStrValue,_T("Separator"))==0)
 					iItemID=TOOLBAR_SEPARATOR;
-				else if (lstrcmpi(bAttribVal,_T("Back"))==0)
+				else if (lstrcmpi(szStrValue,_T("Back"))==0)
 					iItemID=TOOLBAR_BACK;
-				else if (lstrcmpi(bAttribVal,_T("Forward"))==0)
+				else if (lstrcmpi(szStrValue,_T("Forward"))==0)
 					iItemID=TOOLBAR_FORWARD;
-				else if (lstrcmpi(bAttribVal,_T("Views"))==0)
+				else if (lstrcmpi(szStrValue,_T("Views"))==0)
 					iItemID=TOOLBAR_VIEWS;
-				else if (lstrcmpi(bAttribVal,_T("Apply Filter"))==0)
+				else if (lstrcmpi(szStrValue,_T("Apply Filter"))==0)
 					iItemID=TOOLBAR_APPLYFILTER;
-				else if (lstrcmpi(bAttribVal,_T("Show Command Prompt"))==0)
+				else if (lstrcmpi(szStrValue,_T("Show Command Prompt"))==0)
 					iItemID=TOOLBAR_SHOWCOMMANDPROMPT;
 				if (iItemID)
 					m_tbInitial.push_back(iItemID);
@@ -918,7 +917,7 @@ void Explorerplusplus::LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 
 				if (pChildNode)
 				{
-					BSTR bNodeValue;
+					TCHAR *bNodeValue;
 					pChildNode->get_text(&bNodeValue);    
 					ReleasePointer<MSXML2::IXMLDOMNode>(pChildNode);
 
@@ -1036,7 +1035,7 @@ void Explorerplusplus::CLoadSaveXML::ReleaseSaveEnvironment()
 	PathAppend(szConfigFile,NExplorerplusplus::XML_FILENAME);
 
 	NXMLSettings::AddWhiteSpaceToNode(m_pXMLDom,_T("\n"),m_pRoot);
-	BSTR bstr=NULL;
+	TCHAR *bstr;
 	m_pXMLDom->get_xml(&bstr);
 	VARIANT var=NXMLSettings::VariantString(szConfigFile);
 	m_pXMLDom->save(var);
@@ -1158,32 +1157,32 @@ bool LoadWindowPositionFromXML(WINDOWPLACEMENT *pwndpl)
 			am->get_length(&lAttribNum);
 			for (int i=0; i<lAttribNum; i++)
 			{
-				BSTR bAttribName, bAttribVal;
+				TCHAR *szStrName, *szStrValue;
 				MSXML2::IXMLDOMNode *pAttribNode;
 				am->get_item(i,&pAttribNode);
-				pAttribNode->get_nodeName(&bAttribName);
-				pAttribNode->get_text(&bAttribVal);
+				pAttribNode->get_nodeName(&szStrName);
+				pAttribNode->get_text(&szStrValue);
 
-				if (lstrcmp(bAttribName,_T("Flags"))==0)
-					pwndpl->flags=_wtoi(bAttribVal);
-				else if (lstrcmp(bAttribName,_T("ShowCmd"))==0)
-					pwndpl->showCmd=_wtoi(bAttribVal);
-				else if (lstrcmp(bAttribName,_T("MinPositionX"))==0)
-					pwndpl->ptMinPosition.x=_wtoi(bAttribVal);
-				else if (lstrcmp(bAttribName,_T("MinPositionY"))==0)
-					pwndpl->ptMinPosition.y=_wtoi(bAttribVal);
-				else if (lstrcmp(bAttribName,_T("MaxPositionX"))==0)
-					pwndpl->ptMaxPosition.x=_wtoi(bAttribVal);
-				else if (lstrcmp(bAttribName,_T("MaxPositionY"))==0)
-					pwndpl->ptMaxPosition.y=_wtoi(bAttribVal);
-				else if (lstrcmp(bAttribName,_T("NormalPositionLeft"))==0)
-					pwndpl->rcNormalPosition.left=_wtoi(bAttribVal);
-				else if (lstrcmp(bAttribName,_T("NormalPositionTop"))==0)
-					pwndpl->rcNormalPosition.top=_wtoi(bAttribVal);
-				else if (lstrcmp(bAttribName,_T("NormalPositionRight"))==0)
-					pwndpl->rcNormalPosition.right=_wtoi(bAttribVal);
-				else if (lstrcmp(bAttribName,_T("NormalPositionBottom"))==0)
-					pwndpl->rcNormalPosition.bottom=_wtoi(bAttribVal);
+				if (lstrcmp(szStrName,_T("Flags"))==0)
+					pwndpl->flags=_wtoi(szStrValue);
+				else if (lstrcmp(szStrName,_T("ShowCmd"))==0)
+					pwndpl->showCmd=_wtoi(szStrValue);
+				else if (lstrcmp(szStrName,_T("MinPositionX"))==0)
+					pwndpl->ptMinPosition.x=_wtoi(szStrValue);
+				else if (lstrcmp(szStrName,_T("MinPositionY"))==0)
+					pwndpl->ptMinPosition.y=_wtoi(szStrValue);
+				else if (lstrcmp(szStrName,_T("MaxPositionX"))==0)
+					pwndpl->ptMaxPosition.x=_wtoi(szStrValue);
+				else if (lstrcmp(szStrName,_T("MaxPositionY"))==0)
+					pwndpl->ptMaxPosition.y=_wtoi(szStrValue);
+				else if (lstrcmp(szStrName,_T("NormalPositionLeft"))==0)
+					pwndpl->rcNormalPosition.left=_wtoi(szStrValue);
+				else if (lstrcmp(szStrName,_T("NormalPositionTop"))==0)
+					pwndpl->rcNormalPosition.top=_wtoi(szStrValue);
+				else if (lstrcmp(szStrName,_T("NormalPositionRight"))==0)
+					pwndpl->rcNormalPosition.right=_wtoi(szStrValue);
+				else if (lstrcmp(szStrName,_T("NormalPositionBottom"))==0)
+					pwndpl->rcNormalPosition.bottom=_wtoi(szStrValue);
 
 				ReleasePointer<MSXML2::IXMLDOMNode>(pAttribNode);
 			}

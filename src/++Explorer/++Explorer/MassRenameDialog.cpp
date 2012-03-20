@@ -536,25 +536,25 @@ void CMassRenameDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MS
 	m_ACBReplace.SaveToXML(pXMLDom,pParentNode,REG_MRD_REPLACE_KEY,REG_MRD_REPLACE_ENTRY);
 }
 
-void CMassRenameDialog::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
+void CMassRenameDialog::DecodeExtraXMLSettings(TCHAR *szStrName,TCHAR *szStrValue)
 {
-	if (lstrcmpi(bstrName,REG_MRD_PATTERN_TYPE)==0)
-		m_iPatternType=_wtoi(bstrValue);
-	else if (lstrcmpi(bstrName,REG_MRD_COLUMN_WIDTH_0)==0)
-		m_iColumnWidth0=_wtoi(bstrValue);
-	else if (lstrcmpi(bstrName,REG_MRD_COLUMN_WIDTH_1)==0)
-		m_iColumnWidth1=_wtoi(bstrValue);
-	else if (CheckWildcardMatch(REG_MRD_STANDARD,bstrName,true,false))
-		m_ACBStandard.AddItemOnlyToHistory(bstrValue);
-	else if (CheckWildcardMatch(REG_MRD_MATCH,bstrName,true,false))
-		m_ACBMatch.AddItemOnlyToHistory(bstrValue);
-	else if (CheckWildcardMatch(REG_MRD_REPLACE,bstrName,true,false))
-		m_ACBReplace.AddItemOnlyToHistory(bstrValue);
+	if (lstrcmpi(szStrName,REG_MRD_PATTERN_TYPE)==0)
+		m_iPatternType=_wtoi(szStrValue);
+	else if (lstrcmpi(szStrName,REG_MRD_COLUMN_WIDTH_0)==0)
+		m_iColumnWidth0=_wtoi(szStrValue);
+	else if (lstrcmpi(szStrName,REG_MRD_COLUMN_WIDTH_1)==0)
+		m_iColumnWidth1=_wtoi(szStrValue);
+	else if (CheckWildcardMatch(REG_MRD_STANDARD,szStrName,true,false))
+		m_ACBStandard.AddItemOnlyToHistory(szStrValue);
+	else if (CheckWildcardMatch(REG_MRD_MATCH,szStrName,true,false))
+		m_ACBMatch.AddItemOnlyToHistory(szStrValue);
+	else if (CheckWildcardMatch(REG_MRD_REPLACE,szStrName,true,false))
+		m_ACBReplace.AddItemOnlyToHistory(szStrValue);
 }
  
 void CMassRenameDialog::LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode)
 {
-	BSTR bNodeName;
+	TCHAR *bNodeName;
 	pNode->get_nodeName(&bNodeName);
 	if (lstrcmpi(bNodeName,REG_MRD_STANDARD_KEY)==0 || lstrcmpi(bNodeName,REG_MRD_MATCH_KEY)==0 || 
 			lstrcmpi(bNodeName,REG_MRD_REPLACE_KEY)==0)

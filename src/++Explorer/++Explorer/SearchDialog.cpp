@@ -16,12 +16,7 @@
 #define REG_SEARCH_FILENAME_KEY				_T("Filenames")
 #define REG_SEARCH_FILENAME_ENTRY			_T("Filename_")
 #define REG_SEARCH_FILENAME_PATTERN		_T("Filename_*")
-#define REG_SEARCH_COLUMN_WIDTH_0			_T("ColumnWidth0")
-#define REG_SEARCH_COLUMN_WIDTH_1			_T("ColumnWidth1")
-#define REG_SEARCH_COLUMN_WIDTH_2			_T("ColumnWidth2")
-#define REG_SEARCH_COLUMN_WIDTH_3			_T("ColumnWidth3")
-#define REG_SEARCH_COLUMN_WIDTH_4			_T("ColumnWidth4")
-#define REG_SEARCH_COLUMN_WIDTH_5			_T("ColumnWidth5")
+#define REG_SEARCH_COLUMN_WIDTH		 	  _T("ColumnWidth")
 #define REG_SEARCH_SUB_FOLDERS				_T("SearchSubFolders")
 #define REG_SEARCH_USE_REGEX					_T("UseRegularExpressions")
 #define REG_SEARCH_CASEINSENSITIVE		_T("CaseInsensitive")
@@ -1002,12 +997,12 @@ void CSearchDialog::OnListRClick()
 
 void CSearchDialog::SaveExtraRegistrySettings(HKEY hKey)
 {
-	NRegistrySettings::SaveDword(hKey,REG_SEARCH_COLUMN_WIDTH_0,m_Columns[0].iWidth);
-	NRegistrySettings::SaveDword(hKey,REG_SEARCH_COLUMN_WIDTH_1,m_Columns[1].iWidth);
-	NRegistrySettings::SaveDword(hKey,REG_SEARCH_COLUMN_WIDTH_2,m_Columns[2].iWidth);
-	NRegistrySettings::SaveDword(hKey,REG_SEARCH_COLUMN_WIDTH_3,m_Columns[3].iWidth);
-	NRegistrySettings::SaveDword(hKey,REG_SEARCH_COLUMN_WIDTH_4,m_Columns[4].iWidth);
-	NRegistrySettings::SaveDword(hKey,REG_SEARCH_COLUMN_WIDTH_5,m_Columns[5].iWidth);
+	TCHAR szKeyName[128];
+	for (int i=0; i<m_Columns.size(); i++)
+	{
+		StringCchPrintf(szKeyName,SIZEOF_ARRAY(szKeyName),_T("%s%d"),REG_SEARCH_COLUMN_WIDTH,i);
+		NRegistrySettings::SaveDword(hKey,szKeyName,m_Columns[i].iWidth);
+	}
 	NRegistrySettings::SaveDword(hKey,REG_SEARCH_SUB_FOLDERS,m_bSearchSubFolders);
 	NRegistrySettings::SaveDword(hKey,REG_SEARCH_USE_REGEX,m_bUseRegularExpressions);
 	NRegistrySettings::SaveDword(hKey,REG_SEARCH_CASEINSENSITIVE,m_bCaseInsensitive);
@@ -1022,12 +1017,12 @@ void CSearchDialog::SaveExtraRegistrySettings(HKEY hKey)
 
 void CSearchDialog::LoadExtraRegistrySettings(HKEY hKey)
 {
-	NRegistrySettings::ReadDword(hKey,REG_SEARCH_COLUMN_WIDTH_0,(LPDWORD)(&m_Columns[0].iWidth));
-	NRegistrySettings::ReadDword(hKey,REG_SEARCH_COLUMN_WIDTH_1,(LPDWORD)(&m_Columns[1].iWidth));
-	NRegistrySettings::ReadDword(hKey,REG_SEARCH_COLUMN_WIDTH_2,(LPDWORD)(&m_Columns[2].iWidth));
-	NRegistrySettings::ReadDword(hKey,REG_SEARCH_COLUMN_WIDTH_3,(LPDWORD)(&m_Columns[3].iWidth));
-	NRegistrySettings::ReadDword(hKey,REG_SEARCH_COLUMN_WIDTH_4,(LPDWORD)(&m_Columns[4].iWidth));
-	NRegistrySettings::ReadDword(hKey,REG_SEARCH_COLUMN_WIDTH_5,(LPDWORD)(&m_Columns[5].iWidth));
+	TCHAR szKeyName[128];
+	for (int i=0; i<m_Columns.size(); i++)
+	{
+		StringCchPrintf(szKeyName,SIZEOF_ARRAY(szKeyName),_T("%s%d"),REG_SEARCH_COLUMN_WIDTH,i);
+		NRegistrySettings::ReadDword(hKey,szKeyName,(LPDWORD)(&m_Columns[i].iWidth));
+	}
 	m_bSearchSubFolders=NRegistrySettings::ReadBool(hKey,REG_SEARCH_SUB_FOLDERS);
 	m_bUseRegularExpressions=NRegistrySettings::ReadBool(hKey,REG_SEARCH_USE_REGEX);
 	m_bCaseInsensitive=NRegistrySettings::ReadBool(hKey,REG_SEARCH_CASEINSENSITIVE);
@@ -1042,12 +1037,12 @@ void CSearchDialog::LoadExtraRegistrySettings(HKEY hKey)
 
 void CSearchDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
 {
-	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_0,m_Columns[0].iWidth);
-	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_1,m_Columns[1].iWidth);
-	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_2,m_Columns[2].iWidth);
-	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_3,m_Columns[3].iWidth);
-	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_4,m_Columns[4].iWidth);
-	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,REG_SEARCH_COLUMN_WIDTH_5,m_Columns[5].iWidth);
+	TCHAR szKeyName[128];
+	for (int i=0; i<m_Columns.size(); i++)
+	{
+		StringCchPrintf(szKeyName,SIZEOF_ARRAY(szKeyName),_T("%s%d"),REG_SEARCH_COLUMN_WIDTH,i);
+		NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,szKeyName,m_Columns[i].iWidth);
+	}
 	NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,REG_SEARCH_SUB_FOLDERS,m_bSearchSubFolders);
 	NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,REG_SEARCH_USE_REGEX,m_bUseRegularExpressions);
 	NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,REG_SEARCH_CASEINSENSITIVE,m_bCaseInsensitive);
@@ -1061,45 +1056,39 @@ void CSearchDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2
 	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pParentNode);
 }
 
-void CSearchDialog::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
+void CSearchDialog::DecodeExtraXMLSettings(TCHAR *szStrName,TCHAR *szStrValue)
 {
-	if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_0)==0)
-		m_Columns[0].iWidth=_wtoi(bstrValue);
-	else if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_1)==0)
-		m_Columns[1].iWidth=_wtoi(bstrValue);
-	else if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_2)==0)
-		m_Columns[2].iWidth=_wtoi(bstrValue);
-	else if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_3)==0)
-		m_Columns[3].iWidth=_wtoi(bstrValue);
-	else if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_4)==0)
-		m_Columns[4].iWidth=_wtoi(bstrValue);
-	else if (lstrcmpi(bstrName,REG_SEARCH_COLUMN_WIDTH_5)==0)
-		m_Columns[5].iWidth=_wtoi(bstrValue);
-	else if (lstrcmpi(bstrName,REG_SEARCH_SUB_FOLDERS)==0)
-		m_bSearchSubFolders=(lstrcmp(bstrValue,_T("1"))==0);
-	else if (lstrcmpi(bstrName,REG_SEARCH_USE_REGEX)==0)
-		m_bUseRegularExpressions=(lstrcmp(bstrValue,_T("1"))==0);
-	else if (lstrcmpi(bstrName,REG_SEARCH_CASEINSENSITIVE)==0)
-		m_bCaseInsensitive=(lstrcmp(bstrValue,_T("1"))==0);
-	else if (lstrcmpi(bstrName,REG_SEARCH_USESTARPATTERN)==0)
-		m_bUseStarPattern=(lstrcmp(bstrValue,_T("1"))==0);
-	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_DIRECTORY)==0)
-		m_bDirectory=(lstrcmp(bstrValue,_T("1"))==0);
-	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_HIDDEN)==0)
-		m_bHidden=(lstrcmp(bstrValue,_T("1"))==0);
-	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_READONLY)==0)
-		m_bReadOnly=(lstrcmp(bstrValue,_T("1"))==0);
-	else if (lstrcmpi(bstrName,REG_SEARCH_ATTR_SYSTEM)==0)
-		m_bSystem=(lstrcmp(bstrValue,_T("1"))==0);
-	else if (CheckWildcardMatch(REG_SEARCH_FILENAME_PATTERN,bstrName,true,false))
-		m_ACBFilename.AddItemOnlyToHistory(bstrValue);
-	else if (CheckWildcardMatch(REG_SEARCH_DIRECTORY_PATTERN,bstrName,true,false))
-		m_ACBDirectory.AddItemOnlyToHistory(bstrValue);
+	if (_wcsnicmp(szStrName,REG_SEARCH_COLUMN_WIDTH,lstrlen(REG_SEARCH_COLUMN_WIDTH))==0)
+	{
+		int iCol=_wtoi(&szStrName[lstrlen(REG_SEARCH_COLUMN_WIDTH)]);
+		if (iCol>=0 && iCol<m_Columns.size())
+			m_Columns[iCol].iWidth=_wtoi(szStrValue);
+	}
+	else if (lstrcmpi(szStrName,REG_SEARCH_SUB_FOLDERS)==0)
+		m_bSearchSubFolders=(lstrcmp(szStrValue,_T("1"))==0);
+	else if (lstrcmpi(szStrName,REG_SEARCH_USE_REGEX)==0)
+		m_bUseRegularExpressions=(lstrcmp(szStrValue,_T("1"))==0);
+	else if (lstrcmpi(szStrName,REG_SEARCH_CASEINSENSITIVE)==0)
+		m_bCaseInsensitive=(lstrcmp(szStrValue,_T("1"))==0);
+	else if (lstrcmpi(szStrName,REG_SEARCH_USESTARPATTERN)==0)
+		m_bUseStarPattern=(lstrcmp(szStrValue,_T("1"))==0);
+	else if (lstrcmpi(szStrName,REG_SEARCH_ATTR_DIRECTORY)==0)
+		m_bDirectory=(lstrcmp(szStrValue,_T("1"))==0);
+	else if (lstrcmpi(szStrName,REG_SEARCH_ATTR_HIDDEN)==0)
+		m_bHidden=(lstrcmp(szStrValue,_T("1"))==0);
+	else if (lstrcmpi(szStrName,REG_SEARCH_ATTR_READONLY)==0)
+		m_bReadOnly=(lstrcmp(szStrValue,_T("1"))==0);
+	else if (lstrcmpi(szStrName,REG_SEARCH_ATTR_SYSTEM)==0)
+		m_bSystem=(lstrcmp(szStrValue,_T("1"))==0);
+	else if (CheckWildcardMatch(REG_SEARCH_FILENAME_PATTERN,szStrName,true,false))
+		m_ACBFilename.AddItemOnlyToHistory(szStrValue);
+	else if (CheckWildcardMatch(REG_SEARCH_DIRECTORY_PATTERN,szStrName,true,false))
+		m_ACBDirectory.AddItemOnlyToHistory(szStrValue);
 }
 
 void CSearchDialog::LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode)
 {
-	BSTR bNodeName;
+	TCHAR *bNodeName;
 	pNode->get_nodeName(&bNodeName);
 	if (lstrcmpi(bNodeName,REG_SEARCH_DIRECTORY_KEY)==0 || lstrcmpi(bNodeName,REG_SEARCH_FILENAME_KEY)==0)
 		DecodeNodeAttributes(pNode);

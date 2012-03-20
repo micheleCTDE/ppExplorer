@@ -26,7 +26,7 @@ VARIANT NXMLSettings::VariantString(const WCHAR *str)
 	return var;
 }
 
-void NXMLSettings::AddWhiteSpaceToNode(MSXML2::IXMLDOMDocument* pDom,BSTR bstrWs,MSXML2::IXMLDOMNode *pNode)
+void NXMLSettings::AddWhiteSpaceToNode(MSXML2::IXMLDOMDocument* pDom,TCHAR *bstrWs,MSXML2::IXMLDOMNode *pNode)
 {
 	MSXML2::IXMLDOMText	*pws;
 	pDom->createTextNode(bstrWs,&pws);
@@ -37,7 +37,7 @@ void NXMLSettings::AddWhiteSpaceToNode(MSXML2::IXMLDOMDocument* pDom,BSTR bstrWs
 void NXMLSettings::AddAttribute(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode,
 																			const WCHAR *wszAttributeName,const WCHAR *wszAttributeValue)
 {
-	BSTR bstr=SysAllocString(wszAttributeName);
+	TCHAR *bstr=SysAllocString(wszAttributeName);
 	VARIANT var=VariantString(wszAttributeValue);
 	MSXML2::IXMLDOMAttribute *pa;
 	pXMLDom->createAttribute(bstr,&pa);
@@ -49,7 +49,7 @@ void NXMLSettings::AddAttribute(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOM
 }
 
 void NXMLSettings::AddStringListToNode(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode,
-																			 BSTR szKeyName,BSTR szEntryName,const std::list<std::wstring> &strList)
+																			 TCHAR *szKeyName,BSTR szEntryName,const std::list<std::wstring> &strList)
 {
 	MSXML2::IXMLDOMElement *pTempNode;
 	pXMLDom->createElement(szKeyName,&pTempNode);
@@ -68,7 +68,7 @@ void NXMLSettings::AddStringListToNode(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::
 void NXMLSettings::CreateElementNode(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement **pParentNode,
 																		 MSXML2::IXMLDOMElement *pGrandparentNode,const WCHAR *szElementName,const WCHAR *szAttributeName)
 {
-	pXMLDom->createElement(BSTR(szElementName),pParentNode);
+	pXMLDom->createElement((TCHAR *)(szElementName),pParentNode);
 	VARIANT var=VariantString(szAttributeName);
 	MSXML2::IXMLDOMAttribute *pa;
 	pXMLDom->createAttribute(_T("name"),&pa);

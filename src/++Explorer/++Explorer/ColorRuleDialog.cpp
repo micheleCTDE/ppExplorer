@@ -231,46 +231,46 @@ void CColorRuleDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSX
 	}
 }
 
-void CColorRuleDialog::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
+void CColorRuleDialog::DecodeExtraXMLSettings(TCHAR *szStrName,TCHAR *szStrValue)
 {
-	if (CheckWildcardMatch(_T("r*"),bstrName,true,false) ||
-		  CheckWildcardMatch(_T("g*"),bstrName,true,false) ||
-		  CheckWildcardMatch(_T("b*"),bstrName,true,false))
+	if (CheckWildcardMatch(_T("r*"),szStrName,true,false) ||
+		  CheckWildcardMatch(_T("g*"),szStrName,true,false) ||
+		  CheckWildcardMatch(_T("b*"),szStrName,true,false))
 	{
 		// At the very least, the attribute name should reference a color component and index
-		if (lstrlen(bstrName)<2)
+		if (lstrlen(szStrName)<2)
 			return;
 
 		int iIndex=0;
-		std::wstring strIndex=bstrName;
+		std::wstring strIndex=szStrName;
 		std::wistringstream iss(strIndex.substr(1));
 		iss>>iIndex;
 		if (iIndex<0 || iIndex>(sizeof(m_cfCustomColors)-1))
 			return;
 
 		COLORREF clr=m_cfCustomColors[iIndex];
-		BYTE c=(BYTE)(_wtoi(bstrValue));
-		if (CheckWildcardMatch(_T("r*"),bstrName,true,false))
+		BYTE c=(BYTE)(_wtoi(szStrValue));
+		if (CheckWildcardMatch(_T("r*"),szStrName,true,false))
 			m_cfCustomColors[iIndex]=RGB(c,GetGValue(clr),GetBValue(clr));
-		else if (CheckWildcardMatch(_T("g*"),bstrName,true,false))
+		else if (CheckWildcardMatch(_T("g*"),szStrName,true,false))
 			m_cfCustomColors[iIndex]=RGB(GetRValue(clr),c,GetBValue(clr));
-		else if (CheckWildcardMatch(_T("b*"),bstrName,true,false))
+		else if (CheckWildcardMatch(_T("b*"),szStrName,true,false))
 			m_cfCustomColors[iIndex]=RGB(GetRValue(clr),GetGValue(clr),c);
 	}
 	else
 	{
-		BYTE c=(BYTE)(_wtoi(bstrValue));
-		if (lstrcmpi(_T("FgInitColor_r"),bstrName)==0)
+		BYTE c=(BYTE)(_wtoi(szStrValue));
+		if (lstrcmpi(_T("FgInitColor_r"),szStrName)==0)
 			m_FgInitColor=RGB(c,GetGValue(m_FgInitColor),GetBValue(m_FgInitColor));
-		else if (lstrcmpi(_T("FgInitColor_g"),bstrName)==0)
+		else if (lstrcmpi(_T("FgInitColor_g"),szStrName)==0)
 			m_FgInitColor=RGB(c,GetGValue(m_FgInitColor),GetBValue(m_FgInitColor));
-		else if (lstrcmpi(_T("FgInitColor_b"),bstrName)==0)
+		else if (lstrcmpi(_T("FgInitColor_b"),szStrName)==0)
 			m_FgInitColor=RGB(c,GetGValue(m_FgInitColor),GetBValue(m_FgInitColor));
-		else if (lstrcmpi(_T("BgInitColor_r"),bstrName)==0)
+		else if (lstrcmpi(_T("BgInitColor_r"),szStrName)==0)
 			m_FgInitColor=RGB(c,GetGValue(m_FgInitColor),GetBValue(m_BgInitColor));
-		else if (lstrcmpi(_T("BgInitColor_g"),bstrName)==0)
+		else if (lstrcmpi(_T("BgInitColor_g"),szStrName)==0)
 			m_FgInitColor=RGB(c,GetGValue(m_FgInitColor),GetBValue(m_BgInitColor));
-		else if (lstrcmpi(_T("BgInitColor_b"),bstrName)==0)
+		else if (lstrcmpi(_T("BgInitColor_b"),szStrName)==0)
 			m_FgInitColor=RGB(c,GetGValue(m_FgInitColor),GetBValue(m_BgInitColor));
 	}
 }

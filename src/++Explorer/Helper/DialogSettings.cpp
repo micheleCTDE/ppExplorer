@@ -106,35 +106,35 @@ void CDialogSettings::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXM
 {
 }
 
-void CDialogSettings::DecodeXMLSettings(BSTR bstrName,BSTR bstrValue)
+void CDialogSettings::DecodeXMLSettings(TCHAR *szStrName,TCHAR *szStrValue)
 {
 	bool bHandled=false;
-	if (lstrcmpi(bstrName,_T("PosX"))==0)
+	if (lstrcmpi(szStrName,_T("PosX"))==0)
 	{
-		m_ptDialog.x=_wtoi(bstrValue);
+		m_ptDialog.x=_wtoi(szStrValue);
 		bHandled=true;
 	}
-	else if (lstrcmpi(bstrName,_T("PosY"))==0)
+	else if (lstrcmpi(szStrName,_T("PosY"))==0)
 	{
-		m_ptDialog.y=_wtoi(bstrValue);
+		m_ptDialog.y=_wtoi(szStrValue);
 		bHandled=true;
 	}
-	else if (lstrcmpi(bstrName,_T("Width"))==0)
+	else if (lstrcmpi(szStrName,_T("Width"))==0)
 	{
-		m_iWidth=_wtoi(bstrValue);
+		m_iWidth=_wtoi(szStrValue);
 		bHandled=true;
 	}
-	else if (lstrcmpi(bstrName,_T("Height"))==0)
+	else if (lstrcmpi(szStrName,_T("Height"))==0)
 	{
-		m_iHeight=_wtoi(bstrValue);
+		m_iHeight=_wtoi(szStrValue);
 		bHandled=true;
 	}
 
 	if (!bHandled)
-		DecodeExtraXMLSettings(bstrName,bstrValue);
+		DecodeExtraXMLSettings(szStrName,szStrValue);
 }
 
-void CDialogSettings::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
+void CDialogSettings::DecodeExtraXMLSettings(TCHAR *szStrName,TCHAR *szStrValue)
 {
 }
 
@@ -152,12 +152,12 @@ void CDialogSettings::DecodeNodeAttributes(MSXML2::IXMLDOMNode *pNode)
 		am->get_length(&lAttribNum);
 		for (int i=0; i<lAttribNum; i++)
 		{
-			BSTR bAttribName, bAttribVal;
+			TCHAR *szStrName, *szStrValue;
 			MSXML2::IXMLDOMNode *pAttribNode;
 			am->get_item(i,&pAttribNode);
-			pAttribNode->get_nodeName(&bAttribName);
-			pAttribNode->get_text(&bAttribVal);
-			DecodeXMLSettings(bAttribName,bAttribVal);
+			pAttribNode->get_nodeName(&szStrName);
+			pAttribNode->get_text(&szStrValue);
+			DecodeXMLSettings(szStrName,szStrValue);
 			ReleasePointer<MSXML2::IXMLDOMNode>(pAttribNode);
 		}
 		ReleasePointer<MSXML2::IXMLDOMNamedNodeMap>(am);

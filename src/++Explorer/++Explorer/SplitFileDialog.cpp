@@ -443,10 +443,10 @@ void CSplitFileDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSX
 	NXMLSettings::AddAttribute(pXMLDom,pParentNode,REG_SPLITFILE_SIZEGROUP,m_strSplitGroup.c_str());
 }
 
-void CSplitFileDialog::DecodeExtraXMLSettings(BSTR bstrName,BSTR bstrValue)
+void CSplitFileDialog::DecodeExtraXMLSettings(TCHAR *szStrName,TCHAR *szStrValue)
 {
-	if (lstrcmpi(bstrName,REG_SPLITFILE_SIZE)==0)
-		m_strSplitSize=_bstr_t(bstrValue);
-	else if (lstrcmpi(bstrName,REG_SPLITFILE_SIZEGROUP)==0)
-		m_strSplitGroup=_bstr_t(bstrValue);
+	if (lstrcmpi(szStrName,REG_SPLITFILE_SIZE)==0)
+		m_strSplitSize=_bstr_t(szStrValue);
+	else if (lstrcmpi(szStrName,REG_SPLITFILE_SIZEGROUP)==0)
+		m_strSplitGroup=_bstr_t(szStrValue);
 }
