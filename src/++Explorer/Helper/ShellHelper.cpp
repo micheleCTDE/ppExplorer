@@ -46,20 +46,16 @@ bool GetDisplayName(LPCITEMIDLIST pidlDirectory,TCHAR *szDisplayName,DWORD uFlag
 
 	IShellFolder *pShellFolder;
 	LPITEMIDLIST pidlRelative;
-	HRESULT hr=SHBindToParent(pidlDirectory,IID_IShellFolder,(void **)&pShellFolder,
-							  (LPCITEMIDLIST *)&pidlRelative);
+	HRESULT hr=SHBindToParent(pidlDirectory,IID_IShellFolder,(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
 	if (SUCCEEDED(hr))
 	{
 		STRRET str;
 		hr=pShellFolder->GetDisplayNameOf(pidlRelative,uFlags,&str);
 		if (SUCCEEDED(hr))
-		{
 			StrRetToBuf(&str,pidlDirectory,szDisplayName,MAX_PATH);
-		}
 		pShellFolder->Release();
 		return true;
 	}
-
 	return false;
 }
 

@@ -527,7 +527,9 @@ void Explorerplusplus::OnDirChanged(int iTabId)
 	/* Set the focus back to the first item. */
 	ListView_SetItemState(m_hActiveListView,0,LVIS_FOCUSED,LVIS_FOCUSED);
 	UpdateWindowStates();
-	SetTabIcon();
+	LPITEMIDLIST pidl=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+	SetTabIcon(m_iCurrTabNum,m_iCurrTabId,pidl);
+	CoTaskMemFree(pidl);
 }
 
 void Explorerplusplus::OnTabCtrlGetDispInfo(LPARAM lParam)

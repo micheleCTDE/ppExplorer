@@ -742,3 +742,24 @@ HRESULT Explorerplusplus::RestoreTabs(CLoadSave *pLoadSave)
 	return S_OK;
 }
 
+void Explorerplusplus::SetTabIcon(int iIndex,int iTabId,LPITEMIDLIST pidlDirectory)
+{
+	SHFILEINFO shfi;
+	SHGetFileInfo((LPCTSTR)pidlDirectory,0,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_ICON|SHGFI_SMALLICON);
+	ICONINFO IconInfo;
+	GetIconInfo(shfi.hIcon,&IconInfo);
+	int iImage=ImageList_Add(TabCtrl_GetImageList(m_hTabCtrl),IconInfo.hbmColor,IconInfo.hbmMask);
+	DestroyIcon(shfi.hIcon);
+	// Get the index of the current image. This image	will be removed after the new image is set
+	TCITEM tcItem;
+	tcItem.mask=TCIF_IMAGE;
+	TabCtrl_GetItem(m_hTabCtrl,iIndex,&tcItem);
+	int iRemoveImage=tcItem.iImage;
+	// Set the new image
+	tcItem.mask=TCIF_IMAGE;
+	tcItem.iImage=iImage;
+	TabCtrl_SetItem(m_hTabCtrl,iIndex,&tcItem);
+	// Remove the old image
+	if (iRemoveImage)
+		TabCtrl_RemoveImage(m_hTabCtrl,iRemoveImage);
+}

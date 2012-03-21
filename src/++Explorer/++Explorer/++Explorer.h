@@ -396,6 +396,7 @@ private:
 	void					OnTabCtrlMouseMove(WPARAM wParam,LPARAM lParam);
 	void					OnTabCtrlRButtonUp(WPARAM wParam,LPARAM lParam);
 	void					ProcessTabCommand(UINT uMenuID,int iTabHit);
+	void					SetTabIcon(int iIndex,int iTabId,LPITEMIDLIST pidlDirectory);
 
 	/* Holder window private message handlers. */
 	LRESULT CALLBACK	TreeViewHolderWindowNotifyHandler(LPARAM lParam);
@@ -508,12 +509,7 @@ private:
 	void					HandleMainWindowText(void);
 	void					HandleAddressBarTitle(void);
 	void					HandleTabCtrlRange(void);
-	void					HandleTabText(void);
 	void					HandleTabText(int iTab,int iTabId);
-	void					SetTabIcon(void);
-	void					SetTabIcon(int iTabId);
-	void					SetTabIcon(int iIndex,int iTabId);
-	void					SetTabIcon(int iIndex,int iTabId,LPITEMIDLIST pidlDirectory);
 	void					HandleTreeViewSelection(void);
 	void					SetStatusBarParts(int width);
 	void					ResizeWindows(void);

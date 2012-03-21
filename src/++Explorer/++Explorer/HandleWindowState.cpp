@@ -12,12 +12,11 @@ void Explorerplusplus::UpdateWindowStates(void)
 	HandleAddressBarTitle();
 	HandleToolbarItemStates();
 	HandleTabCtrlRange();
-	HandleTabText();
+	HandleTabText(m_iCurrTabNum,m_iCurrTabId);
 	HandleTreeViewSelection();
 	HandleStatusText();
 }
 
-// Set the state of the items in the main program menu.
 void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 {
 	LONG WindowStyle;
@@ -156,123 +155,20 @@ void Explorerplusplus::HandleAddressBarTitle(void)
 void Explorerplusplus::HandleTabCtrlRange(void)
 {
 	int iNumTabs=TabCtrl_GetItemCount(m_hTabCtrl);
-
 	HWND hUpDown=FindWindowEx(m_hTabCtrl,NULL,UPDOWN_CLASS,NULL);
-
 	if (hUpDown)
-	{
 		SendMessage(hUpDown,UDM_SETRANGE32,0,iNumTabs-1);
-	}
-}
-
-void Explorerplusplus::HandleTabText(void)
-{
-	HandleTabText(m_iCurrTabNum,m_iCurrTabId);
 }
 
 void Explorerplusplus::HandleTabText(int iTab,int iTabId)
 {
-	LPITEMIDLIST pidlDirectory=NULL;
-	TCHAR szTabText[MAX_PATH];
-	TCHAR szExpandedTabText[MAX_PATH];
-
-	pidlDirectory=m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
+	LPITEMIDLIST pidlDirectory=m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
+	TCHAR szTabText[MAX_PATH],szExpandedTabText[MAX_PATH];
 	GetDisplayName(pidlDirectory,szTabText,SHGDN_INFOLDER);
-
 	ReplaceCharacterWithString(szTabText,szExpandedTabText,SIZEOF_ARRAY(szExpandedTabText),'&',_T("&&"));
-
 	TCITEM tcItem;
 	tcItem.mask=TCIF_TEXT;
 	tcItem.pszText=szExpandedTabText;
 	SendMessage(m_hTabCtrl,TCM_SETITEM,(WPARAM)(int)iTab,(LPARAM)&tcItem);
-
 	CoTaskMemFree(pidlDirectory);
-}
-
-void Explorerplusplus::SetTabIcon(void)
-{
-	LPITEMIDLIST pidl=NULL;
-
-	pidl=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-
-	SetTabIcon(m_iCurrTabNum,m_iCurrTabId,pidl);
-
-	CoTaskMemFree(pidl);
-}
-
-void Explorerplusplus::SetTabIcon(int iTabId)
-{
-	LPITEMIDLIST pidl=NULL;
-	TCITEM tcItem;
-	int nTabs;
-	int i=0;
-
-	pidl=m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
-
-	nTabs=TabCtrl_GetItemCount(m_hTabCtrl);
-
-	for (i=0; i<nTabs; i++)
-	{
-		tcItem.mask=TCIF_PARAM;
-		TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
-
-		if ((int)tcItem.lParam==iTabId)
-		{
-			SetTabIcon(i,iTabId,pidl);
-			break;
-		}
-	}
-
-	CoTaskMemFree(pidl);
-}
-
-void Explorerplusplus::SetTabIcon(int iIndex,int iTabId)
-{
-	LPITEMIDLIST pidl=NULL;
-
-	pidl=m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
-
-	SetTabIcon(iIndex,iTabId,pidl);
-
-	CoTaskMemFree(pidl);
-}
-
-/* Sets a tabs icon. Normally, this icon
-is the folders icon, however if the tab
-is locked, the icon will be a lock. */
-void Explorerplusplus::SetTabIcon(int iIndex,int iTabId,LPITEMIDLIST pidlDirectory)
-{
-	TCITEM			tcItem;
-	SHFILEINFO		shfi;
-	ICONINFO		IconInfo;
-	int				iImage;
-	int				iRemoveImage;
-
-	SHGetFileInfo((LPCTSTR)pidlDirectory,0,&shfi,sizeof(shfi),
-		SHGFI_PIDL|SHGFI_ICON|SHGFI_SMALLICON);
-
-	GetIconInfo(shfi.hIcon,&IconInfo);
-	iImage=ImageList_Add(TabCtrl_GetImageList(m_hTabCtrl),
-		IconInfo.hbmColor,IconInfo.hbmMask);
-
-	DeleteObject(IconInfo.hbmColor);
-	DeleteObject(IconInfo.hbmMask);
-	DestroyIcon(shfi.hIcon);
-
-	/* Get the index of the current image. This image
-	will be removed after the new image is set. */
-	tcItem.mask=TCIF_IMAGE;
-	TabCtrl_GetItem(m_hTabCtrl,iIndex,&tcItem);
-	iRemoveImage=tcItem.iImage;
-
-	/* Set the new image. */
-	tcItem.mask=TCIF_IMAGE;
-	tcItem.iImage=iImage;
-	TabCtrl_SetItem(m_hTabCtrl,iIndex,&tcItem);
-
-	if (iRemoveImage)
-	{
-		/* Remove the old image. */
-		TabCtrl_RemoveImage(m_hTabCtrl,iRemoveImage);
-	}
 }
