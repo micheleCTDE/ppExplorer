@@ -22,10 +22,6 @@ DWORD BookmarkToolbarStyles=WS_CHILD |WS_VISIBLE |WS_CLIPSIBLINGS |WS_CLIPCHILDR
 DWORD TreeViewStyles=WS_CHILD | WS_VISIBLE | TVS_SHOWSELALWAYS | TVS_HASBUTTONS |
 								TVS_EDITLABELS | TVS_HASLINES | TVS_TRACKSELECT;
 
-DWORD ComboBoxStyles=WS_CHILD|WS_VISIBLE|WS_TABSTOP|
-								CBS_DROPDOWN|CBS_AUTOHSCROLL|WS_CLIPSIBLINGS|
-								WS_CLIPCHILDREN;
-
 UINT TabToolbarStyles=WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS |
 								TBSTYLE_TOOLTIPS | TBSTYLE_LIST | TBSTYLE_TRANSPARENT |
 								TBSTYLE_FLAT | CCS_NODIVIDER | CCS_NOPARENTALIGN | CCS_NORESIZE;
@@ -180,19 +176,12 @@ void Explorerplusplus::CreateMainToolbar(void)
 
 void Explorerplusplus::CreateAddressBar(void)
 {
-	// Create ComboBox
-	m_hAddressBar=CreateWindowEx(WS_EX_TOOLWINDOW,WC_COMBOBOXEX,EMPTY_STRING,ComboBoxStyles,
-															 0,0,0,200,m_hMainRebar,NULL,GetModuleHandle(0),NULL);
-	// Retrieve the small system image list
-	HIMAGELIST SmallIcons;
-	Shell_GetImageLists(NULL,&SmallIcons);
-	SendMessage(m_hAddressBar,CBEM_SETIMAGELIST,0,(LPARAM)SmallIcons);
-
-	HWND hEdit=(HWND)SendMessage(m_hAddressBar,CBEM_GETEDITCONTROL,0,0);
-	SetWindowSubclass(hEdit,EditSubclassStub,0,(DWORD_PTR)this);
-	/* Turn on auto complete for the edit control within the combobox.
-	This will let the os complete paths as they are typed. */
-	SHAutoComplete(hEdit,SHACF_FILESYSTEM|SHACF_AUTOSUGGEST_FORCE_ON);
+	m_hAddressBar=CreateWindowEx(WS_EX_TOOLWINDOW,WC_EDIT,EMPTY_STRING,WS_CHILD|WS_VISIBLE|WS_TABSTOP|WS_HSCROLL|ES_AUTOHSCROLL|ES_LEFT,
+															 0,0,0,20,m_hMainRebar,NULL,GetModuleHandle(0),NULL);
+	SetWindowSubclass(m_hAddressBar,EditSubclassStub,0,(DWORD_PTR)this);
+	HFONT hfDefault=(HFONT)(GetStockObject(DEFAULT_GUI_FONT));
+	SendMessage(m_hAddressBar,WM_SETFONT,(WPARAM)hfDefault, MAKELPARAM(FALSE, 0));
+	SHAutoComplete(m_hAddressBar,SHACF_FILESYSTEM|SHACF_AUTOSUGGEST_FORCE_ON);
 }
 
 void Explorerplusplus::CreateBookmarksToolbar(void)

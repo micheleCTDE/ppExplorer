@@ -128,20 +128,13 @@ void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
 					   ItemToCheck,MF_BYCOMMAND);
 }
 
-// Sets the title text for the main window.
 void Explorerplusplus::HandleMainWindowText(void)
 {
 	TCHAR	szFolderDisplayName[MAX_PATH];
 	if (!m_pActiveShellBrowser->m_bVirtualFolder)
-	{
 		GetDisplayName(m_CurrentDirectory,szFolderDisplayName,SHGDN_FORPARSING);
-	}
 	else
-	{
-		// Don't show full paths for virtual folders (as only the foldersGUID will be shown)
-		GetDisplayName(m_CurrentDirectory,szFolderDisplayName,SHGDN_NORMAL);
-	}
-
+		GetDisplayName(m_CurrentDirectory,szFolderDisplayName,SHGDN_NORMAL); // Don't show full paths for virtual folders
 	SetWindowText(m_hContainer,szFolderDisplayName);
 }
 
@@ -150,18 +143,14 @@ void Explorerplusplus::HandleAddressBarTitle(void)
 	LPITEMIDLIST pidl=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 	TCHAR szParsingPath[MAX_PATH];
 	GetDisplayName(pidl,szParsingPath,SHGDN_FORPARSING);
-
-	/* If the path is a GUID (i.e. of the form ::{20D04FE0-3AEA-1069-A2D8-08002B30309D}), we'll
-	switch to showing the folder name. Otherwise, we'll show the full path */
+	// If the path is a GUID (i.e. of the form ::{20D04FE0-3AEA-1069-A2D8-08002B30309D}), show the folder name
 	TCHAR szAddressBarTitle[MAX_PATH];
 	if (IsPathGUID(szParsingPath))
 		GetDisplayName(pidl,szAddressBarTitle,SHGDN_INFOLDER);
 	else
 		StringCchCopy(szAddressBarTitle,SIZEOF_ARRAY(szAddressBarTitle),szParsingPath);
-
-	SetAddressBarTitle(m_hAddressBar,pidl,szAddressBarTitle);
-
 	CoTaskMemFree(pidl);
+	Edit_SetText(m_hAddressBar,szAddressBarTitle);
 }
 
 void Explorerplusplus::HandleTabCtrlRange(void)

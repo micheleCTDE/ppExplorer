@@ -326,7 +326,6 @@ private:
 	void					OnApplicationToolbarRClick(void);
 	void					OnBookmarksToolbarCommand(WPARAM wParam,LPARAM lParam);
 	void					OnBookmarksToolbarRClick(int iItem);
-	void					OnAddressBarGo(void);
 	void					OnSortByAscending(bool bSortAscending);
 	void					OnPreviousWindow(void);
 	void					OnNextWindow(void);
@@ -520,8 +519,6 @@ private:
 	void					ResizeWindows(void);
 	void					SetListViewInitialPosition(HWND hListView);
 	void					AdjustFolderPanePosition(void);
-	void					SetAddressBarTitle(HWND CbEx,LPITEMIDLIST pidl,TCHAR *szDisplayText);
-	void					AddPathsToAddressBar(HWND CbEx,TCHAR *Path);
 	void					HandleToolbarItemStates(void);
 	HRESULT				HandleStatusText(void);
 

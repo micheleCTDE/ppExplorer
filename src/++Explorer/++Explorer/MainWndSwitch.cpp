@@ -57,7 +57,15 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 
 		case CBN_KEYDOWN:
 			if (wParam==VK_RETURN)
-				OnAddressBarGo();
+			{
+				TCHAR szPath[MAX_PATH];
+				SendMessage(m_hAddressBar,WM_GETTEXT,SIZEOF_ARRAY(szPath),(LPARAM)szPath);
+				TCHAR szCurrentDirectory[MAX_PATH];
+				m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(szCurrentDirectory),szCurrentDirectory);
+				TCHAR szFullFilePath[MAX_PATH];
+				DecodePath(szPath,szCurrentDirectory,szFullFilePath,SIZEOF_ARRAY(szFullFilePath));
+				OpenItem(szFullFilePath,false);
+			}
 		break;
 
 		case WM_INITMENU:
@@ -772,14 +780,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			ApplicationToolbarShowItemProperties(m_iSelectedRClick);
 		break;
 	}
-
-	switch(HIWORD(wParam))
-	{
-		case CBN_DROPDOWN:
-			AddPathsToAddressBar(m_hAddressBar,m_CurrentDirectory);
-			break;
-	}
-
 	return 1;
 }
 

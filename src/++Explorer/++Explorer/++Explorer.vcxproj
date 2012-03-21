@@ -255,7 +255,6 @@
   <ItemGroup>
     <ClCompile Include="AboutDialog.cpp" />
     <ClCompile Include="AddBookmarkDialog.cpp" />
-    <ClCompile Include="AddressBarHandler.cpp" />
     <ClCompile Include="ApplicationToolbarDropHandler.cpp" />
     <ClCompile Include="ApplicationToolbarHandler.cpp" />
     <ClCompile Include="ArrangeMenuHandler.cpp" />
