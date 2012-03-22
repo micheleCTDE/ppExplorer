@@ -1,16 +1,3 @@
-/******************************************************************
- *
- * Project: MyTreeView
- * File: DirectoryModificationHandler.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles directory modifications for the CMyTreeView class.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "MyTreeView.h"
 #include "MyTreeViewInternal.h"
@@ -22,39 +9,21 @@
 void CMyTreeView::DirectoryAltered(void)
 {
 	EnterCriticalSection(&m_cs);
-
 	KillTimer(m_hTreeView,0);
-
 	/* Three basic situations to watch out for:
-	 - File is created, then renamed. Both notifications
-	 come in at the same time.
-	 - File is renamed twice in a row. Both notifications
-	 come in at the same time.
-	 - File created or renamed, and then deleted. Both
-	 notifications come in at the same time.
-	These situations may also happen multiple times
-	in one run. e.g. 5 files are created and renamed
-	before the first notification comes in. Therefore,
-	need to keep track of ALL events.
-	Notifications:
-	Created
-	Created
-	Renamed
-	Renamed
-	In this case, need to remember that the first two
-	notifications referred to files that didn't exist. */
-	for each(auto af in m_AlteredList)
+	 - File is created, then renamed. Both notifications come in at the same time.
+	 - File is renamed twice in a row. Both notifications come in at the same time.
+	 - File created or renamed, and then deleted. Both notifications come in at the same time.
+	These situations may also happen multiple times in one run. e.g. 5 files are created and renamed
+	before the first notification comes in. Therefore, need to keep track of ALL events.
+	Notifications: Created, Created, Renamed,	Renamed
+	In this case, need to remember that the first two notifications referred to files that didn't exist. */
+	for each (auto af in m_AlteredList)
 	{
-		switch(af.dwAction)
+		switch (af.dwAction)
 		{
 			case FILE_ACTION_ADDED:
 				DirectoryAlteredAddFile(af.szFileName);
-				break;
-
-			/* The modified notification does not need
-			to be handled in any way. File size/date/attribute
-			changes have no effect within the treeview. */
-			case FILE_ACTION_MODIFIED:
 				break;
 
 			case FILE_ACTION_REMOVED:
@@ -62,13 +31,9 @@ void CMyTreeView::DirectoryAltered(void)
 				break;
 
 			case FILE_ACTION_RENAMED_OLD_NAME:
-				/* Store the old name. Since
-				FILE_ACTION_RENAMED_OLD_NAME/FILE_ACTION_RENAMED_NEW_NAME
-				always come in in paris, we only need to be able to store
-				one old filename. */
-				StringCchCopy(m_szAlteredOldFileName,
-					SIZEOF_ARRAY(m_szAlteredOldFileName),
-					af.szFileName);
+				/* Store the old name. Since FILE_ACTION_RENAMED_OLD_NAME/FILE_ACTION_RENAMED_NEW_NAME
+				always come in in pairs, we only need to be able to store one old filename. */
+				StringCchCopy(m_szAlteredOldFileName,SIZEOF_ARRAY(m_szAlteredOldFileName),af.szFileName);
 				break;
 
 			case FILE_ACTION_RENAMED_NEW_NAME:
@@ -76,9 +41,7 @@ void CMyTreeView::DirectoryAltered(void)
 				break;
 		}
 	}
-
 	m_AlteredList.clear();
-
 	LeaveCriticalSection(&m_cs);
 }
 

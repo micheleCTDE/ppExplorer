@@ -7,19 +7,11 @@
 
 HRESULT GetIdlFromParsingName(const TCHAR *szParsingName,LPITEMIDLIST *pidl)
 {
-	if (!szParsingName || !pidl)
+	if (!szParsingName)
 		return E_FAIL;
-
-	IShellFolder *pDesktopFolder;
-	HRESULT hr=SHGetDesktopFolder(&pDesktopFolder);
-	if (SUCCEEDED(hr))
-	{
-		WCHAR szParsingNameW[MAX_PATH];
-		StringCchCopy(szParsingNameW,SIZEOF_ARRAY(szParsingNameW),szParsingName);
-		hr=pDesktopFolder->ParseDisplayName(NULL,NULL,szParsingNameW,NULL,pidl,NULL);
-		pDesktopFolder->Release();
-	}
-	return hr;
+	WCHAR szParsingNameW[MAX_PATH];
+	StringCchCopy(szParsingNameW,SIZEOF_ARRAY(szParsingNameW),szParsingName);
+	return SHParseDisplayName(szParsingNameW,NULL,pidl,NULL,NULL);
 }
 
 bool GetDisplayName(TCHAR *szParsingPath,TCHAR *szDisplayName,DWORD uFlags)
@@ -35,14 +27,15 @@ bool GetDisplayName(TCHAR *szParsingPath,TCHAR *szDisplayName,DWORD uFlags)
 		CoTaskMemFree(pidl);
 		return bRes;
 	}
-
 	return false;
 }
 
 bool GetDisplayName(LPCITEMIDLIST pidlDirectory,TCHAR *szDisplayName,DWORD uFlags)
 {
-	if (!pidlDirectory || !szDisplayName)
+	if (!pidlDirectory)
 		return false;
+
+//	return (SHGetPathFromIDList(pidlDirectory,szDisplayName)==TRUE);
 
 	IShellFolder *pShellFolder;
 	LPITEMIDLIST pidlRelative;
@@ -51,6 +44,8 @@ bool GetDisplayName(LPCITEMIDLIST pidlDirectory,TCHAR *szDisplayName,DWORD uFlag
 	{
 		STRRET str;
 		hr=pShellFolder->GetDisplayNameOf(pidlRelative,uFlags,&str);
+//		if (!SUCCEEDED(hr))
+			
 		if (SUCCEEDED(hr))
 			StrRetToBuf(&str,pidlDirectory,szDisplayName,MAX_PATH);
 		pShellFolder->Release();
@@ -61,24 +56,16 @@ bool GetDisplayName(LPCITEMIDLIST pidlDirectory,TCHAR *szDisplayName,DWORD uFlag
 
 HRESULT GetItemAttributes(TCHAR *szItemParsingPath,SFGAOF *pItemAttributes)
 {
-	if (szItemParsingPath==NULL ||
-		pItemAttributes==NULL)
-	{
+	if (!szItemParsingPath || !pItemAttributes)
 		return E_FAIL;
-	}
 
-	LPITEMIDLIST pidl=NULL;
-	HRESULT hr;
-
-	hr=GetIdlFromParsingName(szItemParsingPath,&pidl);
-
+	LPITEMIDLIST pidl;
+	HRESULT hr=GetIdlFromParsingName(szItemParsingPath,&pidl);
 	if (SUCCEEDED(hr))
 	{
 		hr=GetItemAttributes(pidl,pItemAttributes);
-
 		CoTaskMemFree(pidl);
 	}
-
 	return hr;
 }
 

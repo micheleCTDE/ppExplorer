@@ -779,16 +779,14 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 	while (i<nItems)
 	{
 		LPITEMIDLIST pidl=*itr;
-		TCHAR szDirectory[MAX_PATH];
-		GetDisplayName(pidl,szDirectory,SHGDN_FORPARSING);
-		PathRemoveFileSpec(szDirectory);
-		TCHAR szFullFileName[MAX_PATH],szFileName[MAX_PATH];
+		TCHAR szFullFileName[MAX_PATH],szFileName[MAX_PATH],szDirectory[MAX_PATH];
 		GetDisplayName(pidl,szFullFileName,SHGDN_FORPARSING);
 		GetDisplayName(pidl,szFileName,SHGDN_INFOLDER|SHGDN_FORPARSING);
+		StringCchCopy(szDirectory,SIZEOF_ARRAY(szDirectory),szFullFileName);
+		PathRemoveFileSpec(szDirectory);
+		SearchedFileInfo_t sfi;
 		SHFILEINFO shfi;
 		SHGetFileInfo((LPCWSTR)pidl,0,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_SYSICONINDEX);
-
-		SearchedFileInfo_t sfi;
 
 		// Filename
 		LVITEM lvItem;
@@ -1151,47 +1149,29 @@ void CSearch::StartSearching()
 
 void CSearch::SearchDirectory(const TCHAR *szDirectory)
 {
-	SendMessage(m_hDlg,WM_APP_SEARCHCHANGEDDIRECTORY,(WPARAM)(szDirectory),0);
+	if (!szDirectory && lstrcmp(m_szSearchPattern,EMPTY_STRING)==0)
+		return;
 
-	std::list<std::wstring> SubFolderList;
-	SearchDirectoryInternal(szDirectory,&SubFolderList);
+	SendMessage(m_hDlg,WM_APP_SEARCHCHANGEDDIRECTORY,(WPARAM)(szDirectory),0);
+	std::list<std::wstring> SearchFolders;
+	SearchFolders.push_back(szDirectory);
 
 	bool bStop=false;
-	EnterCriticalSection(&m_csStop);
-	if (m_bStopSearching)
-		bStop=true;
-	LeaveCriticalSection(&m_csStop);
-
-	if (bStop)
-		return;
-
-	if (m_bSearchSubFolders)
-		for each (auto strSubFolder in SubFolderList)
-			SearchDirectory(strSubFolder.c_str());
-}
-
-/* Can't recurse, as it would overflow the stack. */
-void CSearch::SearchDirectoryInternal(const TCHAR *szSearchDirectory,std::list<std::wstring> *pSubFolderList)
-{
-	if (!szSearchDirectory || !pSubFolderList)
-		return;
-
-	TCHAR szSearchTerm[MAX_PATH];
-	PathCombine(szSearchTerm,szSearchDirectory,_T("*"));
-	WIN32_FIND_DATA wfd;
-	HANDLE hFindFile=FindFirstFile(szSearchTerm,&wfd);
-	if (hFindFile!=INVALID_HANDLE_VALUE)
+	while (!bStop && SearchFolders.size())
 	{
-		bool bStop=false;
-		while (FindNextFile(hFindFile,&wfd) && !bStop)
+		TCHAR szSearchDir[MAX_PATH], szSearchPath[MAX_PATH];
+		StringCchCopy(szSearchDir,SIZEOF_ARRAY(szSearchDir),SearchFolders.begin()->c_str());
+		SearchFolders.pop_front();
+		PathCombine(szSearchPath,szSearchDir,_T("*"));
+		WIN32_FIND_DATA wfd;
+		HANDLE hFindFile=FindFirstFile(szSearchPath,&wfd);
+		if (hFindFile!=INVALID_HANDLE_VALUE)
 		{
-			if (lstrcmpi(wfd.cFileName,_T("."))!=0 && lstrcmpi(wfd.cFileName,_T(".."))!=0)
+			while (!bStop && FindNextFile(hFindFile,&wfd))
 			{
-				bool bMatchFileName=false;
-				bool bMatchAttributes=false;
-
-				if (lstrcmp(m_szSearchPattern,EMPTY_STRING)!=0)
+				if (lstrcmpi(wfd.cFileName,_T("."))!=0 && lstrcmpi(wfd.cFileName,_T(".."))!=0)
 				{
+					bool bMatchFileName=false;
 					if (m_bUseRegularExpressions)
 					{
 						if (std::tr1::regex_match(wfd.cFileName,m_rxPattern))
@@ -1202,55 +1182,45 @@ void CSearch::SearchDirectoryInternal(const TCHAR *szSearchDirectory,std::list<s
 						if (CheckWildcardMatch(m_szSearchPattern,wfd.cFileName,!m_bCaseInsensitive,m_bUseStarPattern))
 							bMatchFileName=true; 
 					}
-				}
-				else
-				{
-					/* No filename constraint, so all filenames match. */
-					bMatchFileName=true;
-				}
 
-				if (m_dwAttributes)
-				{
+					bool bMatchAttributes=false;
 					if ((wfd.dwFileAttributes & m_dwAttributes)==m_dwAttributes)
 						bMatchAttributes=true;
-				}
-				else
-				{
-					bMatchAttributes=true;
+
+					if (bMatchFileName && bMatchAttributes)
+					{
+						if ((wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY)
+							m_iFoldersFound++;
+						else
+							m_iFilesFound++;
+
+						TCHAR szFullFileName[MAX_PATH];
+						PathCombine(szFullFileName,szSearchDir,wfd.cFileName);
+						LPITEMIDLIST pidl;
+						GetIdlFromParsingName(szFullFileName,&pidl);
+						PostMessage(m_hDlg,WM_APP_SEARCHITEMFOUND,(WPARAM)(ILClone(pidl)),0);
+						CoTaskMemFree(pidl);
+					}
+
+					if (m_bSearchSubFolders && (wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
+					{
+						TCHAR szSubFolder[MAX_PATH];
+						PathCombine(szSubFolder,szSearchDir,wfd.cFileName);
+						SearchFolders.push_back(szSubFolder);
+					}
 				}
 
-				bool bItemMatch=bMatchFileName && bMatchAttributes;
-
-				if (bItemMatch)
-				{
-					if ((wfd.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY)
-						m_iFoldersFound++;
-					else
-						m_iFilesFound++;
-
-					TCHAR szFullFileName[MAX_PATH];
-					PathCombine(szFullFileName,szSearchDirectory,wfd.cFileName);
-					LPITEMIDLIST pidl;
-					GetIdlFromParsingName(szFullFileName,&pidl);
-					PostMessage(m_hDlg,WM_APP_SEARCHITEMFOUND,
-											reinterpret_cast<WPARAM>(ILClone(pidl)),0);
-					CoTaskMemFree(pidl);
-				}
-
-				if ((wfd.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY)
-				{
-					TCHAR szSubFolder[MAX_PATH];
-					PathCombine(szSubFolder,szSearchDirectory,wfd.cFileName);
-					pSubFolderList->push_back(szSubFolder);
-				}
+				EnterCriticalSection(&m_csStop);
+				if (m_bStopSearching)
+					bStop=true;
+				LeaveCriticalSection(&m_csStop);
 			}
-
-			EnterCriticalSection(&m_csStop);
-			if (m_bStopSearching)
-				bStop=true;
-			LeaveCriticalSection(&m_csStop);
+			FindClose(hFindFile);
 		}
-		FindClose(hFindFile);
+		EnterCriticalSection(&m_csStop);
+		if (m_bStopSearching)
+			bStop=true;
+		LeaveCriticalSection(&m_csStop);
 	}
 }
 

@@ -27,7 +27,6 @@ public:
 private:
 
 	void				SearchDirectory(const TCHAR *szDirectory);
-	void				SearchDirectoryInternal(const TCHAR *szSearchDirectory,std::list<std::wstring> *pSubFolderList);
 
 	HWND				m_hDlg;
 	TCHAR				m_szBaseDirectory[MAX_PATH*2];
