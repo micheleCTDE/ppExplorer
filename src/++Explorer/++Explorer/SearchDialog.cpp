@@ -1167,7 +1167,8 @@ void CSearch::SearchDirectory(const TCHAR *szDirectory)
 		HANDLE hFindFile=FindFirstFile(szSearchPath,&wfd);
 		if (hFindFile!=INVALID_HANDLE_VALUE)
 		{
-			while (!bStop && FindNextFile(hFindFile,&wfd))
+			bool bAllDone=false;
+			while (!bStop && !bAllDone)
 			{
 				if (lstrcmpi(wfd.cFileName,_T("."))!=0 && lstrcmpi(wfd.cFileName,_T(".."))!=0)
 				{
@@ -1209,6 +1210,8 @@ void CSearch::SearchDirectory(const TCHAR *szDirectory)
 						SearchFolders.push_back(szSubFolder);
 					}
 				}
+				if (!FindNextFile(hFindFile,&wfd))
+					bAllDone=true;
 
 				EnterCriticalSection(&m_csStop);
 				if (m_bStopSearching)
