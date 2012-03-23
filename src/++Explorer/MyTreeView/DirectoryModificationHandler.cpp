@@ -71,28 +71,18 @@ void CMyTreeView::DirectoryAlteredRemoveFile(TCHAR *szFullFileName)
 	TCHAR szParent[MAX_PATH];
 	StringCchCopy(szParent,SIZEOF_ARRAY(szParent),szFullFileName);
 	PathRemoveFileSpec(szParent);
-
-	// If the item is on the desktop, we need to remove the item from the desktop tree branch as well
-	HTREEITEM hDeskParent=LocateTVRootSubchild(szParent);  
-	HTREEITEM hDeskItem=LocateTVRootSubchild(szFullFileName); 
-
-	if (hDeskItem)
-		RemoveItem(hDeskItem);
-	HTREEITEM hItem=LocateDeletedItem(szFullFileName);
+	HTREEITEM hItem=LocateOldItem(szFullFileName);
 	if (hItem)
 		RemoveItem(hItem);
-
 	/* The parent item should be updated (if it is in the tree), regardless of whether the
 	   actual item was found. For example, the number of children may need to be set to 0
 	   to remove the "+" sign from the tree. The update should be done after the removal. */
-	UpdateParent(hDeskParent);
 	HTREEITEM hParent=LocateExistingItem(szParent);
 	UpdateParent(hParent);
 
-	if (!hDeskItem && !hItem)
+	if (!hItem)
 	{
-		/* The file does not currently exist within the treeview.
-		   It should appear in the tracking list however. */
+		// The file does not currently exist within the treeview. It should appear in the tracking list however
 		for (auto itr=m_AlteredTrackingList.begin(); itr!=m_AlteredTrackingList.end(); itr++)
 		{
 			if (lstrcmp(szFullFileName,itr->szFileName)==0)
@@ -115,32 +105,7 @@ void CMyTreeView::DirectoryAlteredRemoveFile(TCHAR *szFullFileName)
 
 void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 {
-	/* If the item is on the desktop, it is a special case.
-	   We need to update the treeview in two places:
-	   1) the root item
-	   2) the user's desktop folder if the tree is expanded to that folder
-		  (i.e. c:\users\'username'\Desktop) */
-	HTREEITEM hDeskItem=LocateTVRootSubchild(m_szAlteredOldFileName);  
-	if (hDeskItem)
-	{
-		// Update root child item and sort treeview items after rename
-		RenameItem(hDeskItem,szFullFileName);
-		
-		HTREEITEM hParent=TreeView_GetParent(m_hTreeView,hDeskItem);
-		if (hParent)
-		{
-			TVSORTCB tvscb;
-
-			tvscb.hParent=hParent;
-			tvscb.lpfnCompare=CompareItemsStub;
-			tvscb.lParam=(LPARAM)this;
-
-			TreeView_SortChildrenCB(m_hTreeView,&tvscb,0);
-		}
-	}
-
-	/* Check if the file currently exists in the treeview. */
-	HTREEITEM hItem=LocateItemByPath(m_szAlteredOldFileName,FALSE);
+	HTREEITEM hItem=LocateOldItem(m_szAlteredOldFileName);
 	if (hItem)
 	{
 		RenameItem(hItem,szFullFileName);
@@ -175,23 +140,15 @@ void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 		if (hParent)
 			TreeView_SortChildren(m_hTreeView,hParent,0);
 	}
-
-  if (!hDeskItem && !hItem)
+	else
 	{
 		BOOL bFound=FALSE;
-
-		/* Search through the queue of file additions
-		and modifications for this file. */
+		// Search through the queue of file additions and modifications for this file
 		for (auto itr=m_AlteredTrackingList.begin(); itr!=m_AlteredTrackingList.end(); itr++)
 		{
 			if (lstrcmp(m_szAlteredOldFileName,itr->szFileName)==0)
 			{
-				/* Item has been found. Change the name on the
-				notification and push it back into the list.
-				Note: The item must be pushed directly after the current item. */
-				StringCchCopy(itr->szFileName,SIZEOF_ARRAY(itr->szFileName),
-					szFullFileName);
-
+				StringCchCopy(itr->szFileName,SIZEOF_ARRAY(itr->szFileName),szFullFileName);
 				for (auto itrAltered=m_AlteredList.begin(); itrAltered!=m_AlteredList.end(); itrAltered++)
 				{
 					if (itrAltered->dwAction==FILE_ACTION_RENAMED_NEW_NAME && lstrcmp(itrAltered->szFileName,szFullFileName)==0)
@@ -206,12 +163,8 @@ void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 			}
 		}
 
-		/* This may happen if a file has been
-		renamed twice in a row, or renamed then deleted.
-		e.g.
-		1.txt (Existing file) -> 2.txt
-		2.txt -> 3.txt
-		
+		/* This may happen if a file has beenb renamed twice in a row, or renamed then deleted.
+		e.g. "1.txt (Existing file) -> 2.txt" and then "2.txt -> 3.txt"
 		Notifications:
 		old name/new name - 1.txt/2.txt
 		old name/new name - 2.txt/3.txt
@@ -219,8 +172,7 @@ void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 		e.g. Need to be able to go from 1.txt to 3.txt. */
 		if (!bFound)
 		{
-			/* TODO: Change the filename on the renamed action and push it
-			back into the queue. */
+			// TODO: Change the filename on the renamed action and push it back into the queue
 		}
 	}
 }
@@ -268,16 +220,10 @@ void CMyTreeView::AddItem(TCHAR *szFullFileName)
 		StringCchCopy(szDirectory,MAX_PATH,szFullFileName);
 		PathRemoveFileSpec(szDirectory);
 		HTREEITEM hParent=LocateExistingItem(szDirectory);
-		HTREEITEM hDeskParent=LocateTVRootSubchild(szDirectory);
 		// If this items' parent isn't currently shown on the treeview and the item is not on the desktop, exit without doing anything further
-		if (!hParent && !hDeskParent)
+		if (!hParent)
 			return;
 		AddItemInternal(hParent,szFullFileName);
-		if (hDeskParent)
-		{
-			/* If the item is on the desktop, it is a special case. We need to update the treeview also starting from the root item. */
-			AddItemInternal(hDeskParent,szFullFileName);
-		}
 	}
 }
 
@@ -438,24 +384,12 @@ void CMyTreeView::UpdateChildren(HTREEITEM hParent,LPITEMIDLIST pidlParent)
 	}
 }
 
-/* Updates an items pidl, returning a pointer to the new idl. */
 LPITEMIDLIST CMyTreeView::UpdateItemInfo(LPITEMIDLIST pidlParent,int iItemId)
 {
-	ItemInfo_t *pItemInfo=NULL;
-
-	pItemInfo=&m_pItemInfo[iItemId];
-
+	ItemInfo_t *pItemInfo=&m_pItemInfo[iItemId];
 	CoTaskMemFree(pItemInfo->pidl);
-
 	m_pItemInfo[iItemId].pidl=ILCombine(pidlParent,m_pItemInfo[iItemId].pridl);
-
 	return m_pItemInfo[iItemId].pidl;
-}
-
-void CMyTreeView::RemoveItem(HTREEITEM hItem)
-{
-	EraseItems(hItem);
-	TreeView_DeleteItem(m_hTreeView,hItem);
 }
 
 void CMyTreeView::UpdateParent(HTREEITEM hParent)

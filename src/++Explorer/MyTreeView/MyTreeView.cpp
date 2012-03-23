@@ -1003,7 +1003,7 @@ folder in Windows 7 has a display name of
 direct path lookup will fail. */
 /* TODO: Store parsing name with each item, and
 match against that. */
-HTREEITEM CMyTreeView::LocateDeletedItem(IN TCHAR *szFullFileName)
+HTREEITEM CMyTreeView::LocateOldItem(IN TCHAR *szFullFileName)
 {
 	HTREEITEM hItem=NULL;
 	LPITEMIDLIST pidl=NULL;
@@ -1051,7 +1051,7 @@ HTREEITEM CMyTreeView::LocateDeletedItem(IN TCHAR *szFullFileName)
 		}
 	}
 	if (!bFound)
-		hItem=LocateItemByPath(szFullFileName,FALSE);
+		hItem=LocateItemByPath(szFullFileName);
 	return hItem;
 }
 
@@ -1109,17 +1109,18 @@ HTREEITEM CMyTreeView::LocateItem(LPITEMIDLIST pidlDirectory,BOOL bOnlyLocateVis
 	return hItem;
 }
 
-HTREEITEM CMyTreeView::LocateItemByPath(TCHAR *szItemPath,BOOL bExpand)
+HTREEITEM CMyTreeView::LocateItemByPath(TCHAR *szItemPath)
 {
-	TVITEMEX		Item;
-	ItemInfo_t		*pItemInfo=NULL;
-	TCHAR			ItemText[MAX_PATH];
+	TVITEMEX Item;
+	ItemInfo_t *pItemInfo=NULL;
+	TCHAR ItemText[MAX_PATH];
 
 	TCHAR FullItemPathCopy[MAX_PATH];
 	StringCchCopy(FullItemPathCopy,SIZEOF_ARRAY(FullItemPathCopy),szItemPath);
 	PathRemoveBackslash(FullItemPathCopy);
 	LPITEMIDLIST pidlMyComputer;
-	SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,NULL,&pidlMyComputer);
+//	SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,NULL,&pidlMyComputer);
+	SHGetFolderLocation(NULL,CSIDL_DESKTOP,NULL,NULL,&pidlMyComputer);
 	HTREEITEM hMyComputer=LocateItem(pidlMyComputer,FALSE);
 	CoTaskMemFree(pidlMyComputer);
 	HTREEITEM hItem=TreeView_GetChild(m_hTreeView,hMyComputer);
@@ -1152,12 +1153,7 @@ HTREEITEM CMyTreeView::LocateItemByPath(TCHAR *szItemPath,BOOL bExpand)
 	while (ptr)
 	{
 		if (!TreeView_GetChild(m_hTreeView,hItem))
-		{
-			if (bExpand)
-				SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_EXPAND,(LPARAM)hItem);
-			else
-				return NULL;
-		}
+			return NULL;
 		HTREEITEM hNextItem=TreeView_GetChild(m_hTreeView,hItem);
 		hItem=hNextItem;
 		Item.pszText=ItemText;
@@ -1278,7 +1274,7 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 						if (pdbv->dbcv_flags & DBTF_MEDIA)
 						{	
 							// Media changed (es. new CD)
-							HTREEITEM hItem=LocateItemByPath(szDrive,FALSE);
+							HTREEITEM hItem=LocateItemByPath(szDrive);
 							if (hItem)
 							{
 								SHFILEINFO shfi;
@@ -1369,7 +1365,7 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 								if (pdbv->dbcv_flags & DBTF_MEDIA)
 								{	
 									// Media changed (es. new CD)
-									HTREEITEM hItem=LocateItemByPath(szDrive,FALSE);
+									HTREEITEM hItem=LocateItemByPath(szDrive);
 									if (hItem)
 									{
 										SHFILEINFO shfi;
@@ -1390,7 +1386,7 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 								else
 								{	
 									// Remove the drive from the treeview
-									HTREEITEM hItem=LocateDeletedItem(szDrive);
+									HTREEITEM hItem=LocateOldItem(szDrive);
 									if (hItem)
 										RemoveItem(hItem);
 								}
