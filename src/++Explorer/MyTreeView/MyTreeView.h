@@ -39,7 +39,7 @@ public:
 	inline HTREEITEM GetRoot() const;
 	HTREEITEM			LocateDeletedItem(IN TCHAR *szFullFileName);
 	HTREEITEM			LocateItem(const TCHAR *szParsingPath);
-	HTREEITEM			LocateItem(LPITEMIDLIST pidlDirectory);
+	HTREEITEM			LocateItem(LPITEMIDLIST pidlDirectory,BOOL bOnlyLocateVisibleItem);
 	HTREEITEM			LocateItemByPath(TCHAR *szItemPath,BOOL bExpand);
 	HTREEITEM			LocateTVRootSubchild(TCHAR *szFullFileName);
 	void					MonitorDrive(TCHAR *szDrive);
@@ -78,12 +78,10 @@ private:
 	void							AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName);
 	LRESULT CALLBACK	OnDeviceChange(WPARAM wParam,LPARAM lParam);
 	void							OnGetDisplayInfo(LPARAM lParam);
-	void							RemoveItem(TCHAR *szFullFileName);
 	void							RemoveItem(HTREEITEM hItem);
 	void							RenameItem(HTREEITEM hItem,TCHAR *szFullFileName);
 	void							UpdateChildren(HTREEITEM hParent,LPITEMIDLIST pidlParent);
 	LPITEMIDLIST			UpdateItemInfo(LPITEMIDLIST pidlParent,int iItemId);
-	void							UpdateParent(TCHAR *szParent);
 	void							UpdateParent(HTREEITEM hParent);
 
 	/* Directory modification. */
@@ -112,7 +110,6 @@ private:
 
 	HTREEITEM	LocateExistingItem(TCHAR *szParsingPath);
 	HTREEITEM	LocateExistingItem(LPITEMIDLIST pidlDirectory);
-	HTREEITEM	LocateItemInternal(LPITEMIDLIST pidlDirectory,BOOL bOnlyLocateExistingItem);
 	void			MonitorAllDrives(void);
 	HTREEITEM	DetermineDriveSortedPosition(HTREEITEM hParent,TCHAR *szItemName);
 	HTREEITEM	DetermineItemSortedPosition(HTREEITEM hParent,TCHAR *szItem);

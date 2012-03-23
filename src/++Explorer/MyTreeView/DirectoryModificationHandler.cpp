@@ -69,7 +69,6 @@ void CMyTreeView::DirectoryAlteredAddFile(TCHAR *szFullFileName)
 void CMyTreeView::DirectoryAlteredRemoveFile(TCHAR *szFullFileName)
 {
 	TCHAR szParent[MAX_PATH];
-
 	StringCchCopy(szParent,SIZEOF_ARRAY(szParent),szFullFileName);
 	PathRemoveFileSpec(szParent);
 
@@ -81,13 +80,14 @@ void CMyTreeView::DirectoryAlteredRemoveFile(TCHAR *szFullFileName)
 		RemoveItem(hDeskItem);
 	HTREEITEM hItem=LocateDeletedItem(szFullFileName);
 	if (hItem)
-		RemoveItem(szFullFileName);
+		RemoveItem(hItem);
 
 	/* The parent item should be updated (if it is in the tree), regardless of whether the
 	   actual item was found. For example, the number of children may need to be set to 0
 	   to remove the "+" sign from the tree. The update should be done after the removal. */
 	UpdateParent(hDeskParent);
-	UpdateParent(szParent);
+	HTREEITEM hParent=LocateExistingItem(szParent);
+	UpdateParent(hParent);
 
 	if (!hDeskItem && !hItem)
 	{
@@ -248,21 +248,12 @@ void CMyTreeView::DirectoryModified(DWORD dwAction,TCHAR *szFullFileName)
 
 void CMyTreeView::AddDrive(TCHAR *szDrive)
 {
-	LPITEMIDLIST	pidlMyComputer=NULL;
-	HTREEITEM		hMyComputer;
-	HRESULT			hr;
-
-	hr=SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidlMyComputer);
-
-	if (hr==S_OK)
+	LPITEMIDLIST pidlMyComputer;
+	if (SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidlMyComputer)==S_OK)
 	{
-		hMyComputer=LocateExistingItem(pidlMyComputer);
-
+		HTREEITEM	hMyComputer=LocateExistingItem(pidlMyComputer);
 		if (hMyComputer)
-		{
 			AddItemInternal(hMyComputer,szDrive);
-		}
-
 		CoTaskMemFree(pidlMyComputer);
 	}
 }
@@ -461,65 +452,31 @@ LPITEMIDLIST CMyTreeView::UpdateItemInfo(LPITEMIDLIST pidlParent,int iItemId)
 	return m_pItemInfo[iItemId].pidl;
 }
 
-void CMyTreeView::RemoveItem(TCHAR *szFullFileName)
-{
-	HTREEITEM hItem;
-
-	hItem=LocateDeletedItem(szFullFileName);
-
-	if (hItem)
-	{
-		RemoveItem(hItem);
-	}
-}
-
 void CMyTreeView::RemoveItem(HTREEITEM hItem)
 {
 	EraseItems(hItem);
 	TreeView_DeleteItem(m_hTreeView,hItem);
 }
 
-void CMyTreeView::UpdateParent(TCHAR *szParent)
-{
-	HTREEITEM hParent;
-
-	hParent=LocateExistingItem(szParent);
-
-	UpdateParent(hParent);
-}
-
 void CMyTreeView::UpdateParent(HTREEITEM hParent)
 {
 	if (hParent)
 	{
-		TVITEM tvItem;
 		SFGAOF Attributes=SFGAO_HASSUBFOLDER;
-		BOOL bRes;
-		HRESULT hr;
-
+		TVITEM tvItem;
 		tvItem.mask=TVIF_PARAM|TVIF_HANDLE;
 		tvItem.hItem=hParent;
-		bRes=TreeView_GetItem(m_hTreeView,&tvItem);
-
-		if (bRes)
+		if (TreeView_GetItem(m_hTreeView,&tvItem))
 		{
-			hr=GetItemAttributes(m_pItemInfo[static_cast<int>(tvItem.lParam)].pidl,
-				&Attributes);
-
-			if (SUCCEEDED(hr))
+			if (SUCCEEDED(GetItemAttributes(m_pItemInfo[(int)(tvItem.lParam)].pidl,&Attributes)))
 			{
-				/* If the parent folder no longer has any sub-folders,
-				set its number of children to 0. */
-				if ((Attributes & SFGAO_HASSUBFOLDER)!=SFGAO_HASSUBFOLDER)
+				if (!(Attributes & SFGAO_HASSUBFOLDER))
 				{
 					tvItem.cChildren=0;
 					TreeView_Expand(m_hTreeView,hParent,TVE_COLLAPSE);
 				}
 				else
-				{
 					tvItem.cChildren=1;
-				}
-
 				tvItem.mask=TVIF_CHILDREN;
 				tvItem.hItem=hParent;
 				TreeView_SetItem(m_hTreeView,&tvItem);

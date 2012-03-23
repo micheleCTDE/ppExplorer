@@ -671,7 +671,7 @@ void Explorerplusplus::HandleTreeViewSelection(void)
 	// Do not automatically sync the treeview with network or UNC paths, unless the user has chosen to do so
 	if (!bNetworkPath || m_bSynchronizeTreeviewUNCPath)
 	{
-		HTREEITEM hItem=m_pMyTreeView->LocateItem(pidlDirectory);
+		HTREEITEM hItem=m_pMyTreeView->LocateItem(pidlDirectory,FALSE);
 		if (hItem)
 		{
 			// The only case to handle is when the treeview selection is changed by browsing using the listview

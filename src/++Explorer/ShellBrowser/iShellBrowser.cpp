@@ -493,11 +493,6 @@ UINT CShellBrowser::QueryCurrentDirectory(int BufferSize,TCHAR *Buffer)
 	return lstrlen(m_CurDir);
 }
 
-LPITEMIDLIST CShellBrowser::QueryCurrentDirectoryIdl(void)
-{
-	return ILClone(m_pidlDirectory);
-}
-
 bool CShellBrowser::CreateHistoryPopup(HWND hParent,LPITEMIDLIST *pidl,POINT *pt,bool bBackOrForward)
 {
 	int iSel=m_pHistoryManager->CreateHistoryPopupMenu(hParent,pt,bBackOrForward);
@@ -509,87 +504,65 @@ bool CShellBrowser::CreateHistoryPopup(HWND hParent,LPITEMIDLIST *pidl,POINT *pt
 	return true;
 }
 
-int CShellBrowser::SelectFiles(TCHAR *FileNamePattern)
+void CShellBrowser::SelectFiles(TCHAR *FileNamePattern)
 {
-	int iItem;
-	
-	iItem=LocateFileItemIndex(FileNamePattern);
-
+	int iItem=LocateFileItemIndex(FileNamePattern);
 	if (iItem!=-1)
 	{
 		NListView::FocusItem(m_hListView,iItem,true);
 		NListView::SelectItem(m_hListView,iItem,true);
 		ListView_EnsureVisible(m_hListView,iItem,FALSE);
-		return 1;
 	}
-
-	return 0;
 }
 
 int CShellBrowser::LocateFileItemIndex(const TCHAR *szFileName)
 {
-	LV_FINDINFO	lvFind;
-	int			iItem;
-	int			iInternalIndex;
-
-	iInternalIndex=LocateFileItemInternalIndex(szFileName);
-
+	int iInternalIndex=LocateFileItemInternalIndex(szFileName);
 	if (iInternalIndex!=-1)
 	{
+		LV_FINDINFO	lvFind;
 		lvFind.flags=LVFI_PARAM;
 		lvFind.lParam=iInternalIndex;
-		iItem=ListView_FindItem(m_hListView,-1,&lvFind);
-
+		int iItem=ListView_FindItem(m_hListView,-1,&lvFind);
 		return iItem;
 	}
-
 	return -1;
 }
 
 int CShellBrowser::LocateFileItemInternalIndex(const TCHAR *szFileName)
 {
-	LVITEM	lvItem;
-	int		i=0;
-
-	for (i=0; i<m_nTotalItems; i++)
+	for (int i=0; i<m_nTotalItems; i++)
 	{
+		LVITEM lvItem;
 		lvItem.mask=LVIF_PARAM;
 		lvItem.iItem=i;
 		lvItem.iSubItem=0;
 		ListView_GetItem(m_hListView,&lvItem);
 
 		if ((lstrcmp(m_pwfdFiles[(int)lvItem.lParam].cFileName,szFileName)==0) ||
-			(lstrcmp(m_pwfdFiles[(int)lvItem.lParam].cAlternateFileName,szFileName)==0))
-		{
+			  (lstrcmp(m_pwfdFiles[(int)lvItem.lParam].cAlternateFileName,szFileName)==0))
 			return (int)lvItem.lParam;
-			break;
-		}
 	}
-
 	return -1;
 }
 
 DWORD CShellBrowser::QueryFileAttributes(int iItem)
 {
 	LVITEM lvItem;
-
 	lvItem.mask=LVIF_PARAM;
 	lvItem.iItem=iItem;
 	lvItem.iSubItem=0;
 	ListView_GetItem(m_hListView,&lvItem);
-
 	return m_pwfdFiles[(int)lvItem.lParam].dwFileAttributes;
 }
 
 WIN32_FIND_DATA *CShellBrowser::QueryFileFindData(int iItem)
 {
 	LVITEM lvItem;
-
 	lvItem.mask=LVIF_PARAM;
 	lvItem.iItem=iItem;
 	lvItem.iSubItem=0;
 	ListView_GetItem(m_hListView,&lvItem);
-
 	return &m_pwfdFiles[(int)lvItem.lParam];
 }
 
@@ -613,12 +586,6 @@ void CShellBrowser::DragStarted(int iFirstItem,POINT *ptCursor)
 		m_DraggedFilesList.push_back(df);
 	}
 	m_bDragging=TRUE;
-}
-
-void CShellBrowser::DragStopped(void)
-{
-	m_DraggedFilesList.clear();
-	m_bDragging=FALSE;
 }
 
 void CShellBrowser::OnListViewGetDisplayInfo(LPARAM lParam)

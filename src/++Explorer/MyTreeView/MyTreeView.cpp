@@ -977,25 +977,14 @@ LPITEMIDLIST CMyTreeView::BuildPath(HTREEITEM hTreeItem)
 
 HTREEITEM CMyTreeView::LocateItem(const TCHAR *szParsingPath)
 {
-	LPITEMIDLIST	pidl=NULL;
-	HTREEITEM		hItem=NULL;
-	HRESULT			hr;
-
-	hr=GetIdlFromParsingName(szParsingPath,&pidl);
-
-	if (SUCCEEDED(hr))
+	LPITEMIDLIST pidl;
+	HTREEITEM	hItem=NULL;
+	if (SUCCEEDED(GetIdlFromParsingName(szParsingPath,&pidl)))
 	{
-		hItem=LocateItem(pidl);
-
+		hItem=LocateItem(pidl,FALSE);
 		CoTaskMemFree(pidl);
 	}
-
 	return hItem;
-}
-
-HTREEITEM CMyTreeView::LocateItem(LPITEMIDLIST pidlDirectory)
-{
-	return LocateItemInternal(pidlDirectory,FALSE);
 }
 
 /* Finds items that have been deleted or renamed
@@ -1029,7 +1018,6 @@ HTREEITEM CMyTreeView::LocateDeletedItem(IN TCHAR *szFullFileName)
 	if (SUCCEEDED(hr))
 	{
 		hItem=LocateExistingItem(pidl);
-
 		if (hItem)
 		{
 			HTREEITEM hChild;
@@ -1058,99 +1046,66 @@ HTREEITEM CMyTreeView::LocateDeletedItem(IN TCHAR *szFullFileName)
 					bFound=TRUE;
 					break;
 				}
-
 				hChild=TreeView_GetNextSibling(m_hTreeView,hChild);
 			}
 		}
 	}
-
 	if (!bFound)
-	{
 		hItem=LocateItemByPath(szFullFileName,FALSE);
-	}
-
 	return hItem;
 }
 
 HTREEITEM CMyTreeView::LocateExistingItem(TCHAR *szParsingPath)
 {
-	LPITEMIDLIST	pidl=NULL;
-	HTREEITEM		hItem;
-	HRESULT			hr;
-
-	hr=GetIdlFromParsingName(szParsingPath,&pidl);
-
-	if (SUCCEEDED(hr))
+	LPITEMIDLIST pidl;
+	if (SUCCEEDED(GetIdlFromParsingName(szParsingPath,&pidl)))
 	{
-		hItem=LocateExistingItem(pidl);
-
+		HTREEITEM hItem=LocateExistingItem(pidl);
 		CoTaskMemFree(pidl);
-
 		return hItem;
 	}
-
 	return NULL;
 }
 
 HTREEITEM CMyTreeView::LocateExistingItem(LPITEMIDLIST pidlDirectory)
 {
-	return LocateItemInternal(pidlDirectory,TRUE);
+	return LocateItem(pidlDirectory,TRUE);
 }
 
-HTREEITEM CMyTreeView::LocateItemInternal(LPITEMIDLIST pidlDirectory,BOOL bOnlyLocateExistingItem)
+HTREEITEM CMyTreeView::LocateItem(LPITEMIDLIST pidlDirectory,BOOL bOnlyLocateVisibleItem)
 {
-	TVITEMEX	Item;
-	BOOL		bFound=FALSE;
-
-	/* Get the root of the tree (root of namespace). */
 	HTREEITEM hRoot=TreeView_GetRoot(m_hTreeView);
 	HTREEITEM hItem=hRoot;
-
+	TVITEMEX Item;
 	Item.mask=TVIF_PARAM|TVIF_HANDLE;
 	Item.hItem=hItem;
 	TreeView_GetItem(m_hTreeView,&Item);
-
-	/* Keep searching until the specified item
-	is found or it is found the item does not
-	exist in the treeview.
-	Look through each item, once an ancestor is
-	found, look through it's children, expanding
-	the parent node if necessary. */
+	bool bFound=false;
 	while (!bFound && hItem)
 	{
-		ItemInfo_t *pItemInfo=NULL;
-
-		pItemInfo=&m_pItemInfo[(int)Item.lParam];
-
+		ItemInfo_t *pItemInfo=&m_pItemInfo[(int)Item.lParam];
 		if (CompareIdls((LPCITEMIDLIST)pItemInfo->pidl,pidlDirectory))
 		{
-			bFound=TRUE;
-
+			bFound=true;
 			break;
 		}
-
 		if (ILIsParent((LPCITEMIDLIST)pItemInfo->pidl,pidlDirectory,FALSE))
 		{
 			if (!(TreeView_GetChild(m_hTreeView,hItem)))
 			{
-				if (bOnlyLocateExistingItem)
+				if (bOnlyLocateVisibleItem)
 					return NULL;
 				else
 					SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_EXPAND,(LPARAM)hItem);
 			}
-
 			hItem=TreeView_GetChild(m_hTreeView,hItem);
 		}
 		else
-		{
 			hItem=TreeView_GetNextSibling(m_hTreeView,hItem);
-		}
-
 		Item.mask=TVIF_PARAM|TVIF_HANDLE;
 		Item.hItem=hItem;
 		TreeView_GetItem(m_hTreeView,&Item);
 	}
-
 	return hItem;
 }
 
@@ -1165,7 +1120,7 @@ HTREEITEM CMyTreeView::LocateItemByPath(TCHAR *szItemPath,BOOL bExpand)
 	PathRemoveBackslash(FullItemPathCopy);
 	LPITEMIDLIST pidlMyComputer;
 	SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,NULL,&pidlMyComputer);
-	HTREEITEM hMyComputer=LocateItem(pidlMyComputer);
+	HTREEITEM hMyComputer=LocateItem(pidlMyComputer,FALSE);
 	CoTaskMemFree(pidlMyComputer);
 	HTREEITEM hItem=TreeView_GetChild(m_hTreeView,hMyComputer);
   if (!hItem)
@@ -1435,7 +1390,9 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 								else
 								{	
 									// Remove the drive from the treeview
-									RemoveItem(szDrive);
+									HTREEITEM hItem=LocateDeletedItem(szDrive);
+									if (hItem)
+										RemoveItem(hItem);
 								}
 
 								chDrive=GetNextDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);

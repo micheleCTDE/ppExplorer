@@ -220,14 +220,12 @@ public:
 
 	/* Drag and Drop. */
 	void				DragStarted(int iFirstItem,POINT *ptCursor);
-	void				DragStopped(void);
 	HRESULT _stdcall	DragEnter(IDataObject *pDataObject,DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
 	HRESULT _stdcall	DragOver(DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
 	HRESULT _stdcall	DragLeave(void);
 	HRESULT _stdcall	Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect);
 
 	/* Get/Set current state. */
-	LPITEMIDLIST	QueryCurrentDirectoryIdl(void);
 	UINT				QueryCurrentDirectory(int BufferSize,TCHAR *Buffer);
 	HRESULT			SortFolder(UINT SortMode);
 	void				SetCurrentViewMode(int ViewMode);
@@ -264,7 +262,7 @@ public:
 
 	void				UpdateFileSelectionInfo(int,BOOL);
 	bool				CreateHistoryPopup(HWND hParent,LPITEMIDLIST *pidl,POINT *pt,bool bBackOrForward);
-	int					SelectFiles(TCHAR *FileNamePattern);
+	void				SelectFiles(TCHAR *FileNamePattern);
 	int					LocateFileItemIndex(const TCHAR *szFileName);
 	BOOL				DeghostItem(int iItem);
 	BOOL				GhostItem(int iItem);
@@ -313,6 +311,11 @@ public:
 	void				RemoveDrive(TCHAR *szDrive);
 	void				UpdateDriveIcon(TCHAR *szDrive);
 	
+	// Inline functions
+	inline LPITEMIDLIST	QueryCurrentDirectoryIdl(void);
+	inline void	DragStopped(void);
+
+
 	// --- Public members ---
 	int					m_ID;
 	int					m_SortMode;
@@ -514,6 +517,19 @@ private:
 	bool				m_bApplyFilter;
 	BOOL 				m_bBrowsing;
 };
+
+
+// ----- Inline functions definition -----
+inline LPITEMIDLIST CShellBrowser::QueryCurrentDirectoryIdl(void)
+{
+	return ILClone(m_pidlDirectory);
+}
+
+inline void CShellBrowser::DragStopped(void)
+{
+	m_DraggedFilesList.clear();
+	m_bDragging=FALSE;
+}
 
 
 #endif
