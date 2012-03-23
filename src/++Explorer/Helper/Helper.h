@@ -89,8 +89,8 @@ inline void SetDlgButtonStatus(HWND hDlg,int ButtonId,bool bCheck);
 inline bool GetDlgButtonStatus(HWND hDlg,int ButtonId);
 inline void SetMenuItem_Check(HMENU hMenu,UINT ItemID,bool bCheck);
 inline void SetMenuItem_Enable(HMENU hMenu,UINT ItemID,bool bCheck);
-inline int GetRectHeight(RECT *rc);
-inline int GetRectWidth(RECT *rc);
+inline int  GetRectHeight(RECT *rc);
+inline int  GetRectWidth(RECT *rc);
 
 
 // ----- Inline functions definition -----

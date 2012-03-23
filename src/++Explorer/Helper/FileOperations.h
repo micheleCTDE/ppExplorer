@@ -3,6 +3,10 @@
 
 #include <list>
 
+#define PASTE_CLIPBOARD_LINK		  0
+#define PASTE_CLIPBOARD_HARDLINK	1
+
+
 namespace NFileOperations
 {
 	enum
@@ -27,12 +31,36 @@ namespace NFileOperations
 };
 
 HRESULT	CreateNewFolder(TCHAR *Directory,TCHAR *szNewFolderName,int cchMax);
-
-HRESULT	CopyFiles(std::list<std::wstring> FileNameList,IDataObject **pClipboardDataObject);
-HRESULT	CutFiles(std::list<std::wstring> FileNameList,IDataObject **pClipboardDataObject);
 HRESULT	CopyFilesToClipboard(std::list<std::wstring> FileNameList,BOOL bMove,IDataObject **pClipboardDataObject);
+int PasteFilesFromClipboardSpecial(TCHAR *szDestination,UINT fPasteType);
 
-int		PasteLinksToClipboardFiles(TCHAR *szDestination);
-int		PasteHardLinks(TCHAR *szDestination);
+// Inline functions
+inline HRESULT CopyFiles(std::list<std::wstring> FileNameList,IDataObject **pClipboardDataObject);
+inline HRESULT CutFiles(std::list<std::wstring> FileNameList,IDataObject **pClipboardDataObject);
+inline int PasteLinksToClipboardFiles(TCHAR *szDestination);
+inline int PasteHardLinks(TCHAR *szDestination);
+
+
+// ----- Inline functions definition -----
+inline HRESULT CopyFiles(std::list<std::wstring> FileNameList,IDataObject **pClipboardDataObject)
+{
+	return CopyFilesToClipboard(FileNameList,FALSE,pClipboardDataObject);
+}
+
+inline HRESULT CutFiles(std::list<std::wstring> FileNameList,IDataObject **pClipboardDataObject)
+{
+	return CopyFilesToClipboard(FileNameList,TRUE,pClipboardDataObject);
+}
+
+inline int PasteLinksToClipboardFiles(TCHAR *szDestination)
+{
+	return PasteFilesFromClipboardSpecial(szDestination,PASTE_CLIPBOARD_LINK);
+}
+
+inline int PasteHardLinks(TCHAR *szDestination)
+{
+	return PasteFilesFromClipboardSpecial(szDestination,PASTE_CLIPBOARD_HARDLINK);
+}
+
 
 #endif

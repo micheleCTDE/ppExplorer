@@ -1,33 +1,13 @@
-/******************************************************************
- *
- * Project: Helper
- * File: FileOperations.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Provides a set of file operation functions.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
-#include <list>
 #include <sstream>
 #include "FileOperations.h"
 #include "Helper.h"
 #include "iDataObject.h"
-#include "ShellHelper.h"
 #include "Macros.h"
+#include "ShellHelper.h"
 
 
-#define PASTE_CLIPBOARD_LINK		0
-#define PASTE_CLIPBOARD_HARDLINK	1
-
-int PasteFilesFromClipboardSpecial(TCHAR *szDestination,UINT fPasteType);
-
-BOOL NFileOperations::RenameFile(const std::wstring &strOldFilename,
-	const std::wstring &strNewFilename)
+BOOL NFileOperations::RenameFile(const std::wstring &strOldFilename,const std::wstring &strNewFilename)
 {
 	TCHAR *pszOldFilename=new TCHAR[strOldFilename.size() + 2];
 	TCHAR *pszNewFilename=new TCHAR[strNewFilename.size() + 2];
@@ -145,149 +125,82 @@ HRESULT CreateNewFolder(TCHAR *Directory,TCHAR *szNewFolderName,int cchMax)
 
 BOOL NFileOperations::SaveDirectoryListing(const std::wstring &strDirectory,const std::wstring &strFilename)
 {
-	std::wstring strContents=_T("Directory\r\n---------\r\n") + strDirectory + _T("\r\n\r\n");
-
 	SYSTEMTIME st;
-	FILETIME ft;
-	FILETIME lft;
+	FILETIME ft,lft;
 	GetLocalTime(&st);
 	SystemTimeToFileTime(&st,&ft);
 	LocalFileTimeToFileTime(&ft,&lft);
 
 	TCHAR szTime[128];
 	CreateFileTimeString(&lft,szTime,SIZEOF_ARRAY(szTime));
-	strContents += _T("Date\r\n----\r\n") + std::wstring(szTime) + _T("\r\n\r\n");
-
-	std::wstring strSearch=strDirectory + _T("\\*");
-
-	WIN32_FIND_DATA wfd;
-	HANDLE hFirstFile=FindFirstFile(strSearch.c_str(),&wfd);
-
+	std::wstring strContents=_T("Directory\r\n---------\r\n")+strDirectory+_T("\r\n\r\nDate\r\n----\r\n")+std::wstring(szTime)+_T("\r\n\r\n");
+	std::wstring strSearch=strDirectory+_T("\\*");
 	std::list<std::wstring> FolderList;
 	std::list<std::wstring> FileList;
-	ULARGE_INTEGER ulTotalSize;
 
+	ULARGE_INTEGER ulTotalSize,ulFileSize;
 	ulTotalSize.QuadPart=0;
-
+	WIN32_FIND_DATA wfd;
+	HANDLE hFirstFile=FindFirstFile(strSearch.c_str(),&wfd);
 	if (hFirstFile!=INVALID_HANDLE_VALUE)
 	{
-		ULARGE_INTEGER ulFileSize;
-
-		if (lstrcmpi(wfd.cFileName,_T("."))!=0 &&
-			lstrcmpi(wfd.cFileName,_T(".."))!=0)
+		bool bAllDone=false;
+		while (!bAllDone)
 		{
-			if ((wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ==
-			FILE_ATTRIBUTE_DIRECTORY)
+			if (lstrcmpi(wfd.cFileName,_T("."))!=0 && lstrcmpi(wfd.cFileName,_T(".."))!=0)
 			{
-				FolderList.push_back(wfd.cFileName);
-			}
-			else
-			{
-				FileList.push_back(wfd.cFileName);
-
-				ulFileSize.LowPart=wfd.nFileSizeLow;
-				ulFileSize.HighPart=wfd.nFileSizeHigh;
-
-				ulTotalSize.QuadPart += ulFileSize.QuadPart;
-			}
-		}
-
-		while (FindNextFile(hFirstFile,&wfd)!=0)
-		{
-			if (lstrcmpi(wfd.cFileName,_T("."))!=0 &&
-				lstrcmpi(wfd.cFileName,_T(".."))!=0)
-			{
-				if ((wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ==
-					FILE_ATTRIBUTE_DIRECTORY)
-				{
+				if ((wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY)
 					FolderList.push_back(wfd.cFileName);
-				}
 				else
 				{
 					FileList.push_back(wfd.cFileName);
-
 					ulFileSize.LowPart=wfd.nFileSizeLow;
 					ulFileSize.HighPart=wfd.nFileSizeHigh;
-
-					ulTotalSize.QuadPart += ulFileSize.QuadPart;
+					ulTotalSize.QuadPart+=ulFileSize.QuadPart;
 				}
 			}
+			if (!FindNextFile(hFirstFile,&wfd))
+				bAllDone=true;
 		}
-
 		FindClose(hFirstFile);
 	}
 
 	std::wstringstream ss;
 	ss.imbue(std::locale(""));
 	ss.precision(0);
-
-	strContents += _T("Statistics\r\n----------\r\n");
-
-	ss << std::fixed << FolderList.size();
-	strContents += _T("Number of folders: ") + ss.str() + std::wstring(_T("\r\n"));
-
+	strContents+=_T("Statistics\r\n----------\r\n");
+	ss<<std::fixed<<FolderList.size();
+	strContents+=_T("Number of folders: ")+ss.str()+std::wstring(_T("\r\n"));
 	ss.str(_T(""));
-	ss << std::fixed << FileList.size();
-	strContents += _T("Number of files: ") + ss.str() + std::wstring(_T("\r\n"));
-
+	ss<<std::fixed<<FileList.size();
+	strContents+=_T("Number of files: ")+ss.str()+std::wstring(_T("\r\n"));
 	TCHAR szTotalSize[32];
 	FormatSizeString(ulTotalSize,szTotalSize,SIZEOF_ARRAY(szTotalSize));
-	strContents += _T("Total size (not including subfolders): ") + std::wstring(szTotalSize) + std::wstring(_T("\r\n"));
-
-	strContents += _T("\r\nFolders\r\n-------\r\n");
-
-	for each(auto Folder in FolderList)
-	{
-		strContents += Folder + _T("\r\n");
-	}
-
-	strContents += _T("\r\nFiles\r\n-----\r\n");
-
-	for each(auto File in FileList)
-	{
-		strContents += File + _T("\r\n");
-	}
-
+	strContents+=_T("Total size (not including subfolders): ")+std::wstring(szTotalSize)+std::wstring(_T("\r\n"));
+	strContents+=_T("\r\nFolders\r\n-------\r\n");
+	for each (auto Folder in FolderList)
+		strContents+=Folder+_T("\r\n");
+	strContents+=_T("\r\nFiles\r\n-----\r\n");
+	for each (auto File in FileList)
+		strContents+=File +_T("\r\n");
 	/* Remove the trailing newline. */
-	strContents=strContents.substr(0,strContents.size() - 2);
+	strContents=strContents.substr(0,strContents.size()-2);
 
-	HANDLE hFile=CreateFile(strFilename.c_str(),FILE_WRITE_DATA,0,NULL,
-		CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,NULL);
-
+	HANDLE hFile=CreateFile(strFilename.c_str(),FILE_WRITE_DATA,0,NULL,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,NULL);
 	if (hFile!=INVALID_HANDLE_VALUE)
 	{
 		DWORD nBytesWritten;
-
-		/* Write out the BOM for UTF-16 LE data.
-		See http://en.wikipedia.org/wiki/Byte-order_mark */
-		WriteFile(hFile,reinterpret_cast<LPCVOID>("\xFF\xFE"),2,&nBytesWritten,NULL);
-
-		WriteFile(hFile,reinterpret_cast<LPCVOID>(strContents.c_str()),static_cast<DWORD>(strContents.size() * sizeof(WCHAR)),
-			&nBytesWritten,NULL);
-
+		// Write out the BOM for UTF-16 LE data
+		WriteFile(hFile,(LPCVOID)("\xFF\xFE"),2,&nBytesWritten,NULL);
+		WriteFile(hFile,(LPCVOID)(strContents.c_str()),(DWORD)(strContents.size()*sizeof(WCHAR)),&nBytesWritten,NULL);
 		if (nBytesWritten==strContents.size())
-		{
 			return TRUE;
-		}
-
 		CloseHandle(hFile);
 	}
-
 	return FALSE;
 }
 
-HRESULT CopyFiles(std::list<std::wstring> FileNameList,IDataObject **pClipboardDataObject)
-{
-	return CopyFilesToClipboard(FileNameList,FALSE,pClipboardDataObject);
-}
-
-HRESULT CutFiles(std::list<std::wstring> FileNameList,IDataObject **pClipboardDataObject)
-{
-	return CopyFilesToClipboard(FileNameList,TRUE,pClipboardDataObject);
-}
-
-HRESULT CopyFilesToClipboard(std::list<std::wstring> FileNameList,
-BOOL bMove,IDataObject **pClipboardDataObject)
+HRESULT CopyFilesToClipboard(std::list<std::wstring> FileNameList,BOOL bMove,IDataObject **pClipboardDataObject)
 {
 	FORMATETC ftc[2];
 	STGMEDIUM stg[2];
@@ -332,16 +245,6 @@ BOOL bMove,IDataObject **pClipboardDataObject)
 	}
 
 	return hr;
-}
-
-int PasteLinksToClipboardFiles(TCHAR *szDestination)
-{
-	return PasteFilesFromClipboardSpecial(szDestination,PASTE_CLIPBOARD_LINK);
-}
-
-int PasteHardLinks(TCHAR *szDestination)
-{
-	return PasteFilesFromClipboardSpecial(szDestination,PASTE_CLIPBOARD_HARDLINK);
 }
 
 /* TODO: Use CDropHandler. */
