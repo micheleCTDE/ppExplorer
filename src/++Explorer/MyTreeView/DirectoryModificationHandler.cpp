@@ -49,26 +49,19 @@ void CMyTreeView::DirectoryAltered(void)
 reason, then add the item to the tracking list. */
 void CMyTreeView::DirectoryAlteredAddFile(TCHAR *szFullFileName)
 {
-	LPITEMIDLIST pidlComplete=NULL;
-	HRESULT hr;
-
-	/* We'll use this as a litmus test to check whether or not
-	the file actually exists. */
-	hr=GetIdlFromParsingName(szFullFileName,&pidlComplete);
-
-	if (SUCCEEDED(hr))
+	// We'll use this as a test to check whether or not 	the file actually exists
+	LPITEMIDLIST pidlComplete;
+	if (SUCCEEDED(GetIdlFromParsingName(szFullFileName,&pidlComplete)))
 	{
 		AddItem(szFullFileName);
 		CoTaskMemFree(pidlComplete);
 	}
 	else
 	{
-		/* The file doesn't exist, so keep a record of it. */
+		// The file doesn't exist, so keep a record of it
 		AlteredFile_t af;
-
 		StringCchCopy(af.szFileName,SIZEOF_ARRAY(af.szFileName),szFullFileName);
 		af.dwAction=FILE_ACTION_ADDED;
-
 		m_AlteredTrackingList.push_back(af);
 	}
 }
@@ -76,28 +69,19 @@ void CMyTreeView::DirectoryAlteredAddFile(TCHAR *szFullFileName)
 void CMyTreeView::DirectoryAlteredRemoveFile(TCHAR *szFullFileName)
 {
 	TCHAR szParent[MAX_PATH];
-	HTREEITEM hItem;
-	HTREEITEM hDeskItem;
-	HTREEITEM hDeskParent;
 
 	StringCchCopy(szParent,SIZEOF_ARRAY(szParent),szFullFileName);
 	PathRemoveFileSpec(szParent);
 
-	/* If the item is on the desktop, we need to remove the item 
-	   from the desktop tree branch as well. */
-	hDeskParent=LocateItemOnDesktopTree(szParent);  
-	hDeskItem=LocateItemOnDesktopTree(szFullFileName); 
+	// If the item is on the desktop, we need to remove the item from the desktop tree branch as well
+	HTREEITEM hDeskParent=LocateTVRootSubchild(szParent);  
+	HTREEITEM hDeskItem=LocateTVRootSubchild(szFullFileName); 
 
 	if (hDeskItem)
-	{
 		RemoveItem(hDeskItem);
-	}
-
-	hItem=LocateDeletedItem(szFullFileName);
+	HTREEITEM hItem=LocateDeletedItem(szFullFileName);
 	if (hItem)
-	{
 		RemoveItem(szFullFileName);
-	}
 
 	/* The parent item should be updated (if it is in the tree), regardless of whether the
 	   actual item was found. For example, the number of children may need to be set to 0
@@ -136,7 +120,7 @@ void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 	   1) the root item
 	   2) the user's desktop folder if the tree is expanded to that folder
 		  (i.e. c:\users\'username'\Desktop) */
-	HTREEITEM hDeskItem=LocateItemOnDesktopTree(m_szAlteredOldFileName);  
+	HTREEITEM hDeskItem=LocateTVRootSubchild(m_szAlteredOldFileName);  
 	if (hDeskItem)
 	{
 		// Update root child item and sort treeview items after rename
@@ -285,38 +269,22 @@ void CMyTreeView::AddDrive(TCHAR *szDrive)
 
 void CMyTreeView::AddItem(TCHAR *szFullFileName)
 {
-	TCHAR			szDirectory[MAX_PATH];
-	HTREEITEM		hParent;
-	HTREEITEM		hDeskParent;
-
-	// If the specified item is a drive, it will need to be handled differently,
 	if (PathIsRoot(szFullFileName))
-	{
-		AddDrive(szFullFileName);
-	}
+		AddDrive(szFullFileName); // Added item is a drive
 	else
 	{
+		TCHAR szDirectory[MAX_PATH];
 		StringCchCopy(szDirectory,MAX_PATH,szFullFileName);
 		PathRemoveFileSpec(szDirectory);
-
-		// Check if it is a desktop (sub)child
-		hDeskParent=LocateItemOnDesktopTree(szDirectory);
-
-		hParent=LocateExistingItem(szDirectory);
-
-		/* If this items' parent isn't currently shown on the
-		treeview and the item is not on the desktop, exit without
-		doing anything further. */
+		HTREEITEM hParent=LocateExistingItem(szDirectory);
+		HTREEITEM hDeskParent=LocateTVRootSubchild(szDirectory);
+		// If this items' parent isn't currently shown on the treeview and the item is not on the desktop, exit without doing anything further
 		if (!hParent && !hDeskParent)
 			return;
-
 		AddItemInternal(hParent,szFullFileName);
-
 		if (hDeskParent)
 		{
-			/* If the item is on the desktop, it is a special
-			case. We need to update the treeview also starting
-			from the root item. */
+			/* If the item is on the desktop, it is a special case. We need to update the treeview also starting from the root item. */
 			AddItemInternal(hDeskParent,szFullFileName);
 		}
 	}
@@ -330,7 +298,7 @@ void CMyTreeView::AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName)
 		return;
 
 	TVITEMEX tvItem;
-	tvItem.mask	=TVIF_CHILDREN|TVIF_STATE;
+	tvItem.mask=TVIF_CHILDREN|TVIF_STATE;
 	tvItem.hItem=hParent;
 	if (TreeView_GetItem(m_hTreeView,&tvItem))
 	{
@@ -338,8 +306,7 @@ void CMyTreeView::AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName)
 		IShellFolder *pShellFolder;
 		LPITEMIDLIST pidlRelative;
 		SHGetFileInfo(szFullFileName,NULL,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
-		hr=SHBindToParent(pidlComplete,IID_IShellFolder,(void **)&pShellFolder,
-						  (LPCITEMIDLIST *)&pidlRelative);
+		hr=SHBindToParent(pidlComplete,IID_IShellFolder,(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
 		if (SUCCEEDED(hr))
 		{
 			SFGAOF Attributes=SFGAO_HASSUBFOLDER|SFGAO_FOLDER|SFGAO_STREAM;
@@ -348,22 +315,14 @@ void CMyTreeView::AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName)
 			{
 				if ((Attributes & SFGAO_FOLDER) && !(Attributes & SFGAO_STREAM))
 				{
-					/* If the parent node is currently collapsed,
-					simply indicate that it has children (i.e. a
-					plus sign will be shown next to the parent node). */
-					if (tvItem.cChildren==0 || !(tvItem.state & TVIS_EXPANDED))
+					// Indicate that the parent item now has children
+					tvItem.mask=TVIF_CHILDREN;
+					tvItem.hItem=hParent;
+					tvItem.cChildren=1;
+					TreeView_SetItem(m_hTreeView,&tvItem);
+					// Only insert the item if the parent node is expanded
+					if (tvItem.state & TVIS_EXPANDED)
 					{
-						tvItem.mask=TVIF_CHILDREN;
-						tvItem.hItem=hParent;
-						tvItem.cChildren=1;
-						TreeView_SetItem(m_hTreeView,&tvItem);
-					}
-					else
-					{
-						int nChildren=0;
-						if (Attributes & SFGAO_HASSUBFOLDER)
-							nChildren=1;
-
 						int iItemId=GenerateUniqueItemId();
 						m_pItemInfo[iItemId].pidl=ILClone(pidlComplete);
 						m_pItemInfo[iItemId].pridl=ILClone(pidlRelative);
@@ -376,11 +335,14 @@ void CMyTreeView::AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName)
 						tvItem.iImage=shfi.iIcon;
 						tvItem.iSelectedImage=shfi.iIcon;
 						tvItem.lParam=(LPARAM)iItemId;
+						// If we copy or drop an item which has subfolders
+						int nChildren=0;
+						if (Attributes & SFGAO_HASSUBFOLDER)
+							nChildren=1;
 						tvItem.cChildren=nChildren;
-
 						if (hParent)
 						{
-							TVINSERTSTRUCT	tvis;
+							TVINSERTSTRUCT tvis;
 							tvis.hParent=hParent;
 							tvis.hInsertAfter=DetermineItemSortedPosition(hParent,szFullFileName);
 							tvis.itemex=tvItem;

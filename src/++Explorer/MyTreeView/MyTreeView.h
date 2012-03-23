@@ -41,7 +41,7 @@ public:
 	HTREEITEM			LocateItem(const TCHAR *szParsingPath);
 	HTREEITEM			LocateItem(LPITEMIDLIST pidlDirectory);
 	HTREEITEM			LocateItemByPath(TCHAR *szItemPath,BOOL bExpand);
-	HTREEITEM			LocateItemOnDesktopTree(TCHAR *szFullFileName);
+	HTREEITEM			LocateTVRootSubchild(TCHAR *szFullFileName);
 	void					MonitorDrive(TCHAR *szDrive);
 	void					RefreshAllIcons(void);
 	void					RefreshNode(HTREEITEM hItem);
