@@ -157,7 +157,6 @@ void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 
 	/* Check if the file currently exists in the treeview. */
 	HTREEITEM hItem=LocateItemByPath(m_szAlteredOldFileName,FALSE);
-
 	if (hItem)
 	{
 		RenameItem(hItem,szFullFileName);

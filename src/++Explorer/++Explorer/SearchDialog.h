@@ -120,7 +120,7 @@ private:
 	CSearch	*m_pSearch;
 
 	// Listview item information
-	std::list<LPITEMIDLIST>	m_AwaitingSearchItems;
+	std::list<TCHAR*>	m_AwaitingSearchItems;
 	std::unordered_map<int,SearchedFileInfo_t> m_SearchFilesMap;
 	int	m_iInternalIndex;
 	int	m_iPreviousSelectedColumn;

@@ -342,6 +342,12 @@ void CSearchDialog::OnSearch()
 {
 	if (!m_bSearching)
 	{
+		if (m_AwaitingSearchItems.size())
+		{
+			// Needs to release dynamic allocated memory if there are still old entries not processed
+			for each (auto pointer in m_AwaitingSearchItems)
+				delete[] pointer;
+		}
 		m_AwaitingSearchItems.clear();
 		m_SearchFilesMap.clear();
 		m_iInternalIndex=0;
@@ -711,7 +717,7 @@ void CSearchDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 		main GUI (also see http://www.flounder.com/iocompletion.htm) */
 		case WM_APP_SEARCHITEMFOUND:
 		{
-			m_AwaitingSearchItems.push_back((LPITEMIDLIST)(wParam));
+			m_AwaitingSearchItems.push_back((TCHAR*)(wParam));
 			if (m_bSetSearchTimer)
 			{
 				SetTimer(m_hDlg,SEARCH_PROCESSITEMS_TIMER_ID,SEARCH_PROCESSITEMS_TIMER_ELAPSED,NULL);
@@ -778,13 +784,15 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 	int i=0;
 	while (i<nItems)
 	{
-		LPITEMIDLIST pidl=*itr;
-		TCHAR szFullFileName[MAX_PATH],szFileName[MAX_PATH],szDirectory[MAX_PATH];
-		GetDisplayName(pidl,szFullFileName,SHGDN_FORPARSING);
-		GetDisplayName(pidl,szFileName,SHGDN_INFOLDER|SHGDN_FORPARSING);
+		TCHAR szFileName[MAX_PATH],szDirectory[MAX_PATH];
+		TCHAR *szFullFileName=*itr;
+		StringCchCopy(szFileName,SIZEOF_ARRAY(szFileName),szFullFileName);
+		PathStripPath(szFileName);
 		StringCchCopy(szDirectory,SIZEOF_ARRAY(szDirectory),szFullFileName);
 		PathRemoveFileSpec(szDirectory);
 		SearchedFileInfo_t sfi;
+		LPITEMIDLIST pidl;
+		GetIdlFromParsingName(szFullFileName,&pidl);
 		SHFILEINFO shfi;
 		SHGetFileInfo((LPCWSTR)pidl,0,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_SYSICONINDEX);
 
@@ -863,9 +871,9 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 		m_iInternalIndex++;
 
 		itr=m_AwaitingSearchItems.erase(itr);
-		i++;
-
+		delete[] szFullFileName;
 		CoTaskMemFree(pidl);
+		i++;
 	}
 
 	m_bSetSearchTimer=TRUE;
@@ -1194,13 +1202,9 @@ void CSearch::SearchDirectory(const TCHAR *szDirectory)
 							m_iFoldersFound++;
 						else
 							m_iFilesFound++;
-
-						TCHAR szFullFileName[MAX_PATH];
+						TCHAR *szFullFileName=new TCHAR[MAX_PATH];  // Will be deleted when the item is added to the list view
 						PathCombine(szFullFileName,szSearchDir,wfd.cFileName);
-						LPITEMIDLIST pidl;
-						GetIdlFromParsingName(szFullFileName,&pidl);
-						PostMessage(m_hDlg,WM_APP_SEARCHITEMFOUND,(WPARAM)(ILClone(pidl)),0);
-						CoTaskMemFree(pidl);
+						PostMessage(m_hDlg,WM_APP_SEARCHITEMFOUND,(WPARAM)(szFullFileName),0);
 					}
 
 					if (m_bSearchSubFolders && (wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))

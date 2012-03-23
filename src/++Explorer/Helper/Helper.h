@@ -43,7 +43,6 @@ TCHAR			GetNextDriveNameFromMask(const ULONG ulUnitmask, int &iBitIndex);
 DWORD			DetermineCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,BOOL bDataAccept,BOOL bOnSameDrive);
 
 /* File helpers. */
-int				CreateFileTimeString(FILETIME *FileTime,TCHAR *Buffer,int MaxCharacters);
 BOOL			GetRealFileSize(const std::wstring &strFilename,PLARGE_INTEGER lpRealFileSize);
 bool			CompareFileTypes(TCHAR *pszFile1,TCHAR *pszFile2);
 DWORD			BuildFileAttributeString(TCHAR *lpszFileName,TCHAR *Buffer,DWORD BufSize);
@@ -65,7 +64,8 @@ void			RemoveAsDefaultFileManagerFileSystem();
 
 /* General helper functions. */
 void			FormatSizeString(ULARGE_INTEGER lFileSize,TCHAR *pszFileSize,size_t cchBuf);
-HINSTANCE	StartCommandPrompt(TCHAR *Directory);
+bool			CreateFileTimeString(FILETIME *FileTime,TCHAR *Buffer,int iBufSize);
+void			StartCommandPrompt(TCHAR *Directory);
 BOOL			SetProcessTokenPrivilege(DWORD ProcessId,TCHAR *PrivilegeName,BOOL bEnablePrivilege);
 TCHAR*		PrintComma(unsigned long nPrint);
 TCHAR*		PrintCommaLargeNum(LARGE_INTEGER lPrint);

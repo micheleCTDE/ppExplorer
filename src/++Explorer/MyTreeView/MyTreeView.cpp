@@ -1156,69 +1156,45 @@ HTREEITEM CMyTreeView::LocateItemInternal(LPITEMIDLIST pidlDirectory,BOOL bOnlyL
 
 HTREEITEM CMyTreeView::LocateItemByPath(TCHAR *szItemPath,BOOL bExpand)
 {
-	LPITEMIDLIST	pidlMyComputer=NULL;
-	HTREEITEM		hMyComputer;
-	HTREEITEM		hItem;
-	HTREEITEM		hNextItem;
 	TVITEMEX		Item;
 	ItemInfo_t		*pItemInfo=NULL;
-	TCHAR			*ptr=NULL;
 	TCHAR			ItemText[MAX_PATH];
-	TCHAR			FullItemPathCopy[MAX_PATH];
-	TCHAR			szItemName[MAX_PATH];
-	TCHAR			*next_token=NULL;
 
-	StringCchCopy(FullItemPathCopy,SIZEOF_ARRAY(FullItemPathCopy),
-	szItemPath);
-
+	TCHAR FullItemPathCopy[MAX_PATH];
+	StringCchCopy(FullItemPathCopy,SIZEOF_ARRAY(FullItemPathCopy),szItemPath);
 	PathRemoveBackslash(FullItemPathCopy);
-
+	LPITEMIDLIST pidlMyComputer;
 	SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,NULL,&pidlMyComputer);
-
-	hMyComputer=LocateItem(pidlMyComputer);
-
+	HTREEITEM hMyComputer=LocateItem(pidlMyComputer);
 	CoTaskMemFree(pidlMyComputer);
-
-	/* First of drives in system. */
-	hItem=TreeView_GetChild(m_hTreeView,hMyComputer);
-
-	/* My Computer node may not be expanded. */
+	HTREEITEM hItem=TreeView_GetChild(m_hTreeView,hMyComputer);
   if (!hItem)
     return NULL;
 
-	ptr=cstrtok_s(FullItemPathCopy,_T("\\"),&next_token);
-
-	StringCchCopy(ItemText,SIZEOF_ARRAY(ItemText),ptr);
-	StringCchCat(ItemText,SIZEOF_ARRAY(ItemText),_T("\\"));
-	ptr=ItemText;
+	TCHAR	*next_token;
+	TCHAR	*ptr=cstrtok_s(FullItemPathCopy,_T("\\"),&next_token);
+	StringCchPrintf(ItemText,SIZEOF_ARRAY(ItemText),_T("%s\\"),ptr);
 
 	Item.mask=TVIF_HANDLE|TVIF_PARAM;
 	Item.hItem=hItem;
 	TreeView_GetItem(m_hTreeView,&Item);
-
 	pItemInfo=&m_pItemInfo[(int)Item.lParam];
-
+	TCHAR szItemName[MAX_PATH];
 	GetDisplayName(pItemInfo->pidl,szItemName,SHGDN_FORPARSING);
-
-	while (StrCmpI(ptr,szItemName)!=0)
+	while (StrCmpI(ItemText,szItemName)!=0)
 	{
 		hItem=TreeView_GetNextSibling(m_hTreeView,hItem);
-
 		if (!hItem)
 			return NULL;
-
 		Item.mask=TVIF_PARAM;
 		Item.hItem=hItem;
 		TreeView_GetItem(m_hTreeView,&Item);
-
 		pItemInfo=&m_pItemInfo[(int)Item.lParam];
-
 		GetDisplayName(pItemInfo->pidl,szItemName,SHGDN_FORPARSING);
 	}
-
 	Item.mask=TVIF_TEXT;
-
-	while ((ptr=cstrtok_s(NULL,_T("\\"),&next_token)))
+	ptr=cstrtok_s(NULL,_T("\\"),&next_token);
+	while (ptr)
 	{
 		if (!TreeView_GetChild(m_hTreeView,hItem))
 		{
@@ -1227,29 +1203,24 @@ HTREEITEM CMyTreeView::LocateItemByPath(TCHAR *szItemPath,BOOL bExpand)
 			else
 				return NULL;
 		}
-
-		hNextItem=TreeView_GetChild(m_hTreeView,hItem);
+		HTREEITEM hNextItem=TreeView_GetChild(m_hTreeView,hItem);
 		hItem=hNextItem;
-
 		Item.pszText=ItemText;
 		Item.cchTextMax=MAX_PATH;
 		Item.hItem=hItem;
 		TreeView_GetItem(m_hTreeView,&Item);
-
 		while (StrCmpI(ptr,ItemText)!=0)
 		{
 			hItem=TreeView_GetNextSibling(m_hTreeView,hItem);
-
 			if (!hItem)
 				return NULL;
-
 			Item.pszText=ItemText;
 			Item.cchTextMax=MAX_PATH;
 			Item.hItem=hItem;
 			TreeView_GetItem(m_hTreeView,&Item);
 		}
+		ptr=cstrtok_s(NULL,_T("\\"),&next_token);
 	}
-
 	return hItem;
 }
 

@@ -15,7 +15,6 @@ static TCHAR *pszSizeTypes[]={_T("  B"),_T("KB"),_T("MB"),_T("GB"),_T("TB"),_T("
 
 void FormatSizeString(ULARGE_INTEGER lFileSize,TCHAR *pszFileSize,size_t cchBuf)
 {
-
 	double fFileSize=static_cast<double>(lFileSize.QuadPart);
 	int iSizeIndex=0;
 	ULONGLONG ulSizeBase=1;
@@ -36,9 +35,7 @@ void FormatSizeString(ULARGE_INTEGER lFileSize,TCHAR *pszFileSize,size_t cchBuf)
 
 	int iPrecision;
 	if (iSizeIndex==0 || lFileSize.QuadPart%ulSizeBase==0)
-	{
 		iPrecision=0;
-	}
 	else
 	{
 		if (fFileSize<10)
@@ -55,9 +52,7 @@ void FormatSizeString(ULARGE_INTEGER lFileSize,TCHAR *pszFileSize,size_t cchBuf)
 	if the least significant digit to be dropped is greater than 0.5,
 	reduce it to below 0.5. */
 	if (iLeast>=5)
-	{
 		fFileSize-=5.0*pow(10.0,-(iPrecision+1));
-	}
 
 	std::wstringstream ss;
 	ss.imbue(std::locale(""));
@@ -67,117 +62,66 @@ void FormatSizeString(ULARGE_INTEGER lFileSize,TCHAR *pszFileSize,size_t cchBuf)
 	StringCchCopy(pszFileSize,cchBuf,str.c_str());
 }
 
-int CreateFileTimeString(FILETIME *FileTime,TCHAR *Buffer,int MaxCharacters)
+bool CreateFileTimeString(FILETIME *FileTime,TCHAR *Buffer,int iBufSize)
 {
-	SYSTEMTIME SystemTime;
-	FILETIME LocalFileTime;
-	TCHAR TempBuffer[MAX_STRING_LENGTH];
-	TCHAR DateBuffer[MAX_STRING_LENGTH];
-	TCHAR TimeBuffer[MAX_STRING_LENGTH];
-	SYSTEMTIME CurrentTime;
-	int iReturn1=0;
-	int iReturn2=0;
-
 	if (!FileTime)
 	{
-		Buffer=NULL;
-		return -1;
+		*Buffer=_T('\0');
+		return false;
 	}
 
+	TCHAR DateBuffer[MAX_STRING_LENGTH], TimeBuffer[MAX_STRING_LENGTH];
+	SYSTEMTIME SystemTime;
+	FILETIME LocalFileTime;
 	FileTimeToLocalFileTime(FileTime,&LocalFileTime);
 	FileTimeToSystemTime(&LocalFileTime,&SystemTime);
-	
-	GetLocalTime(&CurrentTime);
-
-	iReturn1=GetDateFormat(LOCALE_USER_DEFAULT,LOCALE_USE_CP_ACP,&SystemTime,
-	NULL,DateBuffer,MAX_STRING_LENGTH);
-
-	iReturn2=GetTimeFormat(LOCALE_USER_DEFAULT,LOCALE_USE_CP_ACP,&SystemTime,
-	NULL,TimeBuffer,MAX_STRING_LENGTH);
-	
+	int iReturn1=GetDateFormat(LOCALE_USER_DEFAULT,LOCALE_USE_CP_ACP,&SystemTime,NULL,DateBuffer,MAX_STRING_LENGTH);
+	int iReturn2=GetTimeFormat(LOCALE_USER_DEFAULT,LOCALE_USE_CP_ACP,&SystemTime,NULL,TimeBuffer,MAX_STRING_LENGTH);
 	if (iReturn1 && iReturn2)
 	{
-		StringCchPrintf(TempBuffer,SIZEOF_ARRAY(TempBuffer),
-			_T("%s, %s"),DateBuffer,TimeBuffer);
-
-		if (MaxCharacters<(lstrlen(TempBuffer) + 1))
-		{
-			Buffer=NULL;
-
-			return lstrlen(TempBuffer) + 1;
-		}
-		else
-		{
-			StringCchCopy(Buffer,MaxCharacters,TempBuffer);
-
-			return lstrlen(TempBuffer) + 1;
-		}
+		StringCchPrintf(Buffer,iBufSize,_T("%s, %s"),DateBuffer,TimeBuffer);
+		return true;
 	}
-
-	Buffer=NULL;
-
-	return -1;
+	*Buffer=_T('\0');
+	return false;
 }
 
-HINSTANCE StartCommandPrompt(TCHAR *Directory)
+void StartCommandPrompt(TCHAR *Directory)
 {
 	TCHAR SystemPath[MAX_PATH];
-	TCHAR FullPath[MAX_PATH];
-	TCHAR Prompt[]=_T("cmd.exe");
-	HINSTANCE hNewInstance=NULL;
-	BOOL bRes;
-
-	bRes=SHGetSpecialFolderPath(NULL,SystemPath,CSIDL_SYSTEM,0);
-
-	if (bRes)
+	if (SHGetSpecialFolderPath(NULL,SystemPath,CSIDL_SYSTEM,0))
 	{
-		PathCombine(FullPath,SystemPath,Prompt);
-
-		hNewInstance=ShellExecute(NULL,_T("open"),FullPath,Directory,Directory,
-		SW_SHOW);
+		TCHAR FullPath[MAX_PATH];
+		PathCombine(FullPath,SystemPath,_T("cmd.exe"));
+		ShellExecute(NULL,_T("open"),FullPath,Directory,Directory,SW_SHOW);
 	}
-
-	return hNewInstance;
 }
 
 BOOL GetRealFileSize(const std::wstring &strFilename,PLARGE_INTEGER lpRealFileSize)
 {
-	LARGE_INTEGER lFileSize;
-	LONG ClusterSize;
-	HANDLE hFile;
-	TCHAR szRoot[MAX_PATH];
-
-	/* Get a handle to the file. */
-	hFile=CreateFile(strFilename.c_str(),GENERIC_READ,
-	FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,NULL,NULL);
-
+	HANDLE hFile=CreateFile(strFilename.c_str(),GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,NULL,NULL);
 	if (hFile==INVALID_HANDLE_VALUE)
 		return FALSE;
 
-	/* Get the files size (count of number of actual
-	number of bytes in file). */
+	LARGE_INTEGER lFileSize;
 	GetFileSizeEx(hFile,&lFileSize);
 	*lpRealFileSize=lFileSize;
 	if (lFileSize.QuadPart!=0)
 	{
+		TCHAR szRoot[MAX_PATH];
 		StringCchCopy(szRoot,SIZEOF_ARRAY(szRoot),strFilename.c_str());
 		PathStripToRoot(szRoot);
 
-		// Get the cluster size of the drive the file resides on
 		DWORD SectorsPerCluster,BytesPerSector;
 		GetDiskFreeSpace(szRoot,&SectorsPerCluster,&BytesPerSector,NULL,NULL);
-		ClusterSize=BytesPerSector*SectorsPerCluster;
-
-		if ((lpRealFileSize->QuadPart % ClusterSize)!=0)
+		LONG ClusterSize=BytesPerSector*SectorsPerCluster;
+		if ((lpRealFileSize->QuadPart%ClusterSize)!=0)
 		{
-			/* The real size is the logical file size rounded up to the end of the
-			nearest cluster. */
-			lpRealFileSize->QuadPart += ClusterSize - (lpRealFileSize->QuadPart % ClusterSize);
+			// The real size is the logical file size rounded up to the end of the nearest cluster
+			lpRealFileSize->QuadPart+=ClusterSize-(lpRealFileSize->QuadPart%ClusterSize);
 		}
 	}
-
 	CloseHandle(hFile);
-
 	return TRUE;
 }
 
@@ -191,9 +135,7 @@ BOOL FileTimeToLocalSystemTime(LPFILETIME lpFileTime,LPSYSTEMTIME lpLocalTime)
 BOOL LocalSystemTimeToFileTime(LPSYSTEMTIME lpLocalTime,LPFILETIME lpFileTime)
 {
 	SYSTEMTIME SystemTime;
-
 	TzSpecificLocalTimeToSystemTime(NULL,lpLocalTime,&SystemTime);
-
 	return SystemTimeToFileTime(&SystemTime,lpFileTime);
 }
 

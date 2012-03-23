@@ -360,21 +360,13 @@ void CShellBrowser::SetFileSystemColumnData(int iItem,int iColumn)
 int CShellBrowser::SetDateModifiedColumnData(HWND hListView,int iItem,int iColumn)
 {
 	LVITEM File;
-	TCHAR lpszFileTime[64];
-	BOOL bItem;
-	int iReturn=-1;
-
 	File.mask=LVIF_PARAM;
 	File.iItem=iItem;
 	File.iSubItem=0;
-	bItem=ListView_GetItem(hListView,&File);
-
-	if (bItem)
+	if (ListView_GetItem(hListView,&File))
 	{
-		iReturn=CreateFileTimeString(&m_pwfdFiles[(int)File.lParam].ftLastWriteTime,
-			lpszFileTime,SIZEOF_ARRAY(lpszFileTime));
-
-		if (iReturn!=-1)
+		TCHAR lpszFileTime[64];
+		if (CreateFileTimeString(&m_pwfdFiles[(int)File.lParam].ftLastWriteTime,lpszFileTime,SIZEOF_ARRAY(lpszFileTime)))
 		{
 			ListView_SetItemText(m_hListView,iItem,iColumn,lpszFileTime);
 		}
@@ -383,7 +375,6 @@ int CShellBrowser::SetDateModifiedColumnData(HWND hListView,int iItem,int iColum
 			ListView_SetItemText(m_hListView,iItem,iColumn,EMPTY_STRING);
 		}
 	}
-
 	return m_nTotalItems;
 }
 
