@@ -34,7 +34,6 @@ public:
 	HRESULT				AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory);
 	void					AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
 	LPITEMIDLIST	BuildPath(HTREEITEM hTreeItem);
-	int CALLBACK	CompareItems(LPARAM lParam1,LPARAM lParam2);
 	void					EraseItems(HTREEITEM hParent);
 	TVHITTESTINFO	GetHitItem();
 	HTREEITEM			LocateOldItem(IN TCHAR *szFullFileName);

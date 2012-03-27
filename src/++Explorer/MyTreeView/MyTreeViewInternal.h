@@ -17,6 +17,4 @@ typedef struct
 	HTREEITEM		hItem;
 } TreeViewInfo_t;
 
-int CALLBACK CompareItemsStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-
 #endif
