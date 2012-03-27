@@ -987,63 +987,43 @@ HTREEITEM CMyTreeView::LocateItem(const TCHAR *szParsingPath)
 	return hItem;
 }
 
-/* Finds items that have been deleted or renamed
-(meaning that their pidl's are no longer valid).
-
-Use two basic strategies to find the item:
-1. Find the parent item through its pidl, the child
-through it's name.
+/* Finds items that have been deleted or renamed (meaning that their pidls are no longer valid). Use two strategies to find the item:
+1. Find the parent item through its pidl, the child through it's name.
 2. Find the item simply by its name.
-The first method would not normally be needed, but
-real folders can have a display name that differs
-from their parsing name.
-For example, the C:\Users\Username\Documents
-folder in Windows 7 has a display name of
-"My Documents". This is an issue, since a
+The first method would not normally be needed, but real folders can have a display name that differs from their parsing name.
+For example, the C:\Users\Username\Documents folder in Windows 7 has a display name of "My Documents". This is an issue, since a
 direct path lookup will fail. */
-/* TODO: Store parsing name with each item, and
-match against that. */
 HTREEITEM CMyTreeView::LocateOldItem(IN TCHAR *szFullFileName)
 {
 	HTREEITEM hItem=NULL;
-	LPITEMIDLIST pidl=NULL;
+	bool bFound=false;
 	TCHAR szParent[MAX_PATH];
-	BOOL bFound=FALSE;
-	HRESULT hr;
-
 	StringCchCopy(szParent,SIZEOF_ARRAY(szParent),szFullFileName);
 	PathRemoveFileSpec(szParent);
-	hr=GetIdlFromParsingName(szParent,&pidl);
-
+	LPITEMIDLIST pidl;
+	HRESULT hr=GetIdlFromParsingName(szParent,&pidl);
 	if (SUCCEEDED(hr))
 	{
 		hItem=LocateExistingItem(pidl);
 		if (hItem)
 		{
-			HTREEITEM hChild;
-			TVITEM tvItem;
 			TCHAR szFileName[MAX_PATH];
-
-			hChild=TreeView_GetChild(m_hTreeView,hItem);
-
 			StringCchCopy(szFileName,SIZEOF_ARRAY(szFileName),szFullFileName);
 			PathStripPath(szFileName);
-
-			/* Now try to find the child folder. */
+			HTREEITEM hChild=TreeView_GetChild(m_hTreeView,hItem);
 			while (hChild)
 			{
 				TCHAR szItem[MAX_PATH];
-
+				TVITEM tvItem;
 				tvItem.mask=TVIF_TEXT|TVIF_HANDLE;
 				tvItem.hItem=hChild;
 				tvItem.pszText=szItem;
 				tvItem.cchTextMax=SIZEOF_ARRAY(szItem);
 				TreeView_GetItem(m_hTreeView,&tvItem);
-
 				if (lstrcmp(szFileName,szItem)==0)
 				{
 					hItem=hChild;
-					bFound=TRUE;
+					bFound=true;
 					break;
 				}
 				hChild=TreeView_GetNextSibling(m_hTreeView,hChild);
@@ -1119,8 +1099,7 @@ HTREEITEM CMyTreeView::LocateItemByPath(TCHAR *szItemPath)
 	StringCchCopy(FullItemPathCopy,SIZEOF_ARRAY(FullItemPathCopy),szItemPath);
 	PathRemoveBackslash(FullItemPathCopy);
 	LPITEMIDLIST pidlMyComputer;
-//	SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,NULL,&pidlMyComputer);
-	SHGetFolderLocation(NULL,CSIDL_DESKTOP,NULL,NULL,&pidlMyComputer);
+	SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,NULL,&pidlMyComputer);
 	HTREEITEM hMyComputer=LocateItem(pidlMyComputer,FALSE);
 	CoTaskMemFree(pidlMyComputer);
 	HTREEITEM hItem=TreeView_GetChild(m_hTreeView,hMyComputer);
@@ -1175,7 +1154,7 @@ HTREEITEM CMyTreeView::LocateItemByPath(TCHAR *szItemPath)
 	return hItem;
 }
 
-// Locate an item which is a Desktop (sub)child, if visible. Does not expand any item
+// Locate an item which is a Desktop subchild, if visible. Does not expand any item
 HTREEITEM CMyTreeView::LocateTVRootSubchild(TCHAR *szFullFileName)
 {
 	if (!IsDesktopSubChild(szFullFileName))

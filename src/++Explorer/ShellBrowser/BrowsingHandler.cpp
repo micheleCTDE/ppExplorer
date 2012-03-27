@@ -170,9 +170,7 @@ void CShellBrowser::InsertAwaitingItems()
 					if (wcscmp(szPath1,szPath2)==0 && IsDesktopSubChild(szPath1))
 						m_bNewItemCreated=FALSE;
 				}
-
 				m_iIndexNewItem=iItemIndex;
-
 				CoTaskMemFree(pidlComplete);
 			}
 

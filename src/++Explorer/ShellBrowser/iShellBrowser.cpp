@@ -1548,11 +1548,8 @@ void CShellBrowser::RefreshAllIcons(void)
 		lvItem.iSubItem=0;
 		ListView_GetItem(m_hListView,&lvItem);
 
-		/* BUG: If any items' index changes
-		while the icons are been updated, it
-		may not be updated. Need to loop through
-		all active items (in internal structure,
-		find in listview, and update). */
+		/* BUG: If any items' index changes while the icons are been updated, it may not be updated. Need to loop through
+		all active items (in internal structure, find in listview, and update). */
 		AddToIconFinderQueue(&lvItem);
 	}
 }
