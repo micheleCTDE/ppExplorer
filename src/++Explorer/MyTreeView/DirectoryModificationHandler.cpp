@@ -6,6 +6,8 @@
 #include "../Helper/Macros.h"
 
 
+static int CALLBACK SortRootChildren(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
+
 void CMyTreeView::DirectoryAltered(void)
 {
 	EnterCriticalSection(&m_cs);
@@ -45,8 +47,7 @@ void CMyTreeView::DirectoryAltered(void)
 	LeaveCriticalSection(&m_cs);
 }
 
-/* TODO: Will have to change this. If AddItem() fails for some
-reason, then add the item to the tracking list. */
+// TODO: Will have to change this. If AddItem() fails for some reason, then add the item to the tracking list
 void CMyTreeView::DirectoryAlteredAddFile(TCHAR *szFullFileName)
 {
 	// We'll use this as a test to check whether or not 	the file actually exists
@@ -110,39 +111,44 @@ void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 	{
 		RenameItem(hItem,szFullFileName);
 
-		/* Notify the parent that the selected item (or one of its ancestors)
-		has been renamed. */
+		// Notify the parent that the selected item (or one of its ancestors) has been renamed
 		HTREEITEM hSelection=TreeView_GetSelection(m_hTreeView);
 		if (hSelection==hItem)
 		{
 			TVITEM tvSelected;
-
 			tvSelected.mask=TVIF_PARAM;
 			tvSelected.hItem= hSelection;
 			BOOL bRes=TreeView_GetItem(m_hTreeView,&tvSelected);
-
 			HWND hContainer=GetParent(m_hTreeView);
-
 			if (bRes && hContainer)
 			{
 				NMTREEVIEW nmtv;
-
 				nmtv.hdr.code=TVN_SELCHANGED;
-				nmtv.action  =TVC_UNKNOWN;
-				nmtv.itemNew =tvSelected;
-
-				SendMessage(hContainer,WM_NOTIFY,0,reinterpret_cast<LPARAM>(&nmtv));
+				nmtv.action=TVC_UNKNOWN;
+				nmtv.itemNew=tvSelected;
+				SendMessage(hContainer,WM_NOTIFY,0,(LPARAM)(&nmtv));
 			}
 		}
-
 		// Sort treeview items after rename
 		HTREEITEM hParent=TreeView_GetParent(m_hTreeView,hItem);
+		HTREEITEM hRoot=TreeView_GetRoot(m_hTreeView);
 		if (hParent)
-			TreeView_SortChildren(m_hTreeView,hParent,0);
+		{
+			if (hParent==hRoot)
+			{
+				// Uses specialized sorting for TV root node children
+				TV_SORTCB tvSortCB;
+				tvSortCB.hParent=hParent;
+				tvSortCB.lParam=0;
+				tvSortCB.lpfnCompare=SortRootChildren;
+			}
+			else
+				TreeView_SortChildren(m_hTreeView,hParent,FALSE);
+		}
 	}
 	else
 	{
-		BOOL bFound=FALSE;
+		bool bFound=false;
 		// Search through the queue of file additions and modifications for this file
 		for (auto itr=m_AlteredTrackingList.begin(); itr!=m_AlteredTrackingList.end(); itr++)
 		{
@@ -158,7 +164,7 @@ void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 					}
 				}
 				m_AlteredTrackingList.erase(itr);
-				bFound=TRUE;
+				bFound=true;
 				break;
 			}
 		}
@@ -294,54 +300,34 @@ void CMyTreeView::AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName)
 	CoTaskMemFree(pidlComplete);
 }
 
-/* Renames an item in the treeview. This essentially involves changing
-the items display text, and updating it's pidl. Note that the children of
-this item MUST ALL BE UPDATED as well, since their pidl's will also
-change. */
+/* Renames an item in the treeview. This essentially involves changing the items display text, and updating it's pidl. 
+Note that the children of this item MUST ALL BE UPDATED as well, since their pidl's will also change. */
 void CMyTreeView::RenameItem(HTREEITEM hItem,TCHAR *szFullFileName)
 {
-	TVITEMEX	tvItem;
-	ItemInfo_t	*pItemInfo=NULL;
-	LPITEMIDLIST	pidlParent;
-	SHFILEINFO	shfi;
-	TCHAR		szFileName[MAX_PATH];
-	HRESULT		hr;
-	BOOL		res;
-
 	if (!hItem)
 		return;
 
+	TVITEMEX tvItem;
 	tvItem.mask=TVIF_PARAM;
 	tvItem.hItem=hItem;
-	res=TreeView_GetItem(m_hTreeView,&tvItem);
-
-	if (res)
+	if (TreeView_GetItem(m_hTreeView,&tvItem))
 	{
-		pItemInfo=&m_pItemInfo[(int)tvItem.lParam];
-
+		ItemInfo_t *pItemInfo=&m_pItemInfo[(int)tvItem.lParam];
 		CoTaskMemFree(pItemInfo->pidl);
-
+		TCHAR	szFileName[MAX_PATH];
 		StringCchCopy(szFileName,MAX_PATH,szFullFileName);
 		PathStripPath(szFileName);
-
-		hr=GetIdlFromParsingName(szFullFileName,&pItemInfo->pidl);
-
-		pidlParent=pItemInfo->pidl;
-
-		if (SUCCEEDED(hr))
+		if (SUCCEEDED(GetIdlFromParsingName(szFullFileName,&pItemInfo->pidl)))
 		{
+			SHFILEINFO shfi;
 			SHGetFileInfo(szFullFileName,NULL,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
-
 			tvItem.mask=TVIF_HANDLE|TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE;
 			tvItem.hItem=hItem;
 			tvItem.pszText=szFileName;
 			tvItem.iImage=shfi.iIcon;
 			tvItem.iSelectedImage=shfi.iIcon;
 			TreeView_SetItem(m_hTreeView,&tvItem);
-
-			/* Now recursively go through each of this items children and
-			update their pidl's. */
-			UpdateChildren(hItem,pidlParent);
+			UpdateChildren(hItem,pItemInfo->pidl);
 		}
 	}
 }
@@ -417,4 +403,9 @@ void CMyTreeView::UpdateParent(HTREEITEM hParent)
 			}
 		}
 	}
+}
+
+int CALLBACK SortRootChildren(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
+{
+	return 0;
 }

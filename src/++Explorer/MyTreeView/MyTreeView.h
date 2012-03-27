@@ -23,7 +23,7 @@ public:
 
 	CMyTreeView(HWND hTreeView,HWND hParent,CDirectoryMonitor *pDirMon,HANDLE hIconsThread);
 	~CMyTreeView();
-	static void		DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,void *pData);
+	static void	 DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,void *pData);
 
 	// User functions
 	LRESULT CALLBACK	TreeViewProc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam);
@@ -117,7 +117,7 @@ private:
 	HTREEITEM	DetermineItemSortedPosition(HTREEITEM hParent,TCHAR *szItem);
 
 	// Inline private functions
-	inline	void				RemoveItem(HTREEITEM hItem);
+	inline void RemoveItem(HTREEITEM hItem);
 
 
 	/* ------ Internal state. ------ */
