@@ -26,8 +26,7 @@ public:
 	static void	 DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,void *pData);
 
 	// User functions
-	LRESULT CALLBACK	TreeViewProc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam);
-	DWORD WINAPI	Thread_AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
+	LRESULT CALLBACK TreeViewProc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam);
 	DWORD WINAPI	Thread_SubFolders(LPVOID pParam);
 	int						SortRootChildren(LPARAM lParam1,LPARAM lParam2);
 	HRESULT				AddDirectory(HTREEITEM hParent,TCHAR *szParsingPath);
@@ -113,21 +112,12 @@ private:
 	HTREEITEM	LocateExistingItem(TCHAR *szParsingPath);
 	HTREEITEM	LocateExistingItem(LPITEMIDLIST pidlDirectory);
 	void			MonitorAllDrives(void);
-	HTREEITEM	DetermineItemSortedPosition(HTREEITEM hParent,TCHAR *szItem);
 
 	// Inline private functions
 	inline void RemoveItem(HTREEITEM hItem);
 
 
 	/* ------ Internal state. ------ */
-
-	/* Used to store the tree items as you enumerate them ready for sorting. */
-	typedef struct
-	{
-		TCHAR		ItemName[MAX_PATH];
-		int			iItemId;
-	} ItemStore_t;
-
 	typedef struct
 	{
 		TCHAR szFileName[MAX_PATH];
@@ -136,8 +126,8 @@ private:
 
 	typedef struct
 	{
-		LPITEMIDLIST	pidl;
-		LPITEMIDLIST	pridl;
+		LPITEMIDLIST pidl;
+		LPITEMIDLIST pridl;
 	} ItemInfo_t;
 
 	typedef struct
