@@ -226,7 +226,6 @@ public:
 	HRESULT _stdcall	Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect);
 
 	/* Get/Set current state. */
-	UINT				QueryCurrentDirectory(int BufferSize,TCHAR *Buffer);
 	HRESULT			SortFolder(UINT SortMode);
 	void				SetCurrentViewMode(int ViewMode);
 	void				ToggleAutoArrange(void);
@@ -314,6 +313,7 @@ public:
 	// Inline functions
 	inline LPITEMIDLIST	QueryCurrentDirectoryIdl(void);
 	inline void	DragStopped(void);
+	inline UINT	QueryCurrentDirectory(int BufferSize,TCHAR *Buffer);
 
 
 	// --- Public members ---
@@ -531,5 +531,10 @@ inline void CShellBrowser::DragStopped(void)
 	m_bDragging=FALSE;
 }
 
+inline UINT CShellBrowser::QueryCurrentDirectory(int BufferSize,TCHAR *Buffer)
+{
+	StringCchCopy(Buffer,BufferSize,m_CurDir);
+	return lstrlen(m_CurDir);
+}
 
 #endif

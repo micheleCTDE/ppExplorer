@@ -141,14 +141,13 @@ LRESULT CDrivesToolbar::OnCommand(WPARAM wParam,LPARAM lParam)
 			{
 				TCHAR *pszDrivePath=(TCHAR *)tbButton.dwData;
 				if (GetKeyState(VK_CONTROL) & 0x80)
-					m_pexpp->m_pMyTreeView->ToggleNode(pszDrivePath);
+					m_pexpp->m_pMyTreeView->ToggleNode(m_pexpp->m_pMyTreeView->LocateItem(pszDrivePath));
 				else
 					m_pexpp->BrowseFolder(pszDrivePath,SBSP_ABSOLUTE);
 				return TRUE;
 			}
 		}
 	}
-
 	return FALSE;
 }
 

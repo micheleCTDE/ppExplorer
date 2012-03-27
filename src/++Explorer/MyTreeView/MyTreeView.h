@@ -48,8 +48,6 @@ public:
 	void					RefreshTree(void);
 	void					SelectItemRelativePos(const int iPosition);
 	void					ToggleNode(HTREEITEM hItem);
-	void					ToggleNode(const TCHAR *pszParsingPath);
-	void					ToggleSelectedNode(void);
 
 	// Drag and Drop
 	HRESULT _stdcall	DragEnter(IDataObject *pDataObject,DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
@@ -62,6 +60,7 @@ public:
 	// Inline public functions
 	inline HTREEITEM GetRoot() const;
 	inline void	RefreshSelectedNode(void);
+	inline void	ToggleSelectedNode(void);
 
 
 	// --- Public members ---
@@ -83,6 +82,7 @@ private:
 	LRESULT CALLBACK	OnDeviceChange(WPARAM wParam,LPARAM lParam);
 	void							OnGetDisplayInfo(LPARAM lParam);
 	void							RenameItem(HTREEITEM hItem,TCHAR *szFullFileName);
+	void							SortChildren(HTREEITEM hParent);
 	void							UpdateChildren(HTREEITEM hParent,LPITEMIDLIST pidlParent);
 	LPITEMIDLIST			UpdateItemInfo(LPITEMIDLIST pidlParent,int iItemId);
 	void							UpdateParent(HTREEITEM hParent);
@@ -220,7 +220,13 @@ inline void CMyTreeView::RefreshSelectedNode(void)
 	RefreshNode(hSelection);
 }
 
-void CMyTreeView::RemoveItem(HTREEITEM hItem)
+inline void CMyTreeView::ToggleSelectedNode(void)
+{
+	HTREEITEM hSelection=TreeView_GetSelection(m_hTreeView);
+	ToggleNode(hSelection);
+}
+
+inline void CMyTreeView::RemoveItem(HTREEITEM hItem)
 {
 	EraseItems(hItem);
 	TreeView_DeleteItem(m_hTreeView,hItem);

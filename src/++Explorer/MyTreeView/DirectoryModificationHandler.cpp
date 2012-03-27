@@ -110,7 +110,6 @@ void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 	if (hItem)
 	{
 		RenameItem(hItem,szFullFileName);
-
 		// Notify the parent that the selected item (or one of its ancestors) has been renamed
 		HTREEITEM hSelection=TreeView_GetSelection(m_hTreeView);
 		if (hSelection==hItem)
@@ -129,23 +128,7 @@ void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 				SendMessage(hContainer,WM_NOTIFY,0,(LPARAM)(&nmtv));
 			}
 		}
-		// Sort treeview items after rename
-		HTREEITEM hParent=TreeView_GetParent(m_hTreeView,hItem);
-		HTREEITEM hRoot=TreeView_GetRoot(m_hTreeView);
-		if (hParent)
-		{
-			if (hParent==hRoot)
-			{
-				// Uses specialized sorting for TV root node children
-				TV_SORTCB tvSortCB;
-				tvSortCB.hParent=hParent;
-				tvSortCB.lParam=(LPARAM)this;
-				tvSortCB.lpfnCompare=SortRootChildrenStub;
-				TreeView_SortChildrenCB(m_hTreeView,&tvSortCB,FALSE);
-			}
-			else
-				TreeView_SortChildren(m_hTreeView,hParent,FALSE);
-		}
+		SortChildren(TreeView_GetParent(m_hTreeView,hItem));	// Sort treeview items after rename
 	}
 	else
 	{
@@ -237,8 +220,7 @@ void CMyTreeView::AddItem(TCHAR *szFullFileName)
 void CMyTreeView::AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName)
 {
 	LPITEMIDLIST pidlComplete;
-	HRESULT hr=GetIdlFromParsingName(szFullFileName,&pidlComplete);
-	if (!SUCCEEDED(hr))
+	if (!SUCCEEDED(GetIdlFromParsingName(szFullFileName,&pidlComplete)))
 		return;
 
 	TVITEMEX tvItem;
@@ -250,12 +232,10 @@ void CMyTreeView::AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName)
 		IShellFolder *pShellFolder;
 		LPITEMIDLIST pidlRelative;
 		SHGetFileInfo(szFullFileName,NULL,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
-		hr=SHBindToParent(pidlComplete,IID_IShellFolder,(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
-		if (SUCCEEDED(hr))
+		if (SUCCEEDED(SHBindToParent(pidlComplete,IID_IShellFolder,(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative)))
 		{
 			SFGAOF Attributes=SFGAO_HASSUBFOLDER|SFGAO_FOLDER|SFGAO_STREAM;
-			hr=pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&pidlRelative,&Attributes);
-			if (SUCCEEDED(hr))
+			if (SUCCEEDED(pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&pidlRelative,&Attributes)))
 			{
 				if ((Attributes & SFGAO_FOLDER) && !(Attributes & SFGAO_STREAM))
 				{
@@ -288,9 +268,10 @@ void CMyTreeView::AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName)
 						{
 							TVINSERTSTRUCT tvis;
 							tvis.hParent=hParent;
-							tvis.hInsertAfter=DetermineItemSortedPosition(hParent,szFullFileName);
+							tvis.hInsertAfter=TVI_FIRST;
 							tvis.itemex=tvItem;
 							TreeView_InsertItem(m_hTreeView,&tvis);
+							SortChildren(hParent);	// Sort treeview items after rename
 						}
 					}
 				}
@@ -404,6 +385,22 @@ void CMyTreeView::UpdateParent(HTREEITEM hParent)
 			}
 		}
 	}
+}
+
+void CMyTreeView::SortChildren(HTREEITEM hParent)
+{
+	HTREEITEM hRoot=TreeView_GetRoot(m_hTreeView);
+	if (hParent==hRoot)
+	{
+		// Uses specialized sorting for TV root node children
+		TV_SORTCB tvSortCB;
+		tvSortCB.hParent=hParent;
+		tvSortCB.lParam=(LPARAM)this;
+		tvSortCB.lpfnCompare=SortRootChildrenStub;
+		TreeView_SortChildrenCB(m_hTreeView,&tvSortCB,FALSE);
+	}
+	else
+		TreeView_SortChildren(m_hTreeView,hParent,FALSE);
 }
 
 int CALLBACK SortRootChildrenStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)

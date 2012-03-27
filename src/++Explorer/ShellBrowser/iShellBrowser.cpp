@@ -487,12 +487,6 @@ bool CShellBrowser::QueryFullItemName(int iIndex,TCHAR *FullItemPath)
 	return false;
 }
 
-UINT CShellBrowser::QueryCurrentDirectory(int BufferSize,TCHAR *Buffer)
-{
-	StringCchCopy(Buffer,BufferSize,m_CurDir);
-	return lstrlen(m_CurDir);
-}
-
 bool CShellBrowser::CreateHistoryPopup(HWND hParent,LPITEMIDLIST *pidl,POINT *pt,bool bBackOrForward)
 {
 	int iSel=m_pHistoryManager->CreateHistoryPopupMenu(hParent,pt,bBackOrForward);
