@@ -182,18 +182,14 @@ void CShellBrowser::OnFileActionAdded(TCHAR *szFileName)
 			if (SUCCEEDED(hr))
 			{
 				StrRetToBuf(&str,pidlRelative,szDisplayName,SIZEOF_ARRAY(szDisplayName));
-
 				int iItemId=SetItemInformation(m_pidlDirectory,pidlRelative,szDisplayName);
 				int iSorted=DetermineItemSortedPosition(iItemId);
 				AddItemInternal(iSorted,iItemId,TRUE);
 				InsertAwaitingItems();
-
 				bFileAdded=TRUE;
 			}
-
 			pShellFolder->Release();
 		}
-
 		CoTaskMemFree(pidlFull);
 	}
 	

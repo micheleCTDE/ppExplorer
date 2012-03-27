@@ -27,8 +27,9 @@ public:
 
 	// User functions
 	LRESULT CALLBACK	TreeViewProc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam);
-	DWORD WINAPI			Thread_AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
-	DWORD WINAPI			Thread_SubFolders(LPVOID pParam);
+	DWORD WINAPI	Thread_AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
+	DWORD WINAPI	Thread_SubFolders(LPVOID pParam);
+	int						SortRootChildren(LPARAM lParam1,LPARAM lParam2);
 	HRESULT				AddDirectory(HTREEITEM hParent,TCHAR *szParsingPath);
 	HRESULT				AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory);
 	void					AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
@@ -113,7 +114,6 @@ private:
 	HTREEITEM	LocateExistingItem(TCHAR *szParsingPath);
 	HTREEITEM	LocateExistingItem(LPITEMIDLIST pidlDirectory);
 	void			MonitorAllDrives(void);
-	HTREEITEM	DetermineDriveSortedPosition(HTREEITEM hParent,TCHAR *szItemName);
 	HTREEITEM	DetermineItemSortedPosition(HTREEITEM hParent,TCHAR *szItem);
 
 	// Inline private functions

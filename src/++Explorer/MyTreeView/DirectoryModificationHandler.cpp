@@ -6,7 +6,7 @@
 #include "../Helper/Macros.h"
 
 
-static int CALLBACK SortRootChildren(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
+static int CALLBACK SortRootChildrenStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 
 void CMyTreeView::DirectoryAltered(void)
 {
@@ -139,8 +139,9 @@ void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 				// Uses specialized sorting for TV root node children
 				TV_SORTCB tvSortCB;
 				tvSortCB.hParent=hParent;
-				tvSortCB.lParam=0;
-				tvSortCB.lpfnCompare=SortRootChildren;
+				tvSortCB.lParam=(LPARAM)this;
+				tvSortCB.lpfnCompare=SortRootChildrenStub;
+				TreeView_SortChildrenCB(m_hTreeView,&tvSortCB,FALSE);
 			}
 			else
 				TreeView_SortChildren(m_hTreeView,hParent,FALSE);
@@ -405,7 +406,25 @@ void CMyTreeView::UpdateParent(HTREEITEM hParent)
 	}
 }
 
-int CALLBACK SortRootChildren(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
+int CALLBACK SortRootChildrenStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 {
-	return 0;
+	CMyTreeView *pMyTreeView=(CMyTreeView*)lParamSort;
+	return pMyTreeView->SortRootChildren(lParam1,lParam2);
+}
+
+int CMyTreeView::SortRootChildren(LPARAM lParam1,LPARAM lParam2)
+{
+	ItemInfo_t *pItemInfo1=&m_pItemInfo[lParam1];
+	ItemInfo_t *pItemInfo2=&m_pItemInfo[lParam2];
+	TCHAR	szItem1[MAX_PATH], szItem2[MAX_PATH];
+	GetDisplayName(pItemInfo1->pidl,szItem1,SHGDN_FORPARSING);
+	GetDisplayName(pItemInfo2->pidl,szItem2,SHGDN_FORPARSING);
+  bool bIsRoot1=(PathIsRoot(szItem1)==TRUE);
+  bool bIsRoot2=(PathIsRoot(szItem2)==TRUE);
+	if (bIsRoot1 && !bIsRoot2)
+		return 1;		// Item 1 is a file/folder, item 2 is a virtual item 
+	else if (!bIsRoot1 && bIsRoot2)
+		return -1;	// Item 1 is a virtual item, item 2 is a file/folder
+	else
+		return lstrcmpi(szItem1,szItem2);  // Both items are either files/folders or virtual items
 }

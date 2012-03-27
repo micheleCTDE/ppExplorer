@@ -857,50 +857,11 @@ DWORD WINAPI CMyTreeView::Thread_SubFolders(LPVOID pParam)
 
 HTREEITEM CMyTreeView::DetermineItemSortedPosition(HTREEITEM hParent,TCHAR *szItem)
 {
-	if (PathIsRoot(szItem))
-		return DetermineDriveSortedPosition(hParent,szItem);
-	else
-	{
-		/* Insert the item in its sorted position, skipping past any drives or any non-filesystem items (i.e. 'My Computer',
-		'Recycle Bin', etc). */
-		HTREEITEM htItem=TreeView_GetChild(m_hTreeView,hParent);
-		if (!htItem)
-			return TVI_FIRST;
-		HTREEITEM hPreviousItem=TVI_FIRST;
-		HTREEITEM	htInsertAfter=NULL;
-		while (!htInsertAfter)
-		{
-			TVITEMEX Item;
-			Item.mask=TVIF_PARAM|TVIF_HANDLE;
-			Item.hItem=htItem;
-			TreeView_GetItem(m_hTreeView,&Item);
-			ItemInfo_t *pItemInfo=&m_pItemInfo[(int)Item.lParam];
-			TCHAR	szFullItemPath[MAX_PATH];
-			GetDisplayName(pItemInfo->pidl,szFullItemPath,SHGDN_FORPARSING);
-			SFGAOF Attributes=GetFileAttributes(szFullItemPath);
-			/* Only perform the comparison if the current item is a real file or folder. */
-			if (!PathIsRoot(szFullItemPath) && !(Attributes & SFGAO_FILESYSTEM))
-				if (lstrcmpi(szItem,szFullItemPath)<0)
-					htInsertAfter=hPreviousItem;
-
-			hPreviousItem=htItem;
-			htItem=TreeView_GetNextSibling(m_hTreeView,htItem);
-			if (!htItem && !htInsertAfter)
-				htInsertAfter=TVI_LAST;
-		}
-		return htInsertAfter;
-	}
-}
-
-HTREEITEM CMyTreeView::DetermineDriveSortedPosition(HTREEITEM hParent,TCHAR *szItemName)
-{
-	/* Drives will always be the first children of the specified item (usually 'My Computer'). Therefore, keep looping while there
-	are more child items and the current item comes afterwards, or if there are no child items, place the item as the first child. */
 	HTREEITEM htItem=TreeView_GetChild(m_hTreeView,hParent);
 	if (!htItem)
 		return TVI_FIRST;
-
 	HTREEITEM hPreviousItem=TVI_FIRST;
+	bool bItemIsRoot=(PathIsRoot(szItem)==TRUE);
 	while (htItem)
 	{
 		TVITEMEX Item;
@@ -910,17 +871,16 @@ HTREEITEM CMyTreeView::DetermineDriveSortedPosition(HTREEITEM hParent,TCHAR *szI
 		ItemInfo_t *pItemInfo=&m_pItemInfo[(int)Item.lParam];
 		TCHAR	szFullItemPath[MAX_PATH];
 		GetDisplayName(pItemInfo->pidl,szFullItemPath,SHGDN_FORPARSING);
-		if (PathIsRoot(szFullItemPath))
 		{
-			if (lstrcmp(szItemName,szFullItemPath)<0)
-				return hPreviousItem;
+			SFGAOF Attributes=GetFileAttributes(szFullItemPath);
+			if (PathIsRoot(szFullItemPath) || !(Attributes & SFGAO_FILESYSTEM))
+				if (lstrcmpi(szItem,szFullItemPath)<0)
+					return hPreviousItem;
 		}
-		else
-			return hPreviousItem;
 		hPreviousItem=htItem;
 		htItem=TreeView_GetNextSibling(m_hTreeView,htItem);
 	}
-	return htItem;
+	return TVI_LAST;
 }
 
 LPITEMIDLIST CMyTreeView::BuildPath(HTREEITEM hTreeItem)
