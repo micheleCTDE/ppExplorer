@@ -8,13 +8,13 @@
 #include "../Helper/DropHandler.h"
 
 
-#define WM_USER_UPDATEWINDOWS				(WM_APP + 17)
-#define WM_USER_FILESADDED					(WM_APP + 51)
-#define WM_USER_NEWITEMINSERTED			(WM_APP + 200)
-#define WM_USER_FOLDEREMPTY					(WM_APP + 201)
-#define WM_USER_FILTERINGAPPLIED		(WM_APP + 202)
-#define WM_USER_GETCOLUMNNAMEINDEX	(WM_APP + 203)
-#define WM_USER_DIRECTORYMODIFIED		(WM_APP + 204)
+#define WM_USER_UPDATEWINDOWS				(WM_APP+17)
+#define WM_USER_FILESADDED					(WM_APP+51)
+#define WM_USER_NEWITEMINSERTED			(WM_APP+200)
+#define WM_USER_FOLDEREMPTY					(WM_APP+201)
+#define WM_USER_FILTERINGAPPLIED		(WM_APP+202)
+#define WM_USER_GETCOLUMNNAMEINDEX	(WM_APP+203)
+#define WM_USER_DIRECTORYMODIFIED		(WM_APP+204)
 
 #define DEFAULT_MEM_ALLOC						 250
 #define MEM_ALLOCATION_LEVEL_LOW		1000
@@ -153,7 +153,7 @@ public:
 
 	LPITEMIDLIST	pridl;
 	TCHAR			szDisplayName[MAX_PATH];
-	BOOL			bReal;
+	bool			bReal;
 	BOOL			bIconRetrieved;
 	int				iIcon;
 
@@ -192,16 +192,6 @@ extern BOOL g_bcsThumbnailInitialized;
 /* Thumbnails. */
 void CALLBACK FindThumbnailAPC(ULONG_PTR dwParam);
 void CALLBACK SetAllColumnDataAPC(ULONG_PTR dwParam);
-
-int CALLBACK SortByDateModifiedStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByTypeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortBySizeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByNameStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByTotalSizeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByFreeSpaceStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByShortNameStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByOwnerStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
-int CALLBACK SortByVirtualTypeStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 
 class CShellBrowser : public IDropTarget,public IDropFilesCallback
 {
@@ -242,7 +232,7 @@ public:
 	LPITEMIDLIST			QueryItemRelativeIdl(int iItem);
 	DWORD				QueryFileAttributes(int iItem);
 	void				QueryDisplayName(int iItem,UINT BufferSize,TCHAR *Buffer);
-	BOOL				IsFileReal(int iItem);
+	bool				IsFileReal(int iItem);
 	bool				QueryFullItemName(int iIndex,TCHAR *FullItemPath);
 	
 	/* Column support. */
@@ -263,8 +253,6 @@ public:
 	bool				CreateHistoryPopup(HWND hParent,LPITEMIDLIST *pidl,POINT *pt,bool bBackOrForward);
 	void				SelectFiles(TCHAR *FileNamePattern);
 	int					LocateFileItemIndex(const TCHAR *szFileName);
-	BOOL				DeghostItem(int iItem);
-	BOOL				GhostItem(int iItem);
 	void				OnListViewGetDisplayInfo(LPARAM lParam);
 	void				AddToIconFinderQueue(LVITEM *plvItem);
 	void				EmptyIconFinderQueue(void);
@@ -282,29 +270,29 @@ public:
 
 	/* Listview sorting. */
 	int						SortItems(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK	SortByName(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK	SortBySize(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK	SortByType(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK	SortByDateModified(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK	SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL bTotalSize);
-	int CALLBACK	SortByShortName(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK	SortByOwner(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK	SortByVirtualType(LPARAM lParam1,LPARAM lParam2);
+	int SortByName(LPARAM lParam1,LPARAM lParam2);
+	int SortBySize(LPARAM lParam1,LPARAM lParam2);
+	int SortByType(LPARAM lParam1,LPARAM lParam2);
+	int SortByDateModified(LPARAM lParam1,LPARAM lParam2);
+	int SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL bTotalSize);
+	int SortByShortName(LPARAM lParam1,LPARAM lParam2);
+	int SortByVirtualType(LPARAM lParam1,LPARAM lParam2);
 	int CALLBACK	SortTemporary(LPARAM lParam1,LPARAM lParam2);
 
 	/* Filtering support. */
 	bool				FileToBeFiltered(int iItemInternal) const;
 	bool				FilenameMatchPattern(TCHAR *FileName) const;
 
-	void				SetTerminationStatus(void);
 	void				ColumnClicked(int iClickedColumn);
-	void				QueryCurrentSortModes(std::list<int> *pSortModes);
-	void				SetResourceModule(HINSTANCE hResourceModule);
 	void				ExportAllColumns(ColumnExport_t *pce);
-	void				QueueRename(LPCITEMIDLIST pidlItem);
-	void				SelectItems(const std::list<std::wstring> &PastedFileList);
-	void				RefreshAllIcons(void);
 	void				OnDeviceChange(WPARAM wParam,LPARAM lParam);
+	void				QueryCurrentSortModes(std::list<int> *pSortModes);
+	void				QueueRename(LPCITEMIDLIST pidlItem);
+	void				RefreshAllIcons(void);
+	void				SetGhostStatus(int iItem,bool bGhost);
+	void				SetResourceModule(HINSTANCE hResourceModule);
+	void				SetTerminationStatus(void);
+	void				SelectItems(const std::list<std::wstring> &PastedFileList);
 
 	// Device change support
 	void				RemoveDrive(TCHAR *szDrive);
@@ -341,7 +329,6 @@ private:
 
 	void				InitializeItemMap(int iStart,int iEnd);
 	int					GenerateUniqueItemId(void);
-	BOOL				GhostItemInternal(int iItem,BOOL bGhost);
 	void				DetermineFolderVirtual(LPITEMIDLIST pidlDirectory);
 	void				VerifySortMode(void);
 	void				AllocateInitialItemMemory(void);
@@ -364,7 +351,7 @@ private:
 	void				InsertColumn(int ColumnId,int iColumndIndex,int iWidth);
 	void				SetActiveColumnSet(void);
 
-	/* Listview columns - set column data. */
+	/* Listview columns-set column data. */
 	int					SetNameColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetSizeColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetTypeColumnData(HWND hListView,int iItem,int iColumn);
@@ -391,7 +378,6 @@ private:
 	void				OnFileActionRenamedNewName(TCHAR *szFileName);
 	void				RenameItem(int iItemInternal,TCHAR *szNewFileName);
 	int					DetermineItemSortedPosition(LPARAM lParam);
-	int					DetermineRelativeItemPositions(LPARAM lParam1,LPARAM lParam2);
 
 	/* Filtering support. */
 	void				FilterItems(void);

@@ -1,16 +1,3 @@
-/******************************************************************
- *
- * Project: Helper
- * File: IDataObject.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Provides an implementation of IDataObject.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include <list>
 #include "iDataObject.h"

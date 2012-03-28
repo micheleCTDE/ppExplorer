@@ -53,7 +53,7 @@ protected:
 	virtual BOOL OnNcDestroy();
 	virtual BOOL OnNotify(NMHDR *pnmhdr);
 	virtual BOOL OnGetMinMaxInfo(LPMINMAXINFO pmmi);
-	virtual void OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam); // Private messages range WM_APP (0x8000) - 0xBFFF
+	virtual void OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam); // Private messages range WM_APP (0x8000)-0xBFFF
 	virtual BOOL OnSize(int iType,int iWidth,int iHeight);
 	virtual BOOL OnTimer(int iTimerID);
 	virtual void SaveState();

@@ -8,7 +8,7 @@
 #include "Macros.h"
 
 
-#define WM_APP_COPYOPERATIONFINISHED	(WM_APP + 1)
+#define WM_APP_COPYOPERATIONFINISHED	(WM_APP+1)
 #define SUBCLASS_ID	10000
 
 /* See: http://msdn.microsoft.com/en-us/library/bb776902(v=VS.85).aspx#CFSTR_SHELLIDLIST */
@@ -410,7 +410,7 @@ HRESULT CDropHandler::CopyAnsiFileDescriptorData(IDataObject *pDataObject,
 
 		if (pfgd)
 		{
-			FILEGROUPDESCRIPTORW *pfgdw=(FILEGROUPDESCRIPTORW *)malloc(sizeof(FILEGROUPDESCRIPTORW) + ((pfgd->cItems - 1) * sizeof(FILEDESCRIPTORW)));
+			FILEGROUPDESCRIPTORW *pfgdw=(FILEGROUPDESCRIPTORW *)malloc(sizeof(FILEGROUPDESCRIPTORW)+((pfgd->cItems-1)*sizeof(FILEDESCRIPTORW)));
 			pfgdw->cItems=pfgd->cItems;
 
 			for (UINT i=0; i<pfgd->cItems; i++)
@@ -567,7 +567,7 @@ HRESULT CDropHandler::CopyFileDescriptorData(IDataObject *pDataObject,
 			{
 			case TYMED_HGLOBAL:
 				{
-					pBuffer=(LPBYTE)malloc(GlobalSize(stgFileContents.hGlobal) * sizeof(BYTE));
+					pBuffer=(LPBYTE)malloc(GlobalSize(stgFileContents.hGlobal)*sizeof(BYTE));
 
 					if (pBuffer)
 					{
@@ -597,7 +597,7 @@ HRESULT CDropHandler::CopyFileDescriptorData(IDataObject *pDataObject,
 
 					if (hr==S_OK)
 					{
-						pBuffer=(LPBYTE)malloc(sstg.cbSize.LowPart * sizeof(BYTE));
+						pBuffer=(LPBYTE)malloc(sstg.cbSize.LowPart*sizeof(BYTE));
 
 						if (pBuffer)
 						{
@@ -762,7 +762,7 @@ HRESULT CDropHandler::CopyAnsiTextData(IDataObject *pDataObject,
 
 		if (pText)
 		{
-			WCHAR *pszUnicodeText=new WCHAR[strlen(pText) + 1];
+			WCHAR *pszUnicodeText=new WCHAR[strlen(pText)+1];
 
 			MultiByteToWideChar(CP_ACP,0,pText,-1,pszUnicodeText,(int)(strlen(pText)+1));
 
@@ -842,7 +842,7 @@ HRESULT CDropHandler::CopyDIBV5Data(IDataObject *pDataObject,
 
 			if (hFile!=INVALID_HANDLE_VALUE)
 			{
-				DWORD dwSize=static_cast<DWORD>(sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER) + (GlobalSize(stg.hGlobal) - sizeof(BITMAPINFOHEADER)));
+				DWORD dwSize=static_cast<DWORD>(sizeof(BITMAPFILEHEADER)+sizeof(BITMAPINFOHEADER)+(GlobalSize(stg.hGlobal)-sizeof(BITMAPINFOHEADER)));
 
 				LPBYTE pData=new BYTE[dwSize];
 
@@ -856,13 +856,13 @@ HRESULT CDropHandler::CopyDIBV5Data(IDataObject *pDataObject,
 				pbfh->bfReserved2=0;
 				pbfh->bfOffBits=sizeof(BITMAPFILEHEADER);
 
-				BITMAPINFOHEADER *pb5h=(BITMAPINFOHEADER *)(pData + sizeof(BITMAPFILEHEADER));
+				BITMAPINFOHEADER *pb5h=(BITMAPINFOHEADER *)(pData+sizeof(BITMAPFILEHEADER));
 
 				memcpy(pb5h,&pbmp->bmiHeader,sizeof(BITMAPINFOHEADER));
 
-				RGBQUAD *prgb=(RGBQUAD *)(pData + sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER));
+				RGBQUAD *prgb=(RGBQUAD *)(pData+sizeof(BITMAPFILEHEADER)+sizeof(BITMAPINFOHEADER));
 
-				memcpy(prgb,pbmp->bmiColors,GlobalSize(stg.hGlobal) - sizeof(BITMAPINFOHEADER));
+				memcpy(prgb,pbmp->bmiColors,GlobalSize(stg.hGlobal)-sizeof(BITMAPINFOHEADER));
 
 				DWORD nBytesWritten;
 
@@ -945,8 +945,8 @@ update the filename list if any files were renamed
 to the caller.
 
 Differences between drag and drop/paste:
- - Effect may already be specified on paste.
- - No drop point used when pasting files.
+-Effect may already be specified on paste.
+-No drop point used when pasting files.
 */
 void CDropHandler::CopyDroppedFiles(const HDROP &hd,BOOL bPreferredEffect,DWORD dwPreferredEffect)
 {

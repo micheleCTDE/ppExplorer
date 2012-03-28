@@ -326,8 +326,8 @@ void NListView::HandleInsertionMark(HWND hListView,int iItemFocus,POINT *ppt)
 		this item; if it is on the right side
 		of this item, set the insertion mark
 		after this item. */
-		if ((ppt->x - ItemRect.left) >
-			((ItemRect.right - ItemRect.left)/2))
+		if ((ppt->x-ItemRect.left) >
+			((ItemRect.right-ItemRect.left)/2))
 		{
 			iNext=iItem;
 			dwFlags=LVIM_AFTER;
@@ -368,7 +368,7 @@ void NListView::HandleInsertionMark(HWND hListView,int iItemFocus,POINT *ppt)
 		inserted before that item. Once the end of the row is reached, the
 		item found will be on the left side of the cursor. */
 		if (ppt->x>ItemRect.left +
-			((ItemRect.right - ItemRect.left)/2))
+			((ItemRect.right-ItemRect.left)/2))
 		{
 			/* At the end of a row, VK_UP appears to find the next item up. Therefore, if we're
 			at the end of a row, and the cursor is completely below the "next" item, find the one
@@ -388,16 +388,16 @@ void NListView::HandleInsertionMark(HWND hListView,int iItemFocus,POINT *ppt)
 
 		int nItems=ListView_GetItemCount(hListView);
 
-		/* Last item is at position nItems - 1. */
-		ListView_GetItemRect(hListView,nItems - 1,&ItemRect,LVIR_BOUNDS);
+		/* Last item is at position nItems-1. */
+		ListView_GetItemRect(hListView,nItems-1,&ItemRect,LVIR_BOUNDS);
 
 		/* Special case needed for very last item. If cursor is within 0.5 to 1.5 width of last
 		item, and is greater than it's y coordinate, snap the insertion mark to this item. */
-		if ((ppt->x>ItemRect.left + ((ItemRect.right - ItemRect.left)/2)) &&
-			ppt->x<ItemRect.right + ((ItemRect.right - ItemRect.left)/2) + 2 &&
+		if ((ppt->x>ItemRect.left+((ItemRect.right-ItemRect.left)/2)) &&
+			ppt->x<ItemRect.right+((ItemRect.right-ItemRect.left)/2)+2 &&
 			ppt->y>ItemRect.top)
 		{
-			iNext=nItems - 1;
+			iNext=nItems-1;
 			dwFlags=LVIM_AFTER;
 		}
 	}

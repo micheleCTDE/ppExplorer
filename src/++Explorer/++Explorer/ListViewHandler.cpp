@@ -428,7 +428,7 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 			{
 				/* Using F2 cycles between:
 				   1) file name only
-				   2) file name + extension 
+				   2) file name+extension 
 				   3) file extension only */
 
 				TCHAR szFileName[MAX_PATH];
@@ -458,7 +458,7 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 					else if (m_RenamingEditingStage==LISTVIEW_RENAME_ENTIRE)
 					{
 						m_RenamingEditingStage=LISTVIEW_RENAME_EXTENSION;
-						SendMessage(hwnd,EM_SETSEL,i + 1,lstrlen(szFileName));
+						SendMessage(hwnd,EM_SETSEL,i+1,lstrlen(szFileName));
 					}
 				}
 			}
@@ -543,8 +543,8 @@ bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 {
 	NMLVDISPINFO	*pdi=NULL;
 	LVITEM			*pItem=NULL;
-	TCHAR			NewFileName[MAX_PATH + 1];
-	TCHAR			OldFileName[MAX_PATH + 1];
+	TCHAR			NewFileName[MAX_PATH+1];
+	TCHAR			OldFileName[MAX_PATH+1];
 	TCHAR			CurrentDirectory[MAX_PATH];
 	TCHAR			OldName[MAX_PATH];
 	TCHAR			szTemp[128];
@@ -623,7 +623,7 @@ bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 	may support such names, the operating system does not.
 	However, it is acceptable to start a name with a period."	
 	*/
-	if (pItem->pszText[lstrlen(pItem->pszText) - 1]=='.')
+	if (pItem->pszText[lstrlen(pItem->pszText)-1]=='.')
 		return FALSE;
 
 	/*
@@ -637,7 +637,7 @@ bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 	  	StrChr(pItem->pszText,'*')  || StrChr(pItem->pszText,'?') || StrChr(pItem->pszText,'"') ||
 		  StrChr(pItem->pszText,'<')  || StrChr(pItem->pszText,'>') || StrChr(pItem->pszText,'|'))
 	{
-		MessageBox(m_hContainer,_T("A filename cannot contain the following characters:\\n \\t \\ / : * ? \" < > |"),_T("Invalid filename"),MB_ICONERROR);
+		MessageBox(m_hContainer,_T("A filename cannot contain the following characters:\\n \\t \\/:*? \" < > |"),_T("Invalid filename"),MB_ICONERROR);
 		return 0;
 	}
 
@@ -1124,7 +1124,7 @@ void Explorerplusplus::OnListViewShowFileProperties(void)
 	}
 	else
 	{
-		ppidl=(LPITEMIDLIST *)malloc(nSelected * sizeof(LPCITEMIDLIST));
+		ppidl=(LPITEMIDLIST *)malloc(nSelected*sizeof(LPCITEMIDLIST));
 
 		iItem=-1;
 
@@ -1163,10 +1163,10 @@ void Explorerplusplus::OnListViewCopyItemPath(void)
 		TCHAR szFullFilename[MAX_PATH];
 		m_pActiveShellBrowser->QueryFullItemName(iItem,szFullFilename);
 
-		strItemPaths += szFullFilename + std::wstring(_T("\r\n"));
+		strItemPaths += szFullFilename+std::wstring(_T("\r\n"));
 	}
 
-	strItemPaths=strItemPaths.substr(0,strItemPaths.size() - 2);
+	strItemPaths=strItemPaths.substr(0,strItemPaths.size()-2);
 
 	CopyTextToClipboard(strItemPaths);
 }
@@ -1193,15 +1193,15 @@ void Explorerplusplus::OnListViewCopyUniversalPaths(void)
 
 		if (dwRet==NO_ERROR)
 		{
-			strUniversalPaths += puni->lpUniversalName + std::wstring(_T("\r\n"));
+			strUniversalPaths += puni->lpUniversalName+std::wstring(_T("\r\n"));
 		}
 		else
 		{
-			strUniversalPaths += szFullFilename + std::wstring(_T("\r\n"));
+			strUniversalPaths += szFullFilename+std::wstring(_T("\r\n"));
 		}
 	}
 
-	strUniversalPaths=strUniversalPaths.substr(0,strUniversalPaths.size() - 2);
+	strUniversalPaths=strUniversalPaths.substr(0,strUniversalPaths.size()-2);
 
 	CopyTextToClipboard(strUniversalPaths);
 }
@@ -1236,7 +1236,7 @@ HRESULT Explorerplusplus::OnListViewCopy(BOOL bCopy)
 				TCHAR szFilename[MAX_PATH];
 				m_pActiveShellBrowser->QueryDisplayName(iItem,SIZEOF_ARRAY(szFilename),szFilename);
 				m_CutFileNameList.push_back(szFilename);
-				m_pActiveShellBrowser->GhostItem(iItem);
+				m_pActiveShellBrowser->SetGhostStatus(iItem,true);
 			}
 		}
 	}
@@ -1272,7 +1272,7 @@ void Explorerplusplus::OnListViewPaste(void)
 	{
 		CDropHandler *pDropHandler=CDropHandler::CreateNew();
 
-		TCHAR szDestination[MAX_PATH + 1];
+		TCHAR szDestination[MAX_PATH+1];
 
 		/* DO NOT use the internal current directory string.
 		Files are copied asynchronously, so a change of directory
@@ -1282,7 +1282,7 @@ void Explorerplusplus::OnListViewPaste(void)
 			m_CurrentDirectory);
 
 		/* Also, the string must be double NULL terminated. */
-		szDestination[lstrlen(szDestination) + 1]='\0';
+		szDestination[lstrlen(szDestination)+1]='\0';
 
 		pDropHandler->CopyClipboardData(pClipboardObject,
 					m_hContainer,szDestination,this);

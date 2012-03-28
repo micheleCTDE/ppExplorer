@@ -85,7 +85,7 @@ void CShellBrowser::InsertAwaitingItems()
 
 	m_nAwaitingAdd=(int)m_AwaitingAddList.size();
 
-	if ((nPrevItems + m_nAwaitingAdd)==0)
+	if ((nPrevItems+m_nAwaitingAdd)==0)
 	{
 		if (m_bApplyFilter)
 			SendMessage(m_hOwner,WM_USER_FILTERINGAPPLIED,m_ID,TRUE);
@@ -100,7 +100,7 @@ void CShellBrowser::InsertAwaitingItems()
 		SendMessage(m_hOwner,WM_USER_FOLDEREMPTY,m_ID,FALSE);
 
 	// Make the listview allocate space for all the items at once, rather than individually
-	ListView_SetItemCount(m_hListView,m_nAwaitingAdd + nPrevItems);
+	ListView_SetItemCount(m_hListView,m_nAwaitingAdd+nPrevItems);
 
 	lv.mask=LVIF_TEXT|LVIF_IMAGE|LVIF_PARAM;
 	lv.iSubItem=0;
@@ -187,7 +187,7 @@ void CShellBrowser::InsertAwaitingItems()
 	if (m_bAutoArrange)
 		NListView::SetAutoArrange(m_hListView,TRUE);
 
-	m_nTotalItems=nPrevItems + nAdded;
+	m_nTotalItems=nPrevItems+nAdded;
 
 	if (m_ViewMode==VM_DETAILS)
 	{
@@ -398,13 +398,13 @@ HRESULT CShellBrowser::AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition
 	AwaitingAdd_t	AwaitingAdd;
 
 	if (iItemIndex==-1)
-		AwaitingAdd.iItem=m_nTotalItems + m_nAwaitingAdd - 1;
+		AwaitingAdd.iItem=m_nTotalItems+m_nAwaitingAdd-1;
 	else
 		AwaitingAdd.iItem=iItemIndex;
 
 	AwaitingAdd.iItemInternal=iItemId;
 	AwaitingAdd.bPosition=bPosition;
-	AwaitingAdd.iAfter=iItemIndex - 1;
+	AwaitingAdd.iAfter=iItemIndex-1;
 
 	m_AwaitingAddList.push_back(AwaitingAdd);
 	m_pColumnInfoList.push_back(AwaitingAdd.iItem);
@@ -468,7 +468,7 @@ int CShellBrowser::SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pi
 	// Need to use this, since may be in a virtual folder (such as the recycle bin), but items still exist
 	if (hFirstFile!=INVALID_HANDLE_VALUE)
 	{
-		m_pExtraItemInfo[uItemId].bReal=TRUE;
+		m_pExtraItemInfo[uItemId].bReal=true;
 		FindClose(hFirstFile);
 	}
 	else
@@ -477,8 +477,7 @@ int CShellBrowser::SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pi
 		m_pwfdFiles[uItemId].nFileSizeLow=0;
 		m_pwfdFiles[uItemId].nFileSizeHigh=0;
 		m_pwfdFiles[uItemId].dwFileAttributes=FILE_ATTRIBUTE_DIRECTORY;
-		m_pExtraItemInfo[uItemId].bReal=FALSE;
+		m_pExtraItemInfo[uItemId].bReal=false;
 	}
-
 	return uItemId;
 }

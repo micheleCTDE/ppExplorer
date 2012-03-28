@@ -1,17 +1,3 @@
-/******************************************************************
- *
- * Project: Helper
- * File: ContextMenuManager.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * This class is designed to show an existing menu, with
- * has been modified to also show menu items inserted
- * by shell extensions.
- *
- * References:
- * http://windowsxp.mvps.org/context_folders.htm
- *****************************************************************/
-
 #include "stdafx.h"
 #include <vector>
 #include "ContextMenuManager.h"
@@ -324,7 +310,7 @@ void CContextMenuManager::InvokeMenuEntry(HWND hwnd,UINT uCmd)
 			cmici.cbSize=sizeof(CMINVOKECOMMANDINFO);
 			cmici.fMask=0;
 			cmici.hwnd=hwnd;
-			cmici.lpVerb=reinterpret_cast<LPCSTR>(MAKEWORD(uCmd - MenuHandler.uStartID,0));
+			cmici.lpVerb=reinterpret_cast<LPCSTR>(MAKEWORD(uCmd-MenuHandler.uStartID,0));
 			cmici.lpParameters=NULL;
 			cmici.lpDirectory=NULL;
 			cmici.nShow=SW_SHOW;

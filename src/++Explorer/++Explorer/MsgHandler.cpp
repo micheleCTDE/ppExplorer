@@ -257,8 +257,8 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,bool bOpenInNewTab)
 
 	/* On Vista and later, the Control Panel was split into
 	two completely separate views:
-	 - Icon View
-	 - Category View
+	-Icon View
+	-Category View
 	Icon view is essentially the same view provided in
 	Windows XP and earlier (i.e. a simple, flat listing of
 	all the items in the control panel).
@@ -267,10 +267,10 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,bool bOpenInNewTab)
 	It is important to note that both these 'views' are
 	represented by different GUID's, and are NOT the
 	same folder.
-	 - Icon View:
+	-Icon View:
 	   ::{21EC2020-3AEA-1069-A2DD-08002B30309D} (Vista and Win 7)
 	   ::{26EE0668-A00A-44D7-9371-BEB064C98683}\0 (Win 7)
-	 - Category View:
+	-Category View:
 	   ::{26EE0668-A00A-44D7-9371-BEB064C98683} (Vista and Win 7)
 	*/
 	if (m_dwMajorVersion>=WINDOWS_VISTA_SEVEN_MAJORVERSION)
@@ -431,16 +431,16 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 
 	IndentTop=iIndentRebar+TAB_WINDOW_HEIGHT;
 
-	/* <---- Tab control + backing ----> */
+	/* <---- Tab control+backing ----> */
 	iTabBackingLeft=IndentLeft;
-	iTabBackingWidth=MainWindowWidth - IndentLeft;
+	iTabBackingWidth=MainWindowWidth-IndentLeft;
 
 	UINT uFlags=SWP_SHOWWINDOW;
 
 	SetWindowPos(m_hTabBacking,NULL,iTabBackingLeft,iIndentRebar,iTabBackingWidth,TAB_WINDOW_HEIGHT,uFlags);
 	SetWindowPos(m_hTabCtrl,NULL,0,0,iTabBackingWidth,TAB_WINDOW_HEIGHT,SWP_SHOWWINDOW|SWP_NOZORDER);
 
-	/* <---- Holder window + child windows ----> */
+	/* <---- Holder window+child windows ----> */
 	iHolderHeight=MainWindowHeight-IndentBottom-iIndentRebar;
 	iHolderWidth =m_TreeViewWidth;
 	// Holder
@@ -473,7 +473,7 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 	SetStatusBarParts(MainWindowWidth);
 
 
-	/* <---- Main rebar + child windows ----> */
+	/* <---- Main rebar+child windows ----> */
 
 	/* Ensure that the main rebar keeps its width in line with the main
 	window (its height will not change). */
@@ -562,9 +562,9 @@ void Explorerplusplus::OnSetFocus(void)
 }
 
 /*
- * Called when the contents of the clipboard change.
- * All cut items are deghosted, and the 'Paste' button
- * is enabled/disabled.
+*Called when the contents of the clipboard change.
+*All cut items are deghosted, and the 'Paste' button
+*is enabled/disabled.
  */
 void Explorerplusplus::OnDrawClipboard(void)
 {
@@ -584,7 +584,7 @@ void Explorerplusplus::OnDrawClipboard(void)
 					This is the case when (for example), a file is cut, and the folder is changed, 
 					in which case the item is no longer available. */
 					if (iItem!=-1)
-						m_pShellBrowser[m_iCutTabInternal]->DeghostItem(iItem);
+						m_pShellBrowser[m_iCutTabInternal]->SetGhostStatus(iItem,false);
 				}
 			}
 
@@ -614,8 +614,8 @@ void Explorerplusplus::OnDrawClipboard(void)
 }
 
 /*
- * Called when the clipboard chain is changed (i.e. a window
- * is added/removed).
+*Called when the clipboard chain is changed (i.e. a window
+*is added/removed).
  */
 void Explorerplusplus::OnChangeCBChain(WPARAM wParam,LPARAM lParam)
 {
@@ -1053,7 +1053,7 @@ void Explorerplusplus::OnIdaRClick(void)
 		ptOrigin.y=rcItem.top;
 		ClientToScreen(m_hTreeView,&ptOrigin);
 
-		ptOrigin.y += (rcItem.bottom - rcItem.top) / 2;
+		ptOrigin.y += (rcItem.bottom-rcItem.top)/2;
 
 		if (hSelection)
 		{

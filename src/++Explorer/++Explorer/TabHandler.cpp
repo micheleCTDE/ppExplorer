@@ -599,7 +599,7 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 		}
 		else if (GetKeyState(VK_MENU) & 0x80)
 		{
-			m_pMyTreeView->SelectItemRelativePos(-zDelta / WHEEL_DELTA);
+			m_pMyTreeView->SelectItemRelativePos(-zDelta/WHEEL_DELTA);
 			bMessageHandled=TRUE;
 		}
 		else

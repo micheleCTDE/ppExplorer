@@ -538,7 +538,7 @@ void Explorerplusplus::OnTreeViewPaste(void)
 		{
 			CDropHandler *pDropHandler=CDropHandler::CreateNew();
 			LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(hItem);
-			TCHAR szFullFileName[MAX_PATH + 1];
+			TCHAR szFullFileName[MAX_PATH+1];
 			GetDisplayName(pidl,szFullFileName,SHGDN_FORPARSING);
 			pDropHandler->CopyClipboardData(pClipboardObject,m_hTreeView,szFullFileName,NULL);
 			CoTaskMemFree(pidl);
@@ -569,7 +569,7 @@ LRESULT CALLBACK Explorerplusplus::TreeViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 			{
 				/* Using F2 cycles between:
 				   1) file name only
-				   2) file name + extension 
+				   2) file name+extension 
 				   3) file extension only */
 
 				TCHAR szFileName[MAX_PATH];
@@ -604,7 +604,7 @@ LRESULT CALLBACK Explorerplusplus::TreeViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 					else if (m_RenamingEditingStage==TREEVIEW_RENAME_ENTIRE)
 					{
 						m_RenamingEditingStage=TREEVIEW_RENAME_EXTENSION;
-						SendMessage(hwnd,EM_SETSEL,i + 1,lstrlen(szFileName));
+						SendMessage(hwnd,EM_SETSEL,i+1,lstrlen(szFileName));
 					}
 				}
 			}

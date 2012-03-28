@@ -122,7 +122,7 @@ void CALLBACK CDirectoryMonitor::CompletionRoutine(DWORD dwErrorCode,DWORD Numbe
 		pDirInfo->m_DirectoryAltered(szFileName,pfni->Action,pDirInfo->m_pData);
 		while (pfni->NextEntryOffset!=0)
 		{
-			pfni=(FILE_NOTIFY_INFORMATION *)((LPBYTE)pfni + pfni->NextEntryOffset);
+			pfni=(FILE_NOTIFY_INFORMATION *)((LPBYTE)pfni+pfni->NextEntryOffset);
 			StringCchCopyN(szFileName,SIZEOF_ARRAY(szFileName),pfni->FileName,pfni->FileNameLength/sizeof(TCHAR));
 			pDirInfo->m_DirectoryAltered(szFileName,pfni->Action,pDirInfo->m_pData);
 		}

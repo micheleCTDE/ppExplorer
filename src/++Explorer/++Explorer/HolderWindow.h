@@ -1,7 +1,7 @@
 #ifndef HOLDERWINDOW_INCLUDED
 #define HOLDERWINDOW_INCLUDED
 
-#define WM_USER_HOLDERRESIZED		WM_APP + 300
+#define WM_USER_HOLDERRESIZED		WM_APP+300
 
 /* Used for testing what version of Windows we're running on. */
 #define WINDOWS_VISTA_MAJORVERSION	6

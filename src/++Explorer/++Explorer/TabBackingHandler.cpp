@@ -1,12 +1,3 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: TabBackingHandler.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Manages the 'tab backing' panel, which sits behind the tab control.
-*****************************************************************/
-
 #include "stdafx.h"
 #include "++Explorer.h"
 #include "++Explorer_internal.h"

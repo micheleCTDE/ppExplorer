@@ -1,17 +1,3 @@
-/******************************************************************
- *
- * Project: HolderWindow
- * File: HolderWindow.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Manages the 'holder window'. This window acts as a generic
- * container for child windows.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "HolderWindow.h"
 #include "../Helper/Macros.h"
@@ -104,7 +90,7 @@ void CHolderWindow::OnHolderWindowLButtonDown(LPARAM lParam)
 	CursorPos=MAKEPOINTS(lParam);
 	GetClientRect(m_hHolder,&rc);
 
-	if (CursorPos.x>=(rc.right - 10))
+	if (CursorPos.x>=(rc.right-10))
 	{
 		SetCursor(LoadCursor(NULL,IDC_SIZEWE));
 
@@ -145,7 +131,7 @@ int CHolderWindow::OnHolderWindowMouseMove(LPARAM lParam)
 		return 1;
 	}
 
-	if (ptsCursor.x>=(rc.right - 10))
+	if (ptsCursor.x>=(rc.right-10))
 	{
 		SetCursor(LoadCursor(NULL,IDC_SIZEWE));
 	}

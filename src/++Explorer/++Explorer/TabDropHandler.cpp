@@ -1,16 +1,3 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: TabDropHandler.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Manages drag and drop for the tabs.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include <list>
 #include "++Explorer.h"

@@ -1,21 +1,10 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: ShellContextMenuHandler.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles shell context menus (such as file
- * context menus, and the new menu).
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "++Explorer.h"
 #include "../Helper/ShellHelper.h"
 #include "../Helper/Macros.h"
 
 
-#define MENU_OPEN_IN_NEW_TAB	(MAX_SHELL_MENU_ID + 1)
+#define MENU_OPEN_IN_NEW_TAB	(MAX_SHELL_MENU_ID+1)
 
 void Explorerplusplus::AddMenuEntries(CFCMIdlList& idlList,DWORD_PTR dwData,HMENU hMenu)
 {

@@ -1,15 +1,11 @@
 #ifndef TREEVIEW_INCLUDED
 #define TREEVIEW_INCLUDED
 
-#include <commctrl.h>
-#include <shlwapi.h>
-#include <list>
-#include <vector>
 #include <unordered_map>
 #include "../Helper/DirectoryMonitor.h"
 #include "../Helper/DropHandler.h"
 
-#define WM_USER_TREEVIEW_GAINEDFOCUS	WM_APP + 72
+#define WM_USER_TREEVIEW_GAINEDFOCUS	WM_APP+72
 
 
 class CMyTreeView : public IDropTarget, public IDropSource

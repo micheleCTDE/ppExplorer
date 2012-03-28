@@ -20,7 +20,7 @@ void InsertFolderItemsIntoComboBoxInternal(HWND hCreateIn,Bookmark_t *pBookmark)
 #define MENU_HEADER_STARTID			12000
 #define MENU_HEADER_ENDID				13000
 
-#define CBN_KEYDOWN					WM_APP + 2
+#define CBN_KEYDOWN					WM_APP+2
 
 /* Private definitions. */
 #define FROM_LISTVIEW				0
@@ -211,7 +211,7 @@ private:
 		Explorerplusplus				*m_pContainer;
 		BOOL					m_bLoad;
 
-		/* These are used for saving + loading. */
+		/* These are used for saving+loading. */
 		MSXML2::IXMLDOMDocument	*m_pXMLDom;
 
 		/* Used exclusively for saving. */

@@ -414,7 +414,7 @@ BOOL Explorerplusplus::OnTBGetButtonInfo(LPARAM lParam)
 	pnmtb=(NMTOOLBAR *)lParam;
 
 	/* The cast below is to fix C4018 (signed/unsigned mismatch). */
-	if ((pnmtb->iItem>=0) && ((unsigned int)pnmtb->iItem<sizeof(ToolbarButtonSet) / sizeof(ToolbarButtonSet[0])))
+	if ((pnmtb->iItem>=0) && ((unsigned int)pnmtb->iItem<sizeof(ToolbarButtonSet)/sizeof(ToolbarButtonSet[0])))
 	{
 		id=ToolbarButtonSet[pnmtb->iItem];
 
@@ -422,7 +422,7 @@ BOOL Explorerplusplus::OnTBGetButtonInfo(LPARAM lParam)
 		pnmtb->tbButton.fsStyle=BTNS_BUTTON | BTNS_AUTOSIZE | LookupToolbarButtonExtraStyles(id);
 		pnmtb->tbButton.idCommand=id;
 		pnmtb->tbButton.iBitmap=LookupToolbarButtonImage(id);
-		pnmtb->tbButton.iString=(INT_PTR)id - TOOLBAR_BACK;
+		pnmtb->tbButton.iString=(INT_PTR)id-TOOLBAR_BACK;
 		pnmtb->tbButton.dwData=0;
 
 		StringCchCopy(pnmtb->pszText,pnmtb->cchText,szText);

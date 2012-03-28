@@ -118,10 +118,10 @@ void Explorerplusplus::ApplicationToolbarOpenItem(int iItem,TCHAR *szDroppedPara
 			if (SUCCEEDED(hr))
 			{
 				int iDestBufLgh=GENERAL_ALLOCATION_UNIT;
-				TCHAR *pszTotalParameters=(TCHAR *)malloc(iDestBufLgh * sizeof(TCHAR));
+				TCHAR *pszTotalParameters=(TCHAR *)malloc(iDestBufLgh*sizeof(TCHAR));
 				if (pszTotalParameters)
 				{
-					memset(pszTotalParameters,0,iDestBufLgh * sizeof(TCHAR));
+					memset(pszTotalParameters,0,iDestBufLgh*sizeof(TCHAR));
 
 					// This call may extend the length of "pszTotalParameters"
 					ApplicationToolbarDecodeParameters(pszTotalParameters,iDestBufLgh,
@@ -244,7 +244,7 @@ void Explorerplusplus::ApplicationToolbarAddButtonToToolbar(ApplicationButton_t 
 			shfi.iIcon=0;
 
 		tbButton.iBitmap=shfi.iIcon;
-		tbButton.idCommand=TOOLBAR_APPLICATIONS_ID_START + m_iAppIdOffset;
+		tbButton.idCommand=TOOLBAR_APPLICATIONS_ID_START+m_iAppIdOffset;
 		tbButton.fsStyle=BTNS_AUTOSIZE;
 		tbButton.dwData=(DWORD_PTR)pab;
 		tbButton.iString=NULL;
@@ -560,7 +560,7 @@ static void CheckBufferAndCopy(TCHAR *&szDestBuf,int &iDestBufLgh,int &iCurrentP
 	while ((iCurrentPos+iNameLgh+1)>=iDestBufLgh)
 	{
 		iDestBufLgh += GENERAL_ALLOCATION_UNIT;
-		szDestBuf=(TCHAR *)realloc(szDestBuf,iDestBufLgh * sizeof(TCHAR));
+		szDestBuf=(TCHAR *)realloc(szDestBuf,iDestBufLgh*sizeof(TCHAR));
 	}
 
 	StringCchCopy(&szDestBuf[iCurrentPos],iNameLgh+1,szSrc);
@@ -608,20 +608,20 @@ void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int 
 	while (szParam)
 	{
 		// First copy the section before the special parameter...
-		while ((iCurrentPos + (szParam - szStart))>=iDestBufLgh)
+		while ((iCurrentPos+(szParam-szStart))>=iDestBufLgh)
 		{
 			iDestBufLgh += GENERAL_ALLOCATION_UNIT;
-			szDestBuf=(TCHAR *)realloc(szDestBuf,iDestBufLgh * sizeof(TCHAR));
+			szDestBuf=(TCHAR *)realloc(szDestBuf,iDestBufLgh*sizeof(TCHAR));
 		}
 
 		StringCchCopy(&szDestBuf[iCurrentPos],szParam-szStart+1,szStart);
-		iCurrentPos += static_cast<int>(szParam - szStart);
+		iCurrentPos += static_cast<int>(szParam-szStart);
 
 		// ... then decode the special parameter
 		if (_tcsnicmp(szParam,szAppTBSPS[AppTBSPS_CD],lstrlen(szAppTBSPS[AppTBSPS_CD]))==0)
 		{
 			// Current directory
-			szStart=szParam + lstrlen(szAppTBSPS[AppTBSPS_CD]);
+			szStart=szParam+lstrlen(szAppTBSPS[AppTBSPS_CD]);
 			szParam=_tcsstr(szStart,szAppTBSPS[AppTBSPS_Prefix]);
 
 			if (!bIgnoreSpecialParameters)
@@ -635,7 +635,7 @@ void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int 
 		else if (_tcsnicmp(szParam,szAppTBSPS[AppTBSPS_SI],lstrlen(szAppTBSPS[AppTBSPS_SI]))==0)
 		{
 			// Selected items
-			szStart=szParam + lstrlen(szAppTBSPS[AppTBSPS_SI]);
+			szStart=szParam+lstrlen(szAppTBSPS[AppTBSPS_SI]);
 			szParam=_tcsstr(szStart,szAppTBSPS[AppTBSPS_Prefix]);
 
 			if (!bIgnoreSpecialParameters)
@@ -656,7 +656,7 @@ void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int 
 		else if (_tcsnicmp(szParam,szAppTBSPS[AppTBSPS_UI],lstrlen(szAppTBSPS[AppTBSPS_UI]))==0)
 		{
 			// Unselected items
-			szStart=szParam + lstrlen(szAppTBSPS[AppTBSPS_UI]);
+			szStart=szParam+lstrlen(szAppTBSPS[AppTBSPS_UI]);
 			szParam=_tcsstr(szStart,szAppTBSPS[AppTBSPS_Prefix]);
 
 			if (!bIgnoreSpecialParameters)
@@ -678,7 +678,7 @@ void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int 
 		else if (_tcsnicmp(szParam,szAppTBSPS[AppTBSPS_DI],lstrlen(szAppTBSPS[AppTBSPS_DI]))==0)
 		{
 			// Drag-n-dropped items
-			szStart=szParam + lstrlen(szAppTBSPS[AppTBSPS_DI]);
+			szStart=szParam+lstrlen(szAppTBSPS[AppTBSPS_DI]);
 			szParam=_tcsstr(szStart,szAppTBSPS[AppTBSPS_Prefix]);
 
 			if (!bIgnoreSpecialParameters)
@@ -690,7 +690,7 @@ void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int 
 		{
 			// No special parameter, just copy at the next iteration
 			szStart=szParam;
-			szParam=_tcsstr(szStart + lstrlen(szAppTBSPS[AppTBSPS_Prefix]),
+			szParam=_tcsstr(szStart+lstrlen(szAppTBSPS[AppTBSPS_Prefix]),
 							  szAppTBSPS[AppTBSPS_Prefix]);
 		}
 	}

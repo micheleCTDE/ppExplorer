@@ -20,7 +20,7 @@ INT_PTR CALLBACK BaseDialogProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lPa
 			/* Store a mapping between window handlesand objects. This must be done, as each
 			dialog is managed by a separate object, but all window calls come through this function.
 			Since two or more dialogs may beshown at once (as a dialog can be modeless), this function needs to be able
-			to send the specified messages to thecorrect object. May also use thunks - see
+			to send the specified messages to thecorrect object. May also use thunks-see
 			http://www.hackcraft.net/cpp/windowsThunk/ */
 			g_WindowMap.insert(std::tr1::unordered_map<HWND,CBaseDialog *>::
 				value_type(hDlg,reinterpret_cast<CBaseDialog *>(lParam)));

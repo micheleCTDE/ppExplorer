@@ -1,16 +1,3 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: ApplicationToolbarDropHandler.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles drag and drop for the application toolbar.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "++Explorer.h"
 #include "../Helper/Macros.h"
@@ -161,11 +148,11 @@ DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect)
 				int iAllocated=0;
 
 				iAllocated=GENERAL_ALLOCATION_UNIT;
-				pszDroppedParameters=(TCHAR *)malloc(iAllocated * sizeof(TCHAR));
+				pszDroppedParameters=(TCHAR *)malloc(iAllocated*sizeof(TCHAR));
 
 				if (pszDroppedParameters)
 				{
-					memset(pszDroppedParameters,0,iAllocated * sizeof(TCHAR));
+					memset(pszDroppedParameters,0,iAllocated*sizeof(TCHAR));
 
 					/* Build the command line... */
 					for (i=0; i<nDroppedFiles; i++)
@@ -173,10 +160,10 @@ DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect)
 						DragQueryFile((HDROP)pdf,i,szFullFileName,
 							SIZEOF_ARRAY(szFullFileName));
 
-						if ((lstrlen(szFullFileName) + lstrlen(pszDroppedParameters))>iAllocated)
+						if ((lstrlen(szFullFileName)+lstrlen(pszDroppedParameters))>iAllocated)
 						{
 							iAllocated += GENERAL_ALLOCATION_UNIT;
-							pszDroppedParameters=(TCHAR *)realloc(pszDroppedParameters,iAllocated * sizeof(TCHAR));
+							pszDroppedParameters=(TCHAR *)realloc(pszDroppedParameters,iAllocated*sizeof(TCHAR));
 						}
 
 						StringCchPrintf(szParameter,SIZEOF_ARRAY(szParameter),_T("%s "),szFullFileName);

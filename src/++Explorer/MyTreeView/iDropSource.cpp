@@ -1,16 +1,3 @@
-/******************************************************************
- *
- * Project: MyTreeView
- * File: iDropSource.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Provides support for acting as a drop source.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "MyTreeView.h"
 #include "MyTreeViewInternal.h"

@@ -1,16 +1,3 @@
-/******************************************************************
- *
- * Project: Helper
- * File: Bookmark.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Implements a general bookmarking system.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include <list>
 #include "Bookmark.h"

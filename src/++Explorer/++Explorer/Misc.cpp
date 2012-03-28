@@ -83,7 +83,7 @@ void Explorerplusplus::ApplyToolbarSettings(void)
 		switch (m_ToolbarInformation[i].wID)
 		{
 			case ID_MAINTOOLBAR:
-				bVisible=m_bShowMainToolbar;  //MICHELE -> fare struct for toolbar info + show toolbar flag
+				bVisible=m_bShowMainToolbar;  //MICHELE -> fare struct for toolbar info+show toolbar flag
 			break;
 
 			case ID_ADDRESSTOOLBAR:
@@ -123,7 +123,7 @@ void Explorerplusplus::AdjustFolderPanePosition(void)
 	{
 		RECT RebarRect;
 		GetWindowRect(m_hMainRebar,&RebarRect);
-		IndentTop += RebarRect.bottom - RebarRect.top;
+		IndentTop += RebarRect.bottom-RebarRect.top;
 	}
 
 	RECT m_hStatusBarRect;
@@ -351,14 +351,12 @@ bool Explorerplusplus::AreAllSelectedFilesReal(void)
 {
 	if (!m_nSelected)
 		return false;
-
 	int iItem=-1;
 	while ((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
 	{
 		if (!m_pActiveShellBrowser->IsFileReal(iItem))
 			return false;
 	}
-
 	return true;
 }
 
@@ -375,7 +373,7 @@ HRESULT Explorerplusplus::HandleStatusText(void)
 
 	if (nFilesSelected+nFoldersSelected)
 	{
-		szNumSelected=PrintComma(nFilesSelected + nFoldersSelected);
+		szNumSelected=PrintComma(nFilesSelected+nFoldersSelected);
 		if ((nFilesSelected+nFoldersSelected)==1)
 			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),_T("%s %s"),szNumSelected,_T("item selected"));
 		else

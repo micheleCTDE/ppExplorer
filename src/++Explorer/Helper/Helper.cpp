@@ -186,9 +186,9 @@ TCHAR *PrintComma(unsigned long nPrint)
 TCHAR *PrintCommaLargeNum(LARGE_INTEGER lPrint)
 {
 	static TCHAR szBuffer[14];
-	TCHAR *p=&szBuffer[SIZEOF_ARRAY(szBuffer) - 1];
+	TCHAR *p=&szBuffer[SIZEOF_ARRAY(szBuffer)-1];
 	static TCHAR chComma=',';
-	unsigned long long nTemp=(unsigned long long)(lPrint.LowPart + (lPrint.HighPart * pow(2.0,32.0)));
+	unsigned long long nTemp=(unsigned long long)(lPrint.LowPart+(lPrint.HighPart*pow(2.0,32.0)));
 	int i=0;
 
 	if (nTemp==0)
@@ -204,7 +204,7 @@ TCHAR *PrintCommaLargeNum(LARGE_INTEGER lPrint)
 		if (i%3==0 && i!=0)
 			*--p=chComma;
 
-		*--p='0' + (TCHAR)(nTemp % 10);
+		*--p='0'+(TCHAR)(nTemp % 10);
 
 		nTemp /= 10;
 
@@ -390,12 +390,12 @@ int ReadFileProperty(TCHAR *lpszFileName,DWORD dwPropertyType,TCHAR *lpszPropert
 
 	if (dwCodepageOffset)
 	{
-		SetFilePointer(hFile,dwSectionOffset + dwCodepageOffset + 4,0,FILE_BEGIN);
+		SetFilePointer(hFile,dwSectionOffset+dwCodepageOffset+4,0,FILE_BEGIN);
 		ReadFile(hFile,(LPBYTE)&uCodepage,sizeof(uCodepage),&dwNumBytesRead,NULL);
 	}
 
 	/* Property offsets are given from the start of the section. */
-	SetFilePointer(hFile,dwSectionOffset + dwPropertyOffset,0,FILE_BEGIN);
+	SetFilePointer(hFile,dwSectionOffset+dwPropertyOffset,0,FILE_BEGIN);
 
 	/* Read the property marker. If this is not equal to 0x1E, then this is not a valid property
 	(1E indicates a NULL terminated string prepended by dword string length). */
@@ -419,7 +419,7 @@ int ReadFileProperty(TCHAR *lpszFileName,DWORD dwPropertyType,TCHAR *lpszPropert
 
 	// Convert the property string from its current codepage to UTF-16, as expected by our caller
 	MultiByteToWideChar(uCodepage,MB_PRECOMPOSED,lpszProperty,dwPropertyLength,lpszPropertyBuf,dwBufLen);
-	dwPropertyLength=lstrlen(lpszPropertyBuf) + 1;
+	dwPropertyLength=lstrlen(lpszPropertyBuf)+1;
 
 	free((LPVOID)lpszProperty);
 	CloseHandle(hFile);
@@ -759,15 +759,15 @@ void ReplaceCharacterWithString(TCHAR *szBaseString,TCHAR *szOutput,UINT cchMax,
 		if (szBaseString[i]=='&')
 		{
 			StringCchCatN(szNewString,SIZEOF_ARRAY(szNewString),
-				&szBaseString[iBase],i - iBase);
+				&szBaseString[iBase],i-iBase);
 			StringCchCat(szNewString,SIZEOF_ARRAY(szNewString),szReplacement);
 
-			iBase=i + 1;
+			iBase=i+1;
 		}
 	}
 
 	StringCchCatN(szNewString,SIZEOF_ARRAY(szNewString),
-		&szBaseString[iBase],i - iBase);
+		&szBaseString[iBase],i-iBase);
 
 	StringCchCopy(szOutput,cchMax,szNewString);
 }
@@ -837,8 +837,8 @@ void GetWindowString(HWND hwnd,std::wstring &str)
 {
 	int iLen=GetWindowTextLength(hwnd);
 
-	TCHAR *szTemp=new TCHAR[iLen + 1];
-	GetWindowText(hwnd,szTemp,iLen + 1);
+	TCHAR *szTemp=new TCHAR[iLen+1];
+	GetWindowText(hwnd,szTemp,iLen+1);
 
 	str=szTemp;
 

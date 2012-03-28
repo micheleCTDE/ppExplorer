@@ -238,14 +238,14 @@ void Explorerplusplus::OrganizeBookmarksMove(HWND hDlg,BOOL bUp)
 			if (iSelected==0)
 				return;
 
-			iSwap=iSelected - 1;
+			iSwap=iSelected-1;
 		}
 		else
 		{
-			if (iSelected==(ListView_GetItemCount(hListView) - 1))
+			if (iSelected==(ListView_GetItemCount(hListView)-1))
 				return;
 
-			iSwap=iSelected + 1;
+			iSwap=iSelected+1;
 		}
 
 		lvItem.mask=LVIF_PARAM;
@@ -479,7 +479,7 @@ void Explorerplusplus::OnOrganizeBookmarksDelete(HWND hDlg)
 			/* Rebuild the bookmarks menu. */
 			InsertBookmarksIntoMenu();
 
-			if (iSelected==(nItems - 1))
+			if (iSelected==(nItems-1))
 				iSelected--;
 
 			NListView::SelectItem(hListView,iSelected,true);

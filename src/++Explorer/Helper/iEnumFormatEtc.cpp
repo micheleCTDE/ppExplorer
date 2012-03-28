@@ -1,16 +1,3 @@
-/******************************************************************
- *
- * Project: Helper
- * File: iEnumFormatEtc.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Provides an implementation of iEnumFormatEtc.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include <list>
 #include "iEnumFormatEtc.h"

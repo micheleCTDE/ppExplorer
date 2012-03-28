@@ -200,7 +200,7 @@ HMENU Explorerplusplus::CreateRebarHistoryMenu(BOOL bBack)
 
 			mii.cbSize=sizeof(mii);
 			mii.fMask=MIIM_ID|MIIM_STRING;
-			mii.wID=iBase + i + 1;
+			mii.wID=iBase+i+1;
 			mii.dwTypeData=szDisplayName;
 			InsertMenuItem(hSubMenu,i,TRUE,&mii);
 

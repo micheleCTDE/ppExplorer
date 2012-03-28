@@ -1,17 +1,3 @@
-/******************************************************************
- *
- * Project: Helper
- * File: FileActionHandler.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Performs file actions and saves information about them.
- * Also allows file actions to be undone.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include <vector>
 #include "FileActionHandler.h"

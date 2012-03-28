@@ -1,17 +1,3 @@
-/******************************************************************
- *
- * Project: ShellBrowser
- * File: iDropTarget.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles the dropping of items onto
- * the main listview.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "ShellBrowser.h"
 #include "../Helper/Helper.h"
@@ -346,8 +332,8 @@ void CShellBrowser::OnDropFile(const std::list<std::wstring> &PastedFileList,POI
 		ScreenToClient(m_hListView,(LPPOINT)&LocalDropPoint);
 
 		// The location of each of the dropped items will be the same
-		DroppedFile.DropPoint.x=ptOrigin.x + LocalDropPoint.x;
-		DroppedFile.DropPoint.y=ptOrigin.y + LocalDropPoint.y;
+		DroppedFile.DropPoint.x=ptOrigin.x+LocalDropPoint.x;
+		DroppedFile.DropPoint.y=ptOrigin.y+LocalDropPoint.y;
 
 		for each(auto strFilename in PastedFileList)
 		{
@@ -382,7 +368,7 @@ HRESULT _stdcall CShellBrowser::Drop(IDataObject *pDataObject,DWORD grfKeyState,
 	STGMEDIUM		stg;
 	DROPFILES		*pdf=NULL;
 	POINT			pt;
-	TCHAR			szDestDirectory[MAX_PATH + 1];
+	TCHAR			szDestDirectory[MAX_PATH+1];
 	HRESULT			hr;
 	DWORD			dwEffect;
 	int				nDroppedFiles;
@@ -403,30 +389,24 @@ HRESULT _stdcall CShellBrowser::Drop(IDataObject *pDataObject,DWORD grfKeyState,
 
 	pt.x=ptl.x;
 	pt.y=ptl.y;
+	QueryCurrentDirectory(SIZEOF_ARRAY(szDestDirectory),szDestDirectory);
 
-	QueryCurrentDirectory(SIZEOF_ARRAY(szDestDirectory),
-		szDestDirectory);
-
-	/* If the item(s) have been dropped over a folder in the
-	listview, append the folders name onto the destination path. */
+	// If the item(s) have been dropped over a folder in the listview, append the folders name onto the destination path
 	if (m_bOverFolder)
 	{
 		LVITEM lvItem;
-
 		lvItem.mask=LVIF_PARAM;
 		lvItem.iItem=m_iDropFolder;
 		lvItem.iSubItem=0;
 		ListView_GetItem(m_hListView,&lvItem);
-
 		PathAppend(szDestDirectory,m_pwfdFiles[(int)lvItem.lParam].cFileName);
 	}
 
-	szDestDirectory[lstrlen(szDestDirectory) + 1]='\0';
+	szDestDirectory[lstrlen(szDestDirectory)+1]='\0';
 
 	if (m_bDataAccept)
 	{
 		BOOL bHandled=FALSE;
-
 		if (m_DragType==DRAG_TYPE_LEFTCLICK && m_bDragging && !m_bOverFolder)
 		{
 			hr=pDataObject->GetData(&ftcHDrop,&stg);
@@ -439,10 +419,8 @@ HRESULT _stdcall CShellBrowser::Drop(IDataObject *pDataObject,DWORD grfKeyState,
 				{
 					nDroppedFiles=DragQueryFile((HDROP)pdf,0xFFFFFFFF,NULL,NULL);
 
-					/* The drop effect will be the same for all files
-					that are been dragged locally. */
-					dwEffect=DetermineCurrentDragEffect(grfKeyState,*pdwEffect,
-						m_bDataAccept,m_bOnSameDrive);
+					/* The drop effect will be the same for all files that are been dragged locally. */
+					dwEffect=DetermineCurrentDragEffect(grfKeyState,*pdwEffect,m_bDataAccept,m_bOnSameDrive);
 
 					if (dwEffect==DROPEFFECT_MOVE)
 					{
@@ -534,20 +512,20 @@ void CShellBrowser::RepositionLocalFiles(POINT *ppt)
 				{
 					ListView_GetItemPosition(m_hListView,i,&ptItem);
 
-					if (bBelowPreviousItem && (pt.y - ptItem.y)<0)
+					if (bBelowPreviousItem && (pt.y-ptItem.y)<0)
 					{
-						iInsert=i - 1;
+						iInsert=i-1;
 						break;
 					}
 
 					/* If the dropped item is below the last item,
 					it will be moved to the last position. */
-					if (i==(nItems - 1))
+					if (i==(nItems-1))
 					{
 						iInsert=nItems;
 					}
 
-					bBelowPreviousItem=(pt.y - ptItem.y)>0;
+					bBelowPreviousItem=(pt.y-ptItem.y)>0;
 				}
 
 				for (i=0; i<nItems; i++)
@@ -603,8 +581,8 @@ void CShellBrowser::RepositionLocalFiles(POINT *ppt)
 					{
 						ListView_GetItemRect(m_hListView,lvhti.iItem,&rcItem,LVIR_BOUNDS);
 
-						if ((pt.x - rcItem.left) >
-							((rcItem.right - rcItem.left)/2))
+						if ((pt.x-rcItem.left) >
+							((rcItem.right-rcItem.left)/2))
 						{
 							iNext=iHitItem;
 						}
@@ -638,7 +616,7 @@ void CShellBrowser::RepositionLocalFiles(POINT *ppt)
 						ListView_GetItemRect(m_hListView,iNext,&rcItem,LVIR_BOUNDS);
 
 						if (pt.x>rcItem.left +
-							((rcItem.right - rcItem.left)/2))
+							((rcItem.right-rcItem.left)/2))
 						{
 							if (pt.y>rcItem.bottom)
 							{
@@ -655,13 +633,13 @@ void CShellBrowser::RepositionLocalFiles(POINT *ppt)
 
 						nItems=ListView_GetItemCount(m_hListView);
 
-						ListView_GetItemRect(m_hListView,nItems - 1,&rcItem,LVIR_BOUNDS);
+						ListView_GetItemRect(m_hListView,nItems-1,&rcItem,LVIR_BOUNDS);
 
-						if ((pt.x>rcItem.left + ((rcItem.right - rcItem.left)/2)) &&
-							pt.x<rcItem.right + ((rcItem.right - rcItem.left)/2) + 2 &&
+						if ((pt.x>rcItem.left+((rcItem.right-rcItem.left)/2)) &&
+							pt.x<rcItem.right+((rcItem.right-rcItem.left)/2)+2 &&
 							pt.y>rcItem.top)
 						{
-							iNext=nItems - 1;
+							iNext=nItems-1;
 
 							bRowEnd=TRUE;
 						}
@@ -694,7 +672,7 @@ void CShellBrowser::RepositionLocalFiles(POINT *ppt)
 					else
 					{
 						ListView_SetItemPosition32(m_hListView,
-							iItem,ptNext.x + 1,ptNext.y);
+							iItem,ptNext.x+1,ptNext.y);
 					}
 				}
 				else
@@ -703,8 +681,8 @@ void CShellBrowser::RepositionLocalFiles(POINT *ppt)
 
 					/* ListView may be scrolled horizontally or vertically. */
 					ListView_SetItemPosition32(m_hListView,
-						iItem,ptOrigin.x + pt.x - m_ptDraggedOffset.x,
-						ptOrigin.y + pt.y - m_ptDraggedOffset.y);
+						iItem,ptOrigin.x+pt.x-m_ptDraggedOffset.x,
+						ptOrigin.y+pt.y-m_ptDraggedOffset.y);
 				}
 			}
 		}
@@ -733,7 +711,7 @@ void CShellBrowser::ScrollListViewFromCursor(HWND hListView,POINT *CursorPos)
 	{
 		if (CursorPos->x<MIN_X_POS)
 			ListView_Scroll(hListView,-X_SCROLL_AMOUNT,0);
-		else if (CursorPos->x>(rc.right - MIN_X_POS))
+		else if (CursorPos->x>(rc.right-MIN_X_POS))
 			ListView_Scroll(hListView,X_SCROLL_AMOUNT,0);
 	}
 	
@@ -743,7 +721,7 @@ void CShellBrowser::ScrollListViewFromCursor(HWND hListView,POINT *CursorPos)
 	{
 		if (CursorPos->y<MIN_Y_POS)
 			ListView_Scroll(hListView,0,-Y_SCROLL_AMOUNT);
-		else if (CursorPos->y>(rc.bottom - MIN_Y_POS))
+		else if (CursorPos->y>(rc.bottom-MIN_Y_POS))
 			ListView_Scroll(hListView,0,Y_SCROLL_AMOUNT);
 	}
 }

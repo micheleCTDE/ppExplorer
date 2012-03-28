@@ -1,18 +1,3 @@
-/******************************************************************
- *
- * Project: ShellBrowser
- * File: HandleThumbnails.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles thumbnails view, including
- * preparing the listview and drawing
- * image thumbnails.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include <list>
 #include "ShellBrowser.h"
@@ -51,10 +36,10 @@ void CShellBrowser::SetupThumbnailsView(void)
 
 	ListView_SetExtendedListViewStyleEx(m_hListView,LVS_EX_BORDERSELECT,LVS_EX_BORDERSELECT);
 
-	ListView_SetIconSpacing(m_hListView,THUMBNAIL_ITEM_HORIZONTAL_SPACING + THUMBNAIL_ITEM_WIDTH,
-		THUMBNAIL_ITEM_VERTICAL_SPACING + THUMBNAIL_ITEM_HEIGHT);
+	ListView_SetIconSpacing(m_hListView,THUMBNAIL_ITEM_HORIZONTAL_SPACING+THUMBNAIL_ITEM_WIDTH,
+		THUMBNAIL_ITEM_VERTICAL_SPACING+THUMBNAIL_ITEM_HEIGHT);
 
-	himl=ImageList_Create(THUMBNAIL_ITEM_WIDTH,THUMBNAIL_ITEM_HEIGHT,ILC_COLOR32,nItems,nItems + 100);
+	himl=ImageList_Create(THUMBNAIL_ITEM_WIDTH,THUMBNAIL_ITEM_HEIGHT,ILC_COLOR32,nItems,nItems+100);
 	ListView_SetImageList(m_hListView,himl,LVSIL_NORMAL);
 
 	for (i=0; i<nItems; i++)
@@ -344,23 +329,13 @@ int iInternalIndex,HBITMAP hThumbnailBitmap)
 
 void CShellBrowser::DrawIconThumbnailInternal(HDC hdcBacking,int iInternalIndex)
 {
-	LPITEMIDLIST pidlFull=NULL;
-	HICON hIcon;
+	LPITEMIDLIST pidlFull=ILCombine(m_pidlDirectory,m_pExtraItemInfo[iInternalIndex].pridl);
 	SHFILEINFO shfi;
-	int iIconWidth;
-	int iIconHeight;
-
-	pidlFull=ILCombine(m_pidlDirectory,m_pExtraItemInfo[iInternalIndex].pridl);
 	SHGetFileInfo((LPCTSTR)pidlFull,0,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_SYSICONINDEX);
-
-	hIcon=ImageList_GetIcon(m_hListViewImageList,
-		shfi.iIcon,ILD_NORMAL);
-
+	HICON hIcon=ImageList_GetIcon(m_hListViewImageList,shfi.iIcon,ILD_NORMAL);
+	int iIconWidth,iIconHeight;
 	ImageList_GetIconSize(m_hListViewImageList,&iIconWidth,&iIconHeight);
-
-	DrawIconEx(hdcBacking,(THUMBNAIL_ITEM_WIDTH - iIconWidth) / 2,
-		(THUMBNAIL_ITEM_HEIGHT - iIconHeight) / 2,hIcon,0,0,
-		NULL,NULL,DI_NORMAL);
+	DrawIconEx(hdcBacking,(THUMBNAIL_ITEM_WIDTH-iIconWidth)/2,(THUMBNAIL_ITEM_HEIGHT-iIconHeight)/2,hIcon,0,0,NULL,NULL,DI_NORMAL);
 	DestroyIcon(hIcon);
 }
 
@@ -378,8 +353,8 @@ void CShellBrowser::DrawThumbnailInternal(HDC hdcBacking,HBITMAP hThumbnailBitma
 
 	/* Now, draw the thumbnail bitmap (in its centered position)
 	directly on top of the new bitmap. */
-	BitBlt(hdcBacking,(THUMBNAIL_ITEM_WIDTH - bm.bmWidth) / 2,
-		(THUMBNAIL_ITEM_HEIGHT - bm.bmHeight) / 2,
+	BitBlt(hdcBacking,(THUMBNAIL_ITEM_WIDTH-bm.bmWidth)/2,
+		(THUMBNAIL_ITEM_HEIGHT-bm.bmHeight)/2,
 		THUMBNAIL_ITEM_WIDTH,THUMBNAIL_ITEM_HEIGHT,
 		hdcThumbnail,0,0,SRCCOPY);
 

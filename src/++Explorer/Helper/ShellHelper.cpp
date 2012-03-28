@@ -297,7 +297,7 @@ BOOL IsDirectoryRoot(TCHAR *Path)
 	names. */
 	Size=GetLogicalDriveStrings(0,NULL);
 
-	Drives=(TCHAR *)malloc((Size + 1) * sizeof(TCHAR));
+	Drives=(TCHAR *)malloc((Size+1)*sizeof(TCHAR));
 
 	if (!Drives)
 		return FALSE;
@@ -329,7 +329,7 @@ BOOL IsDirectoryRoot(TCHAR *Path)
 				}
 			}
 
-			Drives += lstrlen(Drives) + 1;
+			Drives += lstrlen(Drives)+1;
 		}
 	}
 
@@ -463,7 +463,7 @@ void CopyTextToClipboard(const std::wstring &str)
 		return;
 
 	EmptyClipboard();
-	HGLOBAL hGlobal=GlobalAlloc(GMEM_MOVEABLE,(str.size() + 1)*sizeof(TCHAR));
+	HGLOBAL hGlobal=GlobalAlloc(GMEM_MOVEABLE,(str.size()+1)*sizeof(TCHAR));
 	if (hGlobal)
 	{
 		LPVOID pMem=GlobalLock(hGlobal);
@@ -478,39 +478,20 @@ void CopyTextToClipboard(const std::wstring &str)
 DWORD DetermineCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,BOOL bDataAccept,BOOL bOnSameDrive)
 {
 	DWORD dwEffect=DROPEFFECT_NONE;
-
 	if (!bDataAccept)
-	{
 		dwEffect=DROPEFFECT_NONE;
-	}
 	else
 	{
 		/* Test the state of modifier keys. */
-		if ((((grfKeyState & MK_CONTROL)==MK_CONTROL &&
-			(grfKeyState & MK_SHIFT)==MK_SHIFT) ||
-			(grfKeyState & MK_ALT)==MK_ALT) &&
-			dwCurrentEffect & DROPEFFECT_LINK)
-		{
-			/* Shortcut. */
+		if ((((grfKeyState & MK_CONTROL) && (grfKeyState & MK_SHIFT)) || (grfKeyState & MK_ALT)) && dwCurrentEffect & DROPEFFECT_LINK)
 			dwEffect=DROPEFFECT_LINK;
-		}
-		else if ((grfKeyState & MK_SHIFT)==MK_SHIFT &&
-			dwCurrentEffect & DROPEFFECT_MOVE)
-		{
-			/* Move. */
+		else if ((grfKeyState & MK_SHIFT) && dwCurrentEffect & DROPEFFECT_MOVE)
 			dwEffect=DROPEFFECT_MOVE;
-		}
-		else if ((grfKeyState & MK_CONTROL)==MK_CONTROL &&
-			dwCurrentEffect & DROPEFFECT_COPY)
-		{
-			/* Copy. */
+		else if ((grfKeyState & MK_CONTROL)==MK_CONTROL && dwCurrentEffect & DROPEFFECT_COPY)
 			dwEffect=DROPEFFECT_COPY;
-		}
 		else
 		{
-			/* No modifier. Determine the drag effect from
-			the location of the source and destination
-			directories. */
+			// No modifier. Determine the drag effect from the location of the source and destination directories
 			if (bOnSameDrive && (dwCurrentEffect & DROPEFFECT_MOVE))
 				dwEffect=DROPEFFECT_MOVE;
 			else if (dwCurrentEffect & DROPEFFECT_COPY)
@@ -518,8 +499,7 @@ DWORD DetermineCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,BOOL bD
 
 			if (dwEffect==DROPEFFECT_NONE)
 			{
-				/* No suitable drop type found above. Use whichever
-				method is available. */
+				// No suitable drop type found above. Use whichever method is available
 				if (dwCurrentEffect & DROPEFFECT_MOVE)
 					dwEffect=DROPEFFECT_MOVE;
 				else if (dwCurrentEffect & DROPEFFECT_COPY)
@@ -531,65 +511,46 @@ DWORD DetermineCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,BOOL bD
 			}
 		}
 	}
-
 	return dwEffect;
 }
 
-HRESULT BuildHDropList(OUT FORMATETC *pftc,OUT STGMEDIUM *pstg,
-	IN std::list<std::wstring> FilenameList)
+HRESULT BuildHDropList(OUT FORMATETC *pftc,OUT STGMEDIUM *pstg,IN std::list<std::wstring> FilenameList)
 {
-	if (pftc==NULL ||
-		pstg==NULL ||
-		FilenameList.size()==0)
-	{
+	if (!pftc || !pstg ||	!FilenameList.size())
 		return E_FAIL;
-	}
 
 	SetFORMATETC(pftc,CF_HDROP,NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL);
-
-	UINT uSize=0;
-
-	uSize=sizeof(DROPFILES);
-
-	for each(auto Filename in FilenameList)
-	{
-		uSize += static_cast<UINT>((Filename.length() + 1) * sizeof(TCHAR));
-	}
-
-	/* The last string is double-null terminated. */
-	uSize += (1 * sizeof(TCHAR));
+	UINT uSize=sizeof(DROPFILES);
+	for each (auto Filename in FilenameList)
+		uSize+=(UINT)((Filename.length()+1)*sizeof(TCHAR));
+	// The last string is double-null terminated
+	uSize+=sizeof(TCHAR);
 
 	HGLOBAL hglbHDrop=GlobalAlloc(GMEM_MOVEABLE,uSize);
-
 	if (!hglbHDrop)
 		return E_FAIL;
 
-	LPVOID pcidaData=static_cast<LPVOID>(GlobalLock(hglbHDrop));
-
-	DROPFILES *pdf=static_cast<DROPFILES *>(pcidaData);
-
+	LPVOID pcidaData=(LPVOID)(GlobalLock(hglbHDrop));
+	DROPFILES *pdf=(DROPFILES*)(pcidaData);
 	pdf->pFiles=sizeof(DROPFILES);
 	pdf->fNC=FALSE;
 	pdf->pt.x=0;
 	pdf->pt.y=0;
 	pdf->fWide=TRUE;
-
 	LPBYTE pData;
 	UINT uOffset=0;
-
 	TCHAR chNull='\0';
-
 	for each(auto Filename in FilenameList)
 	{
-		pData=static_cast<LPBYTE>(pcidaData) + sizeof(DROPFILES) + uOffset;
+		pData=(LPBYTE)(pcidaData)+sizeof(DROPFILES)+uOffset;
 
-		memcpy(pData,Filename.c_str(),(Filename.length() + 1) * sizeof(TCHAR));
-		uOffset += static_cast<UINT>((Filename.length() + 1) * sizeof(TCHAR));
+		memcpy(pData,Filename.c_str(),(Filename.length()+1)*sizeof(TCHAR));
+		uOffset += static_cast<UINT>((Filename.length()+1)*sizeof(TCHAR));
 	}
 
 	/* Copy the last null byte. */
-	pData=static_cast<LPBYTE>(pcidaData) + sizeof(DROPFILES) + uOffset;
-	memcpy(pData,&chNull,(1 * sizeof(TCHAR)));
+	pData=static_cast<LPBYTE>(pcidaData)+sizeof(DROPFILES)+uOffset;
+	memcpy(pData,&chNull,(1*sizeof(TCHAR)));
 
 	GlobalUnlock(hglbHDrop);
 
@@ -626,8 +587,8 @@ HRESULT BuildShellIDList(OUT FORMATETC *pftc,OUT STGMEDIUM *pstg,
 
 	UINT nItems=static_cast<UINT>(pidlList.size());
 
-	/* Size of the base structure + offset array. */
-	UINT uBaseSize=sizeof(CIDA) + (sizeof(UINT) * nItems);
+	/* Size of the base structure+offset array. */
+	UINT uBaseSize=sizeof(CIDA)+(sizeof(UINT)*nItems);
 
 	uSize += uBaseSize;
 
@@ -657,7 +618,7 @@ HRESULT BuildShellIDList(OUT FORMATETC *pftc,OUT STGMEDIUM *pstg,
 
 	LPBYTE pData;
 
-	pData=(LPBYTE)(((LPBYTE)pcida) + pcida->aoffset[0]);
+	pData=(LPBYTE)(((LPBYTE)pcida)+pcida->aoffset[0]);
 
 	memcpy(pData,(LPVOID)pidlDirectory,
 		ILGetSize(pidlDirectory));
@@ -670,9 +631,9 @@ HRESULT BuildShellIDList(OUT FORMATETC *pftc,OUT STGMEDIUM *pstg,
 	/* Store each of the pidl's. */
 	for each(auto pidl in pidlList)
 	{
-		pOffsets[i + 1]=pOffsets[i] + uPreviousSize;
+		pOffsets[i+1]=pOffsets[i]+uPreviousSize;
 
-		pData=(LPBYTE)(((LPBYTE)pcida) + pcida->aoffset[i + 1]);
+		pData=(LPBYTE)(((LPBYTE)pcida)+pcida->aoffset[i+1]);
 
 		memcpy(pData,(LPVOID)pidl,
 			ILGetSize(pidl));
@@ -731,10 +692,10 @@ BOOL IsPathGUID(TCHAR *szPath)
 /*
 A path passed into this function may be one of the
 following:
- - A real path, either complete (e.g. C:\Windows), or relative (e.g. \Windows)
- - A virtual Path (e.g. ::{21EC2020-3AEA-1069-A2DD-08002B30309D} - Control Panel)
- - A URL (e.g. http://www.google.com.au)
- - A real path that is either canonicalized (i.e. contains "." or ".."), or contains embedded environments variables (i.e. %systemroot%\system32)
+-A real path, either complete (e.g. C:\Windows), or relative (e.g. \Windows)
+-A virtual Path (e.g. ::{21EC2020-3AEA-1069-A2DD-08002B30309D}-Control Panel)
+-A URL (e.g. http://www.google.com.au)
+-A real path that is either canonicalized (i.e. contains "." or ".."), or contains embedded environments variables (i.e. %systemroot%\system32)
 */
 void DecodePath(TCHAR *szInitialPath,TCHAR *szCurrentDirectory,TCHAR *szParsingPath,size_t cchDest)
 {

@@ -112,7 +112,7 @@ HRESULT CFileContextMenuManager::ShowMenu(IFileContextMenuExternal *pfcme,int iM
 	HMENU hMenu=CreatePopupMenu();
 
 	bool bMenuTracked=false;
-	int iCmd;
+	int iCmd=0;
 	for each (auto idlList in m_idlLists)
 	{
 		idlList.pContext->QueryContextMenu(hMenu,0,iMinID,iMaxID,uFlags);
@@ -150,7 +150,7 @@ HRESULT CFileContextMenuManager::ShowMenu(IFileContextMenuExternal *pfcme,int iM
 				cmici.cbSize=sizeof(CMINVOKECOMMANDINFO);
 				cmici.fMask=0;
 				cmici.hwnd=m_hwnd;
-				cmici.lpVerb=(LPCSTR)MAKEWORD(iCmd - iMinID,0);
+				cmici.lpVerb=(LPCSTR)MAKEWORD(iCmd-iMinID,0);
 				cmici.lpParameters=NULL;
 				cmici.lpDirectory=NULL;
 				cmici.nShow=SW_SHOW;

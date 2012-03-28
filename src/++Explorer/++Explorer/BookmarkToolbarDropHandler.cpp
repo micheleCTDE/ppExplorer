@@ -1,16 +1,3 @@
-/******************************************************************
- *
- * Project: ++Explorer
- * File: OrganizeBookmarksDialog.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Handles drag and drop for the bookmarks toolbar.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "++Explorer.h"
 #include "../Helper/Macros.h"
@@ -143,7 +130,7 @@ POINTL pt,DWORD *pdwEffect)
 		nButtons=(int)SendMessage(m_pContainer->m_hBookmarksToolbar,
 			TB_BUTTONCOUNT,0,0);
 
-		tbim.iButton=nButtons - 1;
+		tbim.iButton=nButtons-1;
 		tbim.dwFlags=TBIMHT_AFTER;
 		SendMessage(m_pContainer->m_hBookmarksToolbar,
 			TB_SETINSERTMARK,0,(LPARAM)&tbim);
@@ -153,7 +140,7 @@ POINTL pt,DWORD *pdwEffect)
 		SendMessage(m_pContainer->m_hBookmarksToolbar,
 			TB_GETITEMRECT,iButton,(LPARAM)&rcItem);
 
-		if (point.x>(rcItem.left + (rcItem.right - rcItem.left) / 2))
+		if (point.x>(rcItem.left+(rcItem.right-rcItem.left)/2))
 			tbim.dwFlags=TBIMHT_AFTER;
 		else
 			tbim.dwFlags=0;

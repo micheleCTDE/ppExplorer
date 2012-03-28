@@ -15,7 +15,7 @@ public:
 
 private:
 
-	#define PRIMARY_BUFFER_SIZE 1000 * sizeof(FILE_NOTIFY_INFORMATION)
+	#define PRIMARY_BUFFER_SIZE 1000*sizeof(FILE_NOTIFY_INFORMATION)
 
 	static void CALLBACK CompletionRoutine(DWORD dwErrorCode,DWORD NumberOfBytesTransferred,LPOVERLAPPED lpOverlapped);
 	static void CALLBACK StopDirectoryWatch(ULONG_PTR dwParam);

@@ -13,9 +13,9 @@ void CMyTreeView::DirectoryAltered(void)
 	EnterCriticalSection(&m_cs);
 	KillTimer(m_hTreeView,0);
 	/* Three basic situations to watch out for:
-	 - File is created, then renamed. Both notifications come in at the same time.
-	 - File is renamed twice in a row. Both notifications come in at the same time.
-	 - File created or renamed, and then deleted. Both notifications come in at the same time.
+	-File is created, then renamed. Both notifications come in at the same time.
+	-File is renamed twice in a row. Both notifications come in at the same time.
+	-File created or renamed, and then deleted. Both notifications come in at the same time.
 	These situations may also happen multiple times in one run. e.g. 5 files are created and renamed
 	before the first notification comes in. Therefore, need to keep track of ALL events.
 	Notifications: Created, Created, Renamed,	Renamed
@@ -156,8 +156,8 @@ void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 		/* This may happen if a file has beenb renamed twice in a row, or renamed then deleted.
 		e.g. "1.txt (Existing file) -> 2.txt" and then "2.txt -> 3.txt"
 		Notifications:
-		old name/new name - 1.txt/2.txt
-		old name/new name - 2.txt/3.txt
+		old name/new name-1.txt/2.txt
+		old name/new name-2.txt/3.txt
 		Need to remember the original filename.
 		e.g. Need to be able to go from 1.txt to 3.txt. */
 		if (!bFound)

@@ -97,7 +97,7 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 	NListView::SetAutoArrange(m_hListView,m_bAutoArrange);
 
 	m_nAwaitingAdd=0;
-	m_pItemMap=(int *)malloc(m_iCurrentAllocation * sizeof(int));
+	m_pItemMap=(int *)malloc(m_iCurrentAllocation*sizeof(int));
 
 	InitializeItemMap(0,m_iCurrentAllocation);
 	InitializeCriticalSection(&m_csDirectoryAltered);
@@ -323,8 +323,8 @@ HRESULT CShellBrowser::InitializeDragDropHelpers(void)
 
 void CShellBrowser::AllocateInitialItemMemory(void)
 {
-	m_pwfdFiles=(WIN32_FIND_DATA *)malloc(DEFAULT_MEM_ALLOC * sizeof(WIN32_FIND_DATA));
-	m_pExtraItemInfo=(CItemObject *)malloc(DEFAULT_MEM_ALLOC * sizeof(CItemObject));
+	m_pwfdFiles=(WIN32_FIND_DATA *)malloc(DEFAULT_MEM_ALLOC*sizeof(WIN32_FIND_DATA));
+	m_pExtraItemInfo=(CItemObject *)malloc(DEFAULT_MEM_ALLOC*sizeof(CItemObject));
 	m_iCurrentAllocation=DEFAULT_MEM_ALLOC;
 }
 
@@ -946,8 +946,8 @@ void CShellBrowser::PositionDroppedItems(void)
 					{
 						ListView_GetItemRect(m_hListView,lvhti.iItem,&rcItem,LVIR_BOUNDS);
 
-						if ((pt.x - rcItem.left) >
-							((rcItem.right - rcItem.left)/2))
+						if ((pt.x-rcItem.left) >
+							((rcItem.right-rcItem.left)/2))
 						{
 							iNext=iHitItem;
 						}
@@ -981,7 +981,7 @@ void CShellBrowser::PositionDroppedItems(void)
 						ListView_GetItemRect(m_hListView,iNext,&rcItem,LVIR_BOUNDS);
 
 						if (pt.x>rcItem.left +
-							((rcItem.right - rcItem.left)/2))
+							((rcItem.right-rcItem.left)/2))
 						{
 							if (pt.y>rcItem.bottom)
 							{
@@ -998,13 +998,13 @@ void CShellBrowser::PositionDroppedItems(void)
 
 						nItems=ListView_GetItemCount(m_hListView);
 
-						ListView_GetItemRect(m_hListView,nItems - 1,&rcItem,LVIR_BOUNDS);
+						ListView_GetItemRect(m_hListView,nItems-1,&rcItem,LVIR_BOUNDS);
 
-						if ((pt.x>rcItem.left + ((rcItem.right - rcItem.left)/2)) &&
-							pt.x<rcItem.right + ((rcItem.right - rcItem.left)/2) + 2 &&
+						if ((pt.x>rcItem.left+((rcItem.right-rcItem.left)/2)) &&
+							pt.x<rcItem.right+((rcItem.right-rcItem.left)/2)+2 &&
 							pt.y>rcItem.top)
 						{
-							iNext=nItems - 1;
+							iNext=nItems-1;
 
 							bRowEnd=TRUE;
 						}
@@ -1037,7 +1037,7 @@ void CShellBrowser::PositionDroppedItems(void)
 					else
 					{
 						ListView_SetItemPosition32(m_hListView,
-							iItem,ptNext.x + 1,ptNext.y);
+							iItem,ptNext.x+1,ptNext.y);
 					}
 				}
 				else
@@ -1063,106 +1063,69 @@ void CShellBrowser::PositionDroppedItems(void)
 
 int CShellBrowser::DetermineItemSortedPosition(LPARAM lParam)
 {
-	LVITEM	lvItem;
-	BOOL	bItem;
-	int		res=1;
-	int		nItems=0;
-	int		i=0;
-
-	nItems=ListView_GetItemCount(m_hListView);
-
-	while (res>0 && i<nItems)
+	int nItems=ListView_GetItemCount(m_hListView);
+	int	i;
+	int res=1;
+	for (i=0; i<nItems && res>0; i++)
 	{
+		LVITEM lvItem;
 		lvItem.mask=LVIF_PARAM;
 		lvItem.iItem=i;
 		lvItem.iSubItem=0;
-		bItem=ListView_GetItem(m_hListView,&lvItem);
-
-		if (bItem)
+		if (ListView_GetItem(m_hListView,&lvItem))
 			res=SortItems(lParam,lvItem.lParam);
 		else
 			res=0;
-
-		i++;
 	}
-
-	/* The item will always be inserted BEFORE
-	the item at position i that we specify here.
-	For example, specifying 0, will place the item
-	at 0 (and push 0 to 1), specifying 1 will place
-	the item at 1 (and push 1 to 2).
-	Therefore, to place in the last position, need
-	to place AFTER last item. */
-	if ((i - 1)==nItems - 1 && res>0)
-	{
-		i++;
-	}
-
-	return i - 1;
+	if (i==nItems && res>0)
+		return i;
+	else
+		return i-1;
 }
 
 int CShellBrowser::SortItems(LPARAM lParam1,LPARAM lParam2)
 {
-	int iSort=DetermineRelativeItemPositions(lParam1,lParam2);
+	int iSort=0;
+	switch (m_SortMode)
+	{
+		case FSM_NAME:
+			iSort=SortByName(lParam1,lParam2);
+		break;
+
+		case FSM_TYPE:
+			iSort=SortByType(lParam1,lParam2);
+		break;
+
+		case FSM_SIZE:
+			iSort=SortBySize(lParam1,lParam2);
+		break;
+
+		case FSM_DATEMODIFIED:
+			iSort=SortByDateModified(lParam1,lParam2);
+		break;
+
+		case FSM_TOTALSIZE:
+			iSort=SortByTotalSize(lParam1,lParam2,TRUE);
+		break;
+
+		case FSM_FREESPACE:
+			iSort=SortByTotalSize(lParam1,lParam2,FALSE);
+		break;
+
+		case FSM_SHORTNAME:
+			iSort=SortByShortName(lParam1,lParam2);
+		break;
+
+		case FSM_VIRTUALTYPE:
+			iSort=SortByVirtualType(lParam1,lParam2);
+		break;
+	}
 	if (!iSort)
 		iSort=StrCmpLogicalW(m_pExtraItemInfo[lParam1].szDisplayName,m_pExtraItemInfo[lParam2].szDisplayName);
 	return iSort;
 }
 
-int CShellBrowser::DetermineRelativeItemPositions(LPARAM lParam1,LPARAM lParam2)
-{
-	switch(m_SortMode)
-	{
-	case FSM_NAME:
-		return SortByNameStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_TYPE:
-		return SortByTypeStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_SIZE:
-		return SortBySizeStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_DATEMODIFIED:
-		return SortByDateModifiedStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_TOTALSIZE:
-		return SortByTotalSizeStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_FREESPACE:
-		return SortByFreeSpaceStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_SHORTNAME:
-		return SortByShortNameStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_OWNER:
-		return SortByOwnerStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_VIRTUALTYPE:
-		return SortByVirtualTypeStub(lParam1,lParam2,(LPARAM)this);
-		break;
-
-	case FSM_ATTRIBUTES:
-	case FSM_FILESYSTEM:
-	case FSM_VIRTUALCOMMENTS:
-	case FSM_PRINTERCOMMENTS:
-	case FSM_PRINTERLOCATION:
-	case FSM_PRINTERSTATUS:
-	case FSM_NUMPRINTERDOCUMENTS:
-		break;
-	}
-
-	return 0;
-}
-
-BOOL CShellBrowser::IsFileReal(int iItem)
+bool CShellBrowser::IsFileReal(int iItem)
 {
 	LVITEM lvItem;
 	lvItem.mask=LVIF_PARAM;
@@ -1170,20 +1133,10 @@ BOOL CShellBrowser::IsFileReal(int iItem)
 	lvItem.iSubItem=0;
 	if (ListView_GetItem(m_hListView,&lvItem))
 		return m_pExtraItemInfo[(int)lvItem.lParam].bReal;
-	return FALSE;
+	return false;
 }
 
-BOOL CShellBrowser::GhostItem(int iItem)
-{
-	return GhostItemInternal(iItem,TRUE);
-}
-
-BOOL CShellBrowser::DeghostItem(int iItem)
-{
-	return GhostItemInternal(iItem,FALSE);
-}
-
-BOOL CShellBrowser::GhostItemInternal(int iItem,BOOL bGhost)
+void CShellBrowser::SetGhostStatus(int iItem,bool bGhost)
 {
 	LVITEM lvItem;
 	lvItem.mask=LVIF_PARAM;
@@ -1193,7 +1146,6 @@ BOOL CShellBrowser::GhostItemInternal(int iItem,BOOL bGhost)
 	{
 		ListView_SetItemState(m_hListView,iItem,(bGhost ? LVIS_CUT : 0),LVIS_CUT);
 	}
-	return TRUE;
 }
 
 void CShellBrowser::FilterItems(void)
@@ -1300,7 +1252,7 @@ void CShellBrowser::UnfilterAllItems(void)
 
 		AwaitingAdd.iItem=iSorted;
 		AwaitingAdd.bPosition=TRUE;
-		AwaitingAdd.iAfter=iSorted - 1;
+		AwaitingAdd.iAfter=iSorted-1;
 		AwaitingAdd.iItemInternal=*itr;
 
 		m_AwaitingAddList.push_back(AwaitingAdd);
@@ -1363,7 +1315,7 @@ void CShellBrowser::ResetFolderMemoryAllocations(void)
 
 		/* Create and set the new imagelist. */
 		himl=ImageList_Create(THUMBNAIL_ITEM_WIDTH,THUMBNAIL_ITEM_HEIGHT,
-			ILC_COLOR32,nItems,nItems + 100);
+			ILC_COLOR32,nItems,nItems+100);
 		ListView_SetImageList(m_hListView,himl,LVSIL_NORMAL);
 
 		ImageList_Destroy(himlOld);
@@ -1378,12 +1330,12 @@ void CShellBrowser::ResetFolderMemoryAllocations(void)
 	m_iCurrentAllocation=DEFAULT_MEM_ALLOC;
 
 	m_pwfdFiles=(WIN32_FIND_DATA *)realloc(m_pwfdFiles,
-		m_iCurrentAllocation * (sizeof(WIN32_FIND_DATA)));
+		m_iCurrentAllocation*(sizeof(WIN32_FIND_DATA)));
 
 	m_pExtraItemInfo=(CItemObject *)realloc(m_pExtraItemInfo,
-		m_iCurrentAllocation * sizeof(CItemObject));
+		m_iCurrentAllocation*sizeof(CItemObject));
 
-	m_pItemMap=(int *)realloc(m_pItemMap,m_iCurrentAllocation * sizeof(int));
+	m_pItemMap=(int *)realloc(m_pItemMap,m_iCurrentAllocation*sizeof(int));
 
 	InitializeItemMap(0,m_iCurrentAllocation);
 

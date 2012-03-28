@@ -1,16 +1,3 @@
-/******************************************************************
- *
- * Project: MyTreeView
- * File: iDropTarget.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Provides support for acting as a drop target.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "MyTreeView.h"
 #include "MyTreeViewInternal.h"
@@ -120,12 +107,12 @@ HRESULT _stdcall CMyTreeView::DragOver(DWORD grfKeyState,POINTL pt,DWORD *pdwEff
 
 	if (pt.x<MIN_X_POS)
 		SendMessage(m_hTreeView,WM_HSCROLL,SB_LINELEFT,NULL);
-	else if (pt.x>(rc.right - MIN_X_POS))
+	else if (pt.x>(rc.right-MIN_X_POS))
 		SendMessage(m_hTreeView,WM_HSCROLL,SB_LINERIGHT,NULL);
 
 	if (pt.y<MIN_Y_POS)
 		SendMessage(m_hTreeView,WM_VSCROLL,SB_LINEUP,NULL);
-	else if (pt.y>(rc.bottom - MIN_Y_POS))
+	else if (pt.y>(rc.bottom-MIN_Y_POS))
 		SendMessage(m_hTreeView,WM_VSCROLL,SB_LINEDOWN,NULL);
 
 	TVHITTESTINFO tvht=GetHitItem();
@@ -223,7 +210,7 @@ HRESULT _stdcall CMyTreeView::Drop(IDataObject *pDataObject,DWORD grfKeyState,PO
 	{
 		LPITEMIDLIST pidlDirectory=BuildPath(tvht.hItem);
 
-		TCHAR szDestDirectory[MAX_PATH + 1];
+		TCHAR szDestDirectory[MAX_PATH+1];
 		GetDisplayName(pidlDirectory,szDestDirectory,SHGDN_FORPARSING);
 
 		CDropHandler *pDropHandler=CDropHandler::CreateNew();

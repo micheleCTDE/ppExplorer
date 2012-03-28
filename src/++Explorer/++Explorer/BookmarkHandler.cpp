@@ -151,7 +151,7 @@ Bookmark_t *pBookmark,int iStartPos)
 
 	if (m_Bookmark.GetNextBookmarkSibling(pBookmark,&SiblingBookmark))
 	{
-		InsertBookmarksIntoMenuInternal(hMenu,&SiblingBookmark,iStartPos + 1);
+		InsertBookmarksIntoMenuInternal(hMenu,&SiblingBookmark,iStartPos+1);
 	}
 }
 
@@ -468,7 +468,7 @@ int Explorerplusplus::GenerateUniqueBookmarkToolbarId(void)
 	}
 
 	if (bFound)
-		return TOOLBAR_BOOKMARK_START + i;
+		return TOOLBAR_BOOKMARK_START+i;
 	else
 		return -1;
 }
@@ -623,7 +623,7 @@ void Explorerplusplus::RemoveAllBookmarksFromMenu(void)
 	int			 nBookmarksAddedToMenu;
 	int			 i=0;
 
-	nBookmarksAddedToMenu=GetMenuItemCount(m_hBookmarksMenu) - MENU_BOOKMARK_STARTPOS;
+	nBookmarksAddedToMenu=GetMenuItemCount(m_hBookmarksMenu)-MENU_BOOKMARK_STARTPOS;
 
 	if (nBookmarksAddedToMenu>0)
 	{
@@ -631,11 +631,11 @@ void Explorerplusplus::RemoveAllBookmarksFromMenu(void)
 		{
 			mii.cbSize=sizeof(mii);
 			mii.fMask=MIIM_DATA;
-			GetMenuItemInfo(m_hBookmarksMenu,MENU_BOOKMARK_STARTPOS + i,TRUE,&mii);
+			GetMenuItemInfo(m_hBookmarksMenu,MENU_BOOKMARK_STARTPOS+i,TRUE,&mii);
 
 			free(reinterpret_cast<void *>(mii.dwItemData));
 
-			DeleteMenu(m_hBookmarksMenu,MENU_BOOKMARK_STARTPOS + i,MF_BYPOSITION);
+			DeleteMenu(m_hBookmarksMenu,MENU_BOOKMARK_STARTPOS+i,MF_BYPOSITION);
 		}
 
 		g_iStartId=MENU_BOOKMARK_STARTID;

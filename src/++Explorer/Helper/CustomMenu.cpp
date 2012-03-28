@@ -1,16 +1,3 @@
-/******************************************************************
- *
- * Project: Helper
- * File: CustomMenu.cpp
- * License: GPL - See COPYING in the top level directory
- *
- * Implements a custom menu system.
- *
- * Written by David Erceg
- * www.explorerplusplus.com
- *
- *****************************************************************/
-
 #include "stdafx.h"
 #include "CustomMenu.h"
 #include "Macros.h"
@@ -131,8 +118,8 @@ BOOL CCustomMenu::OnMeasureItem(WPARAM wParam,LPARAM lParam)
 			dwStringDimensions=GetTabbedTextExtent(hdcTemp,
 			szMenuString,lstrlen(szMenuString),nTabs,&iTabPos);
 
-			pMeasureItem->itemWidth=LOWORD(dwStringDimensions) + MENU_TEXT_INDENT_LEFT;
-			pMeasureItem->itemHeight=max(HIWORD(dwStringDimensions) + MENU_TEXT_VERTICAL_SPACING,MINIMUM_MENU_ITEM_HEIGHT);
+			pMeasureItem->itemWidth=LOWORD(dwStringDimensions)+MENU_TEXT_INDENT_LEFT;
+			pMeasureItem->itemHeight=max(HIWORD(dwStringDimensions)+MENU_TEXT_VERTICAL_SPACING,MINIMUM_MENU_ITEM_HEIGHT);
 
 			DeleteObject(hFont);
 			DeleteDC(hdcTemp);
@@ -193,7 +180,7 @@ BOOL CCustomMenu::OnDrawItem(WPARAM wParam,LPARAM lParam)
 
 				Gdiplus::Graphics graphics(pDrawItem->hDC);
 				graphics.FillRectangle(&SemiTransBrush,rcSelection.left,rcSelection.top,
-					rcSelection.right - rcSelection.left,rcSelection.bottom - rcSelection.top);
+					rcSelection.right-rcSelection.left,rcSelection.bottom-rcSelection.top);
 			}
 			else if (!(pDrawItem->itemState & ODS_SELECTED))
 			{
@@ -225,8 +212,8 @@ BOOL CCustomMenu::OnDrawItem(WPARAM wParam,LPARAM lParam)
 
 				rcSeparator=pDrawItem->rcItem;
 
-				OffsetRect(&rcSeparator,0,(rcSeparator.bottom - rcSeparator.top) / 2);
-				//OffsetRect(&rcSeparator,MENU_TEXT_INDENT_LEFT,(rcSeparator.bottom - rcSeparator.top) / 2);
+				OffsetRect(&rcSeparator,0,(rcSeparator.bottom-rcSeparator.top)/2);
+				//OffsetRect(&rcSeparator,MENU_TEXT_INDENT_LEFT,(rcSeparator.bottom-rcSeparator.top)/2);
 
 				DrawEdge(pDrawItem->hDC,&rcSeparator,EDGE_ETCHED,BF_TOP);
 			}
@@ -236,10 +223,10 @@ BOOL CCustomMenu::OnDrawItem(WPARAM wParam,LPARAM lParam)
 			if (MenuState & MF_CHECKED)
 			{
 				/* Draw a check mark next to the menu. */
-				/* SHELLIMAGES_MENUCHECKMARK - Defined within ++Explorer project. */
+				/* SHELLIMAGES_MENUCHECKMARK-Defined within ++Explorer project. */
 				ImageList_Draw(himlMenu,21,pDrawItem->hDC,
-					pDrawItem->rcItem.left + MENU_ICON_INDENT_LEFT,
-					pDrawItem->rcItem.top + MENU_ICON_INDENT_TOP,ILD_NORMAL);
+					pDrawItem->rcItem.left+MENU_ICON_INDENT_LEFT,
+					pDrawItem->rcItem.top+MENU_ICON_INDENT_TOP,ILD_NORMAL);
 			}
 
 			mi.cbSize=sizeof(mi);
@@ -253,8 +240,8 @@ BOOL CCustomMenu::OnDrawItem(WPARAM wParam,LPARAM lParam)
 			if (pcmi->bUseImage)
 			{
 				ImageList_Draw(himlMenu,pcmi->iImage,pDrawItem->hDC,
-					pDrawItem->rcItem.left + MENU_ICON_INDENT_LEFT,
-					pDrawItem->rcItem.top + MENU_ICON_INDENT_TOP,ILD_NORMAL);
+					pDrawItem->rcItem.left+MENU_ICON_INDENT_LEFT,
+					pDrawItem->rcItem.top+MENU_ICON_INDENT_TOP,ILD_NORMAL);
 			}
 
 			GetMenuString((HMENU)pDrawItem->hwndItem,pDrawItem->itemID,

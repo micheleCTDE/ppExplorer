@@ -153,14 +153,14 @@ void Explorerplusplus::OnAddBookmarkOk(HWND hDlg)
 	hCreateIn=GetDlgItem(hDlg,IDC_BOOKMARK_CREATEIN);
 
 	iBufSize=GetWindowTextLength(hEditName);
-	pszBookmarkName=(TCHAR *)malloc((iBufSize + 1) * sizeof(TCHAR));
+	pszBookmarkName=(TCHAR *)malloc((iBufSize+1)*sizeof(TCHAR));
 	if (pszBookmarkName)
-		SendMessage(hEditName,WM_GETTEXT,iBufSize + 1,(LPARAM)pszBookmarkName);
+		SendMessage(hEditName,WM_GETTEXT,iBufSize+1,(LPARAM)pszBookmarkName);
 
 	iBufSize=GetWindowTextLength(hLocation);
-	pszLocation=(TCHAR *)malloc((iBufSize + 1) * sizeof(TCHAR));
+	pszLocation=(TCHAR *)malloc((iBufSize+1)*sizeof(TCHAR));
 	if (pszLocation)
-		SendMessage(hLocation,WM_GETTEXT,iBufSize + 1,(LPARAM)pszLocation);
+		SendMessage(hLocation,WM_GETTEXT,iBufSize+1,(LPARAM)pszLocation);
 
 	iSel=(int)SendMessage(hCreateIn,CB_GETCURSEL,0,0);
 
@@ -221,7 +221,7 @@ void Explorerplusplus::OnAddBookmarkNewFolder(HWND hDlg)
 		InsertFolderItemsIntoComboBox(hCreateIn,&RootBookmark);
 
 		/* Select the newly created folder. */
-		SendMessage(hCreateIn,CB_SETCURSEL,g_iFolderSelected + 1,0);
+		SendMessage(hCreateIn,CB_SETCURSEL,g_iFolderSelected+1,0);
 	}
 }
 

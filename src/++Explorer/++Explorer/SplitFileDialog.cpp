@@ -215,7 +215,7 @@ void CSplitFileDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 
 		case WM_APP_INPUTFILEINVALID:
 		{
-			SetDlgItemText(m_hDlg,IDC_SPLIT_STATIC_MESSAGE,_T("Error - the input file could not be opened"));
+			SetDlgItemText(m_hDlg,IDC_SPLIT_STATIC_MESSAGE,_T("Error-the input file could not be opened"));
 			if (m_pSFOperation)
 			{
 				m_pSFOperation->Release();
@@ -237,7 +237,7 @@ void CSplitFileDialog::OnOk()
 		HWND hOutputFilename=GetDlgItem(m_hDlg,IDC_SPLIT_EDIT_OUTPUTFILENAME);
 		if (GetWindowTextLength(hOutputFilename)==0)
 		{
-			SetDlgItemText(m_hDlg,IDC_SPLIT_STATIC_MESSAGE,_T("Error - please enter an output filename"));
+			SetDlgItemText(m_hDlg,IDC_SPLIT_STATIC_MESSAGE,_T("Error-please enter an output filename"));
 			m_CurrentError=ERROR_OUTPUT_FILENAME_EMPTY;
 			SetFocus(hOutputFilename);
 			return;
@@ -248,7 +248,7 @@ void CSplitFileDialog::OnOk()
 		GetWindowString(hOutputFilename,strOutputFilename);
 		if (strOutputFilename.find(COUNTER_PATTERN)==std::wstring::npos)
 		{
-			SetDlgItemText(m_hDlg,IDC_SPLIT_STATIC_MESSAGE,_T("Error - the output filename is constant. Please enter a variable component."));
+			SetDlgItemText(m_hDlg,IDC_SPLIT_STATIC_MESSAGE,_T("Error-the output filename is constant. Please enter a variable component."));
 			m_CurrentError=ERROR_OUTPUT_FILENAME_CONSTANT;
 			SetFocus(hOutputFilename);
 			return;
@@ -257,7 +257,7 @@ void CSplitFileDialog::OnOk()
 		HWND hEditOutputDirectory=GetDlgItem(m_hDlg,IDC_SPLIT_EDIT_OUTPUT);
 		if (GetWindowTextLength(hEditOutputDirectory)==0)
 		{
-			SetDlgItemText(m_hDlg,IDC_SPLIT_STATIC_MESSAGE,_T("Error - please enter an output directory"));
+			SetDlgItemText(m_hDlg,IDC_SPLIT_STATIC_MESSAGE,_T("Error-please enter an output directory"));
 			m_CurrentError=ERROR_OUTPUT_DIRECTORY_EMPTY;
 			SetFocus(hEditOutputDirectory);
 			return;
@@ -269,7 +269,7 @@ void CSplitFileDialog::OnOk()
 		UINT uSplitSize=GetDlgItemInt(m_hDlg,IDC_SPLIT_EDIT_SIZE,&bTranslated,FALSE);
 		if (!bTranslated)
 		{
-			SetDlgItemText(m_hDlg,IDC_SPLIT_STATIC_MESSAGE,_T("Error - please enter a split size"));
+			SetDlgItemText(m_hDlg,IDC_SPLIT_STATIC_MESSAGE,_T("Error-please enter a split size"));
 			m_CurrentError=ERROR_SPLIT_SIZE;
 			SetFocus(GetDlgItem(m_hDlg,IDC_SPLIT_EDIT_SIZE));
 			return;

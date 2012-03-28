@@ -12,7 +12,7 @@ CHistoryManager::CHistoryManager()
 	m_iRefCount=1;
 	m_iCurrent=0;
 	m_nAllocated=DEFAULT_ALLOCATION;
-	ppidlList=(LPITEMIDLIST *)malloc(m_nAllocated * sizeof(LPITEMIDLIST));
+	ppidlList=(LPITEMIDLIST *)malloc(m_nAllocated*sizeof(LPITEMIDLIST));
 	m_nTotal=0;
 }
 
@@ -24,12 +24,12 @@ void CHistoryManager::StoreIdl(LPITEMIDLIST pidl)
 {
 	/* Check if the number of idl's stored has reached the number of
 	spaces allocated. If so, allocate a new block. */
-	if (m_iCurrent>=(m_nAllocated - 1))
+	if (m_iCurrent>=(m_nAllocated-1))
 	{
 		m_nAllocated += DEFAULT_ALLOCATION;
 
 		ppidlList=(LPITEMIDLIST *)realloc(ppidlList,
-		m_nAllocated * sizeof(LPITEMIDLIST));
+		m_nAllocated*sizeof(LPITEMIDLIST));
 	}
 
 	ppidlList[m_iCurrent++]=ILClone(pidl);
