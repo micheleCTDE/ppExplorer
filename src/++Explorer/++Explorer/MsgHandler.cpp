@@ -417,7 +417,7 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 	if (m_hMainRebar)
 	{
 		GetWindowRect(m_hMainRebar,&rc);
-		iIndentRebar += GetRectHeight(&rc);
+		iIndentRebar+=GetRectHeight(&rc);
 	}
 
 	GetWindowRect(m_hStatusBar,&rc);
@@ -449,20 +449,16 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 	SetWindowPos(m_hTreeView,NULL,1,0,iHolderWidth-5,iHolderHeight,SWP_NOZORDER);
 
 	/* <---- ALL listview windows ----> */
-
 	nTabs=TabCtrl_GetItemCount(m_hTabCtrl);
-
 	for (i=0; i<nTabs; i++)
 	{
 		tcItem.mask=TCIF_PARAM;
 		TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
-
 		uFlags=SWP_NOZORDER;
 		if ((int)tcItem.lParam==m_iCurrTabId)
 			uFlags|=SWP_SHOWWINDOW;
-
 		SetWindowPos(m_hListView[(int)tcItem.lParam],NULL,IndentLeft,IndentTop,MainWindowWidth-IndentLeft,
-					 MainWindowHeight-IndentBottom-IndentTop,uFlags);
+								 MainWindowHeight-IndentBottom-IndentTop,uFlags);
 	}
 
 
@@ -471,16 +467,10 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 	GetWindowRect(m_hStatusBar,&rc_sb);
 	SetWindowPos(m_hStatusBar,NULL,0,MainWindowHeight-(rc_sb.bottom-rc_sb.top),MainWindowWidth,24,SWP_NOZORDER);
 	SetStatusBarParts(MainWindowWidth);
-
-
-	/* <---- Main rebar+child windows ----> */
-
-	/* Ensure that the main rebar keeps its width in line with the main
-	window (its height will not change). */
+	// Rebar
 	MoveWindow(m_hMainRebar,0,0,MainWindowWidth,0,FALSE);
 
 	SetFocus(m_hLastActiveWindow);
-
 	return TRUE;
 }
 
@@ -1053,7 +1043,7 @@ void Explorerplusplus::OnIdaRClick(void)
 		ptOrigin.y=rcItem.top;
 		ClientToScreen(m_hTreeView,&ptOrigin);
 
-		ptOrigin.y += (rcItem.bottom-rcItem.top)/2;
+		ptOrigin.y+=(rcItem.bottom-rcItem.top)/2;
 
 		if (hSelection)
 		{

@@ -1,10 +1,11 @@
 #include "stdafx.h"
 #include "MyTreeView.h"
-#include "MyTreeViewInternal.h"
 #include "../Helper/Helper.h"
 #include "../Helper/ShellHelper.h"
 #include "../Helper/Macros.h"
 
+#define DIRECTORYMODIFIED_TIMER_ID		0
+#define DIRECTORYMODIFIED_TIMER_ELAPSE	500
 
 static int CALLBACK SortRootChildrenStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 

@@ -123,7 +123,7 @@ void Explorerplusplus::AdjustFolderPanePosition(void)
 	{
 		RECT RebarRect;
 		GetWindowRect(m_hMainRebar,&RebarRect);
-		IndentTop += RebarRect.bottom-RebarRect.top;
+		IndentTop+=RebarRect.bottom-RebarRect.top;
 	}
 
 	RECT m_hStatusBarRect;

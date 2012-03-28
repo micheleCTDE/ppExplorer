@@ -353,7 +353,7 @@ void Explorerplusplus::SetListViewInitialPosition(HWND hListView)
 	if (m_hMainRebar)
 	{
 		GetWindowRect(m_hMainRebar,&rc);
-		iIndentRebar += GetRectHeight(&rc);
+		iIndentRebar+=GetRectHeight(&rc);
 	}
 
 	GetWindowRect(m_hStatusBar,&rc);

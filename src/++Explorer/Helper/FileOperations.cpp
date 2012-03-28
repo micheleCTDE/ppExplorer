@@ -60,7 +60,7 @@ TCHAR *NFileOperations::BuildFilenameList(const std::list<std::wstring> &Filenam
 		pszFilenames=reinterpret_cast<TCHAR *>(realloc(pszFilenames,
 			(iTotalSize+Filename.size()+1)*sizeof(TCHAR)));
 		memcpy(pszFilenames+iTotalSize,Filename.c_str(),(Filename.size()+1)*sizeof(TCHAR));
-		iTotalSize += static_cast<int>(Filename.size()+1);
+		iTotalSize+=static_cast<int>(Filename.size()+1);
 	}
 
 	/* The list of strings must end with a second

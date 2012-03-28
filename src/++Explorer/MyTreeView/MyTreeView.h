@@ -7,7 +7,6 @@
 
 #define WM_USER_TREEVIEW_GAINEDFOCUS	WM_APP+72
 
-
 class CMyTreeView : public IDropTarget, public IDropSource
 {
 public:

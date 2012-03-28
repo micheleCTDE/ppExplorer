@@ -329,7 +329,7 @@ BOOL IsDirectoryRoot(TCHAR *Path)
 				}
 			}
 
-			Drives += lstrlen(Drives)+1;
+			Drives+=lstrlen(Drives)+1;
 		}
 	}
 
@@ -545,7 +545,7 @@ HRESULT BuildHDropList(OUT FORMATETC *pftc,OUT STGMEDIUM *pstg,IN std::list<std:
 		pData=(LPBYTE)(pcidaData)+sizeof(DROPFILES)+uOffset;
 
 		memcpy(pData,Filename.c_str(),(Filename.length()+1)*sizeof(TCHAR));
-		uOffset += static_cast<UINT>((Filename.length()+1)*sizeof(TCHAR));
+		uOffset+=static_cast<UINT>((Filename.length()+1)*sizeof(TCHAR));
 	}
 
 	/* Copy the last null byte. */
@@ -590,15 +590,15 @@ HRESULT BuildShellIDList(OUT FORMATETC *pftc,OUT STGMEDIUM *pstg,
 	/* Size of the base structure+offset array. */
 	UINT uBaseSize=sizeof(CIDA)+(sizeof(UINT)*nItems);
 
-	uSize += uBaseSize;
+	uSize+=uBaseSize;
 
 	/* Size of the parent pidl. */
-	uSize += ILGetSize(pidlDirectory);
+	uSize+=ILGetSize(pidlDirectory);
 
 	/* Add the total size of the child pidl's. */
 	for each(auto pidl in pidlList)
 	{
-		uSize += ILGetSize(pidl);
+		uSize+=ILGetSize(pidl);
 	}
 
 	HGLOBAL hglbIDList=GlobalAlloc(GMEM_MOVEABLE,uSize);

@@ -26,7 +26,7 @@ void CHistoryManager::StoreIdl(LPITEMIDLIST pidl)
 	spaces allocated. If so, allocate a new block. */
 	if (m_iCurrent>=(m_nAllocated-1))
 	{
-		m_nAllocated += DEFAULT_ALLOCATION;
+		m_nAllocated+=DEFAULT_ALLOCATION;
 
 		ppidlList=(LPITEMIDLIST *)realloc(ppidlList,
 		m_nAllocated*sizeof(LPITEMIDLIST));

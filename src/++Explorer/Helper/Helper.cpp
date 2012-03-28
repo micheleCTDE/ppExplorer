@@ -206,7 +206,7 @@ TCHAR *PrintCommaLargeNum(LARGE_INTEGER lPrint)
 
 		*--p='0'+(TCHAR)(nTemp % 10);
 
-		nTemp /= 10;
+		nTemp/=10;
 
 		i++;
 	}

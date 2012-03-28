@@ -559,12 +559,12 @@ static void CheckBufferAndCopy(TCHAR *&szDestBuf,int &iDestBufLgh,int &iCurrentP
 
 	while ((iCurrentPos+iNameLgh+1)>=iDestBufLgh)
 	{
-		iDestBufLgh += GENERAL_ALLOCATION_UNIT;
+		iDestBufLgh+=GENERAL_ALLOCATION_UNIT;
 		szDestBuf=(TCHAR *)realloc(szDestBuf,iDestBufLgh*sizeof(TCHAR));
 	}
 
 	StringCchCopy(&szDestBuf[iCurrentPos],iNameLgh+1,szSrc);
-	iCurrentPos += iNameLgh;
+	iCurrentPos+=iNameLgh;
 	szDestBuf[iCurrentPos++]=_T(' ');
 }
 
@@ -610,12 +610,12 @@ void Explorerplusplus::ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int 
 		// First copy the section before the special parameter...
 		while ((iCurrentPos+(szParam-szStart))>=iDestBufLgh)
 		{
-			iDestBufLgh += GENERAL_ALLOCATION_UNIT;
+			iDestBufLgh+=GENERAL_ALLOCATION_UNIT;
 			szDestBuf=(TCHAR *)realloc(szDestBuf,iDestBufLgh*sizeof(TCHAR));
 		}
 
 		StringCchCopy(&szDestBuf[iCurrentPos],szParam-szStart+1,szStart);
-		iCurrentPos += static_cast<int>(szParam-szStart);
+		iCurrentPos+=static_cast<int>(szParam-szStart);
 
 		// ... then decode the special parameter
 		if (_tcsnicmp(szParam,szAppTBSPS[AppTBSPS_CD],lstrlen(szAppTBSPS[AppTBSPS_CD]))==0)

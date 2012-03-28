@@ -162,7 +162,7 @@ DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect)
 
 						if ((lstrlen(szFullFileName)+lstrlen(pszDroppedParameters))>iAllocated)
 						{
-							iAllocated += GENERAL_ALLOCATION_UNIT;
+							iAllocated+=GENERAL_ALLOCATION_UNIT;
 							pszDroppedParameters=(TCHAR *)realloc(pszDroppedParameters,iAllocated*sizeof(TCHAR));
 						}
 

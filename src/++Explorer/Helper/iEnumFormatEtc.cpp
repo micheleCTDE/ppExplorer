@@ -154,7 +154,7 @@ HRESULT __stdcall CEnumFormatEtc::Next(ULONG celt,FORMATETC *rgelt,ULONG *pceltF
 
 HRESULT __stdcall CEnumFormatEtc::Skip(ULONG celt)
 {
-	m_iIndex += celt;
+	m_iIndex+=celt;
 	return S_OK;
 }
 

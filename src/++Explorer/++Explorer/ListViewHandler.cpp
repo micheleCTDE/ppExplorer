@@ -1163,7 +1163,7 @@ void Explorerplusplus::OnListViewCopyItemPath(void)
 		TCHAR szFullFilename[MAX_PATH];
 		m_pActiveShellBrowser->QueryFullItemName(iItem,szFullFilename);
 
-		strItemPaths += szFullFilename+std::wstring(_T("\r\n"));
+		strItemPaths+=szFullFilename+std::wstring(_T("\r\n"));
 	}
 
 	strItemPaths=strItemPaths.substr(0,strItemPaths.size()-2);
@@ -1193,11 +1193,11 @@ void Explorerplusplus::OnListViewCopyUniversalPaths(void)
 
 		if (dwRet==NO_ERROR)
 		{
-			strUniversalPaths += puni->lpUniversalName+std::wstring(_T("\r\n"));
+			strUniversalPaths+=puni->lpUniversalName+std::wstring(_T("\r\n"));
 		}
 		else
 		{
-			strUniversalPaths += szFullFilename+std::wstring(_T("\r\n"));
+			strUniversalPaths+=szFullFilename+std::wstring(_T("\r\n"));
 		}
 	}
 

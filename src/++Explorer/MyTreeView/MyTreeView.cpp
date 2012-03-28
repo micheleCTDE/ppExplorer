@@ -1,9 +1,23 @@
 #include "stdafx.h"
 #include "MyTreeView.h"
-#include "MyTreeViewInternal.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
 
+#define DEFAULT_ITEM_ALLOCATION		100
+
+struct TreeViewInfo_t
+{
+	HWND hTreeView;
+	LPITEMIDLIST pidlFull;
+	HTREEITEM	hItem;
+};
+
+std::unordered_map<HWND,CMyTreeView*> g_Trees;
+std::list<TreeViewInfo_t> g_pTreeViewInfoList;
+DWORD	g_ThreadId;
+CRITICAL_SECTION g_tv_icon_cs;
+int g_ntvAPCsRan=0;
+int g_ntvAPCsQueued=0;
 
 LRESULT CALLBACK	TreeViewProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
 DWORD WINAPI			Thread_SubFoldersStub(LPVOID pVoid);
@@ -11,17 +25,6 @@ DWORD WINAPI			Thread_MonitorAllDrives(LPVOID pParam);
 void CALLBACK			TVFindIconAPC(ULONG_PTR dwParam);
 BOOL							RemoveFromIconFinderQueue(TreeViewInfo_t *pListViewInfo);
 
-
-// Map of all treeviews
-std::unordered_map<HWND,CMyTreeView*> g_Trees;
-
-DWORD	g_ThreadId;
-
-CRITICAL_SECTION g_tv_icon_cs;
-int g_ntvAPCsRan=0;
-int g_ntvAPCsQueued=0;
-
-std::list<TreeViewInfo_t> g_pTreeViewInfoList;
 
 CMyTreeView::CMyTreeView(HWND hTreeView,HWND hParent,CDirectoryMonitor *pDirMon,HANDLE hIconsThread)
 {

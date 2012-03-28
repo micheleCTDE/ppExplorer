@@ -1,14 +1,15 @@
 #include "stdafx.h"
 #include "MyTreeView.h"
-#include "MyTreeViewInternal.h"
 #include "../Helper/Helper.h"
 #include "../Helper/DropHandler.h"
 #include "../Helper/ShellHelper.h"
 #include "../Helper/Macros.h"
 
 
-#define MIN_X_POS	10
-#define MIN_Y_POS	10
+#define MIN_X_POS		10
+#define MIN_Y_POS		10
+#define DRAGEXPAND_TIMER_ID				1
+#define DRAGEXPAND_TIMER_ELAPSE	800
 
 
 void CALLBACK DragExpandTimerProc(HWND hwnd, UINT uMsg, UINT_PTR idEvent, DWORD dwTime);
@@ -66,7 +67,6 @@ DWORD CMyTreeView::GetCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,
 {
 	DWORD dwEffect;
 	BOOL bOnSameDrive;
-
 	TVHITTESTINFO tvht=GetHitItem();
 	if (tvht.hItem)
 	{
@@ -74,10 +74,7 @@ DWORD CMyTreeView::GetCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,
 		dwEffect=DetermineCurrentDragEffect(grfKeyState, dwCurrentEffect, m_bDataAccept, bOnSameDrive);
 	}
 	else
-	{
 		dwEffect=DROPEFFECT_NONE;
-	}
-
 	return dwEffect;
 }
 
