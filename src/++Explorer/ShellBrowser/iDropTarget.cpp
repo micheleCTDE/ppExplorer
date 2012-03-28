@@ -13,34 +13,26 @@
 #define X_SCROLL_AMOUNT	10
 #define Y_SCROLL_AMOUNT	10
 
-int CALLBACK SortTemporaryStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 
-HRESULT _stdcall CShellBrowser::DragEnter(IDataObject *pDataObject,DWORD grfKeyState,
-										POINTL ptl,DWORD *pdwEffect)
+HRESULT _stdcall CShellBrowser::DragEnter(IDataObject *pDataObject,DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect)
 {
 	HRESULT hReturn;
 	POINT pt;
-
 	m_bPerformingDrag=TRUE;
 	m_bDeselectDropFolder=FALSE;
 	m_iDropFolder=-1;
-
 	if (m_bVirtualFolder && !m_bDragging)
 	{
 		m_bDataAccept=FALSE;
 		*pdwEffect=DROPEFFECT_NONE;
-
 		hReturn=S_OK;
 	}
 	else
 	{
 		std::list<FORMATETC> ftcList;
 		CDropHandler::GetDropFormats(ftcList);
-
 		BOOL bDataAccept=FALSE;
-
-		/* Check whether the drop source has the type of data
-		that is needed for this drag operation. */
+		// Check whether the drop source has the type of data that is needed for this drag operation
 		for each(auto ftc in ftcList)
 		{
 			if (pDataObject->QueryGetData(&ftc)==S_OK)
@@ -49,14 +41,11 @@ HRESULT _stdcall CShellBrowser::DragEnter(IDataObject *pDataObject,DWORD grfKeyS
 				break;
 			}
 		}
-
 		if (bDataAccept)
 		{
 			m_bDataAccept=TRUE;
-
 			m_bOnSameDrive=CheckItemLocations(pDataObject,0);
-			*pdwEffect=DetermineCurrentDragEffect(grfKeyState,*pdwEffect,
-				m_bDataAccept,m_bOnSameDrive);
+			*pdwEffect=DetermineCurrentDragEffect(grfKeyState,*pdwEffect,m_bDataAccept,m_bOnSameDrive);
 		}
 		else
 		{
@@ -75,10 +64,8 @@ HRESULT _stdcall CShellBrowser::DragEnter(IDataObject *pDataObject,DWORD grfKeyS
 	pt.x=ptl.x;
 	pt.y=ptl.y;
 
-	/* Notify the drop target helper that an object has been dragged into
-	the window. */
+	// Notify the drop target helper that an object has been dragged into the window
 	m_pDropTargetHelper->DragEnter(m_hListView,pDataObject,&pt,*pdwEffect);
-
 	return hReturn;
 }
 
@@ -347,13 +334,9 @@ void CShellBrowser::OnDropFile(const std::list<std::wstring> &PastedFileList,POI
 }
 
 /*
-Causes any dragged files to be dropped in the current
-directory.
-
-- If the files are been dragged locally, they will simply
-be moved.
-- If the files are been dragged from another directory,
-they will be copied/moved to the current directory.
+Causes any dragged files to be dropped in the current directory.
+- If the files are been dragged locally, they will simply be moved.
+- If the files are been dragged from another directory, they will be copied/moved to the current directory.
 
 Modifier keys (from http://blogs.msdn.com/oldnewthing/archive/2004/11/12/256472.aspx):
 If Ctrl+Shift (or Alt) are held down, then the operation creates a shortcut. 
@@ -366,10 +349,8 @@ HRESULT _stdcall CShellBrowser::Drop(IDataObject *pDataObject,DWORD grfKeyState,
 {
 	FORMATETC		ftcHDrop={CF_HDROP,NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
 	STGMEDIUM		stg;
-	DROPFILES		*pdf=NULL;
 	POINT			pt;
 	TCHAR			szDestDirectory[MAX_PATH+1];
-	HRESULT			hr;
 	DWORD			dwEffect;
 	int				nDroppedFiles;
 
@@ -381,8 +362,7 @@ HRESULT _stdcall CShellBrowser::Drop(IDataObject *pDataObject,DWORD grfKeyState,
 
 	if (m_bDeselectDropFolder)
 	{
-		ListView_SetItemState(m_hListView,
-			m_iDropFolder,0,LVIS_SELECTED);
+		ListView_SetItemState(m_hListView,m_iDropFolder,0,LVIS_SELECTED);
 	}
 
 	m_bPerformingDrag=FALSE;
@@ -401,35 +381,25 @@ HRESULT _stdcall CShellBrowser::Drop(IDataObject *pDataObject,DWORD grfKeyState,
 		ListView_GetItem(m_hListView,&lvItem);
 		PathAppend(szDestDirectory,m_pwfdFiles[(int)lvItem.lParam].cFileName);
 	}
-
 	szDestDirectory[lstrlen(szDestDirectory)+1]='\0';
-
 	if (m_bDataAccept)
 	{
 		BOOL bHandled=FALSE;
 		if (m_DragType==DRAG_TYPE_LEFTCLICK && m_bDragging && !m_bOverFolder)
 		{
-			hr=pDataObject->GetData(&ftcHDrop,&stg);
-
-			if (hr==S_OK)
+			if (pDataObject->GetData(&ftcHDrop,&stg)==S_OK)
 			{
-				pdf=(DROPFILES *)GlobalLock(stg.hGlobal);
-
+				DROPFILES	*pdf=(DROPFILES*)GlobalLock(stg.hGlobal);
 				if (pdf)
 				{
 					nDroppedFiles=DragQueryFile((HDROP)pdf,0xFFFFFFFF,NULL,NULL);
-
-					/* The drop effect will be the same for all files that are been dragged locally. */
 					dwEffect=DetermineCurrentDragEffect(grfKeyState,*pdwEffect,m_bDataAccept,m_bOnSameDrive);
-
 					if (dwEffect==DROPEFFECT_MOVE)
 					{
 						POINT point;
-
 						point.x=pt.x;
 						point.y=pt.y;
 						RepositionLocalFiles(&point);
-
 						bHandled=TRUE;
 					}
 				}
@@ -439,19 +409,12 @@ HRESULT _stdcall CShellBrowser::Drop(IDataObject *pDataObject,DWORD grfKeyState,
 		if (!bHandled)
 		{
 			CDropHandler *pDropHandler=CDropHandler::CreateNew();
-			pDropHandler->Drop(pDataObject,grfKeyState,ptl,pdwEffect,m_hListView,
-							   m_DragType,szDestDirectory,this);
-
-			/* When dragging and dropping, any dropped items will be selected, while any
-			previously selected items will be deselected. */
-			/* TODO: May need to modify this in case there
-			was an error with the drop (i.e. don't deselect current
+			pDropHandler->Drop(pDataObject,grfKeyState,ptl,pdwEffect,m_hListView,m_DragType,szDestDirectory,this);
+			// When dragging and dropping, any dropped items will be selected, while any previously selected items will be deselected
+			/* TODO: May need to modify this in case there was an error with the drop (i.e. don't deselect current
 			files if nothing was actually copied/moved). */
 			if (!m_bOverFolder)
-			{
 				NListView::SelectAllItems(m_hListView,false);
-			}
-
 			pDropHandler->Release();
 		}
 	}
@@ -461,106 +424,27 @@ HRESULT _stdcall CShellBrowser::Drop(IDataObject *pDataObject,DWORD grfKeyState,
 	return S_OK;
 }
 
-int CALLBACK SortTemporaryStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
-{
-	CShellBrowser	*pShellBrowser=(CShellBrowser *)lParamSort;
-	return pShellBrowser->SortTemporary(lParam1,lParam2);
-}
-
-int CALLBACK CShellBrowser::SortTemporary(LPARAM lParam1,LPARAM lParam2)
-{
-	return m_pExtraItemInfo[lParam1].iRelativeSort-m_pExtraItemInfo[lParam2].iRelativeSort;
-}
-
 void CShellBrowser::RepositionLocalFiles(POINT *ppt)
 {
-	std::list<DraggedFile_t>::iterator	itr;
-	POINT							pt;
-	POINT							ptOrigin;
-	int								iItem;
-
-	pt=*ppt;
+	std::list<DraggedFile_t>::iterator itr;
+	POINT ptOrigin;
+	POINT pt=*ppt;
 	ScreenToClient(m_hListView,&pt);
-
-	/* The auto arrange style must be off for the items
-	to be moved. Therefore, if the style is on, turn it
+	/* The auto arrange style must be off for the items to be moved. Therefore, if the style is on, turn it
 	off, move the items, and the turn it back on. */
 	if (m_bAutoArrange)
 		NListView::SetAutoArrange(m_hListView,FALSE);
 
 	for (itr=m_DraggedFilesList.begin(); itr!=m_DraggedFilesList.end(); itr++)
 	{
-		iItem=LocateFileItemIndex(itr->szFileName);
-
+		int iItem=LocateFileItemIndex(itr->szFileName);
 		if (iItem!=-1)
 		{
-			if (m_ViewMode==VM_DETAILS)
+			if (m_ViewMode!=VM_DETAILS)
 			{
-				LVITEM lvItem;
-				POINT ptItem;
-				BOOL bBelowPreviousItem=TRUE;
-				BOOL bRes;
-				int iInsert=0;
-				int iSort=0;
-				int nItems;
-				int i=0;
-
-				nItems=ListView_GetItemCount(m_hListView);
-
-				/* Find the closest item to the dropped item. */
-				for (i=0; i<nItems; i++)
-				{
-					ListView_GetItemPosition(m_hListView,i,&ptItem);
-
-					if (bBelowPreviousItem && (pt.y-ptItem.y)<0)
-					{
-						iInsert=i-1;
-						break;
-					}
-
-					/* If the dropped item is below the last item,
-					it will be moved to the last position. */
-					if (i==(nItems-1))
-					{
-						iInsert=nItems;
-					}
-
-					bBelowPreviousItem=(pt.y-ptItem.y)>0;
-				}
-
-				for (i=0; i<nItems; i++)
-				{
-					lvItem.mask=LVIF_PARAM;
-					lvItem.iItem=i;
-					lvItem.iSubItem=0;
-					bRes=ListView_GetItem(m_hListView,&lvItem);
-
-					if (bRes)
-					{
-						if (i==iItem)
-						{
-							m_pExtraItemInfo[(int)lvItem.lParam].iRelativeSort=iInsert;
-						}
-						else
-						{
-							if (iSort==iInsert)
-								iSort++;
-
-							m_pExtraItemInfo[(int)lvItem.lParam].iRelativeSort=iSort;
-						}
-					}
-
-					iSort++;
-				}
-
-				ListView_SortItems(m_hListView,SortTemporaryStub,(LPARAM)this);
-			}
-			else
-			{
-				/* If auto arrange is on, the dropped item(s) will
-				have to be 'snapped' to the nearest item position.
-				Otherwise, they may simply be placed where they are
-				dropped. */
+				// TODO: dropping in the first position to the left is incorrect (always insert item in second position)
+				/* If auto arrange is on, the dropped item(s) will have to be 'snapped' to the nearest item position.
+				Otherwise, they may simply be placed where they are dropped. */
 				if (m_bAutoArrange)
 				{
 					LVFINDINFO lvfi;
@@ -580,21 +464,14 @@ void CShellBrowser::RepositionLocalFiles(POINT *ppt)
 					if (iHitItem!=-1 && lvhti.flags & LVHT_ONITEM)
 					{
 						ListView_GetItemRect(m_hListView,lvhti.iItem,&rcItem,LVIR_BOUNDS);
-
-						if ((pt.x-rcItem.left) >
-							((rcItem.right-rcItem.left)/2))
-						{
+						if ((pt.x-rcItem.left)>((rcItem.right-rcItem.left)/2))
 							iNext=iHitItem;
-						}
 						else
 						{
-							/* Can just insert the item _after_ the item to the
-							left, unless this is the start of a row. */
+							// Can just insert the item after the item to the left, unless this is the start of a row
 							iNext=ListView_GetNextItem(m_hListView,iHitItem,LVNI_TOLEFT);
-
 							if (iNext==-1)
 								iNext=iHitItem;
-
 							bRowStart=(ListView_GetNextItem(m_hListView,iNext,LVNI_TOLEFT)==-1);
 						}
 					}
@@ -604,7 +481,6 @@ void CShellBrowser::RepositionLocalFiles(POINT *ppt)
 						lvfi.pt=pt;
 						lvfi.vkDirection=VK_UP;
 						iNext=ListView_FindItem(m_hListView,-1,&lvfi);
-
 						if (iNext==-1)
 						{
 							lvfi.flags=LVFI_NEARESTXY;
@@ -612,87 +488,58 @@ void CShellBrowser::RepositionLocalFiles(POINT *ppt)
 							lvfi.vkDirection=VK_LEFT;
 							iNext=ListView_FindItem(m_hListView,-1,&lvfi);
 						}
-
 						ListView_GetItemRect(m_hListView,iNext,&rcItem,LVIR_BOUNDS);
-
-						if (pt.x>rcItem.left +
-							((rcItem.right-rcItem.left)/2))
+						if (pt.x>rcItem.left+((rcItem.right-rcItem.left)/2))
 						{
 							if (pt.y>rcItem.bottom)
 							{
 								int iBelow;
-
 								iBelow=ListView_GetNextItem(m_hListView,iNext,LVNI_BELOW);
-
 								if (iBelow!=-1)
 									iNext=iBelow;
 							}
-
 							bRowEnd=TRUE;
 						}
-
 						nItems=ListView_GetItemCount(m_hListView);
-
 						ListView_GetItemRect(m_hListView,nItems-1,&rcItem,LVIR_BOUNDS);
-
 						if ((pt.x>rcItem.left+((rcItem.right-rcItem.left)/2)) &&
-							pt.x<rcItem.right+((rcItem.right-rcItem.left)/2)+2 &&
-							pt.y>rcItem.top)
+							   pt.x<rcItem.right+((rcItem.right-rcItem.left)/2)+2 && pt.y>rcItem.top)
 						{
 							iNext=nItems-1;
-
 							bRowEnd=TRUE;
 						}
-
 						if (!bRowEnd)
 						{
-							int iLeft;
-
-							iLeft=ListView_GetNextItem(m_hListView,iNext,LVNI_TOLEFT);
-
+							int iLeft=ListView_GetNextItem(m_hListView,iNext,LVNI_TOLEFT);
 							if (iLeft!=-1)
 								iNext=iLeft;
 							else
 								bRowStart=TRUE;
 						}
 					}
-
 					ListView_GetItemPosition(m_hListView,iNext,&ptNext);
-
 					/* Offset by 1 pixel in the x-direction. This ensures that
 					the dropped item will always be placed AFTER iNext. */
 					if (bRowStart)
 					{
-						/* If at the start of a row, simply place at x=0
-						so that dropped item will be placed before first
-						item... */
-						ListView_SetItemPosition32(m_hListView,
-							iItem,0,ptNext.y);
+						ListView_SetItemPosition32(m_hListView,iItem,0,ptNext.y);
 					}
 					else
 					{
-						ListView_SetItemPosition32(m_hListView,
-							iItem,ptNext.x+1,ptNext.y);
+						ListView_SetItemPosition32(m_hListView,iItem,ptNext.x+1,ptNext.y);
 					}
 				}
 				else
 				{
 					ListView_GetOrigin(m_hListView,&ptOrigin);
-
-					/* ListView may be scrolled horizontally or vertically. */
-					ListView_SetItemPosition32(m_hListView,
-						iItem,ptOrigin.x+pt.x-m_ptDraggedOffset.x,
-						ptOrigin.y+pt.y-m_ptDraggedOffset.y);
+					ListView_SetItemPosition32(m_hListView,iItem,ptOrigin.x+pt.x-m_ptDraggedOffset.x,ptOrigin.y+pt.y-m_ptDraggedOffset.y);
 				}
 			}
 		}
 	}
-
 	if (m_bAutoArrange)
 		NListView::SetAutoArrange(m_hListView,TRUE);
-
 	m_bDragging=FALSE;
-
 	m_bPerformingDrag=FALSE;
 }
 

@@ -603,10 +603,6 @@ void Explorerplusplus::OnDrawClipboard(void)
 	SendMessage(m_hNextClipboardViewer,WM_DRAWCLIPBOARD,0,0);
 }
 
-/*
-*Called when the clipboard chain is changed (i.e. a window
-*is added/removed).
- */
 void Explorerplusplus::OnChangeCBChain(WPARAM wParam,LPARAM lParam)
 {
 	if ((HWND)wParam==m_hNextClipboardViewer)
@@ -617,40 +613,24 @@ void Explorerplusplus::OnChangeCBChain(WPARAM wParam,LPARAM lParam)
 
 void Explorerplusplus::HandleDirectoryMonitoring(int iTabId)
 {
-	DirectoryAltered_t	*pDirectoryAltered=NULL;
-	TCHAR				szDirectoryToWatch[MAX_PATH];
-	TCHAR				szRecycleBin[MAX_PATH];
-	int					iDirMonitorId;
-
-	iDirMonitorId=m_pShellBrowser[iTabId]->GetDirMonitorId();
-			
-	/* Stop monitoring the directory that was browsed from. */
+	int iDirMonitorId=m_pShellBrowser[iTabId]->GetDirMonitorId();
+	// Stop monitoring old directory
 	m_pDirMon->StopDirectoryMonitor(iDirMonitorId);
-
-	m_pShellBrowser[iTabId]->QueryCurrentDirectory(SIZEOF_ARRAY(szDirectoryToWatch),
-		szDirectoryToWatch);
-
-	GetVirtualFolderParsingPath(CSIDL_BITBUCKET,szRecycleBin);
-
-	/* Don't watch virtual folders (the 'recycle bin' may be an
-	exception to this). */
+	TCHAR	szDirectoryToWatch[MAX_PATH];
+	m_pShellBrowser[iTabId]->QueryCurrentDirectory(SIZEOF_ARRAY(szDirectoryToWatch),szDirectoryToWatch);
+	// Don't watch virtual folders
 	if (m_pShellBrowser[iTabId]->m_bVirtualFolder)
-	{
 		iDirMonitorId=-1;
-	}
 	else
 	{
-		pDirectoryAltered=(DirectoryAltered_t *)malloc(sizeof(DirectoryAltered_t));
-
+		DirectoryAltered_t *pDirectoryAltered=(DirectoryAltered_t*)malloc(sizeof(DirectoryAltered_t));
 		pDirectoryAltered->iIndex=iTabId;
-		pDirectoryAltered->iFolderIndex=m_pShellBrowser[iTabId]->GetFolderIndex();
+		pDirectoryAltered->iFolderIndex=m_pShellBrowser[iTabId]->m_iUniqueFolderIndex;
 		pDirectoryAltered->pData=this;
-
-		/* Start monitoring the directory that was opened. */
-		iDirMonitorId=m_pDirMon->WatchDirectory(NULL,szDirectoryToWatch,DirectoryWatchFlags,
-		DirectoryAlteredCallback,FALSE,(void *)pDirectoryAltered);
+		// Start monitoring new directory
+		iDirMonitorId=m_pDirMon->WatchDirectory(NULL,szDirectoryToWatch,DirectoryWatchFlags,DirectoryAlteredCallback,FALSE,
+																						(void*)pDirectoryAltered);
 	}
-
 	m_pShellBrowser[iTabId]->SetDirMonitorId(iDirMonitorId);
 }
 

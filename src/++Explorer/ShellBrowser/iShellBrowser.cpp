@@ -1633,34 +1633,22 @@ void CShellBrowser::UpdateDriveIcon(TCHAR *szDrive)
 
 void CShellBrowser::RemoveDrive(TCHAR *szDrive)
 {
-	LVITEM lvItem;
-	int iItemInternal=-1;
-	int i=0;
-
-	for (i=0; i<m_nTotalItems; i++)
+	for (int i=0; i<m_nTotalItems; i++)
 	{
+		LVITEM lvItem;
 		lvItem.mask=LVIF_PARAM;
 		lvItem.iItem=i;
 		lvItem.iSubItem=0;
 		ListView_GetItem(m_hListView,&lvItem);
-
 		if (m_pExtraItemInfo[(int)lvItem.lParam].bDrive)
 		{
 			if (lstrcmp(szDrive,m_pExtraItemInfo[(int)lvItem.lParam].szDrive)==0)
 			{
-				iItemInternal=(int)lvItem.lParam;
+				RemoveItem((int)lvItem.lParam);
 				break;
 			}
 		}
 	}
-
-	if (iItemInternal!=-1)
-		RemoveItem(iItemInternal);
-}
-
-int CShellBrowser::GetFolderIndex(void)
-{
-	return m_iUniqueFolderIndex;
 }
 
 std::list<Column_t>* CShellBrowser::GetCurrentColumnsList()

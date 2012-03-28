@@ -482,7 +482,6 @@ DWORD DetermineCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,BOOL bD
 		dwEffect=DROPEFFECT_NONE;
 	else
 	{
-		/* Test the state of modifier keys. */
 		if ((((grfKeyState & MK_CONTROL) && (grfKeyState & MK_SHIFT)) || (grfKeyState & MK_ALT)) && dwCurrentEffect & DROPEFFECT_LINK)
 			dwEffect=DROPEFFECT_LINK;
 		else if ((grfKeyState & MK_SHIFT) && dwCurrentEffect & DROPEFFECT_MOVE)
@@ -496,10 +495,9 @@ DWORD DetermineCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,BOOL bD
 				dwEffect=DROPEFFECT_MOVE;
 			else if (dwCurrentEffect & DROPEFFECT_COPY)
 				dwEffect=DROPEFFECT_COPY;
-
+			// No suitable drop type found above. Use whichever method is available
 			if (dwEffect==DROPEFFECT_NONE)
 			{
-				// No suitable drop type found above. Use whichever method is available
 				if (dwCurrentEffect & DROPEFFECT_MOVE)
 					dwEffect=DROPEFFECT_MOVE;
 				else if (dwCurrentEffect & DROPEFFECT_COPY)

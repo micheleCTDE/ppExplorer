@@ -451,16 +451,15 @@ int CShellBrowser::SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pi
 
 	CoTaskMemFree(pidlItem);
 
-	/* DO NOT call FindFirstFile() on root drives (especially
-	floppy drives). Doing so may cause a delay of up to a few seconds. */
+	// DO NOT call FindFirstFile() on root drives (especially floppy drives). Doing so may cause a delay of up to a few seconds
 	if (!PathIsRoot(szPath))
 	{
-		m_pExtraItemInfo[uItemId].bDrive=FALSE;
+		m_pExtraItemInfo[uItemId].bDrive=false;
 		hFirstFile=FindFirstFile(szPath,&m_pwfdFiles[uItemId]);
 	}
 	else
 	{
-		m_pExtraItemInfo[uItemId].bDrive=TRUE;
+		m_pExtraItemInfo[uItemId].bDrive=true;
 		StringCchCopy(m_pExtraItemInfo[uItemId].szDrive,SIZEOF_ARRAY(m_pExtraItemInfo[uItemId].szDrive),szPath);
 		hFirstFile=INVALID_HANDLE_VALUE;
 	}

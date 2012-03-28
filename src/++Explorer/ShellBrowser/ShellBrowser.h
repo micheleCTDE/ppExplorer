@@ -159,11 +159,8 @@ public:
 
 	/* These are only used for drives. They are needed for when a drive is removed from the
 	system, in which case the drive name is needed so that the removed drive can be found. */
-	BOOL			bDrive;
+	bool			bDrive;
 	TCHAR			szDrive[4];
-
-	// Used for temporary sorting in details mode (i.e. when items need to be rearranged)
-	int				iRelativeSort;
 };
 
 struct FolderListViewInfo_t
@@ -225,7 +222,6 @@ public:
 	void				DirectoryAltered(void);
 	void				SetDirMonitorId(int iDirMonitorId);
 	int					GetDirMonitorId(void);
-	int					GetFolderIndex(void);
 
 	/* Item information. */
 	LPWIN32_FIND_DATA	QueryFileFindData(int iItem);
@@ -268,16 +264,15 @@ public:
 	void				EmptyFolderQueue(void);
 	BOOL				RemoveFromFolderQueue(int *iItem);
 
-	/* Listview sorting. */
-	int						SortItems(LPARAM lParam1,LPARAM lParam2);
-	int SortByName(LPARAM lParam1,LPARAM lParam2);
-	int SortBySize(LPARAM lParam1,LPARAM lParam2);
-	int SortByType(LPARAM lParam1,LPARAM lParam2);
-	int SortByDateModified(LPARAM lParam1,LPARAM lParam2);
-	int SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL bTotalSize);
-	int SortByShortName(LPARAM lParam1,LPARAM lParam2);
-	int SortByVirtualType(LPARAM lParam1,LPARAM lParam2);
-	int CALLBACK	SortTemporary(LPARAM lParam1,LPARAM lParam2);
+	// Listview sorting
+	int	 SortItems(LPARAM lParam1,LPARAM lParam2);
+	int  SortByName(LPARAM lParam1,LPARAM lParam2);
+	int  SortBySize(LPARAM lParam1,LPARAM lParam2);
+	int  SortByType(LPARAM lParam1,LPARAM lParam2);
+	int  SortByDateModified(LPARAM lParam1,LPARAM lParam2);
+	int  SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL bTotalSize);
+	int  SortByShortName(LPARAM lParam1,LPARAM lParam2);
+	int  SortByVirtualType(LPARAM lParam1,LPARAM lParam2);
 
 	/* Filtering support. */
 	bool				FileToBeFiltered(int iItemInternal) const;
@@ -305,24 +300,24 @@ public:
 
 
 	// --- Public members ---
-	int					m_ID;
-	int					m_SortMode;
-	bool				m_bSortAscending;
-	bool				m_bVirtualFolder;
-	bool				m_bFilterCaseSensitive;
-	bool				m_bFilterUseRegex;
-	bool				m_bFilterUseStarPattern;
-	bool				m_bAutoArrange;
-	bool				m_bNotifiedOfTermination;
-	bool				m_bPerformingDrag;
-	int					m_nTotalItems;
-	int					m_NumFilesSelected;
-	int					m_NumFoldersSelected;
-	int					m_ViewMode;
-	ULARGE_INTEGER	m_ulTotalDirSize;
-	ULARGE_INTEGER	m_ulFileSelectionSize;
-	CHistoryManager *	m_pHistoryManager;		// Manages browsing history
-
+	int	 m_ID;
+	int	 m_SortMode;
+	int	 m_nTotalItems;
+	int	 m_NumFilesSelected;
+	int	 m_NumFoldersSelected;
+	int	 m_ViewMode;
+	int	 m_iUniqueFolderIndex;
+	bool m_bSortAscending;
+	bool m_bVirtualFolder;
+	bool m_bFilterCaseSensitive;
+	bool m_bFilterUseRegex;
+	bool m_bFilterUseStarPattern;
+	bool m_bAutoArrange;
+	bool m_bNotifiedOfTermination;
+	bool m_bPerformingDrag;
+	ULARGE_INTEGER m_ulTotalDirSize;
+	ULARGE_INTEGER m_ulFileSelectionSize;
+	CHistoryManager* m_pHistoryManager;		// Manages browsing history
 
 
 private:
@@ -438,10 +433,6 @@ private:
 	int		 			m_iFileIcon;
 	int				 *m_pItemMap;
 	int					m_iDropped;
-
-	/* Stores a unique index for each folder. This may be needed so that folders can be
-	told apart when adding files from directory modification. */
-	int					m_iUniqueFolderIndex;
 
 	// files that Have been modified (i.e. created, deleted, renamed, etc)
 	CRITICAL_SECTION	m_csDirectoryAltered;
