@@ -215,22 +215,17 @@ void CShellBrowser::HandleDragSelection(POINT *ppt)
 	if (!(info.flags & LVHT_NOWHERE) && info.iItem!=-1)
 	{
 		LVITEM lvItem;
-
 		lvItem.mask=LVIF_PARAM;
 		lvItem.iItem=info.iItem;
 		lvItem.iSubItem=0;
 		ListView_GetItem(m_hListView,&lvItem);
 
 		iInternalIndex=(int)lvItem.lParam;
-
 		if (iInternalIndex!=-1)
 		{
 			bOverItem=TRUE;
-
 			if (m_bOverFolder && info.iItem==m_iDropFolder)
-			{
 				bOverFolder=TRUE;
-			}
 		}
 	}
 

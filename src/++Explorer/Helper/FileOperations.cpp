@@ -149,7 +149,7 @@ BOOL NFileOperations::SaveDirectoryListing(const std::wstring &strDirectory,cons
 		{
 			if (lstrcmpi(wfd.cFileName,_T("."))!=0 && lstrcmpi(wfd.cFileName,_T(".."))!=0)
 			{
-				if ((wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY)
+				if (wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
 					FolderList.push_back(wfd.cFileName);
 				else
 				{

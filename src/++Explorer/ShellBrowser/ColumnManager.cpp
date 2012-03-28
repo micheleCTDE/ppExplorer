@@ -384,40 +384,6 @@ int CShellBrowser::SetAttributeColumnData(HWND hListView,int iItem,int iColumn)
 	return m_nTotalItems;
 }
 
-int CShellBrowser::SetSummaryColumnData(HWND hListView,int iItem,int iColumn,DWORD dwPropertyType)
-{
-	LVITEM File;
-	TCHAR szFullFileName[MAX_PATH];
-	TCHAR szPropertyBuf[512];
-	int iRes;
-	BOOL bItem;
-
-	File.mask=LVIF_PARAM;
-	File.iItem=iItem;
-	File.iSubItem=0;
-	bItem=ListView_GetItem(hListView,&File);
-
-	if (bItem)
-	{
-		StringCchCopy(szFullFileName,SIZEOF_ARRAY(szFullFileName),m_CurDir);
-		PathAppend(szFullFileName,m_pwfdFiles[(int)File.lParam].cFileName);
-
-		iRes=ReadFileProperty(szFullFileName,dwPropertyType,szPropertyBuf,
-			SIZEOF_ARRAY(szPropertyBuf));
-
-		if (iRes==-1)
-		{
-			ListView_SetItemText(m_hListView,iItem,iColumn,EMPTY_STRING);
-		}
-		else
-		{
-			ListView_SetItemText(m_hListView,iItem,iColumn,szPropertyBuf);
-		}
-	}
-
-	return m_nTotalItems;
-}
-
 void CShellBrowser::SetNumPrinterDocumentsColumnData(int iItem,int iColumn)
 {
 	HANDLE hPrinter;

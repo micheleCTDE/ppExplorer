@@ -292,32 +292,17 @@ void CShellBrowser::SetCurrentViewModeInternal(DWORD ViewMode)
 	SendMessage(m_hListView,LVM_SETVIEW,dwStyle,0);
 }
 
-void CShellBrowser::InitializeItemMap(int iStart,int iEnd)
-{
-	for (int i=iStart; i<iEnd;i++)
-		m_pItemMap[i]=0;
-
-	m_iCachedPosition=0;
-}
-
 HRESULT CShellBrowser::InitializeDragDropHelpers(void)
 {
 	HRESULT hr;
-
-	/* Initialize the drag source helper, and use it to initialize the drop target helper. */
 	hr=CoCreateInstance(CLSID_DragDropHelper,NULL,CLSCTX_INPROC_SERVER,
 	IID_IDragSourceHelper,(LPVOID *)&m_pDragSourceHelper);
-
 	if (SUCCEEDED(hr))
 	{
 		hr=m_pDragSourceHelper->QueryInterface(IID_IDropTargetHelper,(LPVOID *)&m_pDropTargetHelper);
-
 		RegisterDragDrop(m_hListView,this);
-
-		/* RegisterDragDrop calls AddRef on initialization. */
 		Release();
 	}
-
 	return hr;
 }
 
@@ -564,53 +549,29 @@ void CShellBrowser::DragStarted(int iFirstItem,POINT *ptCursor)
 
 void CShellBrowser::OnListViewGetDisplayInfo(LPARAM lParam)
 {
-	NMLVDISPINFO	*pnmv=NULL;
-	LVITEM			*plvItem=NULL;
-	NMHDR			*nmhdr=NULL;
-
-	pnmv=(NMLVDISPINFO *)lParam;
-	plvItem=&pnmv->item;
-	nmhdr=&pnmv->hdr;
-
-	/* Construct an image here using the items
-	acual icon. This image will be shown initially.
-	If the item also has a thumbnail image, this
-	will be found later, and will overwrite any
-	image settings made here.
-	Note that the initial icon image MUST be drawn
-	first, or else it may be possible for the
-	thumbnail to be drawn before the initial
-	image. */
+	/* Construct an image here using the items actual icon. This image will be shown initially. If the item also has a thumbnail image,
+	this will be found later, and will overwrite any image settings made here. Note that the initial icon image MUST be drawn
+	first, or else it may be possible for the	thumbnail to be drawn before the initial image. */
+	NMLVDISPINFO *pnmv=(NMLVDISPINFO*)lParam;
+	LVITEM *plvItem=&pnmv->item;
 	if (m_ViewMode==VM_THUMBNAILS)
 	{
 		plvItem->iImage=GetIconThumbnail((int)plvItem->lParam);
-		plvItem->mask |= LVIF_DI_SETITEM;
-
-		/* Finally, add this item to the thumbnail queue... */
+		plvItem->mask|=LVIF_DI_SETITEM;
 		if (!m_bNotifiedOfTermination)
 			AddToThumbnailFinderQueue(plvItem->lParam);
-
 		return;
 	}
-
-	if ((plvItem->mask & LVIF_IMAGE)==LVIF_IMAGE)
+	if (plvItem->mask & LVIF_IMAGE)
 	{
-		if ((m_pwfdFiles[plvItem->lParam].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)!=FILE_ATTRIBUTE_DIRECTORY)
-		{
-			/* File. */
+		if (!(m_pwfdFiles[plvItem->lParam].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
 			plvItem->iImage=m_iFileIcon;
-		}
 		else
-		{
-			/* Folder. */
 			plvItem->iImage=m_iFolderIcon;
-		}
-
 		if (!m_bNotifiedOfTermination)
 			AddToIconFinderQueue(plvItem);
 	}
-
-	plvItem->mask |= LVIF_DI_SETITEM;
+	plvItem->mask|=LVIF_DI_SETITEM;
 }
 
 void CShellBrowser::AddToIconFinderQueue(LVITEM *plvItem)
@@ -798,28 +759,6 @@ void CShellBrowser::SetDirMonitorId(int iDirMonitorId)
 int CShellBrowser::GetDirMonitorId(void)
 {
 	return m_iDirMonitorId;
-}
-
-HRESULT CShellBrowser::RetrieveItemInfoTip(int iItem,TCHAR *szInfoTip,size_t cchMax)
-{
-	LVITEM	lvItem;
-	BOOL	bItem;
-
-	lvItem.mask=LVIF_PARAM;
-	lvItem.iItem=iItem;
-	lvItem.iSubItem=0;
-	bItem=ListView_GetItem(m_hListView,&lvItem);
-
-	if (bItem)
-	{
-		return GetFileInfoTip(m_hOwner,m_pidlDirectory,
-			const_cast<LPCITEMIDLIST *>(&m_pExtraItemInfo[(int)lvItem.lParam].pridl),
-			szInfoTip,(UINT)cchMax);
-	}
-	else
-	{
-		return E_FAIL;
-	}
 }
 
 int CShellBrowser::GenerateUniqueItemId(void)
@@ -1158,12 +1097,6 @@ void CShellBrowser::FilterItem(int iItem,int iItemInternal)
 	ListView_DeleteItem(m_hListView,iItem);
 	m_nTotalItems--;
 	m_FilteredItemsList.push_back(iItemInternal);
-}
-
-void CShellBrowser::DetermineFolderVirtual(LPITEMIDLIST pidlDirectory)
-{
-	TCHAR szParsingPath[MAX_PATH];
-	m_bVirtualFolder=!SHGetPathFromIDList(pidlDirectory,szParsingPath);
 }
 
 bool CShellBrowser::SetFilterPattern(TCHAR *szFilterPattern)

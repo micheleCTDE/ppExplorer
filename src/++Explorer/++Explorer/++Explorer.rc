@@ -311,11 +311,12 @@ BEGIN
     PUSHBUTTON      "Change co&lor",IDC_NCR_CHANGE_BG_COLOR,105,42,62,14
     LTEXT           "Filename &pattern:",IDC_STATIC_FILENAMEFILTER,7,63,58,8
     EDITTEXT        IDC_EDIT_FILENAMEPATTERN,68,61,99,14,ES_AUTOHSCROLL
-    GROUPBOX        "Attributes",IDC_STATIC_ATTRIBUTES,8,76,102,33
+    GROUPBOX        "Attributes",IDC_STATIC_ATTRIBUTES,8,76,158,33
     CONTROL         "&Hidden",IDC_CHECK_HIDDEN,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,13,86,38,10
-    CONTROL         "&Read-only",IDC_CHECK_READONLY,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,57,86,49,10
+    CONTROL         "&Read-only",IDC_CHECK_READONLY,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,67,86,49,10
+    CONTROL         "&Virtual",IDC_CHECK_VIRTUAL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,127,86,38,10
     CONTROL         "S&ystem",IDC_CHECK_SYSTEM,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,13,96,39,10
-    CONTROL         "&Directory",IDC_CHECK_DIRECTORY,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,57,96,44,10
+    CONTROL         "&Directory",IDC_CHECK_DIRECTORY,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,67,96,44,10
     DEFPUSHBUTTON   "OK",IDOK,62,114,50,14
     PUSHBUTTON      "Cancel",IDCANCEL,116,114,50,14
 END
@@ -445,11 +446,11 @@ BEGIN
         BOTTOMMARGIN, 133
     END
 
-    IDD_SEARCH, DIALOG
+    IDD_CUSTOMIZECOLORS, DIALOG
     BEGIN
     END
 
-    IDD_CUSTOMIZECOLORS, DIALOG
+    IDD_SEARCH, DIALOG
     BEGIN
     END
 END
@@ -727,7 +728,8 @@ END
 
 STRINGTABLE
 BEGIN
-    IDM_FILE_SAVEDIRECTORYLISTING "Saves a directory listing for the current directory."
+    IDM_FILE_SAVEDIRECTORYLISTING 
+                            "Saves a directory listing for the current directory."
     IDS_OK                  "OK"
     IDS_SORTBY_NAME         "Name"
     IDS_SORTBY_SIZE         "Size"
@@ -735,6 +737,10 @@ BEGIN
     IDS_SORTBY_DATEMODIFIED "Date Modified"
     IDS_SORTBY_TOTALSIZE    "Total Size"
     IDS_SORTBY_FREESPACE    "Free Space"
+END
+
+STRINGTABLE
+BEGIN
     IDS_SORTBY_ATTRIBUTES   "Attributes"
     IDS_SORTBY_TITLE        "Title"
 END
@@ -750,12 +756,24 @@ BEGIN
     IDS_SORTBY_PRINTERSTATUS "Status"
     IDS_SORTBY_PRINTERLOCATION "Location"
     IDS_VERSION             "Version"
+END
+
+STRINGTABLE
+BEGIN
     IDS_FILERENAMEERROR     "The specified file could not be renamed. Please ensure that it is not in use."
     IDS_TOOLBAR_BACK        "Back"
     IDS_TOOLBAR_FORWARD     "Forward"
+END
+
+STRINGTABLE
+BEGIN
     IDS_TOOLBAR_SHOWCOMMANDPROMPT "Show Command Prompt"
     IDS_SEPARATOR           "Separator"
     IDS_TOOLBAR_APPLYFILTER "Apply filter"
+END
+
+STRINGTABLE
+BEGIN
     IDS_TOOLBAR_VIEWS       "Views"
 END
 
@@ -763,6 +781,10 @@ STRINGTABLE
 BEGIN
     IDS_BOOKMARKDLG_NAME    "Name"
     IDS_BOOKMARKDLG_LOCATION "Location"
+END
+
+STRINGTABLE
+BEGIN
     IDS_BOOKMARK_DELETE     "Are you sure you want to delete this bookmark?"
     IDS_APPLICATIONBUTTON_DELETE 
                             "Are you sure you want to delete this application button?"
@@ -770,7 +792,12 @@ BEGIN
     IDS_VIEW_LARGEICONS     "Large Icons"
     IDS_VIEW_MEDIUMICONS    "Medium Icons"
     IDS_VIEW_ICONS          "Icons"
-    IDS_BOOKMARK_DELETE_SELECTITEM "Please select an item to delete in the listview"
+END
+
+STRINGTABLE
+BEGIN
+    IDS_BOOKMARK_DELETE_SELECTITEM 
+                            "Please select an item to delete in the listview"
 END
 
 STRINGTABLE
@@ -781,6 +808,10 @@ BEGIN
     IDS_COLUMN_NAME_SIZE    "Size"
     IDS_COLUMN_NAME_DATEMODIFIED "Date Modified"
     IDS_COLUMN_NAME_ATTRIBUTES "Attributes"
+END
+
+STRINGTABLE
+BEGIN
     IDS_COLUMN_NAME_TOTALSIZE "Total Size"
     IDS_COLUMN_NAME_FREESPACE "Free Space"
     IDS_COLUMN_NAME_FILESYSTEM "File System"
@@ -804,7 +835,15 @@ BEGIN
     IDS_OPTIONSDIALOG_TITLE "Options"
     IDS_GENERAL_DATEMODIFIED "Date Modified"
     IDS_GENERAL_NEW         "Ne&w"
+END
+
+STRINGTABLE
+BEGIN
     IDS_COLUMN_NAME_PRINTERMODEL "Model"
+END
+
+STRINGTABLE
+BEGIN
     IDS_APPLICATIONBUTTON_NEW "New Application Button"
 END
 

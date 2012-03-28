@@ -54,6 +54,8 @@ BOOL CColorRuleDialog::OnInitDialog()
 			CheckDlgButton(m_hDlg,IDC_CHECK_SYSTEM,BST_CHECKED);
 		if (m_pColorRule->dwFilterAttributes & FILE_ATTRIBUTE_DIRECTORY)
 			CheckDlgButton(m_hDlg,IDC_CHECK_DIRECTORY,BST_CHECKED);
+		if (m_pColorRule->dwFilterAttributes & FILE_ATTRIBUTE_VIRTUAL)
+			CheckDlgButton(m_hDlg,IDC_CHECK_VIRTUAL,BST_CHECKED);
 	}
 	else
 	{
@@ -125,6 +127,8 @@ void CColorRuleDialog::OnOk()
 		m_pColorRule->dwFilterAttributes|=FILE_ATTRIBUTE_SYSTEM;
 	if (GetDlgButtonStatus(m_hDlg,IDC_CHECK_DIRECTORY))
 		m_pColorRule->dwFilterAttributes|=FILE_ATTRIBUTE_DIRECTORY;
+	if (GetDlgButtonStatus(m_hDlg,IDC_CHECK_VIRTUAL))
+		m_pColorRule->dwFilterAttributes|=FILE_ATTRIBUTE_VIRTUAL;
 
 	EndDialog(m_hDlg,1);
 }

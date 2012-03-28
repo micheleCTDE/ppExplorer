@@ -309,11 +309,8 @@ int CShellBrowser::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 	HRESULT			hr;
 	int				nItems=0;
 
-	DetermineFolderVirtual(pidlDirectory);
-
-	hr=SHGetDesktopFolder(&pDesktopFolder);
-
-	if (SUCCEEDED(hr))
+	m_bVirtualFolder=IsFolderVirtual(pidlDirectory);
+	if (SUCCEEDED(SHGetDesktopFolder(&pDesktopFolder)))
 	{
 		if (IsDesktop(pidlDirectory))
 			hr=SHGetDesktopFolder(&pShellFolder);
@@ -356,7 +353,8 @@ int CShellBrowser::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 						if (SUCCEEDED(hr))
 						{
 							StrRetToBuf(&str,rgelt,szFileName,MAX_PATH);
-							AddItemInternal(pidlDirectory,rgelt,szFileName,-1,FALSE);
+							int uItemId=SetItemInformation(pidlDirectory,rgelt,szFileName);
+							AddItemInternal(-1,uItemId,FALSE);
 							nItems++;
 						}
 					}
@@ -370,12 +368,6 @@ int CShellBrowser::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 	}
 
 	return nItems;
-}
-
-HRESULT CShellBrowser::AddItemInternal(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName,int iItemIndex,BOOL bPosition)
-{
-	int uItemId=SetItemInformation(pidlDirectory,pidlRelative,szFileName);
-	return AddItemInternal(iItemIndex,uItemId,bPosition);
 }
 
 HRESULT CShellBrowser::AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition)

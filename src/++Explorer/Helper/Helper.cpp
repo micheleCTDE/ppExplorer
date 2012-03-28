@@ -139,31 +139,6 @@ BOOL LocalSystemTimeToFileTime(LPSYSTEMTIME lpLocalTime,LPFILETIME lpFileTime)
 	return SystemTimeToFileTime(&SystemTime,lpFileTime);
 }
 
-BOOL SetProcessTokenPrivilege(DWORD ProcessId,TCHAR *PrivilegeName,BOOL bEnablePrivilege)
-{
-	HANDLE hProcess=OpenProcess(PROCESS_ALL_ACCESS,FALSE,ProcessId);
-	if (!hProcess)
-		return FALSE;
-
-	HANDLE hToken;
-	OpenProcessToken(hProcess,TOKEN_ALL_ACCESS,&hToken);
-	CloseHandle(hProcess);
-	LUID luid;
-	LookupPrivilegeValue(NULL,PrivilegeName,&luid);
-
-	TOKEN_PRIVILEGES tp;
-	tp.PrivilegeCount=1;
-	tp.Privileges[0].Luid=luid;
-	if (bEnablePrivilege)
-		tp.Privileges[0].Attributes=SE_PRIVILEGE_ENABLED;
-	else
-		tp.Privileges[0].Attributes=0;
-
-	BOOL res=AdjustTokenPrivileges(hToken,FALSE,&tp,0,NULL,NULL);
-	CloseHandle(hToken);
-	return res;
-}
-
 bool CompareFileTypes(TCHAR *pszFile1,TCHAR *pszFile2)
 {
 	SHFILEINFO shfi1;
@@ -180,11 +155,7 @@ TCHAR *PrintComma(unsigned long nPrint)
 	LARGE_INTEGER lPrint;
 	lPrint.LowPart=nPrint;
 	lPrint.HighPart=0;
-	return PrintCommaLargeNum(lPrint);
-}
 
-TCHAR *PrintCommaLargeNum(LARGE_INTEGER lPrint)
-{
 	static TCHAR szBuffer[14];
 	TCHAR *p=&szBuffer[SIZEOF_ARRAY(szBuffer)-1];
 	static TCHAR chComma=',';
@@ -196,25 +167,19 @@ TCHAR *PrintCommaLargeNum(LARGE_INTEGER lPrint)
 		StringCchPrintf(szBuffer,SIZEOF_ARRAY(szBuffer),_T("%d"),0);
 		return szBuffer;
 	}
-
 	*p=(TCHAR)'\0';
-
 	while (nTemp!=0)
 	{
 		if (i%3==0 && i!=0)
 			*--p=chComma;
-
 		*--p='0'+(TCHAR)(nTemp % 10);
-
 		nTemp/=10;
-
 		i++;
 	}
-
 	return p;
 }
 
-DWORD BuildFileAttributeString(TCHAR *lpszFileName,TCHAR *Buffer,DWORD BufSize)
+void BuildFileAttributeString(TCHAR *lpszFileName,TCHAR *Buffer,DWORD BufSize)
 {
 	/* FindFirstFile is used instead of GetFileAttributes() or GetFileAttributesEx() because of its behaviour
 	in relation to system files that normally won't have their attributes given (such as the
@@ -224,16 +189,15 @@ DWORD BuildFileAttributeString(TCHAR *lpszFileName,TCHAR *Buffer,DWORD BufSize)
 	if (hFindFile==INVALID_HANDLE_VALUE)
 	{
 		StringCchCopy(Buffer,BufSize,EMPTY_STRING);
-		return 0;
+		return;
 	}
 	BuildFileAttributeStringInternal(wfd.dwFileAttributes,Buffer,BufSize);
 	FindClose(hFindFile);
-	return wfd.dwFileAttributes;
 }
 
 void BuildFileAttributeStringInternal(DWORD dwFileAttributes,TCHAR *szOutput,DWORD cchMax)
 {
-	TCHAR szAttributes[8];
+	TCHAR szAttributes[10];
 	int i=0;
 	szAttributes[i++]=(dwFileAttributes & FILE_ATTRIBUTE_ARCHIVE)		?	_T('A') : _T('-');
 	szAttributes[i++]=(dwFileAttributes & FILE_ATTRIBUTE_HIDDEN)		?	_T('H') : _T('-');
@@ -242,162 +206,9 @@ void BuildFileAttributeStringInternal(DWORD dwFileAttributes,TCHAR *szOutput,DWO
 	szAttributes[i++]=(dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ?	_T('D') : _T('-');
 	szAttributes[i++]=(dwFileAttributes & FILE_ATTRIBUTE_COMPRESSED)? _T('C') : _T('-');
 	szAttributes[i++]=(dwFileAttributes & FILE_ATTRIBUTE_ENCRYPTED) ?	_T('E') : _T('-');
+	szAttributes[i++]=(dwFileAttributes & FILE_ATTRIBUTE_VIRTUAL)   ?	_T('V') : _T('-');
 	szAttributes[i]=_T('\0');
 	StringCchCopy(szOutput,cchMax,szAttributes);
-}
-
-size_t GetFileOwner(TCHAR *szFile,TCHAR *szOwner,DWORD BufSize)
-{
-	size_t ReturnLength=0;
-
-	// The SE_SECURITY_NAME privilege is needed to call GetSecurityInfo on the given file
-	if (!SetProcessTokenPrivilege(GetCurrentProcessId(),SE_SECURITY_NAME,TRUE))
-		return 0;
-
-	HANDLE hFile=CreateFile(szFile,STANDARD_RIGHTS_READ|ACCESS_SYSTEM_SECURITY,FILE_SHARE_READ,NULL,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS,NULL);
-	if (hFile!=INVALID_HANDLE_VALUE)
-	{
-		PSID pSid=(PSID)GlobalAlloc(GMEM_FIXED,sizeof(PSID));
-		PSECURITY_DESCRIPTOR pSecurityDescriptor=(PSECURITY_DESCRIPTOR)GlobalAlloc(GMEM_FIXED,sizeof(PSECURITY_DESCRIPTOR));
-		if (GetSecurityInfo(hFile,SE_FILE_OBJECT,OWNER_SECURITY_INFORMATION,&pSid,NULL,NULL,NULL,&pSecurityDescriptor)!=ERROR_SUCCESS)
-		{
-			CloseHandle(hFile);
-			return 0;
-		}
-		TCHAR szAccountName[512],szDomainName[512];
-		DWORD dwAccountName=SIZEOF_ARRAY(szAccountName);
-		DWORD dwDomainName=SIZEOF_ARRAY(szDomainName);
-		SID_NAME_USE eUse;
-		if (LookupAccountSid(NULL,pSid,szAccountName,&dwAccountName,szDomainName,&dwDomainName,&eUse)==0)
-		{
-			LPTSTR StringSid;
-			if (ConvertSidToStringSid(pSid,&StringSid))
-			{
-				StringCchCopy(szOwner,BufSize,StringSid);
-				LocalFree(StringSid);
-				ReturnLength=lstrlen(StringSid);
-			}
-		}
-		else
-		{
-			StringCchPrintf(szOwner,BufSize,_T("%s\\%s"),szDomainName,szAccountName);
-			ReturnLength=lstrlen(szAccountName);
-		}
-		LocalFree(&pSecurityDescriptor);
-		CloseHandle(hFile);
-	}
-	// Reset the privilege
-	SetProcessTokenPrivilege(GetCurrentProcessId(),SE_SECURITY_NAME,FALSE);
-	return ReturnLength;
-}
-
-int ReadFileProperty(TCHAR *lpszFileName,DWORD dwPropertyType,TCHAR *lpszPropertyBuf,DWORD dwBufLen)
-{
-	HANDLE hFile;
-	TCHAR szCommentStreamName[512];
-	LPCSTR lpszProperty;
-	DWORD dwNumBytesRead;
-	DWORD dwSectionLength;
-	DWORD dwPropertyCount;
-	DWORD dwPropertyId;
-	DWORD dwPropertyOffset=0;
-	DWORD dwPropertyLength;
-	DWORD dwPropertyMarker;
-	DWORD dwSectionOffset;
-	DWORD dwCodepageOffset=0;
-	UINT uCodepage=CP_ACP;
-	BOOL bFound=FALSE;
-	unsigned int i=0;
-
-	StringCchPrintf(szCommentStreamName,SIZEOF_ARRAY(szCommentStreamName),
-	_T("%s:%cSummaryInformation"),lpszFileName,0x5);
-	hFile=CreateFile(szCommentStreamName,GENERIC_READ,FILE_SHARE_READ,NULL,
-	OPEN_EXISTING,NULL,NULL);
-
-	if (hFile==INVALID_HANDLE_VALUE)
-		return -1;
-
-	/* Constant offset. */
-	SetFilePointer(hFile,0x2C,0,FILE_CURRENT);
-
-	ReadFile(hFile,(LPBYTE)&dwSectionOffset,sizeof(dwSectionOffset),&dwNumBytesRead,NULL);
-
-	/* The section offset is from the start of the stream. */
-	SetFilePointer(hFile,dwSectionOffset,0,FILE_BEGIN);
-
-	/* Since this is the only section, the section length gives the length from the
-	start of the section to the end of the stream. The property count gives the
-	number of properties associated with this file (author, comments, etc). */
-	ReadFile(hFile,(LPBYTE)&dwSectionLength,sizeof(DWORD),&dwNumBytesRead,NULL);
-	ReadFile(hFile,(LPBYTE)&dwPropertyCount,sizeof(DWORD),&dwNumBytesRead,NULL);
-
-	for (i=0; i<dwPropertyCount; i++)
-	{
-		ReadFile(hFile,(LPBYTE)&dwPropertyId,sizeof(dwPropertyId),&dwNumBytesRead,NULL);
-
-		if (dwPropertyId==1)
-		{
-			/* Property id 1 is the codepage that any string properties are encoded in.
-			If present, it occurs before the strings to which it refers. */
-			ReadFile(hFile,(LPBYTE)&dwCodepageOffset,sizeof(dwCodepageOffset),&dwNumBytesRead,NULL);
-		}
-		else if (dwPropertyId==dwPropertyType)
-		{
-			bFound=TRUE;
-
-			/* The offset is from the start of this section. */
-			ReadFile(hFile,(LPBYTE)&dwPropertyOffset,sizeof(dwPropertyOffset),&dwNumBytesRead,NULL);
-		}
-		else
-		{
-			/* Skip past the offset. */
-			SetFilePointer(hFile,0x04,0,FILE_CURRENT);
-		}
-	}
-
-	if (!bFound)
-	{
-		CloseHandle(hFile);
-		return -1;
-	}
-
-	if (dwCodepageOffset)
-	{
-		SetFilePointer(hFile,dwSectionOffset+dwCodepageOffset+4,0,FILE_BEGIN);
-		ReadFile(hFile,(LPBYTE)&uCodepage,sizeof(uCodepage),&dwNumBytesRead,NULL);
-	}
-
-	/* Property offsets are given from the start of the section. */
-	SetFilePointer(hFile,dwSectionOffset+dwPropertyOffset,0,FILE_BEGIN);
-
-	/* Read the property marker. If this is not equal to 0x1E, then this is not a valid property
-	(1E indicates a NULL terminated string prepended by dword string length). */
-	ReadFile(hFile,(LPBYTE)&dwPropertyMarker,sizeof(dwPropertyMarker),&dwNumBytesRead,NULL);
-
-	/* Read the length of the property (if the property is a string, this length includes the
-	NULL byte). */
-	ReadFile(hFile,(LPBYTE)&dwPropertyLength,sizeof(dwPropertyLength),&dwNumBytesRead,NULL);
-
-	lpszProperty=(LPCSTR)malloc(dwPropertyLength);
-
-	/* Read out the property of interest. */
-	ReadFile(hFile,(LPBYTE)lpszProperty,dwPropertyLength,&dwNumBytesRead,NULL);
-	
-	if (dwNumBytesRead!=dwPropertyLength)
-	{
-		/* This stream is not valid, and has probably been altered or damaged. */
-		CloseHandle(hFile);
-		return -1;
-	}
-
-	// Convert the property string from its current codepage to UTF-16, as expected by our caller
-	MultiByteToWideChar(uCodepage,MB_PRECOMPOSED,lpszProperty,dwPropertyLength,lpszPropertyBuf,dwBufLen);
-	dwPropertyLength=lstrlen(lpszPropertyBuf)+1;
-
-	free((LPVOID)lpszProperty);
-	CloseHandle(hFile);
-
-	return dwPropertyLength;
 }
 
 BOOL GetFileNameFromUser(HWND hwnd,TCHAR *FullFileName,TCHAR *InitialDirectory)

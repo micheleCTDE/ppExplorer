@@ -45,17 +45,14 @@ DWORD			DetermineCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,BOOL 
 /* File helpers. */
 BOOL			GetRealFileSize(const std::wstring &strFilename,PLARGE_INTEGER lpRealFileSize);
 bool			CompareFileTypes(TCHAR *pszFile1,TCHAR *pszFile2);
-DWORD			BuildFileAttributeString(TCHAR *lpszFileName,TCHAR *Buffer,DWORD BufSize);
+void			BuildFileAttributeString(TCHAR *lpszFileName,TCHAR *Buffer,DWORD BufSize);
 void			BuildFileAttributeStringInternal(DWORD dwFileAttributes,TCHAR *szOutput,DWORD cchMax);
-size_t		GetFileOwner(TCHAR *szFile,TCHAR *szOwner,DWORD BufSize);
-int				ReadFileProperty(TCHAR *lpszFileName,DWORD dwPropertyId,TCHAR *lpszPropertyBuf,DWORD dwBufLen);
 HRESULT		GetItemAttributes(TCHAR *szItemParsingPath,SFGAOF *pItemAttributes);
 HRESULT		GetItemAttributes(LPCITEMIDLIST pidl,SFGAOF *pItemAttributes);
 BOOL			ExecuteFileAction(HWND hwnd,TCHAR *szVerb,TCHAR *szParameters,TCHAR *szStartDirectory,LPCITEMIDLIST pidl);
 BOOL			LocalSystemTimeToFileTime(LPSYSTEMTIME lpLocalTime,LPFILETIME lpFileTime);
 BOOL			FileTimeToLocalSystemTime(LPFILETIME lpFileTime,LPSYSTEMTIME lpLocalTime);
 int				GetDefaultIcon(int iIconType);
-HRESULT		GetFileInfoTip(HWND hwnd,LPCITEMIDLIST pidlDirectory,LPCITEMIDLIST *pridl,TCHAR *szInfoTip,UINT cchMax);
 BOOL			GetFileNameFromUser(HWND hwnd,TCHAR *FullFileName,TCHAR *InitialDirectory);
 TCHAR*    DecodePrinterStatus(DWORD dwStatus);
 DWORD			GetCurrentProcessImageName(TCHAR *szImageName,DWORD nSize);
@@ -66,9 +63,7 @@ void			RemoveAsDefaultFileManagerFileSystem();
 void			FormatSizeString(ULARGE_INTEGER lFileSize,TCHAR *pszFileSize,size_t cchBuf);
 bool			CreateFileTimeString(FILETIME *FileTime,TCHAR *Buffer,int iBufSize);
 void			StartCommandPrompt(TCHAR *Directory);
-BOOL			SetProcessTokenPrivilege(DWORD ProcessId,TCHAR *PrivilegeName,BOOL bEnablePrivilege);
 TCHAR*		PrintComma(unsigned long nPrint);
-TCHAR*		PrintCommaLargeNum(LARGE_INTEGER lPrint);
 bool			CheckWildcardMatch(const TCHAR *szWildcard,const TCHAR *szString,const bool bCaseSensitive, const bool bStarPattern);
 bool			CheckWildcardMatchInternal(const TCHAR *szWildcard,const TCHAR *szString,const bool bCaseSensitive, const bool bStarPattern);
 void			ReplaceCharacters(TCHAR *str,char ch,char replacement);

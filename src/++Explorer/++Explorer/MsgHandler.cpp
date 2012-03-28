@@ -1098,35 +1098,18 @@ LRESULT Explorerplusplus::OnCustomDraw(LPARAM lParam)
 				}
 
 				DWORD dwAttributes=m_pActiveShellBrowser->QueryFileAttributes((int)(pnmcd->dwItemSpec));
-
 				TCHAR szFileName[MAX_PATH];
-				m_pActiveShellBrowser->QueryFullItemName(static_cast<int>(pnmcd->dwItemSpec),szFileName);
+				m_pActiveShellBrowser->QueryFullItemName((int)(pnmcd->dwItemSpec),szFileName);
 				PathStripPath(szFileName);
 
-				/* Loop through each filter. Decide whether to change the font of the
-				current item based on its filename and/or attributes. */
-				for each(auto ColorRule in m_ColorRuleList)
+				for each (auto ColorRule in m_ColorRuleList)
 				{
 					bool bMatchFileName=false;
-					bool bMatchAttributes=false;
-
-					// Only match against the filename if it's not empty
-					if (ColorRule.strFilterPattern.size()>0)
-					{
-						if (CheckWildcardMatch(ColorRule.strFilterPattern.c_str(),szFileName,false,false))
-							bMatchFileName=true;
-					}
-					else
+					if (!ColorRule.strFilterPattern.size() || CheckWildcardMatch(ColorRule.strFilterPattern.c_str(),szFileName,false,false))
 						bMatchFileName=true;
-
-					if (ColorRule.dwFilterAttributes!=0)
-					{
-						if (ColorRule.dwFilterAttributes & dwAttributes)
-							bMatchAttributes=true;
-					}
-					else
+					bool bMatchAttributes=false;
+					if (!ColorRule.dwFilterAttributes || (ColorRule.dwFilterAttributes & dwAttributes))
 						bMatchAttributes=true;
-
 					if (bMatchFileName && bMatchAttributes)
 					{
 						pnmlvcd->clrText=ColorRule.fgColor;

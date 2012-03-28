@@ -339,10 +339,8 @@ BOOL IsDirectoryRoot(TCHAR *Path)
 
 int GetDefaultIcon(int iIconType)
 {
-	SHFILEINFO shfi;
 	DWORD dwFileAttributes;
-
-	switch(iIconType)
+	switch (iIconType)
 	{
 		case DEFAULT_ICON_FOLDER:
 			dwFileAttributes=FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_NORMAL;
@@ -356,73 +354,9 @@ int GetDefaultIcon(int iIconType)
 			dwFileAttributes=FILE_ATTRIBUTE_NORMAL;
 			break;
 	}
-
-	/* Under unicode, the filename argument cannot be NULL,
-	as it is not a valid unicode character. */
-	SHGetFileInfo(_T("dummy"),dwFileAttributes,&shfi,
-	sizeof(SHFILEINFO),SHGFI_SYSICONINDEX | SHGFI_USEFILEATTRIBUTES);
-
+	SHFILEINFO shfi;
+	SHGetFileInfo(_T("dummy"),dwFileAttributes,&shfi,sizeof(SHFILEINFO),SHGFI_SYSICONINDEX | SHGFI_USEFILEATTRIBUTES);
 	return shfi.iIcon;
-}
-
-HRESULT GetFileInfoTip(HWND hwnd,LPCITEMIDLIST pidlDirectory,LPCITEMIDLIST *pridl,
-TCHAR *szInfoTip,UINT cchMax)
-{
-	if (pidlDirectory==NULL ||
-		pridl==NULL ||
-		szInfoTip==NULL ||
-		cchMax==0)
-	{
-		return E_FAIL;
-	}
-
-	IShellFolder *pDesktopFolder=NULL;
-	IShellFolder *pShellFolder=NULL;
-	IQueryInfo *pQueryInfo=NULL;
-	LPWSTR ppwszTip=NULL;
-	HRESULT hr;
-
-	hr=SHGetDesktopFolder(&pDesktopFolder);
-
-	if (SUCCEEDED(hr))
-	{
-		if (IsDesktop(pidlDirectory))
-			hr=SHGetDesktopFolder(&pShellFolder);
-		else
-			hr=pDesktopFolder->BindToObject(pidlDirectory,NULL,IID_IShellFolder,(void **)&pShellFolder);
-
-		if (SUCCEEDED(hr))
-		{
-			hr=pShellFolder->GetUIObjectOf(hwnd,1,pridl,
-			IID_IQueryInfo,0,(void **)&pQueryInfo);
-
-			if (SUCCEEDED(hr))
-			{
-				hr=pQueryInfo->GetInfoTip(QITIPF_USESLOWTIP,&ppwszTip);
-
-				if (SUCCEEDED(hr) && ppwszTip)
-				{
-					StringCchCopy(szInfoTip,cchMax,ppwszTip);
-					CoTaskMemFree((LPVOID)ppwszTip);
-				}
-				else
-				{
-					/* On Windows XP, seem to be able to disable folder infotips...
-					If this is done, hr will return success, but ppwszTip will be
-					NULL. Just copy in the empty string, which will cause nothing to be shown. */
-					StringCchCopy(szInfoTip,cchMax,EMPTY_STRING);
-				}
-
-				pQueryInfo->Release();
-			}
-
-			pShellFolder->Release();
-		}
-
-		pDesktopFolder->Release();
-	}
-
-	return hr;
 }
 
 bool GetCsidlFolderName(UINT csidl,TCHAR *szFolderName,DWORD uParsingFlags)

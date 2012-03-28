@@ -288,7 +288,7 @@ public:
 	void				RemoveDrive(TCHAR *szDrive);
 	void				UpdateDriveIcon(TCHAR *szDrive);
 	
-	// Inline functions
+	// Inline public functions
 	inline LPITEMIDLIST	QueryCurrentDirectoryIdl(void);
 	inline void	DragStopped(void);
 	inline UINT	QueryCurrentDirectory(int BufferSize,TCHAR *Buffer);
@@ -317,9 +317,7 @@ public:
 
 private:
 
-	void				InitializeItemMap(int iStart,int iEnd);
 	int					GenerateUniqueItemId(void);
-	void				DetermineFolderVirtual(LPITEMIDLIST pidlDirectory);
 	void				VerifySortMode(void);
 	void				AllocateInitialItemMemory(void);
 
@@ -328,7 +326,6 @@ private:
 	int					BrowseVirtualFolder(LPITEMIDLIST pidlDirectory);
 	HRESULT			ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,BOOL *bWriteHistory);
 	void				InsertAwaitingItems();
-	HRESULT			AddItemInternal(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName,int iItemIndex,BOOL bPosition);
 	HRESULT			AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition);
 	int					SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName);
 	void				ResetFolderMemoryAllocations(void);
@@ -350,7 +347,6 @@ private:
 	void				SetFileSystemColumnData(int iItem,int iColumn);
 	int					SetDateModifiedColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetAttributeColumnData(HWND hListView,int iItem,int iColumn);
-	int					SetSummaryColumnData(HWND hListView,int iItem,int iColumn,DWORD dwPropertyType);
 	void				SetNumPrinterDocumentsColumnData(int iItem,int iColumn);
 	void				SetPrinterStatusColumnData(int iItem,int iColumn);
 	void				SetPrinterCommentsColumnData(int iItem,int iColumn);
@@ -395,11 +391,16 @@ private:
 	void				PositionDroppedItems(void);
 	void				OnDropFile(const std::list<std::wstring> &PastedFileList,POINT *ppt);
 
-	/* Miscellaneous. */
+	// Miscellaneous
 	int					LocateFileItemInternalIndex(const TCHAR *szFileName);
-	HRESULT			RetrieveItemInfoTip(int iItem,TCHAR *szInfoTip,size_t cchMax);
 	void				ApplyHeaderSortArrow(void);
 
+	// Inline private functions
+	inline void	InitializeItemMap(int iStart,int iEnd);
+	inline bool	IsFolderVirtual(LPITEMIDLIST pidlDirectory);
+
+
+	// Internal state
 	int					m_iRefCount;
 	HWND				m_hListView;
 	HWND				m_hOwner;
@@ -413,7 +414,6 @@ private:
 
 	HANDLE				m_hThread;
 
-	/* Internal state. */
 	LPITEMIDLIST	m_pidlDirectory;
 	HINSTANCE		m_hResourceModule;
 	HANDLE			m_hIconEvent;
@@ -505,6 +505,18 @@ inline UINT CShellBrowser::QueryCurrentDirectory(int BufferSize,TCHAR *Buffer)
 {
 	StringCchCopy(Buffer,BufferSize,m_CurDir);
 	return lstrlen(m_CurDir);
+}
+
+inline void CShellBrowser::InitializeItemMap(int iStart,int iEnd)
+{
+	memset(&m_pItemMap[iStart],0,(iEnd-iStart+1)*sizeof(m_pItemMap[0]));
+	m_iCachedPosition=0;
+}
+
+inline bool CShellBrowser::IsFolderVirtual(LPITEMIDLIST pidlDirectory)
+{
+	TCHAR szParsingPath[MAX_PATH];
+	return (!SHGetPathFromIDList(pidlDirectory,szParsingPath));
 }
 
 #endif

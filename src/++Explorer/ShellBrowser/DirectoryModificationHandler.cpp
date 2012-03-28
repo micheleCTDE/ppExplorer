@@ -256,7 +256,6 @@ void CShellBrowser::ModifyItemInternal(TCHAR *FileName)
 		/* The item doesn't exist in the listview. Search through the list of items waiting 
 		to be inserted */
 		std::list<AwaitingAdd_t>::iterator itr;
-
 		for (itr=m_AwaitingAddList.begin(); itr!=m_AwaitingAddList.end(); itr++)
 		{
 			if (lstrcmp(m_pwfdFiles[itr->iItemInternal].cFileName,FileName)==0)
@@ -298,8 +297,7 @@ void CShellBrowser::ModifyItemInternal(TCHAR *FileName)
 	if (iItemInternal!=-1)
 	{
 		/* Is this item a folder? */
-		bFolder=(m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ==
-			FILE_ATTRIBUTE_DIRECTORY;
+		bFolder=(m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
 
 		ulFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
 		ulFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
