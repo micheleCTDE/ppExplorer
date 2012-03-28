@@ -35,10 +35,6 @@ UINT Explorerplusplus::GetArrangeMenuItemStringIndex(UINT uItemId)
 		return IDS_SORTBY_ATTRIBUTES;
 		break;
 
-	case IDM_SORTBY_SHORTNAME:
-		return IDS_SORTBY_SHORTNAME;
-		break;
-
 	case IDM_SORTBY_VIRTUALCOMMENTS:
 		return IDS_SORTBY_COMMENT;
 		break;
@@ -125,10 +121,6 @@ int Explorerplusplus::DetermineSortModeMenuId(int SortMode)
 
 		case FSM_ATTRIBUTES:
 			return IDM_SORTBY_ATTRIBUTES;
-			break;
-
-		case FSM_SHORTNAME:
-			return IDM_SORTBY_SHORTNAME;
 			break;
 
 		case FSM_VIRTUALCOMMENTS:

@@ -847,8 +847,7 @@ void Explorerplusplus::SetDefaultRealFolderColumns(std::list<Column_t> &Columns)
 												 {CM_TYPE,TRUE,DEFAULT_COLUMN_WIDTH},
 												 {CM_SIZE,TRUE,DEFAULT_COLUMN_WIDTH},
 												 {CM_DATEMODIFIED,TRUE,DEFAULT_COLUMN_WIDTH},
-												 {CM_ATTRIBUTES,FALSE,DEFAULT_COLUMN_WIDTH},
-												 {CM_SHORTNAME,FALSE,DEFAULT_COLUMN_WIDTH}};
+												 {CM_ATTRIBUTES,FALSE,DEFAULT_COLUMN_WIDTH}};
 	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
 }
 

@@ -87,7 +87,6 @@ enum ColumnsNames
 	CM_TYPE									=3,
 	CM_DATEMODIFIED					=4,
 	CM_ATTRIBUTES						=5,
-	CM_SHORTNAME						=6,   //8.3 name
 	CM_TOTALSIZE						=8,
 	CM_FREESPACE						=9,
 	CM_FILESYSTEM						=10,
@@ -106,7 +105,6 @@ enum SORT_MODES
 	FSM_TYPE								 =3,
 	FSM_DATEMODIFIED				 =4,
 	FSM_ATTRIBUTES					 =5,
-	FSM_SHORTNAME						 =6,
 	FSM_TOTALSIZE						 =8,
 	FSM_FREESPACE						 =9,
 	FSM_FILESYSTEM					 =10,
@@ -269,7 +267,6 @@ public:
 	int  SortByType(LPARAM lParam1,LPARAM lParam2);
 	int  SortByDateModified(LPARAM lParam1,LPARAM lParam2);
 	int  SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL bTotalSize);
-	int  SortByShortName(LPARAM lParam1,LPARAM lParam2);
 	int  SortByVirtualType(LPARAM lParam1,LPARAM lParam2);
 
 	/* Filtering support. */
@@ -353,7 +350,6 @@ private:
 	void				SetFileSystemColumnData(int iItem,int iColumn);
 	int					SetDateModifiedColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetAttributeColumnData(HWND hListView,int iItem,int iColumn);
-	int					SetShortNameColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetSummaryColumnData(HWND hListView,int iItem,int iColumn,DWORD dwPropertyType);
 	void				SetNumPrinterDocumentsColumnData(int iItem,int iColumn);
 	void				SetPrinterStatusColumnData(int iItem,int iColumn);

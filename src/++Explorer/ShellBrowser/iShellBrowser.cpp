@@ -532,7 +532,6 @@ int CShellBrowser::LocateFileItemInternalIndex(const TCHAR *szFileName)
 		lvItem.iItem=i;
 		lvItem.iSubItem=0;
 		ListView_GetItem(m_hListView,&lvItem);
-
 		if ((lstrcmp(m_pwfdFiles[(int)lvItem.lParam].cFileName,szFileName)==0) ||
 			  (lstrcmp(m_pwfdFiles[(int)lvItem.lParam].cAlternateFileName,szFileName)==0))
 			return (int)lvItem.lParam;
@@ -1110,10 +1109,6 @@ int CShellBrowser::SortItems(LPARAM lParam1,LPARAM lParam2)
 
 		case FSM_FREESPACE:
 			iSort=SortByTotalSize(lParam1,lParam2,FALSE);
-		break;
-
-		case FSM_SHORTNAME:
-			iSort=SortByShortName(lParam1,lParam2);
 		break;
 
 		case FSM_VIRTUALTYPE:

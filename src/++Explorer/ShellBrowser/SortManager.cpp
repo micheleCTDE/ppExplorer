@@ -140,32 +140,6 @@ int CShellBrowser::SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL bTotalSize
 	return ReturnValue;
 }
 
-int CShellBrowser::SortByShortName(LPARAM lParam1,LPARAM lParam2)
-{
-	WIN32_FIND_DATA	*File1=&m_pwfdFiles[(int)lParam1];
-	WIN32_FIND_DATA	*File2=&m_pwfdFiles[(int)lParam2];
-	BOOL IsFolder1=(File1->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
-	BOOL IsFolder2=(File2->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
-	if (IsFolder1 && !IsFolder2)
-		return -1;
-	if (IsFolder2 && !IsFolder1)
-		return 1;
-	TCHAR *pszAltFileName1;
-	if (m_pwfdFiles[lParam1].cAlternateFileName[0])
-		pszAltFileName1=m_pwfdFiles[lParam1].cAlternateFileName;
-	else
-		pszAltFileName1=File1->cFileName;
-	TCHAR *pszAltFileName2;
-	if (m_pwfdFiles[lParam2].cAlternateFileName[0])
-		pszAltFileName2=m_pwfdFiles[lParam2].cAlternateFileName;
-	else
-		pszAltFileName2=File2->cFileName;
-	int ReturnValue=lstrcmp(pszAltFileName1,pszAltFileName2);
-	if (!m_bSortAscending)
-		ReturnValue=-ReturnValue;		
-	return ReturnValue;
-}
-
 int CShellBrowser::SortByVirtualType(LPARAM lParam1,LPARAM lParam2)
 {
 	STRRET str;

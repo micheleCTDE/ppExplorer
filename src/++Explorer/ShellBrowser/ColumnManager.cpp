@@ -25,9 +25,6 @@ void CShellBrowser::SetColumnData(int ColumnId,int iItem,int iColumnIndex)
 		case CM_ATTRIBUTES:
 			SetAttributeColumnData(m_hListView,iItem,iColumnIndex);
 			break;
-		case CM_SHORTNAME:
-			SetShortNameColumnData(m_hListView,iItem,iColumnIndex);
-			break;
 		case CM_VIRTUALTYPE:
 			SetVirtualTypeColumnData(iItem,iColumnIndex);
 			break;
@@ -384,31 +381,6 @@ int CShellBrowser::SetAttributeColumnData(HWND hListView,int iItem,int iColumn)
 		BuildFileAttributeString(FullFileName,lpszAttributes,SIZEOF_ARRAY(lpszAttributes));
 		ListView_SetItemText(m_hListView,iItem,iColumn,lpszAttributes);
 	}
-	return m_nTotalItems;
-}
-
-int CShellBrowser::SetShortNameColumnData(HWND hListView,int iItem,int iColumn)
-{
-	LVITEM File;
-	BOOL bItem;
-
-	File.mask=LVIF_PARAM;
-	File.iItem=iItem;
-	File.iSubItem=0;
-	bItem=ListView_GetItem(hListView,&File);
-
-	if (bItem)
-	{
-		if (lstrlen(m_pwfdFiles[(int)File.lParam].cAlternateFileName)>0)
-		{
-			ListView_SetItemText(m_hListView,iItem,iColumn,m_pwfdFiles[(int)File.lParam].cAlternateFileName);
-		}
-		else
-		{
-			ListView_SetItemText(m_hListView,iItem,iColumn,m_pwfdFiles[(int)File.lParam].cFileName);
-		}
-	}
-
 	return m_nTotalItems;
 }
 
