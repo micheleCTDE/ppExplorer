@@ -26,7 +26,7 @@
 #define IDR_BOOKMARK_MENU               212
 #define IDD_EDITAPPLICATIONBUTTON       216
 #define IDR_APPLICATIONTOOLBAR_MENU     217
-#define IDD_NEWCOLORRULE                220
+#define IDD_COLORRULE                220
 #define IDD_SEARCH                      224
 #define IDR_APPTB_MORE_MENU             226
 #define IDD_CUSTOMIZECOLORS             228

@@ -36,7 +36,7 @@ BOOL CCustomizeColorsDialog::OnInitDialog()
 	HBITMAP hBitmap=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(himl,hBitmap,NULL);
 	m_hDialogIcon=ImageList_GetIcon(himl,SHELLIMAGES_CUSTOMIZECOLORS,ILD_NORMAL);
-	SetClassLongPtr(m_hDlg,GCLP_HICONSM,reinterpret_cast<LONG_PTR>(m_hDialogIcon));
+	SetClassLongPtr(m_hDlg,GCLP_HICONSM,(LONG_PTR)(m_hDialogIcon));
 	DeleteObject(hBitmap);
 	ImageList_Destroy(himl);
 
@@ -66,7 +66,6 @@ BOOL CCustomizeColorsDialog::OnInitDialog()
 
 	AddResizableControl(CResizableControl(IDC_LISTVIEW_COLORRULES,RBIT_RESIZE|RBIT_RX|RBIT_RY));
 	AddResizableControl(CResizableControl(IDOK,RBIT_MOVE|RBIT_MX|RBIT_MY));
-	AddResizableControl(CResizableControl(IDCANCEL,RBIT_MOVE|RBIT_MX|RBIT_MY));
 	AddResizableControl(CResizableControl(IDC_GRIPPER,RBIT_MOVE|RBIT_MX|RBIT_MY));
 	RestoreDialogPosition(m_hDlg,true);
 	return 0;
@@ -117,7 +116,6 @@ BOOL CCustomizeColorsDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 
 		case IDOK:
 			EndDialog(m_hDlg,0);
-			EndDialog(m_hDlg,0);
 		break;
 	}
 	return 0;
@@ -154,7 +152,7 @@ void CCustomizeColorsDialog::OnNew()
 {
 	HWND hListView=GetDlgItem(m_hDlg,IDC_LISTVIEW_COLORRULES);
 	ColorRule_t ColorRule;
-	INT_PTR iRet=CColorRuleDialog::GetClassInstance(m_hInstance,IDD_NEWCOLORRULE,m_hDlg,&ColorRule,FALSE).ShowModalDialog();
+	INT_PTR iRet=CColorRuleDialog::GetClassInstance(m_hInstance,IDD_COLORRULE,m_hDlg,&ColorRule,FALSE).ShowModalDialog();
 	if (iRet==1)
 	{
 		m_pColorRuleList->push_back(ColorRule);
@@ -175,7 +173,7 @@ void CCustomizeColorsDialog::OnEdit()
 
 void CCustomizeColorsDialog::EditColorRule(int iSelected)
 {
-	INT_PTR iRet=CColorRuleDialog::GetClassInstance(m_hInstance,IDD_NEWCOLORRULE,m_hDlg,&(*m_pColorRuleList)[iSelected],TRUE).ShowModalDialog();
+	INT_PTR iRet=CColorRuleDialog::GetClassInstance(m_hInstance,IDD_COLORRULE,m_hDlg,&(*m_pColorRuleList)[iSelected],TRUE).ShowModalDialog();
 	if (iRet==1)
 	{
 		HWND hListView=GetDlgItem(m_hDlg,IDC_LISTVIEW_COLORRULES);
@@ -183,7 +181,7 @@ void CCustomizeColorsDialog::EditColorRule(int iSelected)
 		ListView_SetItemText(hListView,iSelected,1,(TCHAR*)((*m_pColorRuleList)[iSelected].strFilterPattern.c_str()));
 		TCHAR szTemp[512];
 		BuildFileAttributeStringInternal((*m_pColorRuleList)[iSelected].dwFilterAttributes,szTemp,SIZEOF_ARRAY(szTemp));
-		ListView_SetItemText(hListView,iSelected,2,(TCHAR*)((*m_pColorRuleList)[iSelected].dwFilterAttributes,szTemp,SIZEOF_ARRAY(szTemp)));
+		ListView_SetItemText(hListView,iSelected,2,szTemp);
 	}
 }
 
