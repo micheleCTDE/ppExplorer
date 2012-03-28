@@ -246,34 +246,41 @@ void CMyTreeView::AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName)
 					// Only insert the item if the parent node is expanded
 					if (tvItem.state & TVIS_EXPANDED)
 					{
-						int iItemId=GenerateUniqueItemId();
-						m_pItemInfo[iItemId].pidl=ILClone(pidlComplete);
-						m_pItemInfo[iItemId].pridl=ILClone(pidlRelative);
-
 						TCHAR szDisplayName[MAX_PATH];
 						if (PathIsRoot(szFullFileName) && !PathIsUNC(szFullFileName))
 							StringCchPrintf(szDisplayName,SIZEOF_ARRAY(szDisplayName),_T("%.2s"),szFullFileName);
 						else
 							GetDisplayName(szFullFileName,szDisplayName,SHGDN_NORMAL);
-
-						tvItem.mask=TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM|TVIF_CHILDREN;
-						tvItem.pszText=szDisplayName;
-						tvItem.iImage=shfi.iIcon;
-						tvItem.iSelectedImage=shfi.iIcon;
-						tvItem.lParam=(LPARAM)iItemId;
-						// If we copy or drop an item which has subfolders
-						int nChildren=0;
-						if (Attributes & SFGAO_HASSUBFOLDER)
-							nChildren=1;
-						tvItem.cChildren=nChildren;
-						if (hParent)
+						// Hides "$RECYCLE.BIN" and "System Volume Information" folder
+						bool bSkipItem=false;
+						if (lstrcmpi(szDisplayName,_T("$RECYCLE.BIN"))==0 || lstrcmpi(szDisplayName,_T("RECYCLER"))==0 || lstrcmpi(szDisplayName,_T("RECYCLE BIN"))==0)
+							bSkipItem=true;
+						if (lstrcmpi(szDisplayName,_T("System Volume Information"))==0)
+							bSkipItem=true;
+						if (!bSkipItem)
 						{
-							TVINSERTSTRUCT tvis;
-							tvis.hParent=hParent;
-							tvis.hInsertAfter=TVI_FIRST;
-							tvis.itemex=tvItem;
-							TreeView_InsertItem(m_hTreeView,&tvis);
-							SortChildren(hParent);	// Sort treeview items after adding the item
+							int iItemId=GenerateUniqueItemId();
+							m_pItemInfo[iItemId].pidl=ILClone(pidlComplete);
+							m_pItemInfo[iItemId].pridl=ILClone(pidlRelative);
+							tvItem.mask=TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM|TVIF_CHILDREN;
+							tvItem.pszText=szDisplayName;
+							tvItem.iImage=shfi.iIcon;
+							tvItem.iSelectedImage=shfi.iIcon;
+							tvItem.lParam=(LPARAM)iItemId;
+							// If we copy or drop an item which has subfolders
+							int nChildren=0;
+							if (Attributes & SFGAO_HASSUBFOLDER)
+								nChildren=1;
+							tvItem.cChildren=nChildren;
+							if (hParent)
+							{
+								TVINSERTSTRUCT tvis;
+								tvis.hParent=hParent;
+								tvis.hInsertAfter=TVI_FIRST;
+								tvis.itemex=tvItem;
+								TreeView_InsertItem(m_hTreeView,&tvis);
+								SortChildren(hParent);	// Sort treeview items after adding the item
+							}
 						}
 					}
 				}
