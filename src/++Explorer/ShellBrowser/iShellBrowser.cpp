@@ -369,59 +369,40 @@ void CShellBrowser::DeleteTileViewColumns(void)
 
 void CShellBrowser::SetTileViewInfo(void)
 {
-	LVITEM lvItem;
-	BOOL bRes;
-	int nItems;
-	int i=0;
-
-	nItems=ListView_GetItemCount(m_hListView);
-
-	for (i=0; i<nItems; i++)
+	int nItems=ListView_GetItemCount(m_hListView);
+	for (int i=0; i<nItems; i++)
 	{
+		LVITEM lvItem;
 		lvItem.mask=LVIF_PARAM;
 		lvItem.iItem=i;
 		lvItem.iSubItem=0;
-		bRes=ListView_GetItem(m_hListView,&lvItem);
-
-		if (bRes)
-		{
+		if (ListView_GetItem(m_hListView,&lvItem))
 			SetTileViewItemInfo(i,(int)lvItem.lParam);
-		}
 	}
 }
 
 /* TODO: Make this function configurable. */
 void CShellBrowser::SetTileViewItemInfo(int iItem,int iItemInternal)
 {
-	SHFILEINFO shfi;
-	LVTILEINFO lvti;
 	UINT uColumns[2]={1,2};
-	TCHAR FullFileName[MAX_PATH];
-
+	LVTILEINFO lvti;
 	lvti.cbSize=sizeof(lvti);
 	lvti.iItem=iItem;
 	lvti.cColumns=2;
 	lvti.puColumns=uColumns;
 	ListView_SetTileInfo(m_hListView,&lvti);
-
+	TCHAR FullFileName[MAX_PATH];
 	QueryFullItemName(iItem,FullFileName);
-
-	SHGetFileInfo(FullFileName,0,
-		&shfi,sizeof(SHFILEINFO),SHGFI_TYPENAME);
-
+	SHFILEINFO shfi;
+	SHGetFileInfo(FullFileName,0,&shfi,sizeof(SHFILEINFO),SHGFI_TYPENAME);
 	ListView_SetItemText(m_hListView,iItem,1,shfi.szTypeName);
-
-	if ((m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) !=
-		FILE_ATTRIBUTE_DIRECTORY)
+	if (!(m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
 	{
-		TCHAR			lpszFileSize[32];
-		ULARGE_INTEGER	lFileSize;
-
+		ULARGE_INTEGER lFileSize;
 		lFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
 		lFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
-
+		TCHAR lpszFileSize[32];
 		FormatSizeString(lFileSize,lpszFileSize,SIZEOF_ARRAY(lpszFileSize));
-
 		ListView_SetItemText(m_hListView,iItem,2,lpszFileSize);
 	}
 }

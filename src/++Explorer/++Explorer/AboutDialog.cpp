@@ -34,9 +34,9 @@ BOOL CAboutDialog::OnInitDialog()
 
 	TCHAR szBuild[64];
 #ifdef WIN64
-	StringCchCopy(szBuild,SIZEOF_ARRAY(szBuild),_T(" 64-bit Unicode build"));
+	StringCchCopy(szBuild,SIZEOF_ARRAY(szBuild),_T("64-bit Unicode build"));
 #else
-	StringCchCopy(szBuild,SIZEOF_ARRAY(szBuild),_T(" 32-bit Unicode build"));
+	StringCchCopy(szBuild,SIZEOF_ARRAY(szBuild),_T("32-bit Unicode build"));
 #endif
 
 	TCHAR szVersion[64], szBuildTime[64];

@@ -91,9 +91,7 @@ void CShellBrowser::InsertAwaitingItems()
 			SendMessage(m_hOwner,WM_USER_FILTERINGAPPLIED,m_ID,TRUE);
 		else
 			SendMessage(m_hOwner,WM_USER_FOLDEREMPTY,m_ID,TRUE);
-
 		m_nTotalItems=0;
-
 		return;
 	}
 	else if (!m_bApplyFilter)
@@ -123,32 +121,20 @@ void CShellBrowser::InsertAwaitingItems()
 			if (itr->bPosition && m_ViewMode!=VM_DETAILS)
 			{
 				POINT ptItem;
-
 				if (itr->iAfter!=-1)
-				{
 					ListView_GetItemPosition(m_hListView,itr->iAfter,&ptItem);
-				}
 				else
 				{
 					ptItem.x=0;
 					ptItem.y=0;
 				}
-
-				/* The item will end up in the position AFTER iAfter. */
 				ListView_SetItemPosition32(m_hListView,iItemIndex,ptItem.x,ptItem.y);
 			}
-
 			if (m_ViewMode==VM_TILES)
-			{
 				SetTileViewItemInfo(iItemIndex,itr->iItemInternal);
-			}
-
 			if (m_bNewItemCreated)
 			{
-				LPITEMIDLIST pidlComplete=NULL;
-
-				pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)itr->iItemInternal].pridl);
-
+				LPITEMIDLIST pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)itr->iItemInternal].pridl);
 				if (CompareIdls(pidlComplete,m_pidlNewItem))
 					m_bNewItemCreated=FALSE;
 				else
@@ -166,7 +152,6 @@ void CShellBrowser::InsertAwaitingItems()
 					TCHAR szPath2[MAX_PATH];
 					GetDisplayName((LPITEMIDLIST)pidlComplete, szPath1, SHGDN_FORPARSING);
 					GetDisplayName((LPITEMIDLIST)m_pidlNewItem, szPath2, SHGDN_FORPARSING);
-
 					if (wcscmp(szPath1,szPath2)==0 && IsDesktopSubChild(szPath1))
 						m_bNewItemCreated=FALSE;
 				}

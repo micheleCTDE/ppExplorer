@@ -24,8 +24,7 @@ public:
 	LRESULT CALLBACK TreeViewProc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam);
 	DWORD WINAPI	Thread_SubFolders(LPVOID pParam);
 	int						SortRootChildren(LPARAM lParam1,LPARAM lParam2);
-	HRESULT				AddDirectory(HTREEITEM hParent,TCHAR *szParsingPath);
-	HRESULT				AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory);
+	void					AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory);
 	void					AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
 	LPITEMIDLIST	BuildPath(HTREEITEM hTreeItem);
 	void					EraseItems(HTREEITEM hParent);
@@ -68,7 +67,6 @@ private:
 	LRESULT CALLBACK	OnNotify(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
 	LRESULT						OnSetCursor(void);
 
-	void							AddDrive(TCHAR *szDrive);
 	void							AddRoot(void);
 	void							AddItem(TCHAR *szFullFileName);
 	void							AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName);

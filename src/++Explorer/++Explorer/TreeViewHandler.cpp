@@ -179,7 +179,6 @@ BOOL Explorerplusplus::OnTreeViewItemExpanding(LPARAM lParam)
 	NMTREEVIEW *pnmtv=(LPNMTREEVIEW)lParam;
 	TVITEM *tvItem=&pnmtv->itemNew;
 	HTREEITEM *pItem=&tvItem->hItem;
-
 	if (!TreeView_GetParent(nmhdr->hwndFrom,*pItem))
 		return FALSE;
 
@@ -200,7 +199,6 @@ BOOL Explorerplusplus::OnTreeViewItemExpanding(LPARAM lParam)
 			{
 				hItem=TreeView_GetParent(m_hTreeView,hItem);
 			} while (hItem!=tvItem->hItem && hItem);
-
 			if (hItem==tvItem->hItem)
 			{
 				LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(tvItem->hItem);
@@ -208,33 +206,21 @@ BOOL Explorerplusplus::OnTreeViewItemExpanding(LPARAM lParam)
 				CoTaskMemFree(pidl);
 			}
 		}
-
 		m_pMyTreeView->EraseItems(tvItem->hItem);
-
-		SendMessage(nmhdr->hwndFrom,TVM_EXPAND,
-		(WPARAM)TVE_COLLAPSE|TVE_COLLAPSERESET,
-		(LPARAM)tvItem->hItem);
+		SendMessage(nmhdr->hwndFrom,TVM_EXPAND,(WPARAM)TVE_COLLAPSE|TVE_COLLAPSERESET,(LPARAM)tvItem->hItem);
 	}
-
 	return FALSE;
 }
 
 void Explorerplusplus::OnTreeViewCopyItemPath(void)
 {
-	HTREEITEM		hItem;
-	LPITEMIDLIST	pidl;
-	TCHAR			szFullFileName[MAX_PATH];
-
-	hItem=TreeView_GetSelection(m_hTreeView);
-
+	HTREEITEM hItem=TreeView_GetSelection(m_hTreeView);
 	if (hItem)
 	{
-		pidl=m_pMyTreeView->BuildPath(hItem);
-
+		LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(hItem);
+		TCHAR szFullFileName[MAX_PATH];
 		GetDisplayName(pidl,szFullFileName,SHGDN_FORPARSING);
-
 		CopyTextToClipboard(szFullFileName);
-
 		CoTaskMemFree(pidl);
 	}
 }

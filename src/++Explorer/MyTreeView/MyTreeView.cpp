@@ -230,7 +230,7 @@ void CMyTreeView::AddRoot(void)
 			IShellFolder *pDesktopFolder;
 			if (SUCCEEDED(SHGetDesktopFolder(&pDesktopFolder)))
 			{
-				AddDirectoryInternal(pDesktopFolder,pidl,hDesktop);
+				AddDirectory(hDesktop,pidl);
 				SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_EXPAND,(LPARAM)hDesktop);
 				pDesktopFolder->Release();
 			}
@@ -239,39 +239,17 @@ void CMyTreeView::AddRoot(void)
 	}
 }
 
-
-HRESULT CMyTreeView::AddDirectory(HTREEITEM hParent,TCHAR *szParsingPath)
+void CMyTreeView::AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory)
 {
-	LPITEMIDLIST	pidlDirectory=NULL;
-	HRESULT			hr;
-
-	hr=GetIdlFromParsingName(szParsingPath,&pidlDirectory);
-
-	if (SUCCEEDED(hr))
+	IShellFolder *pDesktopFolder;
+	if (SUCCEEDED(SHGetDesktopFolder(&pDesktopFolder)))
 	{
-		hr=AddDirectory(hParent,pidlDirectory);
-
-		CoTaskMemFree(pidlDirectory);
-	}
-
-	return hr;
-}
-
-HRESULT CMyTreeView::AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory)
-{
-	IShellFolder	*pDesktopFolder=NULL;
-	IShellFolder	*pShellFolder=NULL;
-	HRESULT			hr;
-
-	hr=SHGetDesktopFolder(&pDesktopFolder);
-
-	if (SUCCEEDED(hr))
-	{
+		HRESULT hr;
+		IShellFolder *pShellFolder;
 		if (IsDesktop(pidlDirectory))
 			hr=SHGetDesktopFolder(&pShellFolder);
 		else
 			hr=pDesktopFolder->BindToObject(pidlDirectory,NULL,IID_IShellFolder,(LPVOID *)&pShellFolder);
-
 		if (SUCCEEDED(hr))
 		{
 			AddDirectoryInternal(pShellFolder,pidlDirectory,hParent);
@@ -279,8 +257,94 @@ HRESULT CMyTreeView::AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory)
 		}
 		pDesktopFolder->Release();
 	}
+}
 
-	return hr;
+void CMyTreeView::AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent)
+{
+	SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
+
+	IEnumIDList	*pEnumIDList;
+	if (SUCCEEDED(pShellFolder->EnumObjects(NULL,SHCONTF_FOLDERS|SHCONTF_INCLUDEHIDDEN,&pEnumIDList)) && pEnumIDList)
+	{
+		// Add subfolders items
+		bool bHasChildren=false;
+		TVITEMEX tvItem;
+		tvItem.mask=TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM|TVIF_CHILDREN;
+		tvItem.iImage=I_IMAGECALLBACK;
+		tvItem.iSelectedImage=I_IMAGECALLBACK;
+		tvItem.cChildren=1;
+		TVINSERTSTRUCT tvis;
+		tvis.hInsertAfter=TVI_LAST;
+		tvis.hParent=hParent;
+		tvis.itemex=tvItem;
+
+		ULONG uFetched=0;
+		LPITEMIDLIST itemPidl;
+		while (pEnumIDList->Next(1,&itemPidl,&uFetched)==S_OK && (uFetched==1))
+		{
+			ULONG Attributes=SFGAO_FOLDER|SFGAO_STREAM;
+			if (SUCCEEDED(pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&itemPidl,&Attributes)))
+			{
+				if ((Attributes & SFGAO_FOLDER) && !(Attributes & SFGAO_STREAM))
+				{
+					STRRET str;
+					if (SUCCEEDED(pShellFolder->GetDisplayNameOf(itemPidl,SHGDN_NORMAL,&str)))
+					{
+						TCHAR ItemName[MAX_PATH];
+						StrRetToBuf(&str,itemPidl,ItemName,SIZEOF_ARRAY(ItemName));
+						TCHAR szFullName[MAX_PATH];
+						pShellFolder->GetDisplayNameOf(itemPidl,SHGDN_FORPARSING,&str);
+						StrRetToBuf(&str,itemPidl,szFullName,SIZEOF_ARRAY(szFullName));
+						if (PathIsRoot(szFullName) && !PathIsUNC(szFullName))
+							StringCchPrintf(ItemName,SIZEOF_ARRAY(ItemName),_T("%.2s"),szFullName);
+
+						// Hides "$RECYCLE.BIN" and "System Volume Information" folder
+						bool bSkipItem=false;
+						if (lstrcmpi(ItemName,_T("$RECYCLE.BIN"))==0 || lstrcmpi(ItemName,_T("RECYCLER"))==0 || lstrcmpi(ItemName,_T("RECYCLE BIN"))==0)
+							bSkipItem=true;
+						if (lstrcmpi(ItemName,_T("System Volume Information"))==0)
+							bSkipItem=true;
+						if (!bSkipItem)
+						{ 
+							LPITEMIDLIST pidlComplete=ILCombine(pidlDirectory,itemPidl);
+							int iItemId=GenerateUniqueItemId();
+							m_pItemInfo[iItemId].pidl=ILClone(pidlComplete);
+							m_pItemInfo[iItemId].pridl=ILClone(itemPidl);
+							CoTaskMemFree(pidlComplete);
+							bHasChildren=true;
+							tvis.itemex.pszText=ItemName;
+							tvis.itemex.lParam=(LPARAM)iItemId;
+							TreeView_InsertItem(m_hTreeView,&tvis);
+						}
+					}
+				}
+			}
+			CoTaskMemFree(itemPidl);
+		}
+		pEnumIDList->Release();
+		if (bHasChildren)
+			SortChildren(hParent);
+		else
+		{ // Reset the number of children of the node to remove the '+' sign if present
+			TVITEM tvParent;
+			tvParent.mask=TVIF_HANDLE|TVIF_CHILDREN;
+			tvParent.hItem=hParent;
+			tvParent.cChildren=0;
+			TreeView_SetItem(m_hTreeView,&tvParent);
+		}
+	}
+	SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)TRUE,(LPARAM)NULL);
+
+	ThreadInfo_t *pThreadInfo=(ThreadInfo_t *)malloc(sizeof(ThreadInfo_t));
+	if (pThreadInfo)
+	{
+		pThreadInfo->hTreeView=m_hTreeView;
+		pThreadInfo->pidl=ILClone(pidlDirectory);
+		pThreadInfo->hParent=hParent;
+		pThreadInfo->pMyTreeView=this;
+		HANDLE hThread=CreateThread(NULL,0,Thread_SubFoldersStub,pThreadInfo,0,&g_ThreadId);
+		CloseHandle(hThread);
+	}
 }
 
 void CMyTreeView::OnGetDisplayInfo(LPARAM lParam)
@@ -413,103 +477,6 @@ void CALLBACK TVFindIconAPC(ULONG_PTR dwParam)
 		}
 
 		bQueueNotEmpty=RemoveFromIconFinderQueue(&pTreeViewInfo);
-	}
-}
-
-void CMyTreeView::AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent)
-{
-	TCHAR	szDirectory[MAX_PATH], szDirectory2[MAX_PATH];
-	GetDisplayName(pidlDirectory,szDirectory,SHGDN_FORPARSING);
-	GetDisplayName(pidlDirectory,szDirectory2,SHGDN_FORPARSING);
-	bool bVirtualFolder=!SHGetPathFromIDList(pidlDirectory,szDirectory);
-	if (IsDesktop(pidlDirectory))
-		bVirtualFolder=true;
-	bool bMyComputer=false;
-	LPITEMIDLIST pidl;
-	if (SUCCEEDED(SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidl)))
-	{
-		if (CompareIdls(pidlDirectory,pidl))
-			bMyComputer=true;
-		CoTaskMemFree(pidl);
-	}
-
-	SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
-
-	IEnumIDList	*pEnumIDList;
-	if (SUCCEEDED(pShellFolder->EnumObjects(NULL,SHCONTF_FOLDERS|SHCONTF_INCLUDEHIDDEN,&pEnumIDList)) && pEnumIDList)
-	{
-		// Add subfolders items
-		bool bHasChildren=false;
-		TVITEMEX tvItem;
-		tvItem.mask=TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM|TVIF_CHILDREN;
-		tvItem.iImage=I_IMAGECALLBACK;
-		tvItem.iSelectedImage=I_IMAGECALLBACK;
-		tvItem.cChildren=1;
-		TVINSERTSTRUCT tvis;
-		tvis.hInsertAfter=TVI_LAST;
-		tvis.hParent=hParent;
-		tvis.itemex=tvItem;
-
-		ULONG uFetched=1;
-		LPITEMIDLIST rgelt;
-		while (pEnumIDList->Next(1,&rgelt,&uFetched)==S_OK && (uFetched==1))
-		{
-			ULONG Attributes=SFGAO_FOLDER|SFGAO_STREAM;
-			if (SUCCEEDED(pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&rgelt,&Attributes)))
-			{
-				if ((Attributes & SFGAO_FOLDER) && !(Attributes & SFGAO_STREAM))
-				{
-					STRRET str;
-					if (SUCCEEDED(pShellFolder->GetDisplayNameOf(rgelt,SHGDN_NORMAL,&str)))
-					{
-						TCHAR ItemName[MAX_PATH];
-						StrRetToBuf(&str,rgelt,ItemName,SIZEOF_ARRAY(ItemName));
-						// Hides "$RECYCLE.BIN" and "System Volume Information" folder
-						bool bSkipItem=false;
-						if (lstrcmpi(ItemName,_T("$RECYCLE.BIN"))==0 || lstrcmpi(ItemName,_T("RECYCLER"))==0 || lstrcmpi(ItemName,_T("RECYCLE BIN"))==0)
-							bSkipItem=true;
-						if (lstrcmpi(ItemName,_T("System Volume Information"))==0)
-							bSkipItem=true;
-						if (!bSkipItem)
-						{ 
-							LPITEMIDLIST pidlComplete=ILCombine(pidlDirectory,rgelt);
-							int iItemId=GenerateUniqueItemId();
-							m_pItemInfo[iItemId].pidl=ILClone(pidlComplete);
-							m_pItemInfo[iItemId].pridl=ILClone(rgelt);
-							CoTaskMemFree(pidlComplete);
-							bHasChildren=true;
-							tvis.itemex.pszText=ItemName;
-							tvis.itemex.lParam=(LPARAM)iItemId;
-							TreeView_InsertItem(m_hTreeView,&tvis);
-						}
-					}
-				}
-			}
-			CoTaskMemFree(rgelt);
-		}
-		pEnumIDList->Release();
-		if (bHasChildren)
-			SortChildren(hParent);
-		else
-		{ // Reset the number of children of the node to remove the '+' sign if present
-			TVITEM tvParent;
-			tvParent.mask=TVIF_HANDLE|TVIF_CHILDREN;
-			tvParent.hItem=hParent;
-			tvParent.cChildren=0;
-			TreeView_SetItem(m_hTreeView,&tvParent);
-		}
-	}
-	SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)TRUE,(LPARAM)NULL);
-
-	ThreadInfo_t *pThreadInfo=(ThreadInfo_t *)malloc(sizeof(ThreadInfo_t));
-	if (pThreadInfo)
-	{
-		pThreadInfo->hTreeView=m_hTreeView;
-		pThreadInfo->pidl=ILClone(pidlDirectory);
-		pThreadInfo->hParent=hParent;
-		pThreadInfo->pMyTreeView=this;
-		HANDLE hThread=CreateThread(NULL,0,Thread_SubFoldersStub,pThreadInfo,0,&g_ThreadId);
-		CloseHandle(hThread);
 	}
 }
 

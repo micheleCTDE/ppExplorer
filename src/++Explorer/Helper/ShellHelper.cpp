@@ -159,14 +159,14 @@ HRESULT GetVirtualParentPath(LPITEMIDLIST pidlDirectory,LPITEMIDLIST *pidlParent
 
 bool IsDesktop(LPCITEMIDLIST pidl)
 {
-	bool bNamespaceRoot=false;
+	bool bIsDesktop=false;
 	LPITEMIDLIST pidlDesktop;
 	if (SUCCEEDED(SHGetFolderLocation(NULL,CSIDL_DESKTOP,NULL,0,&pidlDesktop)))
 	{
-		bNamespaceRoot=CompareIdls(pidl,pidlDesktop);
+		bIsDesktop=CompareIdls(pidl,pidlDesktop);
 		CoTaskMemFree(pidlDesktop);
 	}
-	return bNamespaceRoot;
+	return bIsDesktop;
 }
 
 bool IsDesktop(TCHAR *szPath)

@@ -189,22 +189,20 @@ void CMyTreeView::DirectoryModified(DWORD dwAction,TCHAR *szFullFileName)
 	LeaveCriticalSection(&m_cs);
 }
 
-void CMyTreeView::AddDrive(TCHAR *szDrive)
-{
-	LPITEMIDLIST pidlMyComputer;
-	if (SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidlMyComputer)==S_OK)
-	{
-		HTREEITEM	hMyComputer=LocateExistingItem(pidlMyComputer);
-		if (hMyComputer)
-			AddItemInternal(hMyComputer,szDrive);
-		CoTaskMemFree(pidlMyComputer);
-	}
-}
-
 void CMyTreeView::AddItem(TCHAR *szFullFileName)
 {
 	if (PathIsRoot(szFullFileName))
-		AddDrive(szFullFileName); // Added item is a drive
+	{
+		// Added item is a drive
+		LPITEMIDLIST pidlMyComputer;
+		if (SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidlMyComputer)==S_OK)
+		{
+			HTREEITEM	hMyComputer=LocateExistingItem(pidlMyComputer);
+			if (hMyComputer)
+				AddItemInternal(hMyComputer,szFullFileName);
+			CoTaskMemFree(pidlMyComputer);
+		}
+	}
 	else
 	{
 		TCHAR szDirectory[MAX_PATH];
@@ -253,7 +251,10 @@ void CMyTreeView::AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName)
 						m_pItemInfo[iItemId].pridl=ILClone(pidlRelative);
 
 						TCHAR szDisplayName[MAX_PATH];
-						GetDisplayName(szFullFileName,szDisplayName,SHGDN_NORMAL);
+						if (PathIsRoot(szFullFileName) && !PathIsUNC(szFullFileName))
+							StringCchPrintf(szDisplayName,SIZEOF_ARRAY(szDisplayName),_T("%.2s"),szFullFileName);
+						else
+							GetDisplayName(szFullFileName,szDisplayName,SHGDN_NORMAL);
 
 						tvItem.mask=TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM|TVIF_CHILDREN;
 						tvItem.pszText=szDisplayName;
@@ -272,7 +273,7 @@ void CMyTreeView::AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName)
 							tvis.hInsertAfter=TVI_FIRST;
 							tvis.itemex=tvItem;
 							TreeView_InsertItem(m_hTreeView,&tvis);
-							SortChildren(hParent);	// Sort treeview items after rename
+							SortChildren(hParent);	// Sort treeview items after adding the item
 						}
 					}
 				}
