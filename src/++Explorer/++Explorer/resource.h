@@ -172,7 +172,6 @@
 #define IDS_COLUMN_NAME_DATEMODIFIED    2052
 #define IDS_COLUMN_NAME_ATTRIBUTES      2053
 #define IDS_COLUMN_NAME_SHORTNAME       2055
-#define IDS_COLUMN_NAME_OWNER           2056
 #define IDS_COLUMN_NAME_TOTALSIZE       2077
 #define IDS_COLUMN_NAME_FREESPACE       2078
 #define IDS_COLUMN_NAME_FILESYSTEM      2079
@@ -198,7 +197,6 @@
 #define IDS_SORTBY_FREESPACE            8014
 #define IDS_SORTBY_ATTRIBUTES           8017
 #define IDS_SORTBY_SHORTNAME            8019
-#define IDS_SORTBY_OWNER                8020
 #define IDS_SORTBY_TITLE                8031
 #define IDS_SORTBY_SUBJECT              8032
 #define IDS_SORTBY_AUTHOR               8033
@@ -326,7 +324,6 @@
 #define IDM_SORTBY_FREESPACE            50005
 #define IDM_SORTBY_ATTRIBUTES           50009
 #define IDM_SORTBY_SHORTNAME            50011
-#define IDM_SORTBY_OWNER                50012
 #define IDM_SORTBY_VIRTUALCOMMENTS      50032
 #define IDM_SORTBY_FILESYSTEM           50033
 #define IDM_SORTBY_VIRTUALTYPE          50034

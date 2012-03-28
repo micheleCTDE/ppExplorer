@@ -477,10 +477,6 @@ int Explorerplusplus::LookupColumnNameStringIndex(int iColumnId)
 		return IDS_COLUMN_NAME_SHORTNAME;
 		break;
 
-	case CM_OWNER:
-		return IDS_COLUMN_NAME_OWNER;
-		break;
-
 	case CM_TOTALSIZE:
 		return IDS_COLUMN_NAME_TOTALSIZE;
 		break;

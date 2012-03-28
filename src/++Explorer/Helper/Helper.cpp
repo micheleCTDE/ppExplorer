@@ -248,55 +248,32 @@ void BuildFileAttributeStringInternal(DWORD dwFileAttributes,TCHAR *szOutput,DWO
 
 size_t GetFileOwner(TCHAR *szFile,TCHAR *szOwner,DWORD BufSize)
 {
-	HANDLE hFile;
-	PSID pSid;
-	PSECURITY_DESCRIPTOR pSecurityDescriptor;
-	DWORD dwRes;
-	TCHAR szAccountName[512];
-	DWORD dwAccountName=SIZEOF_ARRAY(szAccountName);
-	TCHAR szDomainName[512];
-	DWORD dwDomainName=SIZEOF_ARRAY(szDomainName);
 	size_t ReturnLength=0;
-	SID_NAME_USE eUse;
-	LPTSTR StringSid;
-	BOOL bRes;
 
-	/* The SE_SECURITY_NAME privilege is needed to call GetSecurityInfo on the given file. */
-	bRes=SetProcessTokenPrivilege(GetCurrentProcessId(),SE_SECURITY_NAME,TRUE);
-
-	if (!bRes)
+	// The SE_SECURITY_NAME privilege is needed to call GetSecurityInfo on the given file
+	if (!SetProcessTokenPrivilege(GetCurrentProcessId(),SE_SECURITY_NAME,TRUE))
 		return 0;
 
-	hFile=CreateFile(szFile,STANDARD_RIGHTS_READ|ACCESS_SYSTEM_SECURITY,FILE_SHARE_READ,NULL,OPEN_EXISTING,
-	FILE_FLAG_BACKUP_SEMANTICS,NULL);
-
+	HANDLE hFile=CreateFile(szFile,STANDARD_RIGHTS_READ|ACCESS_SYSTEM_SECURITY,FILE_SHARE_READ,NULL,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS,NULL);
 	if (hFile!=INVALID_HANDLE_VALUE)
 	{
-		pSid=(PSID)GlobalAlloc(GMEM_FIXED,sizeof(PSID));
-
-		pSecurityDescriptor=(PSECURITY_DESCRIPTOR)GlobalAlloc(GMEM_FIXED,sizeof(PSECURITY_DESCRIPTOR));
-
-		dwRes=GetSecurityInfo(hFile,SE_FILE_OBJECT,OWNER_SECURITY_INFORMATION,&pSid,
-			NULL,NULL,NULL,&pSecurityDescriptor);
-
-		if (dwRes!=ERROR_SUCCESS)
+		PSID pSid=(PSID)GlobalAlloc(GMEM_FIXED,sizeof(PSID));
+		PSECURITY_DESCRIPTOR pSecurityDescriptor=(PSECURITY_DESCRIPTOR)GlobalAlloc(GMEM_FIXED,sizeof(PSECURITY_DESCRIPTOR));
+		if (GetSecurityInfo(hFile,SE_FILE_OBJECT,OWNER_SECURITY_INFORMATION,&pSid,NULL,NULL,NULL,&pSecurityDescriptor)!=ERROR_SUCCESS)
 		{
 			CloseHandle(hFile);
 			return 0;
 		}
-
-		bRes=LookupAccountSid(NULL,pSid,szAccountName,&dwAccountName,
-			szDomainName,&dwDomainName,&eUse);
-
-		/* LookupAccountSid failed. */
-		if (bRes==0)
+		TCHAR szAccountName[512],szDomainName[512];
+		DWORD dwAccountName=SIZEOF_ARRAY(szAccountName);
+		DWORD dwDomainName=SIZEOF_ARRAY(szDomainName);
+		SID_NAME_USE eUse;
+		if (LookupAccountSid(NULL,pSid,szAccountName,&dwAccountName,szDomainName,&dwDomainName,&eUse)==0)
 		{
-			bRes=ConvertSidToStringSid(pSid,&StringSid);
-
-			if (bRes!=0)
+			LPTSTR StringSid;
+			if (ConvertSidToStringSid(pSid,&StringSid))
 			{
 				StringCchCopy(szOwner,BufSize,StringSid);
-
 				LocalFree(StringSid);
 				ReturnLength=lstrlen(StringSid);
 			}
@@ -304,17 +281,13 @@ size_t GetFileOwner(TCHAR *szFile,TCHAR *szOwner,DWORD BufSize)
 		else
 		{
 			StringCchPrintf(szOwner,BufSize,_T("%s\\%s"),szDomainName,szAccountName);
-
 			ReturnLength=lstrlen(szAccountName);
 		}
-
 		LocalFree(&pSecurityDescriptor);
 		CloseHandle(hFile);
 	}
-
-	/* Reset the privilege. */
+	// Reset the privilege
 	SetProcessTokenPrivilege(GetCurrentProcessId(),SE_SECURITY_NAME,FALSE);
-
 	return ReturnLength;
 }
 

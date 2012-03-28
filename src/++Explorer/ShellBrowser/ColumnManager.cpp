@@ -28,9 +28,6 @@ void CShellBrowser::SetColumnData(int ColumnId,int iItem,int iColumnIndex)
 		case CM_SHORTNAME:
 			SetShortNameColumnData(m_hListView,iItem,iColumnIndex);
 			break;
-		case CM_OWNER:
-			SetOwnerColumnData(m_hListView,iItem,iColumnIndex);
-			break;
 		case CM_VIRTUALTYPE:
 			SetVirtualTypeColumnData(iItem,iColumnIndex);
 			break;
@@ -412,18 +409,6 @@ int CShellBrowser::SetShortNameColumnData(HWND hListView,int iItem,int iColumn)
 		}
 	}
 
-	return m_nTotalItems;
-}
-
-int CShellBrowser::SetOwnerColumnData(HWND hListView,int iItem,int iColumn)
-{
-	TCHAR FullFileName[MAX_PATH];
-	if (QueryFullItemName(iItem,FullFileName))
-	{
-		TCHAR szOwner[512];
-		GetFileOwner(FullFileName,szOwner,SIZEOF_ARRAY(szOwner));
-		ListView_SetItemText(m_hListView,iItem,iColumn,szOwner);
-	}
 	return m_nTotalItems;
 }
 

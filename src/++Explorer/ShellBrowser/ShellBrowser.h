@@ -88,7 +88,6 @@ enum ColumnsNames
 	CM_DATEMODIFIED					=4,
 	CM_ATTRIBUTES						=5,
 	CM_SHORTNAME						=6,   //8.3 name
-	CM_OWNER								=7,
 	CM_TOTALSIZE						=8,
 	CM_FREESPACE						=9,
 	CM_FILESYSTEM						=10,
@@ -108,7 +107,6 @@ enum SORT_MODES
 	FSM_DATEMODIFIED				 =4,
 	FSM_ATTRIBUTES					 =5,
 	FSM_SHORTNAME						 =6,
-	FSM_OWNER								 =7,
 	FSM_TOTALSIZE						 =8,
 	FSM_FREESPACE						 =9,
 	FSM_FILESYSTEM					 =10,
@@ -356,7 +354,6 @@ private:
 	int					SetDateModifiedColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetAttributeColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetShortNameColumnData(HWND hListView,int iItem,int iColumn);
-	int					SetOwnerColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetSummaryColumnData(HWND hListView,int iItem,int iColumn,DWORD dwPropertyType);
 	void				SetNumPrinterDocumentsColumnData(int iItem,int iColumn);
 	void				SetPrinterStatusColumnData(int iItem,int iColumn);

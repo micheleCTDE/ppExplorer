@@ -491,10 +491,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnSortBy(FSM_SHORTNAME);
 		break;
 
-		case IDM_SORTBY_OWNER:
-			OnSortBy(FSM_OWNER);
-		break;
-
 		case IDM_SORTBY_VIRTUALCOMMENTS:
 			OnSortBy(FSM_VIRTUALCOMMENTS);
 		break;
