@@ -188,7 +188,7 @@ void CShellBrowser::SetCurrentViewModeInternal(DWORD ViewMode)
 	DWORD dwStyle;
 	switch (ViewMode)
 	{
-		case VM_THUMBNAILS:		// Do nothing. This will setup the listview by itself
+		case VM_THUMBNAILS:
 			dwStyle=LV_VIEW_ICON;
 			if (!m_bThumbnailsSetup)
 				SetupThumbnailsView();
@@ -986,19 +986,14 @@ void CShellBrowser::ResetFolderMemoryAllocations(void)
 	int i=0;
 
 	for (i=0; i<m_iCurrentAllocation; i++)
-	{
 		if (m_pItemMap[i]==1)
-		{
 			CoTaskMemFree(m_pExtraItemInfo[i].pridl);
-		}
-	}
 
 	/* If we're in thumbnails view, destroy the current
 	imagelist, and create a new one. */
 	if (m_ViewMode==VM_THUMBNAILS)
 	{
 		EnterCriticalSection(&g_csThumbnails);
-
 		himlOld=ListView_GetImageList(m_hListView,LVSIL_NORMAL);
 
 		nItems=ListView_GetItemCount(m_hListView);

@@ -5,6 +5,7 @@
 #include "../Helper/RegistrySettings.h"
 #include "++Explorer.h"
 
+#define CONTROL_PANEL_CATEGORY_VIEW	_T("::{26EE0668-A00A-44D7-9371-BEB064C98683}")
 
 UINT DirectoryWatchFlags=FILE_NOTIFY_CHANGE_FILE_NAME|FILE_NOTIFY_CHANGE_SIZE|
 								FILE_NOTIFY_CHANGE_DIR_NAME|FILE_NOTIFY_CHANGE_ATTRIBUTES|
@@ -247,45 +248,18 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,bool bOpenInNewTab)
 	HRESULT hr=SHGetFolderLocation(NULL,CSIDL_CONTROLS,NULL,0,&pidlControlPanel);
 	if (SUCCEEDED(hr))
 	{
-		/* Check if the parent of the item is the control panel. If it is, pass it to the shell
-		to open, rather than opening it in-place. */
+		// If the parent of the item is the control panel, pass it to the shell	to open
 		if (ILIsParent(pidlControlPanel,pidlItem,FALSE) && !CompareIdls(pidlControlPanel,pidlItem))
 			bControlPanelParent=true;
 		CoTaskMemFree(pidlControlPanel);
 	}
-
-	/* On Vista and later, the Control Panel was split into
-	two completely separate views:
-	-Icon View
-	-Category View
-	Icon view is essentially the same view provided in
-	Windows XP and earlier (i.e. a simple, flat listing of
-	all the items in the control panel).
-	Category view, on the other hand, groups similar
-	Control Panel items under several broad categories.
-	It is important to note that both these 'views' are
-	represented by different GUID's, and are NOT the
-	same folder.
-	-Icon View:
-	   ::{21EC2020-3AEA-1069-A2DD-08002B30309D} (Vista and Win 7)
-	   ::{26EE0668-A00A-44D7-9371-BEB064C98683}\0 (Win 7)
-	-Category View:
-	   ::{26EE0668-A00A-44D7-9371-BEB064C98683} (Vista and Win 7)
-	*/
-	if (m_dwMajorVersion>=WINDOWS_VISTA_SEVEN_MAJORVERSION)
+	// Check also against Control Panel "Category View"
+	if (!bControlPanelParent && m_dwMajorVersion>=WINDOWS_VISTA_SEVEN_MAJORVERSION &&
+		  SUCCEEDED(GetIdlFromParsingName(CONTROL_PANEL_CATEGORY_VIEW,&pidlControlPanel)))
 	{
-		if (!bControlPanelParent)
-		{
-			hr=GetIdlFromParsingName(CONTROL_PANEL_CATEGORY_VIEW,&pidlControlPanel);
-			if (SUCCEEDED(hr))
-			{
-				/* Check if the parent of the item is the control panel.
-				If it is, pass it to the shell to open, rather than opening it in-place. */
-				if (ILIsParent(pidlControlPanel,pidlItem,FALSE) && !CompareIdls(pidlControlPanel,pidlItem))
-					bControlPanelParent =true;
-				CoTaskMemFree(pidlControlPanel);
-			}
-		}
+		if (ILIsParent(pidlControlPanel,pidlItem,FALSE) && !CompareIdls(pidlControlPanel,pidlItem))
+			bControlPanelParent=true;
+		CoTaskMemFree(pidlControlPanel);
 	}
 
 	SFGAOF uAttributes=SFGAO_FOLDER|SFGAO_STREAM|SFGAO_LINK;
@@ -295,7 +269,7 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,bool bOpenInNewTab)
 			BrowseFolder(pidlItem,SBSP_SAMEBROWSER,bOpenInNewTab,false);
 		else if (uAttributes & SFGAO_LINK && !bControlPanelParent)
 		{
-			/* This item is a shortcut. */
+			// This item is a shortcut
 			TCHAR	szItemPath[MAX_PATH];
 			TCHAR	szTargetPath[MAX_PATH];
 			GetDisplayName(pidlItem,szItemPath,SHGDN_FORPARSING);
@@ -1087,38 +1061,6 @@ LRESULT Explorerplusplus::OnCustomDraw(LPARAM lParam)
 		return CDRF_NOTIFYITEMDRAW;
 	}
 	return 0;
-}
-
-int Explorerplusplus::GetViewModeMenuId(UINT uViewMode)
-{
-	switch (uViewMode)
-	{
-		case VM_THUMBNAILS:
-			return IDM_VIEW_THUMBNAILS;
-			break;
-
-		case VM_DETAILS:
-			return IDM_VIEW_DETAILS;
-			break;
-	}
-
-	return -1;
-}
-
-int Explorerplusplus::GetViewModeMenuStringId(UINT uViewMode)
-{
-	switch (uViewMode)
-	{
-		case VM_THUMBNAILS:
-			return IDS_VIEW_THUMBNAILS;
-			break;
-
-		case VM_DETAILS:
-			return IDS_VIEW_DETAILS;
-			break;
-	}
-
-	return -1;
 }
 
 void Explorerplusplus::OnSortBy(const int iSortMode)

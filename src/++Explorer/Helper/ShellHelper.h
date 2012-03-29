@@ -3,8 +3,6 @@
 
 #include <list>
 
-#define CONTROL_PANEL_CATEGORY_VIEW	_T("::{26EE0668-A00A-44D7-9371-BEB064C98683}")
-
 struct ContextMenuHandler_t
 {
 	HMODULE		hDLL;

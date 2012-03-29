@@ -694,7 +694,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 				m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_THUMBNAILS);
 			else
 				m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_DETAILS);
-			//SetMenuItem_Check(hProgramMenu,IDM_VIEW_THUMBNAILS,m_pActiveShellBrowser->m_ViewMode==VM_THUMBNAILS);
 			SendMessage(m_hMainToolbar,TB_CHECKBUTTON,(WPARAM)TOOLBAR_THUMBNAILS,(LPARAM)(m_pActiveShellBrowser->m_ViewMode==VM_THUMBNAILS));
 		break;
 
