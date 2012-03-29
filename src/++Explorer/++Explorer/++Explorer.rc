@@ -737,10 +737,6 @@ BEGIN
     IDS_SORTBY_DATEMODIFIED "Date Modified"
     IDS_SORTBY_TOTALSIZE    "Total Size"
     IDS_SORTBY_FREESPACE    "Free Space"
-END
-
-STRINGTABLE
-BEGIN
     IDS_SORTBY_ATTRIBUTES   "Attributes"
     IDS_SORTBY_TITLE        "Title"
 END
@@ -756,11 +752,6 @@ BEGIN
     IDS_SORTBY_PRINTERSTATUS "Status"
     IDS_SORTBY_PRINTERLOCATION "Location"
     IDS_VERSION             "Version"
-END
-
-STRINGTABLE
-BEGIN
-    IDS_FILERENAMEERROR     "The specified file could not be renamed. Please ensure that it is not in use."
     IDS_TOOLBAR_BACK        "Back"
     IDS_TOOLBAR_FORWARD     "Forward"
 END
@@ -770,15 +761,7 @@ BEGIN
     IDS_TOOLBAR_SHOWCOMMANDPROMPT "Show Command Prompt"
     IDS_SEPARATOR           "Separator"
     IDS_TOOLBAR_APPLYFILTER "Apply filter"
-END
-
-STRINGTABLE
-BEGIN
     IDS_TOOLBAR_VIEWS       "Views"
-END
-
-STRINGTABLE
-BEGIN
     IDS_BOOKMARKDLG_NAME    "Name"
     IDS_BOOKMARKDLG_LOCATION "Location"
 END

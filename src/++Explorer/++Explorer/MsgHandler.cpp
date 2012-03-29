@@ -975,7 +975,7 @@ void Explorerplusplus::OnRefresh(void)
 
 void Explorerplusplus::ToggleFilterStatus(void)
 {
-	m_pActiveShellBrowser->ApplyFilter(!m_pActiveShellBrowser->GetFilterStatus());
+	m_pActiveShellBrowser->ApplyFilter(!m_pActiveShellBrowser->m_bApplyFilter);
 	RefreshCurrentTab();
 }
 

@@ -813,7 +813,6 @@ private:
 	/* -- ListView/Treeview shared variables -- */
 	BOOL					m_bRenamingBeginRename;
 	int						m_RenamingEditingStage;
-	BOOL					m_bRenamingDrive;
 
 	// Tab drag support
 	BOOL					m_bTabBeenDragged;

@@ -251,12 +251,10 @@ void Explorerplusplus::SaveTabSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSX
 		TCHAR szTabDirectory[MAX_PATH];
 		m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectory(MAX_PATH,szTabDirectory);
 		NXMLSettings::AddAttribute(pXMLDom,pParentNode,_T("Directory"),szTabDirectory);
-		NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,_T("ApplyFilter"),m_pShellBrowser[(int)tcItem.lParam]->GetFilterStatus());
+		NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,_T("ApplyFilter"),m_pShellBrowser[(int)tcItem.lParam]->m_bApplyFilter);
 		NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,_T("AutoArrange"),m_pShellBrowser[(int)tcItem.lParam]->m_bAutoArrange);
 		NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,_T("FilterCaseSensitive"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterCaseSensitive);
-		TCHAR szFilterPattern[512];
-		m_pShellBrowser[(int)tcItem.lParam]->GetFilterPattern(szFilterPattern,SIZEOF_ARRAY(szFilterPattern));
-		NXMLSettings::AddAttribute(pXMLDom,pParentNode,_T("FilterPattern"),szFilterPattern);
+		NXMLSettings::AddAttribute(pXMLDom,pParentNode,_T("FilterPattern"),m_pShellBrowser[(int)tcItem.lParam]->m_szFilterPattern);
 		NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,_T("FilterUseRegex"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseRegex);
 		NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,_T("FilterUseStarPattern"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseStarPattern);
 		NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,_T("SortAscending"),m_pShellBrowser[(int)tcItem.lParam]->m_bSortAscending);

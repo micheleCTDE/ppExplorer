@@ -206,7 +206,6 @@
 #define IDS_SORTBY_PRINTERSTATUS        8042
 #define IDS_SORTBY_PRINTERLOCATION      8043
 #define IDS_VERSION                     8045
-#define IDS_FILERENAMEERROR             8049
 #define IDS_TOOLBAR_BACK                8050
 #define IDS_TOOLBAR_FORWARD             8051
 #define IDS_TOOLBAR_VIEWS               8171

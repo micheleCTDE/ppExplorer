@@ -224,9 +224,7 @@ public:
 	int					GetExtractedThumbnail(HBITMAP hThumbnailBitmap);
 
 	/* Filtering. */
-	void				GetFilterPattern(TCHAR *szFilterPattern,int cchMax);
 	bool				SetFilterPattern(TCHAR *szFilterPattern);
-	bool				GetFilterStatus(void);
 	void				ApplyFilter(bool bFilterStatus);
 
 	void				UpdateFileSelectionInfo(int,BOOL);
@@ -298,9 +296,11 @@ public:
 	bool m_bAutoArrange;
 	bool m_bNotifiedOfTermination;
 	bool m_bPerformingDrag;
+	bool m_bApplyFilter;
 	ULARGE_INTEGER m_ulTotalDirSize;
 	ULARGE_INTEGER m_ulFileSelectionSize;
 	CHistoryManager* m_pHistoryManager;		// Manages browsing history
+	TCHAR	m_szFilterPattern[512];
 
 
 private:
@@ -344,7 +344,6 @@ private:
 	/* Directory altered support. */
 	void				OnFileActionAdded(TCHAR *szFileName);
 	void				RemoveItem(int iItemInternal);
-	void				RemoveItemInternal(TCHAR *szFileName);
 	void				ModifyItemInternal(TCHAR *FileName);
 	void				RenameItem(int iItemInternal,TCHAR *szNewFileName);
 	int					DetermineItemSortedPosition(LPARAM lParam);
@@ -467,9 +466,7 @@ private:
 
 	/* Filtering related data. */
 	std::list<int>m_FilteredItemsList;
-	TCHAR				m_szFilterPattern[512];
 	std::wregex	m_rxFilterPattern;
-	bool				m_bApplyFilter;
 	BOOL 				m_bBrowsing;
 };
 

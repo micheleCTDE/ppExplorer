@@ -31,7 +31,11 @@ void CShellBrowser::DirectoryAltered(void)
 				break;
 
 			case FILE_ACTION_REMOVED:
-				RemoveItemInternal(af.szFileName);
+				{
+				int iItemInternal=LocateFileItemInternalIndex(af.szFileName);
+				if (iItemInternal!=-1)
+					RemoveItem(iItemInternal);
+				}
 				break;
 
 			case FILE_ACTION_RENAMED_OLD_NAME:
@@ -146,13 +150,6 @@ void CShellBrowser::OnFileActionAdded(TCHAR *szFileName)
 		}
 		CoTaskMemFree(pidlFull);
 	}
-}
-
-void CShellBrowser::RemoveItemInternal(TCHAR *szFileName)
-{
-	int iItemInternal=LocateFileItemInternalIndex(szFileName);
-	if (iItemInternal!=-1)
-		RemoveItem(iItemInternal);
 }
 
 void CShellBrowser::ModifyItemInternal(TCHAR *FileName)

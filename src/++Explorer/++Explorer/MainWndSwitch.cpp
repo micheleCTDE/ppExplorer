@@ -431,21 +431,21 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		break;
 
 		case IDM_FILTER_CHANGEFILTER:
-			if (!m_pActiveShellBrowser->GetFilterStatus())
+			if (!m_pActiveShellBrowser->m_bApplyFilter)
 				ToggleFilterStatus();  // Reapply last filter if the folder is not filtered
 			else
 				CFilterDialog::GetClassInstance(g_hLanguageModule,IDD_FILTER,hwnd,this,CFilterDialog::SM_FILTER).ShowModalDialog();
 		break;
 
 		case IDM_FILTER_APPLYFILTER:
-			if (!m_pActiveShellBrowser->GetFilterStatus())
+			if (!m_pActiveShellBrowser->m_bApplyFilter)
 				CFilterDialog::GetClassInstance(g_hLanguageModule,IDD_FILTER,hwnd,this,CFilterDialog::SM_FILTER).ShowModalDialog();
 			else
 				ToggleFilterStatus();  // If the folder is already filtered, remove the filter
 		break;
 
 		case TOOLBAR_APPLYFILTER:
-			if (m_pActiveShellBrowser->GetFilterStatus())
+			if (m_pActiveShellBrowser->m_bApplyFilter)
 				ToggleFilterStatus();		// If the folder is already filtered, remove the filter
 			else
 			{

@@ -256,16 +256,12 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 				int SortMode=m_pShellBrowser[(int)tcItem.lParam]->m_SortMode;
 				NRegistrySettings::SaveDword(hTabKey,_T("SortMode"),SortMode);
 				NRegistrySettings::SaveDword(hTabKey,_T("SortAscending"),m_pShellBrowser[(int)tcItem.lParam]->m_bSortAscending);
-				NRegistrySettings::SaveBool(hTabKey,_T("ApplyFilter"),m_pShellBrowser[(int)tcItem.lParam]->GetFilterStatus());
+				NRegistrySettings::SaveBool(hTabKey,_T("ApplyFilter"),m_pShellBrowser[(int)tcItem.lParam]->m_bApplyFilter);
 				NRegistrySettings::SaveDword(hTabKey,_T("FilterCaseSensitive"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterCaseSensitive);
 				NRegistrySettings::SaveDword(hTabKey,_T("FilterUseRegex"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseRegex);
 				NRegistrySettings::SaveDword(hTabKey,_T("FilterUseStarPattern"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseStarPattern);
 				NRegistrySettings::SaveDword(hTabKey,_T("AutoArrange"),m_pShellBrowser[(int)tcItem.lParam]->m_bAutoArrange);
-
-				TCHAR szFilterPattern[512];
-
-				m_pShellBrowser[(int)tcItem.lParam]->GetFilterPattern(szFilterPattern,SIZEOF_ARRAY(szFilterPattern));
-				NRegistrySettings::SaveString(hTabKey,_T("FilterPattern"),szFilterPattern);
+				NRegistrySettings::SaveString(hTabKey,_T("FilterPattern"),m_pShellBrowser[(int)tcItem.lParam]->m_szFilterPattern);
 
 				// Now save the tabs columns
 				if (RegCreateKeyEx(hTabKey,_T("Columns"),0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hColumnsKey,&Disposition)==ERROR_SUCCESS)

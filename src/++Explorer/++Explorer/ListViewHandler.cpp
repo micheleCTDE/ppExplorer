@@ -541,141 +541,43 @@ BOOL Explorerplusplus::OnListViewBeginLabelEdit(LPARAM lParam)
 
 bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 {
-	NMLVDISPINFO	*pdi=NULL;
-	LVITEM			*pItem=NULL;
-	TCHAR			NewFileName[MAX_PATH+1];
-	TCHAR			OldFileName[MAX_PATH+1];
-	TCHAR			CurrentDirectory[MAX_PATH];
-	TCHAR			OldName[MAX_PATH];
-	TCHAR			szTemp[128];
-	DWORD			dwAttributes;
-	bool			bRet;
-
-	pdi=(NMLVDISPINFO *) lParam;
-	pItem=&pdi->item;
-
 	m_bListViewRenaming=FALSE;
-
-	/* Did the user cancel the editing? */
-	if (!pItem->pszText)
-		return FALSE;
-
-	/* Handle drive label rename. Do not need to check for invalid characters 
-	and can also accept empty strings */
-	if (m_bRenamingDrive)
-	{
-		m_pActiveShellBrowser->QueryDisplayName(pItem->iItem,SIZEOF_ARRAY(OldName),OldName);
-
-		PathRemoveBlanks(pItem->pszText);
-		
-		bRet=false;
-		if (lstrlen(OldName)>=4)
-		{
-			TCHAR szDrive[10];
-	
-			/* Get the drive letter in the form of D:
-			"OldName" format is "label (D:)" where D is the drive letter */
-			StringCchCopy(szDrive,3,&OldName[lstrlen(OldName)-3]);
-			PathAddBackslash(szDrive);
-		
-			/* The new label may contain the drive letter at the end 
-			(i.e. "newlabel (D:)". To avoid duplicates, remove the drive letter
-			part if needed (i.e. the last 4 characters of OldName and pItem->iItem
-			are identicals)*/
-			if (lstrlen(pItem->pszText)>=4 &&
-			    wcsncmp(&OldName[lstrlen(OldName)-4],
-						&pItem->pszText[lstrlen(pItem->pszText)-4],4)==0)
-			{
-				pItem->pszText[lstrlen(pItem->pszText)-4]=L'\0';
-				PathRemoveBlanks(pItem->pszText);
-			}
-
-			bRet=(SetVolumeLabel(szDrive,pItem->pszText)==TRUE);
-		}
-
-		/* If the file was not renamed, show an error message. */
-		if (!bRet)
-		{
-			LoadString(g_hLanguageModule,IDS_FILERENAMEERROR,szTemp,
-			SIZEOF_ARRAY(szTemp));
-
-			MessageBox(m_hContainer,szTemp,NExplorerplusplus::WINDOW_NAME,
-				MB_ICONWARNING|MB_OK);
-		}
-		return bRet;
-	}
-
-	/* Is the new filename empty? */
+	NMLVDISPINFO *pdi=(NMLVDISPINFO*)lParam;
+	LVITEM *pItem=&pdi->item;
+	if (!pItem->pszText)  // User cancel the editing
+		return false;
 	if (lstrcmp(pItem->pszText,EMPTY_STRING)==0)
-		return FALSE;
-
-	/*
-	Deny file names ending with a dot, as they are just
-	synonyms for the same file without any dot(s).
-	For example:
-	C:\Hello.txt
-	C:\Hello.txt....
-	refer to exactly the same file.
-	
-	Taken from the web site referenced below:
-	"Do not end a file or directory name with a trailing
-	space or a period. Although the underlying file system
-	may support such names, the operating system does not.
-	However, it is acceptable to start a name with a period."	
-	*/
+		return false;
+	// Deny file names ending with one or more dots, as they are just synonyms for the same file without any dot(s).
 	if (pItem->pszText[lstrlen(pItem->pszText)-1]=='.')
-		return FALSE;
-
-	/*
-	The following characters are NOT allowed
-	within a file name:
-	\/:*?"<>|
-
-	See: http://msdn.microsoft.com/en-us/library/aa365247.aspx
-	*/
+	{
+		MessageBox(m_hContainer,_T("A filename cannot end with one or more dots"),_T("Invalid filename"),MB_ICONERROR);
+		return false;
+	}
+	// The following characters are NOT allowed within a file name: \/:*?"<>|
 	if (StrChr(pItem->pszText,'\\') || StrChr(pItem->pszText,'/') || StrChr(pItem->pszText,':') ||
 	  	StrChr(pItem->pszText,'*')  || StrChr(pItem->pszText,'?') || StrChr(pItem->pszText,'"') ||
 		  StrChr(pItem->pszText,'<')  || StrChr(pItem->pszText,'>') || StrChr(pItem->pszText,'|'))
 	{
 		MessageBox(m_hContainer,_T("A filename cannot contain the following characters:\\n \\t \\/:*? \" < > |"),_T("Invalid filename"),MB_ICONERROR);
-		return 0;
+		return false;
 	}
 
+	TCHAR	CurrentDirectory[MAX_PATH];
 	m_pActiveShellBrowser->QueryCurrentDirectory(MAX_PATH,CurrentDirectory);
-	StringCchCopy(NewFileName,SIZEOF_ARRAY(NewFileName),CurrentDirectory);
-	StringCchCopy(OldFileName,SIZEOF_ARRAY(OldFileName),CurrentDirectory);
-
+	TCHAR OldName[MAX_PATH];
 	m_pActiveShellBrowser->QueryDisplayName(pItem->iItem,SIZEOF_ARRAY(OldName),OldName);
-	PathAppend(OldFileName,OldName);
-
+	CFileActionHandler::RenamedItem_t RenamedItem;
+	RenamedItem.strOldFilename=std::wstring(CurrentDirectory)+_T("\\")+OldName;
 	// Remove leading and trailing spaces in new filename
 	std::wstring wText=pItem->pszText;
 	TrimString(wText,_T(" "));
-
-	BOOL bRes=PathAppend(NewFileName,wText.c_str());
-	if (!bRes)
-		return 0;
-
-	dwAttributes=m_pActiveShellBrowser->QueryFileAttributes(pItem->iItem);
-
-	CFileActionHandler::RenamedItem_t RenamedItem;
-	RenamedItem.strOldFilename=OldFileName;
-	RenamedItem.strNewFilename=NewFileName;
-
+	RenamedItem.strNewFilename+=std::wstring(CurrentDirectory)+_T("\\")+wText;
 	std::list<CFileActionHandler::RenamedItem_t> RenamedItemList;
 	RenamedItemList.push_back(RenamedItem);
-	bRet=m_FileActionHandler.RenameFiles(RenamedItemList);
-
-	/* If the file was not renamed, show an error message. */
+	bool bRet=m_FileActionHandler.RenameFiles(RenamedItemList);
 	if (!bRet)
-	{
-		LoadString(g_hLanguageModule,IDS_FILERENAMEERROR,szTemp,
-		SIZEOF_ARRAY(szTemp));
-
-		MessageBox(m_hContainer,szTemp,NExplorerplusplus::WINDOW_NAME,
-			MB_ICONWARNING|MB_OK);
-	}
-
+		MessageBox(m_hContainer,_T("The specified file could not be renamed"),NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING|MB_OK);
 	return bRet;
 }
 
@@ -1054,42 +956,18 @@ void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)
 
 void Explorerplusplus::OnListViewFileRename(void)
 {
-	BOOL bIsMyComputer=CompareVirtualFolders(m_CurrentDirectory,CSIDL_DRIVES);
-	
-	if (m_pActiveShellBrowser->m_bVirtualFolder && !bIsMyComputer)
+	if (m_pActiveShellBrowser->m_bVirtualFolder)
 		return;
 
 	int nSelected=ListView_GetSelectedCount(m_hActiveListView);
-
-	// Can only rename one drive at a time
-	if (bIsMyComputer && nSelected>1)
-		return;
-
-	/* If there is only item selected, start editing
-	it in-place. If multiple items are selected,
-	show the mass rename dialog. */
 	if (nSelected==1)
 	{
-		int iSelected=ListView_GetNextItem(m_hActiveListView,
-			-1,LVNI_SELECTED|LVNI_FOCUSED);
-
+		int iSelected=ListView_GetNextItem(m_hActiveListView,-1,LVNI_SELECTED|LVNI_FOCUSED);
 		if (iSelected!=-1)
-		{
-			if (bIsMyComputer)
-			{
-				m_bRenamingDrive=TRUE;
-			}
-			else
-			{
-				m_bRenamingDrive=FALSE;
-			}
-			
-			/* Start editing the label for this item. */
 			ListView_EditLabel(m_hActiveListView,iSelected);
-		}
 	}
 	else if (nSelected>1)
-	{
+	{ // Mass rename
 		std::list<std::wstring>	FullFilenameList;
 		TCHAR szFullFilename[MAX_PATH];
 		int iIndex=-1;
@@ -1102,9 +980,7 @@ void Explorerplusplus::OnListViewFileRename(void)
 				FullFilenameList.push_back(szFullFilename);
 			}
 		}
-
-		CMassRenameDialog::GetClassInstance(g_hLanguageModule,IDD_MASSRENAME,m_hContainer,FullFilenameList,
-																				&m_FileActionHandler).ShowModalDialog();
+		CMassRenameDialog::GetClassInstance(g_hLanguageModule,IDD_MASSRENAME,m_hContainer,FullFilenameList,&m_FileActionHandler).ShowModalDialog();
 	}
 }
 

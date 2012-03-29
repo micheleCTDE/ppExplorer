@@ -1102,7 +1102,6 @@ void CShellBrowser::FilterItem(int iItem,int iItemInternal)
 bool CShellBrowser::SetFilterPattern(TCHAR *szFilterPattern)
 {
 	StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),szFilterPattern);
-
 	if (m_bFilterUseRegex)
 	{
 		try
@@ -1121,20 +1120,9 @@ bool CShellBrowser::SetFilterPattern(TCHAR *szFilterPattern)
 	return true;
 }
 
-void CShellBrowser::GetFilterPattern(TCHAR *szFilterPattern,int cchMax)
-{
-	StringCchCopy(szFilterPattern,cchMax,m_szFilterPattern);
-}
-
-bool CShellBrowser::GetFilterStatus(void)
-{
-	return m_bApplyFilter;
-}
-
 void CShellBrowser::ApplyFilter(bool bFilterStatus)
 {
 	m_bApplyFilter=bFilterStatus;
-
 	UnfilterAllItems();
 	if (m_bApplyFilter)
 	{
