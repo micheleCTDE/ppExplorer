@@ -6,7 +6,7 @@ void Explorerplusplus::SetInitialToolbarButtons(void)
 {
 	m_tbInitial.clear();
 	m_tbInitial.push_back(TOOLBAR_APPLYFILTER);
-	m_tbInitial.push_back(TOOLBAR_VIEWS);
+	m_tbInitial.push_back(TOOLBAR_THUMBNAILS);
 	m_tbInitial.push_back(TOOLBAR_SHOWCOMMANDPROMPT);
 	m_tbInitial.push_back(TOOLBAR_SEPARATOR);
 	m_tbInitial.push_back(TOOLBAR_BACK);
@@ -20,8 +20,8 @@ int Explorerplusplus::LookupToolbarButtonTextID(int iButtonID)
 		case TOOLBAR_APPLYFILTER:
 			return IDS_TOOLBAR_APPLYFILTER;
 		break;
-		case TOOLBAR_VIEWS:
-			return IDS_TOOLBAR_VIEWS;
+		case TOOLBAR_THUMBNAILS:
+			return IDS_TOOLBAR_THUMBNAILS;
 		break;
 		case TOOLBAR_SHOWCOMMANDPROMPT:
 			return IDS_TOOLBAR_SHOWCOMMANDPROMPT;
@@ -46,8 +46,8 @@ int Explorerplusplus::LookupToolbarButtonImage(int iButtonID)
 		case TOOLBAR_APPLYFILTER:
 			return SHELLIMAGES_FILTER;
 			break;
-		case TOOLBAR_VIEWS:
-			return SHELLIMAGES_VIEWS;
+		case TOOLBAR_THUMBNAILS:
+			return SHELLIMAGES_THUMBNAILS;
 			break;
 		case TOOLBAR_SHOWCOMMANDPROMPT:
 			return SHELLIMAGES_CMD;
@@ -70,7 +70,6 @@ BYTE Explorerplusplus::LookupToolbarButtonExtraStyles(int iButtonID)
 	switch (iButtonID)
 	{
 		case TOOLBAR_BACK:
-		case TOOLBAR_VIEWS:
 		case TOOLBAR_FORWARD:
 			return BTNS_DROPDOWN;
 			break;
@@ -78,6 +77,7 @@ BYTE Explorerplusplus::LookupToolbarButtonExtraStyles(int iButtonID)
 		case TOOLBAR_SEPARATOR:
 		case TOOLBAR_APPLYFILTER:
 		case TOOLBAR_SHOWCOMMANDPROMPT:
+		case TOOLBAR_THUMBNAILS:
 			return 0;
 			break;
 	}
@@ -96,7 +96,7 @@ void Explorerplusplus::AddStringsToMainToolbar(void)
 	szText[lstrlen(szText)+1]='\0';
 	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
 
-	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_VIEWS),szText,SIZEOF_ARRAY(szText));
+	LoadString(g_hLanguageModule,LookupToolbarButtonTextID(TOOLBAR_THUMBNAILS),szText,SIZEOF_ARRAY(szText));
 	szText[lstrlen(szText)+1]='\0';
 	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)szText);
 
@@ -115,4 +115,5 @@ void Explorerplusplus::HandleToolbarItemStates(void)
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,TOOLBAR_FORWARD,m_pActiveShellBrowser->m_pHistoryManager->GetNumForwardPathsStored());
 	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_SHOWCOMMANDPROMPT,!m_pActiveShellBrowser->m_bVirtualFolder);
 	SendMessage(m_hMainToolbar,TB_CHECKBUTTON,(WPARAM)TOOLBAR_APPLYFILTER,(LPARAM)m_pActiveShellBrowser->m_bApplyFilter);
+	SendMessage(m_hMainToolbar,TB_CHECKBUTTON,(WPARAM)TOOLBAR_THUMBNAILS,(LPARAM)(m_pActiveShellBrowser->m_ViewMode==VM_THUMBNAILS));
 }

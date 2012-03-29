@@ -816,8 +816,8 @@ void Explorerplusplus::LoadToolbarInformationFromXML(MSXML2::IXMLDOMDocument *pX
 					iItemID=TOOLBAR_BACK;
 				else if (lstrcmpi(szStrValue,_T("Forward"))==0)
 					iItemID=TOOLBAR_FORWARD;
-				else if (lstrcmpi(szStrValue,_T("Views"))==0)
-					iItemID=TOOLBAR_VIEWS;
+				else if (lstrcmpi(szStrValue,_T("Thumbnails"))==0)
+					iItemID=TOOLBAR_THUMBNAILS;
 				else if (lstrcmpi(szStrValue,_T("Apply Filter"))==0)
 					iItemID=TOOLBAR_APPLYFILTER;
 				else if (lstrcmpi(szStrValue,_T("Show Command Prompt"))==0)

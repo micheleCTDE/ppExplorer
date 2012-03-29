@@ -687,29 +687,6 @@ BOOL Explorerplusplus::OnDrawItem(WPARAM wParam,LPARAM lParam)
 	return TRUE;
 }
 
-void Explorerplusplus::CycleViewState(BOOL bCycleForward)
-{
-	std::list<int>::iterator itr;
-	for (itr=m_ViewModes.begin(); itr!=m_ViewModes.end(); itr++)
-	{
-		if (*itr==m_pShellBrowser[m_iCurrTabId]->m_ViewMode)
-			break;
-	}
-	if (bCycleForward)
-	{
-		itr++;
-		if (itr==m_ViewModes.end())
-			itr=m_ViewModes.begin();
-	}
-	else
-	{
-		if (itr==m_ViewModes.begin())
-			itr=m_ViewModes.end();
-		itr--;
-	}
-	m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(*itr);
-}
-
 void Explorerplusplus::OnSortByAscending(bool bSortAscending)
 {
 	if (bSortAscending!=m_pActiveShellBrowser->m_bSortAscending)

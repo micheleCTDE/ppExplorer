@@ -578,12 +578,7 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 	and forward it to the window currently underneath the mouse. */
 	if (hwnd==m_hActiveListView)
 	{
-		if (wParam & MK_CONTROL)
-		{
-			for (int i=0; i<abs(m_zDeltaTotal/WHEEL_DELTA); i++)
-				CycleViewState((m_zDeltaTotal>0));
-		}
-		else if (wParam & MK_SHIFT)
+		if (wParam & MK_SHIFT)
 		{
 			if (m_zDeltaTotal<0)
 			{

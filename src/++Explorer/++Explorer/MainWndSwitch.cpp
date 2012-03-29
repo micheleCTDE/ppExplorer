@@ -696,8 +696,12 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnDuplicateTab(m_iCurrTabNum);
 		break;
 
-		case TOOLBAR_VIEWS:
-			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_DETAILS);
+		case TOOLBAR_THUMBNAILS:
+			if (m_pShellBrowser[m_iCurrTabId]->m_ViewMode==VM_DETAILS)
+				m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_THUMBNAILS);
+			else
+				m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_DETAILS);
+			SendMessage(m_hMainToolbar,TB_CHECKBUTTON,(WPARAM)TOOLBAR_THUMBNAILS,(LPARAM)(m_pActiveShellBrowser->m_ViewMode==VM_THUMBNAILS));
 		break;
 
 		case IDM_BT_OPEN:
