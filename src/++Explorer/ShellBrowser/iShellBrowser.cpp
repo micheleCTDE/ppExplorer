@@ -1458,16 +1458,10 @@ void CShellBrowser::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 						while (iBitIndex!=-1)
 						{
 							StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
-
 							if (pdbv->dbcv_flags & DBTF_MEDIA)
-							{	// Media changed (es. new CD)
-								UpdateDriveIcon(szDrive);
-							}
+								UpdateDriveIcon(szDrive);	// Media changed (es. new CD)
 							else
-							{	// Drive removed
-								RemoveDrive(szDrive);
-							}
-
+								RemoveDrive(szDrive);			// Drive removed
 							chDrive=GetNextDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 						}
 					}
@@ -1503,32 +1497,23 @@ void CShellBrowser::UpdateDriveIcon(TCHAR *szDrive)
 			lvItem.iItem=i;
 			lvItem.iSubItem=0;
 			ListView_GetItem(m_hListView,&lvItem);
-
 			pidlItem=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lvItem.lParam].pridl);
-
 			if (CompareIdls(pidlDrive,pidlItem))
 			{
 				iItem=i;
 				iItemInternal=(int)lvItem.lParam;
-
 				CoTaskMemFree(pidlItem);
-
 				break;
 			}
-
 			CoTaskMemFree(pidlItem);
 		}
-
 		CoTaskMemFree(pidlDrive);
 	}
 
 	if (iItem!=-1)
 	{
 		SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
-
-		StringCchCopy(m_pExtraItemInfo[iItemInternal].szDisplayName,
-			SIZEOF_ARRAY(m_pExtraItemInfo[iItemInternal].szDisplayName),
-			szDisplayName);
+		StringCchCopy(m_pExtraItemInfo[iItemInternal].szDisplayName,SIZEOF_ARRAY(m_pExtraItemInfo[iItemInternal].szDisplayName),szDisplayName);
 
 		/* Update the drives icon and display name. */
 		lvItem.mask=LVIF_TEXT|LVIF_IMAGE;

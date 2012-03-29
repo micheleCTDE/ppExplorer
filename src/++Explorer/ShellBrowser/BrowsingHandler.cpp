@@ -75,16 +75,8 @@ HRESULT CShellBrowser::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 
 void CShellBrowser::InsertAwaitingItems()
 {
-	LVITEM lv;
-	ULARGE_INTEGER ulFileSize;
-	unsigned int nPrevItems;
-	int nAdded=0;
-	int iItemIndex;
-
-	nPrevItems=ListView_GetItemCount(m_hListView);
-
+	unsigned int nPrevItems=ListView_GetItemCount(m_hListView);
 	m_nAwaitingAdd=(int)m_AwaitingAddList.size();
-
 	if ((nPrevItems+m_nAwaitingAdd)==0)
 	{
 		if (m_bApplyFilter)
@@ -96,16 +88,15 @@ void CShellBrowser::InsertAwaitingItems()
 	}
 	else if (!m_bApplyFilter)
 		SendMessage(m_hOwner,WM_USER_FOLDEREMPTY,m_ID,FALSE);
-
+	if (m_bAutoArrange)
+		NListView::SetAutoArrange(m_hListView,FALSE);
 	// Make the listview allocate space for all the items at once, rather than individually
 	ListView_SetItemCount(m_hListView,m_nAwaitingAdd+nPrevItems);
 
+	int nAdded=0;
+	LVITEM lv;
 	lv.mask=LVIF_TEXT|LVIF_IMAGE|LVIF_PARAM;
 	lv.iSubItem=0;
-
-	if (m_bAutoArrange)
-		NListView::SetAutoArrange(m_hListView,FALSE);
-
 	for (auto itr=m_AwaitingAddList.begin(); itr!=m_AwaitingAddList.end(); itr++)
 	{
 		if (!FileToBeFiltered(itr->iItemInternal))
@@ -114,10 +105,7 @@ void CShellBrowser::InsertAwaitingItems()
 			lv.pszText=m_pExtraItemInfo[itr->iItemInternal].szDisplayName;
 			lv.iImage=I_IMAGECALLBACK;
 			lv.lParam=itr->iItemInternal;
-
-			/* Insert the item into the list view control. */
-			iItemIndex=ListView_InsertItem(m_hListView,&lv);
-
+			int iItemIndex=ListView_InsertItem(m_hListView,&lv);
 			if (itr->bPosition && m_ViewMode!=VM_DETAILS)
 			{
 				POINT ptItem;
@@ -137,63 +125,29 @@ void CShellBrowser::InsertAwaitingItems()
 				LPITEMIDLIST pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)itr->iItemInternal].pridl);
 				if (CompareIdls(pidlComplete,m_pidlNewItem))
 					m_bNewItemCreated=FALSE;
-				else
-				{
-					/* In case a new folder is created on the desktop, the CompareIDs
-					   call fails (maybe because "m_pidlNewItem" refers to the user's desktop
-					   folder (C:\users\...), even though 'GetDisplayNameOf' returns the 
-					   same path). If the parsing name of the two items is the same and the
-					   items are subchildren of the desktop folder, consider the two items 
-					   the same 
-					   NOTE: the fix cannot be put inside CompareIdls() since this causes 
-					   other problems. The right way to fix this, would be to handle the items
-					   on the desktop separately from the items in the user's desktop folder */
-					TCHAR szPath1[MAX_PATH];
-					TCHAR szPath2[MAX_PATH];
-					GetDisplayName((LPITEMIDLIST)pidlComplete, szPath1, SHGDN_FORPARSING);
-					GetDisplayName((LPITEMIDLIST)m_pidlNewItem, szPath2, SHGDN_FORPARSING);
-					if (wcscmp(szPath1,szPath2)==0 && IsDesktopSubChild(szPath1))
-						m_bNewItemCreated=FALSE;
-				}
 				m_iIndexNewItem=iItemIndex;
 				CoTaskMemFree(pidlComplete);
 			}
-
+			ULARGE_INTEGER ulFileSize;
 			ulFileSize.LowPart=m_pwfdFiles[itr->iItemInternal].nFileSizeLow;
 			ulFileSize.HighPart=m_pwfdFiles[itr->iItemInternal].nFileSizeHigh;
 			m_ulTotalDirSize.QuadPart+=ulFileSize.QuadPart;
-
 			nAdded++;
 		}
 		else
 			m_FilteredItemsList.push_back(itr->iItemInternal);
 	}
-
 	if (m_bAutoArrange)
 		NListView::SetAutoArrange(m_hListView,TRUE);
 
 	m_nTotalItems=nPrevItems+nAdded;
-
 	if (m_ViewMode==VM_DETAILS)
 	{
 		TCHAR szDrive[MAX_PATH];
-		BOOL bNetworkRemovable=FALSE;
-
 		this->AddRef();
 		QueueUserAPC(SetAllColumnDataAPC,m_hThread,(ULONG_PTR)this);
-
-		StringCchCopy(szDrive,SIZEOF_ARRAY(szDrive),m_CurDir);
-		PathStripToRoot(szDrive);
-
-		if (GetDriveType(szDrive)==DRIVE_REMOVABLE ||
-			GetDriveType(szDrive)==DRIVE_REMOTE)
-		{
-			bNetworkRemovable=TRUE;
-		}
 	}
-
 	PositionDroppedItems();
-
 	m_AwaitingAddList.clear();
 	m_nAwaitingAdd=0;
 }
@@ -298,67 +252,51 @@ int CShellBrowser::BrowseVirtualFolder(TCHAR *szParsingName)
 
 int CShellBrowser::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 {
-	IShellFolder	*pDesktopFolder=NULL;
-	IShellFolder	*pShellFolder=NULL;
-	IEnumIDList		*pEnumIDList=NULL;
-	LPITEMIDLIST	rgelt=NULL;
-	STRRET			str;
-	SHCONTF			EnumFlags;
-	TCHAR			szFileName[MAX_PATH];
-	ULONG			uFetched;
-	HRESULT			hr;
-	int				nItems=0;
-
-	m_bVirtualFolder=IsFolderVirtual(pidlDirectory);
+	int nItems=0;
+	TCHAR szParsingPath[MAX_PATH];
+	m_bVirtualFolder=!SHGetPathFromIDList(pidlDirectory,szParsingPath);
+	IShellFolder *pDesktopFolder;
 	if (SUCCEEDED(SHGetDesktopFolder(&pDesktopFolder)))
 	{
+		m_pidlDirectory=ILClone(pidlDirectory);
+		HRESULT	hr;
+		IShellFolder *pShellFolder;
 		if (IsDesktop(pidlDirectory))
 			hr=SHGetDesktopFolder(&pShellFolder);
 		else
 			hr=pDesktopFolder->BindToObject(pidlDirectory,NULL,IID_IShellFolder,(LPVOID *)&pShellFolder);
-
-		m_pidlDirectory=ILClone(pidlDirectory);
-
 		if (SUCCEEDED(hr))
 		{
-			EnumFlags=SHCONTF_FOLDERS|SHCONTF_NONFOLDERS|SHCONTF_INCLUDEHIDDEN;
-			hr=pShellFolder->EnumObjects(m_hOwner,EnumFlags,&pEnumIDList);
-
-			if (SUCCEEDED(hr) && pEnumIDList)
+			SHCONTF EnumFlags=SHCONTF_FOLDERS|SHCONTF_NONFOLDERS|SHCONTF_INCLUDEHIDDEN;
+			IEnumIDList	*pEnumIDList;
+			if (SUCCEEDED(pShellFolder->EnumObjects(m_hOwner,EnumFlags,&pEnumIDList)) && pEnumIDList)
 			{
-				uFetched=1;
-				while (pEnumIDList->Next(1,&rgelt,&uFetched)==S_OK && (uFetched==1))
+				ULONG uFetched=1;
+				LPITEMIDLIST itemPidl;
+				while (pEnumIDList->Next(1,&itemPidl,&uFetched)==S_OK && (uFetched==1))
 				{
 					ULONG uAttributes=SFGAO_FOLDER;
-
-					pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&rgelt,&uAttributes);
-
-					/* If this is a virtual folder, only use SHGDN_INFOLDER. If this is
-					a real folder, combine SHGDN_INFOLDER with SHGDN_FORPARSING. This is
-					so that items in real folders can still be shown with extensions, even
-					if the global, Explorer option is disabled.
-					Also use only SHGDN_INFOLDER if this item is a folder. This is to ensure
-					that specific folders in Windows 7 (those under C:\Users\Username) appear
-					correctly. */
+					pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST*)&itemPidl,&uAttributes);
+					STRRET str;
 					if (m_bVirtualFolder || (uAttributes & SFGAO_FOLDER))
-						hr=pShellFolder->GetDisplayNameOf(rgelt,SHGDN_INFOLDER,&str);
+						hr=pShellFolder->GetDisplayNameOf(itemPidl,SHGDN_INFOLDER,&str);
 					else
-						hr=pShellFolder->GetDisplayNameOf(rgelt,SHGDN_INFOLDER|SHGDN_FORPARSING,&str);
+						hr=pShellFolder->GetDisplayNameOf(itemPidl,SHGDN_INFOLDER|SHGDN_FORPARSING,&str);
 
-					/* If we are browsing the desktop folder, do not add the item
-					"::{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}" which is the control panel,
-					since it is already added as "Control panel" */
+					/* If we are browsing the desktop folder, do not add the item "::{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}" which is the 
+					control panel, since it is already added as "Control panel" */
 					if (!(IsDesktop(pidlDirectory) && !lstrcmp(str.pOleStr,_T("::{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}"))) )
 					{
 						if (SUCCEEDED(hr))
 						{
-							StrRetToBuf(&str,rgelt,szFileName,MAX_PATH);
-							int uItemId=SetItemInformation(pidlDirectory,rgelt,szFileName);
+							TCHAR szFileName[MAX_PATH];
+							StrRetToBuf(&str,itemPidl,szFileName,MAX_PATH);
+							int uItemId=SetItemInformation(pidlDirectory,itemPidl,szFileName);
 							AddItemInternal(-1,uItemId,FALSE);
 							nItems++;
 						}
 					}
-					CoTaskMemFree((LPVOID)rgelt);
+					CoTaskMemFree((LPVOID)itemPidl);
 				}
 				pEnumIDList->Release();
 			}
@@ -366,7 +304,6 @@ int CShellBrowser::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 		}
 		pDesktopFolder->Release();
 	}
-
 	return nItems;
 }
 
@@ -392,13 +329,7 @@ HRESULT CShellBrowser::AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition
 
 int CShellBrowser::SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName)
 {
-	LPITEMIDLIST pidlItem=NULL;
-	HANDLE hFirstFile;
-	TCHAR szPath[MAX_PATH];
-	int uItemId;
-
 	m_nAwaitingAdd++;
-
 	if ((m_nTotalItems+m_nAwaitingAdd)>(m_iCurrentAllocation-1))
 	{
 		int PrevSize=m_iCurrentAllocation;
@@ -416,27 +347,26 @@ int CShellBrowser::SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pi
 			return E_OUTOFMEMORY;
 	}
 
-	uItemId=GenerateUniqueItemId();
-
-	m_pExtraItemInfo[uItemId].pridl=ILClone(pidlRelative);
-	m_pExtraItemInfo[uItemId].bIconRetrieved=FALSE;
-	StringCchCopy(m_pExtraItemInfo[uItemId].szDisplayName,MAX_PATH,szFileName);
-
-	pidlItem=ILCombine(pidlDirectory,pidlRelative);
-
+	LPITEMIDLIST pidlItem=ILCombine(pidlDirectory,pidlRelative);
+	TCHAR szPath[MAX_PATH];
 	SHGetPathFromIDList(pidlItem,szPath);
-
 	CoTaskMemFree(pidlItem);
 
-	// DO NOT call FindFirstFile() on root drives (especially floppy drives). Doing so may cause a delay of up to a few seconds
+	int uItemId=GenerateUniqueItemId();
+	m_pExtraItemInfo[uItemId].pridl=ILClone(pidlRelative);
+	m_pExtraItemInfo[uItemId].bIconRetrieved=FALSE;
+	HANDLE hFirstFile;
 	if (!PathIsRoot(szPath))
 	{
 		m_pExtraItemInfo[uItemId].bDrive=false;
+		StringCchCopy(m_pExtraItemInfo[uItemId].szDisplayName,MAX_PATH,szFileName);
 		hFirstFile=FindFirstFile(szPath,&m_pwfdFiles[uItemId]);
 	}
 	else
 	{
+		// Do not call FindFirstFile() on root drives (especially floppy drives). Doing so may cause a delay of up to a few seconds
 		m_pExtraItemInfo[uItemId].bDrive=true;
+		StringCchPrintf(m_pExtraItemInfo[uItemId].szDisplayName,MAX_PATH,_T("%.2s"),szPath);
 		StringCchCopy(m_pExtraItemInfo[uItemId].szDrive,SIZEOF_ARRAY(m_pExtraItemInfo[uItemId].szDrive),szPath);
 		hFirstFile=INVALID_HANDLE_VALUE;
 	}

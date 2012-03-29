@@ -36,15 +36,5 @@ void			LoadContextMenuHandlers(IN const TCHAR *szRegKey,OUT std::list<ContextMen
 BOOL			LoadIUnknownFromCLSID(IN TCHAR *szCLSID,OUT ContextMenuHandler_t *pContextMenuHandler);
 void			CopyTextToClipboard(const std::wstring &str);
 
-// Inline functions
-inline bool IsFolderVirtual(LPITEMIDLIST pidl);
-
-
-// ----- Inline functions definition -----
-inline bool IsFolderVirtual(LPITEMIDLIST pidl)
-{
-	TCHAR szParsingPath[MAX_PATH];
-	return (!SHGetPathFromIDList(pidl,szParsingPath));
-}
 
 #endif

@@ -115,6 +115,7 @@ BOOL CCustomizeColorsDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		break;
 
 		case IDOK:
+		case IDCANCEL: // Handle ESC
 			EndDialog(m_hDlg,0);
 		break;
 	}
