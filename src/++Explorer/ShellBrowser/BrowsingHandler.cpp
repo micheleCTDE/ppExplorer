@@ -117,8 +117,6 @@ void CShellBrowser::InsertAwaitingItems()
 				}
 				ListView_SetItemPosition32(m_hListView,iItemIndex,ptItem.x,ptItem.y);
 			}
-			if (m_ViewMode==VM_TILES)
-				SetTileViewItemInfo(iItemIndex,itr->iItemInternal);
 			if (m_bNewItemCreated)
 			{
 				LPITEMIDLIST pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)itr->iItemInternal].pridl);
@@ -142,7 +140,6 @@ void CShellBrowser::InsertAwaitingItems()
 	m_nTotalItems=nPrevItems+nAdded;
 	if (m_ViewMode==VM_DETAILS)
 	{
-		TCHAR szDrive[MAX_PATH];
 		this->AddRef();
 		QueueUserAPC(SetAllColumnDataAPC,m_hThread,(ULONG_PTR)this);
 	}

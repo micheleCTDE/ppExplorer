@@ -70,11 +70,7 @@ struct InitialSettings_t
 
 enum VIEW_MODES
 {
-	VM_ICONS					=1,
-	VM_SMALLICONS			=2,
-	VM_LIST						=3,
 	VM_DETAILS				=4,
-	VM_TILES					=5,
 	VM_THUMBNAILS			=6,
 	VM_EXTRALARGEICONS=7,
 	VM_LARGEICONS			=8,
@@ -266,7 +262,6 @@ public:
 	void				QueueRename(LPCITEMIDLIST pidlItem);
 	void				RefreshAllIcons(void);
 	void				SetGhostStatus(int iItem,bool bGhost);
-	void				SetResourceModule(HINSTANCE hResourceModule);
 	void				SetTerminationStatus(void);
 	void				SelectItems(const std::list<std::wstring> &PastedFileList);
 
@@ -301,6 +296,7 @@ public:
 	ULARGE_INTEGER m_ulFileSelectionSize;
 	CHistoryManager* m_pHistoryManager;		// Manages browsing history
 	TCHAR	m_szFilterPattern[512];
+	HINSTANCE	m_hResourceModule;
 
 
 private:
@@ -361,12 +357,6 @@ private:
 	void				DrawIconThumbnailInternal(HDC hdcBacking,int iInternalIndex);
 	void				DrawThumbnailInternal(HDC hdcBacking,HBITMAP hThumbnailBitmap);
 
-	/* Tiles view. */
-	void				InsertTileViewColumns(void);
-	void				DeleteTileViewColumns(void);
-	void				SetTileViewInfo(void);
-	void				SetTileViewItemInfo(int iItem,int iItemInternal);
-
 	/* Drag and Drop support. */
 	HRESULT			InitializeDragDropHelpers(void);
 	DWORD				CheckItemLocations(IDataObject *pDataObject,int iDroppedItem);
@@ -399,7 +389,6 @@ private:
 	HANDLE				m_hThread;
 
 	LPITEMIDLIST	m_pidlDirectory;
-	HINSTANCE		m_hResourceModule;
 	HANDLE			m_hIconEvent;
 	TCHAR				m_CurDir[MAX_PATH];
 	BOOL				m_bFolderVisited;

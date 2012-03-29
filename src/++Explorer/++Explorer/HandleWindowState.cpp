@@ -65,7 +65,7 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 
 	SetMenuItem_Enable(hProgramMenu,IDM_FILE_CLOSETAB,TabCtrl_GetItemCount(m_hTabCtrl)!=0);
 
-	if (uViewMode==VM_DETAILS || uViewMode==VM_LIST)
+	if (uViewMode==VM_DETAILS)
 	{
 		/* Disable auto arrange menu item. */
 		SetMenuItem_Enable(hProgramMenu,IDM_ARRANGEICONSBY_AUTOARRANGE,FALSE);

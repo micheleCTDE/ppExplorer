@@ -841,8 +841,6 @@ private:
 
 	/* Mousewheel. */
 	int						m_zDeltaTotal;
-
-	BOOL					m_bBlockNext;
 };
 
 #endif

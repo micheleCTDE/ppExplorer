@@ -164,9 +164,6 @@
 #define IDS_APPLICATIONBUTTON_DELETE    2043
 #define IDS_VIEW_EXTRALARGEICONS        2044
 #define IDS_VIEW_LARGEICONS             2045
-#define IDS_VIEW_MEDIUMICONS            2046
-#define IDS_VIEW_ICONS                  2047
-#define IDS_VIEW_SMALLICONS             2048
 #define IDS_COLUMN_NAME_NAME            2049
 #define IDS_COLUMN_NAME_TYPE            2050
 #define IDS_COLUMN_NAME_SIZE            2051
@@ -180,10 +177,8 @@
 #define IDS_COLUMN_NAME_PRINTERSTATUS   2084
 #define IDS_COLUMN_NAME_PRINTERCOMMENTS 2085
 #define IDS_COLUMN_NAME_PRINTERLOCATION 2086
-#define IDS_VIEW_LIST                   2088
 #define IDS_VIEW_DETAILS                2089
 #define IDS_VIEW_THUMBNAILS             2090
-#define IDS_VIEW_TILES                  2091
 #define IDS_COLUMN_NAME_PRINTERMODEL    2117
 #define IDS_BOOKMARK_DELETE_SELECTITEM  2172
 #define IDM_FILE_SAVESETTINGS           8001
@@ -329,10 +324,6 @@
 #define IDM_SORTBY_PRINTERCOMMENTS      50037
 #define IDM_SORTBY_PRINTERLOCATION      50038
 #define IDM_VIEW_THUMBNAILS             60000
-#define IDM_VIEW_TILES                  60001
-#define IDM_VIEW_ICONS                  60002
-#define IDM_VIEW_SMALLICONS             60003
-#define IDM_VIEW_LIST                   60004
 #define IDM_VIEW_DETAILS                60005
 #define IDM_VIEW_LARGEICONS             60007
 #define IDM_VIEW_EXTRALARGEICONS        60008

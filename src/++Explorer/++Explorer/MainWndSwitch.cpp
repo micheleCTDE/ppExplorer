@@ -406,28 +406,12 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_LARGEICONS);
 		break;
 
-		case IDM_VIEW_ICONS:
-			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_ICONS);
-		break;
-
-		case IDM_VIEW_SMALLICONS:
-			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_SMALLICONS);
-		break;
-
-		case IDM_VIEW_LIST:
-			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_LIST);
-		break;
-
 		case IDM_VIEW_DETAILS:
 			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_DETAILS);
 		break;
 
 		case IDM_VIEW_THUMBNAILS:
 			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_THUMBNAILS);
-		break;
-
-		case IDM_VIEW_TILES:
-			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_TILES);
 		break;
 
 		case IDM_FILTER_CHANGEFILTER:
@@ -803,16 +787,6 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 
 		case LVN_KEYDOWN:
 			return OnListViewKeyDown(lParam);
-			break;
-
-		case LVN_ITEMCHANGING:
-			{
-				if (m_pShellBrowser[m_iCurrTabId]->m_ViewMode==VM_LIST && m_bBlockNext)
-				{
-					m_bBlockNext=FALSE;
-					return TRUE;
-				}
-			}
 			break;
 
 		case LVN_ITEMCHANGED:

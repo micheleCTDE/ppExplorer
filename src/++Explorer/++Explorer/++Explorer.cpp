@@ -58,8 +58,6 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	m_bAddBookmarkDlgStateSaved=FALSE;
 	m_bOrganizeBookmarksDlgStateSaved=FALSE;
 
-	m_bBlockNext=FALSE;
-
 	SetDefaultValues();
 	SetAllDefaultColumns();
 
@@ -79,16 +77,12 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	{
 		m_dwMajorVersion=VersionInfo.dwMajorVersion;
 		m_ViewModes.push_back(VM_DETAILS);
-		m_ViewModes.push_back(VM_SMALLICONS);
-		m_ViewModes.push_back(VM_ICONS);
 		if (VersionInfo.dwMajorVersion>=WINDOWS_VISTA_SEVEN_MAJORVERSION)
 		{
 			m_ViewModes.push_back(VM_LARGEICONS);
 			m_ViewModes.push_back(VM_EXTRALARGEICONS);
 		}
 		m_ViewModes.push_back(VM_THUMBNAILS);
-		m_ViewModes.push_back(VM_TILES);
-		m_ViewModes.push_back(VM_LIST);
 	}
 }
 

@@ -183,10 +183,6 @@ void CShellBrowser::SetCurrentViewMode(int ViewMode)
 				QueueUserAPC(SetAllColumnDataAPC,m_hThread,(ULONG_PTR)this);
 			}
 			break;
-
-		case VM_TILES:
-			SetTileViewInfo();
-			break;
 	}
 }
 
@@ -225,10 +221,6 @@ void CShellBrowser::SetCurrentViewModeInternal(DWORD ViewMode)
 	case VM_THUMBNAILS:
 		break;
 
-	case VM_TILES:
-	case VM_ICONS:
-	case VM_SMALLICONS:
-	case VM_LIST:
 	case VM_DETAILS:
 		{
 			IImageList *pImageList=NULL;
@@ -240,29 +232,11 @@ void CShellBrowser::SetCurrentViewModeInternal(DWORD ViewMode)
 		break;
 	}
 
-	if (m_ViewMode==VM_TILES && ViewMode!=VM_TILES)
-		DeleteTileViewColumns();
-
 	switch (ViewMode)
 	{
-		case VM_TILES:
-			dwStyle=LV_VIEW_TILE;
-
-			InsertTileViewColumns();
-			break;
-
 		case VM_EXTRALARGEICONS:
 		case VM_LARGEICONS:
-		case VM_ICONS:
 			dwStyle=LV_VIEW_ICON;
-			break;
-
-		case VM_SMALLICONS:
-			dwStyle=LV_VIEW_SMALLICON;
-			break;
-
-		case VM_LIST:
-			dwStyle=LV_VIEW_LIST;
 			break;
 
 		case VM_DETAILS:
@@ -311,85 +285,6 @@ void CShellBrowser::AllocateInitialItemMemory(void)
 	m_pwfdFiles=(WIN32_FIND_DATA *)malloc(DEFAULT_MEM_ALLOC*sizeof(WIN32_FIND_DATA));
 	m_pExtraItemInfo=(CItemObject *)malloc(DEFAULT_MEM_ALLOC*sizeof(CItemObject));
 	m_iCurrentAllocation=DEFAULT_MEM_ALLOC;
-}
-
-void CShellBrowser::SetResourceModule(HINSTANCE hResourceModule)
-{
-	m_hResourceModule=hResourceModule;
-}
-
-void CShellBrowser::InsertTileViewColumns(void)
-{
-	LVTILEVIEWINFO lvtvi;
-	LVCOLUMN lvColumn;
-
-	/* Name. */
-	lvColumn.mask=LVCF_TEXT;
-	lvColumn.pszText=EMPTY_STRING;
-	ListView_InsertColumn(m_hListView,1,&lvColumn);
-
-	/* Type. */
-	lvColumn.mask=LVCF_TEXT;
-	lvColumn.pszText=EMPTY_STRING;
-	ListView_InsertColumn(m_hListView,2,&lvColumn);
-
-	/* File size. */
-	lvColumn.mask=LVCF_TEXT;
-	lvColumn.pszText=EMPTY_STRING;
-	ListView_InsertColumn(m_hListView,3,&lvColumn);
-
-	lvtvi.cbSize=sizeof(lvtvi);
-	lvtvi.dwMask=LVTVIM_COLUMNS;
-	lvtvi.dwFlags=LVTVIF_AUTOSIZE;
-	lvtvi.cLines=2;
-	ListView_SetTileViewInfo(m_hListView,&lvtvi);
-}
-
-void CShellBrowser::DeleteTileViewColumns(void)
-{
-	ListView_DeleteColumn(m_hListView,3);
-	ListView_DeleteColumn(m_hListView,2);
-	ListView_DeleteColumn(m_hListView,1);
-}
-
-void CShellBrowser::SetTileViewInfo(void)
-{
-	int nItems=ListView_GetItemCount(m_hListView);
-	for (int i=0; i<nItems; i++)
-	{
-		LVITEM lvItem;
-		lvItem.mask=LVIF_PARAM;
-		lvItem.iItem=i;
-		lvItem.iSubItem=0;
-		if (ListView_GetItem(m_hListView,&lvItem))
-			SetTileViewItemInfo(i,(int)lvItem.lParam);
-	}
-}
-
-/* TODO: Make this function configurable. */
-void CShellBrowser::SetTileViewItemInfo(int iItem,int iItemInternal)
-{
-	UINT uColumns[2]={1,2};
-	LVTILEINFO lvti;
-	lvti.cbSize=sizeof(lvti);
-	lvti.iItem=iItem;
-	lvti.cColumns=2;
-	lvti.puColumns=uColumns;
-	ListView_SetTileInfo(m_hListView,&lvti);
-	TCHAR FullFileName[MAX_PATH];
-	QueryFullItemName(iItem,FullFileName);
-	SHFILEINFO shfi;
-	SHGetFileInfo(FullFileName,0,&shfi,sizeof(SHFILEINFO),SHGFI_TYPENAME);
-	ListView_SetItemText(m_hListView,iItem,1,shfi.szTypeName);
-	if (!(m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
-	{
-		ULARGE_INTEGER lFileSize;
-		lFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
-		lFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
-		TCHAR lpszFileSize[32];
-		FormatSizeString(lFileSize,lpszFileSize,SIZEOF_ARRAY(lpszFileSize));
-		ListView_SetItemText(m_hListView,iItem,2,lpszFileSize);
-	}
 }
 
 void CShellBrowser::UpdateFileSelectionInfo(int iCacheIndex,BOOL Selected)

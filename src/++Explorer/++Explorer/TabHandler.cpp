@@ -109,7 +109,7 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 	DefaultListViewProc=(WNDPROC)SetWindowLongPtr(m_hListView[iTabId],GWLP_WNDPROC,(LONG_PTR)ListViewSubclassProcStub);
 
 	m_pShellBrowser[iTabId]->m_ID=iTabId;
-	m_pShellBrowser[iTabId]->SetResourceModule(g_hLanguageModule);
+	m_pShellBrowser[iTabId]->m_hResourceModule=g_hLanguageModule;
 
 	/* Browse folder sends a message back to the main window, which
 	attempts to contact the new tab (needs to be created before browsing the folder). */

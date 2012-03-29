@@ -67,24 +67,6 @@ LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,W
 				lvhti.pt.x=LOWORD(lParam);
 				lvhti.pt.y=HIWORD(lParam);
 				ListView_HitTest(m_hActiveListView,&lvhti);
-
-				if (m_pShellBrowser[m_iCurrTabId]->m_ViewMode==VM_LIST)
-				{
-					if (!(lvhti.flags & LVHT_NOWHERE) && lvhti.iItem!=-1)
-					{
-						RECT rc;
-						TCHAR szText[MAX_PATH];
-						ListView_GetItemRect(m_hActiveListView,lvhti.iItem,&rc,LVIR_LABEL);
-						ListView_GetItemText(m_hActiveListView,lvhti.iItem,0,szText,MAX_PATH);
-						HDC hdc=GetDC(m_hActiveListView);
-						SIZE sz;
-						GetTextExtentPoint32(hdc,szText,lstrlen(szText),&sz);
-						ReleaseDC(m_hActiveListView,hdc);
-						rc.right=rc.left+sz.cx;
-						if (!PtInRect(&rc,lvhti.pt))
-							m_bBlockNext=TRUE;
-					}
-				}
 				if (!(lvhti.flags & LVHT_NOWHERE))
 					m_bDragAllowed=TRUE;
 			}
@@ -93,7 +75,6 @@ LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,W
 		case WM_RBUTTONUP:
 			m_bDragCancelled=FALSE;
 			m_bDragAllowed=FALSE;
-			m_bBlockNext=FALSE;
 		break;
 
 		case WM_MBUTTONDOWN:
@@ -110,11 +91,9 @@ LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,W
 		mouse button was clicked, it was over an item, start dragging. */
 		case WM_MOUSEMOVE:
 			{
-				m_bBlockNext=FALSE;
 				if (!m_bDragging && !m_bDragCancelled && m_bDragAllowed)
 				{
-					if ((wParam & MK_RBUTTON) && !(wParam & MK_LBUTTON)
-						&& !(wParam & MK_MBUTTON))
+					if ((wParam & MK_RBUTTON) && !(wParam & MK_LBUTTON) && !(wParam & MK_MBUTTON))
 					{
 						NMLISTVIEW nmlv;
 						POINT pt;

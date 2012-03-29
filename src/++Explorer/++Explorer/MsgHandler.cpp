@@ -1139,28 +1139,12 @@ int Explorerplusplus::GetViewModeMenuId(UINT uViewMode)
 			return IDM_VIEW_THUMBNAILS;
 			break;
 
-		case VM_TILES:
-			return IDM_VIEW_TILES;
-			break;
-
 		case VM_EXTRALARGEICONS:
 			return IDM_VIEW_EXTRALARGEICONS;
 			break;
 
 		case VM_LARGEICONS:
 			return IDM_VIEW_LARGEICONS;
-			break;
-
-		case VM_ICONS:
-			return IDM_VIEW_ICONS;
-			break;
-
-		case VM_SMALLICONS:
-			return IDM_VIEW_SMALLICONS;
-			break;
-
-		case VM_LIST:
-			return IDM_VIEW_LIST;
 			break;
 
 		case VM_DETAILS:
@@ -1179,31 +1163,12 @@ int Explorerplusplus::GetViewModeMenuStringId(UINT uViewMode)
 			return IDS_VIEW_THUMBNAILS;
 			break;
 
-		case VM_TILES:
-			return IDS_VIEW_TILES;
-			break;
-
 		case VM_EXTRALARGEICONS:
 			return IDS_VIEW_EXTRALARGEICONS;
 			break;
 
 		case VM_LARGEICONS:
 			return IDS_VIEW_LARGEICONS;
-			break;
-
-		case VM_ICONS:
-			if (m_dwMajorVersion>=WINDOWS_VISTA_SEVEN_MAJORVERSION)
-				return IDS_VIEW_MEDIUMICONS;
-			else if (m_dwMajorVersion>=WINDOWS_XP_MAJORVERSION)
-				return IDS_VIEW_ICONS;
-			break;
-
-		case VM_SMALLICONS:
-			return IDS_VIEW_SMALLICONS;
-			break;
-
-		case VM_LIST:
-			return IDS_VIEW_LIST;
 			break;
 
 		case VM_DETAILS:

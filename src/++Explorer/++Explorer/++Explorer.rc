@@ -773,28 +773,17 @@ BEGIN
                             "Are you sure you want to delete this application button?"
     IDS_VIEW_EXTRALARGEICONS "Extra Large Icons"
     IDS_VIEW_LARGEICONS     "Large Icons"
-    IDS_VIEW_MEDIUMICONS    "Medium Icons"
-    IDS_VIEW_ICONS          "Icons"
 END
 
 STRINGTABLE
 BEGIN
     IDS_BOOKMARK_DELETE_SELECTITEM 
                             "Please select an item to delete in the listview"
-END
-
-STRINGTABLE
-BEGIN
-    IDS_VIEW_SMALLICONS     "Small Icons"
     IDS_COLUMN_NAME_NAME    "Name"
     IDS_COLUMN_NAME_TYPE    "Type"
     IDS_COLUMN_NAME_SIZE    "Size"
     IDS_COLUMN_NAME_DATEMODIFIED "Date Modified"
     IDS_COLUMN_NAME_ATTRIBUTES "Attributes"
-END
-
-STRINGTABLE
-BEGIN
     IDS_COLUMN_NAME_TOTALSIZE "Total Size"
     IDS_COLUMN_NAME_FREESPACE "Free Space"
     IDS_COLUMN_NAME_FILESYSTEM "File System"
@@ -807,10 +796,8 @@ BEGIN
     IDS_COLUMN_NAME_PRINTERSTATUS "Status"
     IDS_COLUMN_NAME_PRINTERCOMMENTS "Comments"
     IDS_COLUMN_NAME_PRINTERLOCATION "Location"
-    IDS_VIEW_LIST           "List"
     IDS_VIEW_DETAILS        "Details"
     IDS_VIEW_THUMBNAILS     "Thumbnails"
-    IDS_VIEW_TILES          "Tiles"
 END
 
 STRINGTABLE
@@ -818,15 +805,7 @@ BEGIN
     IDS_OPTIONSDIALOG_TITLE "Options"
     IDS_GENERAL_DATEMODIFIED "Date Modified"
     IDS_GENERAL_NEW         "Ne&w"
-END
-
-STRINGTABLE
-BEGIN
     IDS_COLUMN_NAME_PRINTERMODEL "Model"
-END
-
-STRINGTABLE
-BEGIN
     IDS_APPLICATIONBUTTON_NEW "New Application Button"
 END
 
