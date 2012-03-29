@@ -61,7 +61,7 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	ListViewStyle=(WindowStyle & LVS_TYPEMASK);
 
 	ItemToCheck=GetViewModeMenuId(uViewMode);
-	CheckMenuRadioItem(hProgramMenu,IDM_VIEW_THUMBNAILS,IDM_VIEW_EXTRALARGEICONS,ItemToCheck,MF_BYCOMMAND);
+	//CheckMenuRadioItem(hProgramMenu,IDM_VIEW_THUMBNAILS,IDM_VIEW_EXTRALARGEICONS,ItemToCheck,MF_BYCOMMAND);
 
 	SetMenuItem_Enable(hProgramMenu,IDM_FILE_CLOSETAB,TabCtrl_GetItemCount(m_hTabCtrl)!=0);
 

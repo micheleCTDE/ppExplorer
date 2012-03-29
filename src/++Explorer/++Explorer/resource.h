@@ -162,8 +162,6 @@
 #define IDC_TABS_COMBO_DOUBLECLICK_BAR  1335
 #define IDS_BOOKMARK_DELETE             2042
 #define IDS_APPLICATIONBUTTON_DELETE    2043
-#define IDS_VIEW_EXTRALARGEICONS        2044
-#define IDS_VIEW_LARGEICONS             2045
 #define IDS_COLUMN_NAME_NAME            2049
 #define IDS_COLUMN_NAME_TYPE            2050
 #define IDS_COLUMN_NAME_SIZE            2051
@@ -325,8 +323,6 @@
 #define IDM_SORTBY_PRINTERLOCATION      50038
 #define IDM_VIEW_THUMBNAILS             60000
 #define IDM_VIEW_DETAILS                60005
-#define IDM_VIEW_LARGEICONS             60007
-#define IDM_VIEW_EXTRALARGEICONS        60008
 
 // Next default values for new objects
 // 

@@ -398,14 +398,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			SendMessage(m_hMainToolbar,TB_CUSTOMIZE,0,0);
 		break;
 
-		case IDM_VIEW_EXTRALARGEICONS:
-			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_EXTRALARGEICONS);
-		break;
-
-		case IDM_VIEW_LARGEICONS:
-			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_LARGEICONS);
-		break;
-
 		case IDM_VIEW_DETAILS:
 			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_DETAILS);
 		break;

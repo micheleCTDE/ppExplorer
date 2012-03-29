@@ -70,10 +70,8 @@ struct InitialSettings_t
 
 enum VIEW_MODES
 {
-	VM_DETAILS				=4,
-	VM_THUMBNAILS			=6,
-	VM_EXTRALARGEICONS=7,
-	VM_LARGEICONS			=8,
+	VM_DETAILS				=1,
+	VM_THUMBNAILS			=2
 };
 
 enum ColumnsNames

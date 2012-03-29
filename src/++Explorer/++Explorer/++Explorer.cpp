@@ -70,20 +70,8 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	m_iCutTabInternal=0;
 	m_hCutTreeViewItem=NULL;
 
-	// View modes
-	OSVERSIONINFO VersionInfo;
-	VersionInfo.dwOSVersionInfoSize=sizeof(OSVERSIONINFO);
-	if (GetVersionEx(&VersionInfo)!=0)
-	{
-		m_dwMajorVersion=VersionInfo.dwMajorVersion;
-		m_ViewModes.push_back(VM_DETAILS);
-		if (VersionInfo.dwMajorVersion>=WINDOWS_VISTA_SEVEN_MAJORVERSION)
-		{
-			m_ViewModes.push_back(VM_LARGEICONS);
-			m_ViewModes.push_back(VM_EXTRALARGEICONS);
-		}
-		m_ViewModes.push_back(VM_THUMBNAILS);
-	}
+	m_ViewModes.push_back(VM_DETAILS);
+	m_ViewModes.push_back(VM_THUMBNAILS);
 }
 
 Explorerplusplus::~Explorerplusplus()

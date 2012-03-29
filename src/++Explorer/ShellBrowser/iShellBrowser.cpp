@@ -6,8 +6,6 @@
 #include "../Helper/ShellHelper.h"
 
 
-#define SHIL_JUMBO	0x4
-
 void CALLBACK	TimerProc(HWND hwnd,UINT uMsg,UINT_PTR idEvent,DWORD dwTime);
 void CALLBACK	FindIconAPC(ULONG_PTR dwParam);
 BOOL					RemoveFromIconFinderQueue(FolderListViewInfo_t *pListViewInfo,HANDLE hStopEvent);
@@ -186,45 +184,16 @@ void CShellBrowser::SetCurrentViewMode(int ViewMode)
 	}
 }
 
-/* Explicitly sets the view mode within in the listview.
-This function also initializes any items needed to support
-the current view mode. This MUST be done within this
-function, as when a tab is first opened, the view settings
-will need to be initialized. */
 void CShellBrowser::SetCurrentViewModeInternal(DWORD ViewMode)
 {
-	DWORD dwStyle;
-
 	switch (ViewMode)
 	{
-	case VM_EXTRALARGEICONS:
-		{
-			IImageList *pImageList=NULL;
-
-			SHGetImageList(SHIL_JUMBO,IID_IImageList,(void **)&pImageList);
-			ListView_SetImageList(m_hListView,(HIMAGELIST)pImageList,LVSIL_NORMAL);
-			pImageList->Release();
-		}
-		break;
-
-	case VM_LARGEICONS:
-		{
-			IImageList *pImageList=NULL;
-
-			SHGetImageList(SHIL_EXTRALARGE,IID_IImageList,(void **)&pImageList);
-			ListView_SetImageList(m_hListView,(HIMAGELIST)pImageList,LVSIL_NORMAL);
-			pImageList->Release();
-		}
-		break;
-
-	/* Do nothing. This will setup the listview by itself. */
-	case VM_THUMBNAILS:
+	case VM_THUMBNAILS:		// Do nothing. This will setup the listview by itself
 		break;
 
 	case VM_DETAILS:
 		{
 			IImageList *pImageList=NULL;
-
 			SHGetImageList(SHIL_LARGE,IID_IImageList,(void **)&pImageList);
 			ListView_SetImageList(m_hListView,(HIMAGELIST)pImageList,LVSIL_NORMAL);
 			pImageList->Release();
@@ -232,16 +201,11 @@ void CShellBrowser::SetCurrentViewModeInternal(DWORD ViewMode)
 		break;
 	}
 
+	DWORD dwStyle;
 	switch (ViewMode)
 	{
-		case VM_EXTRALARGEICONS:
-		case VM_LARGEICONS:
-			dwStyle=LV_VIEW_ICON;
-			break;
-
 		case VM_DETAILS:
 			dwStyle=LV_VIEW_DETAILS;
-
 			if (!m_bColumnsPlaced)
 			{
 				PlaceColumns();
@@ -255,13 +219,7 @@ void CShellBrowser::SetCurrentViewModeInternal(DWORD ViewMode)
 			if (!m_bThumbnailsSetup)
 				SetupThumbnailsView();
 			break;
-
-		default:
-			dwStyle=VM_DETAILS;
-			ViewMode=VM_DETAILS;
-			break;
 	}
-
 	m_ViewMode=ViewMode;
 	SendMessage(m_hListView,LVM_SETVIEW,dwStyle,0);
 }

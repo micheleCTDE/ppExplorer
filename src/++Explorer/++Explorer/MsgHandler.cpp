@@ -722,7 +722,7 @@ void Explorerplusplus::ShowToolbarViewsDropdown(void)
 	ptOrigin.y=rcButton.bottom;
 	ClientToScreen(m_hMainToolbar,&ptOrigin);
 	int	ItemToCheck=GetViewModeMenuId(m_pShellBrowser[m_iCurrTabId]->m_ViewMode);
-	CheckMenuRadioItem(m_hViewsMenu,IDM_VIEW_THUMBNAILS,IDM_VIEW_EXTRALARGEICONS,ItemToCheck,MF_BYCOMMAND);
+	//CheckMenuRadioItem(m_hViewsMenu,IDM_VIEW_THUMBNAILS,IDM_VIEW_EXTRALARGEICONS,ItemToCheck,MF_BYCOMMAND);
 	TrackPopupMenu(m_hViewsMenu,TPM_LEFTALIGN,ptOrigin.x,ptOrigin.y,0,m_hContainer,NULL);
 
 }
@@ -1139,14 +1139,6 @@ int Explorerplusplus::GetViewModeMenuId(UINT uViewMode)
 			return IDM_VIEW_THUMBNAILS;
 			break;
 
-		case VM_EXTRALARGEICONS:
-			return IDM_VIEW_EXTRALARGEICONS;
-			break;
-
-		case VM_LARGEICONS:
-			return IDM_VIEW_LARGEICONS;
-			break;
-
 		case VM_DETAILS:
 			return IDM_VIEW_DETAILS;
 			break;
@@ -1161,14 +1153,6 @@ int Explorerplusplus::GetViewModeMenuStringId(UINT uViewMode)
 	{
 		case VM_THUMBNAILS:
 			return IDS_VIEW_THUMBNAILS;
-			break;
-
-		case VM_EXTRALARGEICONS:
-			return IDS_VIEW_EXTRALARGEICONS;
-			break;
-
-		case VM_LARGEICONS:
-			return IDS_VIEW_LARGEICONS;
 			break;
 
 		case VM_DETAILS:
