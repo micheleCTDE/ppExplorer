@@ -451,7 +451,7 @@ private:
 	void					ApplicationToolbarShowItemProperties(int iItem);
 	void					ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int &iDestBufLgh,const TCHAR *szParameters,const TCHAR *szDroppedParameters);
 
-	/* Customize colors. */
+	// Customize colors
 	std::vector<ColorRule_t>	m_ColorRuleList;
 
 	/* Application button properties dialog. */

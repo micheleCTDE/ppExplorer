@@ -287,56 +287,6 @@ HRESULT DecodeFriendlyPath(TCHAR *szFriendlyPath,TCHAR *szParsingPath)
 	return E_FAIL;
 }
 
-BOOL IsDirectoryRoot(TCHAR *Path)
-{
-	TCHAR *Drives=NULL;
-	DWORD Size;
-	BOOL Break=FALSE;
-
-	/* Find out how much space is needed to hold the list of drive
-	names. */
-	Size=GetLogicalDriveStrings(0,NULL);
-
-	Drives=(TCHAR *)malloc((Size+1)*sizeof(TCHAR));
-
-	if (!Drives)
-		return FALSE;
-
-	/* Ask the system for a list of the current drives in the system.
-	This list is returned as a double NULL terminated buffer. */
-	Size=GetLogicalDriveStrings(Size,Drives);
-
-	if (Size!=0)
-	{
-		while (Break==FALSE)
-		{
-			/* String list containing drive list is double NULL terminated.
-			Detect if the character after the end of the current string is
-			another NULL byte. */
-			if (*(Drives)=='\0')
-			{
-				/* Break out of the loop at the next iteration (double NULL byte
-				set has being found). */
-				Break=TRUE;
-			}
-			else
-			{
-				if (StrCmpI(Drives,Path)==0)
-				{
-					/* The path name of this drive matches up with the supplied
-					path. Thus, the supplied path is a directory root. */
-					return TRUE;
-				}
-			}
-
-			Drives+=lstrlen(Drives)+1;
-		}
-	}
-
-	/* No matches found. The path specified is not a directory root. */
-	return FALSE;
-}
-
 int GetDefaultIcon(int iIconType)
 {
 	DWORD dwFileAttributes;
@@ -357,21 +307,6 @@ int GetDefaultIcon(int iIconType)
 	SHFILEINFO shfi;
 	SHGetFileInfo(_T("dummy"),dwFileAttributes,&shfi,sizeof(SHFILEINFO),SHGFI_SYSICONINDEX | SHGFI_USEFILEATTRIBUTES);
 	return shfi.iIcon;
-}
-
-bool GetCsidlFolderName(UINT csidl,TCHAR *szFolderName,DWORD uParsingFlags)
-{
-	if (!szFolderName)
-		return false;
-
-	LPITEMIDLIST pidl;
-	if (SHGetFolderLocation(NULL,csidl,NULL,0,&pidl)==S_OK)
-	{
-		bool bRes=GetDisplayName(pidl,szFolderName,uParsingFlags);
-		CoTaskMemFree(pidl);
-		return bRes;
-	}
-	return false;
 }
 
 bool MyExpandEnvironmentStrings(TCHAR *szSrc,TCHAR *szExpandedPath,DWORD nSize)
@@ -493,94 +428,43 @@ HRESULT BuildHDropList(OUT FORMATETC *pftc,OUT STGMEDIUM *pstg,IN std::list<std:
 	return S_OK;
 }
 
-/* Builds a CIDA structure. Returns the structure and its size
-via arguments.
-Returns S_OK on success; E_FAIL on failure. */
-HRESULT BuildShellIDList(OUT FORMATETC *pftc,OUT STGMEDIUM *pstg,
-	IN LPCITEMIDLIST pidlDirectory,
-	IN std::list<LPITEMIDLIST> pidlList)
+HRESULT BuildShellIDList(FORMATETC *pftc,STGMEDIUM *pstg,LPCITEMIDLIST pidlDirectory,std::list<LPITEMIDLIST> pidlList)
 {
-	if (pftc==NULL ||
-		pstg==NULL ||
-		pidlDirectory==NULL ||
-		pidlList.size()==0)
-	{
+	if (!pftc || !pstg || !pidlDirectory || !pidlList.size())
 		return E_FAIL;
-	}
 
-	SetFORMATETC(pftc,(CLIPFORMAT)RegisterClipboardFormat(CFSTR_SHELLIDLIST),
-		NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL);
-
-	/* First, we need to decide how much memory to
-	allocate to the structure. This is based on
-	the number of items that will be stored in
-	this structure. */
-	UINT uSize=0;
-
-	UINT nItems=static_cast<UINT>(pidlList.size());
-
-	/* Size of the base structure+offset array. */
+	SetFORMATETC(pftc,(CLIPFORMAT)RegisterClipboardFormat(CFSTR_SHELLIDLIST),NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL);
+	UINT nItems=(UINT)(pidlList.size());
 	UINT uBaseSize=sizeof(CIDA)+(sizeof(UINT)*nItems);
-
-	uSize+=uBaseSize;
-
-	/* Size of the parent pidl. */
+	UINT uSize=uBaseSize;
 	uSize+=ILGetSize(pidlDirectory);
-
-	/* Add the total size of the child pidl's. */
 	for each(auto pidl in pidlList)
-	{
 		uSize+=ILGetSize(pidl);
-	}
-
 	HGLOBAL hglbIDList=GlobalAlloc(GMEM_MOVEABLE,uSize);
-
 	if (!hglbIDList)
 		return E_FAIL;
-
-	LPVOID pcidaData=static_cast<LPVOID>(GlobalLock(hglbIDList));
-
-	CIDA *pcida=static_cast<CIDA *>(pcidaData);
-
+	LPVOID pcidaData=(LPVOID)(GlobalLock(hglbIDList));
+	CIDA *pcida=(CIDA*)(pcidaData);
 	pcida->cidl=nItems;
-
 	UINT *pOffsets=pcida->aoffset;
-
 	pOffsets[0]=uBaseSize;
-
 	LPBYTE pData;
-
 	pData=(LPBYTE)(((LPBYTE)pcida)+pcida->aoffset[0]);
-
-	memcpy(pData,(LPVOID)pidlDirectory,
-		ILGetSize(pidlDirectory));
-
-	UINT uPreviousSize;
+	memcpy(pData,(LPVOID)pidlDirectory,ILGetSize(pidlDirectory));
+	UINT uPreviousSize=ILGetSize(pidlDirectory);
 	int i=0;
-
-	uPreviousSize=ILGetSize(pidlDirectory);
-
-	/* Store each of the pidl's. */
-	for each(auto pidl in pidlList)
+	for each (auto pidl in pidlList)
 	{
 		pOffsets[i+1]=pOffsets[i]+uPreviousSize;
-
 		pData=(LPBYTE)(((LPBYTE)pcida)+pcida->aoffset[i+1]);
-
-		memcpy(pData,(LPVOID)pidl,
-			ILGetSize(pidl));
-
+		memcpy(pData,(LPVOID)pidl,ILGetSize(pidl));
 		uPreviousSize=ILGetSize(pidl);
-
 		i++;
 	}
-
 	GlobalUnlock(hglbIDList);
-
 	pstg->pUnkForRelease=0;
 	pstg->hGlobal=hglbIDList;
 	pstg->tymed=TYMED_HGLOBAL;
-
 	return S_OK;
 }
 
@@ -602,23 +486,17 @@ HRESULT BindToShellFolder(LPCITEMIDLIST pidlDirectory,IShellFolder **pShellFolde
 	return hr;
 }
 
-/* Returns TRUE if a path is a GUID;
-i.e. of the form:
-
-::{20D04FE0-3AEA-1069-A2D8-08002B30309D}
-(My Computer GUID, Windows 7)
-*/
-BOOL IsPathGUID(TCHAR *szPath)
+bool IsPathGUID(TCHAR *szPath)
 {
 	if (!szPath)
-		return FALSE;
+		return false;
 
 	if (lstrlen(szPath)>2)
 	{
 		if (szPath[0]==':' &&	szPath[1]==':')
-			return TRUE;
+			return true;
 	}
-	return FALSE;
+	return false;
 }
 
 /*

@@ -25,16 +25,26 @@ bool			IsDesktop(TCHAR *szPath);
 bool			IsDesktopSubChild(TCHAR *szFullFileName);
 HRESULT		GetItemInfoTip(const TCHAR *szItemPath,TCHAR *szInfoTip,int cchMax);
 HRESULT		GetItemInfoTip(LPITEMIDLIST pidlComplete,TCHAR *szInfoTip,int cchMax);
-bool			GetCsidlFolderName(UINT csidl,TCHAR *szFolderName,DWORD uParsingFlags);
 bool			MyExpandEnvironmentStrings(TCHAR *szSrc,TCHAR *szExpandedPath,DWORD nSize);
 HRESULT		BuildHDropList(OUT FORMATETC *pftc,OUT STGMEDIUM *pstg,IN std::list<std::wstring> FilenameList);
 HRESULT		BuildShellIDList(OUT FORMATETC *pftc,OUT STGMEDIUM *pstg,IN LPCITEMIDLIST pidlDirectory,IN std::list<LPITEMIDLIST> pidlList);
 HRESULT		BindToShellFolder(LPCITEMIDLIST pidlDirectory,IShellFolder **pShellFolder);
-BOOL			IsPathGUID(TCHAR *szPath);
+bool			IsPathGUID(TCHAR *szPath);
 bool			CompareIdls(LPCITEMIDLIST pidl1,LPCITEMIDLIST pidl2);
 void			SetFORMATETC(FORMATETC *pftc,CLIPFORMAT cfFormat,DVTARGETDEVICE *ptd,DWORD dwAspect,LONG lindex,DWORD tymed);
 void			LoadContextMenuHandlers(IN const TCHAR *szRegKey,OUT std::list<ContextMenuHandler_t> *pContextMenuHandlers);
 BOOL			LoadIUnknownFromCLSID(IN TCHAR *szCLSID,OUT ContextMenuHandler_t *pContextMenuHandler);
 void			CopyTextToClipboard(const std::wstring &str);
+
+// Inline functions
+inline bool IsFolderVirtual(LPITEMIDLIST pidl);
+
+
+// ----- Inline functions definition -----
+inline bool IsFolderVirtual(LPITEMIDLIST pidl)
+{
+	TCHAR szParsingPath[MAX_PATH];
+	return (!SHGetPathFromIDList(pidl,szParsingPath));
+}
 
 #endif

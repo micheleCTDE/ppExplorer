@@ -397,7 +397,6 @@ private:
 
 	// Inline private functions
 	inline void	InitializeItemMap(int iStart,int iEnd);
-	inline bool	IsFolderVirtual(LPITEMIDLIST pidlDirectory);
 
 
 	// Internal state
@@ -511,12 +510,6 @@ inline void CShellBrowser::InitializeItemMap(int iStart,int iEnd)
 {
 	memset(&m_pItemMap[iStart],0,(iEnd-iStart+1)*sizeof(m_pItemMap[0]));
 	m_iCachedPosition=0;
-}
-
-inline bool CShellBrowser::IsFolderVirtual(LPITEMIDLIST pidlDirectory)
-{
-	TCHAR szParsingPath[MAX_PATH];
-	return (!SHGetPathFromIDList(pidlDirectory,szParsingPath));
 }
 
 #endif

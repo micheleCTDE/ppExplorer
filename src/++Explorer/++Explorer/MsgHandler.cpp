@@ -1104,12 +1104,18 @@ LRESULT Explorerplusplus::OnCustomDraw(LPARAM lParam)
 
 				for each (auto ColorRule in m_ColorRuleList)
 				{
-					bool bMatchFileName=false;
-					if (!ColorRule.strFilterPattern.size() || CheckWildcardMatch(ColorRule.strFilterPattern.c_str(),szFileName,false,false))
-						bMatchFileName=true;
-					bool bMatchAttributes=false;
-					if (!ColorRule.dwFilterAttributes || (ColorRule.dwFilterAttributes & dwAttributes))
-						bMatchAttributes=true;
+					bool bMatchFileName=false, bMatchAttributes=false;
+					if (ColorRule.strFilterPattern.size() || ColorRule.dwFilterAttributes)
+					{ // Avoid matching empty rules
+						if (!ColorRule.strFilterPattern.size() || CheckWildcardMatch(ColorRule.strFilterPattern.c_str(),szFileName,false,false))
+							bMatchFileName=true;
+						DWORD dwAttrib=(ColorRule.dwFilterAttributes & ~FILE_ATTRIBUTE_VIRTUAL);
+						if (!dwAttrib || (dwAttrib & dwAttributes))
+							bMatchAttributes=true;
+						if (bMatchAttributes && (ColorRule.dwFilterAttributes & FILE_ATTRIBUTE_VIRTUAL) &&
+							  m_pActiveShellBrowser->IsFileReal((int)(pnmcd->dwItemSpec)))
+							bMatchAttributes=false;
+					}
 					if (bMatchFileName && bMatchAttributes)
 					{
 						pnmlvcd->clrText=ColorRule.fgColor;
