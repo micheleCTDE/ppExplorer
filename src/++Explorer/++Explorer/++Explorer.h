@@ -320,7 +320,6 @@ private:
 	void					OnRefreshTab(const int iTab);
 	void					OnDuplicateTab(const int iTab);
 	BOOL					OnDrawItem(WPARAM wParam,LPARAM lParam);
-	void					ShowToolbarViewsDropdown(void);
 	void					OnMainToolbarRClick(void);
 	void					OnApplicationToolbarCommand(WPARAM wParam,LPARAM lParam);
 	void					OnApplicationToolbarRClick(void);
@@ -721,7 +720,6 @@ private:
 	HMENU					m_hToolbarRightClickMenu;
 	HMENU					m_hBookmarksRightClickMenu;
 	HMENU					m_hApplicationRightClickMenu;
-	HMENU					m_hViewsMenu;
 	TCHAR					m_CurrentDirectory[MAX_PATH];
 	DWORD					m_dwMajorVersion;
 	DWORD					m_dwMinorVersion;

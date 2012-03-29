@@ -18,7 +18,6 @@
 #define IDD_BOOKMARK_PROPERTIES         182
 #define IDD_SPLITFILE                   183
 #define IDD_MERGEFILES                  185
-#define IDR_VIEWS_MENU                  195
 #define IDR_TOOLBAR_MENU                196
 #define IDR_BOOKMARKSTOOLBAR_MENU       210
 #define IDD_NEWBOOKMARKFOLDER           211
@@ -231,7 +230,6 @@
 #define IDM_ARRANGEICONSBY_DATEMODIFIED 40088
 #define IDM_ARRANGEICONSBY_ASCENDING    40089
 #define IDM_ARRANGEICONSBY_DESCENDING   40090
-#define IDM_ARRANGEICONSBY_AUTOARRANGE  40092
 #define IDM_GO_BACK                     40093
 #define IDM_GO_FORWARD                  40094
 #define IDM_TOOLS_MAPNETWORKDRIVE       40096

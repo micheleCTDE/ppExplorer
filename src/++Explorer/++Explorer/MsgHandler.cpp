@@ -67,7 +67,6 @@ void Explorerplusplus::OnWindowCreate(void)
 	m_hToolbarRightClickMenu		=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_TOOLBAR_MENU)),0);
 	m_hBookmarksRightClickMenu	=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_BOOKMARKSTOOLBAR_MENU)),0);
 	m_hApplicationRightClickMenu=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_APPLICATIONTOOLBAR_MENU)),0);
-	m_hViewsMenu								=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_VIEWS_MENU)),0);
 
 	m_pDirMon=new CDirectoryMonitor();
 
@@ -663,8 +662,6 @@ void Explorerplusplus::OnTbnDropDown(LPARAM lParam)
 			CoTaskMemFree(pidl);
 		}
 	}
-	else if (nmTB->iItem==TOOLBAR_VIEWS)
-		ShowToolbarViewsDropdown();
 }
 
 void Explorerplusplus::OnTabMClick(WPARAM wParam,LPARAM lParam)
@@ -713,29 +710,13 @@ void Explorerplusplus::CycleViewState(BOOL bCycleForward)
 	m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(*itr);
 }
 
-void Explorerplusplus::ShowToolbarViewsDropdown(void)
-{
-	RECT rcButton;
-	SendMessage(m_hMainToolbar,TB_GETRECT,(WPARAM)TOOLBAR_VIEWS,(LPARAM)&rcButton);
-	POINT	ptOrigin;
-	ptOrigin.x=rcButton.left;
-	ptOrigin.y=rcButton.bottom;
-	ClientToScreen(m_hMainToolbar,&ptOrigin);
-	int	ItemToCheck=GetViewModeMenuId(m_pShellBrowser[m_iCurrTabId]->m_ViewMode);
-	//CheckMenuRadioItem(m_hViewsMenu,IDM_VIEW_THUMBNAILS,IDM_VIEW_EXTRALARGEICONS,ItemToCheck,MF_BYCOMMAND);
-	TrackPopupMenu(m_hViewsMenu,TPM_LEFTALIGN,ptOrigin.x,ptOrigin.y,0,m_hContainer,NULL);
-
-}
-
 void Explorerplusplus::OnSortByAscending(bool bSortAscending)
 {
 	if (bSortAscending!=m_pActiveShellBrowser->m_bSortAscending)
 	{
 		m_pActiveShellBrowser->m_bSortAscending=bSortAscending;
 		int SortMode=m_pShellBrowser[m_iCurrTabId]->m_SortMode;
-
-		/* It is quicker to re-sort the folder than refresh it. */
-		m_pShellBrowser[m_iCurrTabId]->SortFolder(SortMode);
+		m_pShellBrowser[m_iCurrTabId]->SortFolder(SortMode);  // It is quicker to re-sort the folder than refresh it
 	}
 }
 

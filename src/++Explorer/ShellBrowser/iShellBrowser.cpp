@@ -64,7 +64,6 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 	m_SortMode=pSettings->SortMode;
 	m_ViewMode=pSettings->ViewMode;
 	m_bSortAscending=pSettings->bSortAscending;
-	m_bAutoArrange=pSettings->bAutoArrange;
 	m_bApplyFilter=pSettings->bApplyFilter;
 	m_bFilterCaseSensitive=pSettings->bFilterCaseSensitive;
 	m_bFilterUseRegex=pSettings->bFilterUseRegex;
@@ -92,7 +91,7 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 	m_PrintersColumnList=pSettings->PrintersColumnList;
 	m_OthersColumnList=pSettings->OthersColumnList;
 
-	NListView::SetAutoArrange(m_hListView,m_bAutoArrange);
+	NListView::SetAutoArrange(m_hListView,TRUE);
 
 	m_nAwaitingAdd=0;
 	m_pItemMap=(int *)malloc(m_iCurrentAllocation*sizeof(int));
@@ -664,8 +663,7 @@ void CShellBrowser::PositionDroppedItems(void)
 	BOOL bDropItemSet=FALSE;
 	int	iItem;
 
-	/* LVNI_TOLEFT and LVNI_TORIGHT cause exceptions
-	in details view. */
+	// LVNI_TOLEFT and LVNI_TORIGHT cause exceptions in details view
 	if (m_ViewMode==VM_DETAILS)
 	{
 		m_DroppedFileNameList.clear();
@@ -674,11 +672,8 @@ void CShellBrowser::PositionDroppedItems(void)
 
 	if (!m_DroppedFileNameList.empty())
 	{
-		/* The auto arrange style must be off for the items
-		to be moved. Therefore, if the style is on, turn it
-		off, move the items, and the turn it back on. */
-		if (m_bAutoArrange)
-			NListView::SetAutoArrange(m_hListView,FALSE);
+		// The auto arrange style must be off for the items to be moved
+		NListView::SetAutoArrange(m_hListView,FALSE);
 
 		for (itr=m_DroppedFileNameList.begin(); itr!=m_DroppedFileNameList.end(); )
 		{
@@ -689,147 +684,108 @@ void CShellBrowser::PositionDroppedItems(void)
 				if (!bDropItemSet)
 					m_iDropped=iItem;
 
-				if (m_bAutoArrange)
+				/* TODO: Merge this code with RepositionLocalFiles(). */
+				LVFINDINFO lvfi;
+				LVHITTESTINFO lvhti;
+				RECT rcItem;
+				POINT ptOrigin;
+				POINT pt;
+				POINT ptNext;
+				BOOL bRowEnd=FALSE;
+				BOOL bRowStart=FALSE;
+				int iNext;
+				int iHitItem;
+				int nItems;
+
+				pt=itr->DropPoint;
+
+				ListView_GetOrigin(m_hListView,&ptOrigin);
+				pt.x -= ptOrigin.x;
+				pt.y -= ptOrigin.y;
+
+				lvhti.pt=pt;
+				iHitItem=ListView_HitTest(m_hListView,&lvhti);
+
+				/* Based on NListView::HandleInsertionMark() code. */
+				if (iHitItem!=-1 && lvhti.flags & LVHT_ONITEM)
 				{
-					/* TODO: Merge this code with RepositionLocalFiles(). */
-					LVFINDINFO lvfi;
-					LVHITTESTINFO lvhti;
-					RECT rcItem;
-					POINT ptOrigin;
-					POINT pt;
-					POINT ptNext;
-					BOOL bRowEnd=FALSE;
-					BOOL bRowStart=FALSE;
-					int iNext;
-					int iHitItem;
-					int nItems;
-
-					pt=itr->DropPoint;
-
-					ListView_GetOrigin(m_hListView,&ptOrigin);
-					pt.x -= ptOrigin.x;
-					pt.y -= ptOrigin.y;
-
-					lvhti.pt=pt;
-					iHitItem=ListView_HitTest(m_hListView,&lvhti);
-
-					/* Based on NListView::HandleInsertionMark() code. */
-					if (iHitItem!=-1 && lvhti.flags & LVHT_ONITEM)
-					{
-						ListView_GetItemRect(m_hListView,lvhti.iItem,&rcItem,LVIR_BOUNDS);
-
-						if ((pt.x-rcItem.left) >
-							((rcItem.right-rcItem.left)/2))
-						{
-							iNext=iHitItem;
-						}
-						else
-						{
-							/* Can just insert the item _after_ the item to the
-							left, unless this is the start of a row. */
-							iNext=ListView_GetNextItem(m_hListView,iHitItem,LVNI_TOLEFT);
-
-							if (iNext==-1)
-								iNext=iHitItem;
-
-							bRowStart=(ListView_GetNextItem(m_hListView,iNext,LVNI_TOLEFT)==-1);
-						}
-					}
+					ListView_GetItemRect(m_hListView,lvhti.iItem,&rcItem,LVIR_BOUNDS);
+					if ((pt.x-rcItem.left)>((rcItem.right-rcItem.left)/2))
+						iNext=iHitItem;
 					else
 					{
-						lvfi.flags=LVFI_NEARESTXY;
-						lvfi.pt=pt;
-						lvfi.vkDirection=VK_UP;
-						iNext=ListView_FindItem(m_hListView,-1,&lvfi);
-
+						iNext=ListView_GetNextItem(m_hListView,iHitItem,LVNI_TOLEFT);
 						if (iNext==-1)
-						{
-							lvfi.flags=LVFI_NEARESTXY;
-							lvfi.pt=pt;
-							lvfi.vkDirection=VK_LEFT;
-							iNext=ListView_FindItem(m_hListView,-1,&lvfi);
-						}
-
-						ListView_GetItemRect(m_hListView,iNext,&rcItem,LVIR_BOUNDS);
-
-						if (pt.x>rcItem.left +
-							((rcItem.right-rcItem.left)/2))
-						{
-							if (pt.y>rcItem.bottom)
-							{
-								int iBelow;
-
-								iBelow=ListView_GetNextItem(m_hListView,iNext,LVNI_BELOW);
-
-								if (iBelow!=-1)
-									iNext=iBelow;
-							}
-
-							bRowEnd=TRUE;
-						}
-
-						nItems=ListView_GetItemCount(m_hListView);
-
-						ListView_GetItemRect(m_hListView,nItems-1,&rcItem,LVIR_BOUNDS);
-
-						if ((pt.x>rcItem.left+((rcItem.right-rcItem.left)/2)) &&
-							pt.x<rcItem.right+((rcItem.right-rcItem.left)/2)+2 &&
-							pt.y>rcItem.top)
-						{
-							iNext=nItems-1;
-
-							bRowEnd=TRUE;
-						}
-
-						if (!bRowEnd)
-						{
-							int iLeft;
-
-							iLeft=ListView_GetNextItem(m_hListView,iNext,LVNI_TOLEFT);
-
-							if (iLeft!=-1)
-								iNext=iLeft;
-							else
-								bRowStart=TRUE;
-						}
-					}
-
-					ListView_GetItemPosition(m_hListView,iNext,&ptNext);
-
-					/* Offset by 1 pixel in the x-direction. This ensures that
-					the dropped item will always be placed AFTER iNext. */
-					if (bRowStart)
-					{
-						/* If at the start of a row, simply place at x=0
-						so that dropped item will be placed before first
-						item... */
-						ListView_SetItemPosition32(m_hListView,
-							iItem,0,ptNext.y);
-					}
-					else
-					{
-						ListView_SetItemPosition32(m_hListView,
-							iItem,ptNext.x+1,ptNext.y);
+							iNext=iHitItem;
+						bRowStart=(ListView_GetNextItem(m_hListView,iNext,LVNI_TOLEFT)==-1);
 					}
 				}
 				else
 				{
-					ListView_SetItemPosition32(m_hListView,iItem,itr->DropPoint.x,itr->DropPoint.y);
+					lvfi.flags=LVFI_NEARESTXY;
+					lvfi.pt=pt;
+					lvfi.vkDirection=VK_UP;
+					iNext=ListView_FindItem(m_hListView,-1,&lvfi);
+
+					if (iNext==-1)
+					{
+						lvfi.flags=LVFI_NEARESTXY;
+						lvfi.pt=pt;
+						lvfi.vkDirection=VK_LEFT;
+						iNext=ListView_FindItem(m_hListView,-1,&lvfi);
+					}
+
+					ListView_GetItemRect(m_hListView,iNext,&rcItem,LVIR_BOUNDS);
+
+					if (pt.x>rcItem.left+((rcItem.right-rcItem.left)/2))
+					{
+						if (pt.y>rcItem.bottom)
+						{
+							int iBelow=ListView_GetNextItem(m_hListView,iNext,LVNI_BELOW);
+							if (iBelow!=-1)
+								iNext=iBelow;
+						}
+						bRowEnd=TRUE;
+					}
+					nItems=ListView_GetItemCount(m_hListView);
+					ListView_GetItemRect(m_hListView,nItems-1,&rcItem,LVIR_BOUNDS);
+
+					if ((pt.x>rcItem.left+((rcItem.right-rcItem.left)/2)) && pt.x<rcItem.right+((rcItem.right-rcItem.left)/2)+2 && pt.y>rcItem.top)
+					{
+						iNext=nItems-1;
+						bRowEnd=TRUE;
+					}
+
+					if (!bRowEnd)
+					{
+						int iLeft=ListView_GetNextItem(m_hListView,iNext,LVNI_TOLEFT);
+						if (iLeft!=-1)
+							iNext=iLeft;
+						else
+							bRowStart=TRUE;
+					}
 				}
 
+				ListView_GetItemPosition(m_hListView,iNext,&ptNext);
+
+				/* Offset by 1 pixel in the x-direction. This ensures that
+				the dropped item will always be placed AFTER iNext. */
+				if (bRowStart)
+				{
+					ListView_SetItemPosition32(m_hListView,iItem,0,ptNext.y);
+				}
+				else
+				{
+					ListView_SetItemPosition32(m_hListView,iItem,ptNext.x+1,ptNext.y);
+				}
 				NListView::SelectItem(m_hListView,iItem,true);
 				NListView::FocusItem(m_hListView,iItem,true);
-
 				itr=m_DroppedFileNameList.erase(itr);
 			}
 			else
-			{
 				++itr;
-			}
 		}
-
-		if (m_bAutoArrange)
-			NListView::SetAutoArrange(m_hListView,TRUE);
+		NListView::SetAutoArrange(m_hListView,TRUE);
 	}
 }
 
@@ -1030,12 +986,6 @@ void CShellBrowser::VerifySortMode(void)
 	if (!bValid)
 		m_SortMode=FSM_NAME;
 
-}
-
-void CShellBrowser::ToggleAutoArrange(void)
-{
-	m_bAutoArrange=!m_bAutoArrange;
-	NListView::SetAutoArrange(m_hListView,m_bAutoArrange);
 }
 
 void CShellBrowser::ResetFolderMemoryAllocations(void)

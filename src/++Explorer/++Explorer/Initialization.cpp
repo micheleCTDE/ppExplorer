@@ -34,12 +34,10 @@ void Explorerplusplus::InitializeMenus(void)
 		mii.wID=GetViewModeMenuId(*itr);
 		mii.dwTypeData=szText;
 		InsertMenuItem(hMenu,IDM_VIEW_PLACEHOLDER,FALSE,&mii);				// Main menu view
-		InsertMenuItem(m_hViewsMenu,IDM_VIEW_PLACEHOLDER,FALSE,&mii);		// Toolbar view
 	}
 
 	/* Delete the placeholder menu. */
 	DeleteMenu(hMenu,IDM_VIEW_PLACEHOLDER,MF_BYCOMMAND);
-	DeleteMenu(m_hViewsMenu,IDM_VIEW_PLACEHOLDER,MF_BYCOMMAND);
 
 	// Initialize sortby submenu
 	HMENU hArrangeMenu=GetSubMenu(hMenu,3);
@@ -99,9 +97,6 @@ void Explorerplusplus::InitializeMenus(void)
 	SetMenuOwnerDraw(m_hApplicationRightClickMenu);
 	SetMenuItemBitmap(m_hApplicationRightClickMenu,IDM_APP_DELETE,SHELLIMAGES_DELETE);
 	SetMenuItemBitmap(m_hApplicationRightClickMenu,IDM_APP_PROPERTIES,SHELLIMAGES_PROPERTIES);
-
-	/* <---- Toolbar views menu ----> */
-	SetMenuOwnerDraw(m_hViewsMenu);
 
 	/* CCustomMenu will handle the drawing of all owner drawn menus. */
 	m_pCustomMenu=new CCustomMenu(m_hContainer,hMenu,himlMenu);

@@ -164,8 +164,6 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 						StringCchCopy(szDirectory,MAX_PATH,szStrValue);
 					else if (lstrcmp(szStrName,_T("ApplyFilter"))==0)
 						Settings.bApplyFilter=(lstrcmp(szStrValue,_T("1"))==0);
-					else if (lstrcmp(szStrName,_T("AutoArrange"))==0)
-						Settings.bAutoArrange=(lstrcmp(szStrValue,_T("1"))==0);
 					else if (lstrcmp(szStrName,_T("FilterCaseSensitive"))==0)
 						Settings.bFilterCaseSensitive=(lstrcmp(szStrValue,_T("1"))==0);
 					else if (lstrcmp(szStrName,_T("FilterPattern"))==0)
@@ -252,7 +250,6 @@ void Explorerplusplus::SaveTabSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSX
 		m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectory(MAX_PATH,szTabDirectory);
 		NXMLSettings::AddAttribute(pXMLDom,pParentNode,_T("Directory"),szTabDirectory);
 		NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,_T("ApplyFilter"),m_pShellBrowser[(int)tcItem.lParam]->m_bApplyFilter);
-		NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,_T("AutoArrange"),m_pShellBrowser[(int)tcItem.lParam]->m_bAutoArrange);
 		NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,_T("FilterCaseSensitive"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterCaseSensitive);
 		NXMLSettings::AddAttribute(pXMLDom,pParentNode,_T("FilterPattern"),m_pShellBrowser[(int)tcItem.lParam]->m_szFilterPattern);
 		NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,_T("FilterUseRegex"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseRegex);

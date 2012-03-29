@@ -87,8 +87,7 @@ void CShellBrowser::InsertAwaitingItems()
 	}
 	else if (!m_bApplyFilter)
 		SendMessage(m_hOwner,WM_USER_FOLDEREMPTY,m_ID,FALSE);
-	if (m_bAutoArrange)
-		NListView::SetAutoArrange(m_hListView,FALSE);
+	NListView::SetAutoArrange(m_hListView,FALSE);
 	// Make the listview allocate space for all the items at once, rather than individually
 	ListView_SetItemCount(m_hListView,m_nAwaitingAdd+nPrevItems);
 
@@ -134,8 +133,7 @@ void CShellBrowser::InsertAwaitingItems()
 		else
 			m_FilteredItemsList.push_back(itr->iItemInternal);
 	}
-	if (m_bAutoArrange)
-		NListView::SetAutoArrange(m_hListView,TRUE);
+	NListView::SetAutoArrange(m_hListView,TRUE);
 
 	m_nTotalItems=nPrevItems+nAdded;
 	if (m_ViewMode==VM_DETAILS)

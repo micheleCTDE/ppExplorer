@@ -499,10 +499,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnSortByAscending(false);
 		break;
 			
-		case IDM_ARRANGEICONSBY_AUTOARRANGE:
-			m_pActiveShellBrowser->ToggleAutoArrange();
-		break;
-
 		case IDM_VIEW_REFRESH:
 			OnRefresh();
 		break;
@@ -953,40 +949,6 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 										case TOOLBAR_FORWARD:
 											hSubMenu=CreateRebarHistoryMenu(FALSE);
 											fMask |= MIIM_SUBMENU;
-											break;
-
-										case TOOLBAR_VIEWS:
-											{
-												TCHAR szSubMenuText[512];
-												BOOL bRes;
-												int nItems;
-												int j=0;
-
-												hSubMenu=CreateMenu();
-
-												nItems=GetMenuItemCount(m_hViewsMenu);
-
-												for (j=0; j<nItems; j++)
-												{
-													mii.cbSize=sizeof(mii);
-													mii.fMask=MIIM_ID|MIIM_STRING;
-													mii.dwTypeData=szSubMenuText;
-													mii.cch=SIZEOF_ARRAY(szSubMenuText);
-													bRes=GetMenuItemInfo(m_hViewsMenu,j,TRUE,&mii);
-
-													if (bRes)
-													{
-														mii.cbSize=sizeof(mii);
-														mii.fMask=MIIM_ID|MIIM_STRING;
-														mii.dwTypeData=szSubMenuText;
-														InsertMenuItem(hSubMenu,j,TRUE,&mii);
-													}
-												}
-
-												SetMenuOwnerDraw(hSubMenu);
-
-												fMask |= MIIM_SUBMENU;
-											}
 											break;
 										}
 									}

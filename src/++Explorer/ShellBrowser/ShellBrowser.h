@@ -53,7 +53,6 @@ struct InitialSettings_t
 	UINT	SortMode;
 	UINT	ViewMode;
 	bool	bSortAscending;
-	bool	bAutoArrange;
 	bool	bApplyFilter;
 	bool	bFilterCaseSensitive;
 	bool	bFilterUseRegex;
@@ -193,7 +192,6 @@ public:
 	/* Get/Set current state. */
 	HRESULT			SortFolder(UINT SortMode);
 	void				SetCurrentViewMode(int ViewMode);
-	void				ToggleAutoArrange(void);
 
 	/* Directory modification support. */
 	void				FilesModified(DWORD Action,TCHAR *FileName,int EventId,int iFolderIndex);
@@ -286,7 +284,6 @@ public:
 	bool m_bFilterCaseSensitive;
 	bool m_bFilterUseRegex;
 	bool m_bFilterUseStarPattern;
-	bool m_bAutoArrange;
 	bool m_bNotifiedOfTermination;
 	bool m_bPerformingDrag;
 	bool m_bApplyFilter;

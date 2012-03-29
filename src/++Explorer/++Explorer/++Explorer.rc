@@ -518,8 +518,6 @@ BEGIN
         POPUP "&View by"
         BEGIN
             MENUITEM "Placeholder",                 IDM_VIEW_PLACEHOLDER
-            MENUITEM SEPARATOR
-            MENUITEM "&Auto Arrange",               IDM_ARRANGEICONSBY_AUTOARRANGE
         END
         MENUITEM "S&ort By",                    IDM_VIEW_SORTBY
         MENUITEM "&Refresh\tF5",                IDM_VIEW_REFRESH
@@ -579,8 +577,6 @@ BEGIN
         POPUP "&View by"
         BEGIN
             MENUITEM "Placeholder",                 IDM_RCLICK_VIEW_PLACEHOLDER
-            MENUITEM SEPARATOR
-            MENUITEM "Auto Arrange",                IDM_ARRANGEICONSBY_AUTOARRANGE
         END
         MENUITEM "&Sort By",                    IDM_POPUP_SORTBY
         MENUITEM "&Refresh",                    IDM_VIEW_REFRESH
@@ -609,16 +605,6 @@ BEGIN
         MENUITEM SEPARATOR
         MENUITEM "&Refresh\tF5",                IDM_TAB_REFRESH
         MENUITEM "Refresh &All",                IDM_TAB_REFRESHALL
-    END
-END
-
-IDR_VIEWS_MENU MENU
-BEGIN
-    POPUP "Popup"
-    BEGIN
-        MENUITEM "Placeholder",                 IDM_VIEW_PLACEHOLDER
-        MENUITEM SEPARATOR
-        MENUITEM "Auto Arrange",                IDM_ARRANGEICONSBY_AUTOARRANGE
     END
 END
 

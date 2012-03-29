@@ -64,19 +64,6 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	//CheckMenuRadioItem(hProgramMenu,IDM_VIEW_THUMBNAILS,IDM_VIEW_EXTRALARGEICONS,ItemToCheck,MF_BYCOMMAND);
 
 	SetMenuItem_Enable(hProgramMenu,IDM_FILE_CLOSETAB,TabCtrl_GetItemCount(m_hTabCtrl)!=0);
-
-	if (uViewMode==VM_DETAILS)
-	{
-		/* Disable auto arrange menu item. */
-		SetMenuItem_Enable(hProgramMenu,IDM_ARRANGEICONSBY_AUTOARRANGE,FALSE);
-		SetMenuItem_Check(hProgramMenu,IDM_ARRANGEICONSBY_AUTOARRANGE,FALSE);
-	}
-	else
-	{
-		SetMenuItem_Enable(hProgramMenu,IDM_ARRANGEICONSBY_AUTOARRANGE,TRUE);
-		SetMenuItem_Check(hProgramMenu,IDM_ARRANGEICONSBY_AUTOARRANGE,m_pActiveShellBrowser->m_bAutoArrange);
-	}
-
 	SetArrangeMenuItemStates(hProgramMenu);
 }
 

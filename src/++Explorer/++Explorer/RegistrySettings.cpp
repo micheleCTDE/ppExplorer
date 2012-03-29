@@ -260,7 +260,6 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 				NRegistrySettings::SaveDword(hTabKey,_T("FilterCaseSensitive"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterCaseSensitive);
 				NRegistrySettings::SaveDword(hTabKey,_T("FilterUseRegex"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseRegex);
 				NRegistrySettings::SaveDword(hTabKey,_T("FilterUseStarPattern"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseStarPattern);
-				NRegistrySettings::SaveDword(hTabKey,_T("AutoArrange"),m_pShellBrowser[(int)tcItem.lParam]->m_bAutoArrange);
 				NRegistrySettings::SaveString(hTabKey,_T("FilterPattern"),m_pShellBrowser[(int)tcItem.lParam]->m_szFilterPattern);
 
 				// Now save the tabs columns
@@ -307,7 +306,6 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 				Settings.bFilterCaseSensitive=NRegistrySettings::ReadBool(hTabKey,_T("FilterCaseSensitive"));
 				Settings.bFilterUseRegex=NRegistrySettings::ReadBool(hTabKey,_T("FilterUseRegex"));
 				Settings.bFilterUseStarPattern=NRegistrySettings::ReadBool(hTabKey,_T("FilterUseStarPattern"));
-				Settings.bAutoArrange=NRegistrySettings::ReadBool(hTabKey,_T("AutoArrange"));
 				NRegistrySettings::ReadString(hTabKey,_T("FilterPattern"),Settings.szFilterPattern,SIZEOF_ARRAY(Settings.szFilterPattern));
 
 				// Now load this tabs columns
