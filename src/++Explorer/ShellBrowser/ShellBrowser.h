@@ -143,20 +143,13 @@ struct DraggedFile_t
 };
 
 
-class CItemObject
+struct CItemObject
 {
-public:
-
-	LPITEMIDLIST	pridl;
-	TCHAR			szDisplayName[MAX_PATH];
-	bool			bReal;
-	BOOL			bIconRetrieved;
-	int				iIcon;
-
-	/* These are only used for drives. They are needed for when a drive is removed from the
-	system, in which case the drive name is needed so that the removed drive can be found. */
-	bool			bDrive;
-	TCHAR			szDrive[4];
+	LPITEMIDLIST pridl;
+	TCHAR szDisplayName[MAX_PATH];
+	bool bReal;
+	BOOL bIconRetrieved;
+	int iIcon;
 };
 
 struct FolderListViewInfo_t
@@ -166,11 +159,6 @@ struct FolderListViewInfo_t
 	int				iItem;
 	CItemObject		*m_pExtraItemInfo;
 	HANDLE			hEvent;
-};
-
-struct Added_t
-{
-	TCHAR szFileName[MAX_PATH];
 };
 
 extern std::list<FolderListViewInfo_t> g_pListViewInfoList;
@@ -429,7 +417,7 @@ private:
 	// files that Have been modified (i.e. created, deleted, renamed, etc)
 	CRITICAL_SECTION	m_csDirectoryAltered;
 	std::list<AlteredFile_t>	m_AlteredList;
-	std::list<Added_t>	m_FilesAdded;
+	std::list<std::wstring>	m_FilesAdded;
 
 	// files that have been created and are awaiting insertion into the listview
 	std::list<AwaitingAdd_t>	m_AwaitingAddList;

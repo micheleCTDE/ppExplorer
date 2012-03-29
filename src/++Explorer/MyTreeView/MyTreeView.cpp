@@ -841,7 +841,6 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 				{
 					// MUST use "\" in the drive name to allow AddItem() to recognized the path as a disk
 					StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
-
 					if (pdbv->dbcv_flags & DBTF_MEDIA)
 					{	
 						// Media changed (es. new CD)
@@ -849,17 +848,10 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 						if (hItem)
 						{
 							SHFILEINFO shfi;
-							TCHAR szDisplayName[MAX_PATH];
 							SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
-							GetDisplayName(szDrive,szDisplayName,SHGDN_INFOLDER);
-
-							/* Update the drives icon and display name. */
 							TVITEM tvItem;
-							tvItem.mask=TVIF_HANDLE|TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE;
-							tvItem.hItem=hItem;
+							tvItem.mask=TVIF_IMAGE;
 							tvItem.iImage=shfi.iIcon;
-							tvItem.iSelectedImage=shfi.iIcon;
-							tvItem.pszText=szDisplayName;
 							TreeView_SetItem(m_hTreeView,&tvItem);
 						}
 					}
@@ -934,16 +926,10 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 							if (hItem)
 							{
 								SHFILEINFO shfi;
-								TCHAR szDisplayName[MAX_PATH];
 								SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
-								GetDisplayName(szDrive,szDisplayName,SHGDN_INFOLDER);
-								// Update the drives icon and display name
 								TVITEM tvItem;
-								tvItem.mask=TVIF_HANDLE|TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE;
-								tvItem.hItem=hItem;
+								tvItem.mask=TVIF_IMAGE;
 								tvItem.iImage=shfi.iIcon;
-								tvItem.iSelectedImage=shfi.iIcon;
-								tvItem.pszText=szDisplayName;
 								TreeView_SetItem(m_hTreeView,&tvItem);
 							}
 						}

@@ -1413,7 +1413,7 @@ void CShellBrowser::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 {
 	if (CompareVirtualFolders(m_CurDir,CSIDL_DRIVES))
 	{
-		switch(wParam)
+		switch (wParam)
 		{
 			// Device has being added/inserted. Update the drives toolbar as necessary
 			case DBT_DEVICEARRIVAL:
@@ -1423,21 +1423,17 @@ void CShellBrowser::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 					{
 						DEV_BROADCAST_VOLUME *pdbv=(DEV_BROADCAST_VOLUME*)dbh;
 
-						TCHAR chDrive, szDrive[4];
+						TCHAR chDrive, szDrive[3];
 						int iBitIndex=-1;
 						chDrive=GetFirstDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 						while (iBitIndex!=-1)
 						{
-							StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
+							StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:"),chDrive);
 
 							if (pdbv->dbcv_flags & DBTF_MEDIA)
-							{	// Media changed (es. new CD)
-								UpdateDriveIcon(szDrive);
-							}
+								UpdateDriveIcon(szDrive);		// Media changed (es. new CD)
 							else
-							{	// Drive inserted
-								OnFileActionAdded(szDrive);
-							}
+								OnFileActionAdded(szDrive);	// Drive inserted
 
 							chDrive=GetNextDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 						}
@@ -1452,12 +1448,12 @@ void CShellBrowser::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 					{
 						DEV_BROADCAST_VOLUME *pdbv=(DEV_BROADCAST_VOLUME*)dbh;
 
-						TCHAR chDrive, szDrive[4];
+						TCHAR chDrive, szDrive[3];
 						int iBitIndex=-1;
 						chDrive=GetFirstDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 						while (iBitIndex!=-1)
 						{
-							StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
+							StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:"),chDrive);
 							if (pdbv->dbcv_flags & DBTF_MEDIA)
 								UpdateDriveIcon(szDrive);	// Media changed (es. new CD)
 							else
@@ -1473,55 +1469,24 @@ void CShellBrowser::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 
 void CShellBrowser::UpdateDriveIcon(TCHAR *szDrive)
 {
-	LPITEMIDLIST			pidlDrive=NULL;
-	LPITEMIDLIST			pidlItem=NULL;
-	LVITEM					lvItem;
-	SHFILEINFO				shfi;
-	TCHAR					szDisplayName[MAX_PATH];
-	HRESULT					hr;
-	int						iItem=-1;
-	int						iItemInternal=-1;
-	int						i=0;
-
-	/* Look for the item using its display name, NOT
-	its drive letter/name. */
-	GetDisplayName(szDrive,szDisplayName,SHGDN_INFOLDER);
-
-	hr=GetIdlFromParsingName(szDrive,&pidlDrive);
-
-	if (SUCCEEDED(hr))
+	for (int i=0; i<m_nTotalItems; i++)
 	{
-		for (i=0; i<m_nTotalItems; i++)
-		{
-			lvItem.mask=LVIF_PARAM;
-			lvItem.iItem=i;
-			lvItem.iSubItem=0;
-			ListView_GetItem(m_hListView,&lvItem);
-			pidlItem=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lvItem.lParam].pridl);
-			if (CompareIdls(pidlDrive,pidlItem))
-			{
-				iItem=i;
-				iItemInternal=(int)lvItem.lParam;
-				CoTaskMemFree(pidlItem);
-				break;
-			}
-			CoTaskMemFree(pidlItem);
-		}
-		CoTaskMemFree(pidlDrive);
-	}
-
-	if (iItem!=-1)
-	{
-		SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
-		StringCchCopy(m_pExtraItemInfo[iItemInternal].szDisplayName,SIZEOF_ARRAY(m_pExtraItemInfo[iItemInternal].szDisplayName),szDisplayName);
-
-		/* Update the drives icon and display name. */
-		lvItem.mask=LVIF_TEXT|LVIF_IMAGE;
-		lvItem.iImage=shfi.iIcon;
-		lvItem.iItem=iItem;
+		LVITEM lvItem;
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=i;
 		lvItem.iSubItem=0;
-		lvItem.pszText=m_pExtraItemInfo[iItemInternal].szDisplayName;
-		ListView_SetItem(m_hListView,&lvItem);
+		ListView_GetItem(m_hListView,&lvItem);
+		if (wcsncmp(szDrive,m_pExtraItemInfo[(int)lvItem.lParam].szDisplayName,2)==0)
+		{
+			SHFILEINFO shfi;
+			SHGetFileInfo(szDrive,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
+			lvItem.mask=LVIF_IMAGE;
+			lvItem.iImage=shfi.iIcon;
+			lvItem.iItem=(int)lvItem.lParam;
+			lvItem.iSubItem=0;
+			ListView_SetItem(m_hListView,&lvItem);
+			break;
+		}
 	}
 }
 
@@ -1534,13 +1499,10 @@ void CShellBrowser::RemoveDrive(TCHAR *szDrive)
 		lvItem.iItem=i;
 		lvItem.iSubItem=0;
 		ListView_GetItem(m_hListView,&lvItem);
-		if (m_pExtraItemInfo[(int)lvItem.lParam].bDrive)
+		if (wcsncmp(szDrive,m_pExtraItemInfo[(int)lvItem.lParam].szDisplayName,2)==0)
 		{
-			if (lstrcmp(szDrive,m_pExtraItemInfo[(int)lvItem.lParam].szDrive)==0)
-			{
-				RemoveItem((int)lvItem.lParam);
-				break;
-			}
+			RemoveItem((int)lvItem.lParam);
+			break;
 		}
 	}
 }

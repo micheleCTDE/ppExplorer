@@ -144,49 +144,33 @@ int EventId,int iFolderIndex)
 
 void CShellBrowser::OnFileActionAdded(TCHAR *szFileName)
 {
-	IShellFolder	*pShellFolder=NULL;
-	LPITEMIDLIST	pidlFull=NULL;
-	LPITEMIDLIST	pidlRelative=NULL;
-	Added_t			Added;
-	TCHAR			FullFileName[MAX_PATH];
-	TCHAR			szDisplayName[MAX_PATH];
-	STRRET			str;
-	BOOL			bFileAdded=FALSE;
-	HRESULT hr;
-
-	StringCchCopy(FullFileName,SIZEOF_ARRAY(FullFileName),m_CurDir);
-	PathAppend(FullFileName,szFileName);
-
-	hr=GetIdlFromParsingName(FullFileName,&pidlFull);
-
-	/* It is possible that by the time a file is registered here,
-	it will have already been renamed. In this the following
-	check will fail.
-	If the file is not added, store its filename. */
-	if (SUCCEEDED(hr))
+	bool bFileAdded=false;
+	TCHAR FullFileName[MAX_PATH];
+	StringCchPrintf(FullFileName,SIZEOF_ARRAY(FullFileName),_T("%s\\%s"),m_CurDir,szFileName);
+	/* It is possible that by the time a file is registered here, it will have already been renamed. In this the following
+	check will fail. If the file is not added, store its filename. */
+	LPITEMIDLIST pidlFull;
+	if (SUCCEEDED(GetIdlFromParsingName(FullFileName,&pidlFull)))
 	{
-		hr=SHBindToParent(pidlFull,IID_IShellFolder,
-			(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
-
-		if (SUCCEEDED(hr))
+		IShellFolder *pShellFolder;
+		LPITEMIDLIST pidlRelative;
+		if (SUCCEEDED(SHBindToParent(pidlFull,IID_IShellFolder,(void**)&pShellFolder,(LPCITEMIDLIST*)&pidlRelative)))
 		{
-			/* If this is a virtual folder, only use SHGDN_INFOLDER. If this is
-			a real folder, combine SHGDN_INFOLDER with SHGDN_FORPARSING. This is
-			so that items in real folders can still be shown with extensions, even
-			if the global, Explorer option is disabled. */
+			HRESULT hr;
+			STRRET str;
 			if (m_bVirtualFolder)
 				hr=pShellFolder->GetDisplayNameOf(pidlRelative,SHGDN_INFOLDER,&str);
 			else
 				hr=pShellFolder->GetDisplayNameOf(pidlRelative,SHGDN_INFOLDER|SHGDN_FORPARSING,&str);
-
 			if (SUCCEEDED(hr))
 			{
+				TCHAR szDisplayName[MAX_PATH];
 				StrRetToBuf(&str,pidlRelative,szDisplayName,SIZEOF_ARRAY(szDisplayName));
 				int iItemId=SetItemInformation(m_pidlDirectory,pidlRelative,szDisplayName);
 				int iSorted=DetermineItemSortedPosition(iItemId);
 				AddItemInternal(iSorted,iItemId,TRUE);
 				InsertAwaitingItems();
-				bFileAdded=TRUE;
+				bFileAdded=true;
 			}
 			pShellFolder->Release();
 		}
@@ -195,40 +179,25 @@ void CShellBrowser::OnFileActionAdded(TCHAR *szFileName)
 	
 	if (!bFileAdded)
 	{
-		/* The file does not exist. However, it is possible
-		that is was simply renamed shortly after been created.
-		Record the filename temporarily (so that it can later
-		be added). */
-		StringCchCopy(Added.szFileName,SIZEOF_ARRAY(Added.szFileName),szFileName);
-		m_FilesAdded.push_back(Added);
+		/* The file does not exist. However, it is possible that is was simply renamed shortly after been created.
+		Record the filename temporarily, so that it can be added later */
+		m_FilesAdded.push_back(std::wstring(szFileName));
 	}
 }
 
 void CShellBrowser::RemoveItemInternal(TCHAR *szFileName)
 {
-	std::list<Added_t>::iterator itr;
-	int iItemInternal;
-	BOOL bFound=FALSE;
-
-	/* First check if this item is in the queue of awaiting
-	items. If it is, remove it. */
-	for (itr=m_FilesAdded.begin(); itr!=m_FilesAdded.end(); itr++)
-	{
-		if (lstrcmp(szFileName,itr->szFileName)==0)
+	// First check if this item is in the queue of awaiting items
+	for (auto itr=m_FilesAdded.begin(); itr!=m_FilesAdded.end(); itr++)
+		if (lstrcmp(szFileName,itr->c_str())==0)
 		{
 			m_FilesAdded.erase(itr);
-			bFound=TRUE;
-			break;
+			return;
 		}
-	}
 
-	if (!bFound)
-	{
-		iItemInternal=LocateFileItemInternalIndex(szFileName);
-
-		if (iItemInternal!=-1)
-			RemoveItem(iItemInternal);
-	}
+	int iItemInternal=LocateFileItemInternalIndex(szFileName);
+	if (iItemInternal!=-1)
+		RemoveItem(iItemInternal);
 }
 
 void CShellBrowser::ModifyItemInternal(TCHAR *FileName)
@@ -361,25 +330,19 @@ void CShellBrowser::ModifyItemInternal(TCHAR *FileName)
 
 void CShellBrowser::OnFileActionRenamedOldName(TCHAR *szFileName)
 {
-	std::list<Added_t>::iterator itrAdded;
-	BOOL bFileHandled=FALSE;
-	// Loop through each file that is awaiting add to check for the renamed file
-	for (itrAdded=m_FilesAdded.begin(); itrAdded!=m_FilesAdded.end(); itrAdded++)
+	// First check if this item is in the queue of awaiting items
+	for (auto itr=m_FilesAdded.begin(); itr!=m_FilesAdded.end(); itr++)
 	{
-		if (lstrcmp(szFileName,itrAdded->szFileName)==0)
+		if (lstrcmp(szFileName,itr->c_str())==0)
 		{
-			bFileHandled=TRUE;
-			g_bNewFileRenamed=TRUE;
-			m_FilesAdded.erase(itrAdded);
-			break;
+			g_bNewFileRenamed=true;
+			m_FilesAdded.erase(itr);
+			return;
 		}
 	}
-	if (!bFileHandled)
-	{
-		/* Find the index of the item that was renamed... Store the index so that it is known which item needs
-		renaming when the files new name is received. */
-		iRenamedItem=LocateFileItemInternalIndex(szFileName);
-	}
+	/* Find the index of the item that was renamed. Store the index so that it is known which item needs
+	renaming when the files new name is received. */
+	iRenamedItem=LocateFileItemInternalIndex(szFileName);
 }
 
 void CShellBrowser::OnFileActionRenamedNewName(TCHAR *szFileName)

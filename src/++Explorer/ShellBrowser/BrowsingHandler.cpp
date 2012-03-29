@@ -358,16 +358,13 @@ int CShellBrowser::SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pi
 	HANDLE hFirstFile;
 	if (!PathIsRoot(szPath))
 	{
-		m_pExtraItemInfo[uItemId].bDrive=false;
 		StringCchCopy(m_pExtraItemInfo[uItemId].szDisplayName,MAX_PATH,szFileName);
 		hFirstFile=FindFirstFile(szPath,&m_pwfdFiles[uItemId]);
 	}
 	else
 	{
-		// Do not call FindFirstFile() on root drives (especially floppy drives). Doing so may cause a delay of up to a few seconds
-		m_pExtraItemInfo[uItemId].bDrive=true;
 		StringCchPrintf(m_pExtraItemInfo[uItemId].szDisplayName,MAX_PATH,_T("%.2s"),szPath);
-		StringCchCopy(m_pExtraItemInfo[uItemId].szDrive,SIZEOF_ARRAY(m_pExtraItemInfo[uItemId].szDrive),szPath);
+		// Do not call FindFirstFile() on root drives (especially floppy drives). Doing so may cause a delay of up to a few seconds
 		hFirstFile=INVALID_HANDLE_VALUE;
 	}
 
