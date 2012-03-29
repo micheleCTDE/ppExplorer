@@ -497,7 +497,8 @@ BEGIN
     END
     POPUP "&View"
     BEGIN
-        MENUITEM "Fol&ders",                    IDM_VIEW_FOLDERS
+        MENUITEM "Fol&ders",												IDM_VIEW_FOLDERS
+        MENUITEM "As t&humbnails",									IDM_VIEW_THUMBNAILS
         POPUP "&Toolbars"
         BEGIN
             MENUITEM "&Address Bar",                IDM_TOOLBARS_ADDRESSBAR
@@ -514,10 +515,6 @@ BEGIN
         BEGIN
             MENUITEM "&Apply/Remove Filter\tCtrl+F", IDM_FILTER_APPLYFILTER
             MENUITEM "&Change/Reapply Filter...\tCtrl+Shift+F", IDM_FILTER_CHANGEFILTER
-        END
-        POPUP "&View by"
-        BEGIN
-            MENUITEM "Placeholder",                 IDM_VIEW_PLACEHOLDER
         END
         MENUITEM "S&ort By",                    IDM_VIEW_SORTBY
         MENUITEM "&Refresh\tF5",                IDM_VIEW_REFRESH
@@ -574,10 +571,6 @@ BEGIN
         MENUITEM "Paste S&hortcut",             IDM_EDIT_PASTESHORTCUT
         MENUITEM "&Copy Folder Path",           IDM_FILE_COPYFOLDERPATH
         MENUITEM SEPARATOR
-        POPUP "&View by"
-        BEGIN
-            MENUITEM "Placeholder",                 IDM_RCLICK_VIEW_PLACEHOLDER
-        END
         MENUITEM "&Sort By",                    IDM_POPUP_SORTBY
         MENUITEM "&Refresh",                    IDM_VIEW_REFRESH
     END

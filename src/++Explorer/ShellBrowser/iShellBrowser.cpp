@@ -185,39 +185,29 @@ void CShellBrowser::SetCurrentViewMode(int ViewMode)
 
 void CShellBrowser::SetCurrentViewModeInternal(DWORD ViewMode)
 {
-	switch (ViewMode)
-	{
-	case VM_THUMBNAILS:		// Do nothing. This will setup the listview by itself
-		break;
-
-	case VM_DETAILS:
-		{
-			IImageList *pImageList=NULL;
-			SHGetImageList(SHIL_LARGE,IID_IImageList,(void **)&pImageList);
-			ListView_SetImageList(m_hListView,(HIMAGELIST)pImageList,LVSIL_NORMAL);
-			pImageList->Release();
-		}
-		break;
-	}
-
 	DWORD dwStyle;
 	switch (ViewMode)
 	{
-		case VM_DETAILS:
-			dwStyle=LV_VIEW_DETAILS;
-			if (!m_bColumnsPlaced)
-			{
-				PlaceColumns();
-				m_bColumnsPlaced=true;
-			}
-			break;
-
-		case VM_THUMBNAILS:
+		case VM_THUMBNAILS:		// Do nothing. This will setup the listview by itself
 			dwStyle=LV_VIEW_ICON;
-
 			if (!m_bThumbnailsSetup)
 				SetupThumbnailsView();
-			break;
+		break;
+
+		case VM_DETAILS:
+			{
+				IImageList *pImageList;
+				SHGetImageList(SHIL_LARGE,IID_IImageList,(void **)&pImageList);
+				ListView_SetImageList(m_hListView,(HIMAGELIST)pImageList,LVSIL_NORMAL);
+				pImageList->Release();
+				dwStyle=LV_VIEW_DETAILS;
+				if (!m_bColumnsPlaced)
+				{
+					PlaceColumns();
+					m_bColumnsPlaced=true;
+				}
+			}
+		break;
 	}
 	m_ViewMode=ViewMode;
 	SendMessage(m_hListView,LVM_SETVIEW,dwStyle,0);

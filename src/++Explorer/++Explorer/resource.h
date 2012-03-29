@@ -224,6 +224,8 @@
 #define IDM_EDIT_SELECTNONE             40076
 #define IDM_VIEW_FOLDERS                40078
 #define IDM_VIEW_ADDRESSBAR             40079
+#define IDM_VIEW_THUMBNAILS							40408
+#define IDM_VIEW_DETAILS                40409
 #define IDM_ARRANGEICONSBY_NAME         40085
 #define IDM_ARRANGEICONSBY_SIZE         40086
 #define IDM_ARRANGEICONSBY_TYPE         40087
@@ -295,7 +297,6 @@
 #define IDM_POPUP_SORTBY                40379
 #define IDM_TOOLS_ADJUSTCOLORFILTERING  40387
 #define IDM_FILE_COPYUNIVERSALFILEPATHS 40403
-#define IDM_VIEW_PLACEHOLDER            40408
 #define IDM_TOOLS_CUSTOMIZECOLORS       40411
 #define IDM_TOOLS_SEARCH                40417
 #define IDM_VIEW_SAVECOLUMNLAYOUTASDEFAULT 40419
@@ -304,7 +305,6 @@
 #define IDM_APPTB_MORE_UI               40422
 #define IDM_APPTB_MORE_DI               40423
 #define IDM_TAB_NEWTAB                  40427
-#define IDM_RCLICK_VIEW_PLACEHOLDER     40430
 #define IDM_SORTBY_NAME                 50000
 #define IDM_SORTBY_SIZE                 50001
 #define IDM_SORTBY_TYPE                 50002
@@ -319,8 +319,6 @@
 #define IDM_SORTBY_PRINTERSTATUS        50036
 #define IDM_SORTBY_PRINTERCOMMENTS      50037
 #define IDM_SORTBY_PRINTERLOCATION      50038
-#define IDM_VIEW_THUMBNAILS             60000
-#define IDM_VIEW_DETAILS                60005
 
 // Next default values for new objects
 // 

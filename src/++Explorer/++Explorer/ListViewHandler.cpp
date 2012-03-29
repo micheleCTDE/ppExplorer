@@ -700,17 +700,6 @@ HMENU Explorerplusplus::InitializeRightClickMenu(void)
 {
 	HMENU hMenu=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_MAINMENU_RCLICK)),0);
 	MENUITEMINFO mii;
-	for each (auto ViewMode in m_ViewModes)
-	{
-		TCHAR szTemp[64];
-		LoadString(g_hLanguageModule,GetViewModeMenuStringId(ViewMode),szTemp,SIZEOF_ARRAY(szTemp));
-		mii.cbSize=sizeof(mii);
-		mii.fMask=MIIM_ID|MIIM_STRING;
-		mii.wID=GetViewModeMenuId(ViewMode);
-		mii.dwTypeData=szTemp;
-		InsertMenuItem(hMenu,IDM_RCLICK_VIEW_PLACEHOLDER,FALSE,&mii);
-	}
-	DeleteMenu(hMenu,IDM_RCLICK_VIEW_PLACEHOLDER,MF_BYCOMMAND);
 	mii.cbSize=sizeof(mii);
 	mii.fMask=MIIM_SUBMENU;
 	mii.hSubMenu=m_hRClickSortBySubMenu;

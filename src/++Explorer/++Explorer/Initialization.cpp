@@ -22,24 +22,6 @@ void Explorerplusplus::InitializeBookmarks(void)
 void Explorerplusplus::InitializeMenus(void)
 {
 	HMENU hMenu=GetMenu(m_hContainer);
-	/* Insert the view mode (icons, small icons, details, etc) menus in. */
-	std::list<int>::iterator itr;
-	for (itr=m_ViewModes.begin(); itr!=m_ViewModes.end(); itr++)
-	{
-		MENUITEMINFO mii;
-		TCHAR szText[64];
-		LoadString(g_hLanguageModule,GetViewModeMenuStringId(*itr),szText,SIZEOF_ARRAY(szText));
-		mii.cbSize=sizeof(mii);
-		mii.fMask=MIIM_ID|MIIM_STRING;
-		mii.wID=GetViewModeMenuId(*itr);
-		mii.dwTypeData=szText;
-		InsertMenuItem(hMenu,IDM_VIEW_PLACEHOLDER,FALSE,&mii);				// Main menu view
-	}
-
-	/* Delete the placeholder menu. */
-	DeleteMenu(hMenu,IDM_VIEW_PLACEHOLDER,MF_BYCOMMAND);
-
-	// Initialize sortby submenu
 	HMENU hArrangeMenu=GetSubMenu(hMenu,3);
 
 	MENUITEMINFO mi;

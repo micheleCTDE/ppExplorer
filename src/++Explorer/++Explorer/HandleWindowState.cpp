@@ -19,11 +19,6 @@ void Explorerplusplus::UpdateWindowStates(void)
 
 void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 {
-	LONG WindowStyle;
-	UINT ItemToCheck;
-	UINT ListViewStyle;
-	UINT uViewMode=m_pShellBrowser[m_iCurrTabId]->m_ViewMode;
-
 	SetMenuItem_Enable(hProgramMenu,IDM_FILE_COPYITEMPATH,CheckItemSelection());
 	SetMenuItem_Enable(hProgramMenu,IDM_FILE_COPYUNIVERSALFILEPATHS,CheckItemSelection());
 	SetMenuItem_Enable(hProgramMenu,IDM_FILE_SETFILEATTRIBUTES,CheckItemSelection());
@@ -44,6 +39,7 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_SELECTNONE,m_nSelected!=0);
 
 	SetMenuItem_Check(hProgramMenu,IDM_VIEW_FOLDERS,m_bShowFolders);
+	SetMenuItem_Check(hProgramMenu,IDM_VIEW_THUMBNAILS,m_pActiveShellBrowser->m_ViewMode==VM_THUMBNAILS);
 	SetMenuItem_Check(hProgramMenu,IDM_TOOLBARS_LOCKTOOLBARS,m_bLockToolbars);
 	SetMenuItem_Check(hProgramMenu,IDM_TOOLBARS_ADDRESSBAR,m_bShowAddressBar);
 	SetMenuItem_Check(hProgramMenu,IDM_TOOLBARS_APPLICATIONTOOLBAR,m_bShowApplicationToolbar);
@@ -56,12 +52,6 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	SetMenuItem_Enable(hProgramMenu,IDM_ACTIONS_SPLITFILE,(m_pActiveShellBrowser->m_NumFilesSelected==1) && !m_pActiveShellBrowser->m_bVirtualFolder);
 	SetMenuItem_Enable(hProgramMenu,IDM_ACTIONS_MERGEFILES,m_nSelected>1);
 	SetMenuItem_Enable(hProgramMenu,IDM_ACTIONS_DESTROYFILES,m_nSelected!=0);
-
-	WindowStyle=GetWindowLong(m_hActiveListView,GWL_STYLE);
-	ListViewStyle=(WindowStyle & LVS_TYPEMASK);
-
-	ItemToCheck=GetViewModeMenuId(uViewMode);
-	//CheckMenuRadioItem(hProgramMenu,IDM_VIEW_THUMBNAILS,IDM_VIEW_EXTRALARGEICONS,ItemToCheck,MF_BYCOMMAND);
 
 	SetMenuItem_Enable(hProgramMenu,IDM_FILE_CLOSETAB,TabCtrl_GetItemCount(m_hTabCtrl)!=0);
 	SetArrangeMenuItemStates(hProgramMenu);

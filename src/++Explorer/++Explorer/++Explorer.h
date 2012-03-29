@@ -733,7 +733,6 @@ private:
 	std::stack<ClosedTabInfo_t>	m_ClosedTabs; 
 	int						m_iLastSelectedTab;
 	std::list<int> m_TabIdHistory;							// Use tab id
-	std::list<int> m_ViewModes;
 
 	/* User options variables. */
 	bool m_bLockToolbars;

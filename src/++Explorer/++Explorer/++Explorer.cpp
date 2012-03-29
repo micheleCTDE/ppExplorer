@@ -69,9 +69,6 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	m_pClipboardDataObject=NULL;
 	m_iCutTabInternal=0;
 	m_hCutTreeViewItem=NULL;
-
-	m_ViewModes.push_back(VM_DETAILS);
-	m_ViewModes.push_back(VM_THUMBNAILS);
 }
 
 Explorerplusplus::~Explorerplusplus()

@@ -398,14 +398,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			SendMessage(m_hMainToolbar,TB_CUSTOMIZE,0,0);
 		break;
 
-		case IDM_VIEW_DETAILS:
-			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_DETAILS);
-		break;
-
-		case IDM_VIEW_THUMBNAILS:
-			m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_THUMBNAILS);
-		break;
-
 		case IDM_FILTER_CHANGEFILTER:
 			if (!m_pActiveShellBrowser->m_bApplyFilter)
 				ToggleFilterStatus();  // Reapply last filter if the folder is not filtered
@@ -696,11 +688,13 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnDuplicateTab(m_iCurrTabNum);
 		break;
 
+		case IDM_VIEW_THUMBNAILS:
 		case TOOLBAR_THUMBNAILS:
 			if (m_pShellBrowser[m_iCurrTabId]->m_ViewMode==VM_DETAILS)
 				m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_THUMBNAILS);
 			else
 				m_pShellBrowser[m_iCurrTabId]->SetCurrentViewMode(VM_DETAILS);
+			//SetMenuItem_Check(hProgramMenu,IDM_VIEW_THUMBNAILS,m_pActiveShellBrowser->m_ViewMode==VM_THUMBNAILS);
 			SendMessage(m_hMainToolbar,TB_CHECKBUTTON,(WPARAM)TOOLBAR_THUMBNAILS,(LPARAM)(m_pActiveShellBrowser->m_ViewMode==VM_THUMBNAILS));
 		break;
 
