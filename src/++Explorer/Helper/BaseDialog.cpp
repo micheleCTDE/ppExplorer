@@ -13,7 +13,7 @@ CResizableControl::CResizableControl(int ID, int Constraint) :
 
 INT_PTR CALLBACK BaseDialogProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
-	switch(uMsg)
+	switch (uMsg)
 	{
 		case WM_INITDIALOG:
 		{
@@ -44,7 +44,7 @@ INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,WPARAM wParam,L
 		return 0;
 	}
 
-	switch(uMsg)
+	switch (uMsg)
 	{
 		case WM_INITDIALOG:
 			m_hDlg=hDlg;

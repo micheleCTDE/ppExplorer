@@ -115,7 +115,7 @@ BOOL CDestroyFilesDialog::OnInitDialog()
 
 BOOL CDestroyFilesDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 {
-	switch(LOWORD(wParam))
+	switch (LOWORD(wParam))
 	{
 		case IDOK:
 			OnOk();

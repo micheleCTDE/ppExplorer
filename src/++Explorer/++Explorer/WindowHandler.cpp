@@ -72,7 +72,7 @@ void Explorerplusplus::CreateMainControls(void)
 
 	for (int i=0; i<NUM_MAIN_TOOLBARS; i++)
 	{
-		switch(m_ToolbarInformation[i].wID)
+		switch (m_ToolbarInformation[i].wID)
 		{
 		case ID_MAINTOOLBAR:
 			CreateMainToolbar();
@@ -205,10 +205,10 @@ LRESULT CALLBACK EditSubclassStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lPara
 
 LRESULT CALLBACK Explorerplusplus::EditSubclass(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam)
 {
-	switch(msg)
+	switch (msg)
 	{
 		case WM_KEYDOWN:
-			switch(wParam)
+			switch (wParam)
 			{
 				case VK_RETURN:
 					SendMessage(m_hContainer,CBN_KEYDOWN,VK_RETURN,0);
@@ -242,7 +242,7 @@ LRESULT CALLBACK RebarSubclassStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lPar
 
 LRESULT CALLBACK Explorerplusplus::RebarSubclass(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam)
 {
-	switch(msg)
+	switch (msg)
 	{
 		case WM_INITMENU:
 			SendMessage(m_hContainer,WM_INITMENU,wParam,lParam);
@@ -253,7 +253,7 @@ LRESULT CALLBACK Explorerplusplus::RebarSubclass(HWND hwnd,UINT msg,WPARAM wPara
 			break;
 	
 		case WM_NOTIFY:
-			switch(((LPNMHDR)lParam)->code)
+			switch (((LPNMHDR)lParam)->code)
 			{
 				case NM_RCLICK:
 					{

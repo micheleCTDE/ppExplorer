@@ -277,7 +277,7 @@ LRESULT CALLBACK TabSubclassProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lP
 
 LRESULT CALLBACK Explorerplusplus::TabSubclassProc(HWND hTab,UINT msg,WPARAM wParam,LPARAM lParam)
 {
-	switch(msg)
+	switch (msg)
 	{
 		case WM_INITMENU:
 			SendMessage(m_hContainer,WM_INITMENU,wParam,lParam);
@@ -461,7 +461,7 @@ void Explorerplusplus::OnTabCtrlRButtonUp(WPARAM wParam,LPARAM lParam)
 
 void Explorerplusplus::ProcessTabCommand(UINT uMenuID,int iTabHit)
 {
-	switch(uMenuID)
+	switch (uMenuID)
 	{
 		case IDM_TAB_NEWTAB:
 			CreateNewDefaultTab();

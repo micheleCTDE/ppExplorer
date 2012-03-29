@@ -608,7 +608,7 @@ BOOL CSearchDialog::HandleShellMenuItem(CFCMIdlList& idlList,DWORD_PTR dwData,TC
 
 void CSearchDialog::HandleCustomMenuItem(CFCMIdlList& idlList,int iCmd)
 {
-	switch(iCmd)
+	switch (iCmd)
 	{
 		case MENU_ID_OPEN_FILE_LOCATION:
 		{
@@ -625,7 +625,7 @@ void CSearchDialog::HandleCustomMenuItem(CFCMIdlList& idlList,int iCmd)
 
 BOOL CSearchDialog::OnNotify(NMHDR *pnmhdr)
 {
-	switch(pnmhdr->code)
+	switch (pnmhdr->code)
 	{
 		case NM_DBLCLK:
 		{
@@ -709,7 +709,7 @@ BOOL CSearchDialog::OnNotify(NMHDR *pnmhdr)
 
 void CSearchDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
-	switch(uMsg)
+	switch (uMsg)
 	{
 		/* We won't actually process the item here. Instead, we'll
 		add it onto the list of current items, which will be processed

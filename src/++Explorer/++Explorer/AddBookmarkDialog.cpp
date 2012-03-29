@@ -9,7 +9,7 @@ INT_PTR CALLBACK BookmarkTabDlgProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM
 {
 	static Explorerplusplus *pContainer=NULL;
 
-	switch(uMsg)
+	switch (uMsg)
 	{
 		case WM_INITDIALOG:
 			{
@@ -27,14 +27,14 @@ INT_PTR CALLBACK BookmarkTabDlgProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM
 
 INT_PTR CALLBACK Explorerplusplus::BookmarkTabDlgProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
-	switch(uMsg)
+	switch (uMsg)
 	{
 		case WM_INITDIALOG:
 			OnAddBookmarkInit(hDlg,lParam);
 			break;
 
 		case WM_COMMAND:
-			switch(LOWORD(wParam))
+			switch (LOWORD(wParam))
 			{
 				case IDC_BOOKMARK_NEWFOLDER:
 					OnAddBookmarkNewFolder(hDlg);

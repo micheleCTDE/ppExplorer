@@ -9,7 +9,7 @@ INT_PTR CALLBACK NewBookmarkFolderProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPA
 {
 	static Explorerplusplus *pContainer=NULL;
 
-	switch(uMsg)
+	switch (uMsg)
 	{
 		case WM_INITDIALOG:
 			{
@@ -23,14 +23,14 @@ INT_PTR CALLBACK NewBookmarkFolderProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPA
 
 INT_PTR CALLBACK Explorerplusplus::NewBookmarkFolderProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
-	switch(uMsg)
+	switch (uMsg)
 	{
 		case WM_INITDIALOG:
 			OnNewBookmarkFolderInit(hDlg);
 			break;
 
 		case WM_COMMAND:
-			switch(LOWORD(wParam))
+			switch (LOWORD(wParam))
 			{
 				case IDOK:
 					OnNewBookmarkFolderOk(hDlg);

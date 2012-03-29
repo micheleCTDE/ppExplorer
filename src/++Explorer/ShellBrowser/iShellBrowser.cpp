@@ -199,7 +199,7 @@ void CShellBrowser::SetCurrentViewModeInternal(DWORD ViewMode)
 {
 	DWORD dwStyle;
 
-	switch(ViewMode)
+	switch (ViewMode)
 	{
 	case VM_EXTRALARGEICONS:
 		{

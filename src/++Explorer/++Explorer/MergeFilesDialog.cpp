@@ -165,7 +165,7 @@ BOOL CMergeFilesDialog::OnInitDialog()
 
 BOOL CMergeFilesDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 {
-	switch(LOWORD(wParam))
+	switch (LOWORD(wParam))
 	{
 		case IDC_MERGE_BUTTON_OUTPUT:
 		{
@@ -212,7 +212,7 @@ BOOL CMergeFilesDialog::OnDestroy()
 
 void CMergeFilesDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
-	switch(uMsg)
+	switch (uMsg)
 	{
 		case WM_APP_SETTOTALMERGECOUNT:
 			SendDlgItemMessage(m_hDlg,IDC_MERGE_PROGRESS,PBM_SETRANGE32,0,wParam);

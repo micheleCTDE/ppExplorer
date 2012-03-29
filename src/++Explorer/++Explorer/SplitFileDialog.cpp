@@ -153,7 +153,7 @@ BOOL CSplitFileDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 	}
 	else
 	{
-		switch(LOWORD(wParam))
+		switch (LOWORD(wParam))
 		{
 			case IDC_SPLIT_BUTTON_OUTPUT:
 			{
@@ -199,7 +199,7 @@ void CSplitFileDialog::SaveState()
 
 void CSplitFileDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
-	switch(uMsg)
+	switch (uMsg)
 	{
 		case WM_APP_SETTOTALSPLITCOUNT:
 			SendDlgItemMessage(m_hDlg,IDC_SPLIT_PROGRESS,PBM_SETRANGE32,0,wParam);

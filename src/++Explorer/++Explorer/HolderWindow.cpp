@@ -44,7 +44,7 @@ LRESULT CALLBACK HolderWndProcStub(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lPara
 {
 	CHolderWindow *pHolderWindow=(CHolderWindow *)GetWindowLongPtr(hwnd,GWLP_USERDATA);
 
-	switch(msg)
+	switch (msg)
 	{
 		case WM_CREATE:
 			{
@@ -64,7 +64,7 @@ LRESULT CALLBACK HolderWndProcStub(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lPara
 
 LRESULT CALLBACK CHolderWindow::HolderWndProc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam)
 {
-	switch(msg)
+	switch (msg)
 	{
 		case WM_LBUTTONDOWN:
 			OnHolderWindowLButtonDown(lParam);

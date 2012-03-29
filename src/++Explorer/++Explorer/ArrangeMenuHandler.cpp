@@ -5,7 +5,7 @@
 
 UINT Explorerplusplus::GetArrangeMenuItemStringIndex(UINT uItemId)
 {
-	switch(uItemId)
+	switch (uItemId)
 	{
 	case IDM_SORTBY_NAME:
 		return IDS_SORTBY_NAME;
@@ -93,7 +93,7 @@ int Explorerplusplus::SetArrangeMenuItems(HMENU hMenu,const std::list<int> &Arra
 
 int Explorerplusplus::DetermineSortModeMenuId(int SortMode)
 {
-	switch(SortMode)
+	switch (SortMode)
 	{
 		case FSM_NAME:
 			return IDM_SORTBY_NAME;

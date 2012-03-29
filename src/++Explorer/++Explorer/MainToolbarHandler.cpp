@@ -15,7 +15,7 @@ void Explorerplusplus::SetInitialToolbarButtons(void)
 
 int Explorerplusplus::LookupToolbarButtonTextID(int iButtonID)
 {
-	switch(iButtonID)
+	switch (iButtonID)
 	{
 		case TOOLBAR_APPLYFILTER:
 			return IDS_TOOLBAR_APPLYFILTER;
@@ -41,7 +41,7 @@ int Explorerplusplus::LookupToolbarButtonTextID(int iButtonID)
 
 int Explorerplusplus::LookupToolbarButtonImage(int iButtonID)
 {
-	switch(iButtonID)
+	switch (iButtonID)
 	{
 		case TOOLBAR_APPLYFILTER:
 			return SHELLIMAGES_FILTER;

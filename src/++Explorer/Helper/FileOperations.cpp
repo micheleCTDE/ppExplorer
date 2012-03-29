@@ -293,7 +293,7 @@ int PasteFilesFromClipboardSpecial(TCHAR *szDestination,UINT fPasteType)
 
 					PathAppend(szLinkFileName,szFileName);
 
-					switch(fPasteType)
+					switch (fPasteType)
 					{
 					case PASTE_CLIPBOARD_LINK:
 						PathRenameExtension(szLinkFileName,_T(".lnk"));

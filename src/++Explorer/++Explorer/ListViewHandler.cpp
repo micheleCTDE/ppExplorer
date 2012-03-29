@@ -45,7 +45,7 @@ LRESULT CALLBACK ListViewSubclassProcStub(HWND ListView,UINT msg,WPARAM wParam,L
 
 LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,WPARAM wParam,LPARAM lParam)
 {
-	switch(msg)
+	switch (msg)
 	{
 		case WM_MENUSELECT:
 			SendMessage(m_hContainer,WM_MENUSELECT,wParam,lParam);
@@ -159,7 +159,7 @@ LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,W
 		break;
 
 		case WM_NOTIFY:
-			switch(((LPNMHDR)lParam)->code)
+			switch (((LPNMHDR)lParam)->code)
 			{
 				case HDN_BEGINDRAG:
 					return false;
@@ -318,7 +318,7 @@ LRESULT Explorerplusplus::OnListViewKeyDown(LPARAM lParam)
 {
 	LV_KEYDOWN *lv_key=lv_key=(LV_KEYDOWN *)lParam;
 
-	switch(lv_key->wVKey)
+	switch (lv_key->wVKey)
 	{
 		case VK_RETURN:
 			OpenAllSelectedItems();
@@ -417,12 +417,12 @@ LRESULT CALLBACK ListViewEditProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM l
 
 LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam)
 {
-	switch(Msg)
+	switch (Msg)
 	{
 	// Can't pick up tab and return keys properly (blocked by edit control using WM_GETDLGMESSAGE). So, send custom message instead.
 	case WM_USER_KEYDOWN:
 		m_bRenamingBeginRename=FALSE;
-		switch(wParam)
+		switch (wParam)
 		{
 			case VK_F2:
 			{

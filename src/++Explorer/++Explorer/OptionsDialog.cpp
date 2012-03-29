@@ -80,7 +80,7 @@ void Explorerplusplus::OnShowOptions(void)
 
 int CALLBACK PropSheetProcStub(HWND hDlg,UINT msg,LPARAM lParam)
 {
-	switch(msg)
+	switch (msg)
 	{
 		case PSCB_INITIALIZED:
 			g_hOptionsPropertyDialog=hDlg;
@@ -94,7 +94,7 @@ INT_PTR CALLBACK GeneralSettingsProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARA
 {
 	static Explorerplusplus *pContainer;
 
-	switch(uMsg)
+	switch (uMsg)
 	{
 		case WM_INITDIALOG:
 			{
@@ -111,7 +111,7 @@ INT_PTR CALLBACK GeneralSettingsProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARA
 
 INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
-	switch(uMsg)
+	switch (uMsg)
 	{
 		case WM_INITDIALOG:
 			{
@@ -159,7 +159,7 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 		case WM_COMMAND:
 			if (HIWORD(wParam))
 			{
-				switch(HIWORD(wParam))
+				switch (HIWORD(wParam))
 				{
 					case EN_CHANGE:
 					case CBN_SELCHANGE:
@@ -169,7 +169,7 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 			}
 			else
 			{
-				switch(LOWORD(wParam))
+				switch (LOWORD(wParam))
 				{
 					case IDC_OPTION_REPLACEEXPLORER_NONE:
 					case IDC_OPTION_REPLACEEXPLORER_FILESYSTEM:
@@ -189,7 +189,7 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 			NMHDR	*nmhdr=NULL;
 			nmhdr=(NMHDR *)lParam;
 
-			switch(nmhdr->code)
+			switch (nmhdr->code)
 			{
 				case PSN_APPLY:
 					{
@@ -239,7 +239,7 @@ INT_PTR CALLBACK FilesFoldersProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM l
 {
 	static Explorerplusplus *pContainer;
 
-	switch(uMsg)
+	switch (uMsg)
 	{
 		case WM_INITDIALOG:
 			{
@@ -256,7 +256,7 @@ INT_PTR CALLBACK FilesFoldersProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM l
 
 INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
-	switch(uMsg)
+	switch (uMsg)
 	{
 		case WM_INITDIALOG:
 			{
@@ -272,7 +272,7 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 			break;
 
 		case WM_COMMAND:
-			switch(LOWORD(wParam))
+			switch (LOWORD(wParam))
 			{
 				case IDC_OPTIONS_HOVER_TIME:
 				case IDC_OPTION_SYNCTREEVIEW_UNC_PATH:
@@ -292,7 +292,7 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 				NMHDR	*nmhdr=NULL;
 				nmhdr=(NMHDR *)lParam;
 
-				switch(nmhdr->code)
+				switch (nmhdr->code)
 				{
 				case PSN_APPLY:
 					{

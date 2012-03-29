@@ -8,45 +8,19 @@
 #include "../Helper/Macros.h"
 
 
-BOOL g_bNewFileRenamed=FALSE;
-static int iRenamedItem;
-
 void CShellBrowser::DirectoryAltered(void)
 {
-	BOOL bNewItemCreated;
-
 	EnterCriticalSection(&m_csDirectoryAltered);
 
-	bNewItemCreated=m_bNewItemCreated;
-
+	BOOL bNewItemCreated=m_bNewItemCreated;
 	SendMessage(m_hListView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
-
-	/* Potential problem:
-	After a file is created, it may be renamed shortly afterwards.
-	If the rename occurs before the file is added here, the
-	addition won't be registered (since technically, the file
-	does not exist), and the rename operation will not take place.
-	Adding an item that does not exist will corrupt the programs
-	state.
-
-	Solution:
-	If a file does not exist when adding it, temporarily remember
-	its filename. On the next rename operation, if the renamed
-	file matches the name of the added file, add the file in-place
-	with its new name.
-	The operation should NOT be queued, as it is possible that
-	other actions for the file will take place before the addition,
-	which will again result in an incorrect state.
-	*/
 	for each(auto af in m_AlteredList)
 	{
-		/* Only undertake the modification if the unique folder
-		index on the modified item and current folder match up
-		(i.e. ensure the directory has not changed since these
-		files were modified). */
+		/* Only undertake the modification if the unique folder index on the modified item and current folder match up
+		(i.e. ensure the directory has not changed since these files were modified). */
 		if (af.iFolderIndex==m_iUniqueFolderIndex)
 		{
-			switch(af.dwAction)
+			switch (af.dwAction)
 			{
 			case FILE_ACTION_ADDED:
 				OnFileActionAdded(af.szFileName);
@@ -61,11 +35,11 @@ void CShellBrowser::DirectoryAltered(void)
 				break;
 
 			case FILE_ACTION_RENAMED_OLD_NAME:
-				OnFileActionRenamedOldName(af.szFileName);
+				m_OldRenamedItem=LocateFileItemInternalIndex(af.szFileName);
 				break;
 
 			case FILE_ACTION_RENAMED_NEW_NAME:
-				OnFileActionRenamedNewName(af.szFileName);
+				RenameItem(m_OldRenamedItem,af.szFileName);
 				break;
 			}
 		}
@@ -144,11 +118,8 @@ int EventId,int iFolderIndex)
 
 void CShellBrowser::OnFileActionAdded(TCHAR *szFileName)
 {
-	bool bFileAdded=false;
 	TCHAR FullFileName[MAX_PATH];
 	StringCchPrintf(FullFileName,SIZEOF_ARRAY(FullFileName),_T("%s\\%s"),m_CurDir,szFileName);
-	/* It is possible that by the time a file is registered here, it will have already been renamed. In this the following
-	check will fail. If the file is not added, store its filename. */
 	LPITEMIDLIST pidlFull;
 	if (SUCCEEDED(GetIdlFromParsingName(FullFileName,&pidlFull)))
 	{
@@ -170,31 +141,15 @@ void CShellBrowser::OnFileActionAdded(TCHAR *szFileName)
 				int iSorted=DetermineItemSortedPosition(iItemId);
 				AddItemInternal(iSorted,iItemId,TRUE);
 				InsertAwaitingItems();
-				bFileAdded=true;
 			}
 			pShellFolder->Release();
 		}
 		CoTaskMemFree(pidlFull);
 	}
-	
-	if (!bFileAdded)
-	{
-		/* The file does not exist. However, it is possible that is was simply renamed shortly after been created.
-		Record the filename temporarily, so that it can be added later */
-		m_FilesAdded.push_back(std::wstring(szFileName));
-	}
 }
 
 void CShellBrowser::RemoveItemInternal(TCHAR *szFileName)
 {
-	// First check if this item is in the queue of awaiting items
-	for (auto itr=m_FilesAdded.begin(); itr!=m_FilesAdded.end(); itr++)
-		if (lstrcmp(szFileName,itr->c_str())==0)
-		{
-			m_FilesAdded.erase(itr);
-			return;
-		}
-
 	int iItemInternal=LocateFileItemInternalIndex(szFileName);
 	if (iItemInternal!=-1)
 		RemoveItem(iItemInternal);
@@ -326,35 +281,6 @@ void CShellBrowser::ModifyItemInternal(TCHAR *FileName)
 			m_pwfdFiles[iItemInternal].nFileSizeHigh=0;
 		}
 	}
-}
-
-void CShellBrowser::OnFileActionRenamedOldName(TCHAR *szFileName)
-{
-	// First check if this item is in the queue of awaiting items
-	for (auto itr=m_FilesAdded.begin(); itr!=m_FilesAdded.end(); itr++)
-	{
-		if (lstrcmp(szFileName,itr->c_str())==0)
-		{
-			g_bNewFileRenamed=true;
-			m_FilesAdded.erase(itr);
-			return;
-		}
-	}
-	/* Find the index of the item that was renamed. Store the index so that it is known which item needs
-	renaming when the files new name is received. */
-	iRenamedItem=LocateFileItemInternalIndex(szFileName);
-}
-
-void CShellBrowser::OnFileActionRenamedNewName(TCHAR *szFileName)
-{
-	if (g_bNewFileRenamed)
-	{
-		// The file that was previously added was renamed before it could be added. Add the file now
-		OnFileActionAdded(szFileName);
-		g_bNewFileRenamed=FALSE;
-	}
-	else
-		RenameItem(iRenamedItem,szFileName);
 }
 
 /* TODO: This code should be coalesced with the code that adds items as well as the code that finds their icons.

@@ -51,7 +51,7 @@ BOOL CAboutDialog::OnInitDialog()
 
 BOOL CAboutDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 {
-	switch(LOWORD(wParam))
+	switch (LOWORD(wParam))
 	{
 		case IDOK:
 		case IDCANCEL:

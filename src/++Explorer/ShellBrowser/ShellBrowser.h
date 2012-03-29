@@ -346,8 +346,6 @@ private:
 	void				RemoveItem(int iItemInternal);
 	void				RemoveItemInternal(TCHAR *szFileName);
 	void				ModifyItemInternal(TCHAR *FileName);
-	void				OnFileActionRenamedOldName(TCHAR *szFileName);
-	void				OnFileActionRenamedNewName(TCHAR *szFileName);
 	void				RenameItem(int iItemInternal,TCHAR *szNewFileName);
 	int					DetermineItemSortedPosition(LPARAM lParam);
 
@@ -391,7 +389,7 @@ private:
 	int					m_iRefCount;
 	HWND				m_hListView;
 	HWND				m_hOwner;
-	HIMAGELIST			m_hListViewImageList;
+	HIMAGELIST	m_hListViewImageList;
 
 	// Stores a WIN32_FIND_DATA structure for each file. Only valid for 'real' files
 	WIN32_FIND_DATA *	m_pwfdFiles;
@@ -413,11 +411,11 @@ private:
 	int		 			m_iFileIcon;
 	int				 *m_pItemMap;
 	int					m_iDropped;
+	int					m_OldRenamedItem;
 
 	// files that Have been modified (i.e. created, deleted, renamed, etc)
 	CRITICAL_SECTION	m_csDirectoryAltered;
 	std::list<AlteredFile_t>	m_AlteredList;
-	std::list<std::wstring>	m_FilesAdded;
 
 	// files that have been created and are awaiting insertion into the listview
 	std::list<AwaitingAdd_t>	m_AwaitingAddList;

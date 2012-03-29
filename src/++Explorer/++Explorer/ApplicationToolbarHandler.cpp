@@ -318,7 +318,7 @@ INT_PTR CALLBACK ApplicationButtonPropertiesProcStub(HWND hDlg,UINT uMsg,WPARAM 
 {
 	static Explorerplusplus *pContainer=NULL;
 
-	switch(uMsg)
+	switch (uMsg)
 	{
 		case WM_INITDIALOG:
 		{
@@ -332,14 +332,14 @@ INT_PTR CALLBACK ApplicationButtonPropertiesProcStub(HWND hDlg,UINT uMsg,WPARAM 
 
 INT_PTR CALLBACK Explorerplusplus::ApplicationButtonPropertiesProc(HWND hDlg,UINT Msg,WPARAM wParam,LPARAM lParam)
 {
-	switch(Msg)
+	switch (Msg)
 	{
 		case WM_INITDIALOG:
 			OnApplicationButtonPropertiesInit(hDlg);
 			break;
 
 		case WM_COMMAND:
-			switch(LOWORD(wParam))
+			switch (LOWORD(wParam))
 			{
 				case IDC_APP_BUTTON_COMMAND:
 					OnApplicationToolbarCommandButton(hDlg);
@@ -355,7 +355,7 @@ INT_PTR CALLBACK Explorerplusplus::ApplicationButtonPropertiesProc(HWND hDlg,UIN
 						UINT uCmd=TrackPopupMenu(hMenu,TPM_LEFTALIGN|TPM_VERTICAL|TPM_RETURNCMD,
 							rc.right,rc.top,0,hDlg,NULL);
 
-						switch(uCmd)
+						switch (uCmd)
 						{
 							case IDM_APPTB_MORE_CD:
 								SendDlgItemMessage(hDlg,IDC_APP_EDIT_PARAMETERS,EM_REPLACESEL,TRUE,

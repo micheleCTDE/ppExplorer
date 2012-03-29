@@ -92,7 +92,7 @@ BOOL Explorerplusplus::HandleShellMenuItem(CFCMIdlList& idlList,DWORD_PTR dwData
 
 void Explorerplusplus::HandleCustomMenuItem(CFCMIdlList& idlList,int iCmd)
 {
-	switch(iCmd)
+	switch (iCmd)
 	{
 		case MENU_OPEN_IN_NEW_TAB:
 			{

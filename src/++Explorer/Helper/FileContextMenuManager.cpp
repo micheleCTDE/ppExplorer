@@ -177,7 +177,7 @@ LRESULT CALLBACK ShellMenuHookProcStub(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM l
 LRESULT CALLBACK CFileContextMenuManager::ShellMenuHookProc(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,DWORD_PTR dwRefData)
 {
 	auto idlGroupItr=m_idlLists.begin();
-	switch(uMsg)
+	switch (uMsg)
 	{
 		case WM_MEASUREITEM:
 			// wParam is 0 if this item was sent by a menu

@@ -179,7 +179,7 @@ void CDropHandler::Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL ptl,DW
 	m_szDestDirectory=szDestDirectory;
 	m_pDropFilesCallback=pDropFilesCallback;
 
-	switch(m_DragType)
+	switch (m_DragType)
 	{
 	case DRAG_TYPE_LEFTCLICK:
 		HandleLeftClickDrop(m_pDataObject,&m_ptl);
@@ -563,7 +563,7 @@ HRESULT CDropHandler::CopyFileDescriptorData(IDataObject *pDataObject,
 			in a different format than the one requested. So, take
 			action based on what they return, rather than what
 			was requested. */
-			switch(stgFileContents.tymed)
+			switch (stgFileContents.tymed)
 			{
 			case TYMED_HGLOBAL:
 				{
@@ -1080,7 +1080,7 @@ void CDropHandler::CopyDroppedFilesInternal(const std::list<std::wstring> &FullF
 LRESULT CALLBACK DropWindowSubclass(HWND hwnd,UINT uMsg,
 WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
-	switch(uMsg)
+	switch (uMsg)
 	{
 	case WM_APP_COPYOPERATIONFINISHED:
 		{

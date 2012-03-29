@@ -157,7 +157,7 @@ void CDataObject::DuplicateStorageMedium(STGMEDIUM *pstgDest,STGMEDIUM *pstgSrc,
 		pstgSrc->pUnkForRelease->AddRef();
 	}
 
-	switch(pftc->tymed)
+	switch (pftc->tymed)
 	{
 	case TYMED_HGLOBAL:
 		pstgDest->hGlobal=(HGLOBAL)OleDuplicateData(pstgSrc->hGlobal,pftc->cfFormat,NULL);

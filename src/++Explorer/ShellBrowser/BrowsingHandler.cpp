@@ -25,7 +25,6 @@ HRESULT CShellBrowser::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 	m_bBrowsing=FALSE;
 
 	EnterCriticalSection(&m_csDirectoryAltered);
-	m_FilesAdded.clear();
 	m_FileSelectionList.clear();
 	LeaveCriticalSection(&m_csDirectoryAltered);
 

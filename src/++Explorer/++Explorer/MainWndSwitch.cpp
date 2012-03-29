@@ -44,7 +44,7 @@ LRESULT CALLBACK WndProcStub(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam)
 
 LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam)
 {
-	switch(Msg)
+	switch (Msg)
 	{
 		case WM_CREATE:
 			OnWindowCreate();
@@ -780,7 +780,7 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 	NMHDR *nmhdr;
 	nmhdr=(NMHDR *)lParam;
 
-	switch(nmhdr->code)
+	switch (nmhdr->code)
 	{
 		case NM_CLICK:
 			if (m_bOneClickActivate && !m_bSelectionFromNowhere)
@@ -911,7 +911,7 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 
 				Shell_GetImageLists(NULL,&himlSmall);
 
-				switch(pnmrc->wID)
+				switch (pnmrc->wID)
 				{
 				case ID_MAINTOOLBAR:
 					hToolbar=m_hMainToolbar;
@@ -973,11 +973,11 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 								fMask=MIIM_ID|MIIM_STRING;
 								hSubMenu=NULL;
 
-								switch(pnmrc->wID)
+								switch (pnmrc->wID)
 								{
 								case ID_MAINTOOLBAR:
 									{
-										switch(tbButton.idCommand)
+										switch (tbButton.idCommand)
 										{
 										case TOOLBAR_BACK:
 											hSubMenu=CreateRebarHistoryMenu(TRUE);

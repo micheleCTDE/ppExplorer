@@ -23,7 +23,7 @@ CContextMenuManager::CContextMenuManager(ContextMenuType_t ContextMenuType,
 
 	const TCHAR *pszRegContext=NULL;
 
-	switch(ItemType)
+	switch (ItemType)
 	{
 	case ITEM_TYPE_FOLDER:
 		if (ContextMenuType==CONTEXT_MENU_TYPE_DRAG_AND_DROP)
@@ -200,7 +200,7 @@ LRESULT CALLBACK ContextMenuHookProc(HWND hwnd,UINT uMsg,
 {
 	CContextMenuManager *pcmm=reinterpret_cast<CContextMenuManager *>(dwRefData);
 
-	switch(uMsg)
+	switch (uMsg)
 	{
 	case WM_INITMENUPOPUP:
 	case WM_MEASUREITEM:
@@ -238,7 +238,7 @@ HRESULT CContextMenuManager::HandleMenuMessage(UINT uMsg,WPARAM wParam,
 	UINT uItemID=static_cast<UINT>(-1);
 	bool bContextMenu3Required=false;
 
-	switch(uMsg)
+	switch (uMsg)
 	{
 	case WM_INITMENUPOPUP:
 		uItemID=GetMenuItemID(reinterpret_cast<HMENU>(wParam),0);

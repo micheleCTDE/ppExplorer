@@ -13,7 +13,7 @@ INT_PTR CALLBACK BookmarkPropertiesProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LP
 {
 	static Explorerplusplus *pContainer=NULL;
 
-	switch(uMsg)
+	switch (uMsg)
 	{
 		case WM_INITDIALOG:
 			{
@@ -31,14 +31,14 @@ INT_PTR CALLBACK BookmarkPropertiesProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LP
 
 INT_PTR CALLBACK Explorerplusplus::BookmarkPropertiesProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
-	switch(uMsg)
+	switch (uMsg)
 	{
 		case WM_INITDIALOG:
 			OnBookmarkPropertiesInit(hDlg,lParam);
 			break;
 
 		case WM_COMMAND:
-			switch(LOWORD(wParam))
+			switch (LOWORD(wParam))
 			{
 				case IDOK:
 					OnBookmarkPropertiesOk(hDlg);
@@ -111,7 +111,7 @@ void Explorerplusplus::OnBookmarkPropertiesOk(HWND hDlg)
 INT_PTR CALLBACK BookmarkFolderPropertiesProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
 	static Explorerplusplus *pContainer=NULL;
-	switch(uMsg)
+	switch (uMsg)
 	{
 		case WM_INITDIALOG:
 			{
@@ -125,14 +125,14 @@ INT_PTR CALLBACK BookmarkFolderPropertiesProcStub(HWND hDlg,UINT uMsg,WPARAM wPa
 
 INT_PTR CALLBACK Explorerplusplus::BookmarkFolderPropertiesProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
-	switch(uMsg)
+	switch (uMsg)
 	{
 		case WM_INITDIALOG:
 			OnBookmarkFolderPropertiesInit(hDlg,lParam);
 			break;
 
 		case WM_COMMAND:
-			switch(LOWORD(wParam))
+			switch (LOWORD(wParam))
 			{
 				case IDOK:
 					OnBookmarkFolderPropertiesOk(hDlg);

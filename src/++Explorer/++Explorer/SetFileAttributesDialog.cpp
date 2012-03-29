@@ -123,7 +123,7 @@ void CSetFileAttributesDialog::InitializeAttributesStructure(void)
 
 BOOL CSetFileAttributesDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 {
-	switch(LOWORD(wParam))
+	switch (LOWORD(wParam))
 	{
 		case IDC_MODIFICATION_RESET:
 			OnDateReset(DATE_TIME_MODIFIED);
@@ -151,13 +151,13 @@ BOOL CSetFileAttributesDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 
 BOOL CSetFileAttributesDialog::OnNotify(NMHDR *pnmhdr)
 {
-	switch(pnmhdr->code)
+	switch (pnmhdr->code)
 	{
 	case DTN_DATETIMECHANGE:
 		{
 			NMDATETIMECHANGE *pdtc=reinterpret_cast<NMDATETIMECHANGE *>(pnmhdr);
 
-			switch(pnmhdr->idFrom)
+			switch (pnmhdr->idFrom)
 			{
 			case IDC_MODIFICATIONDATE:
 				m_bModificationDateEnabled=(pdtc->dwFlags==GDT_VALID);

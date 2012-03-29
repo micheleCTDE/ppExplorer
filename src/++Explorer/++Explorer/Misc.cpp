@@ -155,7 +155,7 @@ HRESULT Explorerplusplus::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 	// Forward the message to the treeview, so that it can handle the message as well
 	SendMessage(m_hTreeView,WM_DEVICECHANGE,wParam,lParam);
 
-	switch(wParam)
+	switch (wParam)
 	{
 		/* Device has being added/inserted into the system. Update the drives toolbar as necessary. */
 		case DBT_DEVICEARRIVAL:
@@ -451,7 +451,7 @@ bool Explorerplusplus::CheckItemSelection(void)
 
 int Explorerplusplus::LookupColumnNameStringIndex(int iColumnId)
 {
-	switch(iColumnId)
+	switch (iColumnId)
 	{
 	case CM_NAME:
 		return IDS_COLUMN_NAME_NAME;

@@ -1133,7 +1133,7 @@ LRESULT Explorerplusplus::OnCustomDraw(LPARAM lParam)
 
 int Explorerplusplus::GetViewModeMenuId(UINT uViewMode)
 {
-	switch(uViewMode)
+	switch (uViewMode)
 	{
 		case VM_THUMBNAILS:
 			return IDM_VIEW_THUMBNAILS;
@@ -1173,7 +1173,7 @@ int Explorerplusplus::GetViewModeMenuId(UINT uViewMode)
 
 int Explorerplusplus::GetViewModeMenuStringId(UINT uViewMode)
 {
-	switch(uViewMode)
+	switch (uViewMode)
 	{
 		case VM_THUMBNAILS:
 			return IDS_VIEW_THUMBNAILS;

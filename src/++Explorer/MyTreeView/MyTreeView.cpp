@@ -78,7 +78,7 @@ LRESULT CALLBACK TreeViewProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lPara
 
 LRESULT CALLBACK CMyTreeView::TreeViewProc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam)
 {
-	switch(msg)
+	switch (msg)
 	{
 		case WM_CREATE:
 			break;
@@ -166,7 +166,7 @@ LRESULT CALLBACK CMyTreeView::OnNotify(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM l
 	NMHDR *nmhdr;
 	nmhdr=(NMHDR *)lParam;
 
-	switch(nmhdr->code)
+	switch (nmhdr->code)
 	{
 	case TVN_BEGINDRAG:
 		OnBeginDrag((int)((NMTREEVIEW *)lParam)->itemNew.lParam,DRAG_TYPE_LEFTCLICK);
@@ -871,7 +871,7 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 		{
 			// The system is looking for permission to remove a drive. Stop monitoring the drive
 			DEV_BROADCAST_HDR *dbh=(DEV_BROADCAST_HDR *)lParam;
-			switch(dbh->dbch_devicetype)
+			switch (dbh->dbch_devicetype)
 			{
 				case DBT_DEVTYP_HANDLE:
 				{

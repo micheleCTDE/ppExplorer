@@ -13,7 +13,7 @@ LRESULT CALLBACK TabBackingProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lPa
 
 LRESULT CALLBACK Explorerplusplus::TabBackingProc(HWND hTabCtrl,UINT msg,WPARAM wParam,LPARAM lParam)
 {
-	switch(msg)
+	switch (msg)
 	{
 		case WM_INITMENU:
 			SendMessage(m_hContainer,WM_INITMENU,wParam,lParam);

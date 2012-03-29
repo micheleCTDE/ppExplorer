@@ -181,7 +181,7 @@ LRESULT CALLBACK FgColorProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam
 
 LRESULT CALLBACK CColorRuleDialog::FgColorProc(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam)
 {
-	switch(Msg)
+	switch (Msg)
 	{
 		case WM_ERASEBKGND:
 		{

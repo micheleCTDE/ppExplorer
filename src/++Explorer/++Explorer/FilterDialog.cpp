@@ -88,7 +88,7 @@ BOOL CFilterDialog::OnInitDialog()
 
 BOOL CFilterDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 {
-	switch(LOWORD(wParam))
+	switch (LOWORD(wParam))
 	{
 		case IDC_FILTER_CLEAR_HISTORY:
 			if (!(GetKeyState(VK_CONTROL) & 0x80))

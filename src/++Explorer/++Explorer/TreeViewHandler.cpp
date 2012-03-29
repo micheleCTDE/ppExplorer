@@ -21,7 +21,7 @@ LRESULT CALLBACK TreeViewSubclassStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM l
 
 LRESULT CALLBACK Explorerplusplus::TreeViewSubclass(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam)
 {
-	switch(uMsg)
+	switch (uMsg)
 	{
 	case WM_SETFOCUS:
 		HandleToolbarItemStates();
@@ -432,7 +432,7 @@ LRESULT CALLBACK TreeViewHolderProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM
 
 LRESULT CALLBACK Explorerplusplus::TreeViewHolderProc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam)
 {
-	switch(msg)
+	switch (msg)
 	{
 	case WM_NOTIFY:
 		return TreeViewHolderWindowNotifyHandler(lParam);
@@ -447,7 +447,7 @@ LRESULT CALLBACK Explorerplusplus::TreeViewHolderProc(HWND hwnd,UINT msg,WPARAM 
 
 LRESULT CALLBACK Explorerplusplus::TreeViewHolderWindowNotifyHandler(LPARAM lParam)
 {
-	switch(((LPNMHDR)lParam)->code)
+	switch (((LPNMHDR)lParam)->code)
 	{
 	case TVN_ITEMEXPANDING:
 		return OnTreeViewItemExpanding(lParam);
@@ -542,14 +542,14 @@ LRESULT CALLBACK TreeViewEditProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM l
 
 LRESULT CALLBACK Explorerplusplus::TreeViewEditProc(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam)
 {
-	switch(Msg)
+	switch (Msg)
 	{
 	/* Can't pick up tab and return keys properly
 	(blocked by edit control using WM_GETDLGMESSAGE).
 	So, send custom message instead. */
 	case WM_USER_KEYDOWN:
 		m_bRenamingBeginRename=FALSE;
-		switch(wParam)
+		switch (wParam)
 		{
 		case VK_F2:
 			{
