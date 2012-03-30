@@ -78,7 +78,6 @@ enum ColumnsNames
 	CM_ATTRIBUTES						=5,
 	CM_TOTALSIZE						=8,
 	CM_FREESPACE						=9,
-	CM_FILESYSTEM						=10,
 	CM_NUMPRINTERDOCUMENTS	=13,
 	CM_PRINTERSTATUS				=14,
 	CM_PRINTERCOMMENTS			=15,
@@ -95,7 +94,6 @@ enum SORT_MODES
 	FSM_ATTRIBUTES					 =5,
 	FSM_TOTALSIZE						 =8,
 	FSM_FREESPACE						 =9,
-	FSM_FILESYSTEM					 =10,
 	FSM_VIRTUALCOMMENTS			 =12,
 	FSM_NUMPRINTERDOCUMENTS	 =13,
 	FSM_PRINTERSTATUS				 =14,
@@ -314,7 +312,6 @@ private:
 	int					SetSizeColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetTypeColumnData(HWND hListView,int iItem,int iColumn);
 	void				SetTotalSizeColumnData(int iItem,int iColumn,BOOL bTotalSize);
-	void				SetFileSystemColumnData(int iItem,int iColumn);
 	int					SetDateModifiedColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetAttributeColumnData(HWND hListView,int iItem,int iColumn);
 	void				SetNumPrinterDocumentsColumnData(int iItem,int iColumn);

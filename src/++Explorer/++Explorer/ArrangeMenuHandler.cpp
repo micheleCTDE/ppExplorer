@@ -35,10 +35,6 @@ UINT Explorerplusplus::GetArrangeMenuItemStringIndex(UINT uItemId)
 		return IDS_SORTBY_COMMENT;
 		break;
 
-	case IDM_SORTBY_FILESYSTEM:
-		return IDS_SORTBY_FILESYSTEM;
-		break;
-
 	case IDM_SORTBY_NUMPRINTERDOCUMENTS:
 		return IDS_SORTBY_NUMPRINTERDOCUMENTS;
 		break;
@@ -117,10 +113,6 @@ int Explorerplusplus::DetermineSortModeMenuId(int SortMode)
 
 		case FSM_VIRTUALCOMMENTS:
 			return IDM_SORTBY_VIRTUALCOMMENTS;
-			break;
-
-		case FSM_FILESYSTEM:
-			return IDM_SORTBY_FILESYSTEM;
 			break;
 
 		case FSM_NUMPRINTERDOCUMENTS:

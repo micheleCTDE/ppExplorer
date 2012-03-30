@@ -455,10 +455,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnSortBy(FSM_VIRTUALCOMMENTS);
 		break;
 
-		case IDM_SORTBY_FILESYSTEM:
-			OnSortBy(FSM_FILESYSTEM);
-		break;
-
 		case IDM_SORTBY_NUMPRINTERDOCUMENTS:
 			OnSortBy(FSM_NUMPRINTERDOCUMENTS);
 		break;

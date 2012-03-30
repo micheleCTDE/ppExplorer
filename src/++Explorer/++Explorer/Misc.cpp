@@ -457,10 +457,6 @@ int Explorerplusplus::LookupColumnNameStringIndex(int iColumnId)
 		return IDS_COLUMN_NAME_FREESPACE;
 		break;
 
-	case CM_FILESYSTEM:
-		return IDS_COLUMN_NAME_FILESYSTEM;
-		break;
-
 	case CM_NUMPRINTERDOCUMENTS:
 		return IDS_COLUMN_NAME_NUMPRINTERDOCUMENTS;
 		break;

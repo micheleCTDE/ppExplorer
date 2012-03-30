@@ -785,8 +785,7 @@ void Explorerplusplus::SetDefaultMyComputerColumns(std::list<Column_t> &Columns)
 {
 	Column_t tmpColumns[]={{CM_NAME,TRUE, DEFAULT_COLUMN_WIDTH},
 												 {CM_TOTALSIZE,TRUE,DEFAULT_COLUMN_WIDTH},
-												 {CM_FREESPACE,TRUE,DEFAULT_COLUMN_WIDTH},
-												 {CM_FILESYSTEM,FALSE,DEFAULT_COLUMN_WIDTH}};
+												 {CM_FREESPACE,TRUE,DEFAULT_COLUMN_WIDTH}};
 	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
 }
 

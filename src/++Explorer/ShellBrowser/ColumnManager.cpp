@@ -31,9 +31,6 @@ void CShellBrowser::SetColumnData(int ColumnId,int iItem,int iColumnIndex)
 		case CM_FREESPACE:
 			SetTotalSizeColumnData(iItem,iColumnIndex,FALSE);
 			break;
-		case CM_FILESYSTEM:
-			SetFileSystemColumnData(iItem,iColumnIndex);
-			break;
 		case CM_NUMPRINTERDOCUMENTS:
 			SetNumPrinterDocumentsColumnData(iItem,iColumnIndex);
 			break;
@@ -273,60 +270,6 @@ void CShellBrowser::SetTotalSizeColumnData(int iItem,int iColumn,BOOL bTotalSize
 			}
 		}
 		ListView_SetItemText(m_hListView,iItem,iColumn,szSizeBuf);
-
-		pShellFolder->Release();
-		CoTaskMemFree(pidlComplete);
-	}
-}
-
-void CShellBrowser::SetFileSystemColumnData(int iItem,int iColumn)
-{
-	LPITEMIDLIST pidlComplete=NULL;
-	IShellFolder *pShellFolder=NULL;
-	LPITEMIDLIST pidlRelative=NULL;
-	LVITEM File;
-	TCHAR szItem[MAX_PATH];
-	STRRET str;
-	BOOL bRoot;
-	BOOL bItem;
-
-	File.mask=LVIF_PARAM;
-	File.iItem=iItem;
-	File.iSubItem=0;
-	bItem=ListView_GetItem(m_hListView,&File);
-
-	if (bItem)
-	{
-		pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)File.lParam].pridl);
-
-		SHBindToParent(pidlComplete,IID_IShellFolder,
-			(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
-
-		pShellFolder->GetDisplayNameOf(pidlRelative,SHGDN_FORPARSING,&str);
-		StrRetToBuf(&str,pidlRelative,szItem,SIZEOF_ARRAY(szItem));
-
-		bRoot=PathIsRoot(szItem);
-
-		if (bRoot)
-		{
-			TCHAR szFileSystemName[MAX_PATH];
-			BOOL bRes;
-
-			bRes=GetVolumeInformation(szItem,NULL,0,NULL,NULL,NULL,szFileSystemName,
-				SIZEOF_ARRAY(szFileSystemName));
-
-			if (!bRes)
-			{
-				StringCchCopy(szFileSystemName,SIZEOF_ARRAY(szFileSystemName),EMPTY_STRING);
-			}
-
-			ListView_SetItemText(m_hListView,iItem,iColumn,szFileSystemName);
-		}
-		else
-		{
-			ListView_SetItemText(m_hListView,iItem,iColumn,EMPTY_STRING);
-		}
-
 		pShellFolder->Release();
 		CoTaskMemFree(pidlComplete);
 	}
