@@ -422,7 +422,6 @@ HRESULT _stdcall CShellBrowser::Drop(IDataObject *pDataObject,DWORD grfKeyState,
 void CShellBrowser::RepositionLocalFiles(POINT *ppt)
 {
 	std::list<DraggedFile_t>::iterator itr;
-	POINT ptOrigin;
 	POINT pt=*ppt;
 	ScreenToClient(m_hListView,&pt);
 	// The auto arrange style must be off for the items to be moved

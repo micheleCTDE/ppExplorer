@@ -468,7 +468,7 @@ inline UINT CShellBrowser::QueryCurrentDirectory(int BufferSize,TCHAR *Buffer)
 
 inline void CShellBrowser::InitializeItemMap(int iStart,int iEnd)
 {
-	memset(&m_pItemMap[iStart],0,(iEnd-iStart+1)*sizeof(m_pItemMap[0]));
+	memset(&m_pItemMap[iStart],0,(iEnd-iStart)*sizeof(m_pItemMap[0]));
 	m_iCachedPosition=0;
 }
 
