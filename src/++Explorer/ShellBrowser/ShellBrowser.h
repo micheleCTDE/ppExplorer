@@ -147,11 +147,11 @@ struct CItemObject
 
 struct FolderListViewInfo_t
 {
-	HWND			hListView;
-	LPITEMIDLIST	pidlFull;
-	int				iItem;
-	CItemObject		*m_pExtraItemInfo;
-	HANDLE			hEvent;
+	HWND hListView;
+	LPITEMIDLIST pidlFull;
+	int iItem;
+	CItemObject *m_pExtraItemInfo;
+	HANDLE hEvent;
 };
 
 extern std::list<FolderListViewInfo_t> g_pListViewInfoList;
@@ -207,17 +207,16 @@ public:
 	bool				IsFileReal(int iItem);
 	bool				QueryFullItemName(int iIndex,TCHAR *FullItemPath);
 	
-	/* Column support. */
-	void				SetAllColumnData();
-	void				ExportCurrentColumns(std::list<Column_t> &Columns);
-	void				ImportColumns(const std::list<Column_t> &Columns,const bool bColumnsSwapped);
+	// Column support
+	void SetAllColumnData();
+	void ExportCurrentColumns(std::list<Column_t> &Columns);
+	void ImportColumns(const std::list<Column_t> &Columns,const bool bColumnsSwapped);
 
-	/* Thumbnails view. */
-	int					GetExtractedThumbnail(HBITMAP hThumbnailBitmap);
-
-	/* Filtering. */
-	bool				SetFilterPattern(TCHAR *szFilterPattern);
-	void				ApplyFilter(bool bFilterStatus);
+	// Filtering
+	bool SetFilterPattern(TCHAR *szFilterPattern);
+	void ApplyFilter(bool bFilterStatus);
+	bool FileToBeFiltered(int iItemInternal) const;
+	bool FilenameMatchPattern(TCHAR *FileName) const;
 
 	void				UpdateFileSelectionInfo(int,BOOL);
 	bool				CreateHistoryPopup(HWND hParent,LPITEMIDLIST *pidl,POINT *pt,bool bBackOrForward);
@@ -247,10 +246,6 @@ public:
 	int  SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL bTotalSize);
 	int  SortByVirtualType(LPARAM lParam1,LPARAM lParam2);
 
-	/* Filtering support. */
-	bool				FileToBeFiltered(int iItemInternal) const;
-	bool				FilenameMatchPattern(TCHAR *FileName) const;
-
 	void				ColumnClicked(int iClickedColumn);
 	void				ExportAllColumns(ColumnExport_t *pce);
 	void				OnDeviceChange(WPARAM wParam,LPARAM lParam);
@@ -262,9 +257,11 @@ public:
 	void				SelectItems(const std::list<std::wstring> &PastedFileList);
 
 	// Device change support
-	void				RemoveDrive(TCHAR *szDrive);
-	void				UpdateDriveIcon(TCHAR *szDrive);
-	
+	void RemoveDrive(TCHAR *szDrive);
+	void UpdateDriveIcon(TCHAR *szDrive);
+
+	int  GetIconThumbnail(int iType,int iInternalIndex,HBITMAP hThumbnailBitmap);
+
 	// Inline public functions
 	inline LPITEMIDLIST	QueryCurrentDirectoryIdl(void);
 	inline void	DragStopped(void);
@@ -347,8 +344,6 @@ private:
 	/* Thumbnails view. */
 	void				SetupThumbnailsView(void);
 	void				RemoveThumbnailsView(void);
-	int					GetIconThumbnail(int iInternalIndex);
-	int					GetThumbnailInternal(int iType,int iInternalIndex,HBITMAP hThumbnailBitmap);
 	void				DrawIconThumbnailInternal(HDC hdcBacking,int iInternalIndex);
 	void				DrawThumbnailInternal(HDC hdcBacking,HBITMAP hThumbnailBitmap);
 

@@ -185,7 +185,7 @@ void CShellBrowser::SetCurrentViewMode(int ViewMode)
 
 void CShellBrowser::SetCurrentViewModeInternal(DWORD ViewMode)
 {
-	DWORD dwStyle;
+	DWORD dwStyle=LV_VIEW_DETAILS;
 	switch (ViewMode)
 	{
 		case VM_THUMBNAILS:
@@ -398,7 +398,7 @@ void CShellBrowser::OnListViewGetDisplayInfo(LPARAM lParam)
 	LVITEM *plvItem=&pnmv->item;
 	if (m_ViewMode==VM_THUMBNAILS)
 	{
-		plvItem->iImage=GetIconThumbnail((int)plvItem->lParam);
+		plvItem->iImage=GetIconThumbnail(THUMBNAIL_TYPE_ICON,(int)plvItem->lParam,NULL);
 		plvItem->mask|=LVIF_DI_SETITEM;
 		if (!m_bNotifiedOfTermination)
 			AddToThumbnailFinderQueue(plvItem->lParam);
@@ -980,52 +980,31 @@ void CShellBrowser::VerifySortMode(void)
 
 void CShellBrowser::ResetFolderMemoryAllocations(void)
 {
-	HIMAGELIST himl;
-	HIMAGELIST himlOld;
-	int nItems;
-	int i=0;
-
-	for (i=0; i<m_iCurrentAllocation; i++)
+	for (int i=0; i<m_iCurrentAllocation; i++)
 		if (m_pItemMap[i]==1)
 			CoTaskMemFree(m_pExtraItemInfo[i].pridl);
 
-	/* If we're in thumbnails view, destroy the current
-	imagelist, and create a new one. */
+	// If we're in thumbnails view, destroy the current imagelist, and create a new one
 	if (m_ViewMode==VM_THUMBNAILS)
 	{
 		EnterCriticalSection(&g_csThumbnails);
-		himlOld=ListView_GetImageList(m_hListView,LVSIL_NORMAL);
-
-		nItems=ListView_GetItemCount(m_hListView);
-
-		/* Create and set the new imagelist. */
-		himl=ImageList_Create(THUMBNAIL_ITEM_WIDTH,THUMBNAIL_ITEM_HEIGHT,
-			ILC_COLOR32,nItems,nItems+100);
+		HIMAGELIST himlOld=ListView_GetImageList(m_hListView,LVSIL_NORMAL);
+		int nItems=ListView_GetItemCount(m_hListView);
+		// Create and set the new imagelist
+		HIMAGELIST himl=ImageList_Create(THUMBNAIL_ITEM_WIDTH,THUMBNAIL_ITEM_HEIGHT,ILC_COLOR32,nItems,nItems+100);
 		ListView_SetImageList(m_hListView,himl,LVSIL_NORMAL);
-
 		ImageList_Destroy(himlOld);
-
 		LeaveCriticalSection(&g_csThumbnails);
 	}
-
 	EnterCriticalSection(&m_csDirectoryAltered);
 	m_AlteredList.clear();
 	LeaveCriticalSection(&m_csDirectoryAltered);
-
 	m_iCurrentAllocation=DEFAULT_MEM_ALLOC;
-
-	m_pwfdFiles=(WIN32_FIND_DATA *)realloc(m_pwfdFiles,
-		m_iCurrentAllocation*(sizeof(WIN32_FIND_DATA)));
-
-	m_pExtraItemInfo=(CItemObject *)realloc(m_pExtraItemInfo,
-		m_iCurrentAllocation*sizeof(CItemObject));
-
+	m_pwfdFiles=(WIN32_FIND_DATA*)realloc(m_pwfdFiles,m_iCurrentAllocation*(sizeof(WIN32_FIND_DATA)));
+	m_pExtraItemInfo=(CItemObject*)realloc(m_pExtraItemInfo,m_iCurrentAllocation*sizeof(CItemObject));
 	m_pItemMap=(int *)realloc(m_pItemMap,m_iCurrentAllocation*sizeof(int));
-
 	InitializeItemMap(0,m_iCurrentAllocation);
-
 	CoTaskMemFree(m_pidlDirectory);
-
 	m_FilteredItemsList.clear();
 	m_AwaitingAddList.clear();
 }
