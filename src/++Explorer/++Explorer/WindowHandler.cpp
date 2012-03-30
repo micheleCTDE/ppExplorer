@@ -176,7 +176,7 @@ void Explorerplusplus::CreateAddressBar(void)
 void Explorerplusplus::CreateBookmarksToolbar(void)
 {
 	m_hBookmarksToolbar=CreateWindow(TOOLBARCLASSNAME,EMPTY_STRING,BookmarkTBStyles,0,0,0,0,m_hMainRebar,NULL,GetModuleHandle(NULL),NULL);
-	SendMessage(m_hMainToolbar,TB_SETEXTENDEDSTYLE,0,BookmarkExTBStyles);	
+	SendMessage(m_hBookmarksToolbar,TB_SETEXTENDEDSTYLE,0,BookmarkExTBStyles);	
 	SetWindowSubclass(m_hBookmarksToolbar,BookmarksToolbarSubclassStub,0,(DWORD_PTR)this);
 	SendMessage(m_hBookmarksToolbar,TB_SETBITMAPSIZE,0,MAKELONG(16,16));
 	SendMessage(m_hBookmarksToolbar,TB_BUTTONSTRUCTSIZE,(WPARAM)sizeof(TBBUTTON),0);
@@ -243,64 +243,42 @@ LRESULT CALLBACK Explorerplusplus::RebarSubclass(HWND hwnd,UINT msg,WPARAM wPara
 			switch (((LPNMHDR)lParam)->code)
 			{
 				case NM_RCLICK:
+				{
+					LPNMMOUSE pnmm=(LPNMMOUSE)lParam;
+					LPNMHDR pnmh=&pnmm->hdr;
+					if (pnmh->hwndFrom==m_hBookmarksToolbar)
 					{
-						LPNMMOUSE	pnmm;
-						LPNMHDR		pnmh;
-
-						pnmm=(LPNMMOUSE)lParam;
-						pnmh=&pnmm->hdr;
-
-						if (pnmh->hwndFrom==m_hBookmarksToolbar)
+						if (pnmm->dwItemSpec!=-1)
 						{
-							if (pnmm->dwItemSpec!=-1)
-							{
-								int iItem;
-
-								iItem=(int)SendMessage(m_hBookmarksToolbar,TB_COMMANDTOINDEX,pnmm->dwItemSpec,0);
-
-								OnBookmarksToolbarRClick(iItem);
-							}
-							else
-							{
-								OnMainToolbarRClick();
-							}
+							int iItem=(int)SendMessage(m_hBookmarksToolbar,TB_COMMANDTOINDEX,pnmm->dwItemSpec,0);
+							OnBookmarksToolbarRClick(iItem);
 						}
-						else if (pnmh->hwndFrom==m_hApplicationToolbar)
-						{
-							if (pnmm->dwItemSpec!=-1)
-							{
-								int iItem;
-
-								iItem=(int)SendMessage(m_hApplicationToolbar,
-									TB_COMMANDTOINDEX,pnmm->dwItemSpec,0);
-
-								m_iSelectedRClick=iItem;
-
-								POINT ptCursor;
-								DWORD dwPos;
-
-								SetFocus(m_hApplicationToolbar);
-								dwPos=GetMessagePos();
-								ptCursor.x=GET_X_LPARAM(dwPos);
-								ptCursor.y=GET_Y_LPARAM(dwPos);
-
-								TrackPopupMenu(m_hApplicationRightClickMenu,TPM_LEFTALIGN,
-									ptCursor.x,ptCursor.y,0,m_hMainRebar,NULL);
-							}
-							else
-							{
-								OnApplicationToolbarRClick();
-							}
-						}
-						else if (!m_pDrivesToolbar->HandleRClick(pnmh,pnmm))
+						else
 							OnMainToolbarRClick();
 					}
-					return TRUE;
-					break;
+					else if (pnmh->hwndFrom==m_hApplicationToolbar)
+					{
+						if (pnmm->dwItemSpec!=-1)
+						{
+							int iItem=(int)SendMessage(m_hApplicationToolbar,TB_COMMANDTOINDEX,pnmm->dwItemSpec,0);
+							m_iSelectedRClick=iItem;
+							SetFocus(m_hApplicationToolbar);
+							DWORD dwPos=GetMessagePos();
+							POINT ptCursor;
+							ptCursor.x=GET_X_LPARAM(dwPos);
+							ptCursor.y=GET_Y_LPARAM(dwPos);
+							TrackPopupMenu(m_hApplicationRightClickMenu,TPM_LEFTALIGN,ptCursor.x,ptCursor.y,0,m_hMainRebar,NULL);
+						}
+						else
+							OnApplicationToolbarRClick();
+					}
+					else if (!m_pDrivesToolbar->HandleRClick(pnmh,pnmm))
+						OnMainToolbarRClick();
+				}
+				return TRUE;
 			}
 			break;
 	}
-
 	return DefSubclassProc(hwnd,msg,wParam,lParam);
 }
 

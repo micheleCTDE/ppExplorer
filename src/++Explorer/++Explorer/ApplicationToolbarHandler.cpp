@@ -27,7 +27,7 @@ static void CheckBufferAndCopy(TCHAR *&szDestBuf,int &iDestBufLgh,int &iCurrentP
 void Explorerplusplus::CreateApplicationToolbar(void)
 {
 	m_hApplicationToolbar=CreateWindow(TOOLBARCLASSNAME,EMPTY_STRING,AppTBStyles,0,0,0,0,m_hMainRebar,NULL,GetModuleHandle(NULL),NULL);
-	SendMessage(m_hMainToolbar,TB_SETEXTENDEDSTYLE,0,AppTBExStyles);	
+	SendMessage(m_hApplicationToolbar,TB_SETEXTENDEDSTYLE,0,AppTBExStyles);	
 	SendMessage(m_hApplicationToolbar,TB_SETBITMAPSIZE,0,MAKELONG(16,16));
 	SendMessage(m_hApplicationToolbar,TB_BUTTONSTRUCTSIZE,(WPARAM)sizeof(TBBUTTON),0);
 	HIMAGELIST himlSmall;

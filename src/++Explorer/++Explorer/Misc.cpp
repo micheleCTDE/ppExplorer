@@ -27,7 +27,6 @@ void Explorerplusplus::ValidateSingleColumnSet(int iColumnSet,std::list<Column_t
 				break;
 			}
 		}
-
 		if (!bFound)
 			itr=ColumnList.erase(itr);
 		else
@@ -46,12 +45,10 @@ void Explorerplusplus::ValidateSingleColumnSet(int iColumnSet,std::list<Column_t
 				break;
 			}
 		}
-
 		// The column is not currently in the set. Add it in
 		if (!bFound)
 			ColumnList.push_back(allowedColumn);
 	}
-
 	// Finally check column width
 	for (itr=ColumnList.begin(); itr!=ColumnList.end(); itr++)
 	{
@@ -97,29 +94,23 @@ void Explorerplusplus::ApplyToolbarSettings(void)
 void Explorerplusplus::AdjustFolderPanePosition(void)
 {
 	RECT rc;
+	GetClientRect(m_hContainer,&rc);
+	int height=GetRectHeight(&rc);
 	int IndentTop=0;
 	int IndentBottom=0;
-	int height;
-
-	GetClientRect(m_hContainer,&rc);
-	height=GetRectHeight(&rc);
-
 	if (m_hMainRebar)
 	{
 		RECT RebarRect;
 		GetWindowRect(m_hMainRebar,&RebarRect);
 		IndentTop+=RebarRect.bottom-RebarRect.top;
 	}
-
 	RECT m_hStatusBarRect;
 	GetWindowRect(m_hStatusBar,&m_hStatusBarRect);
 	IndentBottom+=m_hStatusBarRect.bottom-m_hStatusBarRect.top;
-
 	if (m_bShowFolders)
 	{
 		RECT rc;
 		GetClientRect(m_hHolder,&rc);
-
 		SetWindowPos(m_hHolder,NULL,0,IndentTop,rc.right,
 		height-IndentBottom-IndentTop,SWP_SHOWWINDOW|SWP_NOZORDER);
 	}

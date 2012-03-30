@@ -346,7 +346,6 @@ void Explorerplusplus::OnMainToolbarRClick(void)
 	SetMenuItem_Check(m_hToolbarRightClickMenu,IDM_TOOLBARS_BOOKMARKSTOOLBAR,m_bShowBookmarksToolbar);
 	SetMenuItem_Check(m_hToolbarRightClickMenu,IDM_TOOLBARS_DRIVES,m_bShowDrivesToolbar);
 	SetMenuItem_Check(m_hToolbarRightClickMenu,IDM_TOOLBARS_MAINTOOLBAR,m_bShowMainToolbar);
-	
 	SetFocus(m_hMainToolbar);
 	DWORD dwPos=GetMessagePos();
 	POINT ptCursor;
