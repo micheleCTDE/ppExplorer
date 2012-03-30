@@ -7,9 +7,8 @@
 
 #define GENERAL_ALLOCATION_UNIT	1024
 
-DWORD ApplicationToolbarStyles=WS_CHILD |WS_VISIBLE |WS_CLIPSIBLINGS |WS_CLIPCHILDREN |
-								TBSTYLE_TOOLTIPS | TBSTYLE_LIST | TBSTYLE_TRANSPARENT |
-								TBSTYLE_FLAT | CCS_NODIVIDER| CCS_NORESIZE;
+#define AppTBStyles			WS_CHILD|WS_VISIBLE|WS_CLIPSIBLINGS|WS_CLIPCHILDREN|TBSTYLE_TOOLTIPS|TBSTYLE_LIST|TBSTYLE_TRANSPARENT|TBSTYLE_FLAT|CCS_NODIVIDER|CCS_NORESIZE
+#define AppTBExStyles		TBSTYLE_EX_MIXEDBUTTONS|TBSTYLE_EX_DRAWDDARROWS|TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS
 
 // Application ToolBar Special ParameterS
 static const TCHAR* szAppTBSPS[]={_T("/++"),_T("/++CD"),_T("/++SI"),_T("/++UI"),_T("/++DI")};
@@ -17,35 +16,31 @@ static const TCHAR* szAppTBSPS[]={_T("/++"),_T("/++CD"),_T("/++SI"),_T("/++UI"),
 static enum AppTBSPSEnum
 {
 	AppTBSPS_Prefix=0,	// prefix for special parameters
-	AppTBSPS_CD,			// current directory
-	AppTBSPS_SI,			// selected items
-	AppTBSPS_UI,			// unselected items
-	AppTBSPS_DI				// drag-n-dropped items
+	AppTBSPS_CD,				// current directory
+	AppTBSPS_SI,				// selected items
+	AppTBSPS_UI,				// unselected items
+	AppTBSPS_DI					// drag-n-dropped items
 };
 
 static void CheckBufferAndCopy(TCHAR *&szDestBuf,int &iDestBufLgh,int &iCurrentPos,const TCHAR *szSrc);
 
 void Explorerplusplus::CreateApplicationToolbar(void)
 {
-	HIMAGELIST	himlSmall;
-
-	m_hApplicationToolbar=CreateToolbar(m_hMainRebar,ApplicationToolbarStyles,
-		TBSTYLE_EX_MIXEDBUTTONS|TBSTYLE_EX_DRAWDDARROWS|
-		TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS);
-
+	m_hApplicationToolbar=CreateWindow(TOOLBARCLASSNAME,EMPTY_STRING,AppTBStyles,0,0,0,0,m_hMainRebar,NULL,GetModuleHandle(NULL),NULL);
+	SendMessage(m_hMainToolbar,TB_SETEXTENDEDSTYLE,0,AppTBExStyles);	
 	SendMessage(m_hApplicationToolbar,TB_SETBITMAPSIZE,0,MAKELONG(16,16));
 	SendMessage(m_hApplicationToolbar,TB_BUTTONSTRUCTSIZE,(WPARAM)sizeof(TBBUTTON),0);
-
-	/* Assign the system image list to the toolbar. */
+	HIMAGELIST himlSmall;
 	Shell_GetImageLists(NULL,&himlSmall);
 	SendMessage(m_hApplicationToolbar,TB_SETIMAGELIST,0,(LPARAM)himlSmall);
-
-	ApplicationToolbarAddButtonsToToolbar();
-
-	CApplicationToolbarDrop *patd=NULL;
-
-	patd=new CApplicationToolbarDrop(this);
-
+	// Add buttons to toolbar
+	ApplicationButton_t	*pAppButtons=m_pAppButtons;
+	while (pAppButtons)
+	{
+		ApplicationToolbarAddButtonToToolbar(pAppButtons);
+		pAppButtons=pAppButtons->pNext;
+	}
+	CApplicationToolbarDrop *patd=new CApplicationToolbarDrop(this);
 	RegisterDragDrop(m_hApplicationToolbar,patd);
 }
 
@@ -59,10 +54,7 @@ void Explorerplusplus::InitializeApplicationToolbar(void)
 void Explorerplusplus::ApplicationToolbarNewButton(void)
 {
 	m_bAppTBNewButton=TRUE;
-
-	DialogBoxParam(g_hLanguageModule,
-		MAKEINTRESOURCE(IDD_EDITAPPLICATIONBUTTON),
-		m_hContainer,ApplicationButtonPropertiesProcStub,(LPARAM)this);
+	DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_EDITAPPLICATIONBUTTON),m_hContainer,ApplicationButtonPropertiesProcStub,(LPARAM)this);
 }
 
 ApplicationButton_t *Explorerplusplus::ApplicationToolbarAddItem(TCHAR *szName,TCHAR *szCommand,TCHAR *szParameters,bool bShowNameOnToolbar)
@@ -98,40 +90,27 @@ ApplicationButton_t *Explorerplusplus::ApplicationToolbarAddItem(TCHAR *szName,T
 
 void Explorerplusplus::ApplicationToolbarOpenItem(int iItem,TCHAR *szDroppedParameters)
 {
-	ApplicationButton_t	*pab=NULL;
-	LPITEMIDLIST		pidl=NULL;
-	TBBUTTON			tbButton;
-	TCHAR				szExpandedPath[MAX_PATH];
-	LRESULT				lResult;
-	HRESULT				hr;
-
 	if (iItem!=-1)
 	{
-		lResult=SendMessage(m_hApplicationToolbar,TB_GETBUTTON,
-			iItem,(LPARAM)&tbButton);
-
-		if (lResult)
+		TBBUTTON tbButton;
+		if (SendMessage(m_hApplicationToolbar,TB_GETBUTTON,iItem,(LPARAM)&tbButton))
 		{
-			pab=(ApplicationButton_t *)tbButton.dwData;
+			ApplicationButton_t	*pab=(ApplicationButton_t *)tbButton.dwData;
+			TCHAR szExpandedPath[MAX_PATH];
 			MyExpandEnvironmentStrings(pab->szCommand,szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
-			hr=GetIdlFromParsingName(szExpandedPath,&pidl);
-			if (SUCCEEDED(hr))
+			LPITEMIDLIST pidl;
+			if (SUCCEEDED(GetIdlFromParsingName(szExpandedPath,&pidl)))
 			{
 				int iDestBufLgh=GENERAL_ALLOCATION_UNIT;
 				TCHAR *pszTotalParameters=(TCHAR *)malloc(iDestBufLgh*sizeof(TCHAR));
 				if (pszTotalParameters)
 				{
 					memset(pszTotalParameters,0,iDestBufLgh*sizeof(TCHAR));
-
 					// This call may extend the length of "pszTotalParameters"
-					ApplicationToolbarDecodeParameters(pszTotalParameters,iDestBufLgh,
-								pab->szParameters,szDroppedParameters);
-
+					ApplicationToolbarDecodeParameters(pszTotalParameters,iDestBufLgh,pab->szParameters,szDroppedParameters);
 					OpenFileItem(pidl,pszTotalParameters);
-
 					free(pszTotalParameters);
 				}
-
 				CoTaskMemFree(pidl);
 			}
 		}
@@ -140,95 +119,48 @@ void Explorerplusplus::ApplicationToolbarOpenItem(int iItem,TCHAR *szDroppedPara
 
 void Explorerplusplus::ApplicationToolbarShowItemProperties(int iItem)
 {
-	ApplicationButton_t	*pab=NULL;
-	TBBUTTON			tbButton;
-	LRESULT				lResult;
-
 	if (iItem!=-1)
 	{
-		lResult=SendMessage(m_hApplicationToolbar,TB_GETBUTTON,
-			iItem,(LPARAM)&tbButton);
-
-		if (lResult)
+		TBBUTTON tbButton;
+		if (SendMessage(m_hApplicationToolbar,TB_GETBUTTON,iItem,(LPARAM)&tbButton))
 		{
-			pab=(ApplicationButton_t *)tbButton.dwData;
-
-			/* Record which item was selected. */
+			ApplicationButton_t	*pab=(ApplicationButton_t *)tbButton.dwData;
 			m_pAppButtonSelected=pab;
-
 			m_bAppTBNewButton=FALSE;
-
-			DialogBoxParam(g_hLanguageModule,
-				MAKEINTRESOURCE(IDD_EDITAPPLICATIONBUTTON),
-				m_hContainer,ApplicationButtonPropertiesProcStub,(LPARAM)this);
+			DialogBoxParam(g_hLanguageModule,MAKEINTRESOURCE(IDD_EDITAPPLICATIONBUTTON),m_hContainer,ApplicationButtonPropertiesProcStub,(LPARAM)this);
 		}
 	}
 }
 
 void Explorerplusplus::ApplicationToolbarDeleteItem(int iItem)
 {
-	ApplicationButton_t	*pab=NULL;
-	TBBUTTON			tbButton;
-	LRESULT				lResult;
-
 	if (iItem!=-1)
 	{
-		lResult=SendMessage(m_hApplicationToolbar,TB_GETBUTTON,
-			iItem,(LPARAM)&tbButton);
-
-		if (lResult)
+		TBBUTTON tbButton;
+		if (SendMessage(m_hApplicationToolbar,TB_GETBUTTON,iItem,(LPARAM)&tbButton))
 		{
-			TCHAR szInfoMsg[128];
-			int	iMessageBoxReturn;
-
-			LoadString(g_hLanguageModule,IDS_APPLICATIONBUTTON_DELETE,
-				szInfoMsg,SIZEOF_ARRAY(szInfoMsg));
-
-			iMessageBoxReturn=MessageBox(m_hContainer,szInfoMsg,
-				NExplorerplusplus::WINDOW_NAME,MB_YESNO|MB_ICONINFORMATION|MB_DEFBUTTON2);
-
-			if (iMessageBoxReturn==IDYES)
+			if (MessageBox(m_hContainer,_T("Are you sure you want to delete this application button?"),NExplorerplusplus::WINDOW_NAME,
+										 MB_YESNO|MB_ICONINFORMATION|MB_DEFBUTTON2)==IDYES)
 			{
-				pab=(ApplicationButton_t *)tbButton.dwData;
-
+				ApplicationButton_t	*pab=(ApplicationButton_t *)tbButton.dwData;
 				if (m_pAppButtons==pab)
 					m_pAppButtons=pab->pNext;
-
-				/* Patch the pointers. */
 				if (pab->pNext)
 					pab->pNext->pPrevious=pab->pPrevious;
-
 				if (pab->pPrevious)
 					pab->pPrevious->pNext=pab->pNext;
-
 				free(pab);  
-
 				m_nAppButtons--;
-
-				/* And remove it from the toolbar. */
 				SendMessage(m_hApplicationToolbar,TB_DELETEBUTTON,iItem,0);
-
 				UpdateToolbarBandSizing(m_hMainRebar,m_hApplicationToolbar);
 			}
 		}
 	}
 }
 
-void Explorerplusplus::ApplicationToolbarAddButtonsToToolbar(void)
-{
-	ApplicationButton_t	*pAppButtons=m_pAppButtons;
-
-	while (pAppButtons)
-	{
-		ApplicationToolbarAddButtonToToolbar(pAppButtons);
-		pAppButtons=pAppButtons->pNext;
-	}
-}
-
 void Explorerplusplus::ApplicationToolbarAddButtonToToolbar(ApplicationButton_t *pab)
 {
 	TBBUTTON	tbButton;
-	
 	// Check for separator item
 	if (lstrcmp(pab->szName,APP_TB_SEPARATOR_NAME)!=0)
 	{
@@ -248,13 +180,11 @@ void Explorerplusplus::ApplicationToolbarAddButtonToToolbar(ApplicationButton_t 
 		tbButton.fsStyle=BTNS_AUTOSIZE;
 		tbButton.dwData=(DWORD_PTR)pab;
 		tbButton.iString=NULL;
-
 		if (pab->bShowNameOnToolbar)
 		{
 			tbButton.fsStyle|=BTNS_SHOWTEXT;
 			tbButton.iString=(INT_PTR)pab->szName;
 		}
-
 		m_iAppIdOffset++;
 	}
 	else
@@ -266,19 +196,9 @@ void Explorerplusplus::ApplicationToolbarAddButtonToToolbar(ApplicationButton_t 
 		tbButton.dwData=NULL;
 		tbButton.iString=NULL;
 	}
-
 	tbButton.fsState=TBSTATE_ENABLED;
-
-	SendMessage(m_hApplicationToolbar,TB_ADDBUTTONS,
-		(WPARAM)1,(LPARAM)&tbButton);
-
+	SendMessage(m_hApplicationToolbar,TB_ADDBUTTONS,(WPARAM)1,(LPARAM)&tbButton);
 	UpdateToolbarBandSizing(m_hMainRebar,m_hApplicationToolbar);
-}
-
-void Explorerplusplus::ApplicationToolbarAddSeparator(void)
-{
-	ApplicationButton_t *pab=ApplicationToolbarAddItem(APP_TB_SEPARATOR_NAME,EMPTY_STRING,EMPTY_STRING,false);
-	ApplicationToolbarAddButtonToToolbar(pab);
 }
 
 void Explorerplusplus::ApplicationToolbarRefreshButton(int iItem)

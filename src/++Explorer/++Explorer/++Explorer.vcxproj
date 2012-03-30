@@ -272,7 +272,6 @@
     <ClCompile Include="HolderWindow.cpp" />
     <ClCompile Include="Initialization.cpp" />
     <ClCompile Include="ListViewHandler.cpp" />
-    <ClCompile Include="MainToolbarHandler.cpp" />
     <ClCompile Include="MainWndSwitch.cpp" />
     <ClCompile Include="MassRenameDialog.cpp" />
     <ClCompile Include="MergeFilesDialog.cpp" />

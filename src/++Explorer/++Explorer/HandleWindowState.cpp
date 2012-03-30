@@ -10,7 +10,7 @@ void Explorerplusplus::UpdateWindowStates(void)
 
 	HandleMainWindowText();
 	HandleAddressBarTitle();
-	HandleToolbarItemStates();
+	UpdateMainTBButtonStates();
 	HandleTabCtrlRange();
 	HandleTabText(m_iCurrTabNum,m_iCurrTabId);
 	HandleTreeViewSelection();
@@ -148,4 +148,13 @@ void Explorerplusplus::HandleTabText(int iTab,int iTabId)
 	tcItem.pszText=szExpandedTabText;
 	SendMessage(m_hTabCtrl,TCM_SETITEM,(WPARAM)(int)iTab,(LPARAM)&tcItem);
 	CoTaskMemFree(pidlDirectory);
+}
+
+void Explorerplusplus::UpdateMainTBButtonStates(void)
+{
+	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,TOOLBAR_BACK,m_pActiveShellBrowser->m_pHistoryManager->GetNumBackPathsStored());
+	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,TOOLBAR_FORWARD,m_pActiveShellBrowser->m_pHistoryManager->GetNumForwardPathsStored());
+	SendMessage(m_hMainToolbar,TB_ENABLEBUTTON,(WPARAM)TOOLBAR_SHOWCOMMANDPROMPT,!m_pActiveShellBrowser->m_bVirtualFolder);
+	SendMessage(m_hMainToolbar,TB_CHECKBUTTON,(WPARAM)TOOLBAR_APPLYFILTER,(LPARAM)m_pActiveShellBrowser->m_bApplyFilter);
+	SendMessage(m_hMainToolbar,TB_CHECKBUTTON,(WPARAM)TOOLBAR_THUMBNAILS,(LPARAM)(m_pActiveShellBrowser->m_ViewMode==VM_THUMBNAILS));
 }

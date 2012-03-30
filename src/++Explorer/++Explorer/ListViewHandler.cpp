@@ -53,7 +53,7 @@ LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,W
 
 		case WM_SETFOCUS:
 			m_hLastActiveWindow=ListView;
-			HandleToolbarItemStates();
+			UpdateMainTBButtonStates();
 		break;
 
 		case WM_LBUTTONDOWN:
@@ -377,7 +377,7 @@ void Explorerplusplus::OnListViewItemChanged(LPARAM lParam)
 		return;
 
 	HandleStatusText();
-	HandleToolbarItemStates();
+	UpdateMainTBButtonStates();
 }
 
 int Explorerplusplus::DetermineListViewObjectIndex(HWND hListView)

@@ -61,9 +61,6 @@
     <ClCompile Include="ArrangeMenuHandler.cpp">
       <Filter>Source Files\Handlers</Filter>
     </ClCompile>
-    <ClCompile Include="MainToolbarHandler.cpp">
-      <Filter>Source Files\Handlers</Filter>
-    </ClCompile>
     <ClCompile Include="ShellContextMenuHandler.cpp">
       <Filter>Source Files\Handlers</Filter>
     </ClCompile>

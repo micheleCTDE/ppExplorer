@@ -24,7 +24,7 @@ LRESULT CALLBACK Explorerplusplus::TreeViewSubclass(HWND hwnd,UINT uMsg,WPARAM w
 	switch (uMsg)
 	{
 	case WM_SETFOCUS:
-		HandleToolbarItemStates();
+		UpdateMainTBButtonStates();
 		break;
 
 	case WM_MBUTTONUP:

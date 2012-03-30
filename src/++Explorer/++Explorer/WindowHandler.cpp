@@ -12,24 +12,13 @@
 #define NUM_TBBUTTONS		 5
 
 
-DWORD MainToolbarStyles=WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS |
-								TBSTYLE_TOOLTIPS | TBSTYLE_LIST | TBSTYLE_TRANSPARENT |
-								TBSTYLE_FLAT | CCS_NODIVIDER | CCS_NORESIZE | CCS_ADJUSTABLE;
-
-DWORD BookmarkToolbarStyles=WS_CHILD |WS_VISIBLE |WS_CLIPSIBLINGS |WS_CLIPCHILDREN |
-								TBSTYLE_TOOLTIPS | TBSTYLE_LIST | TBSTYLE_TRANSPARENT |
-								TBSTYLE_FLAT | CCS_NODIVIDER| CCS_NORESIZE;
-
-DWORD TreeViewStyles=WS_CHILD | WS_VISIBLE | TVS_SHOWSELALWAYS | TVS_HASBUTTONS |
-								TVS_EDITLABELS | TVS_HASLINES | TVS_TRACKSELECT;
-
-UINT TabToolbarStyles=WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS |
-								TBSTYLE_TOOLTIPS | TBSTYLE_LIST | TBSTYLE_TRANSPARENT |
-								TBSTYLE_FLAT | CCS_NODIVIDER | CCS_NOPARENTALIGN | CCS_NORESIZE;
-
-DWORD RebarStyles=WS_CHILD|WS_VISIBLE|WS_CLIPCHILDREN|WS_CLIPSIBLINGS|
-								WS_BORDER|CCS_NODIVIDER|CCS_TOP|CCS_NOPARENTALIGN|
-								RBS_BANDBORDERS|RBS_VARHEIGHT;
+#define MainTBStyles				WS_CHILD|WS_VISIBLE|WS_CLIPSIBLINGS|TBSTYLE_TOOLTIPS|TBSTYLE_LIST|TBSTYLE_TRANSPARENT|TBSTYLE_FLAT|CCS_NODIVIDER|CCS_NORESIZE
+#define MainTBExStyles			TBSTYLE_EX_MIXEDBUTTONS|TBSTYLE_EX_DRAWDDARROWS|TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS
+#define BookmarkTBStyles		WS_CHILD|WS_VISIBLE|WS_CLIPSIBLINGS|WS_CLIPCHILDREN|TBSTYLE_TOOLTIPS|TBSTYLE_LIST|TBSTYLE_TRANSPARENT|TBSTYLE_FLAT|CCS_NODIVIDER|CCS_NORESIZE
+#define BookmarkExTBStyles	TBSTYLE_EX_MIXEDBUTTONS|TBSTYLE_EX_DRAWDDARROWS|TBSTYLE_EX_DOUBLEBUFFER
+														// TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS
+#define RebarStyles					WS_CHILD|WS_VISIBLE|WS_CLIPCHILDREN|WS_CLIPSIBLINGS|WS_BORDER|CCS_NODIVIDER|CCS_TOP|CCS_NOPARENTALIGN|RBS_BANDBORDERS|RBS_VARHEIGHT
+#define TVStyles						WS_CHILD|WS_VISIBLE|TVS_SHOWSELALWAYS|TVS_HASBUTTONS|TVS_EDITLABELS|TVS_HASLINES|TVS_TRACKSELECT
 
 LRESULT CALLBACK EditSubclassStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
 LRESULT CALLBACK RebarSubclassStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
@@ -40,23 +29,16 @@ void Explorerplusplus::CreateFolderControls(void)
 	UINT uStyle=WS_CHILD|WS_CLIPSIBLINGS|WS_CLIPCHILDREN;
 	if (m_bShowFolders)
 		uStyle|=WS_VISIBLE;
-
 	m_hHolder=CreateHolderWindow(m_hContainer,uStyle);
 	SetWindowSubclass(m_hHolder,TreeViewHolderProcStub,0,(DWORD_PTR)this);
-
-	m_hTreeView=CreateWindow(WC_TREEVIEW,EMPTY_STRING,TreeViewStyles,0,0,0,0,m_hHolder,NULL,GetModuleHandle(0),NULL);
-	// Retrieve the small version of the system image list
+	m_hTreeView=CreateWindow(WC_TREEVIEW,EMPTY_STRING,TVStyles,0,0,0,0,m_hHolder,NULL,GetModuleHandle(0),NULL);
 	HIMAGELIST SmallIcons;
 	Shell_GetImageLists(NULL,&SmallIcons);
 	TreeView_SetImageList(m_hTreeView,SmallIcons,TVSIL_NORMAL);
-
 	SetWindowTheme(m_hTreeView,_T("Explorer"),NULL);
-
 	SetWindowLongPtr(m_hTreeView,GWL_EXSTYLE,WS_EX_CLIENTEDGE);
 	m_pMyTreeView=new CMyTreeView(m_hTreeView,m_hHolder,m_pDirMon,m_hTreeViewIconThread);
-
-	/* Now, subclass the treeview again. This is needed for messages
-	such as WM_MOUSEWHEEL, which need to be intercepted before they
+	/* Now, subclass the treeview again. This is needed for messages such as WM_MOUSEWHEEL, which need to be intercepted before they
 	reach the window procedure provided by CMyTreeView. */
 	SetWindowSubclass(m_hTreeView,TreeViewSubclassStub,1,(DWORD_PTR)this);
 }
@@ -111,7 +93,7 @@ void Explorerplusplus::CreateMainControls(void)
 			break;
 
 		case ID_DRIVESTOOLBAR:
-			m_pDrivesToolbar=new CDrivesToolbar(m_hMainRebar,BookmarkToolbarStyles,TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS,
+			m_pDrivesToolbar=new CDrivesToolbar(m_hMainRebar,BookmarkTBStyles,TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS,
 																					TOOLBAR_DRIVES_ID_START,TOOLBAR_DRIVES_ID_END,this);
 			ToolbarSize=(DWORD)SendMessage(m_pDrivesToolbar->GetHWND(),TB_GETBUTTONSIZE,0,0);
 			m_ToolbarInformation[i].cyMinChild=HIWORD(ToolbarSize);
@@ -149,11 +131,10 @@ void Explorerplusplus::CreateMainControls(void)
 
 void Explorerplusplus::CreateMainToolbar(void)
 {
-	m_hMainToolbar=CreateToolbar(m_hMainRebar,MainToolbarStyles,
-															 TBSTYLE_EX_MIXEDBUTTONS|TBSTYLE_EX_DRAWDDARROWS|TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS);
+	m_hMainToolbar=CreateWindow(TOOLBARCLASSNAME,EMPTY_STRING,MainTBStyles,0,0,0,0,m_hMainRebar,NULL,GetModuleHandle(NULL),NULL);
+	SendMessage(m_hMainToolbar,TB_SETEXTENDEDSTYLE,0,MainTBExStyles);	
 	SendMessage(m_hMainToolbar,TB_SETBITMAPSIZE,0,MAKELONG(TB_IMAGE_SIZE_X,TB_IMAGE_SIZE_Y));	
 	SendMessage(m_hMainToolbar,TB_BUTTONSTRUCTSIZE,(WPARAM)sizeof(TBBUTTON),0);
-
 	m_himlToolbarSmall=ImageList_Create(TB_IMAGE_SIZE_X,TB_IMAGE_SIZE_Y,ILC_COLOR32|ILC_MASK,0,47);
 	HBITMAP hb=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(m_himlToolbarSmall,hb,NULL);
@@ -180,14 +161,6 @@ void Explorerplusplus::CreateMainToolbar(void)
 		tbButtons[iIndex].iString=(INT_PTR)(tbButtonNames[iIndex]-TOOLBAR_BACK);
 	}
 	SendMessage(m_hMainToolbar,TB_ADDBUTTONS,(WPARAM)NUM_TBBUTTONS,(LPARAM)tbButtons);
-
-/*
-	TBSAVEPARAMS tbSave;
-	tbSave.hkr=HKEY_CURRENT_USER;
-	tbSave.pszSubKey=_T("Software\\++Explorer\\Toolbars");
-	tbSave.pszValueName=_T("ToolbarState");
-	SendMessage(m_hMainToolbar,TB_SAVERESTORE,FALSE,(LPARAM)&tbSave);
-*/
 }
 
 void Explorerplusplus::CreateAddressBar(void)
@@ -202,10 +175,8 @@ void Explorerplusplus::CreateAddressBar(void)
 
 void Explorerplusplus::CreateBookmarksToolbar(void)
 {
-	m_hBookmarksToolbar=CreateToolbar(m_hMainRebar,BookmarkToolbarStyles,
-																		TBSTYLE_EX_MIXEDBUTTONS|TBSTYLE_EX_DRAWDDARROWS|TBSTYLE_EX_DOUBLEBUFFER);
-//		TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS);
-
+	m_hBookmarksToolbar=CreateWindow(TOOLBARCLASSNAME,EMPTY_STRING,BookmarkTBStyles,0,0,0,0,m_hMainRebar,NULL,GetModuleHandle(NULL),NULL);
+	SendMessage(m_hMainToolbar,TB_SETEXTENDEDSTYLE,0,BookmarkExTBStyles);	
 	SetWindowSubclass(m_hBookmarksToolbar,BookmarksToolbarSubclassStub,0,(DWORD_PTR)this);
 	SendMessage(m_hBookmarksToolbar,TB_SETBITMAPSIZE,0,MAKELONG(16,16));
 	SendMessage(m_hBookmarksToolbar,TB_BUTTONSTRUCTSIZE,(WPARAM)sizeof(TBBUTTON),0);
@@ -234,7 +205,7 @@ LRESULT CALLBACK Explorerplusplus::EditSubclass(HWND hwnd,UINT msg,WPARAM wParam
 			break;
 
 		case WM_SETFOCUS:
-			HandleToolbarItemStates();
+			UpdateMainTBButtonStates();
 			break;
 
 		case WM_MOUSEWHEEL:

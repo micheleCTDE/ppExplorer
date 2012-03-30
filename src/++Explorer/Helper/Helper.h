@@ -29,9 +29,6 @@ enum ReplaceExplorerModes_t
 };
 
 
-// Toolbar helper functions
-HWND CreateToolbar(HWND hParent,DWORD dwStyle,DWORD dwExStyle);
-
 // Tab control helper functions
 void TabCtrl_SwapItems(HWND hTabCtrl,int iItem1,int iItem2);
 

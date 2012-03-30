@@ -68,7 +68,6 @@ enum e_ColumnSets
 };
 
 /* Keep all identifiers below 70000. Above what can be handled. */
-#define TOOLBAR_ID_START					45000
 #define TOOLBAR_SEPARATOR					45001
 #define TOOLBAR_BACK							45002
 #define TOOLBAR_FORWARD						45003

@@ -508,7 +508,6 @@ BEGIN
             MENUITEM "&Main Toolbar",               IDM_TOOLBARS_MAINTOOLBAR
             MENUITEM SEPARATOR
             MENUITEM "&Lock Toolbars",              IDM_TOOLBARS_LOCKTOOLBARS
-            MENUITEM "&Customize...",               IDM_TOOLBARS_CUSTOMIZE
         END
         MENUITEM SEPARATOR
         POPUP "&Filter"
@@ -612,7 +611,6 @@ BEGIN
         MENUITEM "&Main Toolbar",               IDM_TOOLBARS_MAINTOOLBAR
         MENUITEM SEPARATOR
         MENUITEM "&Lock Toolbars",              IDM_TOOLBARS_LOCKTOOLBARS
-        MENUITEM "&Customize...",               IDM_TOOLBARS_CUSTOMIZE
     END
 END
 
@@ -738,7 +736,6 @@ BEGIN
     IDS_BOOKMARKDLG_NAME    "Name"
     IDS_BOOKMARKDLG_LOCATION "Location"
     IDS_BOOKMARK_DELETE     "Are you sure you want to delete this bookmark?"
-    IDS_APPLICATIONBUTTON_DELETE "Are you sure you want to delete this application button?"
 END
 
 STRINGTABLE

@@ -384,10 +384,10 @@ private:
 	void					OnTreeViewCopyUniversalPaths(void);
 	void					OnTreeViewPaste(void);
 
-	/* Main toolbar private message handlers. */
+	// Toolbar private message handlers
 	void					OnTBGetInfoTip(LPARAM lParam);
 
-	/* Tab control private message handlers. */
+	// Tab control private message handlers
 	void					OnTabCtrlLButtonDown(WPARAM wParam,LPARAM lParam);
 	void					OnTabCtrlLButtonUp(void);
 	void					OnTabCtrlMouseMove(WPARAM wParam,LPARAM lParam);
@@ -439,9 +439,7 @@ private:
 	void					InitializeApplicationToolbar(void);
 	void					ApplicationToolbarNewButton(void);
 	ApplicationButton_t		*ApplicationToolbarAddItem(TCHAR *szName,TCHAR *szCommand,TCHAR *szParameters,bool bShowNameOnToolbar);
-	void					ApplicationToolbarAddButtonsToToolbar(void);
 	void					ApplicationToolbarAddButtonToToolbar(ApplicationButton_t *pab);
-	void					ApplicationToolbarAddSeparator(void);
 	void					ApplicationToolbarRefreshButton(int iItem);
 	void					ApplicationToolbarOpenItem(int iItem,TCHAR *szDroppedParameters);
 	void					ApplicationToolbarDeleteItem(int iItem);
@@ -511,7 +509,7 @@ private:
 	void					ResizeWindows(void);
 	void					SetListViewInitialPosition(HWND hListView);
 	void					AdjustFolderPanePosition(void);
-	void					HandleToolbarItemStates(void);
+	void					UpdateMainTBButtonStates(void);
 	HRESULT				HandleStatusText(void);
 
 	/* Tab ID's. */

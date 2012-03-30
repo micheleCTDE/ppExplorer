@@ -534,13 +534,6 @@ void Explorerplusplus::SaveToolbarInformationToRegistry(void)
 				RegCloseKey(hToolbarKey);
 			}
 		}
-		// Main toolbar state
-		TBSAVEPARAMS tbSave;
-		tbSave.hkr=HKEY_CURRENT_USER;
-		tbSave.pszSubKey=REG_TOOLBARS_KEY;
-		tbSave.pszValueName=_T("ToolbarState");
-		SendMessage(m_hMainToolbar,TB_SAVERESTORE,TRUE,(LPARAM)&tbSave);
-		RegCloseKey(hKey);
 	}
 }
 

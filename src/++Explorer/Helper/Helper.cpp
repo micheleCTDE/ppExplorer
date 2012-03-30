@@ -242,14 +242,6 @@ BOOL GetFileNameFromUser(HWND hwnd,TCHAR *FullFileName,TCHAR *InitialDirectory)
 	return bRet;
 }
 
-HWND CreateToolbar(HWND hParent,DWORD dwStyle,DWORD dwExStyle)
-{
-	HWND hToolbar=CreateWindow(TOOLBARCLASSNAME,EMPTY_STRING,dwStyle,0,0,0,0,hParent,NULL,GetModuleHandle(NULL),NULL);
-	if (hToolbar)
-		SendMessage(hToolbar,TB_SETEXTENDEDSTYLE,0,dwExStyle);
-	return hToolbar;
-}
-
 void TabCtrl_SwapItems(HWND hTabCtrl,int iItem1,int iItem2)
 {
 	TCITEM tcItem;

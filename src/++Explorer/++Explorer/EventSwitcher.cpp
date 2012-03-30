@@ -73,47 +73,26 @@ void Explorerplusplus::OnShowFileProperties(void)
 
 void Explorerplusplus::OnRightClick(NMHDR *nmhdr)
 {
-	if (nmhdr->hwndFrom==m_hActiveListView)
-	{
-		POINT CursorPos;
-		DWORD dwPos;
-
-		dwPos=GetMessagePos();
-		CursorPos.x=GET_X_LPARAM(dwPos);
-		CursorPos.y=GET_Y_LPARAM(dwPos);
-
-		OnListViewRClick(m_hActiveListView,&CursorPos);
-	}
-	else if (nmhdr->hwndFrom==ListView_GetHeader(m_hActiveListView))
-	{
-		/* The header on the active listview was right-clicked. */
-		POINT CursorPos;
-		DWORD dwPos;
-
-		dwPos=GetMessagePos();
-		CursorPos.x=GET_X_LPARAM(dwPos);
-		CursorPos.y=GET_Y_LPARAM(dwPos);
-
-		OnListViewHeaderRClick(&CursorPos);
-	}
-	else if (nmhdr->hwndFrom==m_hMainToolbar)
-	{
+	if (nmhdr->hwndFrom==m_hMainToolbar)
 		OnMainToolbarRClick();
+	else
+	{
+		DWORD dwPos=GetMessagePos();
+		POINT CursorPos;
+		CursorPos.x=GET_X_LPARAM(dwPos);
+		CursorPos.y=GET_Y_LPARAM(dwPos);
+		if (nmhdr->hwndFrom==m_hActiveListView)
+			OnListViewRClick(m_hActiveListView,&CursorPos);
+		else if (nmhdr->hwndFrom==ListView_GetHeader(m_hActiveListView))
+			OnListViewHeaderRClick(&CursorPos);
 	}
 }
 
 void Explorerplusplus::OnPaste(void)
 {
-	HWND hFocus;
-
-	hFocus=GetFocus();
-
+	HWND hFocus=GetFocus();
 	if (hFocus==m_hActiveListView)
-	{
 		OnListViewPaste();
-	}
 	else if (hFocus==m_hTreeView)
-	{
 		OnTreeViewPaste();
-	}
 }

@@ -790,6 +790,26 @@ void Explorerplusplus::LoadToolbarInformationFromXML(MSXML2::IXMLDOMDocument *pX
 
 void Explorerplusplus::SaveToolbarInformationToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot)
 {
+	MSXML2::IXMLDOMElement *pe, *pParentNode;
+	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pRoot);
+	pXMLDom->createElement(_T("Toolbars"),&pe);
+
+	// Toolbar information
+	REBARBANDINFO	rbi;
+	rbi.cbSize=sizeof(rbi);
+	rbi.fMask=RBBIM_ID|RBBIM_CHILD|RBBIM_SIZE|RBBIM_STYLE;
+	int nBands=(int)SendMessage(m_hMainRebar,RB_GETBANDCOUNT,0,0);
+	for (int i=0; i<nBands;i++)
+	{
+		NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pe);
+		SendMessage(m_hMainRebar,RB_GETBANDINFO,i,(LPARAM)&rbi);
+		pXMLDom->createElement(_T("Toolbar"),&pParentNode);
+		NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("id"),rbi.wID);
+		NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("Style"),rbi.fStyle);
+		NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("Length"),rbi.cx);
+		pe->appendChild(pParentNode,NULL);
+		ReleasePointer<MSXML2::IXMLDOMElement>(pParentNode);
+	}
 }
 
 void Explorerplusplus::LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom)

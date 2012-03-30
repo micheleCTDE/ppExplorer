@@ -394,10 +394,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnLockToolbars();
 		break;
 
-		case IDM_TOOLBARS_CUSTOMIZE:
-			SendMessage(m_hMainToolbar,TB_CUSTOMIZE,0,0);
-		break;
-
 		case IDM_FILTER_CHANGEFILTER:
 			if (!m_pActiveShellBrowser->m_bApplyFilter)
 				ToggleFilterStatus();  // Reapply last filter if the folder is not filtered
@@ -730,7 +726,10 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		break;
 
 		case IDM_APP_ADD_SEP:
-			ApplicationToolbarAddSeparator();
+		{
+			ApplicationButton_t *pab=ApplicationToolbarAddItem(APP_TB_SEPARATOR_NAME,EMPTY_STRING,EMPTY_STRING,false);
+			ApplicationToolbarAddButtonToToolbar(pab);
+		}
 		break;
 
 		case IDM_APP_DELETE:
@@ -802,24 +801,8 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 			OnTbnDropDown(lParam);
 			break;
 
-		case TBN_INITCUSTOMIZE:
-			return TBNRF_HIDEHELP;
-			break;
-
-		case TBN_QUERYINSERT:
-			return TRUE;
-			break;
-
-		case TBN_QUERYDELETE:
-			return TRUE;
-			break;
-
 		case TBN_GETINFOTIP:
 			OnTBGetInfoTip(lParam);
-			break;
-
-		case TBN_ENDADJUST:
-			UpdateToolbarBandSizing(m_hMainRebar,((NMHDR *)lParam)->hwndFrom);
 			break;
 
 		case RBN_BEGINDRAG:
