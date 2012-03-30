@@ -79,7 +79,6 @@ enum ColumnsNames
 	CM_TOTALSIZE						=8,
 	CM_FREESPACE						=9,
 	CM_FILESYSTEM						=10,
-	CM_VIRTUALTYPE					=11,
 	CM_NUMPRINTERDOCUMENTS	=13,
 	CM_PRINTERSTATUS				=14,
 	CM_PRINTERCOMMENTS			=15,
@@ -97,7 +96,6 @@ enum SORT_MODES
 	FSM_TOTALSIZE						 =8,
 	FSM_FREESPACE						 =9,
 	FSM_FILESYSTEM					 =10,
-	FSM_VIRTUALTYPE					 =11,
 	FSM_VIRTUALCOMMENTS			 =12,
 	FSM_NUMPRINTERDOCUMENTS	 =13,
 	FSM_PRINTERSTATUS				 =14,
@@ -240,7 +238,6 @@ public:
 	int  SortByType(LPARAM lParam1,LPARAM lParam2);
 	int  SortByDateModified(LPARAM lParam1,LPARAM lParam2);
 	int  SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL bTotalSize);
-	int  SortByVirtualType(LPARAM lParam1,LPARAM lParam2);
 
 	void				ColumnClicked(int iClickedColumn);
 	void				ExportAllColumns(ColumnExport_t *pce);
@@ -316,7 +313,6 @@ private:
 	int					SetNameColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetSizeColumnData(HWND hListView,int iItem,int iColumn);
 	int					SetTypeColumnData(HWND hListView,int iItem,int iColumn);
-	void				SetVirtualTypeColumnData(int iItem,int iColumn);
 	void				SetTotalSizeColumnData(int iItem,int iColumn,BOOL bTotalSize);
 	void				SetFileSystemColumnData(int iItem,int iColumn);
 	int					SetDateModifiedColumnData(HWND hListView,int iItem,int iColumn);

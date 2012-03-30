@@ -140,48 +140,6 @@ int CShellBrowser::SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL bTotalSize
 	return ReturnValue;
 }
 
-int CShellBrowser::SortByVirtualType(LPARAM lParam1,LPARAM lParam2)
-{
-	STRRET str;
-	IShellFolder *pShellFolder=NULL;
-	LPITEMIDLIST pidlRelative=NULL;
-	LPITEMIDLIST pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[lParam1].pridl);
-	SHBindToParent(pidlComplete,IID_IShellFolder,(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
-	TCHAR szItem1[MAX_PATH];
-	pShellFolder->GetDisplayNameOf(pidlRelative,SHGDN_FORPARSING,&str);
-	StrRetToBuf(&str,pidlRelative,szItem1,SIZEOF_ARRAY(szItem1));
-	CoTaskMemFree(pidlComplete);
-	pShellFolder->Release();
-	pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[lParam2].pridl);
-	SHBindToParent(pidlComplete,IID_IShellFolder,(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
-	TCHAR szItem2[MAX_PATH];
-	pShellFolder->GetDisplayNameOf(pidlRelative,SHGDN_FORPARSING,&str);
-	StrRetToBuf(&str,pidlRelative,szItem2,SIZEOF_ARRAY(szItem2));
-	CoTaskMemFree(pidlComplete);
-	pShellFolder->Release();
-	BOOL bRoot1=PathIsRoot(szItem1);
-	BOOL bRoot2=PathIsRoot(szItem2);
-	if (bRoot1 && !bRoot2)
-		return -1;
-	else if (!bRoot1 && bRoot2)
-		return 1;
-	else
-	{
-		LPITEMIDLIST pidlComplete1=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lParam1].pridl);
-		LPITEMIDLIST pidlComplete2=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lParam2].pridl);
-		SHFILEINFO shfi1;
-		SHFILEINFO shfi2;
-		SHGetFileInfo((LPTSTR)pidlComplete1,0,&shfi1,sizeof(shfi1),SHGFI_PIDL|SHGFI_TYPENAME);
-		SHGetFileInfo((LPTSTR)pidlComplete2,0,&shfi2,sizeof(shfi2),SHGFI_PIDL|SHGFI_TYPENAME);
-		int ReturnValue=lstrcmp(shfi1.szTypeName,shfi2.szTypeName);
-		CoTaskMemFree(pidlComplete1);
-		CoTaskMemFree(pidlComplete2);
-		if (!m_bSortAscending)
-			ReturnValue=-ReturnValue;
-		return ReturnValue;
-	}
-}
-
 HRESULT CShellBrowser::SortFolder(UINT SortMode)
 {
 	m_SortMode=SortMode;

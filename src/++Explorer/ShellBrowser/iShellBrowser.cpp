@@ -826,10 +826,6 @@ int CShellBrowser::SortItems(LPARAM lParam1,LPARAM lParam2)
 		case FSM_FREESPACE:
 			iSort=SortByTotalSize(lParam1,lParam2,FALSE);
 		break;
-
-		case FSM_VIRTUALTYPE:
-			iSort=SortByVirtualType(lParam1,lParam2);
-		break;
 	}
 	if (!iSort)
 		iSort=StrCmpLogicalW(m_pExtraItemInfo[lParam1].szDisplayName,m_pExtraItemInfo[lParam2].szDisplayName);

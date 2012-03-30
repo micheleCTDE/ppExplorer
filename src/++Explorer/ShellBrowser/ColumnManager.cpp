@@ -25,9 +25,6 @@ void CShellBrowser::SetColumnData(int ColumnId,int iItem,int iColumnIndex)
 		case CM_ATTRIBUTES:
 			SetAttributeColumnData(m_hListView,iItem,iColumnIndex);
 			break;
-		case CM_VIRTUALTYPE:
-			SetVirtualTypeColumnData(iItem,iColumnIndex);
-			break;
 		case CM_TOTALSIZE:
 			SetTotalSizeColumnData(iItem,iColumnIndex,TRUE);
 			break;
@@ -237,22 +234,6 @@ int CShellBrowser::SetTypeColumnData(HWND hListView,int iItem,int iColumn)
 	ListView_SetItemText(m_hListView,iItem,iColumn,shfi.szTypeName);
 
 	return m_nTotalItems;
-}
-
-void CShellBrowser::SetVirtualTypeColumnData(int iItem,int iColumn)
-{
-	LVITEM lvItem;
-	lvItem.mask=LVIF_PARAM;
-	lvItem.iItem=iItem;
-	lvItem.iSubItem=0;
-	if (ListView_GetItem(m_hListView,&lvItem))
-	{
-		LPITEMIDLIST pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lvItem.lParam].pridl);
-		SHFILEINFO shfi;
-		SHGetFileInfo((LPTSTR)pidlComplete,0,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_TYPENAME);
-		ListView_SetItemText(m_hListView,iItem,iColumn,shfi.szTypeName);
-		CoTaskMemFree(pidlComplete);
-	}
 }
 
 void CShellBrowser::SetTotalSizeColumnData(int iItem,int iColumn,BOOL bTotalSize)

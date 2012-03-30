@@ -15,10 +15,6 @@ UINT Explorerplusplus::GetArrangeMenuItemStringIndex(UINT uItemId)
 		return IDS_SORTBY_SIZE;
 		break;
 
-	case IDM_SORTBY_TYPE:
-		return IDS_SORTBY_TYPE;
-		break;
-
 	case IDM_SORTBY_DATEMODIFIED:
 		return IDS_SORTBY_DATEMODIFIED;
 		break;
@@ -41,10 +37,6 @@ UINT Explorerplusplus::GetArrangeMenuItemStringIndex(UINT uItemId)
 
 	case IDM_SORTBY_FILESYSTEM:
 		return IDS_SORTBY_FILESYSTEM;
-		break;
-
-	case IDM_SORTBY_VIRTUALTYPE:
-		return IDS_SORTBY_TYPE;
 		break;
 
 	case IDM_SORTBY_NUMPRINTERDOCUMENTS:
@@ -129,10 +121,6 @@ int Explorerplusplus::DetermineSortModeMenuId(int SortMode)
 
 		case FSM_FILESYSTEM:
 			return IDM_SORTBY_FILESYSTEM;
-			break;
-
-		case FSM_VIRTUALTYPE:
-			return IDM_SORTBY_VIRTUALTYPE;
 			break;
 
 		case FSM_NUMPRINTERDOCUMENTS:
