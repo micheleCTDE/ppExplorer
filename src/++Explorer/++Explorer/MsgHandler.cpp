@@ -142,7 +142,6 @@ void Explorerplusplus::LoadAllSettings(CLoadSave **pLoadSave)
 	ValidateSingleColumnSet(COLUMN_SETS_MYCOMPUTER,m_MyComputerColumnList);
 	ValidateSingleColumnSet(COLUMN_SETS_PRINTERS,m_PrintersColumnList);
 	ValidateSingleColumnSet(COLUMN_SETS_OTHERS,m_OthersColumnList);
-	ValidateToolbarButtons();
 	ApplyToolbarSettings();
 }
 

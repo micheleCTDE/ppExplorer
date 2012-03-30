@@ -196,12 +196,6 @@
 #define IDS_SORTBY_PRINTERSTATUS        8042
 #define IDS_SORTBY_PRINTERLOCATION      8043
 #define IDS_VERSION                     8045
-#define IDS_TOOLBAR_BACK                8050
-#define IDS_TOOLBAR_FORWARD             8051
-#define IDS_TOOLBAR_THUMBNAILS               8171
-#define IDS_TOOLBAR_SHOWCOMMANDPROMPT   8185
-#define IDS_SEPARATOR                   8187
-#define IDS_TOOLBAR_APPLYFILTER         8189
 #define IDS_BOOKMARKDLG_NAME            8204
 #define IDS_BOOKMARKDLG_LOCATION        8205
 #define IDS_OPTIONSDIALOG_TITLE         8209

@@ -786,101 +786,10 @@ void Explorerplusplus::LoadToolbarInformationFromXML(MSXML2::IXMLDOMDocument *pX
 		}	
 	}
 	ReleasePointer<MSXML2::IXMLDOMNodeList>(pNodes);
-
-	// Main toolbar buttons
-	m_tbInitial.clear();
-	pXMLDom->selectNodes(_T("//Toolbars/MainToolbarButtons"),&pNodes);
-	if (!pNodes)
-		return;
-	pNodes->get_item(0,&pNode);
-	if (pNode)
-	{
-		MSXML2::IXMLDOMNamedNodeMap	*am;
-		pNode->get_attributes(&am);
-		if (am)
-		{
-			long lAttribNum;
-			am->get_length(&lAttribNum);
-			for (long i=0; i<lAttribNum; i++)
-			{
-				TCHAR *szStrName, *szStrValue;
-				MSXML2::IXMLDOMNode *pAttribNode;
-				am->get_item(i,&pAttribNode);
-				pAttribNode->get_nodeName(&szStrName);
-				pAttribNode->get_text(&szStrValue);
-
-				int iItemID=0;
-				if (lstrcmpi(szStrValue,_T("Separator"))==0)
-					iItemID=TOOLBAR_SEPARATOR;
-				else if (lstrcmpi(szStrValue,_T("Back"))==0)
-					iItemID=TOOLBAR_BACK;
-				else if (lstrcmpi(szStrValue,_T("Forward"))==0)
-					iItemID=TOOLBAR_FORWARD;
-				else if (lstrcmpi(szStrValue,_T("Thumbnails"))==0)
-					iItemID=TOOLBAR_THUMBNAILS;
-				else if (lstrcmpi(szStrValue,_T("Apply Filter"))==0)
-					iItemID=TOOLBAR_APPLYFILTER;
-				else if (lstrcmpi(szStrValue,_T("Show Command Prompt"))==0)
-					iItemID=TOOLBAR_SHOWCOMMANDPROMPT;
-				if (iItemID)
-					m_tbInitial.push_back(iItemID);
-				ReleasePointer<MSXML2::IXMLDOMNode>(pAttribNode);
-			}
-			ReleasePointer<MSXML2::IXMLDOMNamedNodeMap>(am);
-		}
-		ReleasePointer<MSXML2::IXMLDOMNode>(pNode);
-	}
-	ReleasePointer<MSXML2::IXMLDOMNodeList>(pNodes);
 }
 
 void Explorerplusplus::SaveToolbarInformationToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot)
 {
-	MSXML2::IXMLDOMElement *pe, *pParentNode;
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pRoot);
-	pXMLDom->createElement(_T("Toolbars"),&pe);
-
-	// Toolbar information
-	REBARBANDINFO	rbi;
-	rbi.cbSize=sizeof(rbi);
-	rbi.fMask=RBBIM_ID|RBBIM_CHILD|RBBIM_SIZE|RBBIM_STYLE;
-	int nBands=(int)SendMessage(m_hMainRebar,RB_GETBANDCOUNT,0,0);
-	for (int i=0; i<nBands;i++)
-	{
-		NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pe);
-		SendMessage(m_hMainRebar,RB_GETBANDINFO,i,(LPARAM)&rbi);
-		pXMLDom->createElement(_T("Toolbar"),&pParentNode);
-		NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("id"),rbi.wID);
-		NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("Style"),rbi.fStyle);
-		NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("Length"),rbi.cx);
-		pe->appendChild(pParentNode,NULL);
-		ReleasePointer<MSXML2::IXMLDOMElement>(pParentNode);
-	}
-
-	// Main toolbar buttons
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pe);
-	pXMLDom->createElement(_T("MainToolbarButtons"),&pParentNode);
-	int nButtons=(int)SendMessage(m_hMainToolbar,TB_BUTTONCOUNT,0,0);
-	for (int i=0; i<nButtons; i++)
-	{
-		TBBUTTON tbButton;
-		SendMessage(m_hMainToolbar,TB_GETBUTTON,i,(LPARAM)&tbButton);
-		int idCommand;
-		if (tbButton.idCommand==0)
-			idCommand=TOOLBAR_SEPARATOR;
-		else
-			idCommand=tbButton.idCommand;
-		TCHAR szButtonAttributeName[32];
-		StringCchPrintf(szButtonAttributeName,SIZEOF_ARRAY(szButtonAttributeName),_T("Button%d"),i);
-		TCHAR szButtonName[256];
-		LoadString(GetModuleHandle(0),LookupToolbarButtonTextID(idCommand),szButtonName,SIZEOF_ARRAY(szButtonName));
-		NXMLSettings::AddAttribute(pXMLDom,pParentNode,szButtonAttributeName,szButtonName);
-	}
-	pe->appendChild(pParentNode,NULL);
-	ReleasePointer<MSXML2::IXMLDOMElement>(pParentNode);
-
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t"),pe);
-	pRoot->appendChild(pe,NULL);
-	ReleasePointer<MSXML2::IXMLDOMElement>(pe);
 }
 
 void Explorerplusplus::LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom)

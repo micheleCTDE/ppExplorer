@@ -246,10 +246,7 @@ HWND CreateToolbar(HWND hParent,DWORD dwStyle,DWORD dwExStyle)
 {
 	HWND hToolbar=CreateWindow(TOOLBARCLASSNAME,EMPTY_STRING,dwStyle,0,0,0,0,hParent,NULL,GetModuleHandle(NULL),NULL);
 	if (hToolbar)
-	{
-		/* Set the extended styles for the toolbar. */
 		SendMessage(hToolbar,TB_SETEXTENDEDSTYLE,0,dwExStyle);
-	}
 	return hToolbar;
 }
 

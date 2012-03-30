@@ -7,21 +7,6 @@
 #include "DrivesToolbar.h"
 
 
-void Explorerplusplus::ValidateToolbarButtons(void)
-{
-	bool bCorrupted=false;
-	for (auto itr=m_tbInitial.begin(); itr!=m_tbInitial.end(); itr++)
-	{
-		if (*itr<TOOLBAR_ID_START)
-		{
-			bCorrupted=true;
-			break;
-		}
-	}
-	if (bCorrupted)
-		SetInitialToolbarButtons();
-}
-
 void Explorerplusplus::ValidateSingleColumnSet(int iColumnSet,std::list<Column_t> &ColumnList)
 {
 	const std::list<Column_t> *pColumns=GetColumnsList(iColumnSet);

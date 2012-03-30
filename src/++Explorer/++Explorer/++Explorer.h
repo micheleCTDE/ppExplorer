@@ -385,8 +385,6 @@ private:
 	void					OnTreeViewPaste(void);
 
 	/* Main toolbar private message handlers. */
-	BOOL					OnTBGetButtonInfo(LPARAM lParam);
-	void					OnTBReset(void);
 	void					OnTBGetInfoTip(LPARAM lParam);
 
 	/* Tab control private message handlers. */
@@ -475,7 +473,6 @@ private:
 	void					SaveAllSettings(void);
 	void					SaveSettings();
 	void					LoadSettings(LPCTSTR);
-	void					ValidateToolbarButtons(void);
 	void					ValidateSingleColumnSet(int iColumnSet,std::list<Column_t> &ColumnList);
 	void					ApplyToolbarSettings(void);
 	void					SetDefaultValues(void);
@@ -665,12 +662,6 @@ private:
 	void					SetMenuOwnerDraw(HMENU hMenu);
 	void					SetMenuOwnerDrawInternal(HMENU hMenu,int nMenus);
 	void					SetMenuItemOwnerDrawn(HMENU hMenu,int iItem);
-	void					SetInitialToolbarButtons(void);
-	int						LookupToolbarButtonTextID(int iButtonID);
-	int						LookupToolbarButtonImage(int iButtonID);
-	BYTE					LookupToolbarButtonExtraStyles(int iButtonID);
-	void					InsertToolbarButtons(void);
-	void					AddStringsToMainToolbar(void);
 	void					CreateStatusBar(void);
 	void					InitializeTabs(void);
 	void					AddDefaultTabIcons(HIMAGELIST himlTab);
@@ -760,9 +751,6 @@ private:
 	/* Bookmark toolbar. */
 	UINT					m_uBookmarkToolbarMap[MAX_BOOKMARKTOOLBAR_ITEMS];
 	int						m_iSelectedRClick;
-
-	// Toolbar buttons
-	std::list<int> m_tbInitial;
 
 	CDrivesToolbar *m_pDrivesToolbar;			// Drives toolbar
 

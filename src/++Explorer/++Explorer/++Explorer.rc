@@ -731,16 +731,10 @@ BEGIN
     IDS_SORTBY_PRINTERSTATUS "Status"
     IDS_SORTBY_PRINTERLOCATION "Location"
     IDS_VERSION             "Version"
-    IDS_TOOLBAR_BACK        "Back"
-    IDS_TOOLBAR_FORWARD     "Forward"
 END
 
 STRINGTABLE
 BEGIN
-    IDS_TOOLBAR_SHOWCOMMANDPROMPT "Show Command Prompt"
-    IDS_SEPARATOR           "Separator"
-    IDS_TOOLBAR_APPLYFILTER "Apply filter"
-    IDS_TOOLBAR_THUMBNAILS  "Thumbnails"
     IDS_BOOKMARKDLG_NAME    "Name"
     IDS_BOOKMARKDLG_LOCATION "Location"
     IDS_BOOKMARK_DELETE     "Are you sure you want to delete this bookmark?"

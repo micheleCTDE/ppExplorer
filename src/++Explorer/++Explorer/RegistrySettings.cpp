@@ -546,7 +546,6 @@ void Explorerplusplus::SaveToolbarInformationToRegistry(void)
 
 void Explorerplusplus::LoadToolbarInformationFromRegistry(void)
 {
-	SetInitialToolbarButtons();
 	HKEY hKey;
 	if (RegOpenKeyEx(HKEY_CURRENT_USER,REG_TOOLBARS_KEY,0,KEY_READ,&hKey)==ERROR_SUCCESS)
 	{

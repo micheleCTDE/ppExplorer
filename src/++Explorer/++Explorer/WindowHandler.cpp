@@ -9,6 +9,7 @@
 // Small toolbar image sizes
 #define TB_IMAGE_SIZE_X	16
 #define TB_IMAGE_SIZE_Y	16
+#define NUM_TBBUTTONS		 5
 
 
 DWORD MainToolbarStyles=WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS |
@@ -81,10 +82,8 @@ void Explorerplusplus::CreateMainControls(void)
 			m_ToolbarInformation[i].cyMaxChild=HIWORD(ToolbarSize);
 			m_ToolbarInformation[i].cyChild=HIWORD(ToolbarSize);
 			SendMessage(m_hMainToolbar,TB_GETMAXSIZE,0,(LPARAM)&sz);
-
 			if (m_ToolbarInformation[i].cx==0)
 				m_ToolbarInformation[i].cx=sz.cx;
-
 			m_ToolbarInformation[i].cxIdeal=sz.cx;
 			m_ToolbarInformation[i].hwndChild=m_hMainToolbar;
 			break;
@@ -150,28 +149,45 @@ void Explorerplusplus::CreateMainControls(void)
 
 void Explorerplusplus::CreateMainToolbar(void)
 {
-	// Large and small image lists for the main toolbar
-	m_himlToolbarSmall=ImageList_Create(TB_IMAGE_SIZE_X,TB_IMAGE_SIZE_Y,ILC_COLOR32|ILC_MASK,0,47);
-	HBITMAP hb=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
-	ImageList_Add(m_himlToolbarSmall,hb,NULL);
-	DeleteObject(hb);
-
 	m_hMainToolbar=CreateToolbar(m_hMainRebar,MainToolbarStyles,
 															 TBSTYLE_EX_MIXEDBUTTONS|TBSTYLE_EX_DRAWDDARROWS|TBSTYLE_EX_DOUBLEBUFFER|TBSTYLE_EX_HIDECLIPPEDBUTTONS);
 	SendMessage(m_hMainToolbar,TB_SETBITMAPSIZE,0,MAKELONG(TB_IMAGE_SIZE_X,TB_IMAGE_SIZE_Y));	
 	SendMessage(m_hMainToolbar,TB_BUTTONSTRUCTSIZE,(WPARAM)sizeof(TBBUTTON),0);
-	SendMessage(m_hMainToolbar,TB_SETIMAGELIST,0,(LPARAM)m_himlToolbarSmall);
-	AddStringsToMainToolbar();
-	InsertToolbarButtons();
 
-	if (!m_bSavePreferencesToXMLFile)
+	m_himlToolbarSmall=ImageList_Create(TB_IMAGE_SIZE_X,TB_IMAGE_SIZE_Y,ILC_COLOR32|ILC_MASK,0,47);
+	HBITMAP hb=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
+	ImageList_Add(m_himlToolbarSmall,hb,NULL);
+	DeleteObject(hb);
+	SendMessage(m_hMainToolbar,TB_SETIMAGELIST,0,(LPARAM)m_himlToolbarSmall);
+	// Button strings
+	SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)_T("Apply filter"));
+  SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)_T("Thumbnails"));
+  SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)_T("Show Command Prompt"));
+  SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)_T("Back"));
+  SendMessage(m_hMainToolbar,TB_ADDSTRING,(WPARAM)0,(LPARAM)_T("Forward"));
+	// Buttons
+	int tbButtonNames[NUM_TBBUTTONS]={TOOLBAR_APPLYFILTER,TOOLBAR_THUMBNAILS,TOOLBAR_SHOWCOMMANDPROMPT,TOOLBAR_BACK,TOOLBAR_FORWARD};
+	BYTE tbButtonStyles[NUM_TBBUTTONS]={0,0,0,BTNS_DROPDOWN,BTNS_DROPDOWN};
+	int tbButtonImages[NUM_TBBUTTONS]={SHELLIMAGES_FILTER,SHELLIMAGES_THUMBNAILS,SHELLIMAGES_CMD,SHELLIMAGES_BACK,SHELLIMAGES_FORWARD};
+	TBBUTTON tbButtons[NUM_TBBUTTONS];
+	for (int iIndex=0; iIndex<NUM_TBBUTTONS; iIndex++)
 	{
-		TBSAVEPARAMS tbSave;
-		tbSave.hkr=HKEY_CURRENT_USER;
-		tbSave.pszSubKey=_T("Software\\++Explorer\\Toolbars");
-		tbSave.pszValueName=_T("ToolbarState");
-		SendMessage(m_hMainToolbar,TB_SAVERESTORE,FALSE,(LPARAM)&tbSave);
+		tbButtons[iIndex].iBitmap=tbButtonImages[iIndex];
+		tbButtons[iIndex].idCommand=tbButtonNames[iIndex];
+		tbButtons[iIndex].fsState=TBSTATE_ENABLED;
+		tbButtons[iIndex].fsStyle=BTNS_BUTTON|BTNS_AUTOSIZE|tbButtonStyles[iIndex];
+		tbButtons[iIndex].dwData=0;
+		tbButtons[iIndex].iString=(INT_PTR)(tbButtonNames[iIndex]-TOOLBAR_BACK);
 	}
+	SendMessage(m_hMainToolbar,TB_ADDBUTTONS,(WPARAM)NUM_TBBUTTONS,(LPARAM)tbButtons);
+
+/*
+	TBSAVEPARAMS tbSave;
+	tbSave.hkr=HKEY_CURRENT_USER;
+	tbSave.pszSubKey=_T("Software\\++Explorer\\Toolbars");
+	tbSave.pszValueName=_T("ToolbarState");
+	SendMessage(m_hMainToolbar,TB_SAVERESTORE,FALSE,(LPARAM)&tbSave);
+*/
 }
 
 void Explorerplusplus::CreateAddressBar(void)
@@ -366,83 +382,7 @@ void Explorerplusplus::SetListViewInitialPosition(HWND hListView)
 	}
 
 	IndentTop=iIndentRebar+TAB_WINDOW_HEIGHT;
-
-	SetWindowPos(hListView,NULL,IndentLeft,IndentTop,MainWindowWidth-IndentLeft,
-				 MainWindowHeight-IndentBottom-IndentTop,SWP_HIDEWINDOW|SWP_NOZORDER);
-}
-
-void Explorerplusplus::InsertToolbarButtons(void)
-{
-	unsigned int iCurrent=0;
-	BYTE StandardStyle=BTNS_BUTTON|BTNS_AUTOSIZE;
-	TBBUTTON *ptbButton=(TBBUTTON*)malloc(m_tbInitial.size()*sizeof(TBBUTTON));
-	for (auto itr=m_tbInitial.begin(); itr!=m_tbInitial.end(); itr++)
-	{
-		if (iCurrent<m_tbInitial.size())
-		{
-			if (*itr==TOOLBAR_SEPARATOR)
-			{
-				ptbButton[iCurrent].iBitmap=0;
-				ptbButton[iCurrent].idCommand=0;
-				ptbButton[iCurrent].fsState=TBSTATE_ENABLED;
-				ptbButton[iCurrent].fsStyle=BTNS_SEP;
-				ptbButton[iCurrent].dwData=0;
-				ptbButton[iCurrent].iString=0;
-			}
-			else
-			{
-				ptbButton[iCurrent].iBitmap=LookupToolbarButtonImage(*itr);
-				ptbButton[iCurrent].idCommand=*itr;
-				ptbButton[iCurrent].fsState=TBSTATE_ENABLED;
-				ptbButton[iCurrent].fsStyle=StandardStyle | LookupToolbarButtonExtraStyles(*itr);
-				ptbButton[iCurrent].dwData=0;
-				ptbButton[iCurrent].iString=(INT_PTR)(*itr-TOOLBAR_BACK);
-			}
-			iCurrent++;
-		}
-	}
-	SendMessage(m_hMainToolbar,TB_ADDBUTTONS,(WPARAM)iCurrent,(LPARAM)ptbButton);
-	free(ptbButton);
-}
-
-BOOL Explorerplusplus::OnTBGetButtonInfo(LPARAM lParam)
-{
-	NMTOOLBAR		*pnmtb=NULL;
-	static TCHAR	szText[64];
-	int				id;
-
-	pnmtb=(NMTOOLBAR *)lParam;
-
-	/* The cast below is to fix C4018 (signed/unsigned mismatch). */
-	if ((pnmtb->iItem>=0) && ((unsigned int)pnmtb->iItem<sizeof(ToolbarButtonSet)/sizeof(ToolbarButtonSet[0])))
-	{
-		id=ToolbarButtonSet[pnmtb->iItem];
-
-		pnmtb->tbButton.fsState=TBSTATE_ENABLED;
-		pnmtb->tbButton.fsStyle=BTNS_BUTTON | BTNS_AUTOSIZE | LookupToolbarButtonExtraStyles(id);
-		pnmtb->tbButton.idCommand=id;
-		pnmtb->tbButton.iBitmap=LookupToolbarButtonImage(id);
-		pnmtb->tbButton.iString=(INT_PTR)id-TOOLBAR_BACK;
-		pnmtb->tbButton.dwData=0;
-
-		StringCchCopy(pnmtb->pszText,pnmtb->cchText,szText);
-
-		return TRUE;
-	}
-	else
-	{
-		return FALSE;
-	}
-}
-
-void Explorerplusplus::OnTBReset(void)
-{
-	int nButtons=(int)SendMessage(m_hMainToolbar,TB_BUTTONCOUNT,0,0);
-	for (int i=nButtons-1; i>=0; i--)
-		SendMessage(m_hMainToolbar,TB_DELETEBUTTON,i,0);
-
-	InsertToolbarButtons();
-	HandleToolbarItemStates();
+	SetWindowPos(hListView,NULL,IndentLeft,IndentTop,MainWindowWidth-IndentLeft,MainWindowHeight-IndentBottom-IndentTop,SWP_HIDEWINDOW|SWP_NOZORDER);
 }
 
 void Explorerplusplus::OnTBGetInfoTip(LPARAM lParam)

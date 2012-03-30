@@ -814,16 +814,8 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 			return TRUE;
 			break;
 
-		case TBN_GETBUTTONINFO:
-			return OnTBGetButtonInfo(lParam);
-			break;
-
 		case TBN_GETINFOTIP:
 			OnTBGetInfoTip(lParam);
-			break;
-
-		case TBN_RESET:
-			OnTBReset();
 			break;
 
 		case TBN_ENDADJUST:
