@@ -165,25 +165,20 @@ void Explorerplusplus::ApplicationToolbarAddButtonToToolbar(ApplicationButton_t 
 	if (lstrcmp(pab->szName,APP_TB_SEPARATOR_NAME)!=0)
 	{
 		// Normal button
-		TCHAR		szExpandedPath[MAX_PATH];
-		DWORD_PTR	ret;
-		SHFILEINFO	shfi;
-
+		TCHAR	szExpandedPath[MAX_PATH];
 		MyExpandEnvironmentStrings(pab->szCommand,szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
-		ret=SHGetFileInfo(szExpandedPath,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX);
-		/* Assign a generic icon if the file was not found. */
-		if (ret==0)
-			shfi.iIcon=0;
-
+		SHFILEINFO	shfi;
+		if (SHGetFileInfo(szExpandedPath,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX)==0)
+			shfi.iIcon=0;		// Assign a generic icon if the file was not found
 		tbButton.iBitmap=shfi.iIcon;
 		tbButton.idCommand=TOOLBAR_APPLICATIONS_ID_START+m_iAppIdOffset;
 		tbButton.fsStyle=BTNS_AUTOSIZE;
 		tbButton.dwData=(DWORD_PTR)pab;
 		tbButton.iString=NULL;
+		tbButton.iString=(INT_PTR)pab->szName;
 		if (pab->bShowNameOnToolbar)
 		{
 			tbButton.fsStyle|=BTNS_SHOWTEXT;
-			tbButton.iString=(INT_PTR)pab->szName;
 		}
 		m_iAppIdOffset++;
 	}
@@ -221,12 +216,11 @@ void Explorerplusplus::ApplicationToolbarRefreshButton(int iItem)
 		tbi.dwMask =TBIF_IMAGE|TBIF_STYLE;
 		tbi.iImage =shfi.iIcon;
 		tbi.fsStyle=BTNS_AUTOSIZE;
-
 		if (pab->bShowNameOnToolbar)
 		{
-			tbi.dwMask |=TBIF_TEXT;
+			tbi.dwMask|=TBIF_TEXT;
+			tbi.pszText=pab->szName;
 			tbi.fsStyle|=BTNS_SHOWTEXT;
-			tbi.pszText =pab->szName;
 		}
 
 		SendMessage(m_hApplicationToolbar,TB_SETBUTTONINFO,tbButton.idCommand,(LPARAM)&tbi);
