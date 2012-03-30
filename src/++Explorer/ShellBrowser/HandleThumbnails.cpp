@@ -4,6 +4,7 @@
 #include "../Helper/Helper.h"
 #include "../Helper/FileOperations.h"
 
+#define THUMBNAIL_ITEM_SPACING	 20
 
 bool RemoveFromThumbnailsFinderQueue(FolderListViewInfo_t *pListViewInfo,HANDLE hStopEvent);
 
@@ -24,11 +25,10 @@ void CShellBrowser::SetupThumbnailsView(void)
 	pImageList->Release();
 	m_hListViewImageList=ListView_GetImageList(m_hListView,LVSIL_NORMAL);
 	ListView_SetExtendedListViewStyleEx(m_hListView,LVS_EX_BORDERSELECT,LVS_EX_BORDERSELECT);
-	ListView_SetIconSpacing(m_hListView,THUMBNAIL_ITEM_HORIZONTAL_SPACING+THUMBNAIL_ITEM_WIDTH,THUMBNAIL_ITEM_VERTICAL_SPACING+THUMBNAIL_ITEM_HEIGHT);
+	ListView_SetIconSpacing(m_hListView,THUMBNAIL_ITEM_SPACING+m_ThumbnailSize,THUMBNAIL_ITEM_SPACING+m_ThumbnailSize);
 	int nItems=ListView_GetItemCount(m_hListView);
-	HIMAGELIST himl=ImageList_Create(THUMBNAIL_ITEM_WIDTH,THUMBNAIL_ITEM_HEIGHT,ILC_COLOR32,nItems,nItems+100);
+	HIMAGELIST himl=ImageList_Create(m_ThumbnailSize,m_ThumbnailSize,ILC_COLOR32,nItems,nItems+100);
 	ListView_SetImageList(m_hListView,himl,LVSIL_NORMAL);
-	int nItems=ListView_GetItemCount(m_hListView);
 	for (int i=0; i<nItems; i++)
 	{
 		LVITEM lvItem;
@@ -143,9 +143,7 @@ void CALLBACK FindThumbnailAPC(ULONG_PTR dwParam)
 				if (SUCCEEDED(pShellFolder->GetUIObjectOf(NULL,1,(LPCITEMIDLIST *)&pridl,IID_IExtractImage,NULL,(void **)&pExtractImage)))
 				{
 					DWORD dwFlags=IEIFLAG_OFFLINE|IEIFLAG_QUALITY;
-					SIZE size;
-					size.cx=THUMBNAIL_ITEM_WIDTH;
-					size.cy=THUMBNAIL_ITEM_HEIGHT;
+					SIZE size={pShellBrowser->m_ThumbnailSize,pShellBrowser->m_ThumbnailSize};
 					TCHAR szImage[MAX_PATH];
 					DWORD dwPriority;
 					pExtractImage->GetLocation(szImage,MAX_PATH,&dwPriority,&size,32,&dwFlags);
@@ -188,11 +186,11 @@ int CShellBrowser::GetIconThumbnail(int iType,int iInternalIndex,HBITMAP hThumbn
 	HDC hdc=GetDC(m_hListView);
 	HDC hdcBacking=CreateCompatibleDC(hdc);
 	// Backing bitmap
-	HBITMAP hBackingBitmap=CreateCompatibleBitmap(hdc,THUMBNAIL_ITEM_WIDTH,THUMBNAIL_ITEM_HEIGHT);
+	HBITMAP hBackingBitmap=CreateCompatibleBitmap(hdc,m_ThumbnailSize,m_ThumbnailSize);
 	HBITMAP hBackingBitmapOld=(HBITMAP)SelectObject(hdcBacking,hBackingBitmap);
 	// Set the background of the new bitmap to be the same color as the	background in the listview
 	hbr=CreateSolidBrush(ListView_GetBkColor(m_hListView));
-	RECT rect={0,0,THUMBNAIL_ITEM_WIDTH,THUMBNAIL_ITEM_HEIGHT};
+	RECT rect={0,0,m_ThumbnailSize,m_ThumbnailSize};
 	FillRect(hdcBacking,&rect,hbr);
 	if (iType==THUMBNAIL_TYPE_ICON)
 		DrawIconThumbnailInternal(hdcBacking,iInternalIndex);
@@ -217,7 +215,7 @@ void CShellBrowser::DrawIconThumbnailInternal(HDC hdcBacking,int iInternalIndex)
 	HICON hIcon=ImageList_GetIcon(m_hListViewImageList,shfi.iIcon,ILD_NORMAL);
 	int iIconWidth,iIconHeight;
 	ImageList_GetIconSize(m_hListViewImageList,&iIconWidth,&iIconHeight);
-	DrawIconEx(hdcBacking,(THUMBNAIL_ITEM_WIDTH-iIconWidth)/2,(THUMBNAIL_ITEM_HEIGHT-iIconHeight)/2,hIcon,0,0,NULL,NULL,DI_NORMAL);
+	DrawIconEx(hdcBacking,(m_ThumbnailSize-iIconWidth)/2,(m_ThumbnailSize-iIconHeight)/2,hIcon,0,0,NULL,NULL,DI_NORMAL);
 	DestroyIcon(hIcon);
 }
 
@@ -228,8 +226,8 @@ void CShellBrowser::DrawThumbnailInternal(HDC hdcBacking,HBITMAP hThumbnailBitma
 	BITMAP bm;
 	GetObject(hThumbnailBitmap,sizeof(BITMAP),&bm);
 	// Now, draw the thumbnail bitmap (in its centered position) directly on top of the new bitmap
-	BitBlt(hdcBacking,(THUMBNAIL_ITEM_WIDTH-bm.bmWidth)/2,(THUMBNAIL_ITEM_HEIGHT-bm.bmHeight)/2,
-				 THUMBNAIL_ITEM_WIDTH,THUMBNAIL_ITEM_HEIGHT,hdcThumbnail,0,0,SRCCOPY);
+	BitBlt(hdcBacking,(m_ThumbnailSize-bm.bmWidth)/2,(m_ThumbnailSize-bm.bmHeight)/2,m_ThumbnailSize,m_ThumbnailSize,hdcThumbnail,0,0,SRCCOPY);
 	SelectObject(hdcThumbnail,hThumbnailBitmapOld);
 	DeleteDC(hdcThumbnail);
 }
+

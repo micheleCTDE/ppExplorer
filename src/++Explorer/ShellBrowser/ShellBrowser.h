@@ -24,12 +24,7 @@
 #define WINDOWS_VISTA_MAJORVERSION	6
 #define WINDOWS_XP_MAJORVERSION		5
 
-#define THUMBNAIL_ITEM_WIDTH				120
-#define THUMBNAIL_ITEM_HEIGHT				120
-#define THUMBNAIL_ITEM_HORIZONTAL_SPACING	20
-#define THUMBNAIL_ITEM_VERTICAL_SPACING		20
-
-#define THUMBNAIL_TYPE_ICON			0
+#define THUMBNAIL_TYPE_ICON				0
 #define THUMBNAIL_TYPE_EXTRACTED	1
 
 /* {CCBA1097-DF3D-4d4f-AD2D-41EF5D79AEA6} */
@@ -52,6 +47,7 @@ struct InitialSettings_t
 {
 	UINT	SortMode;
 	UINT	ViewMode;
+	UINT  ThumbnailSize;
 	bool	bSortAscending;
 	bool	bApplyFilter;
 	bool	bFilterCaseSensitive;
@@ -266,6 +262,7 @@ public:
 	inline LPITEMIDLIST	QueryCurrentDirectoryIdl(void);
 	inline void	DragStopped(void);
 	inline UINT	QueryCurrentDirectory(int BufferSize,TCHAR *Buffer);
+	inline void RefreshThumbnails();
 
 
 	// --- Public members ---
@@ -276,6 +273,7 @@ public:
 	int	 m_NumFoldersSelected;
 	int	 m_ViewMode;
 	int	 m_iUniqueFolderIndex;
+	int  m_ThumbnailSize;
 	bool m_bSortAscending;
 	bool m_bVirtualFolder;
 	bool m_bFilterCaseSensitive;
@@ -371,12 +369,12 @@ private:
 	HIMAGELIST	m_hListViewImageList;
 
 	// Stores a WIN32_FIND_DATA structure for each file. Only valid for 'real' files
-	WIN32_FIND_DATA *	m_pwfdFiles;
+	WIN32_FIND_DATA *m_pwfdFiles;
 
 	// Stores various extra information on files, suchas display name
-	CItemObject *		m_pExtraItemInfo;
+	CItemObject *m_pExtraItemInfo;
 
-	HANDLE				m_hThread;
+	HANDLE			m_hThread;
 
 	LPITEMIDLIST	m_pidlDirectory;
 	HANDLE			m_hIconEvent;
@@ -472,6 +470,12 @@ inline void CShellBrowser::InitializeItemMap(int iStart,int iEnd)
 {
 	memset(&m_pItemMap[iStart],0,(iEnd-iStart+1)*sizeof(m_pItemMap[0]));
 	m_iCachedPosition=0;
+}
+
+inline void CShellBrowser::RefreshThumbnails()
+{
+	RemoveThumbnailsView();
+	SetupThumbnailsView();
 }
 
 #endif

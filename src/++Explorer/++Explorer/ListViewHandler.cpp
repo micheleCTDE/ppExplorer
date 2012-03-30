@@ -132,9 +132,7 @@ LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,W
 
 		case WM_MOUSEWHEEL:
 			if (OnMouseWheel(MOUSEWHEEL_SOURCE_LISTVIEW,wParam,lParam))
-			{
 				return 0;
-			}
 		break;
 
 		case WM_NOTIFY:

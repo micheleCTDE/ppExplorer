@@ -227,13 +227,10 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 	TCHAR	szItemKey[128];
 	LPITEMIDLIST	pidlDirectory=NULL;
 	DWORD	Disposition;
-	LONG	ReturnValue;
 
 	// First, delete all current tab keys
 	SHDeleteKey(HKEY_CURRENT_USER,REG_TABS_KEY);
-
-	ReturnValue=RegCreateKeyEx(HKEY_CURRENT_USER,REG_TABS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,&Disposition);
-	if (ReturnValue==ERROR_SUCCESS)
+	if (RegCreateKeyEx(HKEY_CURRENT_USER,REG_TABS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,&Disposition)==ERROR_SUCCESS)
 	{
 		int iNumTabs=TabCtrl_GetItemCount(m_hTabCtrl);
 		tcItem.mask=TCIF_PARAM;
@@ -241,20 +238,16 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 		for (int i=0; i<iNumTabs; i++)
 		{
 			TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
-
 			StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%d"),i);
-			ReturnValue=RegCreateKeyEx(hKey,szItemKey,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hTabKey,&Disposition);
-
-			if (ReturnValue==ERROR_SUCCESS)
+			if (RegCreateKeyEx(hKey,szItemKey,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hTabKey,&Disposition)==ERROR_SUCCESS)
 			{
 				pidlDirectory=m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
 				RegSetValueEx(hTabKey,_T("Directory"),0,REG_BINARY,(LPBYTE)pidlDirectory,ILGetSize(pidlDirectory));
 				CoTaskMemFree((LPVOID)pidlDirectory);
 
+				NRegistrySettings::SaveDword(hTabKey,_T("ThumbnailSize"),m_pShellBrowser[(int)tcItem.lParam]->m_ThumbnailSize);
 				NRegistrySettings::SaveDword(hTabKey,_T("ViewMode"),m_pShellBrowser[(int)tcItem.lParam]->m_ViewMode);
-
-				int SortMode=m_pShellBrowser[(int)tcItem.lParam]->m_SortMode;
-				NRegistrySettings::SaveDword(hTabKey,_T("SortMode"),SortMode);
+				NRegistrySettings::SaveDword(hTabKey,_T("SortMode"),m_pShellBrowser[(int)tcItem.lParam]->m_SortMode);
 				NRegistrySettings::SaveDword(hTabKey,_T("SortAscending"),m_pShellBrowser[(int)tcItem.lParam]->m_bSortAscending);
 				NRegistrySettings::SaveBool(hTabKey,_T("ApplyFilter"),m_pShellBrowser[(int)tcItem.lParam]->m_bApplyFilter);
 				NRegistrySettings::SaveDword(hTabKey,_T("FilterCaseSensitive"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterCaseSensitive);
@@ -299,6 +292,7 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 				RegQueryValueEx(hTabKey,_T("Directory"),0,&Type,(LPBYTE)pidlDirectory,&cbData);
 
 				InitialSettings_t	Settings;
+				NRegistrySettings::ReadDword(hTabKey,_T("ThumbnailSize"),(LPDWORD)&Settings.ThumbnailSize);
 				NRegistrySettings::ReadDword(hTabKey,_T("ViewMode"),(LPDWORD)&Settings.ViewMode);
 				NRegistrySettings::ReadDword(hTabKey,_T("SortMode"),(LPDWORD)&Settings.SortMode);
 				Settings.bSortAscending=NRegistrySettings::ReadBool(hTabKey,_T("SortAscending"));

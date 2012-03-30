@@ -62,6 +62,7 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 	m_pHistoryManager=new CHistoryManager();
 
 	m_SortMode=pSettings->SortMode;
+	m_ThumbnailSize=pSettings->ThumbnailSize;
 	m_ViewMode=pSettings->ViewMode;
 	m_bSortAscending=pSettings->bSortAscending;
 	m_bApplyFilter=pSettings->bApplyFilter;
@@ -70,7 +71,7 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 	m_bFilterUseStarPattern=pSettings->bFilterUseStarPattern;
 	StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),pSettings->szFilterPattern);
 	
-	/* Internal state. */
+	// Internal state
 	m_bFolderVisited=FALSE;
 	m_bColumnsPlaced=false;
 	m_bOverFolder=FALSE;
@@ -196,10 +197,6 @@ void CShellBrowser::SetCurrentViewModeInternal(DWORD ViewMode)
 
 		case VM_DETAILS:
 			{
-				IImageList *pImageList;
-				SHGetImageList(SHIL_LARGE,IID_IImageList,(void **)&pImageList);
-				ListView_SetImageList(m_hListView,(HIMAGELIST)pImageList,LVSIL_NORMAL);
-				pImageList->Release();
 				dwStyle=LV_VIEW_DETAILS;
 				if (!m_bColumnsPlaced)
 				{
@@ -991,7 +988,7 @@ void CShellBrowser::ResetFolderMemoryAllocations(void)
 		HIMAGELIST himlOld=ListView_GetImageList(m_hListView,LVSIL_NORMAL);
 		int nItems=ListView_GetItemCount(m_hListView);
 		// Create and set the new imagelist
-		HIMAGELIST himl=ImageList_Create(THUMBNAIL_ITEM_WIDTH,THUMBNAIL_ITEM_HEIGHT,ILC_COLOR32,nItems,nItems+100);
+		HIMAGELIST himl=ImageList_Create(m_ThumbnailSize,m_ThumbnailSize,ILC_COLOR32,nItems,nItems+100);
 		ListView_SetImageList(m_hListView,himl,LVSIL_NORMAL);
 		ImageList_Destroy(himlOld);
 		LeaveCriticalSection(&g_csThumbnails);

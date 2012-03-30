@@ -176,6 +176,8 @@ int Explorerplusplus::LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom)
 						Settings.bSortAscending=(lstrcmp(szStrValue,_T("1"))==0);
 					else if (lstrcmp(szStrName,_T("SortMode"))==0)
 						Settings.SortMode=_wtoi(szStrValue);
+					else if (lstrcmp(szStrName,_T("ThumbnailSize"))==0)
+						Settings.ThumbnailSize=_wtoi(szStrValue);					
 					else if (lstrcmp(szStrName,_T("ViewMode"))==0)
 						Settings.ViewMode=_wtoi(szStrValue);					
 
@@ -256,6 +258,7 @@ void Explorerplusplus::SaveTabSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSX
 		NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,_T("FilterUseStarPattern"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseStarPattern);
 		NXMLSettings::AddBoolAttribute(pXMLDom,pParentNode,_T("SortAscending"),m_pShellBrowser[(int)tcItem.lParam]->m_bSortAscending);
 		NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("SortMode"),m_pShellBrowser[(int)tcItem.lParam]->m_SortMode);
+		NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("ThumbnailSize"),m_pShellBrowser[(int)tcItem.lParam]->m_ThumbnailSize);
 		NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("ViewMode"),m_pShellBrowser[(int)tcItem.lParam]->m_ViewMode);
 
 		ColumnExport_t ce;

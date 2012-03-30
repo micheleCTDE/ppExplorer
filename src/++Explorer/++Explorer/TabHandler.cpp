@@ -82,6 +82,7 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 		pSettings=&is;
 		is.bSortAscending=TRUE;
 		is.SortMode=FSM_NAME;
+		is.ThumbnailSize=128;
 		is.ViewMode=VM_DETAILS;
 		is.bApplyFilter=false;
 		is.bFilterCaseSensitive=false;
@@ -568,9 +569,7 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 	m_zDeltaTotal+=zDelta;
 	DWORD dwCursorPos=GetMessagePos();
 	POINTS pts=MAKEPOINTS(dwCursorPos);
-	POINT pt;
-	pt.x=pts.x;
-	pt.y=pts.y;
+	POINT pt={pts.x,pts.y};
 	HWND hwnd=WindowFromPoint(pt);
 	BOOL bMessageHandled=FALSE;
 	/* Normally, mouse wheel messages will be sent to the window with focus. We want to be able to
@@ -578,7 +577,14 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 	and forward it to the window currently underneath the mouse. */
 	if (hwnd==m_hActiveListView)
 	{
-		if (wParam & MK_SHIFT)
+		if ((GetKeyState(VK_CONTROL) & 0x80) && (m_pActiveShellBrowser->m_ViewMode==VM_THUMBNAILS))
+		{
+			m_pActiveShellBrowser->m_ThumbnailSize+=16*zDelta/WHEEL_DELTA;
+			if (m_pActiveShellBrowser->m_ThumbnailSize<32)
+				m_pActiveShellBrowser->m_ThumbnailSize=32;
+			m_pActiveShellBrowser->RefreshThumbnails();
+		}
+		else if (GetKeyState(VK_SHIFT) & 0x80)
 		{
 			if (m_zDeltaTotal<0)
 			{
@@ -609,8 +615,8 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 	{
 		if (GetKeyState(VK_MENU) & 0x80)
 		{
-			m_pMyTreeView->SelectItemRelativePos(-zDelta/WHEEL_DELTA);
 			bMessageHandled=TRUE;
+			m_pMyTreeView->SelectItemRelativePos(-zDelta/WHEEL_DELTA);
 		}
 		else if (MousewheelSource!=MOUSEWHEEL_SOURCE_TREEVIEW)
 		{
