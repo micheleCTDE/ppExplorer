@@ -175,38 +175,6 @@ private:
 		Explorerplusplus *m_pContainer;
 	};
 
-	class CLoadSaveXML : public CLoadSave
-	{
-	public:
-
-		/* Loading functions. */
-		int		LoadPreviousTabs();
-		void	LoadDefaultColumns();
-		void	LoadApplicationToolbar();
-		void	LoadToolbarInformation();
-		void	LoadColorRules();
-		void	LoadState();
-
-		/* Saving functions. */
-		void	SaveBookmarks();
-		void	SaveTabs();
-		void	SaveDefaultColumns();
-		void	SaveApplicationToolbar();
-		void	SaveToolbarInformation();
-		void	SaveColorRules();
-		void	SaveState();
-
-	private:
-
-		Explorerplusplus				*m_pContainer;
-
-		/* These are used for saving+loading. */
-		MSXML2::IXMLDOMDocument	*m_pXMLDom;
-
-		/* Used exclusively for saving. */
-		MSXML2::IXMLDOMElement	*m_pRoot;
-	};
-
 	class CBookmarkToolbarDrop : public IDropTarget
 	{
 	public:
@@ -617,25 +585,6 @@ private:
 
 	/* Filtering. */
 	void					ToggleFilterStatus(void);
-
-	/* XML Settings. */
-	int						LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
-	void					SaveTabSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
-	int						LoadColumnFromXML(MSXML2::IXMLDOMNode *pNode,std::list<Column_t> *pColumns);
-	void					SaveColumnToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pColumnsNode,std::list<Column_t> *pColumns,
-																TCHAR *szColumnSetName,TCHAR *szIndent);
-	void					SaveBookmarksToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
-	void					SaveBookmarksToXMLInternal(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pe,Bookmark_t *pBookmark);
-	void					LoadDefaultColumnsFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
-	void					SaveDefaultColumnsToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
-	void					LoadApplicationToolbarFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
-	void					SaveApplicationToolbarToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
-	void					LoadColorRulesFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
-	void					SaveColorRulesToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
-	void					LoadToolbarInformationFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
-	void					SaveToolbarInformationToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
-	void					LoadStateFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
-	void					SaveStateToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
 
 	/* Miscellaneous. */
 	void					OnShowOptions(void);
