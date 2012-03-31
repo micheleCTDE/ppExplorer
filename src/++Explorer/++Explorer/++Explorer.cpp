@@ -43,7 +43,6 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	m_bSelectingTreeViewDirectory=false;
 	m_bTreeViewRightClick	=FALSE;
 	m_bTabBeenDragged			=FALSE;
-	m_bSavePreferencesToXMLFile=false;
 	m_bListViewRenaming		=FALSE;
 	m_bTreeViewRenaming		=FALSE;
 	m_bDragging						=FALSE;

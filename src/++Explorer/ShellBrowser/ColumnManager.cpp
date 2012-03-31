@@ -66,9 +66,7 @@ void CShellBrowser::EmptyColumnQueue(void)
 BOOL CShellBrowser::RemoveFromColumnQueue(int *iItem)
 {
 	BOOL bQueueNotEmpty;
-
 	EnterCriticalSection(&m_column_cs);
-
 	if (m_pColumnInfoList.empty())
 	{
 		SetEvent(m_hColumnQueueEvent);
@@ -81,9 +79,7 @@ BOOL CShellBrowser::RemoveFromColumnQueue(int *iItem)
 		m_pColumnInfoList.erase(m_pColumnInfoList.begin());
 		bQueueNotEmpty=TRUE;
 	}
-
 	LeaveCriticalSection(&m_column_cs);
-
 	return bQueueNotEmpty;
 }
 
@@ -143,78 +139,54 @@ void CShellBrowser::EmptyFolderQueue(void)
 BOOL CShellBrowser::RemoveFromFolderQueue(int *iItem)
 {
 	BOOL bQueueNotEmpty;
-
 	EnterCriticalSection(&m_folder_cs);
-
 	SetEvent(m_hFolderQueueEvent);
-
 	if (m_pFolderInfoList.empty()==TRUE)
-	{
 		bQueueNotEmpty=FALSE;
-	}
 	else
 	{
-		std::list<int>::iterator itr;
-
-		itr=m_pFolderInfoList.end();
-
+		std::list<int>::iterator itr=m_pFolderInfoList.end();
 		itr--;
-
 		*iItem=*itr;
-
 		ResetEvent(m_hFolderQueueEvent);
-
 		m_pFolderInfoList.erase(itr);
-
 		bQueueNotEmpty=TRUE;
 	}
-
 	LeaveCriticalSection(&m_folder_cs);
-
 	return bQueueNotEmpty;
 }
 
 int CShellBrowser::SetNameColumnData(HWND hListView,int iItem,int iColumn)
 {
-	LVITEM	File;
-	BOOL	bItem;
-
+	LVITEM File;
 	File.mask=LVIF_PARAM;
 	File.iSubItem=0;
 	File.iItem=iItem;
-	bItem=ListView_GetItem(hListView,&File);
-
-	if (bItem)
+	if (ListView_GetItem(hListView,&File))
 	{
-		ListView_SetItemText(hListView,iItem,iColumn,
-			m_pExtraItemInfo[File.lParam].szDisplayName);
+		ListView_SetItemText(hListView,iItem,iColumn,m_pExtraItemInfo[File.lParam].szDisplayName);
 	}
-
 	return m_nTotalItems;
 }
 
 int CShellBrowser::SetSizeColumnData(HWND hListView,int iItem,int iColumn)
 {
 	LVITEM lvItem;
-	TCHAR	lpszFileSize[32];
-	ULARGE_INTEGER lFileSize;
-
 	lvItem.mask=LVIF_PARAM;
 	lvItem.iSubItem=0;
 	lvItem.iItem=iItem;
-	BOOL bItem=ListView_GetItem(hListView,&lvItem);
-
-	if (bItem)
+	if (ListView_GetItem(hListView,&lvItem))
 	{
 		if (!(m_pwfdFiles[(int)lvItem.lParam].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
 		{
+			ULARGE_INTEGER lFileSize;
 			lFileSize.LowPart=m_pwfdFiles[(int)lvItem.lParam].nFileSizeLow;
 			lFileSize.HighPart=m_pwfdFiles[(int)lvItem.lParam].nFileSizeHigh;
+			TCHAR	lpszFileSize[32];
 			FormatSizeString(lFileSize,lpszFileSize,SIZEOF_ARRAY(lpszFileSize));
 			ListView_SetItemText(hListView,iItem,iColumn,lpszFileSize);
 		}
 	}
-
 	return m_nTotalItems;
 }
 
@@ -222,14 +194,9 @@ int CShellBrowser::SetTypeColumnData(HWND hListView,int iItem,int iColumn)
 {
 	SHFILEINFO shfi;
 	TCHAR FullFileName[MAX_PATH];
-
 	QueryFullItemName(iItem,FullFileName);
-
-	SHGetFileInfo(FullFileName,0,
-	&shfi,sizeof(SHFILEINFO),SHGFI_TYPENAME);
-
+	SHGetFileInfo(FullFileName,0,&shfi,sizeof(SHFILEINFO),SHGFI_TYPENAME);
 	ListView_SetItemText(m_hListView,iItem,iColumn,shfi.szTypeName);
-
 	return m_nTotalItems;
 }
 

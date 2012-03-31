@@ -91,7 +91,6 @@
 #define IDC_BOOKMARK_SEPARATOR          1172
 #define IDC_STATIC_LOCATION             1173
 #define IDC_ORGANIZE_FOLDERS            1175
-#define IDC_OPTION_XML                  1176
 #define IDC_BFP_NAME                    1177
 #define IDC_BOOKMARK_TOOLBAR            1180
 #define IDC_BP_SHOWONTOOLBAR            1181

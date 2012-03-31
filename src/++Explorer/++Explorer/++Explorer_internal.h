@@ -11,9 +11,6 @@ namespace NExplorerplusplus
 {
 	const TCHAR WINDOW_NAME[]=_T("++Explorer");
 	const TCHAR CLASS_NAME[]=_T("++Explorer");
-
-	// The name of the XML file that preferences are saved to/loaded from
-	const TCHAR XML_FILENAME[]=_T("config.xml");
 }
 
 extern HINSTANCE g_hLanguageModule;
@@ -184,9 +181,7 @@ extern CRITICAL_SECTION g_csDirMonCallback;
 extern HWND g_hwndOptions;
 
 
-bool TestXMLConfigFileExistance(void);
 bool LoadWindowPositionFromRegistry(WINDOWPLACEMENT *pwndpl);
-bool LoadWindowPositionFromXML(WINDOWPLACEMENT *pwndpl);
 
 LRESULT CALLBACK TreeViewHolderProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);
 LRESULT CALLBACK BookmarksToolbarSubclassStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData);

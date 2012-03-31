@@ -179,12 +179,7 @@ private:
 	{
 	public:
 
-		CLoadSaveXML(Explorerplusplus *pContainer,BOOL bLoad);
-		~CLoadSaveXML();
-
 		/* Loading functions. */
-		void	LoadGenericSettings();
-		void	LoadBookmarks();
 		int		LoadPreviousTabs();
 		void	LoadDefaultColumns();
 		void	LoadApplicationToolbar();
@@ -193,7 +188,6 @@ private:
 		void	LoadState();
 
 		/* Saving functions. */
-		void	SaveGenericSettings();
 		void	SaveBookmarks();
 		void	SaveTabs();
 		void	SaveDefaultColumns();
@@ -204,12 +198,7 @@ private:
 
 	private:
 
-		void	InitializeLoadEnvironment();
-		void	InitializeSaveEnvironment();
-		void	ReleaseSaveEnvironment();
-
 		Explorerplusplus				*m_pContainer;
-		BOOL					m_bLoad;
 
 		/* These are used for saving+loading. */
 		MSXML2::IXMLDOMDocument	*m_pXMLDom;
@@ -278,7 +267,6 @@ private:
 	};
 
 	// Friend classes
-	friend CLoadSaveXML;
 	friend class CBookmarkToolbarDrop;
 	friend class CApplicationToolbarDrop;
 	friend class CDrivesToolbar;
@@ -631,20 +619,15 @@ private:
 	void					ToggleFilterStatus(void);
 
 	/* XML Settings. */
-	void					LoadGenericSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
-	void					SaveGenericSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
 	int						LoadTabSettingsFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
 	void					SaveTabSettingsToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
 	int						LoadColumnFromXML(MSXML2::IXMLDOMNode *pNode,std::list<Column_t> *pColumns);
 	void					SaveColumnToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pColumnsNode,std::list<Column_t> *pColumns,
 																TCHAR *szColumnSetName,TCHAR *szIndent);
-	void					LoadBookmarksFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
-	void					LoadBookmarksFromXMLInternal(MSXML2::IXMLDOMNode *pNode,void *pParentFolder);
 	void					SaveBookmarksToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
 	void					SaveBookmarksToXMLInternal(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pe,Bookmark_t *pBookmark);
 	void					LoadDefaultColumnsFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
 	void					SaveDefaultColumnsToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
-	void					SaveWindowPositionToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
 	void					LoadApplicationToolbarFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
 	void					SaveApplicationToolbarToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pRoot);
 	void					LoadColorRulesFromXML(MSXML2::IXMLDOMDocument *pXMLDom);
@@ -730,7 +713,6 @@ private:
 	bool m_bShowMainToolbar;
 	bool m_bShowFolders;
 	bool m_bSynchronizeTreeviewUNCPath;
-	bool m_bSavePreferencesToXMLFile;
 	BOOL m_bOneClickActivate;
 	UINT m_OneClickActivateHoverTime;
 	UINT m_DoubleClickTab;

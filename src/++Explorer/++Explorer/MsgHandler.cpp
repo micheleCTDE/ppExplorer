@@ -99,34 +99,9 @@ void Explorerplusplus::OnWindowCreate(void)
 	SetFocus(m_hActiveListView);
 }
 
-bool TestXMLConfigFileExistance(void)
-{
-	/* To ensure the configuration file is loaded from the same directory as the executable, determine the 
-	   fully qualified path of the executable, then save the configuration file in that directory. */
-	TCHAR szConfigFile[MAX_PATH];
-	GetCurrentProcessImageName(szConfigFile,SIZEOF_ARRAY(szConfigFile));
-	PathRemoveFileSpec(szConfigFile);
-	PathAppend(szConfigFile,NExplorerplusplus::XML_FILENAME);
-	HANDLE hConfigFile=CreateFile(szConfigFile,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
-	if (hConfigFile!=INVALID_HANDLE_VALUE)
-	{
-		CloseHandle(hConfigFile);
-		return true;
-	}
-
-	return false;
-}
-
 void Explorerplusplus::LoadAllSettings(CLoadSave **pLoadSave)
 {
-	if (TestXMLConfigFileExistance())
-	{
-		*pLoadSave=new CLoadSaveXML(this,TRUE);
-		m_bSavePreferencesToXMLFile=true;
-	}
-	else
-		*pLoadSave=new CLoadSaveRegistry(this);
-
+	*pLoadSave=new CLoadSaveRegistry(this);
 	(*pLoadSave)->LoadBookmarks();
 	(*pLoadSave)->LoadGenericSettings();
 	(*pLoadSave)->LoadDefaultColumns();
@@ -1086,11 +1061,7 @@ void Explorerplusplus::NavigateToTreeRoot(void)
 
 void Explorerplusplus::SaveAllSettings(void)
 {
-	CLoadSave *pLoadSave;
-	if (m_bSavePreferencesToXMLFile)
-		pLoadSave=new CLoadSaveXML(this,FALSE);
-	else
-		pLoadSave=new CLoadSaveRegistry(this);
+	CLoadSave *pLoadSave=new CLoadSaveRegistry(this);
 	pLoadSave->SaveGenericSettings();
 	pLoadSave->SaveTabs();
 	pLoadSave->SaveDefaultColumns();

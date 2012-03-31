@@ -122,9 +122,6 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 					nIDButton=IDC_OPTION_REPLACEEXPLORER_FILESYSTEM;
 				CheckDlgButton(hDlg,nIDButton,BST_CHECKED);
 
-				if (m_bSavePreferencesToXMLFile)
-					CheckDlgButton(hDlg,IDC_OPTION_XML,BST_CHECKED);
-
 				HWND hCBDoubleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_TAB);
 				HWND hCBMiddleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_TAB);
 				HWND hCBDoubleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_BAR);
@@ -173,7 +170,6 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 				{
 					case IDC_OPTION_REPLACEEXPLORER_NONE:
 					case IDC_OPTION_REPLACEEXPLORER_FILESYSTEM:
-					case IDC_OPTION_XML:
 					case IDC_TABS_COMBO_DOUBLECLICK_TAB:
 					case IDC_TABS_COMBO_MIDDLECLICK_TAB:
 					case IDC_TABS_COMBO_DOUBLECLICK_BAR:
@@ -206,9 +202,6 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 							else
 								SetAsDefaultFileManagerFileSystem();
 						}
-
-						m_bSavePreferencesToXMLFile=GetDlgButtonStatus(hDlg,IDC_OPTION_XML);
-
 						HWND hCBDoubleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_TAB);
 						HWND hCBMiddleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_TAB);
 						HWND hCBDoubleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_BAR);
@@ -220,7 +213,8 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 						iSel=(int)SendMessage(hCBDoubleClickBar,CB_GETCURSEL,0,0);
 						m_DoubleClickBar=(UINT)SendMessage(hCBDoubleClickBar,CB_GETITEMDATA,iSel,0);
 						iSel=(int)SendMessage(hCBMiddleClickBar,CB_GETCURSEL,0,0);
-						m_MiddleClickBar=(UINT)SendMessage(hCBMiddleClickBar,CB_GETITEMDATA,iSel,0);						SaveAllSettings();
+						m_MiddleClickBar=(UINT)SendMessage(hCBMiddleClickBar,CB_GETITEMDATA,iSel,0);
+						SaveAllSettings();
 					}
 					break;
 			}

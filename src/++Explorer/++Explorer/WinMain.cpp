@@ -130,12 +130,7 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 	}
 
 	WINDOWPLACEMENT	wndpl;
-	bool bWindowPosLoaded=false;
-	if (TestXMLConfigFileExistance())
-		bWindowPosLoaded=LoadWindowPositionFromXML(&wndpl);
-	else
-		bWindowPosLoaded=LoadWindowPositionFromRegistry(&wndpl);
-	if (!bWindowPosLoaded)
+	if (!LoadWindowPositionFromRegistry(&wndpl))
 	{
 		wndpl.showCmd=nCmdShow;
 		wndpl.flags=0;

@@ -49,9 +49,6 @@ BEGIN
                     "Button",BS_AUTORADIOBUTTON | WS_GROUP,13,15,87,10
     CONTROL         "Replace &Explorer for filesystem folders",IDC_OPTION_REPLACEEXPLORER_FILESYSTEM,
                     "Button",BS_AUTORADIOBUTTON | WS_TABSTOP,13,29,139,10
-    GROUPBOX        "General settings",IDC_STATIC,6,46,220,23
-    CONTROL         "Run in &portable mode (save preferences to XML file)",IDC_OPTION_XML,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,13,56,182,10
     GROUPBOX        "Tab bar actions",IDC_STATIC,6,70,220,72
     LTEXT           "&Double click on tab name",IDC_STATIC,13,83,84,10
     COMBOBOX        IDC_TABS_COMBO_DOUBLECLICK_TAB,99,81,122,12,CBS_DROPDOWN | WS_VSCROLL | WS_TABSTOP
