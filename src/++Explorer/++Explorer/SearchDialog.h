@@ -83,9 +83,6 @@ protected:
 	// CDialogSettings members
 	void SaveExtraRegistrySettings(HKEY hKey);
 	void LoadExtraRegistrySettings(HKEY hKey);
-	void SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode);
-	void DecodeExtraXMLSettings(TCHAR *szStrName,TCHAR *szStrValue);
-	void LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode);
 
 private:
 

@@ -436,17 +436,3 @@ void CSplitFileDialog::LoadExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::ReadString(hKey,REG_SPLITFILE_SIZE,m_strSplitSize);
 	NRegistrySettings::ReadString(hKey,REG_SPLITFILE_SIZEGROUP,m_strSplitGroup);
 }
-
-void CSplitFileDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
-{
-	NXMLSettings::AddAttribute(pXMLDom,pParentNode,REG_SPLITFILE_SIZE,m_strSplitSize.c_str());
-	NXMLSettings::AddAttribute(pXMLDom,pParentNode,REG_SPLITFILE_SIZEGROUP,m_strSplitGroup.c_str());
-}
-
-void CSplitFileDialog::DecodeExtraXMLSettings(TCHAR *szStrName,TCHAR *szStrValue)
-{
-	if (lstrcmpi(szStrName,REG_SPLITFILE_SIZE)==0)
-		m_strSplitSize=_bstr_t(szStrValue);
-	else if (lstrcmpi(szStrName,REG_SPLITFILE_SIZEGROUP)==0)
-		m_strSplitGroup=_bstr_t(szStrValue);
-}

@@ -214,8 +214,3 @@ void AdvComboBox::Load(HKEY hKey,const TCHAR *szKeyName,const TCHAR *szEntryName
 		RegCloseKey(hTempKey);
 	}
 }
-
-void AdvComboBox::SaveToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode,TCHAR *szKeyName,TCHAR *szEntryName)
-{
-	NXMLSettings::AddStringListToNode(pXMLDom,pParentNode,szKeyName,szEntryName,m_History);
-}

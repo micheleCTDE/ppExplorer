@@ -191,22 +191,3 @@ void CFilterDialog::LoadExtraRegistrySettings(HKEY hKey)
 {
 	m_ACBPattern.Load(hKey,REG_FILTER_PATTERN_KEY,REG_FILTER_PATTERN_ENTRY);
 }
-
-void CFilterDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
-{
-	m_ACBPattern.SaveToXML(pXMLDom,pParentNode,REG_FILTER_PATTERN_KEY,REG_FILTER_PATTERN_ENTRY);
-}
-
-void CFilterDialog::DecodeExtraXMLSettings(TCHAR *szStrName,TCHAR *szStrValue)
-{
-	if (CheckWildcardMatch(REG_FILTER_PATTERN,szStrName,true,false))
-		m_ACBPattern.AddItemOnlyToHistory(szStrValue);
-}
-
-void CFilterDialog::LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode)
-{
-	TCHAR *bNodeName;
-	pNode->get_nodeName(&bNodeName);
-	if (lstrcmpi(bNodeName,REG_FILTER_PATTERN_KEY)==0)
-		DecodeNodeAttributes(pNode);
-}

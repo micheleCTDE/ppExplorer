@@ -16,19 +16,10 @@ public:
 	void			SaveRegistrySettings(HKEY hParentKey);
 	void			LoadRegistrySettings(HKEY hParentKey);
 
-	void			SaveXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pe);
-	void			LoadXMLSettings(MSXML2::IXMLDOMNode *pDialogNode);
-
 protected:
 
 	virtual void	SaveExtraRegistrySettings(HKEY hKey);
 	virtual void	LoadExtraRegistrySettings(HKEY hKey);
-
-	virtual void	SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode);
-	virtual void	DecodeXMLSettings(TCHAR *szStrName,TCHAR *szStrValue);
-	virtual void	DecodeExtraXMLSettings(TCHAR *szStrName,TCHAR *szStrValue);
-	virtual void	LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode);
-	virtual void	DecodeNodeAttributes(MSXML2::IXMLDOMNode *pNode);
 
 	void			SaveDialogPosition(HWND hDlg);
 	void			RestoreDialogPosition(HWND hDlg,bool bRestoreSize);

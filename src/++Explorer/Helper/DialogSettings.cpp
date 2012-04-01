@@ -48,120 +48,12 @@ void CDialogSettings::LoadRegistrySettings(HKEY hParentKey)
 	}
 }
 
-void CDialogSettings::SaveXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pe)
-{
-	if (!m_bStateSaved)
-		return;
-
-	MSXML2::IXMLDOMElement *pParentNode;
-	NXMLSettings::AddWhiteSpaceToNode(pXMLDom,_T("\n\t\t"),pe);
-	NXMLSettings::CreateElementNode(pXMLDom,&pParentNode,pe,_T("DialogState"),m_szSettingsKey);
-	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("PosX"),m_ptDialog.x);
-	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("PosY"),m_ptDialog.y);
-	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("Width"),m_iWidth);
-	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("Height"),m_iHeight);
-	SaveExtraXMLSettings(pXMLDom,pParentNode);
-}
-
-void CDialogSettings::LoadXMLSettings(MSXML2::IXMLDOMNode *pDialogNode)
-{
-	// Load all attribute values
-	DecodeNodeAttributes(pDialogNode);
-
-	// Load children subnodes
-	MSXML2::IXMLDOMNodeList *pChildrenNodes=NULL;
-	pDialogNode->get_childNodes(&pChildrenNodes);
-	if (pChildrenNodes)
-	{
-		long lChildrenNum;
-		pChildrenNodes->get_length(&lChildrenNum);
-		for (int i=0; i<lChildrenNum; i++)
-		{
-			MSXML2::IXMLDOMNode *pNode;
-			pChildrenNodes->get_item(i,&pNode);
-			if (pNode)
-			{
-				LoadChildrenXMLSettings(pNode);
-				ReleasePointer<MSXML2::IXMLDOMNode>(pNode);
-			}
-		}
-		ReleasePointer<MSXML2::IXMLDOMNodeList>(pChildrenNodes);
-	}
-	//Load completed
-	m_bStateSaved=TRUE;
-}
-
-/* No extra values are saved or loaded by default.
-Derived class should override these to save any
-dialog specific values they need. */
 void CDialogSettings::SaveExtraRegistrySettings(HKEY hKey)
 {
 }
 
 void CDialogSettings::LoadExtraRegistrySettings(HKEY hKey)
 {
-}
-
-void CDialogSettings::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
-{
-}
-
-void CDialogSettings::DecodeXMLSettings(TCHAR *szStrName,TCHAR *szStrValue)
-{
-	bool bHandled=false;
-	if (lstrcmpi(szStrName,_T("PosX"))==0)
-	{
-		m_ptDialog.x=_wtoi(szStrValue);
-		bHandled=true;
-	}
-	else if (lstrcmpi(szStrName,_T("PosY"))==0)
-	{
-		m_ptDialog.y=_wtoi(szStrValue);
-		bHandled=true;
-	}
-	else if (lstrcmpi(szStrName,_T("Width"))==0)
-	{
-		m_iWidth=_wtoi(szStrValue);
-		bHandled=true;
-	}
-	else if (lstrcmpi(szStrName,_T("Height"))==0)
-	{
-		m_iHeight=_wtoi(szStrValue);
-		bHandled=true;
-	}
-
-	if (!bHandled)
-		DecodeExtraXMLSettings(szStrName,szStrValue);
-}
-
-void CDialogSettings::DecodeExtraXMLSettings(TCHAR *szStrName,TCHAR *szStrValue)
-{
-}
-
-void CDialogSettings::LoadChildrenXMLSettings(MSXML2::IXMLDOMNode *pNode)
-{
-}
-
-void CDialogSettings::DecodeNodeAttributes(MSXML2::IXMLDOMNode *pNode)
-{
-	MSXML2::IXMLDOMNamedNodeMap	*am;
-	pNode->get_attributes(&am);
-	if (am)
-	{
-		long lAttribNum;
-		am->get_length(&lAttribNum);
-		for (int i=0; i<lAttribNum; i++)
-		{
-			TCHAR *szStrName, *szStrValue;
-			MSXML2::IXMLDOMNode *pAttribNode;
-			am->get_item(i,&pAttribNode);
-			pAttribNode->get_nodeName(&szStrName);
-			pAttribNode->get_text(&szStrValue);
-			DecodeXMLSettings(szStrName,szStrValue);
-			ReleasePointer<MSXML2::IXMLDOMNode>(pAttribNode);
-		}
-		ReleasePointer<MSXML2::IXMLDOMNamedNodeMap>(am);
-	}
 }
 
 void CDialogSettings::SaveDialogPosition(HWND hDlg)

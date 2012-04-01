@@ -170,14 +170,3 @@ void CDestroyFilesDialog::LoadExtraRegistrySettings(HKEY hKey)
 {
 	NRegistrySettings::ReadDword(hKey,_T("OverwriteMethod"),(LPDWORD)(&m_uOverwriteMethod));
 }
-
-void CDestroyFilesDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
-{
-	NXMLSettings::AddIntAttribute(pXMLDom,pParentNode,_T("OverwriteMethod"),m_uOverwriteMethod);
-}
-
-void CDestroyFilesDialog::DecodeExtraXMLSettings(TCHAR *szStrName,TCHAR *szStrValue)
-{
-	if (lstrcmpi(szStrName,_T("OverwriteMethod"))==0)
-		m_uOverwriteMethod=(_wtoi(szStrValue));
-}
