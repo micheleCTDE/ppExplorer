@@ -15,7 +15,7 @@ class CCustomMenu
 public:
 
 	CCustomMenu(HWND hwnd,HMENU hMenu,HIMAGELIST himl);
-	~CCustomMenu(void);
+	~CCustomMenu();
 
 	void	OnInitMenu(WPARAM wParam);
 	BOOL	OnMeasureItem(WPARAM wParam,LPARAM lParam);

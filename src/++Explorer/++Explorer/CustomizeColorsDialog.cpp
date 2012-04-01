@@ -220,7 +220,7 @@ void CCustomizeColorsDialog::OnDelete()
 	int iSelected=ListView_GetNextItem(hListView,-1,LVNI_SELECTED);
 	if (iSelected!=-1)
 	{
-		int iRes=MessageBox(m_hDlg,_T("Are you sure you want to delete this color rule?"),NExplorerplusplus::WINDOW_NAME,MB_YESNO|MB_ICONINFORMATION|MB_DEFBUTTON2);
+		int iRes=MessageBox(m_hDlg,_T("Are you sure you want to delete this color rule?"),PPE_PROGRAM_NAME,MB_YESNO|MB_ICONINFORMATION|MB_DEFBUTTON2);
 		if (iRes==IDYES)
 		{
 			int nItems=(int)(m_pColorRuleList->size());

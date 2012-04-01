@@ -139,7 +139,7 @@ void Explorerplusplus::ApplicationToolbarDeleteItem(int iItem)
 		TBBUTTON tbButton;
 		if (SendMessage(m_hApplicationToolbar,TB_GETBUTTON,iItem,(LPARAM)&tbButton))
 		{
-			if (MessageBox(m_hContainer,_T("Are you sure you want to delete this application button?"),NExplorerplusplus::WINDOW_NAME,
+			if (MessageBox(m_hContainer,_T("Are you sure you want to delete this application button?"),PPE_PROGRAM_NAME,
 										 MB_YESNO|MB_ICONINFORMATION|MB_DEFBUTTON2)==IDYES)
 			{
 				ApplicationButton_t	*pab=(ApplicationButton_t *)tbButton.dwData;

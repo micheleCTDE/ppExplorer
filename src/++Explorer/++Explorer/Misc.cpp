@@ -507,3 +507,4 @@ const std::list<Column_t>& Explorerplusplus::GetCurrentColumnsList() const
 		return m_RealFolderColumnList;
 }
 
+

@@ -107,10 +107,10 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 	wcex.hCursor		=LoadCursor(NULL,IDC_ARROW);
 	wcex.hbrBackground=(HBRUSH)NULL;
 	wcex.lpszMenuName	=NULL;
-	wcex.lpszClassName=NExplorerplusplus::CLASS_NAME;
+	wcex.lpszClassName=PPE_PROGRAM_NAME;
 	if (!RegisterClassEx(&wcex))
 	{
-		MessageBox(NULL,_T("Could not register class"),NExplorerplusplus::WINDOW_NAME,MB_OK|MB_ICONERROR);
+		MessageBox(NULL,_T("Could not register class"),PPE_PROGRAM_NAME,MB_OK|MB_ICONERROR);
 		FreeLibrary(hRichEditLib);
 		OleUninitialize();
 		return 0;
@@ -119,11 +119,11 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 	SetUnhandledExceptionFilter(MyUnhandledExceptionFilter);
 
 	// Create the main window
-	HWND hwnd=CreateWindow(NExplorerplusplus::CLASS_NAME,NExplorerplusplus::WINDOW_NAME,WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,
+	HWND hwnd=CreateWindow(PPE_PROGRAM_NAME,PPE_PROGRAM_NAME,WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,
 												 CW_USEDEFAULT,	CW_USEDEFAULT, NULL, NULL, hInstance, NULL);
 	if (!hwnd)
 	{
-		MessageBox(NULL,_T("Could not create main window."),NExplorerplusplus::WINDOW_NAME,MB_OK|MB_ICONERROR);
+		MessageBox(NULL,_T("Could not create main window."),PPE_PROGRAM_NAME,MB_OK|MB_ICONERROR);
 		FreeLibrary(hRichEditLib);
 		OleUninitialize();
 		return 0;

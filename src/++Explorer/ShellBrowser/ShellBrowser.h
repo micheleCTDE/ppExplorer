@@ -168,8 +168,8 @@ public:
 
 	/* IUnknown methods. */
 	HRESULT __stdcall	QueryInterface(REFIID iid,void **ppvObject);
-	ULONG __stdcall		AddRef(void);
-	ULONG __stdcall		Release(void);
+	ULONG __stdcall		AddRef();
+	ULONG __stdcall		Release();
 
 	/* Navigation. */
 	HRESULT	BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags);
@@ -178,7 +178,7 @@ public:
 	void				DragStarted(int iFirstItem,POINT *ptCursor);
 	HRESULT _stdcall	DragEnter(IDataObject *pDataObject,DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
 	HRESULT _stdcall	DragOver(DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
-	HRESULT _stdcall	DragLeave(void);
+	HRESULT _stdcall	DragLeave();
 	HRESULT _stdcall	Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect);
 
 	/* Get/Set current state. */
@@ -187,9 +187,9 @@ public:
 
 	/* Directory modification support. */
 	void				FilesModified(DWORD Action,TCHAR *FileName,int EventId,int iFolderIndex);
-	void				DirectoryAltered(void);
+	void				DirectoryAltered();
 	void				SetDirMonitorId(int iDirMonitorId);
-	int					GetDirMonitorId(void);
+	int					GetDirMonitorId();
 
 	/* Item information. */
 	LPWIN32_FIND_DATA	QueryFileFindData(int iItem);
@@ -216,17 +216,17 @@ public:
 	int					LocateFileItemIndex(const TCHAR *szFileName);
 	void				OnListViewGetDisplayInfo(LPARAM lParam);
 	void				AddToIconFinderQueue(LVITEM *plvItem);
-	void				EmptyIconFinderQueue(void);
+	void				EmptyIconFinderQueue();
 	void				AddToThumbnailFinderQueue(LPARAM lParam);
-	void				EmptyThumbnailsQueue(void);
-	bool				CanCreate(void);
+	void				EmptyThumbnailsQueue();
+	bool				CanCreate();
 
 	/* Column queueing. */
-	void				EmptyColumnQueue(void);
+	void				EmptyColumnQueue();
 	BOOL				RemoveFromColumnQueue(int *iItem);
 
 	/* Folder size queueing. */
-	void				EmptyFolderQueue(void);
+	void				EmptyFolderQueue();
 	BOOL				RemoveFromFolderQueue(int *iItem);
 
 	// Listview sorting
@@ -242,9 +242,9 @@ public:
 	void				OnDeviceChange(WPARAM wParam,LPARAM lParam);
 	void				QueryCurrentSortModes(std::list<int> *pSortModes);
 	void				QueueRename(LPCITEMIDLIST pidlItem);
-	void				RefreshAllIcons(void);
+	void				RefreshAllIcons();
 	void				SetGhostStatus(int iItem,bool bGhost);
-	void				SetTerminationStatus(void);
+	void				SetTerminationStatus();
 	void				SelectItems(const std::list<std::wstring> &PastedFileList);
 
 	// Device change support
@@ -254,8 +254,8 @@ public:
 	int  GetIconThumbnail(int iType,int iInternalIndex,HBITMAP hThumbnailBitmap);
 
 	// Inline public functions
-	inline LPITEMIDLIST	QueryCurrentDirectoryIdl(void);
-	inline void	DragStopped(void);
+	inline LPITEMIDLIST	QueryCurrentDirectoryIdl();
+	inline void	DragStopped();
 	inline UINT	QueryCurrentDirectory(int BufferSize,TCHAR *Buffer);
 	inline void RefreshThumbnails();
 
@@ -286,9 +286,9 @@ public:
 
 private:
 
-	int					GenerateUniqueItemId(void);
-	void				VerifySortMode(void);
-	void				AllocateInitialItemMemory(void);
+	int					GenerateUniqueItemId();
+	void				VerifySortMode();
+	void				AllocateInitialItemMemory();
 
 	/* Browsing support. */
 	int					BrowseVirtualFolder(TCHAR *szParsingName);
@@ -297,15 +297,15 @@ private:
 	void				InsertAwaitingItems();
 	HRESULT			AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition);
 	int					SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName);
-	void				ResetFolderMemoryAllocations(void);
+	void				ResetFolderMemoryAllocations();
 	void				SetCurrentViewModeInternal(DWORD ViewMode);
 	std::list<Column_t>* GetCurrentColumnsList();
 
 	/* Listview column support. */
-	void				PlaceColumns(void);
+	void				PlaceColumns();
 	void				SetColumnData(int ColumnId,int iItem,int iColumnIndex);
 	void				InsertColumn(int ColumnId,int iColumndIndex,int iWidth);
-	void				SetActiveColumnSet(void);
+	void				SetActiveColumnSet();
 
 	/* Listview columns-set column data. */
 	int					SetNameColumnData(HWND hListView,int iItem,int iColumn);
@@ -328,28 +328,28 @@ private:
 	int					DetermineItemSortedPosition(LPARAM lParam);
 
 	/* Filtering support. */
-	void				FilterItems(void);
+	void				FilterItems();
 	void				FilterItem(int iItem,int iItemInternal);
-	void				UnfilterAllItems(void);
+	void				UnfilterAllItems();
 
 	/* Thumbnails view. */
-	void				SetupThumbnailsView(void);
-	void				RemoveThumbnailsView(void);
+	void				SetupThumbnailsView();
+	void				RemoveThumbnailsView();
 	void				DrawIconThumbnailInternal(HDC hdcBacking,int iInternalIndex);
 	void				DrawThumbnailInternal(HDC hdcBacking,HBITMAP hThumbnailBitmap);
 
 	/* Drag and Drop support. */
-	HRESULT			InitializeDragDropHelpers(void);
+	HRESULT			InitializeDragDropHelpers();
 	DWORD				CheckItemLocations(IDataObject *pDataObject,int iDroppedItem);
 	void				HandleDragSelection(POINT *ppt);
 	void				RepositionLocalFiles(POINT *ppt);
 	void				ScrollListViewFromCursor(HWND hListView,POINT *CursorPos);
-	void				PositionDroppedItems(void);
+	void				PositionDroppedItems();
 	void				OnDropFile(const std::list<std::wstring> &PastedFileList,POINT *ppt);
 
 	// Miscellaneous
 	int					LocateFileItemInternalIndex(const TCHAR *szFileName);
-	void				ApplyHeaderSortArrow(void);
+	void				ApplyHeaderSortArrow();
 
 	// Inline private functions
 	inline void	InitializeItemMap(int iStart,int iEnd);

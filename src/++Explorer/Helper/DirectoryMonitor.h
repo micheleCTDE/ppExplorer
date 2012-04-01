@@ -6,7 +6,7 @@ class CDirectoryMonitor
 {
 public:
 
-	CDirectoryMonitor(void);
+	CDirectoryMonitor();
 	~CDirectoryMonitor();
 
 	int WatchDirectory(HANDLE hDirectory,TCHAR *Directory,UINT WatchFlags,void (*DirectoryAltered)(TCHAR *szFileName,DWORD dwAction,void *pData),

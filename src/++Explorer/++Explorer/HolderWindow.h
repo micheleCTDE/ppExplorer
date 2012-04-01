@@ -21,7 +21,7 @@ public:
 private:
 
 	void	OnHolderWindowLButtonDown(LPARAM lParam);
-	void	OnHolderWindowLButtonUp(void);
+	void	OnHolderWindowLButtonUp();
 	int		OnHolderWindowMouseMove(LPARAM lParam);
 
 

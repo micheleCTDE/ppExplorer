@@ -22,8 +22,8 @@ class CBookmark
 {
 public:
 
-	CBookmark(void);
-	~CBookmark(void);
+	CBookmark();
+	~CBookmark();
 
 	void	GetRoot(Bookmark_t *pRoot);
 	bool 	GetChild(Bookmark_t *pParent,Bookmark_t *pChild);

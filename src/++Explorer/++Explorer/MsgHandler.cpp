@@ -86,7 +86,10 @@ void Explorerplusplus::OnWindowCreate(void)
 	SHChangeNotifyRegister(m_hContainer,SHCNRF_ShellLevel,SHCNE_ASSOCCHANGED,WM_USER_ASSOCCHANGED,1,&shcne);
 
 	InitializeMenus();
-	InitializeBookmarks();
+	// Initialize bookmarks
+	InitializeBookmarkToolbarMap();
+	InsertBookmarksIntoMenu();
+	InsertBookmarkToolbarButtons();
 
 	// Place the main window in the clipboard chain. This will allow the 'Paste' button to be enabled/disabled dynamically
 	m_hNextClipboardViewer=SetClipboardViewer(m_hContainer);
@@ -828,7 +831,7 @@ void Explorerplusplus::OnCreateNewFolder(void)
 		CoTaskMemFree(pidlItem);
 	}
 	else
-		MessageBox(m_hContainer,_T("The folder could not be created"),NExplorerplusplus::WINDOW_NAME,MB_ICONERROR|MB_OK);
+		MessageBox(m_hContainer,_T("The folder could not be created"),PPE_PROGRAM_NAME,MB_ICONERROR|MB_OK);
 }
 
 void Explorerplusplus::OnAppCommand(WPARAM wParam,LPARAM lParam)

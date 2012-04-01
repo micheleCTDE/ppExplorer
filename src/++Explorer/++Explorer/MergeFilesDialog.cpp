@@ -235,7 +235,7 @@ void CMergeFilesDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 				m_pMergeFiles->Release();
 				m_pMergeFiles=NULL;
 			}
-			MessageBox(m_hDlg,_T("The output file could not be created"),NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING|MB_OK);
+			MessageBox(m_hDlg,_T("The output file could not be created"),PPE_PROGRAM_NAME,MB_ICONWARNING|MB_OK);
 			SetDlgItemText(m_hDlg,IDOK,_T("Merge"));
 		}
 		break;
@@ -255,7 +255,7 @@ void CMergeFilesDialog::OnOk()
 		HWND hOutputFileName=GetDlgItem(m_hDlg,IDC_MERGE_EDIT_FILENAME);
 		if (GetWindowTextLength(hOutputFileName)==0)
 		{
-			MessageBox(m_hDlg,_T("The specified output file is invalid"),NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING|MB_OK);
+			MessageBox(m_hDlg,_T("The specified output file is invalid"),PPE_PROGRAM_NAME,MB_ICONWARNING|MB_OK);
 			return;
 		}
 

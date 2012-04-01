@@ -31,7 +31,7 @@ protected:
 	void	OnDateReset(int iType);
 	BOOL	OnInitDialog();
 	void	InitializeDateFields();
-	void	InitializeAttributesStructure(void);
+	void	InitializeAttributesStructure();
 	BOOL	OnCommand(WPARAM wParam,LPARAM lParam);
 	BOOL	OnNotify(NMHDR *pnmhdr);
 	void	OnOk();

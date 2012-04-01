@@ -131,7 +131,7 @@ void CColorRuleDialog::OnOk()
 		m_pColorRule->dwFilterAttributes|=FILE_ATTRIBUTE_VIRTUAL;
 
 	if (!m_pColorRule->strFilterPattern.size() && !m_pColorRule->dwFilterAttributes)
-		MessageBox(m_hDlg,_T("You cannot create an empty color rule"),NExplorerplusplus::WINDOW_NAME,MB_OK|MB_ICONERROR);
+		MessageBox(m_hDlg,_T("You cannot create an empty color rule"),PPE_PROGRAM_NAME,MB_OK|MB_ICONERROR);
 	else
 		EndDialog(m_hDlg,1);
 }

@@ -554,7 +554,7 @@ bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 	RenamedItemList.push_back(RenamedItem);
 	bool bRet=m_FileActionHandler.RenameFiles(RenamedItemList);
 	if (!bRet)
-		MessageBox(m_hContainer,_T("The specified file could not be renamed"),NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING|MB_OK);
+		MessageBox(m_hContainer,_T("The specified file could not be renamed"),PPE_PROGRAM_NAME,MB_ICONWARNING|MB_OK);
 	return bRet;
 }
 

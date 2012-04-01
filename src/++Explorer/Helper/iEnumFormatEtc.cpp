@@ -11,14 +11,14 @@ public:
 	~CEnumFormatEtc();
 
 	HRESULT		__stdcall	QueryInterface(REFIID iid, void **ppvObject);
-	ULONG		__stdcall	AddRef(void);
-	ULONG		__stdcall	Release(void);
+	ULONG		__stdcall	AddRef();
+	ULONG		__stdcall	Release();
 
 private:
 
 	HRESULT __stdcall Next(ULONG celt,FORMATETC *rgelt,ULONG *pceltFetched);
 	HRESULT __stdcall Skip(ULONG celt);
-	HRESULT __stdcall Reset(void);
+	HRESULT __stdcall Reset();
 	HRESULT __stdcall Clone(IEnumFORMATETC **ppEnum);
 
 	LONG			m_lRefCount;

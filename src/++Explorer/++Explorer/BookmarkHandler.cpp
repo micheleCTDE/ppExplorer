@@ -673,7 +673,7 @@ BOOL Explorerplusplus::DeleteBookmarkSafe(HWND hwnd,void *pBookmarkHandle)
 		szInfoMsg,SIZEOF_ARRAY(szInfoMsg));
 
 	iMessageBoxReturn=MessageBox(hwnd,szInfoMsg,
-		NExplorerplusplus::WINDOW_NAME,MB_YESNO|MB_ICONINFORMATION|MB_DEFBUTTON2);
+		PPE_PROGRAM_NAME,MB_YESNO|MB_ICONINFORMATION|MB_DEFBUTTON2);
 
 	if (iMessageBoxReturn==IDYES)
 	{

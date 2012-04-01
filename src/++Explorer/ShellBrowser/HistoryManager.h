@@ -11,8 +11,8 @@ public:
 	CHistoryManager();
 	~CHistoryManager();
 
-	int  GetNumBackPathsStored(void);
-	int	 GetNumForwardPathsStored(void);
+	int  GetNumBackPathsStored();
+	int	 GetNumForwardPathsStored();
 	UINT CreateHistoryPopupMenu(HWND Parent,POINT *Origin,bool bBack);
 	void GetBackHistory(std::list<LPITEMIDLIST> *lHistory);
 	void GetForwardHistory(std::list<LPITEMIDLIST> *lHistory);

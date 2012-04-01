@@ -146,7 +146,7 @@ void CDestroyFilesDialog::SaveState()
 
 void CDestroyFilesDialog::OnOk()
 {
-	if (MessageBox(m_hDlg,_T("Are you sure you want to destroy these files?"),NExplorerplusplus::WINDOW_NAME,MB_ICONWARNING|MB_YESNO|MB_DEFBUTTON2)==IDYES)
+	if (MessageBox(m_hDlg,_T("Are you sure you want to destroy these files?"),PPE_PROGRAM_NAME,MB_ICONWARNING|MB_YESNO|MB_DEFBUTTON2)==IDYES)
 	{
 		int iOverwriteMethod;
 		if (GetDlgButtonStatus(m_hDlg,IDC_DESTROYFILES_RADIO_ONEPASS))

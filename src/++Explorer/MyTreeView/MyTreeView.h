@@ -13,8 +13,8 @@ public:
 
 	/* IUnknown methods. */
 	HRESULT __stdcall	QueryInterface(REFIID iid,void **ppvObject);
-	ULONG __stdcall		AddRef(void);
-	ULONG __stdcall		Release(void);
+	ULONG __stdcall		AddRef();
+	ULONG __stdcall		Release();
 
 	CMyTreeView(HWND hTreeView,HWND hParent,CDirectoryMonitor *pDirMon,HANDLE hIconsThread);
 	~CMyTreeView();
@@ -35,24 +35,24 @@ public:
 	HTREEITEM			LocateItemByPath(TCHAR *szItemPath);
 	HTREEITEM			LocateTVRootSubchild(TCHAR *szFullFileName);
 	void					MonitorDrive(TCHAR *szDrive);
-	void					RefreshAllIcons(void);
+	void					RefreshAllIcons();
 	void					RefreshNode(HTREEITEM hItem);
-	void					RefreshTree(void);
+	void					RefreshTree();
 	void					SelectItemRelativePos(const int iPosition);
 	void					ToggleNode(HTREEITEM hItem);
 
 	// Drag and Drop
 	HRESULT _stdcall	DragEnter(IDataObject *pDataObject,DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
 	HRESULT _stdcall	DragOver(DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
-	HRESULT _stdcall	DragLeave(void);
+	HRESULT _stdcall	DragLeave();
 	HRESULT _stdcall	Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
 	HRESULT _stdcall	GiveFeedback(DWORD dwEffect);
 	HRESULT _stdcall	QueryContinueDrag(BOOL fEscapePressed,DWORD gfrKeyState);
 
 	// Inline public functions
 	inline HTREEITEM GetRoot() const;
-	inline void	RefreshSelectedNode(void);
-	inline void	ToggleSelectedNode(void);
+	inline void	RefreshSelectedNode();
+	inline void	ToggleSelectedNode();
 
 
 	// --- Public members ---
@@ -65,9 +65,9 @@ private:
 
 	/* Message handlers. */
 	LRESULT CALLBACK	OnNotify(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
-	LRESULT						OnSetCursor(void);
+	LRESULT						OnSetCursor();
 
-	void							AddRoot(void);
+	void							AddRoot();
 	void							AddItem(TCHAR *szFullFileName);
 	void							AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName);
 	LRESULT CALLBACK	OnDeviceChange(WPARAM wParam,LPARAM lParam);
@@ -79,7 +79,7 @@ private:
 	void							UpdateParent(HTREEITEM hParent);
 
 	/* Directory modification. */
-	void			DirectoryAltered(void);
+	void			DirectoryAltered();
 	void			DirectoryAlteredAddFile(TCHAR *szFullFileName);
 	void			DirectoryAlteredRemoveFile(TCHAR *szFullFileName);
 	void			DirectoryAlteredRenameFile(TCHAR *szFullFileName);
@@ -87,14 +87,14 @@ private:
 
 	/* Icons. */
 	void			AddToIconFinderQueue(TVITEM *plvItem);
-	void			EmptyIconFinderQueue(void);
+	void			EmptyIconFinderQueue();
 
 	/* Item id's. */
-	int				GenerateUniqueItemId(void);
+	int				GenerateUniqueItemId();
 
 	/* Drag and drop. */
-	HRESULT		InitializeDragDropHelpers(void);
-	void			RestoreState(void);
+	HRESULT		InitializeDragDropHelpers();
+	void			RestoreState();
 	DWORD			GetCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,POINTL *ptl);
 	BOOL			CheckItemLocations(IDataObject *pDataObject,HTREEITEM hItem,int iDroppedItem);
 	HRESULT		OnBeginDrag(int iItemId,DragTypes_t DragType);
@@ -104,7 +104,7 @@ private:
 
 	HTREEITEM	LocateExistingItem(TCHAR *szParsingPath);
 	HTREEITEM	LocateExistingItem(LPITEMIDLIST pidlDirectory);
-	void			MonitorAllDrives(void);
+	void			MonitorAllDrives();
 
 	// Inline private functions
 	inline void RemoveItem(HTREEITEM hItem);

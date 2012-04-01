@@ -25,8 +25,8 @@ public:
 	~CDropSource();
 
 	HRESULT	__stdcall	QueryInterface(REFIID iid, void **ppvObject);
-	ULONG	__stdcall	AddRef(void);
-	ULONG	__stdcall	Release(void);
+	ULONG	__stdcall	AddRef();
+	ULONG	__stdcall	Release();
 
 	HRESULT _stdcall	QueryContinueDrag(BOOL fEscapePressed,DWORD gfrKeyState);
 	HRESULT _stdcall	GiveFeedback(DWORD dwEffect);
@@ -57,7 +57,7 @@ private:
 	~CDropHandler();
 
 	void	HandleLeftClickDrop(IDataObject *pDataObject,POINTL *pptl);
-	void	HandleRightClickDrop(void);
+	void	HandleRightClickDrop();
 
 	BOOL	CheckDropFormatSupported(IDataObject *pDataObject,FORMATETC *pftc);
 

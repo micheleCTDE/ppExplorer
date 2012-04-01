@@ -6,14 +6,7 @@
 #include "MainResource.h"
 
 
-// Used to share global data across the classes within the ++Explorer project
-namespace NExplorerplusplus
-{
-	const TCHAR WINDOW_NAME[]=_T("++Explorer");
-	const TCHAR CLASS_NAME[]=_T("++Explorer");
-}
-
-extern HINSTANCE g_hLanguageModule;
+#define PPE_PROGRAM_NAME _T("++Explorer")
 
 #define LISTVIEW_RENAME_FILENAME	0
 #define LISTVIEW_RENAME_EXTENSION	1
@@ -55,6 +48,9 @@ extern HINSTANCE g_hLanguageModule;
 #define TREEVIEW_DRAG_OFFSET		8
 
 #define DEFAULT_COLUMN_WIDTH	150
+
+
+extern HINSTANCE g_hLanguageModule;
 
 enum e_ColumnSets
 {

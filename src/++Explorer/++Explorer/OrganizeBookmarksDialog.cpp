@@ -495,7 +495,7 @@ void Explorerplusplus::OnOrganizeBookmarksDelete(HWND hDlg)
 			szInfoMsg,SIZEOF_ARRAY(szInfoMsg));
 
 		MessageBox(hDlg,szInfoMsg,
-			NExplorerplusplus::WINDOW_NAME,MB_OK|MB_ICONINFORMATION|MB_DEFBUTTON2);
+			PPE_PROGRAM_NAME,MB_OK|MB_ICONINFORMATION|MB_DEFBUTTON2);
 	}
 
 }

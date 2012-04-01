@@ -92,13 +92,13 @@ public:
 
 	/* IUnknown methods. */
 	HRESULT __stdcall	QueryInterface(REFIID iid,void **ppvObject);
-	ULONG __stdcall		AddRef(void);
-	ULONG __stdcall		Release(void);
+	ULONG __stdcall		AddRef();
+	ULONG __stdcall		Release();
 
 	/* Drop target handler. */
 	HRESULT _stdcall	DragEnter(IDataObject *pDataObject,DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
 	HRESULT _stdcall	DragOver(DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
-	HRESULT _stdcall	DragLeave(void);
+	HRESULT _stdcall	DragLeave();
 	HRESULT _stdcall	Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
 
 private:
@@ -123,13 +123,13 @@ private:
 
 		/* IUnknown methods. */
 		HRESULT __stdcall	QueryInterface(REFIID iid,void **ppvObject);
-		ULONG __stdcall		AddRef(void);
-		ULONG __stdcall		Release(void);
+		ULONG __stdcall		AddRef();
+		ULONG __stdcall		Release();
 
 		/* Drag and drop. */
 		HRESULT _stdcall	DragEnter(IDataObject *pDataObject,DWORD grfKeyStat,POINTL pt,DWORD *pdwEffect);
 		HRESULT _stdcall	DragOver(DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
-		HRESULT _stdcall	DragLeave(void);
+		HRESULT _stdcall	DragLeave();
 		HRESULT _stdcall	Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
 
 	private:
@@ -142,7 +142,7 @@ private:
 		IDropTargetHelper *	m_pDropTargetHelper;
 		BOOL m_bAcceptData;
 
-		HRESULT	InitializeDragDropHelpers(void);
+		HRESULT	InitializeDragDropHelpers();
 	};
 
 	class CApplicationToolbarDrop : public IDropTarget
@@ -153,13 +153,13 @@ private:
 
 		/* IUnknown methods. */
 		HRESULT __stdcall	QueryInterface(REFIID iid,void **ppvObject);
-		ULONG __stdcall		AddRef(void);
-		ULONG __stdcall		Release(void);
+		ULONG __stdcall		AddRef();
+		ULONG __stdcall		Release();
 
 		/* Drag and drop. */
 		HRESULT _stdcall	DragEnter(IDataObject *pDataObject,DWORD grfKeyStat,POINTL pt,DWORD *pdwEffect);
 		HRESULT _stdcall	DragOver(DWORD grfKeyState,POINTL pt,DWORD *pdwEffect);
-		HRESULT _stdcall	DragLeave(void);
+		HRESULT _stdcall	DragLeave();
 		HRESULT _stdcall	Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect);
 
 	private:
@@ -171,7 +171,7 @@ private:
 		IDropTargetHelper *	m_pDropTargetHelper;
 		BOOL m_bAcceptData;
 
-		HRESULT	InitializeDragDropHelpers(void);
+		HRESULT	InitializeDragDropHelpers();
 	};
 
 	// Friend classes
@@ -184,7 +184,7 @@ private:
 	int						m_iRefCount;
 
 	/* Internal private functions. */
-	void					UpdateArrangeMenuItems(void);
+	void					UpdateArrangeMenuItems();
 
 	/* <----Private message handlers.----> */
 
@@ -226,22 +226,22 @@ private:
 	LRESULT CALLBACK	NotifyHandler(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
 	void					OnMenuCommand(WPARAM wParam,LPARAM lParam);
 	BOOL					OnSize(int MainWindowWidth,int MainWindowHeight);
-	int						OnClose(void);
-	int						OnDestroy(void);
-	void					OnCopyItemPath(void);
-	void					OnCopyUniversalPaths(void);
+	int						OnClose();
+	int						OnDestroy();
+	void					OnCopyItemPath();
+	void					OnCopyUniversalPaths();
 	void					OnCopy(BOOL bCopy);
 	void					OnRightClick(NMHDR *nmhdr);
-	void					OnSetFileAttributes(void);
-	void					OnShowFileProperties(void);
-	void					OnWindowCreate(void);
+	void					OnSetFileAttributes();
+	void					OnShowFileProperties();
+	void					OnWindowCreate();
 	void					OnFileRename(WPARAM wParam);
-	void					OnFileDelete(void);
+	void					OnFileDelete();
 	void					OnDirChanged(int iTabId);
 	void					OnTabCtrlGetDispInfo(LPARAM lParam);
-	void					OnDrawClipboard(void);
+	void					OnDrawClipboard();
 	void					OnChangeCBChain(WPARAM wParam,LPARAM lParam);
-	void					OnSetFocus(void);
+	void					OnSetFocus();
 	HRESULT				OnDeviceChange(WPARAM wParam,LPARAM lParam);
 	void					HandleDirectoryMonitoring(int iTabId);
 	void					OnTbnDropDown(LPARAM lParam);
@@ -249,34 +249,34 @@ private:
 	void					OnRefreshTab(const int iTab);
 	void					OnDuplicateTab(const int iTab);
 	BOOL					OnDrawItem(WPARAM wParam,LPARAM lParam);
-	void					OnMainToolbarRClick(void);
+	void					OnMainToolbarRClick();
 	void					OnApplicationToolbarCommand(WPARAM wParam,LPARAM lParam);
-	void					OnApplicationToolbarRClick(void);
+	void					OnApplicationToolbarRClick();
 	void					OnBookmarksToolbarCommand(WPARAM wParam,LPARAM lParam);
 	void					OnBookmarksToolbarRClick(int iItem);
 	void					OnSortByAscending(bool bSortAscending);
-	void					OnPreviousWindow(void);
-	void					OnNextWindow(void);
+	void					OnPreviousWindow();
+	void					OnNextWindow();
 	HRESULT				BrowseFolder(const TCHAR *szPath,UINT wFlags,bool bOpenInNewTab =false,bool bSwitchToNewTab =false);
 	HRESULT				BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,bool bOpenInNewTab =false,bool bSwitchToNewTab =false);
 	int						DetermineListViewObjectIndex(HWND hListView);
-	void					OnLockToolbars(void);
-	void					OnCreateNewFolder(void);
-	void					OnPaste(void);
+	void					OnLockToolbars();
+	void					OnCreateNewFolder();
+	void					OnPaste();
 	void					OnAppCommand(WPARAM wParam,LPARAM lParam);
-	void					OnRefresh(void);
-	void					OnIdaRClick(void);
+	void					OnRefresh();
+	void					OnIdaRClick();
 	LRESULT				OnCustomDraw(LPARAM lParam);
 	void					OnSortBy(const int iSortMode);
-	void					NavigateUp(void);
-	void					NavigateToTreeRoot(void);
+	void					NavigateUp();
+	void					NavigateToTreeRoot();
 
 	/* ListView private message handlers. */
 	void					OnListViewMButtonDown(WPARAM wParam,LPARAM lParam);
 	void					OnListViewMButtonUp(WPARAM wParam,LPARAM lParam);
 	LRESULT				OnListViewLButtonDown(WPARAM wParam,LPARAM lParam);
 	void					OnListViewDoubleClick(NMHDR *nmhdr);
-	void					OnListViewFileRename(void);
+	void					OnListViewFileRename();
 	void					OnListViewColumnClick(LPARAM lParam);
 	LRESULT				OnListViewKeyDown(LPARAM lParam);
 	void					OnListViewItemChanged(LPARAM lParam);
@@ -284,40 +284,40 @@ private:
 	BOOL					OnListViewBeginLabelEdit(LPARAM lParam);
 	bool					OnListViewEndLabelEdit(LPARAM lParam);
 	void					OnListViewGetDisplayInfo(LPARAM lParam);
-	void					OnListViewFileDelete(void);
+	void					OnListViewFileDelete();
 	void					OnListViewRClick(HWND hParent,POINT *pCursorPos);
 	void					OnListViewBackgroundRClick(POINT *pCursorPos);
 	void					OnListViewItemRClick(POINT *pCursorPos);
 	void					OnListViewHeaderRClick(POINT *pCursorPos);
-	void					OnListViewShowFileProperties(void);
-	void					OnListViewCopyItemPath(void);
-	void					OnListViewCopyUniversalPaths(void);
-	void					OnListViewSetFileAttributes(void);
-	void					OnListViewPaste(void);
+	void					OnListViewShowFileProperties();
+	void					OnListViewCopyItemPath();
+	void					OnListViewCopyUniversalPaths();
+	void					OnListViewSetFileAttributes();
+	void					OnListViewPaste();
 
 	/* TreeView private message handlers. */
-	void					OnTreeViewFileRename(void);
-	void					OnTreeViewFileDelete(void);
+	void					OnTreeViewFileRename();
+	void					OnTreeViewFileDelete();
 	void					OnTreeViewClick();
 	void					OnTreeViewRightClick(WPARAM wParam,LPARAM lParam);
-	void					OnTreeViewShowFileProperties(void);
+	void					OnTreeViewShowFileProperties();
 	BOOL					OnTreeViewItemExpanding(LPARAM lParam);
 	void					OnTreeViewSelChanged(LPARAM lParam);
 	int						OnTreeViewBeginLabelEdit(LPARAM lParam);
 	int						OnTreeViewEndLabelEdit(LPARAM lParam);
 	LRESULT				OnTreeViewKeyDown(LPARAM lParam);
-	void					OnTreeViewCopyItemPath(void);
+	void					OnTreeViewCopyItemPath();
 	void					OnTreeViewCopy(BOOL bCopy);
-	void					OnTreeViewSetFileAttributes(void);
-	void					OnTreeViewCopyUniversalPaths(void);
-	void					OnTreeViewPaste(void);
+	void					OnTreeViewSetFileAttributes();
+	void					OnTreeViewCopyUniversalPaths();
+	void					OnTreeViewPaste();
 
 	// Toolbar private message handlers
 	void					OnTBGetInfoTip(LPARAM lParam);
 
 	// Tab control private message handlers
 	void					OnTabCtrlLButtonDown(WPARAM wParam,LPARAM lParam);
-	void					OnTabCtrlLButtonUp(void);
+	void					OnTabCtrlLButtonUp();
 	void					OnTabCtrlMouseMove(WPARAM wParam,LPARAM lParam);
 	void					OnTabCtrlRButtonUp(WPARAM wParam,LPARAM lParam);
 	void					ProcessTabCommand(UINT uMenuID,int iTabHit);
@@ -325,7 +325,7 @@ private:
 
 	/* Holder window private message handlers. */
 	LRESULT CALLBACK	TreeViewHolderWindowNotifyHandler(LPARAM lParam);
-	void					OnTreeViewHolderWindowTimer(void);
+	void					OnTreeViewHolderWindowTimer();
 
 	/* Tabs. */
 	void					SelectTab(const int iTabNum, const bool bUpdateState);
@@ -337,32 +337,32 @@ private:
 	void					RestoreTabs();
 	void					RefreshTab(int iTabId);
 	void					RefreshCurrentTab();
-	void					RefreshAllTabs(void);
+	void					RefreshAllTabs();
 	void					OpenParentInNewTab(const int iTab);
-	void					ReopenClosedTab(void);
-	void					CreateNewDefaultTab(void);
+	void					ReopenClosedTab();
+	void					CreateNewDefaultTab();
 	void					DuplicateTab(int iTabInternal);
 
 	/* Drag and drop. */
 	void					OnDropFile(const std::list<std::wstring> &PastedFileList,POINT *ppt);
 
 	/* Menus. */
-	HMENU					InitializeRightClickMenu(void);
+	HMENU					InitializeRightClickMenu();
 	void					SetProgramMenuItemStates(HMENU hProgramMenu);
 	void					SetArrangeMenuItemStates(HMENU);
 
 	/* Columns. */
 	const std::list<Column_t>& GetCurrentColumnsList() const;
 	const std::list<Column_t>* GetColumnsList(const int index) const;
-	void SetAllDefaultColumns(void);
+	void SetAllDefaultColumns();
 	void SetDefaultRealFolderColumns(std::list<Column_t> &Columns);
 	void SetDefaultMyComputerColumns(std::list<Column_t> &Columns);
 	void SetDefaultPrintersColumns(std::list<Column_t> &Columns);
 	void SetDefaultOthersColumns(std::list<Column_t> &Columns);
 
 	/* Application toolbar. */
-	void					InitializeApplicationToolbar(void);
-	void					ApplicationToolbarNewButton(void);
+	void					InitializeApplicationToolbar();
+	void					ApplicationToolbarNewButton();
 	ApplicationButton_t		*ApplicationToolbarAddItem(TCHAR *szName,TCHAR *szCommand,TCHAR *szParameters,bool bShowNameOnToolbar);
 	void					ApplicationToolbarAddButtonToToolbar(ApplicationButton_t *pab);
 	void					ApplicationToolbarRefreshButton(int iItem);
@@ -381,40 +381,40 @@ private:
 
 	/* Control creation. */
 	HWND					CreateListView(HWND hParent,DWORD Style);
-	void					CreateMainControls(void);
-	void					CreateFolderControls(void);
-	void					CreateMainToolbar(void);
-	void					CreateAddressBar(void);
-	void					CreateBookmarksToolbar(void);
-	void					CreateApplicationToolbar(void);
-	void					CreateTabBacking(void);
+	void					CreateMainControls();
+	void					CreateFolderControls();
+	void					CreateMainToolbar();
+	void					CreateAddressBar();
+	void					CreateBookmarksToolbar();
+	void					CreateApplicationToolbar();
+	void					CreateTabBacking();
 
 	/* Main toolbars. */
-	void					InitializeMainToolbars(void);
+	void					InitializeMainToolbars();
 
 	/* Window state update. */
-	void					UpdateWindowStates(void);
-	void					HandleMainWindowText(void);
-	void					HandleAddressBarTitle(void);
-	void					HandleTabCtrlRange(void);
+	void					UpdateWindowStates();
+	void					HandleMainWindowText();
+	void					HandleAddressBarTitle();
+	void					HandleTabCtrlRange();
 	void					HandleTabText(int iTab,int iTabId);
-	void					HandleTreeViewSelection(void);
+	void					HandleTreeViewSelection();
 	void					SetStatusBarParts(int width);
-	void					ResizeWindows(void);
+	void					ResizeWindows();
 	void					SetListViewInitialPosition(HWND hListView);
-	void					AdjustFolderPanePosition(void);
-	void					UpdateMainTBButtonStates(void);
-	HRESULT				HandleStatusText(void);
+	void					AdjustFolderPanePosition();
+	void					UpdateMainTBButtonStates();
+	HRESULT				HandleStatusText();
 
 	/* Tab ID's. */
-	void					InitializeTabMap(void);
+	void					InitializeTabMap();
 	void					ReleaseTabId(const int iTabId);
-	int						GenerateUniqueTabId(void);
+	int						GenerateUniqueTabId();
 
 	/* Arrange menu. */
 	int						SetArrangeMenuItems(HMENU hMenu,const std::list<int> &ArrangeList);
 	UINT					GetArrangeMenuItemStringIndex(UINT uItemId);
-	void					DeletePreviousArrangeMenuItems(void);
+	void					DeletePreviousArrangeMenuItems();
 	int						DetermineSortModeMenuId(int SortMode);
 
 	/* File operations. */
@@ -439,12 +439,12 @@ private:
 	HRESULT				TestListViewSelectionAttributes(SFGAOF *pItemAttributes);
 	HRESULT				TestTreeViewSelectionAttributes(SFGAOF *pItemAttributes);	
 	HRESULT				GetSelectionAttributes(SFGAOF *pItemAttributes);
-	bool					IsRenamePossible(void);
-	bool					IsDeletionPossible(void);
-	bool					CanShowFileProperties(void);
-	bool					CanCutOrCopySelection(void);
-	bool					AreAllSelectedFilesReal(void);
-	bool					CanPaste(void);
+	bool					IsRenamePossible();
+	bool					IsDeletionPossible();
+	bool					CanShowFileProperties();
+	bool					CanCutOrCopySelection();
+	bool					AreAllSelectedFilesReal();
+	bool					CanPaste();
 
 	/* Tab drag and drop. */
 	void					GetSourceFileName(IDataObject *pDataObject);
@@ -481,8 +481,8 @@ private:
 	void					InsertBookmarksIntoTreeViewInternal(HWND hTreeView,HTREEITEM hParent,Bookmark_t *pBookmark);
 	void					InsertBookmarkFolderItemsIntoTreeView(HWND hFolders,HTREEITEM hParent,Bookmark_t *pBookmark);
 	void					InsertBookmarksIntoListView(HWND hBookmarks,Bookmark_t *pBookmark);
-	void					InitializeBookmarkToolbarMap(void);
-	int						GenerateUniqueBookmarkToolbarId(void);
+	void					InitializeBookmarkToolbarMap();
+	int						GenerateUniqueBookmarkToolbarId();
 	void					GetBookmarkMenuItemDirectory(HMENU hMenu,int iBookmarkId,TCHAR *szDirectory,UINT uBufSize);
 	void					OrganizeBookmarksTrackInTreeView(HWND hDlg,void *pBookmarkHandle);
 	void					OrganizeBookmarksSaveState(HWND hDlg);
@@ -508,36 +508,35 @@ private:
 	int						LookupColumnNameStringIndex(int iColumnId);
 
 	// Bookmarks
-	void InitializeBookmarks();
-	void InsertBookmarkToolbarButtons(void);
+	void InsertBookmarkToolbarButtons();
 	void InsertToolbarButtonsInternal(Bookmark_t *pBookmark);
 	void InsertBookmarkIntoToolbar(Bookmark_t *pBookmark,int id);
 	void UpdateToolbarButton(Bookmark_t *pBookmark);
 
 	/* Bookmark handling. */
 	HRESULT	ExpandAndBrowsePath(TCHAR *szPath,bool bOpenInNewTab,bool bSwitchToNewTab);
-	void					InsertBookmarksIntoMenu(void);
+	void					InsertBookmarksIntoMenu();
 	void					InsertBookmarksIntoMenuInternal(HMENU hMenu,Bookmark_t *pBookmark,int iStartPos,int iStartId);
 	void					InsertBookmarksIntoMenuInternal(HMENU hMenu,Bookmark_t *pBookmark,int iStartPos);
-	void					RemoveAllBookmarksFromMenu(void);
+	void					RemoveAllBookmarksFromMenu();
 	BOOL					DeleteBookmarkSafe(HWND hwnd,void *pBookmarkHandle);
 
 	/* Filtering. */
-	void					ToggleFilterStatus(void);
+	void					ToggleFilterStatus();
 
 	/* Miscellaneous. */
-	void					OnShowOptions(void);
+	void					OnShowOptions();
 	void					SetMenuItemBitmap(HMENU hMenu,UINT ItemID,int iBitmap);
 	void					SetMenuOwnerDraw(HMENU hMenu);
 	void					SetMenuOwnerDrawInternal(HMENU hMenu,int nMenus);
 	void					SetMenuItemOwnerDrawn(HMENU hMenu,int iItem);
-	void					CreateStatusBar(void);
-	void					InitializeTabs(void);
+	void					CreateStatusBar();
+	void					InitializeTabs();
 	void					AddDefaultTabIcons(HIMAGELIST himlTab);
-	void					InitializeMenus(void);
+	void					InitializeMenus();
 	void					SetGoMenuName(HMENU hMenu,UINT uMenuID,UINT csidl);
 	bool					CreateDriveFreeSpaceString(TCHAR *szPath,TCHAR *szBuffer,int nBuffer);
-	bool					CheckItemSelection(void);
+	bool					CheckItemSelection();
 	void					ShowMainRebarBand(HWND hwnd,BOOL bShow);
 	BOOL					OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM wParam,LPARAM lParam);
 	HMENU					CreateRebarHistoryMenu(BOOL bBack);

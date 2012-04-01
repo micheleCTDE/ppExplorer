@@ -289,7 +289,7 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		case IDC_BUTTON_FILE_CLEAR_HISTORY:
 			if (!(GetKeyState(VK_CONTROL) & 0x80))
 			{
-				if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),NExplorerplusplus::WINDOW_NAME,MB_ICONQUESTION|MB_YESNO)==IDYES)
+				if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),PPE_PROGRAM_NAME,MB_ICONQUESTION|MB_YESNO)==IDYES)
 					m_ACBFilename.DeleteHistory();
 			}
 			else
@@ -303,7 +303,7 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		case IDC_BUTTON_DIR_CLEAR_HISTORY:
 			if (!(GetKeyState(VK_CONTROL) & 0x80))
 			{
-				if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),NExplorerplusplus::WINDOW_NAME,MB_ICONQUESTION|MB_YESNO)==IDYES)
+				if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),PPE_PROGRAM_NAME,MB_ICONQUESTION|MB_YESNO)==IDYES)
 					m_ACBDirectory.DeleteHistory();
 			}
 			else
