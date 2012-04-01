@@ -2,7 +2,6 @@
 #include "ColorRuleDialog.h"
 #include "../Helper/Helper.h"
 #include "../Helper/Macros.h"
-#include "../Helper/XMLSettings.h"
 
 #define REG_COLORRULES_SETTINGS_KEY				_T("ColorRules")
 

@@ -9,9 +9,7 @@
 #include "../Helper/FileContextMenuManager.h"
 #include "../MyTreeView/MyTreeView.h"
 #include "++Explorer_internal.h"
-#import <msxml3.dll> raw_interfaces_only
 
-void InsertFolderItemsIntoComboBoxInternal(HWND hCreateIn,Bookmark_t *pBookmark);
 
 #define MAX_TABS									100
 #define MENU_BOOKMARK_STARTPOS			3

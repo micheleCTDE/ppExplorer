@@ -3,7 +3,6 @@
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/RegistrySettings.h"
-#include "../Helper/XMLSettings.h"
 #include "FilterDialog.h"
 #include "++Explorer.h"
 

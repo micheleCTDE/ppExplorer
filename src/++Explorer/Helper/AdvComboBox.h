@@ -2,7 +2,6 @@
 #define ADVCOMBOBOX
 
 #include <list>
-#include "../Helper/XMLSettings.h"
 
 class AdvComboBox
 {

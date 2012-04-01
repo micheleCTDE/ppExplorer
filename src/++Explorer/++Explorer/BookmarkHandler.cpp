@@ -400,8 +400,7 @@ void Explorerplusplus::InsertFolderItemsIntoComboBox(HWND hCreateIn,Bookmark_t *
 	InsertFolderItemsIntoComboBoxInternal(hCreateIn,pBookmark,0,0);
 }
 
-void Explorerplusplus::InsertFolderItemsIntoComboBoxInternal(HWND hCreateIn,Bookmark_t *pBookmark,
-int iIndent,int iBookmarkFolderItem)
+void Explorerplusplus::InsertFolderItemsIntoComboBoxInternal(HWND hCreateIn,Bookmark_t *pBookmark,int iIndent,int iBookmarkFolderItem)
 {
 	COMBOBOXEXITEM	cbexItem;
 	Bookmark_t		Child;

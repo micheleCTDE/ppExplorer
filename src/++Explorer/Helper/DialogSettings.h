@@ -4,8 +4,6 @@
 #include <list>
 #include <string>
 
-#import <msxml3.dll> raw_interfaces_only
-
 class CDialogSettings
 {
 public:

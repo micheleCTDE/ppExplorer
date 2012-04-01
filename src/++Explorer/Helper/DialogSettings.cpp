@@ -1,7 +1,6 @@
 #include "stdafx.h"
 #include "DialogSettings.h"
 #include "RegistrySettings.h"
-#include "XMLSettings.h"
 #include "Helper.h"
 #include "Macros.h"
 

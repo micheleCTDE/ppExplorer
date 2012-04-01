@@ -5,7 +5,6 @@
 #include "../Helper/Macros.h"
 #include "../Helper/RegistrySettings.h"
 #include "../Helper/ShellHelper.h"
-#include "../Helper/XMLSettings.h"
 #include "SearchDialog.h"
 #include "++Explorer.h"
 

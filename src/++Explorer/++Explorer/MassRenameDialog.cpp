@@ -7,7 +7,6 @@
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/RegistrySettings.h"
-#include "../Helper/XMLSettings.h"
 #include "MassRenameDialog.h"
 #include "++Explorer_internal.h"
 

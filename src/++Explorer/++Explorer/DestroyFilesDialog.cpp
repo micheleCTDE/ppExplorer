@@ -2,7 +2,6 @@
 #include "../Helper/Helper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/RegistrySettings.h"
-#include "../Helper/XMLSettings.h"
 #include "DestroyFilesDialog.h"
 #include "++Explorer_internal.h"
 
