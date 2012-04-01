@@ -189,23 +189,37 @@ private:
 	/* <----Private message handlers.----> */
 
 	// Loading settings
+	void LoadAllSettings();
 	void LoadApplicationToolbar();
 	void LoadBookmarks();
+	void LoadBookmarksInternal(HKEY hBookmarks,void *ParentFolder);
 	void LoadColorRules();
+	void LoadColumn(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> &Columns);
 	void LoadDefaultColumns();
 	void LoadGenericSettings();
 	void LoadState();
 	int	 LoadTabSettings();
 	void LoadToolbarInformation();
 	// Saving settings
+	void SaveAllSettings();
 	void SaveApplicationToolbar();
 	void SaveBookmarks();
+	void SaveBookmarksInternal(HKEY hKey,Bookmark_t *pBookmark,int count);
 	void SaveColorRules();
+	void SaveColumn(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> *pColumns);
 	void SaveDefaultColumns();
 	void SaveGenericSettings();
 	void SaveState();
 	void SaveTabSettings();
 	void SaveToolbarInformation();
+	// Apppy settings
+	void ValidateSingleColumnSet(int iColumnSet,std::list<Column_t> &ColumnList);
+	void ApplyToolbarSettings();
+	void SetDefaultValues();
+	void LoadAddBookmarkState(HKEY hParentKey);
+	void SaveAddBookmarkState(HKEY hParentKey);
+	void LoadOrganizeBookmarksState(HKEY hParentKey);
+	void SaveOrganizeBookmarksState(HKEY hParentKey);
 
 	// Main window private message handlers
 	LRESULT CALLBACK	CommandHandler(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
@@ -247,7 +261,6 @@ private:
 	HRESULT				BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,bool bOpenInNewTab =false,bool bSwitchToNewTab =false);
 	int						DetermineListViewObjectIndex(HWND hListView);
 	void					OnLockToolbars(void);
-	void					LoadAllSettings();
 	void					OnCreateNewFolder(void);
 	void					OnPaste(void);
 	void					OnAppCommand(WPARAM wParam,LPARAM lParam);
@@ -333,9 +346,6 @@ private:
 	/* Drag and drop. */
 	void					OnDropFile(const std::list<std::wstring> &PastedFileList,POINT *ppt);
 
-	/* Clone Window. */
-	void					OnCloneWindow(void);
-
 	/* Menus. */
 	HMENU					InitializeRightClickMenu(void);
 	void					SetProgramMenuItemStates(HMENU hProgramMenu);
@@ -381,21 +391,6 @@ private:
 
 	/* Main toolbars. */
 	void					InitializeMainToolbars(void);
-
-	/* Settings. */
-	void					SaveAllSettings();
-	void					ValidateSingleColumnSet(int iColumnSet,std::list<Column_t> &ColumnList);
-	void					ApplyToolbarSettings();
-	void					SetDefaultValues();
-	void					LoadColumn(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> &Columns);
-	void					SaveColumn(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> *pColumns);
-	void					InitializeBookmarks();
-	void					SaveBookmarksInternal(HKEY hKey,Bookmark_t *pBookmark,int count);
-	void					LoadBookmarksInternal(HKEY hBookmarks,void *ParentFolder);
-	void					SaveAddBookmarkState(HKEY hParentKey);
-	void					LoadAddBookmarkState(HKEY hParentKey);
-	void					SaveOrganizeBookmarksState(HKEY hParentKey);
-	void					LoadOrganizeBookmarksState(HKEY hParentKey);
 
 	/* Window state update. */
 	void					UpdateWindowStates(void);
@@ -500,23 +495,24 @@ private:
 	void					OnBookmarkFolderPropertiesInit(HWND hDlg,LPARAM lParam);
 	void					OnBookmarkFolderPropertiesOk(HWND hDlg);
 
-	/* Helper functions for the bookmark toolbar. */
-	void					BookmarkToolbarOpenItem(int iItem,bool bOpenInNewTab);
-	void					BookmarkToolbarDeleteItem(int iItem);
-	void					BookmarkToolbarShowItemProperties(int iItem);
-	void					BookmarkToolbarNewBookmark(int iItem);
-	void					BookmarkToolbarNewFolder(int iItem);
-	void					RemoveItemFromBookmarksToolbar(void *pBookmarkHandle);
-	void					RemoveAllItemFromBookmarksToolbar();
+	// Helper functions for the bookmark toolbar
+	void BookmarkToolbarOpenItem(int iItem,bool bOpenInNewTab);
+	void BookmarkToolbarDeleteItem(int iItem);
+	void BookmarkToolbarShowItemProperties(int iItem);
+	void BookmarkToolbarNewBookmark(int iItem);
+	void BookmarkToolbarNewFolder(int iItem);
+	void RemoveItemFromBookmarksToolbar(void *pBookmarkHandle);
+	void RemoveAllItemFromBookmarksToolbar();
 
 	/* Columns. */
 	int						LookupColumnNameStringIndex(int iColumnId);
 
-	/* Bookmarks. */
-	void					InsertBookmarkToolbarButtons(void);
-	void					InsertToolbarButtonsInternal(Bookmark_t *pBookmark);
-	void					InsertBookmarkIntoToolbar(Bookmark_t *pBookmark,int id);
-	void					UpdateToolbarButton(Bookmark_t *pBookmark);
+	// Bookmarks
+	void InitializeBookmarks();
+	void InsertBookmarkToolbarButtons(void);
+	void InsertToolbarButtonsInternal(Bookmark_t *pBookmark);
+	void InsertBookmarkIntoToolbar(Bookmark_t *pBookmark,int id);
+	void UpdateToolbarButton(Bookmark_t *pBookmark);
 
 	/* Bookmark handling. */
 	HRESULT	ExpandAndBrowsePath(TCHAR *szPath,bool bOpenInNewTab,bool bSwitchToNewTab);

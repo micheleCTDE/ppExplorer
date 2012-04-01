@@ -7,14 +7,9 @@ extern HIMAGELIST himlMenu;
 
 void Explorerplusplus::InitializeBookmarks(void)
 {
-	HMENU	hMenu;
-	HMENU	hBookmarkMenu;
-
-	hMenu=GetMenu(m_hContainer);
-	hBookmarkMenu=GetSubMenu(hMenu,6);
-
+	HMENU	hMenu=GetMenu(m_hContainer);
+	HMENU	hBookmarkMenu=GetSubMenu(hMenu,6);
 	InitializeBookmarkToolbarMap();
-
 	InsertBookmarksIntoMenu();
 	InsertBookmarkToolbarButtons();
 }

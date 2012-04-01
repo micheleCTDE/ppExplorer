@@ -939,49 +939,18 @@ void Explorerplusplus::OnIdaRClick(void)
 	}
 }
 
-void Explorerplusplus::OnCloneWindow(void)
-{
-	TCHAR szExecutable[MAX_PATH];
-	TCHAR szCurrentDirectory[MAX_PATH];
-	TCHAR szQuotedCurrentDirectory[MAX_PATH];
-	GetCurrentProcessImageName(szExecutable,SIZEOF_ARRAY(szExecutable));
-	m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(szCurrentDirectory),szCurrentDirectory);
-	StringCchPrintf(szQuotedCurrentDirectory,SIZEOF_ARRAY(szQuotedCurrentDirectory),_T("\"%s\""),szCurrentDirectory);
-
-	SHELLEXECUTEINFO sei;
-	sei.cbSize=sizeof(sei);
-	sei.fMask=0;
-	sei.lpVerb=_T("open");
-	sei.lpFile=szExecutable;
-	sei.lpParameters=szQuotedCurrentDirectory;
-	sei.lpDirectory=NULL;
-	sei.hwnd=NULL;
-	sei.nShow=SW_SHOW;
-	ShellExecuteEx(&sei);
-}
-
 void Explorerplusplus::ShowMainRebarBand(HWND hwnd,BOOL bShow)
 {
+	int nBands=(UINT)SendMessage(m_hMainRebar,RB_GETBANDCOUNT,0,0);
 	REBARBANDINFO rbi;
-	LRESULT lResult;
-	UINT nBands;
-	UINT i=0;
-
-	nBands=(UINT)SendMessage(m_hMainRebar,RB_GETBANDCOUNT,0,0);
-
-	for (i=0; i<nBands; i++)
+	rbi.cbSize=sizeof(rbi);
+	rbi.fMask=RBBIM_CHILD;
+	for (int i=0; i<nBands; i++)
 	{
-		rbi.cbSize=sizeof(rbi);
-		rbi.fMask=RBBIM_CHILD;
-		lResult=SendMessage(m_hMainRebar,RB_GETBANDINFO,i,(LPARAM)&rbi);
-
-		if (lResult)
+		if (SendMessage(m_hMainRebar,RB_GETBANDINFO,i,(LPARAM)&rbi) && hwnd==rbi.hwndChild)
 		{
-			if (hwnd==rbi.hwndChild)
-			{
-				SendMessage(m_hMainRebar,RB_SHOWBAND,i,bShow);
-				break;
-			}
+			SendMessage(m_hMainRebar,RB_SHOWBAND,i,bShow);
+			return;
 		}
 	}
 }

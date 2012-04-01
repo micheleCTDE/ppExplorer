@@ -278,7 +278,6 @@
 #define IDM_APP_DELETE                  40361
 #define IDM_APP_PROPERTIES              40362
 #define IDM_APP_ADD_SEP                 40363
-#define IDM_FILE_CLONEWINDOW            40371
 #define IDM_POPUP_SORTBY                40379
 #define IDM_TOOLS_ADJUSTCOLORFILTERING  40387
 #define IDM_FILE_COPYUNIVERSALFILEPATHS 40403

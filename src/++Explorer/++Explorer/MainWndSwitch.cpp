@@ -254,10 +254,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			CloseTab(TabCtrl_GetCurSel(m_hTabCtrl));
 		break;
 
-		case IDM_FILE_CLONEWINDOW:
-			OnCloneWindow();
-		break;
-
 		case IDM_FILE_SAVESETTINGS:
 			SaveAllSettings();
 		break;

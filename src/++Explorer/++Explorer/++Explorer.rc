@@ -518,10 +518,8 @@ BEGIN
     POPUP "&Actions"
     BEGIN
         MENUITEM "New &Folder\tCtrl+N",         IDM_ACTIONS_NEWFOLDER
-        MENUITEM SEPARATOR
         MENUITEM "&New Tab",                    IDM_FILE_NEWTAB
         MENUITEM "&Close Tab\tCtrl+W",          IDM_FILE_CLOSETAB
-        MENUITEM "Clone &Window",               IDM_FILE_CLONEWINDOW
         MENUITEM SEPARATOR
         MENUITEM "&Split File...",              IDM_ACTIONS_SPLITFILE
         MENUITEM "&Merge Files...",             IDM_ACTIONS_MERGEFILES
