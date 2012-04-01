@@ -171,35 +171,19 @@ HMENU Explorerplusplus::CreateRebarHistoryMenu(BOOL bBack)
 	if (lHistory.size()>0)
 	{
 		hSubMenu=CreateMenu();
-
 		for (itr=lHistory.begin(); itr!=lHistory.end(); itr++)
 		{
 			GetDisplayName(*itr,szDisplayName,SHGDN_INFOLDER);
-
 			mii.cbSize=sizeof(mii);
 			mii.fMask=MIIM_ID|MIIM_STRING;
 			mii.wID=iBase+i+1;
 			mii.dwTypeData=szDisplayName;
 			InsertMenuItem(hSubMenu,i,TRUE,&mii);
-
 			i++;
-
 			CoTaskMemFree(*itr);
 		}
-
 		lHistory.clear();
-
 		SetMenuOwnerDraw(hSubMenu);
 	}
-
 	return hSubMenu;
-}
-
-Explorerplusplus::CLoadSaveRegistry::CLoadSaveRegistry(Explorerplusplus *pContainer)
-{
-	m_pContainer=pContainer;
-}
-
-Explorerplusplus::CLoadSaveRegistry::~CLoadSaveRegistry()
-{
 }

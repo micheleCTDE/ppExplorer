@@ -130,7 +130,7 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 	}
 
 	WINDOWPLACEMENT	wndpl;
-	if (!LoadWindowPositionFromRegistry(&wndpl))
+	if (!Explorerplusplus::LoadWindowPosition(&wndpl))
 	{
 		wndpl.showCmd=nCmdShow;
 		wndpl.flags=0;

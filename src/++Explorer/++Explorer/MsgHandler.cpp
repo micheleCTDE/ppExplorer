@@ -2,7 +2,6 @@
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
-#include "../Helper/RegistrySettings.h"
 #include "++Explorer.h"
 
 #define CONTROL_PANEL_CATEGORY_VIEW	_T("::{26EE0668-A00A-44D7-9371-BEB064C98683}")
@@ -46,8 +45,7 @@ void CALLBACK QuitIconAPC(ULONG_PTR dwParam)
 // Main window creation. Settings are loaded very early on. Any initial settings must be in place before this
 void Explorerplusplus::OnWindowCreate(void)
 {
-	CLoadSave *pLoadSave;
-	LoadAllSettings(&pLoadSave);
+	LoadAllSettings();
 
 	g_hLanguageModule=GetModuleHandle(NULL);
 
@@ -75,11 +73,8 @@ void Explorerplusplus::OnWindowCreate(void)
 	CreateMainControls();
 	InitializeTabs();
 	CreateFolderControls();
-
 	ResizeWindows();
-
-	RestoreTabs(pLoadSave);
-	delete pLoadSave;
+	RestoreTabs();
 
 	SHChangeNotifyEntry shcne;
 
@@ -99,16 +94,15 @@ void Explorerplusplus::OnWindowCreate(void)
 	SetFocus(m_hActiveListView);
 }
 
-void Explorerplusplus::LoadAllSettings(CLoadSave **pLoadSave)
+void Explorerplusplus::LoadAllSettings()
 {
-	*pLoadSave=new CLoadSaveRegistry(this);
-	(*pLoadSave)->LoadBookmarks();
-	(*pLoadSave)->LoadGenericSettings();
-	(*pLoadSave)->LoadDefaultColumns();
-	(*pLoadSave)->LoadApplicationToolbar();
-	(*pLoadSave)->LoadToolbarInformation();
-	(*pLoadSave)->LoadColorRules();
-	(*pLoadSave)->LoadState();
+	LoadApplicationToolbar();
+	LoadBookmarks();
+	LoadColorRules();
+	LoadDefaultColumns();
+	LoadGenericSettings();
+	LoadState();
+	LoadToolbarInformation();
 
 	// Validate settings
 	if (m_TreeViewWidth<=0)
@@ -118,6 +112,18 @@ void Explorerplusplus::LoadAllSettings(CLoadSave **pLoadSave)
 	ValidateSingleColumnSet(COLUMN_SETS_PRINTERS,m_PrintersColumnList);
 	ValidateSingleColumnSet(COLUMN_SETS_OTHERS,m_OthersColumnList);
 	ApplyToolbarSettings();
+}
+
+void Explorerplusplus::SaveAllSettings(void)
+{
+	SaveGenericSettings();
+	SaveTabSettings();
+	SaveDefaultColumns();
+	SaveBookmarks();
+	SaveApplicationToolbar();
+	SaveToolbarInformation();
+	SaveColorRules();
+	SaveState();
 }
 
 void Explorerplusplus::SetMenuOwnerDraw(HMENU hMenu)
@@ -1057,18 +1063,4 @@ void Explorerplusplus::NavigateToTreeRoot(void)
 	LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(hItem);
 	BrowseFolder(pidl,SBSP_ABSOLUTE|SBSP_SAMEBROWSER);
 	CoTaskMemFree(pidl);
-}
-
-void Explorerplusplus::SaveAllSettings(void)
-{
-	CLoadSave *pLoadSave=new CLoadSaveRegistry(this);
-	pLoadSave->SaveGenericSettings();
-	pLoadSave->SaveTabs();
-	pLoadSave->SaveDefaultColumns();
-	pLoadSave->SaveBookmarks();
-	pLoadSave->SaveApplicationToolbar();
-	pLoadSave->SaveToolbarInformation();
-	pLoadSave->SaveColorRules();
-	pLoadSave->SaveState();
-	delete pLoadSave;
 }

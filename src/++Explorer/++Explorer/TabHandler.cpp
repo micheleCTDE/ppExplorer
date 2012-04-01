@@ -717,17 +717,16 @@ void Explorerplusplus::CreateNewDefaultTab(void)
 	CoTaskMemFree(pidl);
 }
 
-HRESULT Explorerplusplus::RestoreTabs(CLoadSave *pLoadSave)
+void Explorerplusplus::RestoreTabs()
 {
-	int nTabsCreated=pLoadSave->LoadPreviousTabs();
+	int nTabsCreated=LoadTabSettings();
 	if (nTabsCreated==0)
 	{
 		if (CreateNewTab(EMPTY_STRING,NULL,TRUE,NULL)==S_OK)
 			nTabsCreated++;
 		else
-			return E_FAIL;
+			return;
 	}
-
 	for (int i=0; i<nTabsCreated; i++)
 	{
 		TC_ITEM tcItem;
@@ -735,11 +734,9 @@ HRESULT Explorerplusplus::RestoreTabs(CLoadSave *pLoadSave)
 		TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
 		HandleDirectoryMonitoring((int)tcItem.lParam);
 	}
-
 	if (m_iLastSelectedTab<0 || m_iLastSelectedTab>=TabCtrl_GetItemCount(m_hTabCtrl))
 		m_iLastSelectedTab=0;
 	SelectTab(m_iLastSelectedTab,true);
-	return S_OK;
 }
 
 void Explorerplusplus::SetTabIcon(int iIndex,int iTabId,LPITEMIDLIST pidlDirectory)

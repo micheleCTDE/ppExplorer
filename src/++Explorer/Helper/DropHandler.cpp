@@ -1,9 +1,5 @@
 #include "stdafx.h"
-#include <list>
 #include "DropHandler.h"
-#include "Helper.h"
-#include "RegistrySettings.h"
-#include "ShellHelper.h"
 #include "ContextMenuManager.h"
 #include "Macros.h"
 

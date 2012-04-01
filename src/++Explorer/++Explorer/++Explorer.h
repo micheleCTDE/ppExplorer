@@ -29,10 +29,6 @@ void InsertFolderItemsIntoComboBoxInternal(HWND hCreateIn,Bookmark_t *pBookmark)
 
 #define MAX_BOOKMARKTOOLBAR_ITEMS	100
 
-/* Registry keys used to store program settings. */
-#define REG_MAIN_KEY					_T("Software\\++Explorer")
-#define REG_SETTINGS_KEY			_T("Software\\++Explorer\\Settings")
-
 /* Dialog keys (relative to REG_DIALOGS_KEY). */
 #define REG_ADDBOOKMARK_KEY				_T("AddBookmark")
 #define REG_ORGANIZEBOOKMARKS_KEY	_T("OrganizeBookmarks")
@@ -66,6 +62,8 @@ public:
 
 	 Explorerplusplus(HWND);
 	~Explorerplusplus();
+
+	static bool LoadWindowPosition(WINDOWPLACEMENT *pwndpl);
 
 	// Window/dialog procedures.
 	LRESULT CALLBACK	WindowProcedure(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
@@ -115,64 +113,6 @@ private:
 		MOUSEWHEEL_SOURCE_LISTVIEW,
 		MOUSEWHEEL_SOURCE_TREEVIEW,
 		MOUSEWHEEL_SOURCE_OTHER
-	};
-
-	// Save/load interface. This allows multiple methods of saving/loading data
-	class CLoadSave
-	{
-	public:
-		virtual ~CLoadSave(){};
-
-		/* Loading functions. */
-		virtual void	LoadGenericSettings() =0;
-		virtual void	LoadBookmarks() =0;
-		virtual int		LoadPreviousTabs() =0;
-		virtual void	LoadDefaultColumns() =0;
-		virtual void	LoadApplicationToolbar() =0;
-		virtual void	LoadToolbarInformation() =0;
-		virtual void	LoadColorRules() =0;
-		virtual void	LoadState() =0;
-
-		/* Saving functions. */
-		virtual void	SaveGenericSettings() =0;
-		virtual void	SaveBookmarks() =0;
-		virtual void	SaveTabs() =0;
-		virtual void	SaveDefaultColumns() =0;
-		virtual void	SaveApplicationToolbar() =0;
-		virtual void	SaveToolbarInformation() =0;
-		virtual void	SaveColorRules() =0;
-		virtual void	SaveState() =0;
-	};
-
-	class CLoadSaveRegistry : public CLoadSave
-	{
-	public:
-
-		CLoadSaveRegistry(Explorerplusplus *pContainer);
-		~CLoadSaveRegistry();
-
-		/* Loading functions. */
-		void	LoadGenericSettings();
-		void	LoadBookmarks();
-		int		LoadPreviousTabs();
-		void	LoadDefaultColumns();
-		void	LoadApplicationToolbar();
-		void	LoadToolbarInformation();
-		void	LoadColorRules();
-		void	LoadState();
-
-		/* Saving functions. */
-		void	SaveGenericSettings();
-		void	SaveBookmarks();
-		void	SaveTabs();
-		void	SaveDefaultColumns();
-		void	SaveApplicationToolbar();
-		void	SaveToolbarInformation();
-		void	SaveColorRules();
-		void	SaveState();
-
-	private:
-		Explorerplusplus *m_pContainer;
 	};
 
 	class CBookmarkToolbarDrop : public IDropTarget
@@ -248,6 +188,25 @@ private:
 
 	/* <----Private message handlers.----> */
 
+	// Loading settings
+	void LoadApplicationToolbar();
+	void LoadBookmarks();
+	void LoadColorRules();
+	void LoadDefaultColumns();
+	void LoadGenericSettings();
+	void LoadState();
+	int	 LoadTabSettings();
+	void LoadToolbarInformation();
+	// Saving settings
+	void SaveApplicationToolbar();
+	void SaveBookmarks();
+	void SaveColorRules();
+	void SaveDefaultColumns();
+	void SaveGenericSettings();
+	void SaveState();
+	void SaveTabSettings();
+	void SaveToolbarInformation();
+
 	// Main window private message handlers
 	LRESULT CALLBACK	CommandHandler(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	NotifyHandler(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
@@ -288,7 +247,7 @@ private:
 	HRESULT				BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,bool bOpenInNewTab =false,bool bSwitchToNewTab =false);
 	int						DetermineListViewObjectIndex(HWND hListView);
 	void					OnLockToolbars(void);
-	void					LoadAllSettings(CLoadSave **pLoadSave);
+	void					LoadAllSettings();
 	void					OnCreateNewFolder(void);
 	void					OnPaste(void);
 	void					OnAppCommand(WPARAM wParam,LPARAM lParam);
@@ -362,7 +321,7 @@ private:
 	HRESULT				CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex);
 	void					InsertNewTab(LPITEMIDLIST pidlDirectory,int iNewTabIndex,int iTabId);
 	void					CloseTab(const int TabNum);
-	HRESULT				RestoreTabs(CLoadSave *pLoadSave);
+	void					RestoreTabs();
 	void					RefreshTab(int iTabId);
 	void					RefreshCurrentTab();
 	void					RefreshAllTabs(void);
@@ -424,35 +383,19 @@ private:
 	void					InitializeMainToolbars(void);
 
 	/* Settings. */
-	void					SaveAllSettings(void);
-	void					SaveSettings();
-	void					LoadSettings(LPCTSTR);
+	void					SaveAllSettings();
 	void					ValidateSingleColumnSet(int iColumnSet,std::list<Column_t> &ColumnList);
-	void					ApplyToolbarSettings(void);
-	void					SetDefaultValues(void);
-	void					SaveTabSettingsToRegistry(void);
-	int						LoadTabSettingsFromRegistry(void);
-	void					LoadColumnFromRegistry(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> &Columns);
-	void					SaveColumnToRegistry(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> *pColumns);
-	void					LoadDefaultColumnsFromRegistry(void);
-	void					SaveDefaultColumnsToRegistry(void);
-	void					InitializeBookmarks(void);
-	void					SaveBookmarksToRegistry(void);
-	void					SaveBookmarksToRegistryInternal(HKEY hKey,Bookmark_t *pBookmark,int count);
-	void					LoadBookmarksFromRegistry(void);
-	void					LoadBookmarksFromRegistryInternal(HKEY hBookmarks,void *ParentFolder);
-	void					LoadApplicationToolbarFromRegistry(void);
-	void					SaveApplicationToolbarToRegistry(void);
-	void					LoadColorRulesFromRegistry(void);
-	void					SaveColorRulesToRegistry(void);
-	void					SaveToolbarInformationToRegistry(void);
-	void					LoadToolbarInformationFromRegistry(void);
-	void					SaveStateToRegistry(void);
-	void					LoadStateFromRegistry(void);
-	void					SaveAddBookmarkStateToRegistry(HKEY hParentKey);
-	void					LoadAddBookmarkStateFromRegistry(HKEY hParentKey);
-	void					SaveOrganizeBookmarksStateToRegistry(HKEY hParentKey);
-	void					LoadOrganizeBookmarksStateFromRegistry(HKEY hParentKey);
+	void					ApplyToolbarSettings();
+	void					SetDefaultValues();
+	void					LoadColumn(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> &Columns);
+	void					SaveColumn(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> *pColumns);
+	void					InitializeBookmarks();
+	void					SaveBookmarksInternal(HKEY hKey,Bookmark_t *pBookmark,int count);
+	void					LoadBookmarksInternal(HKEY hBookmarks,void *ParentFolder);
+	void					SaveAddBookmarkState(HKEY hParentKey);
+	void					LoadAddBookmarkState(HKEY hParentKey);
+	void					SaveOrganizeBookmarksState(HKEY hParentKey);
+	void					LoadOrganizeBookmarksState(HKEY hParentKey);
 
 	/* Window state update. */
 	void					UpdateWindowStates(void);

@@ -24,8 +24,8 @@ public:
 	void SetFocusOnControl() const;
 	void SetSelectedItem(const int iId) const;
 
-	void LoadFromRegistry(HKEY hKey,const TCHAR *szKeyName,const TCHAR *szEntryName);
-	void SaveToRegistry(HKEY hKey,const TCHAR *szKeyName,const TCHAR *szEntryName);
+	void Load(HKEY hKey,const TCHAR *szKeyName,const TCHAR *szEntryName);
+	void Save(HKEY hKey,const TCHAR *szKeyName,const TCHAR *szEntryName);
 	void LoadFromXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode,TCHAR *szKeyName,TCHAR *szEntryName);
 	void SaveToXML(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode,TCHAR *szKeyName,TCHAR *szEntryName);
 

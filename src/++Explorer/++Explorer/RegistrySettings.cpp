@@ -12,7 +12,9 @@
 #include "SearchDialog.h"
 #include "SetFileAttributesDialog.h"
 
-
+// Registry keys used to store program settings
+#define REG_MAIN_KEY					_T("Software\\++Explorer")
+#define REG_SETTINGS_KEY			_T("Software\\++Explorer\\Settings")
 #define REG_BOOKMARKS_KEY			_T("Software\\++Explorer\\Bookmarks")
 #define REG_TABS_KEY					_T("Software\\++Explorer\\Tabs")
 #define REG_TOOLBARS_KEY			_T("Software\\++Explorer\\Toolbars")
@@ -23,7 +25,7 @@
 
 extern DWORD g_Language;
 
-bool LoadWindowPositionFromRegistry(WINDOWPLACEMENT *pwndpl)
+bool Explorerplusplus::LoadWindowPosition(WINDOWPLACEMENT *pwndpl)
 {
 	HKEY hSettingsKey;
 	if (RegOpenKeyEx(HKEY_CURRENT_USER,REG_SETTINGS_KEY,0,KEY_READ,&hSettingsKey)==ERROR_SUCCESS)
@@ -36,7 +38,7 @@ bool LoadWindowPositionFromRegistry(WINDOWPLACEMENT *pwndpl)
 	return false;
 }
 
-void Explorerplusplus::SaveSettings(void)
+void Explorerplusplus::SaveGenericSettings()
 {
 	HKEY hSettingsKey;
 	DWORD	Disposition;
@@ -70,7 +72,7 @@ void Explorerplusplus::SaveSettings(void)
 	}
 }
 
-void Explorerplusplus::LoadSettings(LPCTSTR KeyPath)
+void Explorerplusplus::LoadGenericSettings()
 {
 	HKEY hSettingsKey;
 	if (RegOpenKeyEx(HKEY_CURRENT_USER,REG_SETTINGS_KEY,0,KEY_READ,&hSettingsKey)==ERROR_SUCCESS)
@@ -124,7 +126,7 @@ void DeleteKey(HKEY hKey)
 	}
 }
 
-void Explorerplusplus::SaveBookmarksToRegistry(void)
+void Explorerplusplus::SaveBookmarks()
 {
 	SHDeleteKey(HKEY_CURRENT_USER,REG_BOOKMARKS_KEY);
 	HKEY hBookmarksKey;
@@ -133,12 +135,12 @@ void Explorerplusplus::SaveBookmarksToRegistry(void)
 		Bookmark_t RootBookmark,FirstChild;
 		m_Bookmark.GetRoot(&RootBookmark);
 		if (m_Bookmark.GetChild(&RootBookmark,&FirstChild))
-			SaveBookmarksToRegistryInternal(hBookmarksKey,&FirstChild,0);
+			SaveBookmarksInternal(hBookmarksKey,&FirstChild,0);
 		RegCloseKey(hBookmarksKey);
 	}
 }
 
-void Explorerplusplus::SaveBookmarksToRegistryInternal(HKEY hKey,Bookmark_t *pBookmark,int count)
+void Explorerplusplus::SaveBookmarksInternal(HKEY hKey,Bookmark_t *pBookmark,int count)
 {
 	HKEY		hKeyChild;
 	Bookmark_t	FirstChild;
@@ -161,29 +163,29 @@ void Explorerplusplus::SaveBookmarksToRegistryInternal(HKEY hKey,Bookmark_t *pBo
 	if (pBookmark->Type==BOOKMARK_TYPE_FOLDER)
 	{
 		if (m_Bookmark.GetChild(pBookmark,&FirstChild))
-			SaveBookmarksToRegistryInternal(hKeyChild,&FirstChild,0);
+			SaveBookmarksInternal(hKeyChild,&FirstChild,0);
 	}
 	RegCloseKey(hKeyChild);
 
 	if (m_Bookmark.GetNextBookmarkSibling(pBookmark,&SiblingBookmark))
-		SaveBookmarksToRegistryInternal(hKey,&SiblingBookmark,count);
+		SaveBookmarksInternal(hKey,&SiblingBookmark,count);
 
 	return;
 }
 
-void Explorerplusplus::LoadBookmarksFromRegistry(void)
+void Explorerplusplus::LoadBookmarks()
 {
 	HKEY hBookmarksKey;
 	if (RegOpenKeyEx(HKEY_CURRENT_USER,REG_BOOKMARKS_KEY,0,KEY_READ,&hBookmarksKey)==ERROR_SUCCESS)
 	{
 		Bookmark_t RootBookmark;
 		m_Bookmark.GetRoot(&RootBookmark);
-		LoadBookmarksFromRegistryInternal(hBookmarksKey,RootBookmark.pHandle);
+		LoadBookmarksInternal(hBookmarksKey,RootBookmark.pHandle);
 		RegCloseKey(hBookmarksKey);
 	}
 }
 
-void Explorerplusplus::LoadBookmarksFromRegistryInternal(HKEY hBookmarks,void *ParentFolder)
+void Explorerplusplus::LoadBookmarksInternal(HKEY hBookmarks,void *ParentFolder)
 {
 	int i=0;
 	LONG res;
@@ -204,7 +206,7 @@ void Explorerplusplus::LoadBookmarksFromRegistryInternal(HKEY hBookmarks,void *P
 				if (NewBookmark.Type==BOOKMARK_TYPE_FOLDER)
 				{
 					m_Bookmark.CreateNewBookmark(ParentFolder,&NewBookmark);
-					LoadBookmarksFromRegistryInternal(hKeyChild,NewBookmark.pHandle);
+					LoadBookmarksInternal(hKeyChild,NewBookmark.pHandle);
 				}
 				else
 				{
@@ -218,7 +220,7 @@ void Explorerplusplus::LoadBookmarksFromRegistryInternal(HKEY hBookmarks,void *P
 	} while (res==ERROR_SUCCESS);
 }
 
-void Explorerplusplus::SaveTabSettingsToRegistry(void)
+void Explorerplusplus::SaveTabSettings()
 {
 	HKEY	hKey;
 	HKEY	hTabKey;
@@ -260,10 +262,10 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 				{
 					ColumnExport_t cie;
 					m_pShellBrowser[(int)tcItem.lParam]->ExportAllColumns(&cie);
-					SaveColumnToRegistry(hColumnsKey,_T("RealFolderColumns"),&cie.RealFolderColumnList);
-					SaveColumnToRegistry(hColumnsKey,_T("MyComputerColumns"),&cie.MyComputerColumnList);
-					SaveColumnToRegistry(hColumnsKey,_T("PrinterColumns"),&cie.PrintersColumnList);
-					SaveColumnToRegistry(hColumnsKey,_T("OthersColumns"),&cie.OthersColumnList);
+					SaveColumn(hColumnsKey,_T("RealFolderColumns"),&cie.RealFolderColumnList);
+					SaveColumn(hColumnsKey,_T("MyComputerColumns"),&cie.MyComputerColumnList);
+					SaveColumn(hColumnsKey,_T("PrinterColumns"),&cie.PrintersColumnList);
+					SaveColumn(hColumnsKey,_T("OthersColumns"),&cie.OthersColumnList);
 				}
 				RegCloseKey(hTabKey);
 			}
@@ -272,7 +274,7 @@ void Explorerplusplus::SaveTabSettingsToRegistry(void)
 	}
 }
 
-int Explorerplusplus::LoadTabSettingsFromRegistry(void)
+int Explorerplusplus::LoadTabSettings()
 {
 	int	nTabsCreated=0;
 	HKEY hKey;
@@ -306,10 +308,10 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 				HKEY hColumnsKey;
 				if (RegOpenKeyEx(hTabKey,_T("Columns"),0,KEY_READ,&hColumnsKey)==ERROR_SUCCESS)
 				{
-					LoadColumnFromRegistry(hColumnsKey,_T("RealFolderColumns"),Settings.RealFolderColumnList);
-					LoadColumnFromRegistry(hColumnsKey,_T("MyComputerColumns"),Settings.MyComputerColumnList);
-					LoadColumnFromRegistry(hColumnsKey,_T("PrinterColumns"),Settings.PrintersColumnList);
-					LoadColumnFromRegistry(hColumnsKey,_T("OthersColumns"),Settings.OthersColumnList);
+					LoadColumn(hColumnsKey,_T("RealFolderColumns"),Settings.RealFolderColumnList);
+					LoadColumn(hColumnsKey,_T("MyComputerColumns"),Settings.MyComputerColumnList);
+					LoadColumn(hColumnsKey,_T("PrinterColumns"),Settings.PrintersColumnList);
+					LoadColumn(hColumnsKey,_T("OthersColumns"),Settings.OthersColumnList);
 					RegCloseKey(hColumnsKey);
 				}
 				ValidateSingleColumnSet(COLUMN_SETS_REALFOLDER,Settings.RealFolderColumnList);
@@ -331,7 +333,7 @@ int Explorerplusplus::LoadTabSettingsFromRegistry(void)
 	return nTabsCreated;
 }
 
-void Explorerplusplus::SaveColumnToRegistry(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> *pColumns)
+void Explorerplusplus::SaveColumn(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> *pColumns)
 {
 	Column_t *pColumnList=(Column_t*)malloc(pColumns->size()*sizeof(Column_t));
 	int	iColumn=0;
@@ -341,7 +343,7 @@ void Explorerplusplus::SaveColumnToRegistry(HKEY hColumnsKey,TCHAR *szKeyName,st
 	free(pColumnList);
 }
 
-void Explorerplusplus::LoadColumnFromRegistry(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> &Columns)
+void Explorerplusplus::LoadColumn(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> &Columns)
 {
 	Column_t ColumnList[64];
 	DWORD dwType=REG_BINARY;
@@ -351,21 +353,21 @@ void Explorerplusplus::LoadColumnFromRegistry(HKEY hColumnsKey,TCHAR *szKeyName,
 		Columns.push_back(ColumnList[i]);
 }
 
-void Explorerplusplus::SaveDefaultColumnsToRegistry(void)
+void Explorerplusplus::SaveDefaultColumns()
 {
 	HKEY hColumnsKey;
 	DWORD	Disposition;
 	if (RegCreateKeyEx(HKEY_CURRENT_USER,REG_COLUMNS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hColumnsKey,&Disposition)==ERROR_SUCCESS)
 	{
-		SaveColumnToRegistry(hColumnsKey,_T("MyComputerColumns"),&m_MyComputerColumnList);
-		SaveColumnToRegistry(hColumnsKey,_T("RealFolderColumns"),&m_RealFolderColumnList);
-		SaveColumnToRegistry(hColumnsKey,_T("PrinterColumns"),&m_PrintersColumnList);
-		SaveColumnToRegistry(hColumnsKey,_T("OthersColumns"),&m_OthersColumnList);
+		SaveColumn(hColumnsKey,_T("MyComputerColumns"),&m_MyComputerColumnList);
+		SaveColumn(hColumnsKey,_T("RealFolderColumns"),&m_RealFolderColumnList);
+		SaveColumn(hColumnsKey,_T("PrinterColumns"),&m_PrintersColumnList);
+		SaveColumn(hColumnsKey,_T("OthersColumns"),&m_OthersColumnList);
 		RegCloseKey(hColumnsKey);
 	}
 }
 
-void Explorerplusplus::LoadDefaultColumnsFromRegistry(void)
+void Explorerplusplus::LoadDefaultColumns()
 {
 	HKEY hColumnsKey;
 	if (RegOpenKeyEx(HKEY_CURRENT_USER,REG_COLUMNS_KEY,0,KEY_READ,&hColumnsKey)==ERROR_SUCCESS)
@@ -374,15 +376,15 @@ void Explorerplusplus::LoadDefaultColumnsFromRegistry(void)
 		m_RealFolderColumnList.clear();
 		m_PrintersColumnList.clear();
 		m_OthersColumnList.clear();
-		LoadColumnFromRegistry(hColumnsKey,_T("RealFolderColumns"),m_RealFolderColumnList);
-		LoadColumnFromRegistry(hColumnsKey,_T("MyComputerColumns"),m_MyComputerColumnList);
-		LoadColumnFromRegistry(hColumnsKey,_T("PrinterColumns"),m_PrintersColumnList);
-		LoadColumnFromRegistry(hColumnsKey,_T("OthersColumns"),m_OthersColumnList);
+		LoadColumn(hColumnsKey,_T("RealFolderColumns"),m_RealFolderColumnList);
+		LoadColumn(hColumnsKey,_T("MyComputerColumns"),m_MyComputerColumnList);
+		LoadColumn(hColumnsKey,_T("PrinterColumns"),m_PrintersColumnList);
+		LoadColumn(hColumnsKey,_T("OthersColumns"),m_OthersColumnList);
 		RegCloseKey(hColumnsKey);
 	}
 }
 
-void Explorerplusplus::SaveApplicationToolbarToRegistry(void)
+void Explorerplusplus::SaveApplicationToolbar()
 {
 	SHDeleteKey(HKEY_CURRENT_USER,REG_APPLICATIONS_KEY);
 	HKEY hKey;
@@ -411,7 +413,7 @@ void Explorerplusplus::SaveApplicationToolbarToRegistry(void)
 	}
 }
 
-void Explorerplusplus::LoadApplicationToolbarFromRegistry(void)
+void Explorerplusplus::LoadApplicationToolbar()
 {
 	HKEY hKey;
 	if (RegOpenKeyEx(HKEY_CURRENT_USER,REG_APPLICATIONS_KEY,0,KEY_READ,&hKey)==ERROR_SUCCESS)
@@ -441,18 +443,17 @@ void Explorerplusplus::LoadApplicationToolbarFromRegistry(void)
 	}
 }
 
-void Explorerplusplus::SaveColorRulesToRegistry(void)
+void Explorerplusplus::SaveColorRules()
 {
 	// First, delete the 'ColorRules' key, along with all of its subkeys
 	SHDeleteKey(HKEY_CURRENT_USER,REG_COLORS_KEY);
 
 	int iCount=0;
 	HKEY hKey;
-	LONG lRes=RegCreateKeyEx(HKEY_CURRENT_USER,REG_COLORS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,
-													 KEY_WRITE,NULL,&hKey,NULL);
+	LONG lRes=RegCreateKeyEx(HKEY_CURRENT_USER,REG_COLORS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,NULL);
 	if (lRes==ERROR_SUCCESS)
 	{
-		for each(auto ColorRule in m_ColorRuleList)
+		for each (auto ColorRule in m_ColorRuleList)
 		{
 			HKEY hKeyChild;
 			TCHAR szKeyName[8];
@@ -470,7 +471,7 @@ void Explorerplusplus::SaveColorRulesToRegistry(void)
 	}
 }
 
-void Explorerplusplus::LoadColorRulesFromRegistry(void)
+void Explorerplusplus::LoadColorRules()
 {
 	m_ColorRuleList.clear();
 	HKEY hKey;
@@ -503,7 +504,7 @@ void Explorerplusplus::LoadColorRulesFromRegistry(void)
 	}
 }
 
-void Explorerplusplus::SaveToolbarInformationToRegistry(void)
+void Explorerplusplus::SaveToolbarInformation()
 {
 	SHDeleteKey(HKEY_CURRENT_USER,REG_TOOLBARS_KEY);
 	HKEY	hKey;
@@ -531,7 +532,7 @@ void Explorerplusplus::SaveToolbarInformationToRegistry(void)
 	}
 }
 
-void Explorerplusplus::LoadToolbarInformationFromRegistry(void)
+void Explorerplusplus::LoadToolbarInformation()
 {
 	HKEY hKey;
 	if (RegOpenKeyEx(HKEY_CURRENT_USER,REG_TOOLBARS_KEY,0,KEY_READ,&hKey)==ERROR_SUCCESS)
@@ -552,15 +553,14 @@ void Explorerplusplus::LoadToolbarInformationFromRegistry(void)
 	}
 }
 
-void Explorerplusplus::SaveStateToRegistry(void)
+void Explorerplusplus::SaveState()
 {
-	HKEY	hKey;
+	HKEY hKey;
 	DWORD	Disposition;
-	LONG ReturnValue=RegCreateKeyEx(HKEY_CURRENT_USER,REG_DIALOGS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,&Disposition);
-	if (ReturnValue==ERROR_SUCCESS)
+	if (RegCreateKeyEx(HKEY_CURRENT_USER,REG_DIALOGS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,&Disposition)==ERROR_SUCCESS)
 	{
-		SaveAddBookmarkStateToRegistry(hKey);
-		SaveOrganizeBookmarksStateToRegistry(hKey);
+		SaveAddBookmarkState(hKey);
+		SaveOrganizeBookmarksState(hKey);
 		CSearchDialog::GetClassInstance().SaveRegistrySettings(hKey);
 		CFilterDialog::GetClassInstance().SaveRegistrySettings(hKey);
 		CSplitFileDialog::GetClassInstance().SaveRegistrySettings(hKey);
@@ -574,64 +574,37 @@ void Explorerplusplus::SaveStateToRegistry(void)
 	}
 }
 
-void Explorerplusplus::SaveAddBookmarkStateToRegistry(HKEY hParentKey)
+void Explorerplusplus::SaveAddBookmarkState(HKEY hParentKey)
 {
-	HKEY	hKey;
+	HKEY hKey;
 	DWORD	Disposition;
-	LONG	ReturnValue;
-
-	ReturnValue=RegCreateKeyEx(hParentKey,REG_ADDBOOKMARK_KEY,
-		0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,
-		&Disposition);
-
-	if (ReturnValue==ERROR_SUCCESS)
+	if (RegCreateKeyEx(hParentKey,REG_ADDBOOKMARK_KEY,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,&Disposition)==ERROR_SUCCESS)
 	{
 		if (m_bAddBookmarkDlgStateSaved)
-		{
-			RegSetValueEx(hKey,_T("Position"),0,
-				REG_BINARY,(LPBYTE)&m_ptAddBookmark,
-				sizeof(m_ptAddBookmark));
-		}
-
+			RegSetValueEx(hKey,_T("Position"),0,REG_BINARY,(LPBYTE)&m_ptAddBookmark,sizeof(m_ptAddBookmark));
 		RegCloseKey(hKey);
 	}
 }
 
-void Explorerplusplus::SaveOrganizeBookmarksStateToRegistry(HKEY hParentKey)
+void Explorerplusplus::SaveOrganizeBookmarksState(HKEY hParentKey)
 {
-	HKEY	hKey;
+	HKEY hKey;
 	DWORD	Disposition;
-	LONG	ReturnValue;
-
-	ReturnValue=RegCreateKeyEx(hParentKey,REG_ORGANIZEBOOKMARKS_KEY,
-		0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,
-		&Disposition);
-
-	if (ReturnValue==ERROR_SUCCESS)
+	if (RegCreateKeyEx(hParentKey,REG_ORGANIZEBOOKMARKS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,&Disposition)==ERROR_SUCCESS)
 	{
 		if (m_bOrganizeBookmarksDlgStateSaved)
-		{
-			RegSetValueEx(hKey,_T("Position"),0,
-				REG_BINARY,(LPBYTE)&m_ptOrganizeBookmarks,
-				sizeof(m_ptOrganizeBookmarks));
-		}
-
+			RegSetValueEx(hKey,_T("Position"),0,REG_BINARY,(LPBYTE)&m_ptOrganizeBookmarks,sizeof(m_ptOrganizeBookmarks));
 		RegCloseKey(hKey);
 	}
 }
 
-void Explorerplusplus::LoadStateFromRegistry(void)
+void Explorerplusplus::LoadState()
 {
-	HKEY				hKey;
-	LONG				ReturnValue;
-
-	ReturnValue=RegOpenKeyEx(HKEY_CURRENT_USER,REG_DIALOGS_KEY,0,KEY_READ,&hKey);
-
-	if (ReturnValue==ERROR_SUCCESS)
+	HKEY hKey;
+	if (RegOpenKeyEx(HKEY_CURRENT_USER,REG_DIALOGS_KEY,0,KEY_READ,&hKey)==ERROR_SUCCESS)
 	{
-		LoadAddBookmarkStateFromRegistry(hKey);
-		LoadOrganizeBookmarksStateFromRegistry(hKey);
-
+		LoadAddBookmarkState(hKey);
+		LoadOrganizeBookmarksState(hKey);
 		CSearchDialog::GetClassInstance().LoadRegistrySettings(hKey);
 		CFilterDialog::GetClassInstance().LoadRegistrySettings(hKey);
 		CSplitFileDialog::GetClassInstance().LoadRegistrySettings(hKey);
@@ -641,135 +614,30 @@ void Explorerplusplus::LoadStateFromRegistry(void)
 		CCustomizeColorsDialog::GetClassInstance().LoadRegistrySettings(hKey);
 		CDestroyFilesDialog::GetClassInstance().LoadRegistrySettings(hKey);
 		CSetFileAttributesDialog::GetClassInstance().LoadRegistrySettings(hKey);
-
 		RegCloseKey(hKey);
 	}
 }
 
-void Explorerplusplus::LoadAddBookmarkStateFromRegistry(HKEY hParentKey)
+void Explorerplusplus::LoadAddBookmarkState(HKEY hParentKey)
 {
-	HKEY				hKey;
-	DWORD				dwSize;
-	LONG				ReturnValue;
-
-	ReturnValue=RegOpenKeyEx(hParentKey,REG_ADDBOOKMARK_KEY,0,
-		KEY_READ,&hKey);
-
-	if (ReturnValue==ERROR_SUCCESS)
+	HKEY hKey;
+	if (RegOpenKeyEx(hParentKey,REG_ADDBOOKMARK_KEY,0,KEY_READ,&hKey)==ERROR_SUCCESS)
 	{
-		dwSize=sizeof(POINT);
-		ReturnValue=RegQueryValueEx(hKey,_T("Position"),
-			NULL,NULL,(LPBYTE)&m_ptAddBookmark,&dwSize);
-
-		if (ReturnValue==ERROR_SUCCESS)
-		{
+		DWORD dwSize=sizeof(POINT);
+		if (RegQueryValueEx(hKey,_T("Position"),NULL,NULL,(LPBYTE)&m_ptAddBookmark,&dwSize)==ERROR_SUCCESS)
 			m_bAddBookmarkDlgStateSaved=TRUE;
-		}
-
 		RegCloseKey(hKey);
 	}
 }
 
-void Explorerplusplus::LoadOrganizeBookmarksStateFromRegistry(HKEY hParentKey)
+void Explorerplusplus::LoadOrganizeBookmarksState(HKEY hParentKey)
 {
-	HKEY				hKey;
-	DWORD				dwSize;
-	LONG				ReturnValue;
-
-	ReturnValue=RegOpenKeyEx(hParentKey,REG_ORGANIZEBOOKMARKS_KEY,0,
-		KEY_READ,&hKey);
-
-	if (ReturnValue==ERROR_SUCCESS)
+	HKEY hKey;
+	if (RegOpenKeyEx(hParentKey,REG_ORGANIZEBOOKMARKS_KEY,0,KEY_READ,&hKey)==ERROR_SUCCESS)
 	{
-		dwSize=sizeof(POINT);
-		ReturnValue=RegQueryValueEx(hKey,_T("Position"),
-			NULL,NULL,(LPBYTE)&m_ptOrganizeBookmarks,&dwSize);
-
-		if (ReturnValue==ERROR_SUCCESS)
-		{
+		DWORD dwSize=sizeof(POINT);
+		if (RegQueryValueEx(hKey,_T("Position"),NULL,NULL,(LPBYTE)&m_ptOrganizeBookmarks,&dwSize)==ERROR_SUCCESS)
 			m_bOrganizeBookmarksDlgStateSaved=TRUE;
-		}
-
 		RegCloseKey(hKey);
 	}
-}
-
-void Explorerplusplus::CLoadSaveRegistry::LoadGenericSettings()
-{
-	m_pContainer->LoadSettings(REG_MAIN_KEY);
-}
-
-void Explorerplusplus::CLoadSaveRegistry::LoadBookmarks()
-{
-	m_pContainer->LoadBookmarksFromRegistry();
-}
-
-int Explorerplusplus::CLoadSaveRegistry::LoadPreviousTabs()
-{
-	return m_pContainer->LoadTabSettingsFromRegistry();
-}
-
-void Explorerplusplus::CLoadSaveRegistry::LoadDefaultColumns()
-{
-	m_pContainer->LoadDefaultColumnsFromRegistry();
-}
-
-void Explorerplusplus::CLoadSaveRegistry::LoadApplicationToolbar()
-{
-	m_pContainer->LoadApplicationToolbarFromRegistry();
-}
-
-void Explorerplusplus::CLoadSaveRegistry::LoadToolbarInformation()
-{
-	m_pContainer->LoadToolbarInformationFromRegistry();
-}
-
-void Explorerplusplus::CLoadSaveRegistry::LoadColorRules()
-{
-	m_pContainer->LoadColorRulesFromRegistry();
-}
-
-void Explorerplusplus::CLoadSaveRegistry::LoadState()
-{
-	m_pContainer->LoadStateFromRegistry();
-}
-
-void Explorerplusplus::CLoadSaveRegistry::SaveGenericSettings()
-{
-	m_pContainer->SaveSettings();
-}
-
-void Explorerplusplus::CLoadSaveRegistry::SaveBookmarks()
-{
-	m_pContainer->SaveBookmarksToRegistry();
-}
-
-void Explorerplusplus::CLoadSaveRegistry::SaveTabs()
-{
-	m_pContainer->SaveTabSettingsToRegistry();
-}
-
-void Explorerplusplus::CLoadSaveRegistry::SaveDefaultColumns()
-{
-	m_pContainer->SaveDefaultColumnsToRegistry();
-}
-
-void Explorerplusplus::CLoadSaveRegistry::SaveApplicationToolbar()
-{
-	m_pContainer->SaveApplicationToolbarToRegistry();
-}
-
-void Explorerplusplus::CLoadSaveRegistry::SaveToolbarInformation()
-{
-	m_pContainer->SaveToolbarInformationToRegistry();
-}
-
-void Explorerplusplus::CLoadSaveRegistry::SaveColorRules()
-{
-	m_pContainer->SaveColorRulesToRegistry();
-}
-
-void Explorerplusplus::CLoadSaveRegistry::SaveState()
-{
-	m_pContainer->SaveStateToRegistry();
 }

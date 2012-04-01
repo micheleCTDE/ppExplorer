@@ -184,12 +184,12 @@ void CFilterDialog::SaveState()
 
 void CFilterDialog::SaveExtraRegistrySettings(HKEY hKey)
 {
-	m_ACBPattern.SaveToRegistry(hKey,REG_FILTER_PATTERN_KEY,REG_FILTER_PATTERN_ENTRY);
+	m_ACBPattern.Save(hKey,REG_FILTER_PATTERN_KEY,REG_FILTER_PATTERN_ENTRY);
 }
 
 void CFilterDialog::LoadExtraRegistrySettings(HKEY hKey)
 {
-	m_ACBPattern.LoadFromRegistry(hKey,REG_FILTER_PATTERN_KEY,REG_FILTER_PATTERN_ENTRY);
+	m_ACBPattern.Load(hKey,REG_FILTER_PATTERN_KEY,REG_FILTER_PATTERN_ENTRY);
 }
 
 void CFilterDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)

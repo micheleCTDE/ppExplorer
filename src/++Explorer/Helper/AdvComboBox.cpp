@@ -166,7 +166,7 @@ void AdvComboBox::SetFocusOnControl() const
 	SetFocus(m_hCB);
 }
 
-void AdvComboBox::SaveToRegistry(HKEY hKey,const TCHAR *szKeyName,const TCHAR *szEntryName)
+void AdvComboBox::Save(HKEY hKey,const TCHAR *szKeyName,const TCHAR *szEntryName)
 {
 	RegDeleteKey(hKey,szKeyName);  // Delete old entries
 
@@ -190,7 +190,7 @@ void AdvComboBox::SaveToRegistry(HKEY hKey,const TCHAR *szKeyName,const TCHAR *s
 	}
 }
 
-void AdvComboBox::LoadFromRegistry(HKEY hKey,const TCHAR *szKeyName,const TCHAR *szEntryName)
+void AdvComboBox::Load(HKEY hKey,const TCHAR *szKeyName,const TCHAR *szEntryName)
 {
 	HKEY hTempKey;
 	if (RegCreateKeyEx(hKey,szKeyName,0,NULL,REG_OPTION_NON_VOLATILE,KEY_READ,NULL,&hTempKey,NULL)==ERROR_SUCCESS)

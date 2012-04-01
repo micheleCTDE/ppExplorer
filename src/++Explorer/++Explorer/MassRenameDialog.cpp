@@ -511,9 +511,9 @@ void CMassRenameDialog::SaveExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::SaveDword(hKey,REG_MRD_PATTERN_TYPE,m_iPatternType);
 	NRegistrySettings::SaveDword(hKey,REG_MRD_COLUMN_WIDTH_0,m_iColumnWidth0);
 	NRegistrySettings::SaveDword(hKey,REG_MRD_COLUMN_WIDTH_1,m_iColumnWidth1);
-	m_ACBStandard.SaveToRegistry(hKey,REG_MRD_STANDARD_KEY,REG_MRD_STANDARD_ENTRY);
-	m_ACBMatch.SaveToRegistry(hKey,REG_MRD_MATCH_KEY,REG_MRD_MATCH_ENTRY);
-	m_ACBReplace.SaveToRegistry(hKey,REG_MRD_REPLACE_KEY,REG_MRD_REPLACE_ENTRY);
+	m_ACBStandard.Save(hKey,REG_MRD_STANDARD_KEY,REG_MRD_STANDARD_ENTRY);
+	m_ACBMatch.Save(hKey,REG_MRD_MATCH_KEY,REG_MRD_MATCH_ENTRY);
+	m_ACBReplace.Save(hKey,REG_MRD_REPLACE_KEY,REG_MRD_REPLACE_ENTRY);
 }
 
 void CMassRenameDialog::LoadExtraRegistrySettings(HKEY hKey)
@@ -521,9 +521,9 @@ void CMassRenameDialog::LoadExtraRegistrySettings(HKEY hKey)
 	NRegistrySettings::ReadDword(hKey,REG_MRD_PATTERN_TYPE,(DWORD*)(&m_iPatternType));
 	NRegistrySettings::ReadDword(hKey,REG_MRD_COLUMN_WIDTH_0,(DWORD*)(&m_iColumnWidth0));
 	NRegistrySettings::ReadDword(hKey,REG_MRD_COLUMN_WIDTH_1,(DWORD*)(&m_iColumnWidth1));
-	m_ACBStandard.LoadFromRegistry(hKey,REG_MRD_STANDARD_KEY,REG_MRD_STANDARD_ENTRY);
-	m_ACBMatch.LoadFromRegistry(hKey,REG_MRD_MATCH_KEY,REG_MRD_MATCH_ENTRY);
-	m_ACBReplace.LoadFromRegistry(hKey,REG_MRD_REPLACE_KEY,REG_MRD_REPLACE_ENTRY);
+	m_ACBStandard.Load(hKey,REG_MRD_STANDARD_KEY,REG_MRD_STANDARD_ENTRY);
+	m_ACBMatch.Load(hKey,REG_MRD_MATCH_KEY,REG_MRD_MATCH_ENTRY);
+	m_ACBReplace.Load(hKey,REG_MRD_REPLACE_KEY,REG_MRD_REPLACE_ENTRY);
 }
 
 void CMassRenameDialog::SaveExtraXMLSettings(MSXML2::IXMLDOMDocument *pXMLDom,MSXML2::IXMLDOMElement *pParentNode)
