@@ -35,30 +35,6 @@ UINT Explorerplusplus::GetArrangeMenuItemStringIndex(UINT uItemId)
 	return 0;
 }
 
-int Explorerplusplus::SetArrangeMenuItems(HMENU hMenu,const std::list<int> &ArrangeList)
-{
-	DeletePreviousArrangeMenuItems();
-	
-	MENUITEMINFO mi;
-	TCHAR szStringTemp[32];
-	UINT uStringIndex;
-	int i=0;
-	for (auto itr=ArrangeList.begin(); itr!=ArrangeList.end(); itr++)
-	{
-		uStringIndex=GetArrangeMenuItemStringIndex(*itr);
-		LoadString(g_hLanguageModule,uStringIndex,szStringTemp,SIZEOF_ARRAY(szStringTemp));
-
-		mi.cbSize=sizeof(mi);
-		mi.fMask=MIIM_ID|MIIM_STRING;
-		mi.dwTypeData=szStringTemp;
-		mi.wID=*itr;
-		InsertMenuItem(hMenu,i,TRUE,&mi);										// Main menu -> View -> SortBy
-		InsertMenuItem(m_hRClickSortBySubMenu,i,TRUE,&mi);  // Listview R-click menu -> SortBy
-		i++;
-	}
-	return i;
-}
-
 int Explorerplusplus::DetermineSortModeMenuId(int SortMode)
 {
 	switch (SortMode)
@@ -105,24 +81,8 @@ int Explorerplusplus::DetermineSortModeMenuId(int SortMode)
 
 void Explorerplusplus::DeletePreviousArrangeMenuItems(void)
 {
-	for (int i=m_iMaxArrangeMenuItem-1; i>=0; i--)
-	{
-		DeleteMenu(m_hSortBySubMenu,i,MF_BYPOSITION);
-		DeleteMenu(m_hRClickSortBySubMenu,i,MF_BYPOSITION);
-	}
 }
 
 void Explorerplusplus::UpdateArrangeMenuItems(void)
 {
-	std::list<int> ArrangeList;
-	std::list<int> SortModes;
-
-	m_pActiveShellBrowser->QueryCurrentSortModes(&SortModes);
-	for each (int sortMode in SortModes)
-	{
-		int SortById=DetermineSortModeMenuId(sortMode);
-		if (SortById!=-1)
-			ArrangeList.push_back(SortById);
-	}
-	m_iMaxArrangeMenuItem=SetArrangeMenuItems(m_hSortBySubMenu,ArrangeList);
 }

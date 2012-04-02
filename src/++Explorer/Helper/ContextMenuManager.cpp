@@ -126,28 +126,19 @@ bool CContextMenuManager::ShowMenu(HWND hwnd,HMENU hMenu,UINT uIDPrevious,UINT u
 {
 	if (!hwnd || !hMenu || uIDPrevious==0 || uMaxID<=uMinID)
 		return false;
-
 	m_uMinID=uMinID;
 	m_uMaxID=uMaxID;
-
 	AddMenuEntries(hMenu,uIDPrevious,uMinID,uMaxID);
-
 	SetWindowSubclass(hwnd,ContextMenuHookProc,CONTEXT_MENU_SUBCLASS_ID,(DWORD_PTR)this);
 	UINT uCmd=TrackPopupMenu(hMenu,TPM_LEFTALIGN|TPM_RIGHTBUTTON|TPM_VERTICAL|TPM_RETURNCMD,pt.x,pt.y,0,hwnd,NULL);
 	RemoveWindowSubclass(hwnd,ContextMenuHookProc,CONTEXT_MENU_SUBCLASS_ID);
-
 	if (uCmd!=0)
 	{
 		if (uCmd>=uMinID && uCmd<=uMaxID)
-		{
 			InvokeMenuEntry(hwnd,uCmd);
-		}
 		else
-		{
 			SendMessage(hwnd,WM_COMMAND,MAKEWPARAM(uCmd,0),NULL);
-		}
 	}
-
 	return true;
 }
 

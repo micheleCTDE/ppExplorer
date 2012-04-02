@@ -200,13 +200,6 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 void Explorerplusplus::InitializeMenus(void)
 {
 	HMENU hMenu=GetMenu(m_hContainer);
-	HMENU hArrangeMenu=GetSubMenu(hMenu,3);
-	MENUITEMINFO mi;
-	mi.cbSize=sizeof(mi);
-	mi.fMask=MIIM_SUBMENU;
-	mi.hSubMenu=m_hSortBySubMenu;
-	SetMenuItemInfo(hArrangeMenu,IDM_VIEW_SORTBY,FALSE,&mi);
-	SetMenuOwnerDraw(m_hSortBySubMenu);
 
 	// Loop through each of the top level menus, setting all sub menus to owner drawn. Don't set top-level parent menus to owner drawn
 	int nTopLevelMenus=GetMenuItemCount(hMenu);
@@ -214,7 +207,6 @@ void Explorerplusplus::InitializeMenus(void)
 		SetMenuOwnerDraw(GetSubMenu(hMenu,i));
 
 	himlMenu=ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
-	/* Contains all images used on the menus. */
 	HBITMAP	hBitmap=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(himlMenu,hBitmap,NULL);
 

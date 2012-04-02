@@ -24,20 +24,14 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	SetMenuItem_Enable(hProgramMenu,IDM_FILE_SETFILEATTRIBUTES,CheckItemSelection());
 	SetMenuItem_Enable(hProgramMenu,IDM_FILE_SHOWCOMMANDPROMPT,!m_pActiveShellBrowser->m_bVirtualFolder);
 	SetMenuItem_Enable(hProgramMenu,IDM_FILE_SAVEDIRECTORYLISTING,!m_pActiveShellBrowser->m_bVirtualFolder);
-
 	SetMenuItem_Enable(hProgramMenu,IDM_FILE_RENAME,IsRenamePossible());
 	SetMenuItem_Enable(hProgramMenu,IDM_FILE_DELETE,IsDeletionPossible());
 	SetMenuItem_Enable(hProgramMenu,IDM_FILE_PROPERTIES,CanShowFileProperties());
-
 	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_UNDO,m_FileActionHandler.CanUndo());
 	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_PASTESHORTCUT,CanPaste());
 	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_PASTEHARDLINK,CanPaste());
-
-	/* The following menu items are only enabled when one
-	or more files are selected (they represent file actions, cut/copy, etc). */
 	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_WILDCARDDESELECT,m_nSelected!=0);
 	SetMenuItem_Enable(hProgramMenu,IDM_EDIT_SELECTNONE,m_nSelected!=0);
-
 	SetMenuItem_Check(hProgramMenu,IDM_VIEW_FOLDERS,m_bShowFolders);
 	SetMenuItem_Check(hProgramMenu,IDM_VIEW_THUMBNAILS,m_pActiveShellBrowser->m_ViewMode==VM_THUMBNAILS);
 	SetMenuItem_Check(hProgramMenu,IDM_TOOLBARS_LOCKTOOLBARS,m_bLockToolbars);
@@ -47,61 +41,11 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	SetMenuItem_Check(hProgramMenu,IDM_TOOLBARS_DRIVES,m_bShowDrivesToolbar);
 	SetMenuItem_Check(hProgramMenu,IDM_TOOLBARS_MAINTOOLBAR,m_bShowMainToolbar);
 	SetMenuItem_Check(hProgramMenu,IDM_FILTER_APPLYFILTER,m_pActiveShellBrowser->m_bApplyFilter);
-
 	SetMenuItem_Enable(hProgramMenu,IDM_ACTIONS_NEWFOLDER,!m_pActiveShellBrowser->m_bVirtualFolder);
 	SetMenuItem_Enable(hProgramMenu,IDM_ACTIONS_SPLITFILE,(m_pActiveShellBrowser->m_NumFilesSelected==1) && !m_pActiveShellBrowser->m_bVirtualFolder);
 	SetMenuItem_Enable(hProgramMenu,IDM_ACTIONS_MERGEFILES,m_nSelected>1);
 	SetMenuItem_Enable(hProgramMenu,IDM_ACTIONS_DESTROYFILES,m_nSelected!=0);
-
 	SetMenuItem_Enable(hProgramMenu,IDM_FILE_CLOSETAB,TabCtrl_GetItemCount(m_hTabCtrl)!=0);
-	SetArrangeMenuItemStates(hProgramMenu);
-}
-
-void Explorerplusplus::SetArrangeMenuItemStates(HMENU hProgramMenu)
-{
-	UINT ItemToCheck;
-	UINT uFirst;
-	UINT uLast;
-	HMENU hMenu;
-	HMENU hMenuRClick;
-
-	int SortMode=m_pShellBrowser[m_iCurrTabId]->m_SortMode;
-
-	// Go through the sort by menu and remove all the checkmarks
-	int nItems=GetMenuItemCount(m_hSortBySubMenu);
-	for (int i=0; i<nItems; i++)
-	{
-		CheckMenuItem(m_hSortBySubMenu,i,MF_BYPOSITION|MF_UNCHECKED);
-		CheckMenuItem(m_hRClickSortBySubMenu,i,MF_BYPOSITION|MF_UNCHECKED);
-	}
-
-	hMenu=m_hSortBySubMenu;
-	hMenuRClick=m_hRClickSortBySubMenu;
-
-	ItemToCheck=DetermineSortModeMenuId(SortMode);
-	if (ItemToCheck==-1)
-		ItemToCheck=IDM_SORTBY_NAME;
-
-	uFirst=SORTBY_BASE;
-	uLast=SORTBY_END;
-
-	SetMenuItem_Enable(m_hSortBySubMenu,IDM_ARRANGEICONSBY_ASCENDING,TRUE);
-	SetMenuItem_Enable(m_hSortBySubMenu,IDM_ARRANGEICONSBY_DESCENDING,TRUE);
-	SetMenuItem_Enable(m_hRClickSortBySubMenu,IDM_ARRANGEICONSBY_ASCENDING,TRUE);
-	SetMenuItem_Enable(m_hRClickSortBySubMenu,IDM_ARRANGEICONSBY_DESCENDING,TRUE);
-
-	CheckMenuRadioItem(hMenu,uFirst,uLast,ItemToCheck,MF_BYCOMMAND);
-	CheckMenuRadioItem(hMenuRClick,uFirst,uLast,ItemToCheck,MF_BYCOMMAND);
-
-	if (m_pShellBrowser[m_iCurrTabId]->m_bSortAscending)
-		ItemToCheck=IDM_ARRANGEICONSBY_ASCENDING;
-	else
-		ItemToCheck=IDM_ARRANGEICONSBY_DESCENDING;
-
-	CheckMenuRadioItem(hMenu,IDM_ARRANGEICONSBY_ASCENDING,IDM_ARRANGEICONSBY_DESCENDING,
-					   ItemToCheck,MF_BYCOMMAND);
-	CheckMenuRadioItem(hMenuRClick,IDM_ARRANGEICONSBY_ASCENDING,IDM_ARRANGEICONSBY_DESCENDING,
-					   ItemToCheck,MF_BYCOMMAND);
 }
 
 void Explorerplusplus::HandleMainWindowText(void)

@@ -642,61 +642,36 @@ void Explorerplusplus::OnListViewRClick(HWND hParent,POINT *pCursorPos)
 
 void Explorerplusplus::OnListViewBackgroundRClick(POINT *pCursorPos)
 {
-	HMENU hMenu=InitializeRightClickMenu();
+	HMENU hMenu=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_MAINMENU_RCLICK)),0);
 	LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-
 	LPITEMIDLIST pidlParent=ILClone(pidlDirectory);
 	ILRemoveLastID(pidlParent);
-
 	LPCITEMIDLIST pidlChildFolder=ILFindLastID(pidlDirectory);
-
-	IShellFolder *pShellFolder=NULL;
+	IShellFolder *pShellFolder;
 	HRESULT hr;
-
 	if (IsDesktop(pidlParent))
 		hr=SHGetDesktopFolder(&pShellFolder);
 	else
 	{
-		IShellFolder *pDesktopFolder=NULL;
+		IShellFolder *pDesktopFolder;
 		SHGetDesktopFolder(&pDesktopFolder);
-		hr=pDesktopFolder->BindToObject(pidlParent,NULL,IID_IShellFolder,reinterpret_cast<void **>(&pShellFolder));
+		hr=pDesktopFolder->BindToObject(pidlParent,NULL,IID_IShellFolder,(void**)(&pShellFolder));
 		pDesktopFolder->Release();
 	}
-
 	if (SUCCEEDED(hr))
 	{
-		IDataObject *pDataObject=NULL;
-		hr=pShellFolder->GetUIObjectOf(NULL,1,&pidlChildFolder,IID_IDataObject,
-			NULL,reinterpret_cast<void **>(&pDataObject));
-
-		if (SUCCEEDED(hr))
+		IDataObject *pDataObject;
+		if (SUCCEEDED(pShellFolder->GetUIObjectOf(NULL,1,&pidlChildFolder,IID_IDataObject,NULL,(void**)(&pDataObject))))
 		{
-			CContextMenuManager cmm(CContextMenuManager::CONTEXT_MENU_TYPE_BACKGROUND,pidlDirectory,
-				pDataObject,reinterpret_cast<IUnknown *>(this));
-
-			cmm.ShowMenu(m_hContainer,hMenu,IDM_RCLICK_PROPERTIES,MIN_SHELL_MENU_ID,
-				MAX_SHELL_MENU_ID,*pCursorPos);
-
+			CContextMenuManager cmm(CContextMenuManager::CONTEXT_MENU_TYPE_BACKGROUND,pidlDirectory,pDataObject,(IUnknown*)(this));
+			cmm.ShowMenu(m_hContainer,hMenu,IDM_RCLICK_PROPERTIES,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,*pCursorPos);
 			pDataObject->Release();
 		}
-
 		pShellFolder->Release();
 	}
-
 	CoTaskMemFree(pidlParent);
 	CoTaskMemFree(pidlDirectory);
 	DestroyMenu(hMenu);
-}
-
-HMENU Explorerplusplus::InitializeRightClickMenu(void)
-{
-	HMENU hMenu=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_MAINMENU_RCLICK)),0);
-	MENUITEMINFO mii;
-	mii.cbSize=sizeof(mii);
-	mii.fMask=MIIM_SUBMENU;
-	mii.hSubMenu=m_hRClickSortBySubMenu;
-	SetMenuItemInfo(hMenu,IDM_POPUP_SORTBY,FALSE,&mii);
-	return hMenu;
 }
 
 void Explorerplusplus::OnListViewItemRClick(POINT *pCursorPos)

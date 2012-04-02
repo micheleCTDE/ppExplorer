@@ -9,6 +9,40 @@ int CALLBACK SortStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 	return pShellBrowser->SortItems(lParam1,lParam2);
 }
 
+int CShellBrowser::SortItems(LPARAM lParam1,LPARAM lParam2)
+{
+	int iSort=0;
+	switch (m_SortMode)
+	{
+		case FSM_NAME:
+			iSort=SortByName(lParam1,lParam2);
+		break;
+
+		case FSM_TYPE:
+			iSort=SortByType(lParam1,lParam2);
+		break;
+
+		case FSM_SIZE:
+			iSort=SortBySize(lParam1,lParam2);
+		break;
+
+		case FSM_DATEMODIFIED:
+			iSort=SortByDateModified(lParam1,lParam2);
+		break;
+
+		case FSM_TOTALSIZE:
+			iSort=SortByTotalSize(lParam1,lParam2,TRUE);
+		break;
+
+		case FSM_FREESPACE:
+			iSort=SortByTotalSize(lParam1,lParam2,FALSE);
+		break;
+	}
+	if (!iSort)
+		iSort=StrCmpLogicalW(m_pExtraItemInfo[lParam1].szDisplayName,m_pExtraItemInfo[lParam2].szDisplayName);
+	return iSort;
+}
+
 int CShellBrowser::SortByName(LPARAM lParam1,LPARAM lParam2)
 {
 	WIN32_FIND_DATA	*File1=&m_pwfdFiles[(int)lParam1];

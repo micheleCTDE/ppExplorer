@@ -59,8 +59,6 @@ void Explorerplusplus::OnWindowCreate(void)
 
 	// These need to occur after the language module has been initialized, but before the tabs are restored
 	SetMenu(m_hContainer,LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_MAINMENU)));
-	m_hSortBySubMenu						=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_SORTBYMENU)),0);
-	m_hRClickSortBySubMenu			=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_SORTBYMENU)),0);
 	m_hBookmarksMenu						=GetSubMenu(GetMenu(m_hContainer),6);
 	m_hTabRightClickMenu				=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_TAB_RCLICK)),0);
 	m_hToolbarRightClickMenu		=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_TOOLBAR_MENU)),0);

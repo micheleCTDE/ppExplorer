@@ -344,9 +344,7 @@ private:
 	void					OnDropFile(const std::list<std::wstring> &PastedFileList,POINT *ppt);
 
 	/* Menus. */
-	HMENU					InitializeRightClickMenu();
 	void					SetProgramMenuItemStates(HMENU hProgramMenu);
-	void					SetArrangeMenuItemStates(HMENU);
 
 	/* Columns. */
 	const std::list<Column_t>* GetColumnsList(const int index) const;
@@ -404,7 +402,6 @@ private:
 	int						GenerateUniqueTabId();
 
 	/* Arrange menu. */
-	int						SetArrangeMenuItems(HMENU hMenu,const std::list<int> &ArrangeList);
 	UINT					GetArrangeMenuItemStringIndex(UINT uItemId);
 	void					DeletePreviousArrangeMenuItems();
 	int						DetermineSortModeMenuId(int SortMode);
@@ -561,8 +558,6 @@ private:
 	HWND					m_hLastActiveWindow;
 	HWND					m_hNextClipboardViewer;
 	LPITEMIDLIST	m_pidlDirectory;
-	HMENU					m_hSortBySubMenu;
-	HMENU					m_hRClickSortBySubMenu;
 	HMENU					m_hBookmarksMenu;
 	HMENU					m_hTabRightClickMenu;
 	HMENU					m_hToolbarRightClickMenu;
