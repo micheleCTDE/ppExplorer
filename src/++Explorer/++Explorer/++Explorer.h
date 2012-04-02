@@ -179,13 +179,6 @@ private:
 	friend class CFilterDialog;
 	friend class CSearchDialog;
 
-	int						m_iRefCount;
-
-	/* Internal private functions. */
-	void					UpdateArrangeMenuItems();
-
-	/* <----Private message handlers.----> */
-
 	// Loading settings
 	void LoadAllSettings();
 	void LoadApplicationToolbar();
@@ -252,7 +245,6 @@ private:
 	void					OnApplicationToolbarRClick();
 	void					OnBookmarksToolbarCommand(WPARAM wParam,LPARAM lParam);
 	void					OnBookmarksToolbarRClick(int iItem);
-	void					OnSortByAscending(bool bSortAscending);
 	void					OnPreviousWindow();
 	void					OnNextWindow();
 	HRESULT				BrowseFolder(const TCHAR *szPath,UINT wFlags,bool bOpenInNewTab =false,bool bSwitchToNewTab =false);
@@ -401,11 +393,6 @@ private:
 	void					ReleaseTabId(const int iTabId);
 	int						GenerateUniqueTabId();
 
-	/* Arrange menu. */
-	UINT					GetArrangeMenuItemStringIndex(UINT uItemId);
-	void					DeletePreviousArrangeMenuItems();
-	int						DetermineSortModeMenuId(int SortMode);
-
 	/* File operations. */
 	void GotoFolder(int FolderCSIDL);
 	void OpenAllSelectedItems();
@@ -532,18 +519,19 @@ private:
 
 
 	//       Internal state
-	HWND					m_hContainer;
-	HWND					m_hStatusBar;
-	HWND					m_hMainRebar;
-	HWND					m_hTabCtrl;
-	HWND					m_hTreeView;
-	HWND					m_hHolder;
-	HWND					m_hAddressBar;
-	HWND					m_hMainToolbar;
-	HWND					m_hListView[MAX_TABS];
-	HWND					m_hTabBacking;
-	HWND					m_hBookmarksToolbar;
-	HWND					m_hApplicationToolbar;
+	int m_iRefCount;
+	HWND m_hContainer;
+	HWND m_hStatusBar;
+	HWND m_hMainRebar;
+	HWND m_hTabCtrl;
+	HWND m_hTreeView;
+	HWND m_hHolder;
+	HWND m_hAddressBar;
+	HWND m_hMainToolbar;
+	HWND m_hListView[MAX_TABS];
+	HWND m_hTabBacking;
+	HWND m_hBookmarksToolbar;
+	HWND m_hApplicationToolbar;
 
 	CShellBrowser				*m_pShellBrowser[MAX_TABS];
 	CShellBrowser				*m_pActiveShellBrowser;
@@ -570,7 +558,6 @@ private:
 	bool					m_bSelectingTreeViewDirectory;
 	BOOL					m_bTreeViewOpenInNewTab;
 	unsigned int	m_TreeViewWidth;
-	int						m_iMaxArrangeMenuItem;
 	bool					m_bTabsMap[MAX_TABS];
 	int						m_iCurrTabNum;								// Tab number within backing control
 	int						m_iCurrTabId;									// Internal tab id (for memory structures)

@@ -292,7 +292,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			}
 		}
 		m_pActiveShellBrowser->ImportColumns(ActiveColumnList,false);
-		UpdateArrangeMenuItems();
 	}
 
 	/* Was one of the items on the bookmarks toolbar clicked? */
@@ -512,14 +511,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 
 		case IDM_SORTBY_PRINTERSTATUS:
 			OnSortBy(FSM_PRINTERSTATUS);
-		break;
-
-		case IDM_ARRANGEICONSBY_ASCENDING:
-			OnSortByAscending(true);
-		break;
-
-		case IDM_ARRANGEICONSBY_DESCENDING:
-			OnSortByAscending(false);
 		break;
 			
 		case IDM_VIEW_REFRESH:

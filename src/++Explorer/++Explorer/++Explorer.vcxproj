@@ -257,7 +257,6 @@
     <ClCompile Include="AddBookmarkDialog.cpp" />
     <ClCompile Include="ApplicationToolbarDropHandler.cpp" />
     <ClCompile Include="ApplicationToolbarHandler.cpp" />
-    <ClCompile Include="ArrangeMenuHandler.cpp" />
     <ClCompile Include="BookmarkHandler.cpp" />
     <ClCompile Include="BookmarkPropertiesDialog.cpp" />
     <ClCompile Include="BookmarkToolbarDropHandler.cpp" />

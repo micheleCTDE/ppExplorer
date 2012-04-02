@@ -8,7 +8,6 @@
 #define IDD_FILTER                      139
 #define IDR_MAINMENU                    151
 #define IDR_MAINMENU_RCLICK             155
-#define IDR_SORTBYMENU                  156
 #define IDR_TAB_RCLICK                  164
 #define IDD_SETFILEATTRIBUTES           167
 #define IDD_DESTROYFILES                170
@@ -211,8 +210,6 @@
 #define IDM_ARRANGEICONSBY_SIZE         40086
 #define IDM_ARRANGEICONSBY_TYPE         40087
 #define IDM_ARRANGEICONSBY_DATEMODIFIED 40088
-#define IDM_ARRANGEICONSBY_ASCENDING    40089
-#define IDM_ARRANGEICONSBY_DESCENDING   40090
 #define IDM_GO_BACK                     40093
 #define IDM_GO_FORWARD                  40094
 #define IDM_TOOLS_MAPNETWORKDRIVE       40096
@@ -245,7 +242,6 @@
 #define IDM_ACTIONS_MERGEFILES          40260
 #define IDM_ACTIONS_DESTROYFILES        40261
 #define IDM_ACTIONS_NEWFOLDER           40263
-#define IDM_VIEW_SORTBY                 40285
 #define IDM_TOOLBARS_MAINTOOLBAR        40291
 #define IDM_TOOLBARS_BOOKMARKSTOOLBAR   40292
 #define IDM_BOOKMARK_OPEN               40311

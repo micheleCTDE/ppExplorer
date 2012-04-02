@@ -512,7 +512,6 @@ BEGIN
             MENUITEM "&Apply/Remove Filter\tCtrl+F", IDM_FILTER_APPLYFILTER
             MENUITEM "&Change/Reapply Filter...\tCtrl+Shift+F", IDM_FILTER_CHANGEFILTER
         END
-        MENUITEM "S&ort By",                    IDM_VIEW_SORTBY
         MENUITEM "&Refresh\tF5",                IDM_VIEW_REFRESH
     END
     POPUP "&Actions"
@@ -567,16 +566,6 @@ BEGIN
         MENUITEM SEPARATOR
         MENUITEM "&Sort By",                    IDM_POPUP_SORTBY
         MENUITEM "&Refresh",                    IDM_VIEW_REFRESH
-    END
-END
-
-IDR_SORTBYMENU MENU
-BEGIN
-    POPUP "Popup"
-    BEGIN
-        MENUITEM SEPARATOR
-        MENUITEM "&Ascending",                  IDM_ARRANGEICONSBY_ASCENDING
-        MENUITEM "&Descending",                 IDM_ARRANGEICONSBY_DESCENDING
     END
 END
 

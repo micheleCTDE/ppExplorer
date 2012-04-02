@@ -125,7 +125,6 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 	if (bSwitchToNewTab)
 	{
 		m_pShellBrowser[iTabId]->QueryCurrentDirectory(MAX_PATH,m_CurrentDirectory);
-		UpdateArrangeMenuItems();
 		UpdateWindowStates();
 	}
 	if (pTabObjectIndex)
@@ -157,7 +156,6 @@ void Explorerplusplus::SelectTab(const int iTabNum, const bool bUpdateState)
 	{
 		m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(m_CurrentDirectory),m_CurrentDirectory);
 		SetCurrentDirectory(m_CurrentDirectory);
-		UpdateArrangeMenuItems();
 		UpdateWindowStates();
 	}
 

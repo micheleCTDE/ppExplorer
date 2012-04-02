@@ -464,7 +464,6 @@ void Explorerplusplus::OnDirChanged(int iTabId)
 	SetCurrentDirectory(m_CurrentDirectory);
 
 	HandleDirectoryMonitoring(iTabId);
-	UpdateArrangeMenuItems();
 	m_nSelected=0;
 
 	/* Set the focus back to the first item. */
@@ -639,16 +638,6 @@ BOOL Explorerplusplus::OnDrawItem(WPARAM wParam,LPARAM lParam)
 	if (pDrawItem->CtlType== ODT_MENU)
 		return m_pCustomMenu->OnDrawItem(wParam,lParam);
 	return TRUE;
-}
-
-void Explorerplusplus::OnSortByAscending(bool bSortAscending)
-{
-	if (bSortAscending!=m_pActiveShellBrowser->m_bSortAscending)
-	{
-		m_pActiveShellBrowser->m_bSortAscending=bSortAscending;
-		int SortMode=m_pShellBrowser[m_iCurrTabId]->m_SortMode;
-		m_pShellBrowser[m_iCurrTabId]->SortFolder(SortMode);  // It is quicker to re-sort the folder than refresh it
-	}
 }
 
 void Explorerplusplus::OnPreviousWindow(void)

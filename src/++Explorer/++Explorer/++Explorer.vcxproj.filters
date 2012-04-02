@@ -52,9 +52,6 @@
     <ClCompile Include="ColorRuleDialog.cpp">
       <Filter>Source Files\Dialogs</Filter>
     </ClCompile>
-    <ClCompile Include="ArrangeMenuHandler.cpp">
-      <Filter>Source Files\Handlers</Filter>
-    </ClCompile>
     <ClCompile Include="ShellContextMenuHandler.cpp">
       <Filter>Source Files\Handlers</Filter>
     </ClCompile>
