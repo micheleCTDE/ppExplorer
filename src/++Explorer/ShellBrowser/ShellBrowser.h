@@ -146,12 +146,12 @@ struct FolderListViewInfo_t
 	HANDLE hEvent;
 };
 
+// Global variables
 extern std::list<FolderListViewInfo_t> g_pListViewInfoList;
 extern int g_nInfoListAllocation;
 extern CRITICAL_SECTION g_icon_cs;
 extern int g_nAPCsRan;
 extern int g_nAPCsQueued;
-
 extern CRITICAL_SECTION g_csThumbnails;
 extern BOOL g_bcsThumbnailInitialized;
 
@@ -355,20 +355,15 @@ private:
 	inline void	InitializeItemMap(int iStart,int iEnd);
 
 
-	// Internal state
+	// Private menbers
 	int					m_iRefCount;
 	HWND				m_hListView;
 	HWND				m_hOwner;
 	HIMAGELIST	m_hListViewImageList;
-
-	// Stores a WIN32_FIND_DATA structure for each file. Only valid for 'real' files
-	WIN32_FIND_DATA *m_pwfdFiles;
-
-	// Stores various extra information on files, suchas display name
-	CItemObject *m_pExtraItemInfo;
-
 	HANDLE			m_hThread;
-
+	WIN32_FIND_DATA *m_pwfdFiles;
+	CItemObject *m_pExtraItemInfo;
+	LPITEMIDLIST m_pidlUserDir;
 	LPITEMIDLIST	m_pidlDirectory;
 	HANDLE			m_hIconEvent;
 	TCHAR				m_CurDir[MAX_PATH];
@@ -382,12 +377,9 @@ private:
 	int					m_iDropped;
 	int					m_OldRenamedItem;
 
-	// files that Have been modified (i.e. created, deleted, renamed, etc)
 	CRITICAL_SECTION	m_csDirectoryAltered;
-	std::list<AlteredFile_t>	m_AlteredList;
-
-	// files that have been created and are awaiting insertion into the listview
-	std::list<AwaitingAdd_t>	m_AwaitingAddList;
+	std::list<AlteredFile_t> m_AlteredList;
+	std::list<AwaitingAdd_t> m_AwaitingAddList;
 	int						m_nAwaitingAdd;
 
 	// Shell new

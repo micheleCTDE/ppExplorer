@@ -86,6 +86,9 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 	m_iDropped=-1;
 	m_iUniqueFolderIndex=0;
 	m_pidlDirectory=NULL;
+	TCHAR szUserDir[MAX_PATH];
+	if (!(GetUserHomeDir(szUserDir,SIZEOF_ARRAY(szUserDir)) && SUCCEEDED(GetIdlFromParsingName(szUserDir,&m_pidlUserDir))))
+		m_pidlUserDir=NULL;
 
 	m_RealFolderColumnList=pSettings->RealFolderColumnList;
 	m_MyComputerColumnList=pSettings->MyComputerColumnList;
@@ -153,9 +156,8 @@ CShellBrowser::~CShellBrowser()
 		ListView_GetItem(m_hListView,&lvItem);
 		CoTaskMemFree((LPVOID)m_pExtraItemInfo[lvItem.lParam].pridl);
 	}
-
 	CoTaskMemFree(m_pidlDirectory);
-
+	CoTaskMemFree(m_pidlUserDir);
 	delete m_pHistoryManager;
 	free(m_pItemMap);
 	free(m_pExtraItemInfo);

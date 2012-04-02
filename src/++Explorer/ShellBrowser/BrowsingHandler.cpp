@@ -366,17 +366,8 @@ int CShellBrowser::SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pi
 		FindClose(hFirstFile);
 		m_pExtraItemInfo[uItemId].bReal=true;
 		// Mark the user folder as virtual, for LV and TV sorting reasons (virtual folders and user home folder shown before the other items
-		TCHAR szUserDir[MAX_PATH];
-		if (GetUserHomeDir(szUserDir,SIZEOF_ARRAY(szUserDir)))
-		{
-			LPITEMIDLIST pidlUserDir;
-			if (SUCCEEDED(GetIdlFromParsingName(szUserDir,&pidlUserDir)))
-			{
-				if (CompareIdls(pidlUserDir,pidlItem))
-					m_pExtraItemInfo[uItemId].bReal=false;
-				CoTaskMemFree(pidlUserDir);
-			}
-		}
+		if (CompareIdls(m_pidlUserDir,pidlItem))
+			m_pExtraItemInfo[uItemId].bReal=false;
 	}
 	else
 	{
