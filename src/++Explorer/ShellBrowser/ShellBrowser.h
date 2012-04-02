@@ -161,9 +161,8 @@ public:
 	HRESULT _stdcall	DragLeave();
 	HRESULT _stdcall	Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect);
 
-	/* Get/Set current state. */
-	HRESULT			SortFolder(UINT SortMode);
-	void				SetCurrentViewMode(int ViewMode);
+	void SortFolder(int SortMode);
+	void SetCurrentViewMode(int ViewMode);
 
 	/* Directory modification support. */
 	void				FilesModified(DWORD Action,TCHAR *FileName,int EventId,int iFolderIndex);
@@ -215,6 +214,7 @@ public:
 	int  SortBySize(LPARAM lParam1,LPARAM lParam2);
 	int  SortByType(LPARAM lParam1,LPARAM lParam2);
 	int  SortByDateModified(LPARAM lParam1,LPARAM lParam2);
+	int  SortByAttributes(LPARAM lParam1,LPARAM lParam2);
 	int  SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL bTotalSize);
 
 	void				ColumnClicked(int iClickedColumn);

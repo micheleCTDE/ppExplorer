@@ -2,6 +2,15 @@
 #include "ShellBrowser.h"
 #include "../Helper/Macros.h"
 
+int CALLBACK SortStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
+
+void CShellBrowser::SortFolder(int SortMode)
+{
+	m_SortMode=SortMode;
+	SendMessage(m_hListView,LVM_SORTITEMS,(WPARAM)this,(LPARAM)SortStub);
+	if (m_ViewMode==VM_DETAILS)
+		ApplyHeaderSortArrow();
+}
 
 int CALLBACK SortStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort)
 {
@@ -27,7 +36,7 @@ int CShellBrowser::SortItems(LPARAM lParam1,LPARAM lParam2)
 			iSort=SortByDateModified(lParam1,lParam2);
 		break;
 		case CM_ATTRIBUTES:
-		// TODO	iSort=SortByDateModified(lParam1,lParam2);
+			iSort=SortByAttributes(lParam1,lParam2);
 		break;
 		case CM_TOTALSIZE:
 			iSort=SortByTotalSize(lParam1,lParam2,TRUE);
@@ -179,12 +188,23 @@ int CShellBrowser::SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL bTotalSize
 	return ReturnValue;
 }
 
-HRESULT CShellBrowser::SortFolder(UINT SortMode)
+int CShellBrowser::SortByAttributes(LPARAM lParam1,LPARAM lParam2)
 {
-	m_SortMode=SortMode;
-	SendMessage(m_hListView,LVM_SORTITEMS,(WPARAM)this,(LPARAM)SortStub);
-	// If details view, the column sort arrow needs to be changed to reflect the new sorting mode
-	if (m_ViewMode==VM_DETAILS)
-		ApplyHeaderSortArrow();
-	return S_OK;
+	WIN32_FIND_DATA	*File1=&m_pwfdFiles[(int)lParam1];
+	WIN32_FIND_DATA	*File2=&m_pwfdFiles[(int)lParam2];
+	BOOL IsFolder1=(File1->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
+	BOOL IsFolder2=(File2->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
+	if (IsFolder1 && !IsFolder2)
+		return -1;
+	if (IsFolder2 && !IsFolder1)
+		return 1;
+	// TODO: speed could be vastly improved by using a map<attrib, attrib_string>, since the different attributes combinations are limited
+	TCHAR szAttrib1[16],szAttrib2[16];
+	BuildFileAttributeStringInternal(File1->dwFileAttributes,szAttrib1,16);  // Fixed param for maximizing speed
+	BuildFileAttributeStringInternal(File2->dwFileAttributes,szAttrib2,16);  // Fixed param for maximizing speed
+	int ReturnValue=_wcsicmp(szAttrib1,szAttrib2);
+	if (!m_bSortAscending)
+		ReturnValue=-ReturnValue;
+	return ReturnValue;
 }
+

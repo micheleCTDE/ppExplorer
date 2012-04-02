@@ -136,12 +136,10 @@ FORMATETC	CDropHandler::m_ftcDIBV5={CF_DIBV5,NULL,DVASPECT_CONTENT,-1,TYMED_HGLO
 
 CDropHandler::CDropHandler()
 {
-	
 }
 
 CDropHandler::~CDropHandler()
 {
-	
 }
 
 CDropHandler *CDropHandler::CreateNew()
@@ -158,7 +156,6 @@ HRESULT CDropHandler::GetDropFormats(std::list<FORMATETC> &ftcList)
 	ftcList.push_back(m_ftcText);
 	ftcList.push_back(m_ftcUnicodeText);
 	ftcList.push_back(m_ftcDIBV5);
-
 	return S_OK;
 }
 
@@ -250,13 +247,13 @@ void CDropHandler::HandleLeftClickDrop(IDataObject *pDataObject,POINTL *pptl)
 	{
 		hrCopy=CopyShellIDListData(pDataObject,PastedFileList);
 	}
-	else if (CheckDropFormatSupported(pDataObject,&m_ftcFileDescriptorA))
-	{
-		hrCopy=CopyAnsiFileDescriptorData(pDataObject,PastedFileList);
-	}
 	else if (CheckDropFormatSupported(pDataObject,&m_ftcFileDescriptorW))
 	{
 		hrCopy=CopyUnicodeFileDescriptorData(pDataObject,PastedFileList);
+	}
+	else if (CheckDropFormatSupported(pDataObject,&m_ftcFileDescriptorA))
+	{
+		hrCopy=CopyAnsiFileDescriptorData(pDataObject,PastedFileList);
 	}
 	else if (CheckDropFormatSupported(pDataObject,&m_ftcUnicodeText))
 	{
@@ -392,8 +389,7 @@ HRESULT CDropHandler::CopyShellIDListData(IDataObject *pDataObject,
 	return hr;
 }
 
-HRESULT CDropHandler::CopyAnsiFileDescriptorData(IDataObject *pDataObject,
-	std::list<std::wstring> &PastedFileList)
+HRESULT CDropHandler::CopyAnsiFileDescriptorData(IDataObject *pDataObject,std::list<std::wstring> &PastedFileList)
 {
 	STGMEDIUM stg;
 	HRESULT hr;
@@ -437,8 +433,7 @@ HRESULT CDropHandler::CopyAnsiFileDescriptorData(IDataObject *pDataObject,
 	return hr;
 }
 
-HRESULT CDropHandler::CopyUnicodeFileDescriptorData(IDataObject *pDataObject,
-	std::list<std::wstring> &PastedFileList)
+HRESULT CDropHandler::CopyUnicodeFileDescriptorData(IDataObject *pDataObject,std::list<std::wstring> &PastedFileList)
 {
 	STGMEDIUM stg;
 	HRESULT hr;
@@ -461,8 +456,7 @@ HRESULT CDropHandler::CopyUnicodeFileDescriptorData(IDataObject *pDataObject,
 	return hr;
 }
 
-HRESULT CDropHandler::CopyFileDescriptorData(IDataObject *pDataObject,
-	FILEGROUPDESCRIPTORW *pfgd,std::list<std::wstring> &PastedFileList)
+HRESULT CDropHandler::CopyFileDescriptorData(IDataObject *pDataObject,FILEGROUPDESCRIPTORW *pfgd,std::list<std::wstring> &PastedFileList)
 {
 			FILETIME *pftCreationTime=NULL;
 			FILETIME *pftLastAccessTime=NULL;
