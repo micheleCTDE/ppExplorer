@@ -42,14 +42,6 @@ UINT Explorerplusplus::GetArrangeMenuItemStringIndex(UINT uItemId)
 	case IDM_SORTBY_PRINTERSTATUS:
 		return IDS_SORTBY_PRINTERSTATUS;
 		break;
-
-	case IDM_SORTBY_PRINTERCOMMENTS:
-		return IDS_SORTBY_COMMENT;
-		break;
-
-	case IDM_SORTBY_PRINTERLOCATION:
-		return IDS_SORTBY_PRINTERLOCATION;
-		break;
 	}
 
 	return 0;
@@ -121,14 +113,6 @@ int Explorerplusplus::DetermineSortModeMenuId(int SortMode)
 
 		case FSM_PRINTERSTATUS:
 			return IDM_SORTBY_PRINTERSTATUS;
-			break;
-
-		case FSM_PRINTERCOMMENTS:
-			return IDM_SORTBY_PRINTERCOMMENTS;
-			break;
-
-		case FSM_PRINTERLOCATION:
-			return IDM_SORTBY_PRINTERLOCATION;
 			break;
 	}
 

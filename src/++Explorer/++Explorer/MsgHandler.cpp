@@ -777,10 +777,7 @@ void Explorerplusplus::SetDefaultPrintersColumns(std::list<Column_t> &Columns)
 {
 	Column_t tmpColumns[]={{CM_NAME,TRUE,DEFAULT_COLUMN_WIDTH},
 												 {CM_NUMPRINTERDOCUMENTS,TRUE,DEFAULT_COLUMN_WIDTH},
-												 {CM_PRINTERSTATUS,TRUE,DEFAULT_COLUMN_WIDTH},
-												 {CM_PRINTERCOMMENTS,TRUE,DEFAULT_COLUMN_WIDTH},
-												 {CM_PRINTERLOCATION,TRUE,DEFAULT_COLUMN_WIDTH},
-												 {CM_PRINTERMODEL,TRUE,DEFAULT_COLUMN_WIDTH}};
+												 {CM_PRINTERSTATUS,TRUE,DEFAULT_COLUMN_WIDTH}};
 	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
 }
 

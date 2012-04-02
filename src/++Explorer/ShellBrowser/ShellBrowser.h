@@ -78,10 +78,7 @@ enum ColumnsNames
 	CM_TOTALSIZE						=8,
 	CM_FREESPACE						=9,
 	CM_NUMPRINTERDOCUMENTS	=13,
-	CM_PRINTERSTATUS				=14,
-	CM_PRINTERCOMMENTS			=15,
-	CM_PRINTERLOCATION			=16,
-	CM_PRINTERMODEL					=17
+	CM_PRINTERSTATUS				=14
 };
 
 enum SORT_MODES
@@ -95,9 +92,7 @@ enum SORT_MODES
 	FSM_FREESPACE						 =9,
 	FSM_VIRTUALCOMMENTS			 =12,
 	FSM_NUMPRINTERDOCUMENTS	 =13,
-	FSM_PRINTERSTATUS				 =14,
-	FSM_PRINTERCOMMENTS			 =15,
-	FSM_PRINTERLOCATION			 =16
+	FSM_PRINTERSTATUS				 =14
 };
 
 struct DroppedFile_t
@@ -315,9 +310,6 @@ private:
 	int					SetAttributeColumnData(HWND hListView,int iItem,int iColumn);
 	void				SetNumPrinterDocumentsColumnData(int iItem,int iColumn);
 	void				SetPrinterStatusColumnData(int iItem,int iColumn);
-	void				SetPrinterCommentsColumnData(int iItem,int iColumn);
-	void				SetPrinterLocationColumnData(int iItem,int iColumn);
-	void				SetPrinterModelColumnData(int iItem,int iColumn);
 
 	/* Directory altered support. */
 	void				OnFileActionAdded(TCHAR *szFileName);

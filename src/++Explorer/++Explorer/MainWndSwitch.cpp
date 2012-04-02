@@ -526,14 +526,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 			OnSortBy(FSM_PRINTERSTATUS);
 		break;
 
-		case IDM_SORTBY_PRINTERCOMMENTS:
-			OnSortBy(FSM_PRINTERCOMMENTS);
-		break;
-
-		case IDM_SORTBY_PRINTERLOCATION:
-			OnSortBy(FSM_PRINTERLOCATION);
-		break;
-
 		case IDM_ARRANGEICONSBY_ASCENDING:
 			OnSortByAscending(true);
 		break;

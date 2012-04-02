@@ -457,20 +457,7 @@ int Explorerplusplus::LookupColumnNameStringIndex(int iColumnId)
 	case CM_PRINTERSTATUS:
 		return IDS_COLUMN_NAME_PRINTERSTATUS;
 		break;
-
-	case CM_PRINTERCOMMENTS:
-		return IDS_COLUMN_NAME_PRINTERCOMMENTS;
-		break;
-
-	case CM_PRINTERLOCATION:
-		return IDS_COLUMN_NAME_PRINTERLOCATION;
-		break;
-
-	case CM_PRINTERMODEL:
-		return IDS_COLUMN_NAME_PRINTERMODEL;
-		break;
 	}
-
 	return 0;
 }
 
