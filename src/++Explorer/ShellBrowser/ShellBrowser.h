@@ -45,15 +45,14 @@ struct ColumnExport_t
 
 struct InitialSettings_t
 {
-	UINT	SortMode;
-	UINT	ViewMode;
-	UINT  ThumbnailSize;
-	bool	bSortAscending;
-	bool	bApplyFilter;
-	bool	bFilterCaseSensitive;
-	bool	bFilterUseRegex;
-	bool  bFilterUseStarPattern;
-	BOOL	bForceSize;
+	UINT SortMode;
+	UINT ViewMode;
+	UINT ThumbnailSize;
+	bool bSortAscending;
+	bool bApplyFilter;
+	bool bFilterCaseSensitive;
+	bool bFilterUseRegex;
+	bool bFilterUseStarPattern;
 	TCHAR	szFilterPattern[512];
 
 	// Initial columns

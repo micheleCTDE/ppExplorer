@@ -952,7 +952,6 @@ void CShellBrowser::UnfilterAllItems(void)
 void CShellBrowser::VerifySortMode(void)
 {
 	std::list<Column_t> *pActiveColumnList=GetCurrentColumnsList();
-
 	bool bValid=false;
 	for each (Column_t column in *pActiveColumnList)
 	{
@@ -962,10 +961,8 @@ void CShellBrowser::VerifySortMode(void)
 			break;
 		}
 	}
-
 	if (!bValid)
 		m_SortMode=FSM_NAME;
-
 }
 
 void CShellBrowser::ResetFolderMemoryAllocations(void)
@@ -1168,7 +1165,7 @@ void CShellBrowser::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 					{
 						DEV_BROADCAST_VOLUME *pdbv=(DEV_BROADCAST_VOLUME*)dbh;
 
-						TCHAR chDrive, szDrive[3];
+						TCHAR chDrive,szDrive[3];
 						int iBitIndex=-1;
 						chDrive=GetFirstDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 						while (iBitIndex!=-1)

@@ -349,7 +349,6 @@ private:
 	void					SetArrangeMenuItemStates(HMENU);
 
 	/* Columns. */
-	const std::list<Column_t>& GetCurrentColumnsList() const;
 	const std::list<Column_t>* GetColumnsList(const int index) const;
 	void SetAllDefaultColumns();
 	void SetDefaultRealFolderColumns(std::list<Column_t> &Columns);

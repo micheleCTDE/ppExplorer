@@ -222,28 +222,25 @@ void Explorerplusplus::LoadBookmarksInternal(HKEY hBookmarks,void *ParentFolder)
 
 void Explorerplusplus::SaveTabSettings()
 {
-	HKEY	hKey;
-	HKEY	hTabKey;
-	HKEY	hColumnsKey;
-	TCITEM	tcItem;
-	TCHAR	szItemKey[128];
-	LPITEMIDLIST	pidlDirectory=NULL;
-	DWORD	Disposition;
-
 	// First, delete all current tab keys
 	SHDeleteKey(HKEY_CURRENT_USER,REG_TABS_KEY);
+
+	HKEY hKey;
+	DWORD	Disposition;
 	if (RegCreateKeyEx(HKEY_CURRENT_USER,REG_TABS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,&Disposition)==ERROR_SUCCESS)
 	{
 		int iNumTabs=TabCtrl_GetItemCount(m_hTabCtrl);
+		TCITEM tcItem;
 		tcItem.mask=TCIF_PARAM;
-
 		for (int i=0; i<iNumTabs; i++)
 		{
 			TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
+			TCHAR	szItemKey[128];
 			StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%d"),i);
+			HKEY hTabKey;
 			if (RegCreateKeyEx(hKey,szItemKey,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hTabKey,&Disposition)==ERROR_SUCCESS)
 			{
-				pidlDirectory=m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
+				LPITEMIDLIST pidlDirectory=m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
 				RegSetValueEx(hTabKey,_T("Directory"),0,REG_BINARY,(LPBYTE)pidlDirectory,ILGetSize(pidlDirectory));
 				CoTaskMemFree((LPVOID)pidlDirectory);
 
@@ -256,18 +253,6 @@ void Explorerplusplus::SaveTabSettings()
 				NRegistrySettings::SaveDword(hTabKey,_T("FilterUseRegex"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseRegex);
 				NRegistrySettings::SaveDword(hTabKey,_T("FilterUseStarPattern"),m_pShellBrowser[(int)tcItem.lParam]->m_bFilterUseStarPattern);
 				NRegistrySettings::SaveString(hTabKey,_T("FilterPattern"),m_pShellBrowser[(int)tcItem.lParam]->m_szFilterPattern);
-
-				// Now save the tabs columns
-				if (RegCreateKeyEx(hTabKey,_T("Columns"),0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hColumnsKey,&Disposition)==ERROR_SUCCESS)
-				{
-					ColumnExport_t cie;
-					m_pShellBrowser[(int)tcItem.lParam]->ExportAllColumns(&cie);
-					SaveColumn(hColumnsKey,_T("RealFolderColumns"),&cie.RealFolderColumnList);
-					SaveColumn(hColumnsKey,_T("MyComputerColumns"),&cie.MyComputerColumnList);
-					SaveColumn(hColumnsKey,_T("PrinterColumns"),&cie.PrintersColumnList);
-					SaveColumn(hColumnsKey,_T("OthersColumns"),&cie.OthersColumnList);
-				}
-				RegCloseKey(hTabKey);
 			}
 		}
 		RegCloseKey(hKey);
@@ -304,21 +289,10 @@ int Explorerplusplus::LoadTabSettings()
 				Settings.bFilterUseStarPattern=NRegistrySettings::ReadBool(hTabKey,_T("FilterUseStarPattern"));
 				NRegistrySettings::ReadString(hTabKey,_T("FilterPattern"),Settings.szFilterPattern,SIZEOF_ARRAY(Settings.szFilterPattern));
 
-				// Now load this tabs columns
-				HKEY hColumnsKey;
-				if (RegOpenKeyEx(hTabKey,_T("Columns"),0,KEY_READ,&hColumnsKey)==ERROR_SUCCESS)
-				{
-					LoadColumn(hColumnsKey,_T("RealFolderColumns"),Settings.RealFolderColumnList);
-					LoadColumn(hColumnsKey,_T("MyComputerColumns"),Settings.MyComputerColumnList);
-					LoadColumn(hColumnsKey,_T("PrinterColumns"),Settings.PrintersColumnList);
-					LoadColumn(hColumnsKey,_T("OthersColumns"),Settings.OthersColumnList);
-					RegCloseKey(hColumnsKey);
-				}
-				ValidateSingleColumnSet(COLUMN_SETS_REALFOLDER,Settings.RealFolderColumnList);
-				ValidateSingleColumnSet(COLUMN_SETS_MYCOMPUTER,Settings.MyComputerColumnList);
-				ValidateSingleColumnSet(COLUMN_SETS_PRINTERS,Settings.PrintersColumnList);
-				ValidateSingleColumnSet(COLUMN_SETS_OTHERS,Settings.OthersColumnList);
-
+				Settings.RealFolderColumnList=m_RealFolderColumnList;
+				Settings.MyComputerColumnList=m_MyComputerColumnList;
+				Settings.PrintersColumnList=m_PrintersColumnList;
+				Settings.OthersColumnList=m_OthersColumnList;
 				if (CreateNewTab(pidlDirectory,&Settings,TRUE,NULL)==S_OK)
 					nTabsCreated++;
 				CoTaskMemFree((LPVOID)pidlDirectory);

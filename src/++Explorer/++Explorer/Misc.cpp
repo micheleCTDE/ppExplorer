@@ -487,17 +487,3 @@ const std::list<Column_t>* Explorerplusplus::GetColumnsList(const int index) con
 	else
 		return NULL;
 }
-
-const std::list<Column_t>& Explorerplusplus::GetCurrentColumnsList() const
-{
-	if (CompareVirtualFolders(m_CurrentDirectory,CSIDL_DRIVES))
-		return m_MyComputerColumnList;
-	else if (CompareVirtualFolders(m_CurrentDirectory,CSIDL_NETWORK))
-		return m_OthersColumnList;
-	else if (CompareVirtualFolders(m_CurrentDirectory,CSIDL_PRINTERS))
-		return m_PrintersColumnList;
-	else 
-		return m_RealFolderColumnList;
-}
-
-

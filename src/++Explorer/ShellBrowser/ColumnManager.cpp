@@ -555,7 +555,6 @@ void CShellBrowser::InsertColumn(int ColumnId,int iColumnIndex,int iWidth)
 void CShellBrowser::SetActiveColumnSet(void)
 {
 	std::list<Column_t> *pActiveColumnList=GetCurrentColumnsList();
-	
 	if (m_pActiveColumnList!=pActiveColumnList)
 	{
 		m_pActiveColumnList=pActiveColumnList;
