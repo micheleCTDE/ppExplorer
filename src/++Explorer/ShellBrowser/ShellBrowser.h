@@ -81,19 +81,6 @@ enum ColumnsNames
 	CM_PRINTERSTATUS				=14
 };
 
-enum SORT_MODES
-{
-	FSM_NAME								 =1,
-	FSM_SIZE								 =2,
-	FSM_TYPE								 =3,
-	FSM_DATEMODIFIED				 =4,
-	FSM_ATTRIBUTES					 =5,
-	FSM_TOTALSIZE						 =8,
-	FSM_FREESPACE						 =9,
-	FSM_NUMPRINTERDOCUMENTS	 =13,
-	FSM_PRINTERSTATUS				 =14
-};
-
 struct DroppedFile_t
 {
 	TCHAR szFileName[MAX_PATH];

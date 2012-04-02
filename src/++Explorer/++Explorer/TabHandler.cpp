@@ -81,7 +81,7 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 	{
 		pSettings=&is;
 		is.bSortAscending=TRUE;
-		is.SortMode=FSM_NAME;
+		is.SortMode=CM_NAME;
 		is.ThumbnailSize=128;
 		is.ViewMode=VM_DETAILS;
 		is.bApplyFilter=false;

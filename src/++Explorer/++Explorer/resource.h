@@ -171,18 +171,6 @@
 #define IDM_FILE_SAVESETTINGS           8001
 #define IDM_FILE_SAVEDIRECTORYLISTING   8002
 #define IDS_OK                          8004
-#define IDS_SORTBY_NAME                 8009
-#define IDS_SORTBY_SIZE                 8010
-#define IDS_SORTBY_DATEMODIFIED         8012
-#define IDS_SORTBY_TOTALSIZE            8013
-#define IDS_SORTBY_FREESPACE            8014
-#define IDS_SORTBY_ATTRIBUTES           8017
-#define IDS_SORTBY_TITLE                8031
-#define IDS_SORTBY_SUBJECT              8032
-#define IDS_SORTBY_AUTHOR               8033
-#define IDS_SORTBY_KEYWORDS             8034
-#define IDS_SORTBY_NUMPRINTERDOCUMENTS  8041
-#define IDS_SORTBY_PRINTERSTATUS        8042
 #define IDS_VERSION                     8045
 #define IDS_BOOKMARKDLG_NAME            8204
 #define IDS_BOOKMARKDLG_LOCATION        8205
@@ -284,8 +272,6 @@
 #define IDM_SORTBY_TOTALSIZE            50004
 #define IDM_SORTBY_FREESPACE            50005
 #define IDM_SORTBY_ATTRIBUTES           50009
-#define IDM_SORTBY_NUMPRINTERDOCUMENTS  50035
-#define IDM_SORTBY_PRINTERSTATUS        50036
 
 // Next default values for new objects
 // 

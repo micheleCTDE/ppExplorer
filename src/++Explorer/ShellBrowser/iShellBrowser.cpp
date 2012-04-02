@@ -928,7 +928,7 @@ void CShellBrowser::VerifySortMode(void)
 		}
 	}
 	if (!bValid)
-		m_SortMode=FSM_NAME;
+		m_SortMode=CM_NAME;
 }
 
 void CShellBrowser::ResetFolderMemoryAllocations(void)

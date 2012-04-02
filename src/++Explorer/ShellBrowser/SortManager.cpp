@@ -14,32 +14,29 @@ int CShellBrowser::SortItems(LPARAM lParam1,LPARAM lParam2)
 	int iSort=0;
 	switch (m_SortMode)
 	{
-		case FSM_NAME:
+		case CM_NAME:
 			iSort=SortByName(lParam1,lParam2);
 		break;
-
-		case FSM_TYPE:
-			iSort=SortByType(lParam1,lParam2);
-		break;
-
-		case FSM_SIZE:
+		case CM_SIZE:
 			iSort=SortBySize(lParam1,lParam2);
 		break;
-
-		case FSM_DATEMODIFIED:
+		case CM_TYPE:
+			iSort=SortByType(lParam1,lParam2);
+		break;
+		case CM_DATEMODIFIED:
 			iSort=SortByDateModified(lParam1,lParam2);
 		break;
-
-		case FSM_TOTALSIZE:
+		case CM_ATTRIBUTES:
+		// TODO	iSort=SortByDateModified(lParam1,lParam2);
+		break;
+		case CM_TOTALSIZE:
 			iSort=SortByTotalSize(lParam1,lParam2,TRUE);
 		break;
-
-		case FSM_FREESPACE:
+		case CM_FREESPACE:
 			iSort=SortByTotalSize(lParam1,lParam2,FALSE);
 		break;
+
 	}
-	if (!iSort)
-		iSort=StrCmpLogicalW(m_pExtraItemInfo[lParam1].szDisplayName,m_pExtraItemInfo[lParam2].szDisplayName);
 	return iSort;
 }
 

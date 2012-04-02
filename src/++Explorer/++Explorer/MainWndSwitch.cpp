@@ -476,41 +476,33 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		break;
 
 		case IDM_SORTBY_NAME:
-			OnSortBy(FSM_NAME);
+			OnSortBy(CM_NAME);
 		break;
 
 		case IDM_SORTBY_SIZE:
-			OnSortBy(FSM_SIZE);
+			OnSortBy(CM_SIZE);
 		break;
 
 		case IDM_SORTBY_TYPE:
-			OnSortBy(FSM_TYPE);
+			OnSortBy(CM_TYPE);
 		break;
 
 		case IDM_SORTBY_DATEMODIFIED:
-			OnSortBy(FSM_DATEMODIFIED);
+			OnSortBy(CM_DATEMODIFIED);
 		break;
 
 		case IDM_SORTBY_TOTALSIZE:
-			OnSortBy(FSM_TOTALSIZE);
+			OnSortBy(CM_TOTALSIZE);
 		break;
 
 		case IDM_SORTBY_FREESPACE:
-			OnSortBy(FSM_FREESPACE);
+			OnSortBy(CM_FREESPACE);
 		break;
 
 		case IDM_SORTBY_ATTRIBUTES:
-			OnSortBy(FSM_ATTRIBUTES);
+			OnSortBy(CM_ATTRIBUTES);
 		break;
 
-		case IDM_SORTBY_NUMPRINTERDOCUMENTS:
-			OnSortBy(FSM_NUMPRINTERDOCUMENTS);
-		break;
-
-		case IDM_SORTBY_PRINTERSTATUS:
-			OnSortBy(FSM_PRINTERSTATUS);
-		break;
-			
 		case IDM_VIEW_REFRESH:
 			OnRefresh();
 		break;
