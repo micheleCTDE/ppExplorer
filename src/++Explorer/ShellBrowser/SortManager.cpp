@@ -19,7 +19,15 @@ int CShellBrowser::SortByName(LPARAM lParam1,LPARAM lParam2)
 		return -1;
 	if (IsFolder2 && !IsFolder1)
 		return 1;
-	int ReturnValue=StrCmpLogicalW(m_pExtraItemInfo[lParam1].szDisplayName,m_pExtraItemInfo[lParam2].szDisplayName);
+	// Sort desktop items differently
+	CItemObject *Item1=&m_pExtraItemInfo[lParam1];
+	CItemObject *Item2=&m_pExtraItemInfo[lParam2];
+	if (Item1->bReal && !Item2->bReal)
+		return 1;		// Item 1 is a file/folder, item 2 is a virtual item 
+	else if (!Item1->bReal && Item2->bReal)
+		return -1;	// Item 1 is a virtual item, item 2 is a file/folder
+	// Normal sorting
+	int ReturnValue=StrCmpLogicalW(Item1->szDisplayName,Item2->szDisplayName);
 	if (!m_bSortAscending)
 		ReturnValue=-ReturnValue;
 	return ReturnValue;
@@ -29,8 +37,8 @@ int CShellBrowser::SortBySize(LPARAM lParam1,LPARAM lParam2)
 {
 	WIN32_FIND_DATA	*File1=&m_pwfdFiles[(int)lParam1];
 	WIN32_FIND_DATA	*File2=&m_pwfdFiles[(int)lParam2];
-	BOOL IsFolder1=(File1->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
-	BOOL IsFolder2=(File2->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
+	bool IsFolder1=(File1->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
+	bool IsFolder2=(File2->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
 	if (IsFolder1 && !IsFolder2)
 		return -1;
 	if (IsFolder2 && !IsFolder1)

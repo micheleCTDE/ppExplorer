@@ -254,38 +254,28 @@ void Explorerplusplus::OnTreeViewCopyUniversalPaths(void)
 	}
 }
 
-void Explorerplusplus::OnTreeViewCopy(BOOL bCopy)
+void Explorerplusplus::OnTreeViewCopy(bool bCopy)
 {
-	IDataObject		*pClipboardDataObject=NULL;
-	HTREEITEM		hItem;
-	TVITEM			tvItem;
-	HRESULT			hr;
-
-	hItem=TreeView_GetSelection(m_hTreeView);
-
+	HTREEITEM hItem=TreeView_GetSelection(m_hTreeView);
 	if (hItem)
 	{
 		LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(hItem);
-
 		std::list<std::wstring> FileNameList;
 		TCHAR szFullFileName[MAX_PATH];
-
 		GetDisplayName(pidl,szFullFileName,SHGDN_FORPARSING);
-
-		std::wstring stringFileName(szFullFileName);
-		FileNameList.push_back(stringFileName);
-
+		FileNameList.push_back(szFullFileName);
+		HRESULT hr;
+		IDataObject		*pClipboardDataObject;
 		if (bCopy)
 			hr=CopyFiles(FileNameList,&pClipboardDataObject);
 		else
 		{
 			hr=CutFiles(FileNameList,&pClipboardDataObject);
-
 			if (SUCCEEDED(hr))
 			{
 				m_hCutTreeViewItem=hItem;
 				m_iCutTabInternal=m_iCurrTabId;
-
+				TVITEM tvItem;
 				tvItem.mask=TVIF_HANDLE|TVIF_STATE;
 				tvItem.hItem=hItem;
 				tvItem.state=TVIS_CUT;
@@ -394,7 +384,7 @@ LRESULT Explorerplusplus::OnTreeViewKeyDown(LPARAM lParam)
 
 		case 'C':
 			if ((GetKeyState(VK_CONTROL) & 0x80))
-				OnTreeViewCopy(TRUE);
+				OnTreeViewCopy(true);
 		break;
 
 		case 'V':
@@ -404,7 +394,7 @@ LRESULT Explorerplusplus::OnTreeViewKeyDown(LPARAM lParam)
 
 		case 'X':
 			if ((GetKeyState(VK_CONTROL) & 0x80))
-				OnTreeViewCopy(FALSE);
+				OnTreeViewCopy(false);
 		break;
 
 		case VK_BACK:

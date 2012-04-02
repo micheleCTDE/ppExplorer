@@ -74,17 +74,17 @@ BOOL Explorerplusplus::HandleShellMenuItem(CFCMIdlList& idlList,DWORD_PTR dwData
 	else if (StrCmpI(szCmd,_T("copy"))==0)
 	{
 		if (dwFrom==FROM_LISTVIEW)
-			OnListViewCopy(TRUE);
+			OnListViewCopy(true);
 		else if (dwFrom==FROM_TREEVIEW)
-			OnTreeViewCopy(TRUE);
+			OnTreeViewCopy(true);
 		return TRUE;
 	}
 	else if (StrCmpI(szCmd,_T("cut"))==0)
 	{
 		if (dwFrom==FROM_LISTVIEW)
-			OnListViewCopy(FALSE);
+			OnListViewCopy(false);
 		else if (dwFrom==FROM_TREEVIEW)
-			OnTreeViewCopy(FALSE);
+			OnTreeViewCopy(false);
 		return TRUE;
 	}
 	return FALSE;

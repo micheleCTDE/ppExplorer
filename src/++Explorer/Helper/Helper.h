@@ -53,6 +53,7 @@ int				GetDefaultIcon(int iIconType);
 BOOL			GetFileNameFromUser(HWND hwnd,TCHAR *FullFileName,TCHAR *InitialDirectory);
 TCHAR*    DecodePrinterStatus(DWORD dwStatus);
 DWORD			GetCurrentProcessImageName(TCHAR *szImageName,DWORD nSize);
+bool			GetUserHomeDir(TCHAR *szDir,DWORD nSize);
 void			SetAsDefaultFileManagerFileSystem();
 void			RemoveAsDefaultFileManagerFileSystem();
 

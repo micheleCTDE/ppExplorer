@@ -15,15 +15,4 @@ enum
 };
 
 
-// --- Templates ---
-template <class C>
-void ReleasePointer(C *&pointer)
-{
-	if (pointer)
-	{
-		pointer->Release();
-		pointer=NULL;
-	}
-}
-
 #endif

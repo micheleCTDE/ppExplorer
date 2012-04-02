@@ -932,21 +932,16 @@ void CShellBrowser::ApplyFilter(bool bFilterStatus)
 
 void CShellBrowser::UnfilterAllItems(void)
 {
-	std::list<int>::iterator	itr;
-	AwaitingAdd_t		AwaitingAdd;
-
-	for (itr=m_FilteredItemsList.begin(); itr!=m_FilteredItemsList.end(); itr++)
+	for (auto itr=m_FilteredItemsList.begin(); itr!=m_FilteredItemsList.end(); itr++)
 	{
 		int iSorted=DetermineItemSortedPosition(*itr);
-
+		AwaitingAdd_t	AwaitingAdd;
 		AwaitingAdd.iItem=iSorted;
 		AwaitingAdd.bPosition=TRUE;
 		AwaitingAdd.iAfter=iSorted-1;
 		AwaitingAdd.iItemInternal=*itr;
-
 		m_AwaitingAddList.push_back(AwaitingAdd);
 	}
-
 	m_FilteredItemsList.clear();
 	InsertAwaitingItems();
 	SendMessage(m_hOwner,WM_USER_UPDATEWINDOWS,0,0);

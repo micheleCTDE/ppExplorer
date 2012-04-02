@@ -314,12 +314,12 @@ LRESULT Explorerplusplus::OnListViewKeyDown(LPARAM lParam)
 
 		case 'X':
 			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
-				OnListViewCopy(FALSE);
+				OnListViewCopy(false);
 		break;
 
 		case 'C':
 			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
-				OnListViewCopy(TRUE);
+				OnListViewCopy(true);
 		break;
 
 		case 'V':
@@ -332,15 +332,17 @@ LRESULT Explorerplusplus::OnListViewKeyDown(LPARAM lParam)
 
 void Explorerplusplus::OnListViewItemChanged(LPARAM lParam)
 {
+	int iObjectIndex=-1;
 	NMLISTVIEW *ItemChanged=(NM_LISTVIEW FAR*)lParam;
-	int iObjectIndex=DetermineListViewObjectIndex(ItemChanged->hdr.hwndFrom);
+	ListViewInfo_t *plvi=(ListViewInfo_t*)GetWindowLongPtr(ItemChanged->hdr.hwndFrom,GWLP_USERDATA);
+	if (plvi->iObjectIndex<MAX_TABS && m_bTabsMap[plvi->iObjectIndex])
+		iObjectIndex=plvi->iObjectIndex;
 	if (iObjectIndex==-1)
 		return;
 	if (m_pShellBrowser[iObjectIndex]->m_bPerformingDrag)
 		return;
 
-	if (ItemChanged->uChanged==LVIF_STATE && 
-		  (LVIS_STATEIMAGEMASK & ItemChanged->uNewState) && (LVIS_STATEIMAGEMASK & ItemChanged->uOldState))
+	if (ItemChanged->uChanged==LVIF_STATE && (LVIS_STATEIMAGEMASK & ItemChanged->uNewState) && (LVIS_STATEIMAGEMASK & ItemChanged->uOldState))
 	{
 		if (ListView_GetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem))
 			NListView::SelectItem(m_hListView[iObjectIndex],ItemChanged->iItem,true);
@@ -376,14 +378,6 @@ void Explorerplusplus::OnListViewItemChanged(LPARAM lParam)
 
 	HandleStatusText();
 	UpdateMainTBButtonStates();
-}
-
-int Explorerplusplus::DetermineListViewObjectIndex(HWND hListView)
-{
-	ListViewInfo_t *plvi=(ListViewInfo_t*)GetWindowLongPtr(hListView,GWLP_USERDATA);
-	if (plvi->iObjectIndex<MAX_TABS && m_bTabsMap[plvi->iObjectIndex])
-		return plvi->iObjectIndex;
-	return -1;
 }
 
 LRESULT CALLBACK ListViewEditProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
@@ -1048,26 +1042,23 @@ void Explorerplusplus::OnListViewCopyUniversalPaths(void)
 	CopyTextToClipboard(strUniversalPaths);
 }
 
-HRESULT Explorerplusplus::OnListViewCopy(BOOL bCopy)
+void Explorerplusplus::OnListViewCopy(bool bCopy)
 {
 	if (!CanCutOrCopySelection())
-		return E_FAIL;
+		return;
 
-	HRESULT	hr;
 	SetCursor(LoadCursor(NULL,IDC_WAIT));
 	std::list<std::wstring> FileNameList;
 	BuildListViewFileSelectionList(m_hActiveListView,&FileNameList);
 	IDataObject	*pClipboardDataObject;
 	if (bCopy)
 	{
-		hr=CopyFiles(FileNameList,&pClipboardDataObject);
-		if (SUCCEEDED(hr))
+		if (SUCCEEDED(CopyFiles(FileNameList,&pClipboardDataObject)))
 			m_pClipboardDataObject=pClipboardDataObject;
 	}
 	else
 	{
-		hr=CutFiles(FileNameList,&pClipboardDataObject);
-		if (SUCCEEDED(hr))
+		if (SUCCEEDED(CutFiles(FileNameList,&pClipboardDataObject)))
 		{
 			m_pClipboardDataObject=pClipboardDataObject;
 			m_iCutTabInternal=m_iCurrTabId;
@@ -1083,7 +1074,7 @@ HRESULT Explorerplusplus::OnListViewCopy(BOOL bCopy)
 		}
 	}
 	SetCursor(LoadCursor(NULL,IDC_ARROW));
-	return hr;
+	return;
 }
 
 void Explorerplusplus::OnListViewSetFileAttributes(void)

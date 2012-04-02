@@ -19,7 +19,7 @@ void Explorerplusplus::OnCopyUniversalPaths(void)
 		OnTreeViewCopyUniversalPaths();
 }
 
-void Explorerplusplus::OnCopy(BOOL bCopy)
+void Explorerplusplus::OnCopy(bool bCopy)
 {
 	HWND hFocus=GetFocus();
 	if (hFocus==m_hActiveListView)

@@ -49,21 +49,10 @@ LONG WINAPI MyUnhandledExceptionFilter(struct _EXCEPTION_POINTERS *pExceptionInf
 				mei.ThreadId=GetCurrentThreadId();
 				mei.ExceptionPointers=pExceptionInfo;
 				mei.ClientPointers=NULL;
-
-				pMiniDumpWriteDump(GetCurrentProcess(),GetCurrentProcessId(),hFile,
-					MiniDumpNormal,&mei,NULL,NULL);
-
-				/* If this is enabled, it needs to have a proper error message, and block
-				access to the main window. */
-				/*StringCchPrintf(szMsg,SIZEOF_ARRAY(szMsg),_T("++Explorer has encountered an error and needs to close. \
-A minidump has been saved to:\n%s\nPlease report this to the developer."),szFileName);
-				MessageBox(NULL,szMsg,szAppName,MB_OK);
-
-				ret=EXCEPTION_EXECUTE_HANDLER;*/
+				pMiniDumpWriteDump(GetCurrentProcess(),GetCurrentProcessId(),hFile,MiniDumpNormal,&mei,NULL,NULL);
 			}
 		}
 	}
-
 	return ret;
 }
 

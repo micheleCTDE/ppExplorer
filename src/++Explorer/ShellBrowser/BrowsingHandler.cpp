@@ -344,7 +344,6 @@ int CShellBrowser::SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pi
 	LPITEMIDLIST pidlItem=ILCombine(pidlDirectory,pidlRelative);
 	TCHAR szPath[MAX_PATH];
 	SHGetPathFromIDList(pidlItem,szPath);
-	CoTaskMemFree(pidlItem);
 
 	int uItemId=GenerateUniqueItemId();
 	m_pExtraItemInfo[uItemId].pridl=ILClone(pidlRelative);
@@ -357,16 +356,27 @@ int CShellBrowser::SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pi
 	}
 	else
 	{
-		StringCchPrintf(m_pExtraItemInfo[uItemId].szDisplayName,MAX_PATH,_T("%.2s"),szPath);
+		StringCchPrintf(m_pExtraItemInfo[uItemId].szDisplayName,MAX_PATH,_T("%.2s"),szPath); // Drive
 		// Do not call FindFirstFile() on root drives (especially floppy drives). Doing so may cause a delay of up to a few seconds
 		hFirstFile=INVALID_HANDLE_VALUE;
 	}
-
 	// Need to use this, since may be in a virtual folder (such as the recycle bin), but items still exist
 	if (hFirstFile!=INVALID_HANDLE_VALUE)
 	{
-		m_pExtraItemInfo[uItemId].bReal=true;
 		FindClose(hFirstFile);
+		m_pExtraItemInfo[uItemId].bReal=true;
+		// Mark the user folder as virtual, for LV and TV sorting reasons (virtual folders and user home folder shown before the other items
+		TCHAR szUserDir[MAX_PATH];
+		if (GetUserHomeDir(szUserDir,SIZEOF_ARRAY(szUserDir)))
+		{
+			LPITEMIDLIST pidlUserDir;
+			if (SUCCEEDED(GetIdlFromParsingName(szUserDir,&pidlUserDir)))
+			{
+				if (CompareIdls(pidlUserDir,pidlItem))
+					m_pExtraItemInfo[uItemId].bReal=false;
+				CoTaskMemFree(pidlUserDir);
+			}
+		}
 	}
 	else
 	{
@@ -376,5 +386,6 @@ int CShellBrowser::SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pi
 		m_pwfdFiles[uItemId].dwFileAttributes=FILE_ATTRIBUTE_DIRECTORY;
 		m_pExtraItemInfo[uItemId].bReal=false;
 	}
+	CoTaskMemFree(pidlItem);
 	return uItemId;
 }

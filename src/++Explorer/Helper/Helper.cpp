@@ -504,20 +504,24 @@ TCHAR *GetToken(TCHAR *ptr,TCHAR *Buffer,TCHAR *BufferLength)
 
 DWORD GetCurrentProcessImageName(TCHAR *szImageName,DWORD nSize)
 {
-	HANDLE	hProcess;
-	DWORD	dwProcessId;
 	DWORD	dwRet=0;
-
-	dwProcessId=GetCurrentProcessId();
-	hProcess=OpenProcess(PROCESS_QUERY_INFORMATION|PROCESS_VM_READ,FALSE,dwProcessId);
-
+	DWORD	dwProcessId=GetCurrentProcessId();
+	HANDLE hProcess=OpenProcess(PROCESS_QUERY_INFORMATION|PROCESS_VM_READ,FALSE,dwProcessId);
 	if (hProcess)
 	{
 		dwRet=GetModuleFileNameEx(hProcess,NULL,szImageName,nSize);
 		CloseHandle(hProcess);
 	}
-
 	return dwRet;
+}
+
+bool GetUserHomeDir(TCHAR *szDir,DWORD nSize)
+{
+   HANDLE hToken;
+   OpenProcessToken(GetCurrentProcess(),TOKEN_QUERY,&hToken);
+   bool bRet=GetUserProfileDirectory(hToken,szDir,&nSize)==TRUE;
+   CloseHandle(hToken);
+	 return bRet;
 }
 
 void ReplaceCharacterWithString(TCHAR *szBaseString,TCHAR *szOutput,UINT cchMax,TCHAR chToReplace,TCHAR *szReplacement)

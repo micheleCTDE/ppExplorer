@@ -860,11 +860,11 @@ void Explorerplusplus::OnAppCommand(WPARAM wParam,LPARAM lParam)
 		break;
 
 	case APPCOMMAND_COPY:
-		OnCopy(TRUE);
+		OnCopy(true);
 		break;
 
 	case APPCOMMAND_CUT:
-		OnCopy(FALSE);
+		OnCopy(false);
 		break;
 
 	case APPCOMMAND_PASTE:

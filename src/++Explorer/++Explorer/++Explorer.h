@@ -23,7 +23,7 @@
 /* Private definitions. */
 #define FROM_LISTVIEW				0
 #define FROM_TREEVIEW				1
-#define FROM_DRIVEBAR				3
+#define FROM_DRIVEBAR				2
 
 #define MAX_BOOKMARKTOOLBAR_ITEMS	100
 
@@ -228,7 +228,7 @@ private:
 	int						OnDestroy();
 	void					OnCopyItemPath();
 	void					OnCopyUniversalPaths();
-	void					OnCopy(BOOL bCopy);
+	void					OnCopy(bool bCopy);
 	void					OnRightClick(NMHDR *nmhdr);
 	void					OnSetFileAttributes();
 	void					OnShowFileProperties();
@@ -257,7 +257,6 @@ private:
 	void					OnNextWindow();
 	HRESULT				BrowseFolder(const TCHAR *szPath,UINT wFlags,bool bOpenInNewTab =false,bool bSwitchToNewTab =false);
 	HRESULT				BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,bool bOpenInNewTab =false,bool bSwitchToNewTab =false);
-	int						DetermineListViewObjectIndex(HWND hListView);
 	void					OnLockToolbars();
 	void					OnCreateNewFolder();
 	void					OnPaste();
@@ -305,7 +304,7 @@ private:
 	int						OnTreeViewEndLabelEdit(LPARAM lParam);
 	LRESULT				OnTreeViewKeyDown(LPARAM lParam);
 	void					OnTreeViewCopyItemPath();
-	void					OnTreeViewCopy(BOOL bCopy);
+	void					OnTreeViewCopy(bool bCopy);
 	void					OnTreeViewSetFileAttributes();
 	void					OnTreeViewCopyUniversalPaths();
 	void					OnTreeViewPaste();
@@ -416,13 +415,13 @@ private:
 	int						DetermineSortModeMenuId(int SortMode);
 
 	/* File operations. */
-	void					GotoFolder(int FolderCSIDL);
-	void					OpenAllSelectedItems();
-	void					OpenListViewItem(int iItem,bool bOpenInNewTab);
-	void					OpenItem(TCHAR *szItem,bool bOpenInNewTab);
-	void					OpenItem(LPITEMIDLIST pidlItem,bool bOpenInNewTab);
-	void					OpenFileItem(LPITEMIDLIST pidlItem,TCHAR *szParameters);
-	HRESULT				OnListViewCopy(BOOL bCopy);
+	void GotoFolder(int FolderCSIDL);
+	void OpenAllSelectedItems();
+	void OpenListViewItem(int iItem,bool bOpenInNewTab);
+	void OpenItem(TCHAR *szItem,bool bOpenInNewTab);
+	void OpenItem(LPITEMIDLIST pidlItem,bool bOpenInNewTab);
+	void OpenFileItem(LPITEMIDLIST pidlItem,TCHAR *szParameters);
+	void OnListViewCopy(bool bCopy);
 	HRESULT				ShowMultipleFileProperties(LPITEMIDLIST pidlDirectory,LPCITEMIDLIST *ppidl,int nFiles);
 	HRESULT				ExecuteActionFromContextMenu(LPITEMIDLIST pidlDirectory,LPCITEMIDLIST *ppidl,int nFiles,TCHAR *szAction,DWORD fMask);
 
