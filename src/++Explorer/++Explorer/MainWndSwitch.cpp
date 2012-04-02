@@ -219,7 +219,6 @@ void Explorerplusplus::InitializeMenus(void)
 	SetMenuItemBitmap(hMenu,IDM_EDIT_UNDO,SHELLIMAGES_UNDO);
 	SetMenuItemBitmap(hMenu,IDM_EDIT_PASTESHORTCUT,SHELLIMAGES_PASTESHORTCUT);
 	SetMenuItemBitmap(hMenu,IDM_ACTIONS_NEWFOLDER,SHELLIMAGES_NEWFOLDER);
-	SetMenuItemBitmap(hMenu,IDM_VIEW_REFRESH,SHELLIMAGES_REFRESH);
 	SetMenuItemBitmap(hMenu,IDM_FILTER_CHANGEFILTER,SHELLIMAGES_FILTER);
 	SetMenuItemBitmap(hMenu,IDM_BOOKMARKS_BOOKMARKTHISTAB,SHELLIMAGES_ADDFAV);
 	SetMenuItemBitmap(hMenu,IDM_BOOKMARKS_ORGANIZEBOOKMARKS,SHELLIMAGES_FAV);
@@ -230,7 +229,6 @@ void Explorerplusplus::InitializeMenus(void)
 	/* <---- Tab right click menu ----> */
 	SetMenuOwnerDraw(m_hTabRightClickMenu);
 	SetMenuItemBitmap(m_hTabRightClickMenu,IDM_FILE_NEWTAB,SHELLIMAGES_NEWTAB);
-	SetMenuItemBitmap(m_hTabRightClickMenu,IDM_TAB_REFRESH,SHELLIMAGES_REFRESH);
 
 	/* <---- Toolbar right click menu ----> */
 	SetMenuOwnerDraw(m_hToolbarRightClickMenu);

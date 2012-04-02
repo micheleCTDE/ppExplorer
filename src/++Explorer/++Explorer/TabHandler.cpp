@@ -477,14 +477,6 @@ void Explorerplusplus::ProcessTabCommand(UINT uMenuID,int iTabHit)
 			OpenParentInNewTab(iTabHit);
 		break;
 
-		case IDM_TAB_REFRESH:
-			OnRefreshTab(iTabHit);
-		break;
-
-		case IDM_TAB_REFRESHALL:
-			RefreshAllTabs();
-		break;
-
 		case IDM_TAB_CLOSETAB:
 			CloseTab(iTabHit);
 		break;
@@ -551,14 +543,6 @@ void Explorerplusplus::OnDuplicateTab(const int iTab)
 	tcItem.mask=TCIF_PARAM;
 	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
 	DuplicateTab((int)tcItem.lParam);
-}
-
-void Explorerplusplus::OnRefreshTab(const int iTab)
-{
-	TCITEM tcItem;
-	tcItem.mask=TCIF_PARAM;
-	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
-	RefreshTab((int)(tcItem.lParam));
 }
 
 BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM wParam,LPARAM lParam)

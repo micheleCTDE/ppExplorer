@@ -380,8 +380,7 @@ void Explorerplusplus::OnApplicationButtonPropertiesOk(HWND hDlg)
 		GetWindowText(hEditCommand,m_pAppButtonSelected->szCommand,	SIZEOF_ARRAY(m_pAppButtonSelected->szCommand));
 		GetWindowText(hEditParameters,m_pAppButtonSelected->szParameters,SIZEOF_ARRAY(m_pAppButtonSelected->szParameters));
 		m_pAppButtonSelected->bShowNameOnToolbar=GetDlgButtonStatus(hDlg,IDC_CHECK_SHOWAPPNAME);
-
-		/* Refresh the button on the toolbar. */
+		// Refresh the button on the toolbar
 		ApplicationToolbarRefreshButton(m_iSelectedRClick);
 	}
 

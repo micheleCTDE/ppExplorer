@@ -237,7 +237,6 @@ private:
 	void					HandleDirectoryMonitoring(int iTabId);
 	void					OnTbnDropDown(LPARAM lParam);
 	void					OnTabMClick(WPARAM wParam,LPARAM lParam);
-	void					OnRefreshTab(const int iTab);
 	void					OnDuplicateTab(const int iTab);
 	BOOL					OnDrawItem(WPARAM wParam,LPARAM lParam);
 	void					OnMainToolbarRClick();

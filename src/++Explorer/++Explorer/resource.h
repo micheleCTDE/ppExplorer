@@ -217,7 +217,6 @@
 #define IDM_TOOLS_OPTIONS               40101
 #define IDM_HELP_ABOUT                  40103
 #define IDM_VIEW_REFRESH                40105
-#define IDM_TAB_REFRESHALL              40159
 #define IDM_FILE_EXIT                   40160
 #define IDM_EDIT_SELECTALLSAMETYPE      40166
 #define IDM_EDIT_SELECTALLOFSAMETYPE    40166
@@ -235,7 +234,6 @@
 #define IDM_FILTER_CHANGEFILTER         40230
 #define IDM_GO_NETWORKCONNECTIONS       40232
 #define IDM_TAB_DUPLICATETAB            40247
-#define IDM_TAB_REFRESH                 40250
 #define IDM_TAB_CLOSETAB                40251
 #define IDM_TAB_REOPENTAB               40252
 #define IDM_ACTIONS_SPLITFILE           40257
@@ -269,7 +267,6 @@
 #define IDM_APP_DELETE                  40361
 #define IDM_APP_PROPERTIES              40362
 #define IDM_APP_ADD_SEP                 40363
-#define IDM_POPUP_SORTBY                40379
 #define IDM_TOOLS_ADJUSTCOLORFILTERING  40387
 #define IDM_FILE_COPYUNIVERSALFILEPATHS 40403
 #define IDM_TOOLS_CUSTOMIZECOLORS       40411

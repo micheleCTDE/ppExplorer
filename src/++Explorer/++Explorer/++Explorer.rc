@@ -496,6 +496,11 @@ BEGIN
     BEGIN
         MENUITEM "Fol&ders",                    IDM_VIEW_FOLDERS
         MENUITEM "As t&humbnails",              IDM_VIEW_THUMBNAILS
+        POPUP "&Filter"
+        BEGIN
+            MENUITEM "&Apply/Remove Filter\tCtrl+F", IDM_FILTER_APPLYFILTER
+            MENUITEM "&Change/Reapply Filter...\tCtrl+Shift+F", IDM_FILTER_CHANGEFILTER
+        END
         POPUP "&Toolbars"
         BEGIN
             MENUITEM "&Address Bar",                IDM_TOOLBARS_ADDRESSBAR
@@ -506,13 +511,6 @@ BEGIN
             MENUITEM SEPARATOR
             MENUITEM "&Lock Toolbars",              IDM_TOOLBARS_LOCKTOOLBARS
         END
-        MENUITEM SEPARATOR
-        POPUP "&Filter"
-        BEGIN
-            MENUITEM "&Apply/Remove Filter\tCtrl+F", IDM_FILTER_APPLYFILTER
-            MENUITEM "&Change/Reapply Filter...\tCtrl+Shift+F", IDM_FILTER_CHANGEFILTER
-        END
-        MENUITEM "&Refresh\tF5",                IDM_VIEW_REFRESH
     END
     POPUP "&Actions"
     BEGIN
@@ -563,9 +561,6 @@ BEGIN
         MENUITEM "&Paste",                      IDM_EDIT_PASTE
         MENUITEM "Paste S&hortcut",             IDM_EDIT_PASTESHORTCUT
         MENUITEM "&Copy Folder Path",           IDM_FILE_COPYFOLDERPATH
-        MENUITEM SEPARATOR
-        MENUITEM "&Sort By",                    IDM_POPUP_SORTBY
-        MENUITEM "&Refresh",                    IDM_VIEW_REFRESH
     END
 END
 
@@ -578,9 +573,6 @@ BEGIN
         MENUITEM "Open &Parent in New Tab",     IDM_TAB_OPENPARENTINNEWTAB
         MENUITEM "&Duplicate Tab",              IDM_TAB_DUPLICATETAB
         MENUITEM "&Close Tab\tCtrl+W",          IDM_TAB_CLOSETAB
-        MENUITEM SEPARATOR
-        MENUITEM "&Refresh\tF5",                IDM_TAB_REFRESH
-        MENUITEM "Refresh &All",                IDM_TAB_REFRESHALL
     END
 END
 
