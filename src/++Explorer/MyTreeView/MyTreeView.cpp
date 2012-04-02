@@ -48,9 +48,9 @@ CMyTreeView::CMyTreeView(HWND hTreeView,HWND hParent,CDirectoryMonitor *pDirMon,
 
 	AddRoot();
 
-	m_bDragging			 =FALSE;
-	m_bDragCancelled =FALSE;
-	m_bDragAllowed	 =FALSE;
+	m_bDragging=FALSE;
+	m_bDragCancelled=FALSE;
+	m_bDragAllowed=FALSE;
 
 	InitializeDragDropHelpers();
 	HANDLE hThread=CreateThread(NULL,0,Thread_MonitorAllDrives,this,0,NULL);
@@ -833,7 +833,6 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 			if (dbh->dbch_devicetype==DBT_DEVTYP_VOLUME)
 			{
 				DEV_BROADCAST_VOLUME *pdbv=(DEV_BROADCAST_VOLUME*)dbh;
-
 				TCHAR chDrive, szDrive[4];
 				int iBitIndex=-1;
 				chDrive=GetFirstDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
@@ -879,8 +878,7 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 					found, stop monitoring it, close its handle, and allow the OS to release the drive.
 					Don't remove the drive from the treeview (until it has actually been removed). */
 					DEV_BROADCAST_HANDLE *pdbHandle=(DEV_BROADCAST_HANDLE *)dbh;
-					std::list<DriveEvent_t>::iterator	itr;
-					for (itr=m_pDriveList.begin();itr!=m_pDriveList.end();itr++)
+					for (auto itr=m_pDriveList.begin(); itr!=m_pDriveList.end(); itr++)
 					{
 						if (itr->hDrive==pdbHandle->dbch_handle)
 						{
@@ -904,6 +902,18 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 				{
 					// The device was removed from the system. Unregister its notification handle
 					DEV_BROADCAST_HANDLE *pdbHandle=(DEV_BROADCAST_HANDLE*)dbh;
+					bool bFound=false;
+					std::list<DriveEvent_t>::iterator itr;
+					for (itr=m_pDriveList.begin(); itr!=m_pDriveList.end(); itr++)
+					{
+						if (itr->hDrive==pdbHandle->dbch_handle)
+						{
+							bFound=true;
+							break;
+						}
+					}
+					if (bFound)
+						m_pDriveList.erase(itr);
 					UnregisterDeviceNotification(pdbHandle->dbch_hdevnotify);
 				}
 				break;
@@ -911,14 +921,12 @@ LRESULT CALLBACK CMyTreeView::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 				case DBT_DEVTYP_VOLUME:
 				{
 					DEV_BROADCAST_VOLUME *pdbv=(DEV_BROADCAST_VOLUME*)dbh;
-
 					TCHAR chDrive, szDrive[4];
 					int iBitIndex=-1;
 					chDrive=GetFirstDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 					while (iBitIndex!=-1)
 					{
 						StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:\\"),chDrive);
-
 						if (pdbv->dbcv_flags & DBTF_MEDIA)
 						{	
 							// Media changed (es. new CD)

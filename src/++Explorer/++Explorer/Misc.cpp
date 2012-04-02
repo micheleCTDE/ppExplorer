@@ -127,30 +127,26 @@ HRESULT Explorerplusplus::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 		TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
 		m_pShellBrowser[(int)tcItem.lParam]->OnDeviceChange(wParam,lParam);
 	}
-
 	// Forward the message to the treeview, so that it can handle the message as well
 	SendMessage(m_hTreeView,WM_DEVICECHANGE,wParam,lParam);
 
 	switch (wParam)
 	{
-		/* Device has being added/inserted into the system. Update the drives toolbar as necessary. */
+		// Device has being added/inserted into the system. Update the drives toolbar as necessary
 		case DBT_DEVICEARRIVAL:
 			{
 				DEV_BROADCAST_HDR *dbh=(DEV_BROADCAST_HDR*)lParam;
 				if (dbh->dbch_devicetype==DBT_DEVTYP_VOLUME)
 				{
 					DEV_BROADCAST_VOLUME *pdbv=(DEV_BROADCAST_VOLUME*)dbh;
-
 					TCHAR chDrive, szDrive[3];
 					int iBitIndex=-1;
 					chDrive=GetFirstDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 					while (iBitIndex!=-1)
 					{
 						StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:"),chDrive);
-
 						if (!(pdbv->dbcv_flags & DBTF_MEDIA))
 							m_pDrivesToolbar->InsertDrive(szDrive);
-
 						chDrive=GetNextDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 					}
 				}
@@ -171,10 +167,8 @@ HRESULT Explorerplusplus::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 					while (iBitIndex!=-1)
 					{
 						StringCchPrintf(szDrive,SIZEOF_ARRAY(szDrive),_T("%c:"),chDrive);
-
 						if (!(pdbv->dbcv_flags & DBTF_MEDIA))
 							m_pDrivesToolbar->RemoveDrive(szDrive);
-
 						chDrive=GetNextDriveNameFromMask(pdbv->dbcv_unitmask,iBitIndex);
 					}
 				}
@@ -182,7 +176,6 @@ HRESULT Explorerplusplus::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 			}
 			break;
 	}
-
 	return E_NOTIMPL;
 }
 

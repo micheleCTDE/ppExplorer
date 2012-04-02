@@ -161,18 +161,15 @@ private:
 	BOOL				m_bDragCancelled;
 	BOOL				m_bDragAllowed;
 	BOOL				m_bDataAccept;
-	DragTypes_t			m_DragType;
+	DragTypes_t	m_DragType;
 	POINT				m_DragStartPos;
 
-	/* Directory modification. */
-	std::list<AlteredFile_t>	m_AlteredList;
-	std::list<AlteredFile_t>	m_AlteredTrackingList;
-	CRITICAL_SECTION	m_cs;
-	TCHAR				m_szAlteredOldFileName[MAX_PATH];
+	std::list<AlteredFile_t> m_AlteredList;
+	std::list<AlteredFile_t> m_AlteredTrackingList;
+	CRITICAL_SECTION m_cs;
+	TCHAR	m_szAlteredOldFileName[MAX_PATH];
 	LPITEMIDLIST m_oldPidl;
-
-	/* Hardware events. */
-	std::list<DriveEvent_t>	m_pDriveList;
+	std::list<DriveEvent_t>	m_pDriveList;		
 };
 
 
