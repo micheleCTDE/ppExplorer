@@ -83,8 +83,6 @@ void Explorerplusplus::OnRightClick(NMHDR *nmhdr)
 		CursorPos.y=GET_Y_LPARAM(dwPos);
 		if (nmhdr->hwndFrom==m_hActiveListView)
 			OnListViewRClick(m_hActiveListView,&CursorPos);
-		else if (nmhdr->hwndFrom==ListView_GetHeader(m_hActiveListView))
-			OnListViewHeaderRClick(&CursorPos);
 	}
 }
 

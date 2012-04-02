@@ -267,33 +267,13 @@ void Explorerplusplus::OnMenuCommand(WPARAM wParam,LPARAM lParam)
 
 LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam)
 {
-	/* Has a bookmark menu item been clicked? */
 	if (!HIWORD(wParam) && LOWORD(wParam)>=MENU_BOOKMARK_STARTID && LOWORD(wParam)<=MENU_BOOKMARK_ENDID)
 	{
 		TCHAR szDirectory[MAX_PATH];
 		GetBookmarkMenuItemDirectory(m_hBookmarksMenu,LOWORD(wParam),szDirectory,SIZEOF_ARRAY(szDirectory));
 		ExpandAndBrowsePath(szDirectory,false,false);
 	}
-	else if (!HIWORD(wParam) && LOWORD(wParam)>=MENU_HEADER_STARTID && LOWORD(wParam)<=MENU_HEADER_ENDID)
-	{
-		int iOffset=LOWORD(wParam)-MENU_HEADER_STARTID;
-
-		std::list<Column_t> ActiveColumnList;
-		m_pActiveShellBrowser->ExportCurrentColumns(ActiveColumnList);
-
-		for (auto itr=ActiveColumnList.begin(); itr!=ActiveColumnList.end(); itr++)
-		{
-			if (itr->id==iOffset)
-			{
-				itr->bChecked=!itr->bChecked;
-				break;
-			}
-		}
-		m_pActiveShellBrowser->ImportColumns(ActiveColumnList,false);
-	}
-
-	/* Was one of the items on the bookmarks toolbar clicked? */
-	if (LOWORD(wParam)>=TOOLBAR_BOOKMARK_START && LOWORD(wParam)<=TOOLBAR_BOOKMARK_END)
+	else if (LOWORD(wParam)>=TOOLBAR_BOOKMARK_START && LOWORD(wParam)<=TOOLBAR_BOOKMARK_END)
 		OnBookmarksToolbarCommand(wParam,lParam);
 	else if (LOWORD(wParam)>=TOOLBAR_DRIVES_ID_START && LOWORD(wParam)<TOOLBAR_DRIVES_ID_END)
 		m_pDrivesToolbar->OnCommand(wParam,lParam);
@@ -473,34 +453,6 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 				else
 					ToggleFilterStatus();
 			}
-		break;
-
-		case IDM_SORTBY_NAME:
-			OnSortBy(CM_NAME);
-		break;
-
-		case IDM_SORTBY_SIZE:
-			OnSortBy(CM_SIZE);
-		break;
-
-		case IDM_SORTBY_TYPE:
-			OnSortBy(CM_TYPE);
-		break;
-
-		case IDM_SORTBY_DATEMODIFIED:
-			OnSortBy(CM_DATEMODIFIED);
-		break;
-
-		case IDM_SORTBY_TOTALSIZE:
-			OnSortBy(CM_TOTALSIZE);
-		break;
-
-		case IDM_SORTBY_FREESPACE:
-			OnSortBy(CM_FREESPACE);
-		break;
-
-		case IDM_SORTBY_ATTRIBUTES:
-			OnSortBy(CM_ATTRIBUTES);
 		break;
 
 		case IDM_VIEW_REFRESH:

@@ -971,15 +971,6 @@ void CShellBrowser::SetTerminationStatus(void)
 	m_bNotifiedOfTermination=true;
 }
 
-void CShellBrowser::QueryCurrentSortModes(std::list<int> *pSortModes)
-{
-	for (auto itr=m_pActiveColumnList->begin(); itr!=m_pActiveColumnList->end(); itr++)
-	{
-		if (itr->bChecked)
-			pSortModes->push_back(itr->id);
-	}
-}
-
 void CShellBrowser::ExportCurrentColumns(std::list<Column_t> &Columns)
 {
 	int iColumn=0;

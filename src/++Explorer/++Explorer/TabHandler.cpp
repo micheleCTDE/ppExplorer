@@ -262,11 +262,6 @@ void Explorerplusplus::RefreshTab(int iTabId)
 	CoTaskMemFree(pidlDirectory);
 }
 
-void Explorerplusplus::RefreshCurrentTab()
-{
-	RefreshTab(m_iCurrTabId);
-}
-
 LRESULT CALLBACK TabSubclassProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
 	Explorerplusplus *pContainer=(Explorerplusplus*)dwRefData;

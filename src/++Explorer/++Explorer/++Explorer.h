@@ -15,8 +15,6 @@
 #define MENU_BOOKMARK_STARTPOS			3
 #define MENU_BOOKMARK_STARTID		10000
 #define MENU_BOOKMARK_ENDID			11000
-#define MENU_HEADER_STARTID			12000
-#define MENU_HEADER_ENDID				13000
 
 #define CBN_KEYDOWN					WM_APP+2
 
@@ -255,7 +253,6 @@ private:
 	void					OnRefresh();
 	void					OnIdaRClick();
 	LRESULT				OnCustomDraw(LPARAM lParam);
-	void					OnSortBy(const int iSortMode);
 	void					NavigateUp();
 	void					NavigateToTreeRoot();
 
@@ -276,7 +273,6 @@ private:
 	void					OnListViewRClick(HWND hParent,POINT *pCursorPos);
 	void					OnListViewBackgroundRClick(POINT *pCursorPos);
 	void					OnListViewItemRClick(POINT *pCursorPos);
-	void					OnListViewHeaderRClick(POINT *pCursorPos);
 	void					OnListViewShowFileProperties();
 	void					OnListViewCopyItemPath();
 	void					OnListViewCopyUniversalPaths();
@@ -324,7 +320,6 @@ private:
 	void					CloseTab(const int TabNum);
 	void					RestoreTabs();
 	void					RefreshTab(int iTabId);
-	void					RefreshCurrentTab();
 	void					RefreshAllTabs();
 	void					OpenParentInNewTab(const int iTab);
 	void					ReopenClosedTab();
@@ -516,6 +511,9 @@ private:
 	BOOL					OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM wParam,LPARAM lParam);
 	HMENU					CreateRebarHistoryMenu(BOOL bBack);
 
+	// Private Inline functions
+	inline void	RefreshCurrentTab();
+
 
 	//       Internal state
 	int m_iRefCount;
@@ -620,7 +618,6 @@ private:
 
 	/* Drag and drop. */
 	BOOL m_bDragging;
-	BOOL m_bDragCancelled;
 	BOOL m_bDragAllowed;
 
 	/* Rename support. */
@@ -664,5 +661,12 @@ private:
 	/* Mousewheel. */
 	int						m_zDeltaTotal;
 };
+
+// Inline functions
+inline void Explorerplusplus::RefreshCurrentTab()
+{
+	RefreshTab(m_iCurrTabId);
+}
+
 
 #endif

@@ -73,7 +73,6 @@ LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,W
 		break;
 
 		case WM_RBUTTONUP:
-			m_bDragCancelled=FALSE;
 			m_bDragAllowed=FALSE;
 		break;
 
@@ -85,91 +84,38 @@ LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,W
 			OnListViewMButtonUp(wParam,lParam);
 		break;
 
-		/* If no item is currently been dragged, and the last drag
-		has not just finished (i.e. item was dragged, but was cancelled
-		with escape, but mouse button is still down), and when the right
-		mouse button was clicked, it was over an item, start dragging. */
 		case WM_MOUSEMOVE:
+		{
+			if (!m_bDragging && m_bDragAllowed)
 			{
-				if (!m_bDragging && !m_bDragCancelled && m_bDragAllowed)
+				if ((wParam & MK_RBUTTON) && !(wParam & MK_LBUTTON) && !(wParam & MK_MBUTTON))
 				{
-					if ((wParam & MK_RBUTTON) && !(wParam & MK_LBUTTON) && !(wParam & MK_MBUTTON))
+					NMLISTVIEW nmlv;
+					POINT pt;
+					DWORD dwPos=GetMessagePos();
+					pt.x=GET_X_LPARAM(dwPos);
+					pt.y=GET_Y_LPARAM(dwPos);
+					MapWindowPoints(HWND_DESKTOP,m_hActiveListView,&pt,1);
+
+					LV_HITTESTINFO lvhti;
+					lvhti.pt=pt;
+					ListView_HitTest(m_hActiveListView,&lvhti);
+					if (!(lvhti.flags & LVHT_NOWHERE) && ListView_GetSelectedCount(m_hActiveListView)>0)
 					{
-						NMLISTVIEW nmlv;
-						POINT pt;
-						DWORD dwPos;
-						HRESULT hr;
-
-						dwPos=GetMessagePos();
-						pt.x=GET_X_LPARAM(dwPos);
-						pt.y=GET_Y_LPARAM(dwPos);
-						MapWindowPoints(HWND_DESKTOP,m_hActiveListView,&pt,1);
-
-						LV_HITTESTINFO lvhti;
-
-						lvhti.pt=pt;
-
-						/* Test to see if the mouse click was
-						on an item or not. */
-						ListView_HitTest(m_hActiveListView,&lvhti);
-
-						if (!(lvhti.flags & LVHT_NOWHERE) && ListView_GetSelectedCount(m_hActiveListView)>0)
-						{
-							nmlv.iItem=0;
-							nmlv.ptAction=pt;
-
-							hr=OnListViewBeginDrag((LPARAM)&nmlv,DRAG_TYPE_RIGHTCLICK);
-
-							if (hr==DRAGDROP_S_CANCEL)
-							{
-								m_bDragCancelled=TRUE;
-							}
-						}
+						nmlv.iItem=0;
+						nmlv.ptAction=pt;
+						OnListViewBeginDrag((LPARAM)&nmlv,DRAG_TYPE_RIGHTCLICK);
 					}
 				}
 			}
+		}
 		break;
 
 		case WM_MOUSEWHEEL:
 			if (OnMouseWheel(MOUSEWHEEL_SOURCE_LISTVIEW,wParam,lParam))
 				return 0;
 		break;
-
-		case WM_NOTIFY:
-			switch (((LPNMHDR)lParam)->code)
-			{
-				case HDN_BEGINDRAG:
-					return false;
-				break;
-
-				case HDN_ENDDRAG:
-				{
-					NMHEADER *pnmHeader=(NMHEADER*)lParam;
-
-					if (pnmHeader->iItem!=pnmHeader->pitem->iOrder)
-					{
-						std::list<Column_t> ActiveColumnList;
-						m_pActiveShellBrowser->ExportCurrentColumns(ActiveColumnList);
-
-						std::list<Column_t>::iterator itrStartCol=GetColumnFromLVPosition(ActiveColumnList,pnmHeader->iItem);
-						if (itrStartCol!=ActiveColumnList.end())
-						{
-							Column_t movedColumn=*itrStartCol;
-							ActiveColumnList.erase(itrStartCol);
-
-							std::list<Column_t>::iterator itrEndCol=GetColumnFromLVPosition(ActiveColumnList,pnmHeader->pitem->iOrder);
-							ActiveColumnList.insert(itrEndCol,movedColumn);
-							m_pActiveShellBrowser->ImportColumns(ActiveColumnList,true);
-							RefreshCurrentTab();
-							return true;
-						}
-					}
-				}
-				break;
-			}
-		break;
 	}
-
 	return CallWindowProc(DefaultListViewProc,ListView,msg,wParam,lParam);
 }
 
@@ -587,12 +533,8 @@ void Explorerplusplus::OnListViewGetDisplayInfo(LPARAM lParam)
 
 void Explorerplusplus::OnListViewColumnClick(LPARAM lParam)
 {
-	NMLISTVIEW *pnmlv=NULL;
-
-	pnmlv=(NMLISTVIEW *)lParam;
-
+	NMLISTVIEW *pnmlv=(NMLISTVIEW *)lParam;
 	m_pActiveShellBrowser->ColumnClicked(pnmlv->iSubItem);
-
 	return;
 }
 
@@ -696,142 +638,68 @@ void Explorerplusplus::OnListViewItemRClick(POINT *pCursorPos)
 	}
 }
 
-void Explorerplusplus::OnListViewHeaderRClick(POINT *pCursorPos)
-{
-	HMENU hMenu=CreatePopupMenu();
-
-	std::list<Column_t> ActiveColumnList;
-	m_pActiveShellBrowser->ExportCurrentColumns(ActiveColumnList);
-
-	TCHAR szColumnText[MAX_PATH];
-	MENUITEMINFO mii;
-	int iItem=0;
-	for each (Column_t column in ActiveColumnList)
-	{
-		LoadString(g_hLanguageModule,LookupColumnNameStringIndex(column.id),
-					szColumnText,SIZEOF_ARRAY(szColumnText));
-
-		if (column.bChecked)
-			mii.fState=MFS_CHECKED;
-		else
-			mii.fState=MFS_ENABLED;
-
-		mii.cbSize	  =sizeof(mii);
-		mii.fMask	  =MIIM_STRING|MIIM_STATE|MIIM_ID;
-		mii.dwTypeData=szColumnText;
-		mii.wID		  =MENU_HEADER_STARTID+column.id;
-		InsertMenuItem(hMenu,iItem,TRUE,&mii);
-		iItem++;
-	}
-
-	TrackPopupMenu(hMenu,TPM_LEFTALIGN|TPM_RIGHTBUTTON|TPM_VERTICAL,
-		pCursorPos->x,pCursorPos->y,0,m_hContainer,NULL);
-
-	DestroyMenu(hMenu);
-}
-
 HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType)
 {
-	IDropSource			*pDropSource=NULL;
-	IDragSourceHelper	*pDragSourceHelper=NULL;
-	NMLISTVIEW			*pnmlv=NULL;
-	POINT				pt={0,0};
-	HRESULT				hr;
-	int					iDragStartObjectIndex;
-
-	pnmlv=reinterpret_cast<NMLISTVIEW *>(lParam);
-
 	if (ListView_GetSelectedCount(m_hActiveListView)==0)
-	{
 		return E_FAIL;
-	}
 
-	LPITEMIDLIST pidlDirectory=NULL;
+
+	NMLISTVIEW *pnmlv=(NMLISTVIEW*)(lParam);
+
+	int iItem=-1;
+	LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 	std::list<LPITEMIDLIST> ItemList;
 	std::list<std::wstring> FilenameList;
-	int iItem=-1;
-
-	/* Store the pidl of the current folder, as well as the relative
-	pidl's of the dragged items. */
-	pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-
 	while ((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
 	{
 		ItemList.push_back(m_pActiveShellBrowser->QueryItemRelativeIdl(iItem));
-
 		TCHAR szFullFilename[MAX_PATH];
-
 		m_pActiveShellBrowser->QueryFullItemName(iItem,szFullFilename);
-
-		std::wstring stringFilename(szFullFilename);
-
-		FilenameList.push_back(stringFilename);
+		FilenameList.push_back(szFullFilename);
 	}
 
-	hr=CoCreateInstance(CLSID_DragDropHelper,NULL,CLSCTX_ALL,
-		IID_IDragSourceHelper,reinterpret_cast<LPVOID *>(&pDragSourceHelper));
-
+	IDragSourceHelper	*pDragSourceHelper;
+	HRESULT hr=CoCreateInstance(CLSID_DragDropHelper,NULL,CLSCTX_ALL,IID_IDragSourceHelper,(LPVOID*)(&pDragSourceHelper));
 	if (SUCCEEDED(hr))
 	{
-		pDropSource=new CDropSource(DragType);
-
+		IDropSource *pDropSource=new CDropSource(DragType);
 		FORMATETC ftc[2];
 		STGMEDIUM stg[2];
-
 		// We'll export two formats: CF_HDROP and CFSTR_SHELLIDLIST
 		BuildHDropList(&ftc[0],&stg[0],FilenameList);
 		BuildShellIDList(&ftc[1],&stg[1],pidlDirectory,ItemList);
-
 		IDataObject *pDataObject=NULL;
 		IAsyncOperation *pAsyncOperation=NULL;
-			
 		hr=CreateDataObject(ftc,stg,&pDataObject,2);
 		pDataObject->QueryInterface(IID_IAsyncOperation,(void **)&pAsyncOperation);
-
 		/* Docs mention setting the argument to VARIANT_TRUE/VARIANT_FALSE.
 		But the argument is a BOOL, so we'll go with regular TRUE/FALSE. */
 		if (pAsyncOperation)
 			pAsyncOperation->SetAsyncMode(TRUE);
-
+		POINT pt={0,0};
 		hr=pDragSourceHelper->InitializeFromWindow(m_hActiveListView,&pt,pDataObject);
-
 		m_pActiveShellBrowser->DragStarted(pnmlv->iItem,&pnmlv->ptAction);
 		m_bDragging=TRUE;
-
 		// Need to remember which tab started the drag (as it may be different from the tab in which the drag finishes)
-		iDragStartObjectIndex=m_iCurrTabId;
-
+		int iDragStartObjectIndex=m_iCurrTabId;
 		DWORD dwEffect;
-
-		hr=DoDragDrop(pDataObject,pDropSource,DROPEFFECT_COPY|DROPEFFECT_MOVE|
-			DROPEFFECT_LINK,&dwEffect);
-
+		hr=DoDragDrop(pDataObject,pDropSource,DROPEFFECT_COPY|DROPEFFECT_MOVE|DROPEFFECT_LINK,&dwEffect);
 		m_bDragging=FALSE;
-
-		/* The object that starts any drag may NOT be the
-		object that stops it (i.e. when a file is dragged
-		between tabs). Therefore, need to tell the object
-		that STARTED dragging that dragging has stopped. */
+		/* The object that starts any drag may NOT be the	object that stops it (i.e. when a file is dragged	between tabs). 
+		Therefore, need to tell the object that STARTED dragging that dragging has stopped. */
 		m_pShellBrowser[iDragStartObjectIndex]->DragStopped();
 
 		BOOL bInAsyncOp;
-
 		hr=pAsyncOperation->InOperation(&bInAsyncOp);
-
 		pAsyncOperation->Release();
 		pDataObject->Release();
 		pDropSource->Release();
-
 		pDragSourceHelper->Release();
 	}
 
-	for each(auto pidl in ItemList)
-	{
+	for each (auto pidl in ItemList)
 		CoTaskMemFree(pidl);
-	}
-
 	CoTaskMemFree(pidlDirectory);
-
 	return hr;
 }
 

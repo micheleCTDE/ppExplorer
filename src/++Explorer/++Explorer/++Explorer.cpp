@@ -45,7 +45,6 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	m_bListViewRenaming		=FALSE;
 	m_bTreeViewRenaming		=FALSE;
 	m_bDragging						=FALSE;
-	m_bDragCancelled			=FALSE;
 	m_bDragAllowed				=FALSE;
 	m_pActiveShellBrowser	=NULL;
 	g_hwndOptions					=NULL;

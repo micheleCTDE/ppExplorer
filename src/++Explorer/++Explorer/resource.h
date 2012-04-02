@@ -265,16 +265,8 @@
 #define IDM_APPTB_MORE_UI               40422
 #define IDM_APPTB_MORE_DI               40423
 #define IDM_TAB_NEWTAB                  40427
-#define IDM_SORTBY_NAME                 50000
-#define IDM_SORTBY_SIZE                 50001
-#define IDM_SORTBY_TYPE                 50002
-#define IDM_SORTBY_DATEMODIFIED         50003
-#define IDM_SORTBY_TOTALSIZE            50004
-#define IDM_SORTBY_FREESPACE            50005
-#define IDM_SORTBY_ATTRIBUTES           50009
 
 // Next default values for new objects
-// 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        250

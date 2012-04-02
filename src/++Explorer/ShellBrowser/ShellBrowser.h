@@ -220,7 +220,6 @@ public:
 	void				ColumnClicked(int iClickedColumn);
 	void				ExportAllColumns(ColumnExport_t *pce);
 	void				OnDeviceChange(WPARAM wParam,LPARAM lParam);
-	void				QueryCurrentSortModes(std::list<int> *pSortModes);
 	void				QueueRename(LPCITEMIDLIST pidlItem);
 	void				RefreshAllIcons();
 	void				SetGhostStatus(int iItem,bool bGhost);

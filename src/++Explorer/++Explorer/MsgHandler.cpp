@@ -853,18 +853,12 @@ void Explorerplusplus::ToggleFilterStatus(void)
 
 void Explorerplusplus::OnIdaRClick(void)
 {
-	/* Show the context menu (if any) for the window that currently has	the focus.
-	Note: The edit box within the address bar already handles the r-click menu key. */
 	HWND hFocus=GetFocus();
-
 	if (hFocus==m_hActiveListView)
 	{
 		POINT ptMenuOrigin={0,0};
-
 		if (ListView_GetSelectedCount(m_hActiveListView)==0)
-		{
 			GetCursorPos(&ptMenuOrigin);
-		}
 		else
 		{
 			int iItem=ListView_GetNextItem(m_hActiveListView,-1,LVNI_FOCUSED);
@@ -877,28 +871,20 @@ void Explorerplusplus::OnIdaRClick(void)
 				ptMenuOrigin.y=ptItem.y+15;
 			}
 		}
-
 		OnListViewRClick(m_hActiveListView,&ptMenuOrigin);
 	}
 	else if (hFocus==m_hTreeView)
 	{
-		HTREEITEM hSelection;
+		HTREEITEM hSelection=TreeView_GetSelection(m_hTreeView);
 		RECT rcItem;
-		POINT ptOrigin;
-
-		hSelection=TreeView_GetSelection(m_hTreeView);
-
 		TreeView_GetItemRect(m_hTreeView,hSelection,&rcItem,TRUE);
+		POINT ptOrigin;
 		ptOrigin.x=rcItem.left;
 		ptOrigin.y=rcItem.top;
 		ClientToScreen(m_hTreeView,&ptOrigin);
-
 		ptOrigin.y+=(rcItem.bottom-rcItem.top)/2;
-
 		if (hSelection)
-		{
 			OnTreeViewRightClick((WPARAM)hSelection,(LPARAM)&ptOrigin);
-		}
 	}
 }
 
@@ -970,14 +956,6 @@ LRESULT Explorerplusplus::OnCustomDraw(LPARAM lParam)
 		return CDRF_NOTIFYITEMDRAW;
 	}
 	return 0;
-}
-
-void Explorerplusplus::OnSortBy(const int iSortMode)
-{
-	int iCurrentSortMode=m_pShellBrowser[m_iCurrTabId]->m_SortMode;
-	if (iSortMode==iCurrentSortMode)
-		m_pShellBrowser[m_iCurrTabId]->m_bSortAscending=!m_pShellBrowser[m_iCurrTabId]->m_bSortAscending;
-	m_pShellBrowser[m_iCurrTabId]->SortFolder(iSortMode);
 }
 
 void Explorerplusplus::NavigateUp(void)
