@@ -58,7 +58,7 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	m_bOrganizeBookmarksDlgStateSaved=FALSE;
 
 	SetDefaultValues();
-	SetAllDefaultColumns();
+	SetDefaultColumns();
 
 	InitializeTabMap();
 	InitializeMainToolbars();

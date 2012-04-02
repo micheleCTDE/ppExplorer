@@ -10,40 +10,28 @@ UINT Explorerplusplus::GetArrangeMenuItemStringIndex(UINT uItemId)
 	case IDM_SORTBY_NAME:
 		return IDS_SORTBY_NAME;
 		break;
-
 	case IDM_SORTBY_SIZE:
 		return IDS_SORTBY_SIZE;
 		break;
-
 	case IDM_SORTBY_DATEMODIFIED:
 		return IDS_SORTBY_DATEMODIFIED;
 		break;
-
 	case IDM_SORTBY_TOTALSIZE:
 		return IDS_SORTBY_TOTALSIZE;
 		break;
-
 	case IDM_SORTBY_FREESPACE:
 		return IDS_SORTBY_FREESPACE;
 		break;
-
 	case IDM_SORTBY_ATTRIBUTES:
 		return IDS_SORTBY_ATTRIBUTES;
 		break;
-
-	case IDM_SORTBY_VIRTUALCOMMENTS:
-		return IDS_SORTBY_COMMENT;
-		break;
-
 	case IDM_SORTBY_NUMPRINTERDOCUMENTS:
 		return IDS_SORTBY_NUMPRINTERDOCUMENTS;
 		break;
-
 	case IDM_SORTBY_PRINTERSTATUS:
 		return IDS_SORTBY_PRINTERSTATUS;
 		break;
 	}
-
 	return 0;
 }
 
@@ -103,10 +91,6 @@ int Explorerplusplus::DetermineSortModeMenuId(int SortMode)
 			return IDM_SORTBY_ATTRIBUTES;
 			break;
 
-		case FSM_VIRTUALCOMMENTS:
-			return IDM_SORTBY_VIRTUALCOMMENTS;
-			break;
-
 		case FSM_NUMPRINTERDOCUMENTS:
 			return IDM_SORTBY_NUMPRINTERDOCUMENTS;
 			break;
@@ -140,6 +124,5 @@ void Explorerplusplus::UpdateArrangeMenuItems(void)
 		if (SortById!=-1)
 			ArrangeList.push_back(SortById);
 	}
-
 	m_iMaxArrangeMenuItem=SetArrangeMenuItems(m_hSortBySubMenu,ArrangeList);
 }

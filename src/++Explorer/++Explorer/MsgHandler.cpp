@@ -747,44 +747,20 @@ HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,bo
 	return hr;
 }
 
-void Explorerplusplus::SetAllDefaultColumns(void)
+void Explorerplusplus::SetDefaultColumns(void)
 {
-	SetDefaultRealFolderColumns(m_RealFolderColumnList);
-	SetDefaultMyComputerColumns(m_MyComputerColumnList);
-	SetDefaultOthersColumns(m_OthersColumnList);
-	SetDefaultPrintersColumns(m_PrintersColumnList);
-}
-
-void Explorerplusplus::SetDefaultRealFolderColumns(std::list<Column_t> &Columns)
-{
-	Column_t tmpColumns[]={{CM_NAME,TRUE,DEFAULT_COLUMN_WIDTH},
-												 {CM_TYPE,TRUE,DEFAULT_COLUMN_WIDTH},
-												 {CM_SIZE,TRUE,DEFAULT_COLUMN_WIDTH},
-												 {CM_DATEMODIFIED,TRUE,DEFAULT_COLUMN_WIDTH},
-												 {CM_ATTRIBUTES,FALSE,DEFAULT_COLUMN_WIDTH}};
-	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
-}
-
-void Explorerplusplus::SetDefaultMyComputerColumns(std::list<Column_t> &Columns)
-{
-	Column_t tmpColumns[]={{CM_NAME,TRUE, DEFAULT_COLUMN_WIDTH},
-												 {CM_TOTALSIZE,TRUE,DEFAULT_COLUMN_WIDTH},
-												 {CM_FREESPACE,TRUE,DEFAULT_COLUMN_WIDTH}};
-	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
-}
-
-void Explorerplusplus::SetDefaultPrintersColumns(std::list<Column_t> &Columns)
-{
-	Column_t tmpColumns[]={{CM_NAME,TRUE,DEFAULT_COLUMN_WIDTH},
-												 {CM_NUMPRINTERDOCUMENTS,TRUE,DEFAULT_COLUMN_WIDTH},
-												 {CM_PRINTERSTATUS,TRUE,DEFAULT_COLUMN_WIDTH}};
-	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
-}
-
-void Explorerplusplus::SetDefaultOthersColumns(std::list<Column_t> &Columns)
-{
-	Column_t tmpColumns[]={{CM_NAME,TRUE,DEFAULT_COLUMN_WIDTH}};
-	Columns.assign(tmpColumns,tmpColumns+SIZEOF_ARRAY(tmpColumns));
+	m_RealFolderColumnList.push_back(Column_t(CM_NAME,true,DEFAULT_COLUMN_WIDTH));
+	m_RealFolderColumnList.push_back(Column_t(CM_TYPE,true,DEFAULT_COLUMN_WIDTH));
+	m_RealFolderColumnList.push_back(Column_t(CM_SIZE,true,DEFAULT_COLUMN_WIDTH));
+	m_RealFolderColumnList.push_back(Column_t(CM_DATEMODIFIED,true,DEFAULT_COLUMN_WIDTH));
+	m_RealFolderColumnList.push_back(Column_t(CM_ATTRIBUTES,true,DEFAULT_COLUMN_WIDTH));
+	m_MyComputerColumnList.push_back(Column_t(CM_NAME,true, DEFAULT_COLUMN_WIDTH));
+	m_MyComputerColumnList.push_back(Column_t(CM_TOTALSIZE,true,DEFAULT_COLUMN_WIDTH));
+	m_MyComputerColumnList.push_back(Column_t(CM_FREESPACE,true,DEFAULT_COLUMN_WIDTH));
+	m_OthersColumnList.push_back(Column_t(CM_NAME,true,DEFAULT_COLUMN_WIDTH));
+	m_PrintersColumnList.push_back(Column_t(CM_NAME,true,DEFAULT_COLUMN_WIDTH));
+	m_PrintersColumnList.push_back(Column_t(CM_NUMPRINTERDOCUMENTS,true,DEFAULT_COLUMN_WIDTH));
+	m_PrintersColumnList.push_back(Column_t(CM_PRINTERSTATUS,true,DEFAULT_COLUMN_WIDTH));
 }
 
 void Explorerplusplus::OnLockToolbars(void)

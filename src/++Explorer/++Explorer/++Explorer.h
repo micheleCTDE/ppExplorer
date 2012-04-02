@@ -350,11 +350,7 @@ private:
 
 	/* Columns. */
 	const std::list<Column_t>* GetColumnsList(const int index) const;
-	void SetAllDefaultColumns();
-	void SetDefaultRealFolderColumns(std::list<Column_t> &Columns);
-	void SetDefaultMyComputerColumns(std::list<Column_t> &Columns);
-	void SetDefaultPrintersColumns(std::list<Column_t> &Columns);
-	void SetDefaultOthersColumns(std::list<Column_t> &Columns);
+	void SetDefaultColumns();
 
 	/* Application toolbar. */
 	void					InitializeApplicationToolbar();

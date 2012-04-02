@@ -18,8 +18,12 @@
 struct Column_t
 {
 	int  id;
-	BOOL bChecked;
+	bool bChecked;
 	int  iWidth;
+
+	Column_t(int __id,bool __bChecked,int __iWidth) : id(__id), bChecked(__bChecked), iWidth(__iWidth) {}
+	// MICHELE: TO BE DELETED WHEN FINISHED
+	Column_t() {}
 };
 
 enum ReplaceExplorerModes_t
