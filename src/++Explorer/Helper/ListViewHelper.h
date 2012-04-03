@@ -7,7 +7,6 @@ namespace NListView
 	void	HandleInsertionMark(HWND hListView,int iItemFocus,POINT *ppt);
 	int		InvertSelection(HWND hListView);
 	void	SetAutoArrange(HWND hListView,BOOL bAutoArrange);
-	void	SetBackgroundImage(HWND hListView,UINT uImage);
 	void	SwapItems(HWND hListView,int iItem1,int iItem2);
 	void	SwapItemsNolParam(HWND hListView,int iItem1,int iItem2);
 

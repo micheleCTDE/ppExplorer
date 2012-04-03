@@ -96,8 +96,6 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 		break;
 
 		case WM_USER_FILESADDED:
-			/* Runs in the context of the main thread. Either occurs after the specified tab index
-			has been freed (in which case nothing happens), or before. */
 			if (m_bTabsMap[(int)wParam])
 				m_pShellBrowser[wParam]->DirectoryAltered();
 		break;
@@ -109,20 +107,6 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 		case WM_USER_NEWITEMINSERTED:
 			if ((int)lParam!=-1)
 				ListView_EditLabel(m_hActiveListView,(int)lParam);
-		break;
-
-		case WM_USER_FOLDEREMPTY:
-			if ((BOOL)lParam==TRUE)
-				NListView::SetBackgroundImage(m_hListView[(int)wParam],IDB_FOLDEREMPTY);
-			else
-				NListView::SetBackgroundImage(m_hListView[(int)wParam],NULL);
-		break;
-
-		case WM_USER_FILTERINGAPPLIED:
-			if ((BOOL)lParam==TRUE)
-				NListView::SetBackgroundImage(m_hListView[(int)wParam],IDB_FILTERINGAPPLIED);
-			else
-				NListView::SetBackgroundImage(m_hListView[(int)wParam],NULL);
 		break;
 
 		case WM_USER_GETCOLUMNNAMEINDEX:

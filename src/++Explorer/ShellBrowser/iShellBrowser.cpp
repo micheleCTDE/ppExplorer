@@ -841,7 +841,6 @@ void CShellBrowser::FilterItems(void)
 		if (!FilenameMatchPattern(m_pExtraItemInfo[(int)lvItem.lParam].szDisplayName))
 			FilterItem(i,(int)lvItem.lParam);
 	}
-
 	SendMessage(m_hOwner,WM_USER_UPDATEWINDOWS,0,0);
 }
 
@@ -885,17 +884,7 @@ void CShellBrowser::ApplyFilter(bool bFilterStatus)
 	m_bApplyFilter=bFilterStatus;
 	UnfilterAllItems();
 	if (m_bApplyFilter)
-	{
 		FilterItems();
-		SendMessage(m_hOwner,WM_USER_FILTERINGAPPLIED,m_ID,TRUE);
-	}
-	else
-	{
-		if (m_nTotalItems==0)
-			SendMessage(m_hOwner,WM_USER_FOLDEREMPTY,m_ID,TRUE);
-		else
-			SendMessage(m_hOwner,WM_USER_FILTERINGAPPLIED,m_ID,FALSE);
-	}
 }
 
 void CShellBrowser::UnfilterAllItems(void)

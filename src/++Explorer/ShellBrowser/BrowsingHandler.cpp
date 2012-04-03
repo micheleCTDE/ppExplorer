@@ -78,15 +78,9 @@ void CShellBrowser::InsertAwaitingItems()
 	m_nAwaitingAdd=(int)m_AwaitingAddList.size();
 	if ((nPrevItems+m_nAwaitingAdd)==0)
 	{
-		if (m_bApplyFilter)
-			SendMessage(m_hOwner,WM_USER_FILTERINGAPPLIED,m_ID,TRUE);
-		else
-			SendMessage(m_hOwner,WM_USER_FOLDEREMPTY,m_ID,TRUE);
 		m_nTotalItems=0;
 		return;
 	}
-	else if (!m_bApplyFilter)
-		SendMessage(m_hOwner,WM_USER_FOLDEREMPTY,m_ID,FALSE);
 	NListView::SetAutoArrange(m_hListView,FALSE);
 	// Make the listview allocate space for all the items at once, rather than individually
 	ListView_SetItemCount(m_hListView,m_nAwaitingAdd+nPrevItems);
@@ -167,7 +161,6 @@ void CShellBrowser::RemoveItem(int iItemInternal)
 {
 	if (iItemInternal==-1)
 		return;
-
 	CoTaskMemFree(m_pExtraItemInfo[iItemInternal].pridl);
 
 	// Take the file size of the removed file away from the total directory size
@@ -188,9 +181,6 @@ void CShellBrowser::RemoveItem(int iItemInternal)
 
 	int nItems=ListView_GetItemCount(m_hListView);
 	m_nTotalItems--;
-
-	if (nItems==0 && !m_bApplyFilter)
-		SendMessage(m_hOwner,WM_USER_FOLDEREMPTY,m_ID,TRUE);
 }
 
 HRESULT CShellBrowser::ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,BOOL *bStoreHistory)

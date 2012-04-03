@@ -48,30 +48,6 @@ void NListView::ActivateOneClickSelect(HWND hListView,BOOL bActivate,UINT uHover
 	}
 }
 
-void NListView::SetBackgroundImage(HWND hListView,UINT uImage)
-{
-	TCHAR szModuleName[MAX_PATH];
-	GetModuleFileName(NULL,szModuleName,SIZEOF_ARRAY(szModuleName));
-
-	LVBKIMAGE lvbki;
-	lvbki.ulFlags=LVBKIF_STYLE_NORMAL|LVBKIF_SOURCE_URL;
-	lvbki.xOffsetPercent=45;
-	lvbki.yOffsetPercent=50;
-
-	TCHAR szBitmap[512];
-
-	if (!uImage)
-		lvbki.pszImage=NULL;
-	else
-	{
-		/* 2 means an image resource, 3 would mean an icon. */
-		StringCchPrintf(szBitmap,SIZEOF_ARRAY(szBitmap),_T("res://%s/#2/#%d"),szModuleName,uImage);
-		lvbki.pszImage=szBitmap;
-	}
-
-	ListView_SetBkImage(hListView,&lvbki);
-}
-
 void NListView::SwapItems(HWND hListView,int iItem1,int iItem2)
 {
 	LVITEM lvItem;

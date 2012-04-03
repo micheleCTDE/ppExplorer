@@ -98,7 +98,7 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 	m_pShellBrowser[iTabId]=new CShellBrowser(m_hContainer,m_hListView[iTabId],pSettings,m_hIconThread);
 
 	if (pSettings->bApplyFilter)
-		NListView::SetBackgroundImage(m_hListView[iTabId],IDB_FILTERINGAPPLIED);
+		ListView_SetBkColor(m_hListView[iTabId],RGB(0,255,0));
 
 	ListViewInfo_t *plvi=(ListViewInfo_t *)malloc(sizeof(ListViewInfo_t));
 	plvi->pContainer=this;
