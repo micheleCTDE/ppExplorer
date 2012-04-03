@@ -102,8 +102,6 @@ private:
 	static const COLORREF	CF_COMPRESSED=RGB(0,0,255);
 	static const COLORREF	CF_ENCRYPTED=RGB(0,128,0);
 
-	static const int		DEFAULT_LISTVIEW_HOVER_TIME=500;
-
 	enum MousewheelSource_t
 	{
 		MOUSEWHEEL_SOURCE_LISTVIEW,
@@ -569,11 +567,6 @@ private:
 	bool m_bShowMainToolbar;
 	bool m_bShowFolders;
 	bool m_bSynchronizeTreeviewUNCPath;
-	UINT m_OneClickActivateHoverTime;
-	UINT m_DoubleClickTab;
-	UINT m_MiddleClickTab;
-	UINT m_DoubleClickBar;
-	UINT m_MiddleClickBar;
 	ReplaceExplorerModes_t	m_ReplaceExplorerMode;
 
 	/* Undo support. */

@@ -4,6 +4,9 @@
 #include "../Helper/ShellHelper.h"
 #include "++Explorer.h"
 
+#define DEFAULT_LISTVIEW_HOVER_TIME		150
+
+
 DWORD ListViewStyles=WS_CHILD|WS_VISIBLE|WS_CLIPSIBLINGS|WS_CLIPCHILDREN|
 										 LVS_ICON|LVS_EDITLABELS|LVS_SHOWSELALWAYS|LVS_SHAREIMAGELISTS|
 										 LVS_AUTOARRANGE|WS_TABSTOP|LVS_ALIGNTOP;
@@ -76,8 +79,8 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 	DWORD dwExtendedStyle=ListView_GetExtendedListViewStyle(m_hListView[iTabId]);
 	dwExtendedStyle|=LVS_EX_TRACKSELECT|LVS_EX_ONECLICKACTIVATE|LVS_EX_UNDERLINEHOT;
 	ListView_SetExtendedListViewStyle(m_hListView[iTabId],dwExtendedStyle);
-	ListView_SetHoverTime(m_hListView[iTabId],150);
-
+	ListView_SetHoverTime(m_hListView[iTabId],DEFAULT_LISTVIEW_HOVER_TIME);
+	
 	SetListViewInitialPosition(m_hListView[iTabId]);
 
 	// If no explicit settings are specified, use the global ones
@@ -329,9 +332,7 @@ LRESULT CALLBACK Explorerplusplus::TabSubclassProc(HWND hTab,UINT msg,WPARAM wPa
 				htInfo.pt.y=HIWORD(lParam);
 				int iTabHit=TabCtrl_HitTest(m_hTabCtrl,&htInfo);
 				if (iTabHit!=-1)
-				{
-					ProcessTabCommand(m_DoubleClickTab,iTabHit);
-				}
+					ProcessTabCommand(IDM_TAB_DUPLICATETAB,iTabHit);
 			}
 			break;
 	}

@@ -121,37 +121,9 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 				else
 					nIDButton=IDC_OPTION_REPLACEEXPLORER_FILESYSTEM;
 				CheckDlgButton(hDlg,nIDButton,BST_CHECKED);
-
-				HWND hCBDoubleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_TAB);
-				HWND hCBMiddleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_TAB);
-				HWND hCBDoubleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_BAR);
-				HWND hCBMiddleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_BAR);
-				for (int i=0; i<SIZEOF_ARRAY(g_TabActions); i++)
-				{
-					SendMessage(hCBDoubleClickTab,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
-					SendMessage(hCBDoubleClickTab,CB_SETITEMDATA,i,g_TabActions[i].uType);
-					if (g_TabActions[i].uType==m_DoubleClickTab)
-						SendMessage(hCBDoubleClickTab,CB_SETCURSEL,i,0);
-
-					SendMessage(hCBMiddleClickTab,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
-					SendMessage(hCBMiddleClickTab,CB_SETITEMDATA,i,g_TabActions[i].uType);
-					if (g_TabActions[i].uType==m_MiddleClickTab)
-						SendMessage(hCBMiddleClickTab,CB_SETCURSEL,i,0);
-
-					SendMessage(hCBDoubleClickBar,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
-					SendMessage(hCBDoubleClickBar,CB_SETITEMDATA,i,g_TabActions[i].uType);
-					if (g_TabActions[i].uType==m_DoubleClickBar)
-						SendMessage(hCBDoubleClickBar,CB_SETCURSEL,i,0);
-
-					SendMessage(hCBMiddleClickBar,CB_ADDSTRING,0,(LPARAM)g_TabActions[i].szDisplayName);
-					SendMessage(hCBMiddleClickBar,CB_SETITEMDATA,i,g_TabActions[i].uType);
-					if (g_TabActions[i].uType==m_MiddleClickBar)
-						SendMessage(hCBMiddleClickBar,CB_SETCURSEL,i,0);
-				}
-
 				CenterWindow(m_hContainer,g_hOptionsPropertyDialog);
 			}
-			break;
+		break;
 
 		case WM_COMMAND:
 			if (HIWORD(wParam))
@@ -159,7 +131,6 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 				switch (HIWORD(wParam))
 				{
 					case EN_CHANGE:
-					case CBN_SELCHANGE:
 						PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 						break;
 				}
@@ -170,56 +141,38 @@ INT_PTR CALLBACK Explorerplusplus::GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARA
 				{
 					case IDC_OPTION_REPLACEEXPLORER_NONE:
 					case IDC_OPTION_REPLACEEXPLORER_FILESYSTEM:
-					case IDC_TABS_COMBO_DOUBLECLICK_TAB:
-					case IDC_TABS_COMBO_MIDDLECLICK_TAB:
-					case IDC_TABS_COMBO_DOUBLECLICK_BAR:
-					case IDC_TABS_COMBO_MIDDLECLICK_BAR:
 						PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
-						break;
+					break;
 				}
 			}
-			break;
+		break;
 
 		case WM_NOTIFY:
 		{
-			NMHDR	*nmhdr=NULL;
-			nmhdr=(NMHDR *)lParam;
-
+			NMHDR	*nmhdr=(NMHDR *)lParam;
 			switch (nmhdr->code)
 			{
 				case PSN_APPLY:
+				{
+					ReplaceExplorerModes_t ReplaceExplorerMode;
+					if (GetDlgButtonStatus(hDlg,IDC_OPTION_REPLACEEXPLORER_NONE))
+						ReplaceExplorerMode=REPLACEEXPLORER_NONE;
+					else 
+						ReplaceExplorerMode=REPLACEEXPLORER_FILESYSTEM;
+					if (m_ReplaceExplorerMode!=ReplaceExplorerMode)
 					{
-						ReplaceExplorerModes_t ReplaceExplorerMode;
-						if (GetDlgButtonStatus(hDlg,IDC_OPTION_REPLACEEXPLORER_NONE))
-							ReplaceExplorerMode=REPLACEEXPLORER_NONE;
-						else 
-							ReplaceExplorerMode=REPLACEEXPLORER_FILESYSTEM;
-						if (m_ReplaceExplorerMode!=ReplaceExplorerMode)
-						{
-							m_ReplaceExplorerMode=ReplaceExplorerMode;
-							if (m_ReplaceExplorerMode==REPLACEEXPLORER_NONE)
-								RemoveAsDefaultFileManagerFileSystem();
-							else
-								SetAsDefaultFileManagerFileSystem();
-						}
-						HWND hCBDoubleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_TAB);
-						HWND hCBMiddleClickTab=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_TAB);
-						HWND hCBDoubleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_DOUBLECLICK_BAR);
-						HWND hCBMiddleClickBar=GetDlgItem(hDlg,IDC_TABS_COMBO_MIDDLECLICK_BAR);
-						int iSel=(int)SendMessage(hCBDoubleClickTab,CB_GETCURSEL,0,0);
-						m_DoubleClickTab=(UINT)SendMessage(hCBDoubleClickTab,CB_GETITEMDATA,iSel,0);
-						iSel=(int)SendMessage(hCBMiddleClickTab,CB_GETCURSEL,0,0);
-						m_MiddleClickTab=(UINT)SendMessage(hCBMiddleClickTab,CB_GETITEMDATA,iSel,0);
-						iSel=(int)SendMessage(hCBDoubleClickBar,CB_GETCURSEL,0,0);
-						m_DoubleClickBar=(UINT)SendMessage(hCBDoubleClickBar,CB_GETITEMDATA,iSel,0);
-						iSel=(int)SendMessage(hCBMiddleClickBar,CB_GETCURSEL,0,0);
-						m_MiddleClickBar=(UINT)SendMessage(hCBMiddleClickBar,CB_GETITEMDATA,iSel,0);
-						SaveAllSettings();
+						m_ReplaceExplorerMode=ReplaceExplorerMode;
+						if (m_ReplaceExplorerMode==REPLACEEXPLORER_NONE)
+							RemoveAsDefaultFileManagerFileSystem();
+						else
+							SetAsDefaultFileManagerFileSystem();
 					}
-					break;
+					SaveAllSettings();
+				}
+				break;
 			}
 		}
-			break;
+		break;
 
 		case WM_CLOSE:
 			EndDialog(hDlg,0);

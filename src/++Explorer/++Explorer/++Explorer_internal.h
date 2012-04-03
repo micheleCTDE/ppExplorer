@@ -144,23 +144,7 @@ struct ApplicationButton_t
 	int		iImage;
 };
 
-struct TabAction_t
-{
-	UINT uType;			
-	TCHAR	szDisplayName[64];
-};
-
-const TabAction_t g_TabActions[]=
-{
-	{IDM_TAB_NEWTAB,							_T("Open new tab")},
-	{IDM_TAB_DUPLICATETAB,				_T("Duplicate tab")},
-	{IDM_TAB_REOPENTAB,						_T("Reopen closed tab")},
-	{IDM_TAB_OPENPARENTINNEWTAB,	_T("Open parent in new tab")},
-	{IDM_TAB_CLOSETAB,						_T("Close tab")}
-};
-
 extern CRITICAL_SECTION g_csDirMonCallback;
-
 extern HWND g_hwndOptions;
 
 

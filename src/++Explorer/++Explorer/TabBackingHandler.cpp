@@ -28,11 +28,11 @@ LRESULT CALLBACK Explorerplusplus::TabBackingProc(HWND hTabCtrl,UINT msg,WPARAM 
 		break;
 
 		case WM_LBUTTONDBLCLK:
-			ProcessTabCommand(m_DoubleClickBar,m_iCurrTabNum);
+			ProcessTabCommand(IDM_TAB_NEWTAB,m_iCurrTabNum);
 		break;
 
 		case WM_MBUTTONUP:
-			ProcessTabCommand(m_MiddleClickBar,m_iCurrTabNum);
+			ProcessTabCommand(IDM_TAB_REOPENTAB,m_iCurrTabNum);
 		break;
 
 		case WM_NOTIFY:

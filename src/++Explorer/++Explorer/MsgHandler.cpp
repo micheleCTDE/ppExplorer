@@ -622,9 +622,7 @@ void Explorerplusplus::OnTabMClick(WPARAM wParam,LPARAM lParam)
 		htInfo.pt.y=HIWORD(lParam);
 		int iTabHit=TabCtrl_HitTest(m_hTabCtrl,&htInfo);
 		if (iTabHit!=-1)
-		{
-			ProcessTabCommand(m_MiddleClickTab,iTabHit);
-		}
+			ProcessTabCommand(IDM_TAB_CLOSETAB,iTabHit);
 	}
 }
 
