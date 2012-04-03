@@ -254,12 +254,6 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 	{
 		case WM_INITDIALOG:
 			{
-				if (m_bOneClickActivate)
-					CheckDlgButton(hDlg,IDC_SETTINGS_CHECK_SINGLECLICK,BST_CHECKED);
-				SetDlgItemInt(hDlg,IDC_OPTIONS_HOVER_TIME,m_OneClickActivateHoverTime,FALSE);
-				EnableWindow(GetDlgItem(hDlg,IDC_OPTIONS_HOVER_TIME),m_bOneClickActivate);
-				EnableWindow(GetDlgItem(hDlg,IDC_LABEL_HOVER_TIME),m_bOneClickActivate);
-
 				if (m_bSynchronizeTreeviewUNCPath)
 					CheckDlgButton(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH,BST_CHECKED);
 			}
@@ -268,14 +262,7 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 		case WM_COMMAND:
 			switch (LOWORD(wParam))
 			{
-				case IDC_OPTIONS_HOVER_TIME:
 				case IDC_OPTION_SYNCTREEVIEW_UNC_PATH:
-					PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
-					break;
-
-				case IDC_SETTINGS_CHECK_SINGLECLICK:
-					EnableWindow(GetDlgItem(hDlg,IDC_OPTIONS_HOVER_TIME),GetDlgButtonStatus(hDlg,LOWORD(wParam)));
-					EnableWindow(GetDlgItem(hDlg,IDC_LABEL_HOVER_TIME),GetDlgButtonStatus(hDlg,LOWORD(wParam)));
 					PropSheet_Changed(g_hOptionsPropertyDialog,hDlg);
 					break;
 			}
@@ -290,21 +277,7 @@ INT_PTR CALLBACK Explorerplusplus::FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM w
 				{
 				case PSN_APPLY:
 					{
-						m_bOneClickActivate=GetDlgButtonStatus(hDlg,IDC_SETTINGS_CHECK_SINGLECLICK);
-						m_OneClickActivateHoverTime=GetDlgItemInt(hDlg,IDC_OPTIONS_HOVER_TIME,NULL,FALSE);
 						m_bSynchronizeTreeviewUNCPath=GetDlgButtonStatus(hDlg,IDC_OPTION_SYNCTREEVIEW_UNC_PATH);
-
-						// Now, push each of the required settings to the individual tabs...
-						int nTabs=TabCtrl_GetItemCount(m_hTabCtrl);
-						for (int i=0; i<nTabs; i++)
-						{
-							TCITEM tcItem;
-							tcItem.mask=TCIF_PARAM;
-							TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
-							RefreshTab((int)tcItem.lParam);
-							NListView::ActivateOneClickSelect(m_hListView[(int)tcItem.lParam],m_bOneClickActivate,m_OneClickActivateHoverTime);
-						}
-
 						SaveAllSettings();
 					}
 					break;

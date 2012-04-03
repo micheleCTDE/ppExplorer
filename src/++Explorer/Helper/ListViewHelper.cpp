@@ -32,135 +32,81 @@ void NListView::SetAutoArrange(HWND hListView,BOOL bAutoArrange)
 	SetWindowLongPtr(hListView,GWL_STYLE,lStyle);
 }
 
-void NListView::ActivateOneClickSelect(HWND hListView,BOOL bActivate,UINT uHoverTime)
-{
-	DWORD dwExtendedStyle=ListView_GetExtendedListViewStyle(hListView);
-	if (bActivate)
-	{
-		dwExtendedStyle|=LVS_EX_TRACKSELECT|LVS_EX_ONECLICKACTIVATE|LVS_EX_UNDERLINEHOT;
-		ListView_SetExtendedListViewStyle(hListView,dwExtendedStyle);
-		ListView_SetHoverTime(hListView,uHoverTime);
-	}
-	else
-	{
-		dwExtendedStyle&=~(LVS_EX_TRACKSELECT|LVS_EX_ONECLICKACTIVATE|LVS_EX_UNDERLINEHOT);
-		ListView_SetExtendedListViewStyle(hListView,dwExtendedStyle);
-	}
-}
-
 void NListView::SwapItems(HWND hListView,int iItem1,int iItem2)
 {
 	LVITEM lvItem;
-	LPARAM lParam1;
-	LPARAM lParam2;
 	TCHAR szText1[512];
-	TCHAR szText2[512];
-	BOOL bItem1Checked;
-	BOOL bItem2Checked;
-	UINT Item1StateMask;
-	UINT Item2StateMask;
-	BOOL res;
-
-	lvItem.mask=LVIF_TEXT | LVIF_PARAM;
+	lvItem.mask=LVIF_TEXT|LVIF_PARAM;
 	lvItem.iItem=iItem1;
 	lvItem.iSubItem=0;
 	lvItem.pszText=szText1;
 	lvItem.cchTextMax=SIZEOF_ARRAY(szText1);
-
-	res=ListView_GetItem(hListView,&lvItem);
-
-	if (!res)
-	{
+	if (!ListView_GetItem(hListView,&lvItem))
 		return;
-	}
+	LPARAM lParam1=lvItem.lParam;
 
-	lParam1=lvItem.lParam;
-
-	lvItem.mask=LVIF_TEXT | LVIF_PARAM;
+	TCHAR szText2[512];
+	lvItem.mask=LVIF_TEXT|LVIF_PARAM;
 	lvItem.iItem=iItem2;
 	lvItem.iSubItem=0;
 	lvItem.pszText=szText2;
 	lvItem.cchTextMax=SIZEOF_ARRAY(szText2);
-
-	res=ListView_GetItem(hListView,&lvItem);
-
-	if (!res)
-	{
+	if (!ListView_GetItem(hListView,&lvItem))
 		return;
-	}
+	LPARAM lParam2=lvItem.lParam;
 
-	lParam2=lvItem.lParam;
-
-	lvItem.mask=LVIF_TEXT | LVIF_PARAM;
+	lvItem.mask=LVIF_TEXT|LVIF_PARAM;
 	lvItem.iItem=iItem1;
 	lvItem.iSubItem=0;
 	lvItem.pszText=szText2;
 	lvItem.lParam=lParam2;
 	ListView_SetItem(hListView,&lvItem);
 
-	lvItem.mask=LVIF_TEXT | LVIF_PARAM;
+	lvItem.mask=LVIF_TEXT|LVIF_PARAM;
 	lvItem.iItem=iItem2;
 	lvItem.iSubItem=0;
 	lvItem.pszText=szText1;
 	lvItem.lParam=lParam1;
 	ListView_SetItem(hListView,&lvItem);
 
-	/* Swap all sub-items. */
-	HWND hHeader;
+	// Swap all sub-items
 	TCHAR szBuffer1[512];
 	TCHAR szBuffer2[512];
-	int nColumns;
-	int iSubItem=1;
-	int i=0;
-
-	hHeader=ListView_GetHeader(hListView);
-
-	nColumns=Header_GetItemCount(hHeader);
-
-	for (i=1; i<nColumns; i++)
+	HWND hHeader=ListView_GetHeader(hListView);
+	int nColumns=Header_GetItemCount(hHeader);
+	for (int i=1; i<nColumns; i++)
 	{
 		lvItem.mask=LVIF_TEXT;
 		lvItem.iItem=iItem1;
-		lvItem.iSubItem=iSubItem;
+		lvItem.iSubItem=i;
 		lvItem.pszText=szBuffer1;
 		lvItem.cchTextMax=SIZEOF_ARRAY(szBuffer1);
-
 		ListView_GetItem(hListView,&lvItem);
 
 		lvItem.mask=LVIF_TEXT;
 		lvItem.iItem=iItem2;
-		lvItem.iSubItem=iSubItem;
+		lvItem.iSubItem=i;
 		lvItem.pszText=szBuffer2;
 		lvItem.cchTextMax=SIZEOF_ARRAY(szBuffer2);
-
 		ListView_GetItem(hListView,&lvItem);
 
 		lvItem.mask=LVIF_TEXT;
 		lvItem.iItem=iItem1;
-		lvItem.iSubItem=iSubItem;
+		lvItem.iSubItem=i;
 		lvItem.pszText=szBuffer2;
 		ListView_SetItem(hListView,&lvItem);
 
 		lvItem.mask=LVIF_TEXT;
 		lvItem.iItem=iItem2;
-		lvItem.iSubItem=iSubItem;
+		lvItem.iSubItem=i;
 		lvItem.pszText=szBuffer1;
 		ListView_SetItem(hListView,&lvItem);
-
-		iSubItem++;
 	}
 
-	Item1StateMask=ListView_GetItemState(hListView,iItem1,LVIS_CUT | LVIS_FOCUSED | LVIS_SELECTED);
-	Item2StateMask=ListView_GetItemState(hListView,iItem2,LVIS_CUT | LVIS_FOCUSED | LVIS_SELECTED);
-
-	ListView_SetItemState(hListView,iItem1,Item2StateMask,LVIS_CUT | LVIS_FOCUSED | LVIS_SELECTED);
-	ListView_SetItemState(hListView,iItem2,Item1StateMask,LVIS_CUT | LVIS_FOCUSED | LVIS_SELECTED);
-
-	bItem1Checked=ListView_GetCheckState(hListView,iItem1);
-	bItem2Checked=ListView_GetCheckState(hListView,iItem2);
-
-	ListView_SetCheckState(hListView,iItem1,bItem2Checked);
-	ListView_SetCheckState(hListView,iItem2,bItem1Checked);
+	UINT Item1StateMask=ListView_GetItemState(hListView,iItem1,LVIS_CUT|LVIS_FOCUSED|LVIS_SELECTED);
+	UINT Item2StateMask=ListView_GetItemState(hListView,iItem2,LVIS_CUT|LVIS_FOCUSED|LVIS_SELECTED);
+	ListView_SetItemState(hListView,iItem1,Item2StateMask,LVIS_CUT|LVIS_FOCUSED|LVIS_SELECTED);
+	ListView_SetItemState(hListView,iItem2,Item1StateMask,LVIS_CUT|LVIS_FOCUSED|LVIS_SELECTED);
 }
 
 void NListView::SwapItemsNolParam(HWND hListView,int iItem1,int iItem2)

@@ -3,7 +3,6 @@
 
 namespace NListView
 {
-	void	ActivateOneClickSelect(HWND hListView,BOOL bActivate,UINT uHoverTime);
 	void	HandleInsertionMark(HWND hListView,int iItemFocus,POINT *ppt);
 	int		InvertSelection(HWND hListView);
 	void	SetAutoArrange(HWND hListView,BOOL bAutoArrange);

@@ -120,7 +120,6 @@
 #define IDC_BUTTON_MOVEUP               1233
 #define IDC_BUTTON_MOVEDOWN             1234
 #define IDC_BUTTON_EDIT                 1237
-#define IDC_SETTINGS_CHECK_SINGLECLICK  1242
 #define IDC_BUTTON_NEW                  1243
 #define IDC_LISTVIEW_COLORRULES         1245
 #define IDC_NCR_FG_COLOR                1247
@@ -146,8 +145,6 @@
 #define IDC_SPLIT_STATIC_ICON           1297
 #define IDC_SPLIT_STATIC_FILENAMEHELPER 1298
 #define IDC_SPLIT_STATIC_ELAPSEDTIME    1301
-#define IDC_OPTIONS_HOVER_TIME          1302
-#define IDC_LABEL_HOVER_TIME            1303
 #define IDC_GRIPPER                     1304
 #define IDC_GROUP                       1306
 #define IDC_MERGE_STATIC_OUTPUT         1307

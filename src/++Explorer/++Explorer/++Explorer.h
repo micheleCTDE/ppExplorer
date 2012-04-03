@@ -569,7 +569,6 @@ private:
 	bool m_bShowMainToolbar;
 	bool m_bShowFolders;
 	bool m_bSynchronizeTreeviewUNCPath;
-	BOOL m_bOneClickActivate;
 	UINT m_OneClickActivateHoverTime;
 	UINT m_DoubleClickTab;
 	UINT m_MiddleClickTab;

@@ -62,7 +62,6 @@ void Explorerplusplus::SaveGenericSettings()
 		NRegistrySettings::SaveDword(hSettingsKey,_T("LastSelectedTab"),m_iLastSelectedTab);
 		NRegistrySettings::SaveDword(hSettingsKey,_T("TreeViewWidth"),m_TreeViewWidth);
 		NRegistrySettings::SaveDword(hSettingsKey,_T("ReplaceExplorerMode"),m_ReplaceExplorerMode);
-		NRegistrySettings::SaveDword(hSettingsKey,_T("OneClickActivate"),m_bOneClickActivate);
 		NRegistrySettings::SaveDword(hSettingsKey,_T("OneClickActivateHoverTime"),m_OneClickActivateHoverTime);
 		NRegistrySettings::SaveDword(hSettingsKey,_T("DoubleClickTab"),m_DoubleClickTab);
 		NRegistrySettings::SaveDword(hSettingsKey,_T("MiddleClickTab"),m_MiddleClickTab);
@@ -88,7 +87,6 @@ void Explorerplusplus::LoadGenericSettings()
 		NRegistrySettings::ReadDword(hSettingsKey,_T("LastSelectedTab"),(LPDWORD)&m_iLastSelectedTab);
 		NRegistrySettings::ReadDword(hSettingsKey,_T("TreeViewWidth"),(LPDWORD)&m_TreeViewWidth);
 		NRegistrySettings::ReadDword(hSettingsKey,_T("ReplaceExplorerMode"),(LPDWORD)&m_ReplaceExplorerMode);
-		NRegistrySettings::ReadDword(hSettingsKey,_T("OneClickActivate"),(LPDWORD)&m_bOneClickActivate);
 		NRegistrySettings::ReadDword(hSettingsKey,_T("OneClickActivateHoverTime"),(LPDWORD)&m_OneClickActivateHoverTime);
 		NRegistrySettings::ReadDword(hSettingsKey,_T("DoubleClickTab"),(LPDWORD)&m_DoubleClickTab);
 		NRegistrySettings::ReadDword(hSettingsKey,_T("MiddleClickTab"),(LPDWORD)&m_MiddleClickTab);

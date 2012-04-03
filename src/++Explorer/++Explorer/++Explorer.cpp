@@ -128,7 +128,6 @@ void Explorerplusplus::InitializeMainToolbars(void)
 void Explorerplusplus::SetDefaultValues(void)
 {
 	m_ReplaceExplorerMode=REPLACEEXPLORER_NONE;
-	m_bOneClickActivate=FALSE;
 	m_OneClickActivateHoverTime=DEFAULT_LISTVIEW_HOVER_TIME;
 	m_DoubleClickTab=0;
 	m_MiddleClickTab=0;

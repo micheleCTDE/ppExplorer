@@ -72,7 +72,12 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 	if (!m_hListView[iTabId])
 		return E_FAIL;
 
-	NListView::ActivateOneClickSelect(m_hListView[iTabId],m_bOneClickActivate,m_OneClickActivateHoverTime);
+	// One click activate + hover time
+	DWORD dwExtendedStyle=ListView_GetExtendedListViewStyle(m_hListView[iTabId]);
+	dwExtendedStyle|=LVS_EX_TRACKSELECT|LVS_EX_ONECLICKACTIVATE|LVS_EX_UNDERLINEHOT;
+	ListView_SetExtendedListViewStyle(m_hListView[iTabId],dwExtendedStyle);
+	ListView_SetHoverTime(m_hListView[iTabId],150);
+
 	SetListViewInitialPosition(m_hListView[iTabId]);
 
 	// If no explicit settings are specified, use the global ones

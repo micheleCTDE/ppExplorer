@@ -643,29 +643,20 @@ void SetAsDefaultFileManagerFileSystem()
 	{
 		HKEY hKeyApp;
 		DWORD Disposition;
-		LONG lRes=RegCreateKeyEx(hKeyShell,szInternalCommand,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,
-								 						 NULL,&hKeyApp,&Disposition);
-		if (lRes==ERROR_SUCCESS)
+		if (RegCreateKeyEx(hKeyShell,szInternalCommand,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKeyApp,&Disposition)==ERROR_SUCCESS)
 		{
 			HKEY hKeyCommand;
 			// This value will be the text that is shown on the context menu for folders
 			RegSetValueEx(hKeyApp,NULL,0,REG_SZ,(LPBYTE)(szMenuText),(lstrlen(szMenuText)+1)*sizeof(TCHAR));
 			// Create the "command" sub-key
-			lRes=RegCreateKeyEx(hKeyApp,_T("command"),0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,
-													NULL,&hKeyCommand,&Disposition);
-			if (lRes==ERROR_SUCCESS)
+			if (RegCreateKeyEx(hKeyApp,_T("command"),0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKeyCommand,&Disposition)==ERROR_SUCCESS)
 			{
 				TCHAR szCommand[512];
 				TCHAR szExecutable[MAX_PATH];
 				GetCurrentProcessImageName(szExecutable,SIZEOF_ARRAY(szExecutable));
 				StringCchPrintf(szCommand,SIZEOF_ARRAY(szCommand),_T("\"%s\" \"%%1\""),szExecutable);
-				lRes=RegSetValueEx(hKeyCommand,NULL,0,REG_SZ,(LPBYTE)(szCommand),(lstrlen(szCommand)+1)*sizeof(TCHAR));
-				if (lRes==ERROR_SUCCESS)
-				{
-					/* Set the current entry as the default. */
-					lRes=RegSetValueEx(hKeyShell,NULL,0,REG_SZ,(LPBYTE)(szInternalCommand),
-														 (lstrlen(szInternalCommand)+1)*sizeof(TCHAR));
-				}
+				if (RegSetValueEx(hKeyCommand,NULL,0,REG_SZ,(LPBYTE)(szCommand),(lstrlen(szCommand)+1)*sizeof(TCHAR))==ERROR_SUCCESS)
+					RegSetValueEx(hKeyShell,NULL,0,REG_SZ,(LPBYTE)(szInternalCommand),(lstrlen(szInternalCommand)+1)*sizeof(TCHAR));
 				RegCloseKey(hKeyCommand);
 			}
 			RegCloseKey(hKeyApp);
