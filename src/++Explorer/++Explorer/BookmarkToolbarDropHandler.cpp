@@ -136,7 +136,7 @@ HRESULT _stdcall Explorerplusplus::CBookmarkToolbarDrop::DragOver(DWORD grfKeySt
 		else
 			tbim.dwFlags=0;
 		tbim.iButton=iButton;
-		SendMessage(m_pContainer->m_hBookmarksToolbar,B_SETINSERTMARK,0,(LPARAM)&tbim);
+		SendMessage(m_pContainer->m_hBookmarksToolbar,TB_SETINSERTMARK,0,(LPARAM)&tbim);
 	}
 
 	/* Notify the drop helper of the current operation. */

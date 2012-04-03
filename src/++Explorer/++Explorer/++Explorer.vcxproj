@@ -320,11 +320,7 @@
   <ItemGroup>
     <None Include="res\++Explorer Small.ico" />
     <None Include="res\++Explorer.ico" />
-    <None Include="res\Filtering Applied.bmp" />
-    <None Include="res\Folder Empty.bmp" />
-    <None Include="res\Folder Locked.bmp" />
     <None Include="res\Shell Images.bmp" />
-    <None Include="res\Tab Close.bmp" />
     <None Include="Version.h.tmpl" />
   </ItemGroup>
   <ItemGroup>

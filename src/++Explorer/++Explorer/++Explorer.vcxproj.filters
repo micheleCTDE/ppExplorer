@@ -185,19 +185,7 @@
     </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="res\Filtering Applied.bmp">
-      <Filter>Resource Files</Filter>
-    </None>
-    <None Include="res\Folder Empty.bmp">
-      <Filter>Resource Files</Filter>
-    </None>
-    <None Include="res\Folder Locked.bmp">
-      <Filter>Resource Files</Filter>
-    </None>
     <None Include="res\Shell Images.bmp">
-      <Filter>Resource Files</Filter>
-    </None>
-    <None Include="res\Tab Close.bmp">
       <Filter>Resource Files</Filter>
     </None>
     <None Include="Version.h.tmpl">
