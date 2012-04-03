@@ -74,8 +74,6 @@ public:
 	LRESULT CALLBACK	TreeViewSubclass(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam);
 	LRESULT CALLBACK	TreeViewEditProc(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam);
 	INT_PTR CALLBACK	GeneralSettingsProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
-	INT_PTR CALLBACK	FilesFoldersProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
-	INT_PTR CALLBACK	TabSettingsProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 	INT_PTR CALLBACK	BookmarkTabDlgProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 	INT_PTR CALLBACK	NewBookmarkFolderProc(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
 	INT_PTR CALLBACK	OrganizeBookmarks(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam);
@@ -131,9 +129,8 @@ private:
 
 		Explorerplusplus *m_pContainer;
 
-		/* Drag and drop. */
-		IDragSourceHelper *	m_pDragSourceHelper;
-		IDropTargetHelper *	m_pDropTargetHelper;
+		IDragSourceHelper *m_pDragSourceHelper;
+		IDropTargetHelper *m_pDropTargetHelper;
 		BOOL m_bAcceptData;
 
 		HRESULT	InitializeDragDropHelpers();

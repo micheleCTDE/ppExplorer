@@ -17,7 +17,6 @@ Explorerplusplus::CBookmarkToolbarDrop::~CBookmarkToolbarDrop()
 HRESULT __stdcall Explorerplusplus::CBookmarkToolbarDrop::QueryInterface(REFIID iid, void **ppvObject)
 {
 	*ppvObject=NULL;
-
 	return E_NOINTERFACE;
 }
 
@@ -29,18 +28,15 @@ ULONG __stdcall Explorerplusplus::CBookmarkToolbarDrop::AddRef(void)
 ULONG __stdcall Explorerplusplus::CBookmarkToolbarDrop::Release(void)
 {
 	m_iRefCount--;
-	
 	if (m_iRefCount==0)
 	{
 		delete this;
 		return 0;
 	}
-
 	return m_iRefCount;
 }
 
-HRESULT _stdcall Explorerplusplus::CBookmarkToolbarDrop::DragEnter(IDataObject *pDataObject,
-DWORD grfKeyStat,POINTL pt,DWORD *pdwEffect)
+HRESULT _stdcall Explorerplusplus::CBookmarkToolbarDrop::DragEnter(IDataObject *pDataObject,DWORD grfKeyStat,POINTL pt,DWORD *pdwEffect)
 {
 	FORMATETC	ftc={CF_HDROP,0,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
 	STGMEDIUM	stg;
@@ -105,8 +101,7 @@ DWORD grfKeyStat,POINTL pt,DWORD *pdwEffect)
 	return hr;
 }
 
-HRESULT _stdcall Explorerplusplus::CBookmarkToolbarDrop::DragOver(DWORD grfKeyState,
-POINTL pt,DWORD *pdwEffect)
+HRESULT _stdcall Explorerplusplus::CBookmarkToolbarDrop::DragOver(DWORD grfKeyState,POINTL pt,DWORD *pdwEffect)
 {
 	TBINSERTMARK tbim;
 	RECT rcItem;
@@ -127,9 +122,7 @@ POINTL pt,DWORD *pdwEffect)
 
 	if (iButton<0)
 	{
-		nButtons=(int)SendMessage(m_pContainer->m_hBookmarksToolbar,
-			TB_BUTTONCOUNT,0,0);
-
+		nButtons=(int)SendMessage(m_pContainer->m_hBookmarksToolbar,TB_BUTTONCOUNT,0,0);
 		tbim.iButton=nButtons-1;
 		tbim.dwFlags=TBIMHT_AFTER;
 		SendMessage(m_pContainer->m_hBookmarksToolbar,
@@ -137,17 +130,13 @@ POINTL pt,DWORD *pdwEffect)
 	}
 	else
 	{
-		SendMessage(m_pContainer->m_hBookmarksToolbar,
-			TB_GETITEMRECT,iButton,(LPARAM)&rcItem);
-
+		SendMessage(m_pContainer->m_hBookmarksToolbar,TB_GETITEMRECT,iButton,(LPARAM)&rcItem);
 		if (point.x>(rcItem.left+(rcItem.right-rcItem.left)/2))
 			tbim.dwFlags=TBIMHT_AFTER;
 		else
 			tbim.dwFlags=0;
-
 		tbim.iButton=iButton;
-		SendMessage(m_pContainer->m_hBookmarksToolbar,
-			TB_SETINSERTMARK,0,(LPARAM)&tbim);
+		SendMessage(m_pContainer->m_hBookmarksToolbar,B_SETINSERTMARK,0,(LPARAM)&tbim);
 	}
 
 	/* Notify the drop helper of the current operation. */
@@ -159,19 +148,13 @@ POINTL pt,DWORD *pdwEffect)
 HRESULT _stdcall Explorerplusplus::CBookmarkToolbarDrop::DragLeave(void)
 {
 	TBINSERTMARK tbim;
-
-	/* Stop showing the insertion mark. */
 	tbim.iButton=-1;
-	SendMessage(m_pContainer->m_hBookmarksToolbar,
-		TB_SETINSERTMARK,0,(LPARAM)&tbim);
-
+	SendMessage(m_pContainer->m_hBookmarksToolbar,TB_SETINSERTMARK,0,(LPARAM)&tbim);
 	m_pDropTargetHelper->DragLeave();
-
 	return S_OK;
 }
 
-HRESULT _stdcall Explorerplusplus::CBookmarkToolbarDrop::Drop(IDataObject *pDataObject,
-DWORD grfKeyState,POINTL pt,DWORD *pdwEffect)
+HRESULT _stdcall Explorerplusplus::CBookmarkToolbarDrop::Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL pt,DWORD *pdwEffect)
 {
 	FORMATETC		ftc;
 	STGMEDIUM		stg;
@@ -258,16 +241,9 @@ DWORD grfKeyState,POINTL pt,DWORD *pdwEffect)
 
 HRESULT Explorerplusplus::CBookmarkToolbarDrop::InitializeDragDropHelpers(void)
 {
-	HRESULT hr;
-
 	/* Initialize the drag source helper, and use it to initialize the drop target helper. */
-	hr=CoCreateInstance(CLSID_DragDropHelper,NULL,CLSCTX_INPROC_SERVER,
-	IID_IDragSourceHelper,(LPVOID *)&m_pDragSourceHelper);
-
+	HRESULT hr=CoCreateInstance(CLSID_DragDropHelper,NULL,CLSCTX_INPROC_SERVER,IID_IDragSourceHelper,(LPVOID *)&m_pDragSourceHelper);
 	if (SUCCEEDED(hr))
-	{
-		hr=m_pDragSourceHelper->QueryInterface(IID_IDropTargetHelper,(LPVOID *)&m_pDropTargetHelper);
-	}
-
+		hr=m_pDragSourceHelper->QueryInterface(IID_IDropTargetHelper,(LPVOID*)&m_pDropTargetHelper);
 	return hr;
 }

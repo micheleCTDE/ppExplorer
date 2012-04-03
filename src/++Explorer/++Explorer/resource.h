@@ -2,7 +2,6 @@
 // Microsoft Visual C++ generated include file.
 // Used by ++Explorer.rc
 //
-#define IDD_OPTIONS_FILESFOLDERS        9
 #define IDD_ABOUT                       120
 #define IDD_OPTIONS_GENERAL             135
 #define IDD_FILTER                      139
@@ -167,7 +166,6 @@
 #define IDS_VERSION                     8045
 #define IDS_BOOKMARKDLG_NAME            8204
 #define IDS_BOOKMARKDLG_LOCATION        8205
-#define IDS_OPTIONSDIALOG_TITLE         8209
 #define IDS_GENERAL_DATEMODIFIED        8213
 #define IDS_GENERAL_NEW                 8214
 #define IDM_FILE_NEWTAB                 40056
