@@ -49,14 +49,6 @@
 
 extern HINSTANCE g_hLanguageModule;
 
-enum e_ColumnSets
-{
-	COLUMN_SETS_REALFOLDER,
-	COLUMN_SETS_MYCOMPUTER,
-	COLUMN_SETS_PRINTERS,
-	COLUMN_SETS_OTHERS
-};
-
 /* Keep all identifiers below 70000. Above what can be handled. */
 #define TOOLBAR_SEPARATOR					45001
 #define TOOLBAR_BACK							45002

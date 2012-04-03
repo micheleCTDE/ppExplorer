@@ -202,7 +202,6 @@ private:
 	void SaveTabSettings();
 	void SaveToolbarInformation();
 	// Apppy settings
-	void ValidateSingleColumnSet(int iColumnSet,std::list<Column_t> &ColumnList);
 	void ApplyToolbarSettings();
 	void SetDefaultValues();
 	void LoadAddBookmarkState(HKEY hParentKey);
@@ -333,7 +332,6 @@ private:
 	void					SetProgramMenuItemStates(HMENU hProgramMenu);
 
 	/* Columns. */
-	const std::list<Column_t>* GetColumnsList(const int index) const;
 	void SetDefaultColumns();
 
 	/* Application toolbar. */
@@ -348,7 +346,7 @@ private:
 	void					ApplicationToolbarDecodeParameters(TCHAR *&szDestBuf,int &iDestBufLgh,const TCHAR *szParameters,const TCHAR *szDroppedParameters);
 
 	// Customize colors
-	std::vector<ColorRule_t>	m_ColorRuleList;
+	std::vector<ColorRule_t> m_ColorRuleList;
 
 	/* Application button properties dialog. */
 	void					OnApplicationButtonPropertiesInit(HWND hDlg);

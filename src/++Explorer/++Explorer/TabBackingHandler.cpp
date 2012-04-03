@@ -17,27 +17,23 @@ LRESULT CALLBACK Explorerplusplus::TabBackingProc(HWND hTabCtrl,UINT msg,WPARAM 
 	{
 		case WM_INITMENU:
 			SendMessage(m_hContainer,WM_INITMENU,wParam,lParam);
-			break;
+		break;
 
 		case WM_MEASUREITEM:
-			{
-				MEASUREITEMSTRUCT	*pMeasureItem=(MEASUREITEMSTRUCT*)lParam;
-				pMeasureItem->itemWidth=20;
-				pMeasureItem->itemHeight=10;
-			}
-			break;
+		{
+			MEASUREITEMSTRUCT	*pMeasureItem=(MEASUREITEMSTRUCT*)lParam;
+			pMeasureItem->itemWidth=20;
+			pMeasureItem->itemHeight=10;
+		}
+		break;
 
 		case WM_LBUTTONDBLCLK:
-			{
-				ProcessTabCommand(m_DoubleClickBar,m_iCurrTabNum);
-			}
-			break;
+			ProcessTabCommand(m_DoubleClickBar,m_iCurrTabNum);
+		break;
 
 		case WM_MBUTTONUP:
-			{
-				ProcessTabCommand(m_MiddleClickBar,m_iCurrTabNum);
-			}
-			break;
+			ProcessTabCommand(m_MiddleClickBar,m_iCurrTabNum);
+		break;
 
 		case WM_NOTIFY:
 			switch (((LPNMHDR)lParam)->code)
@@ -50,7 +46,7 @@ LRESULT CALLBACK Explorerplusplus::TabBackingProc(HWND hTabCtrl,UINT msg,WPARAM 
 					OnTabCtrlGetDispInfo(lParam);
 					break;
 			}
-			break;
+		break;
 	}
 
 	return DefSubclassProc(hTabCtrl,msg,wParam,lParam);

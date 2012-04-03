@@ -109,7 +109,6 @@ LRESULT CALLBACK CMyTreeView::TreeViewProc(HWND hwnd,UINT msg,WPARAM wParam,LPAR
 					m_DragStartPos=tvht.pt;
 				}
 			}
-			// TODO: verificare questo commento
 			/* Disable standard handling. Later sends WM_NOTIFY with NM_RCLICK code manually.
 			   This is done to avoid that when clicking on an empty area of the TV, the item
 			   on that row is highlighted while the R-button is pressed */

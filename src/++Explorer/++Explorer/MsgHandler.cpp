@@ -108,10 +108,6 @@ void Explorerplusplus::LoadAllSettings()
 	// Validate settings
 	if (m_TreeViewWidth<=0)
 		m_TreeViewWidth=DEFAULT_TREEVIEW_WIDTH;
-	ValidateSingleColumnSet(COLUMN_SETS_REALFOLDER,m_RealFolderColumnList);
-	ValidateSingleColumnSet(COLUMN_SETS_MYCOMPUTER,m_MyComputerColumnList);
-	ValidateSingleColumnSet(COLUMN_SETS_PRINTERS,m_PrintersColumnList);
-	ValidateSingleColumnSet(COLUMN_SETS_OTHERS,m_OthersColumnList);
 	ApplyToolbarSettings();
 }
 

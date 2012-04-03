@@ -6,57 +6,6 @@
 #include "++Explorer.h"
 #include "DrivesToolbar.h"
 
-
-void Explorerplusplus::ValidateSingleColumnSet(int iColumnSet,std::list<Column_t> &ColumnList)
-{
-	const std::list<Column_t> *pColumns=GetColumnsList(iColumnSet);
-	if (!pColumns)
-		return;
-
-	// First check that the column list doesn't contain illegal columns
-	bool bFound;
-	auto itr=ColumnList.begin();
-	while (itr!=ColumnList.end())
-	{
-		bFound=false;
-		for each (Column_t allowedColumn in *pColumns)
-		{
-			if (allowedColumn.id==itr->id)
-			{
-				bFound=true;
-				break;
-			}
-		}
-		if (!bFound)
-			itr=ColumnList.erase(itr);
-		else
-			itr++;
-	}
-
-	// Check that all columns are in the list
-	for each (Column_t allowedColumn in *pColumns)
-	{
-		bFound=false;
-		for each (Column_t column in ColumnList)
-		{
-			if (column.id==allowedColumn.id)
-			{
-				bFound=true;
-				break;
-			}
-		}
-		// The column is not currently in the set. Add it in
-		if (!bFound)
-			ColumnList.push_back(allowedColumn);
-	}
-	// Finally check column width
-	for (itr=ColumnList.begin(); itr!=ColumnList.end(); itr++)
-	{
-		if (itr->iWidth<=0)
-			itr->iWidth=DEFAULT_COLUMN_WIDTH;
-	}
-}
-
 void Explorerplusplus::ApplyToolbarSettings(void)
 {
 	for (int i=0; i<NUM_MAIN_TOOLBARS; i++)
@@ -459,18 +408,4 @@ int Explorerplusplus::LookupColumnNameStringIndex(int iColumnId)
 		break;
 	}
 	return 0;
-}
-
-const std::list<Column_t>* Explorerplusplus::GetColumnsList(const int index) const
-{
-	if (index==COLUMN_SETS_REALFOLDER) 
-		return &m_RealFolderColumnList;
-	else if (index==COLUMN_SETS_MYCOMPUTER)
-		return &m_MyComputerColumnList;
-	else if (index==COLUMN_SETS_PRINTERS)
-		return &m_PrintersColumnList;
-	else if (index==COLUMN_SETS_OTHERS)
-		return &m_OthersColumnList;
-	else
-		return NULL;
 }

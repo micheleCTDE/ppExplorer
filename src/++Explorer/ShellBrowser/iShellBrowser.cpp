@@ -1167,3 +1167,16 @@ std::list<Column_t>* CShellBrowser::GetCurrentColumnsList()
 	else 
 		return &m_RealFolderColumnList;
 }
+
+std::list<Column_t>::iterator CShellBrowser::GetColumnFromPosition(std::list<Column_t> &ColumnList,const int columnPos)
+{
+	int iCurrentPos=0;
+	for (auto itr=ColumnList.begin(); itr!=ColumnList.end(); itr++)
+	{
+		if (iCurrentPos==columnPos)
+			return itr;
+		iCurrentPos++;
+	}
+	return ColumnList.end();
+}
+

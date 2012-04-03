@@ -15,16 +15,6 @@
 #define DEFAULT_ICON_FILE			1
 
 
-struct Column_t
-{
-	int  id;
-	int  iWidth;
-
-	Column_t(int __id,int __iWidth) : id(__id), iWidth(__iWidth) {}
-	// MICHELE: TO BE DELETED WHEN FINISHED
-	Column_t() {}
-};
-
 enum ReplaceExplorerModes_t
 {
 	REPLACEEXPLORER_NONE=1,
@@ -76,9 +66,6 @@ void			UpdateToolbarBandSizing(HWND hRebar,HWND hToolbar);
 void			MergeDateTime(SYSTEMTIME *pstOutput,SYSTEMTIME *pstDate,SYSTEMTIME *pstTime);
 void			GetWindowString(HWND hwnd,std::wstring &str);
 void			TrimString(std::wstring &str,const std::wstring &strWhitespace);
-
-Column_t*	GetColumnFromId(std::list<Column_t> &ColumnList,const int id);
-std::list<Column_t>::iterator GetColumnFromLVPosition(std::list<Column_t> &ColumnList,const int columnPos);
 
 // Inline functions
 inline void SetDlgButtonStatus(HWND hDlg,int ButtonId,bool bCheck);

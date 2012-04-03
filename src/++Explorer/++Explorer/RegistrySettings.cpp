@@ -319,12 +319,17 @@ void Explorerplusplus::SaveColumn(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Co
 
 void Explorerplusplus::LoadColumn(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Column_t> &Columns)
 {
-	Column_t ColumnList[64];
+	DWORD dwSize=16*sizeof(Column_t);
+	Column_t *pColumnList=(Column_t*)malloc(dwSize);
 	DWORD dwType=REG_BINARY;
-	DWORD dwSize=sizeof(ColumnList);
-	RegQueryValueEx(hColumnsKey,szKeyName,0,&dwType,(LPBYTE)ColumnList,&dwSize);
+	RegQueryValueEx(hColumnsKey,szKeyName,0,&dwType,(LPBYTE)pColumnList,&dwSize);
 	for (int i=0; i<dwSize/sizeof(Column_t); i++)
-		Columns.push_back(ColumnList[i]);
+	{
+		if (pColumnList[i].iWidth<=0)
+			pColumnList[i].iWidth=DEFAULT_COLUMN_WIDTH;
+		Columns.push_back(pColumnList[i]);
+	}
+	free(pColumnList);
 }
 
 void Explorerplusplus::SaveDefaultColumns()

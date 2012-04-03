@@ -35,12 +35,11 @@ DEFINE_GUID(IID_IShellBrowser,
 DEFINE_GUID(IID_IShellFolder, 
 0xea626b86, 0xb1c3, 0x4c0d, 0xbe, 0x71, 0x83, 0x69, 0xfd, 0xd8, 0xef, 0xe0);
 
-struct ColumnExport_t
+struct Column_t
 {
-	std::list<Column_t>	RealFolderColumnList;
-	std::list<Column_t>	MyComputerColumnList;
-	std::list<Column_t>	PrintersColumnList;
-	std::list<Column_t>	OthersColumnList;
+	int  id;
+	int  iWidth;
+	Column_t(int __id,int __iWidth) : id(__id), iWidth(__iWidth) {}
 };
 
 struct InitialSettings_t
@@ -217,7 +216,6 @@ public:
 	int  SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL bTotalSize);
 
 	void				ColumnClicked(int iClickedColumn);
-	void				ExportAllColumns(ColumnExport_t *pce);
 	void				OnDeviceChange(WPARAM wParam,LPARAM lParam);
 	void				QueueRename(LPCITEMIDLIST pidlItem);
 	void				RefreshAllIcons();
@@ -278,6 +276,7 @@ private:
 	void				ResetFolderMemoryAllocations();
 	void				SetCurrentViewModeInternal(DWORD ViewMode);
 	std::list<Column_t>* GetCurrentColumnsList();
+	std::list<Column_t>::iterator GetColumnFromPosition(std::list<Column_t> &ColumnList,const int columnPos);
 
 	/* Listview column support. */
 	void				PlaceColumns();

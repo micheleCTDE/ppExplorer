@@ -632,28 +632,6 @@ void TrimString(std::wstring &str,const std::wstring &strWhitespace)
 	str.erase(pos+1);
 }
 
-Column_t* GetColumnFromId(std::list<Column_t> &ColumnList,const int id)
-{
-	for (auto itr=ColumnList.begin(); itr!=ColumnList.end(); itr++)
-	{
-		if (itr->id==id)
-			return &(*itr);
-	}
-	return NULL;
-}
-
-std::list<Column_t>::iterator GetColumnFromLVPosition(std::list<Column_t> &ColumnList,const int columnPos)
-{
-	int iCurrentPos=0;
-	for (auto itr=ColumnList.begin(); itr!=ColumnList.end(); itr++)
-	{
-		if (iCurrentPos==columnPos)
-			return itr;
-		iCurrentPos++;
-	}
-	return ColumnList.end();
-}
-
 void SetAsDefaultFileManagerFileSystem()
 {
 	const TCHAR *pszSubKey=KEY_DIRECTORY_SHELL;

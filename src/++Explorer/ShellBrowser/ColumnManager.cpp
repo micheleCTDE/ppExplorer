@@ -406,7 +406,7 @@ void CShellBrowser::SetActiveColumnSet(void)
 
 void CShellBrowser::ColumnClicked(int iClickedColumn)
 {
-	std::list<Column_t>::iterator itr=GetColumnFromLVPosition(*m_pActiveColumnList,iClickedColumn);
+	std::list<Column_t>::iterator itr=GetColumnFromPosition(*m_pActiveColumnList,iClickedColumn);
 	if (m_iPreviousSortedColumnId==itr->id)
 		m_bSortAscending=!m_bSortAscending;
 	SortFolder(itr->id);
@@ -450,22 +450,4 @@ void CShellBrowser::ApplyHeaderSortArrow(void)
 		hdItem.fmt|=HDF_SORTUP;
 	Header_SetItem(hHeader,iColumn,&hdItem);
 	m_iPreviousSortedColumnId=iColumnId;
-}
-
-void CShellBrowser::ExportAllColumns(ColumnExport_t *pce)
-{
-	if (m_ViewMode==VM_DETAILS)
-	{
-		std::list<Column_t> *pActiveColumnList=GetCurrentColumnsList();
-		int iColumn=0;
-		for (auto itr=pActiveColumnList->begin(); itr!=pActiveColumnList->end(); itr++)
-		{
-			itr->iWidth=ListView_GetColumnWidth(m_hListView,iColumn);
-			iColumn++;
-		}
-	}
-	pce->RealFolderColumnList=m_RealFolderColumnList;
-	pce->MyComputerColumnList=m_MyComputerColumnList;
-	pce->OthersColumnList=m_OthersColumnList;
-	pce->PrintersColumnList=m_PrintersColumnList;
 }
