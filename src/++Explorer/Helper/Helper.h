@@ -18,10 +18,9 @@
 struct Column_t
 {
 	int  id;
-	bool bChecked;
 	int  iWidth;
 
-	Column_t(int __id,bool __bChecked,int __iWidth) : id(__id), bChecked(__bChecked), iWidth(__iWidth) {}
+	Column_t(int __id,int __iWidth) : id(__id), iWidth(__iWidth) {}
 	// MICHELE: TO BE DELETED WHEN FINISHED
 	Column_t() {}
 };

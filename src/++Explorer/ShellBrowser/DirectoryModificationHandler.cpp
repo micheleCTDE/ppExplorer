@@ -256,24 +256,16 @@ void CShellBrowser::ModifyItemInternal(TCHAR *FileName)
 			{
 				int iColumnIndex=0;
 				for (auto itr=m_pActiveColumnList->begin(); itr!=m_pActiveColumnList->end(); itr++)
-				{
-					if (itr->bChecked)
-						SetColumnData(itr->id,iItem,iColumnIndex++);
-				}
+					SetColumnData(itr->id,iItem,iColumnIndex++);
 			}
 			FindClose(hFirstFile);
 		}
 		else
 		{
-			/* The file may not exist if, for example, it was
-			renamed just after a file with the same name was
-			deleted. If this does happen, a modification
-			message will likely be sent out after the file
-			has been renamed, indicating the new items properties.
-			However, the files' size will be subtracted on
-			modification. If the internal structures still hold
-			the old size, the total directory size will become
-			corrupted. */
+			/* The file may not exist if, for example, it was	renamed just after a file with the same name was deleted. If this does happen,
+			a modification message will likely be sent out after the file	has been renamed, indicating the new items properties. However,
+			the files' size will be subtracted on modification. If the internal structures still hold the old size, the total directory size
+			will become	corrupted. */
 			m_pwfdFiles[iItemInternal].nFileSizeLow=0;
 			m_pwfdFiles[iItemInternal].nFileSizeHigh=0;
 		}

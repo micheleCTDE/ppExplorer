@@ -647,13 +647,9 @@ std::list<Column_t>::iterator GetColumnFromLVPosition(std::list<Column_t> &Colum
 	int iCurrentPos=0;
 	for (auto itr=ColumnList.begin(); itr!=ColumnList.end(); itr++)
 	{
-		if (itr->bChecked)
-		{
-			if (iCurrentPos==columnPos)
-				return itr;
-
-			iCurrentPos++;
-		}
+		if (iCurrentPos==columnPos)
+			return itr;
+		iCurrentPos++;
 	}
 	return ColumnList.end();
 }

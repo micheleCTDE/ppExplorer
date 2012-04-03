@@ -736,18 +736,18 @@ HRESULT Explorerplusplus::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,bo
 
 void Explorerplusplus::SetDefaultColumns(void)
 {
-	m_RealFolderColumnList.push_back(Column_t(CM_NAME,true,DEFAULT_COLUMN_WIDTH));
-	m_RealFolderColumnList.push_back(Column_t(CM_TYPE,true,DEFAULT_COLUMN_WIDTH));
-	m_RealFolderColumnList.push_back(Column_t(CM_SIZE,true,DEFAULT_COLUMN_WIDTH));
-	m_RealFolderColumnList.push_back(Column_t(CM_DATEMODIFIED,true,DEFAULT_COLUMN_WIDTH));
-	m_RealFolderColumnList.push_back(Column_t(CM_ATTRIBUTES,true,DEFAULT_COLUMN_WIDTH));
-	m_MyComputerColumnList.push_back(Column_t(CM_NAME,true, DEFAULT_COLUMN_WIDTH));
-	m_MyComputerColumnList.push_back(Column_t(CM_TOTALSIZE,true,DEFAULT_COLUMN_WIDTH));
-	m_MyComputerColumnList.push_back(Column_t(CM_FREESPACE,true,DEFAULT_COLUMN_WIDTH));
-	m_OthersColumnList.push_back(Column_t(CM_NAME,true,DEFAULT_COLUMN_WIDTH));
-	m_PrintersColumnList.push_back(Column_t(CM_NAME,true,DEFAULT_COLUMN_WIDTH));
-	m_PrintersColumnList.push_back(Column_t(CM_NUMPRINTERDOCUMENTS,true,DEFAULT_COLUMN_WIDTH));
-	m_PrintersColumnList.push_back(Column_t(CM_PRINTERSTATUS,true,DEFAULT_COLUMN_WIDTH));
+	m_RealFolderColumnList.push_back(Column_t(CM_NAME,DEFAULT_COLUMN_WIDTH));
+	m_RealFolderColumnList.push_back(Column_t(CM_TYPE,DEFAULT_COLUMN_WIDTH));
+	m_RealFolderColumnList.push_back(Column_t(CM_SIZE,DEFAULT_COLUMN_WIDTH));
+	m_RealFolderColumnList.push_back(Column_t(CM_DATEMODIFIED,DEFAULT_COLUMN_WIDTH));
+	m_RealFolderColumnList.push_back(Column_t(CM_ATTRIBUTES,DEFAULT_COLUMN_WIDTH));
+	m_MyComputerColumnList.push_back(Column_t(CM_NAME,DEFAULT_COLUMN_WIDTH));
+	m_MyComputerColumnList.push_back(Column_t(CM_TOTALSIZE,DEFAULT_COLUMN_WIDTH));
+	m_MyComputerColumnList.push_back(Column_t(CM_FREESPACE,DEFAULT_COLUMN_WIDTH));
+	m_OthersColumnList.push_back(Column_t(CM_NAME,DEFAULT_COLUMN_WIDTH));
+	m_PrintersColumnList.push_back(Column_t(CM_NAME,DEFAULT_COLUMN_WIDTH));
+	m_PrintersColumnList.push_back(Column_t(CM_NUMPRINTERDOCUMENTS,DEFAULT_COLUMN_WIDTH));
+	m_PrintersColumnList.push_back(Column_t(CM_PRINTERSTATUS,DEFAULT_COLUMN_WIDTH));
 }
 
 void Explorerplusplus::OnLockToolbars(void)

@@ -181,7 +181,6 @@ public:
 	// Column support
 	void SetAllColumnData();
 	void ExportCurrentColumns(std::list<Column_t> &Columns);
-	void ImportColumns(const std::list<Column_t> &Columns,const bool bColumnsSwapped);
 
 	// Filtering
 	bool SetFilterPattern(TCHAR *szFilterPattern);

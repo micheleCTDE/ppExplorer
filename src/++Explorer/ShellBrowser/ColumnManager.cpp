@@ -76,7 +76,7 @@ BOOL CShellBrowser::RemoveFromColumnQueue(int *iItem)
 
 void CShellBrowser::SetAllColumnData()
 {
-	/* MICHELE
+	/* MICHELE TODO
 		 Use a local copy of the column set. This is a quick-and-dirty fix to avoid crashing ++E when the active column set is changed
 	   while 'SetAllColumnData()' is still on going. There is still a low risk of crash, but much lower than before. A proper solution
 		 would involve the use of a critical section to control the access to 'm_pActiveColumnList' and avoid race conditions */
@@ -95,17 +95,14 @@ void CShellBrowser::SetAllColumnData()
 			bool bFound=false;
 			for (auto itr_curr=m_pActiveColumnList->begin(); itr_curr!=m_pActiveColumnList->end(); itr_curr++)
 			{
-				if (itr_curr->bChecked==itr->bChecked)
+				if (itr_curr->id==itr->id)
 				{
 					bFound=true;
 					break;
 				}
 			}
 			if (bFound)
-			{
-				if (itr->bChecked)
-					SetColumnData(itr->id,iItem,iColumnIndex++);
-			}
+				SetColumnData(itr->id,iItem,iColumnIndex++);
 			else
 				bRequestExit=true;
 		}
@@ -364,53 +361,36 @@ void CShellBrowser::PlaceColumns(void)
 	HWND hHeader=ListView_GetHeader(m_hListView);
 	if (hHeader)
 		iCurrentColumns=(int)SendMessage(hHeader,HDM_GETITEMCOUNT,0,0);
-
 	int iActiveColumns=0;
 	for (auto itr=m_pActiveColumnList->begin(); itr!=m_pActiveColumnList->end(); itr++)
 	{
-		if (itr->bChecked)
-		{
-			InsertColumn(itr->id,iActiveColumns,itr->iWidth);
-			iActiveColumns++;
-		}
+		InsertColumn(itr->id,iActiveColumns,itr->iWidth);
+		iActiveColumns++;
 	}
-
 	for (int i=iCurrentColumns+iActiveColumns; i>=iActiveColumns; i--)
 		ListView_DeleteColumn(m_hListView,i);
 }
 
 void CShellBrowser::InsertColumn(int ColumnId,int iColumnIndex,int iWidth)
 {
-	HWND		hHeader;
-	HDITEM		hdItem;
+	int iStringIndex=(int)SendMessage(m_hOwner,WM_USER_GETCOLUMNNAMEINDEX,ColumnId,0);
+	TCHAR szText[64];
+	LoadString(m_hResourceModule,iStringIndex,szText,SIZEOF_ARRAY(szText));
 	LV_COLUMN	lvColumn;
-	TCHAR		szText[64];
-	int			iActualColumnIndex;
-	int			iStringIndex;
-
-	iStringIndex=(int)SendMessage(m_hOwner,WM_USER_GETCOLUMNNAMEINDEX,ColumnId,0);
-
-	LoadString(m_hResourceModule,iStringIndex,
-		szText,SIZEOF_ARRAY(szText));
-
 	lvColumn.mask=LVCF_TEXT|LVCF_WIDTH;
 	lvColumn.pszText=szText;
 	lvColumn.cx=iWidth;
-
 	if (ColumnId==CM_SIZE || ColumnId==CM_TOTALSIZE || ColumnId==CM_FREESPACE)
 	{
 		lvColumn.mask|=LVCF_FMT;
 		lvColumn.fmt=LVCFMT_RIGHT;
 	}
-
-	iActualColumnIndex=ListView_InsertColumn(m_hListView,iColumnIndex,&lvColumn);
-
-	hHeader=ListView_GetHeader(m_hListView);
-
-	/* Store the column's ID with the column itself. */
+	int iActualColumnIndex=ListView_InsertColumn(m_hListView,iColumnIndex,&lvColumn);
+	// Store the column's ID with the column itself
+	HWND hHeader=ListView_GetHeader(m_hListView);
+	HDITEM hdItem;
 	hdItem.mask=HDI_LPARAM;
 	hdItem.lParam=ColumnId;
-
 	Header_SetItem(hHeader,iActualColumnIndex,&hdItem);
 }
 
@@ -434,66 +414,40 @@ void CShellBrowser::ColumnClicked(int iClickedColumn)
 
 void CShellBrowser::ApplyHeaderSortArrow(void)
 {
-	HWND hHeader;
 	HDITEM hdItem;
+	HWND hHeader=ListView_GetHeader(m_hListView);
 
-	hHeader=ListView_GetHeader(m_hListView);
-
+	// Remove the up/down arrow from the column by which results were previously sorted
 	int iPreviousSortedColumn=0;
-	bool bPreviousColumnExists=false;
 	for each (Column_t prevColumn in *m_pActiveColumnList)
 	{
-		if (prevColumn.bChecked)
-		{
-			if (m_iPreviousSortedColumnId==prevColumn.id)
-			{
-				bPreviousColumnExists=true;
-				break;
-			}
-
-			iPreviousSortedColumn++;
-		}
+		if (m_iPreviousSortedColumnId==prevColumn.id)
+			break;
+		iPreviousSortedColumn++;
 	}
-
-	if (bPreviousColumnExists)
-	{
-		hdItem.mask=HDI_FORMAT;
-		Header_GetItem(hHeader,iPreviousSortedColumn,&hdItem);
-
-		if (hdItem.fmt & HDF_SORTUP)
-			hdItem.fmt&=~HDF_SORTUP;
-		else if (hdItem.fmt & HDF_SORTDOWN)
-			hdItem.fmt&=~HDF_SORTDOWN;
-
-		/* Remove the up/down arrow from the column by which
-		results were previously sorted. */
-		Header_SetItem(hHeader,iPreviousSortedColumn,&hdItem);
-	}
-
+	hdItem.mask=HDI_FORMAT;
+	Header_GetItem(hHeader,iPreviousSortedColumn,&hdItem);
+	hdItem.fmt&=~HDF_SORTUP;
+	hdItem.fmt&=~HDF_SORTDOWN;
+	Header_SetItem(hHeader,iPreviousSortedColumn,&hdItem);
+	// Add the up/down arrow to the column by which items are now sorted
 	int iColumn=0;
 	int iColumnId=0;
 	for each (Column_t column in *m_pActiveColumnList)
 	{
-		if (column.bChecked)
+		if (column.id==m_SortMode)
 		{
-			if (column.id==m_SortMode)
-			{
-				iColumnId=column.id;
-				break;
-			}
-			iColumn++;
+			iColumnId=column.id;
+			break;
 		}
+		iColumn++;
 	}
-
 	hdItem.mask=HDI_FORMAT;
 	Header_GetItem(hHeader,iColumn,&hdItem);
-
 	if (!m_bSortAscending)
 		hdItem.fmt|=HDF_SORTDOWN;
 	else
 		hdItem.fmt|=HDF_SORTUP;
-
-	// Add the up/down arrow to the column by which items are now sorted
 	Header_SetItem(hHeader,iColumn,&hdItem);
 	m_iPreviousSortedColumnId=iColumnId;
 }
@@ -506,11 +460,8 @@ void CShellBrowser::ExportAllColumns(ColumnExport_t *pce)
 		int iColumn=0;
 		for (auto itr=pActiveColumnList->begin(); itr!=pActiveColumnList->end(); itr++)
 		{
-			if (itr->bChecked)
-			{
-				itr->iWidth=ListView_GetColumnWidth(m_hListView,iColumn);
-				iColumn++;
-			}
+			itr->iWidth=ListView_GetColumnWidth(m_hListView,iColumn);
+			iColumn++;
 		}
 	}
 	pce->RealFolderColumnList=m_RealFolderColumnList;

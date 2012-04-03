@@ -921,7 +921,7 @@ void CShellBrowser::VerifySortMode(void)
 	bool bValid=false;
 	for each (Column_t column in *pActiveColumnList)
 	{
-		if (column.bChecked && m_SortMode==column.id)
+		if (m_SortMode==column.id)
 		{
 			bValid=true;
 			break;
@@ -976,7 +976,7 @@ void CShellBrowser::ExportCurrentColumns(std::list<Column_t> &Columns)
 	int iColumn=0;
 	for (auto itr=m_pActiveColumnList->begin(); itr!=m_pActiveColumnList->end(); itr++)
 	{
-		if (m_ViewMode==VM_DETAILS && itr->bChecked)
+		if (m_ViewMode==VM_DETAILS)
 		{
 			itr->iWidth=ListView_GetColumnWidth(m_hListView,iColumn);
 			iColumn++;
@@ -984,58 +984,6 @@ void CShellBrowser::ExportCurrentColumns(std::list<Column_t> &Columns)
 	}
 	Columns=*m_pActiveColumnList;
 }
-
-void CShellBrowser::ImportColumns(const std::list<Column_t> &Columns,const bool bColumnsSwapped)
-{
-	int iColumn=0;
-	bool bResortFolder=false;
-	for each (Column_t column in Columns)
-	{
-		/* Check if this column represents the current sorting mode. If it does, 
-		and it is been removed, set the sort mode back to the first checked column. */
-		if (!column.bChecked && column.id==m_SortMode)
-			bResortFolder=true;
-
-		Column_t *pac=GetColumnFromId(*m_pActiveColumnList,column.id);
-		if (column.bChecked)
-		{
-			if (m_ViewMode==VM_DETAILS)
-			{
-				if (pac && !pac->bChecked)
-				{
-					InsertColumn(column.id,iColumn,column.iWidth);
-					for (int i=0; i<m_nTotalItems; i++)
-						SetColumnData(column.id,i,iColumn);
-				}
-			}
-			iColumn++;
-		}
-		else
-		{
-			if (pac && pac->bChecked)
-				ListView_DeleteColumn(m_hListView,iColumn);
-		}
-	}
-
-	*m_pActiveColumnList=Columns;
-
-	// The folder will need to be resorted if the sorting column was removed
-	if (bResortFolder)
-	{
-		// Find the first checked column
-		for each (Column_t column in *m_pActiveColumnList)
-		{
-			if (column.bChecked)
-			{
-				m_SortMode=column.id;
-				break;
-			}
-		}
-		SortFolder(m_SortMode);
-	}
-	m_bColumnsPlaced=false;
-}
-
 
 void CShellBrowser::QueueRename(LPCITEMIDLIST pidlItem)
 {
