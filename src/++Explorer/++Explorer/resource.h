@@ -23,11 +23,10 @@
 #define IDR_BOOKMARK_MENU               212
 #define IDD_EDITAPPLICATIONBUTTON       216
 #define IDR_APPLICATIONTOOLBAR_MENU     217
-#define IDD_COLORRULE                220
+#define IDD_COLORRULE										220
 #define IDD_SEARCH                      224
 #define IDR_APPTB_MORE_MENU             226
 #define IDD_CUSTOMIZECOLORS             228
-#define IDS_APPLICATIONBUTTON_NEW       265
 #define IDC_MODIFICATIONDATE            1043
 #define IDC_MODIFICATIONTIME            1048
 #define IDC_CREATIONDATE                1049
@@ -149,7 +148,6 @@
 #define IDC_MERGE_STATIC_OUTPUT         1307
 #define IDC_MERGE_STATIC_ETCHED         1308
 #define IDC_SPLIT_STATIC_MESSAGE        1309
-#define IDS_BOOKMARK_DELETE             2042
 #define IDS_COLUMN_NAME_NAME            2049
 #define IDS_COLUMN_NAME_TYPE            2050
 #define IDS_COLUMN_NAME_SIZE            2051
@@ -159,15 +157,8 @@
 #define IDS_COLUMN_NAME_FREESPACE       2078
 #define IDS_COLUMN_NAME_NUMPRINTERDOCUMENTS 2083
 #define IDS_COLUMN_NAME_PRINTERSTATUS   2084
-#define IDS_BOOKMARK_DELETE_SELECTITEM  2172
 #define IDM_FILE_SAVESETTINGS           8001
 #define IDM_FILE_SAVEDIRECTORYLISTING   8002
-#define IDS_OK                          8004
-#define IDS_VERSION                     8045
-#define IDS_BOOKMARKDLG_NAME            8204
-#define IDS_BOOKMARKDLG_LOCATION        8205
-#define IDS_GENERAL_DATEMODIFIED        8213
-#define IDS_GENERAL_NEW                 8214
 #define IDM_FILE_NEWTAB                 40056
 #define IDM_FILE_CLOSETAB               40057
 #define IDM_FILE_SHOWCOMMANDPROMPT      40059

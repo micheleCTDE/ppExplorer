@@ -430,12 +430,9 @@ void Explorerplusplus::OnApplicationToolbarRClick(void)
 	MENUITEMINFO mii;
 	
 	// New application toolbar button
-	TCHAR szTemp[64];
-	LoadString(g_hLanguageModule,IDS_APPLICATIONBUTTON_NEW,
-		szTemp,SIZEOF_ARRAY(szTemp));
 	mii.cbSize=sizeof(mii);
 	mii.fMask=MIIM_ID|MIIM_STRING;
-	mii.dwTypeData=szTemp;
+	mii.dwTypeData=_T("New Application Button");
 	mii.wID=IDM_APP_NEW;
 	InsertMenuItem(m_hToolbarRightClickMenu,7,TRUE,&mii);
 	SetMenuItemOwnerDrawn(m_hToolbarRightClickMenu,7);

@@ -655,63 +655,15 @@ END
 
 STRINGTABLE
 BEGIN
-    IDM_FILE_SAVEDIRECTORYLISTING 
-                            "Saves a directory listing for the current directory."
-    IDS_OK                  "OK"
-END
-
-STRINGTABLE
-BEGIN
-    IDS_VERSION             "Version"
-END
-
-STRINGTABLE
-BEGIN
-    IDS_BOOKMARKDLG_NAME    "Name"
-    IDS_BOOKMARKDLG_LOCATION "Location"
-END
-
-STRINGTABLE
-BEGIN
-    IDS_BOOKMARK_DELETE     "Are you sure you want to delete this bookmark?"
-END
-
-STRINGTABLE
-BEGIN
-    IDS_BOOKMARK_DELETE_SELECTITEM 
-                            "Please select an item to delete in the listview"
-END
-
-STRINGTABLE
-BEGIN
     IDS_COLUMN_NAME_NAME    "Name"
     IDS_COLUMN_NAME_TYPE    "Type"
     IDS_COLUMN_NAME_SIZE    "Size"
     IDS_COLUMN_NAME_DATEMODIFIED "Date Modified"
     IDS_COLUMN_NAME_ATTRIBUTES "Attributes"
-END
-
-STRINGTABLE
-BEGIN
     IDS_COLUMN_NAME_TOTALSIZE "Total Size"
     IDS_COLUMN_NAME_FREESPACE "Free Space"
-END
-
-STRINGTABLE
-BEGIN
     IDS_COLUMN_NAME_NUMPRINTERDOCUMENTS "Documents"
     IDS_COLUMN_NAME_PRINTERSTATUS "Status"
-END
-
-STRINGTABLE
-BEGIN
-    IDS_GENERAL_DATEMODIFIED "Date Modified"
-    IDS_GENERAL_NEW         "Ne&w"
-END
-
-STRINGTABLE
-BEGIN
-    IDS_APPLICATIONBUTTON_NEW "New Application Button"
 END
 
 #endif    // English (Australia) resources

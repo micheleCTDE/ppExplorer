@@ -665,27 +665,16 @@ HRESULT Explorerplusplus::ExpandAndBrowsePath(TCHAR *szPath,bool bOpenInNewTab,b
 
 BOOL Explorerplusplus::DeleteBookmarkSafe(HWND hwnd,void *pBookmarkHandle)
 {
-	TCHAR szInfoMsg[128];
-	int	iMessageBoxReturn;
-
-	LoadString(g_hLanguageModule,IDS_BOOKMARK_DELETE,
-		szInfoMsg,SIZEOF_ARRAY(szInfoMsg));
-
-	iMessageBoxReturn=MessageBox(hwnd,szInfoMsg,
-		PPE_PROGRAM_NAME,MB_YESNO|MB_ICONINFORMATION|MB_DEFBUTTON2);
-
-	if (iMessageBoxReturn==IDYES)
+	if (MessageBox(hwnd,_T("Are you sure you want to delete this bookmark?"),PPE_PROGRAM_NAME,MB_YESNO|MB_ICONINFORMATION|MB_DEFBUTTON2)==IDYES)
 	{
 		m_Bookmark.DeleteBookmark(pBookmarkHandle);
 		return TRUE;
 	}
-
 	return FALSE;
 }
 
 void Explorerplusplus::OnBookmarksToolbarCommand(WPARAM wParam,LPARAM lParam)
 {
-	
 	int iIndex=(int)SendMessage(m_hBookmarksToolbar,TB_COMMANDTOINDEX,LOWORD(wParam),0);
 	if (iIndex!=-1)
 	{

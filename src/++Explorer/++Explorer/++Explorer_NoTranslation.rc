@@ -40,10 +40,7 @@ IDI_MAIN_SMALL          ICON                    "res\\++Explorer Small.ico"
 //
 // Bitmap
 //
-
 IDB_SHELLIMAGES         BITMAP                  "res\\Shell Images.bmp"
-IDB_FILTERINGAPPLIED    BITMAP                  "res\\Filtering Applied.bmp"
-IDB_FOLDEREMPTY         BITMAP                  "res\\Folder Empty.bmp"
 
 /////////////////////////////////////////////////////////////////////////////
 //

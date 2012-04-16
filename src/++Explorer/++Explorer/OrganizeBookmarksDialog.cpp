@@ -5,12 +5,7 @@
 
 #define DEFAULT_NAMECOLUMN_WIDTH		100
 #define DEFAULT_LOCATIONCOLUMN_WIDTH	220
-#define DEFAULT_DESCRIPTIONCOLUMN_WIDTH	180
 
-/* This will be set to TRUE when a bookmarks
-properties are updated, and wil cause the
-bookmarks menu and toolbar to be correspondingly
-updated. */
 BOOL g_bBookmarksAltered=FALSE;
 
 HMENU	g_hBookmarkMenu;
@@ -116,76 +111,40 @@ INT_PTR CALLBACK Explorerplusplus::OrganizeBookmarks(HWND hDlg,UINT uMsg,WPARAM 
 
 void Explorerplusplus::OnOrganizeBookmarksInit(HWND hDlg)
 {
-	HWND						hListView;
-	LVCOLUMN				col;
-	TCHAR						szTemp[32];
-
-	hListView=GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
-
+	HWND hListView=GetDlgItem(hDlg,IDC_ORGANIZE_BOOKMARKS);
 	ListView_SetExtendedListViewStyleEx(hListView,LVS_EX_FULLROWSELECT,LVS_EX_FULLROWSELECT);
 	ListView_SetExtendedListViewStyleEx(hListView,LVS_EX_LABELTIP,LVS_EX_LABELTIP);
 
-	LoadString(g_hLanguageModule,IDS_BOOKMARKDLG_NAME,szTemp,SIZEOF_ARRAY(szTemp));
-
+	LVCOLUMN col;
 	col.mask=LVCF_TEXT;
-	col.pszText=szTemp;
+	col.pszText=_T("Name");
 	ListView_InsertColumn(hListView,0,&col);
-
-	LoadString(g_hLanguageModule,IDS_BOOKMARKDLG_LOCATION,szTemp,SIZEOF_ARRAY(szTemp));
-
-	col.mask=LVCF_TEXT;
-	col.pszText=szTemp;
+	col.pszText=_T("Location");
 	ListView_InsertColumn(hListView,1,&col);
+	ListView_SetColumnWidth(hListView,0,DEFAULT_NAMECOLUMN_WIDTH);
+	ListView_SetColumnWidth(hListView,1,DEFAULT_LOCATIONCOLUMN_WIDTH);
 
-	HWND			hFolders;
-	HIMAGELIST		himl;
-	HBITMAP			hb;
-
-	hFolders=GetDlgItem(hDlg,IDC_ORGANIZE_FOLDERS);
-
-	himl=ImageList_Create(16,16,ILC_COLOR32 | ILC_MASK,0,1);
-	hb=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
+	HWND hFolders=GetDlgItem(hDlg,IDC_ORGANIZE_FOLDERS);
+	HIMAGELIST himl=ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,1);
+	HBITMAP hb=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(himl,hb,NULL);
 	DeleteObject(hb);
 	SendMessage(hFolders,TVM_SETIMAGELIST,TVSIL_NORMAL,(LPARAM)himl);
 
 	Bookmark_t RootBookmark;
-
 	m_Bookmark.GetRoot(&RootBookmark);
-
 	InsertBookmarkFolderItemsIntoTreeView(hFolders,NULL,&RootBookmark);
-
-	/* Expand the root node in the tree. */
 	SendMessage(hFolders,TVM_EXPAND,TVE_EXPAND,(LPARAM)TreeView_GetRoot(hFolders));
-
-	/* Set the default widths of the bookmark columns. (Can also
-	use LVSCW_AUTOSIZE_USEHEADER to size according to item text). */
-	ListView_SetColumnWidth(hListView,0,DEFAULT_NAMECOLUMN_WIDTH);
-	ListView_SetColumnWidth(hListView,1,DEFAULT_LOCATIONCOLUMN_WIDTH);
-	ListView_SetColumnWidth(hListView,2,DEFAULT_DESCRIPTIONCOLUMN_WIDTH);
-
 	TreeView_SelectItem(hFolders,TreeView_GetRoot(hFolders));
 
-	/* Select the first item. */
 	NListView::SelectItem(hListView,0,true);
-
 	SetFocus(hListView);
-
-	/* Set the focus to the first item. Setting the focus will allow
-	the selection to be changed immediately by pressing up/down etc. */
 	ListView_SetItemState(hListView,0,LVIS_FOCUSED,LVIS_FOCUSED);
-
 	ListView_SetImageList(hListView,himl,LVSIL_SMALL);
-
 	if (m_bOrganizeBookmarksDlgStateSaved)
-	{
-		SetWindowPos(hDlg,NULL,m_ptOrganizeBookmarks.x,
-			m_ptOrganizeBookmarks.y,0,0,SWP_NOSIZE|SWP_NOZORDER);
-	}
+		SetWindowPos(hDlg,NULL,m_ptOrganizeBookmarks.x,m_ptOrganizeBookmarks.y,0,0,SWP_NOSIZE|SWP_NOZORDER);
 	else
-	{
 		CenterWindow(m_hContainer,hDlg);
-	}
 }
 
 void Explorerplusplus::OrganizeBookmarksRefreshItem(HWND hDlg,int iItem)
@@ -483,21 +442,11 @@ void Explorerplusplus::OnOrganizeBookmarksDelete(HWND hDlg)
 				iSelected--;
 
 			NListView::SelectItem(hListView,iSelected,true);
-
 			SetFocus(hListView);
 		}
 	}
 	else
-	{
-		TCHAR szInfoMsg[128];
-
-		LoadString(g_hLanguageModule,IDS_BOOKMARK_DELETE_SELECTITEM,
-			szInfoMsg,SIZEOF_ARRAY(szInfoMsg));
-
-		MessageBox(hDlg,szInfoMsg,
-			PPE_PROGRAM_NAME,MB_OK|MB_ICONINFORMATION|MB_DEFBUTTON2);
-	}
-
+		MessageBox(hDlg,_T("Please select an item to delete in the listview"),PPE_PROGRAM_NAME,MB_OK|MB_ICONINFORMATION|MB_DEFBUTTON2);
 }
 
 void Explorerplusplus::OnOrganizeBookmarksInitMenu(HWND hDlg,WPARAM wParam)

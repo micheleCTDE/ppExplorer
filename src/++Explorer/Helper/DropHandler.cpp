@@ -317,8 +317,7 @@ BOOL CDropHandler::CheckDropFormatSupported(IDataObject *pDataObject,FORMATETC *
 	return TRUE;
 }
 
-HRESULT CDropHandler::CopyHDropData(IDataObject *pDataObject,
-	BOOL bPrefferedEffect,DWORD dwEffect,std::list<std::wstring> &PastedFileList)
+HRESULT CDropHandler::CopyHDropData(IDataObject *pDataObject,BOOL bPrefferedEffect,DWORD dwEffect,std::list<std::wstring> &PastedFileList)
 {
 	STGMEDIUM stg;
 	HRESULT hr=pDataObject->GetData(&m_ftcHDrop,&stg);
@@ -339,8 +338,7 @@ HRESULT CDropHandler::CopyHDropData(IDataObject *pDataObject,
 	return hr;
 }
 
-HRESULT CDropHandler::CopyShellIDListData(IDataObject *pDataObject,
-	std::list<std::wstring> &PastedFileList)
+HRESULT CDropHandler::CopyShellIDListData(IDataObject *pDataObject,std::list<std::wstring> &PastedFileList)
 {
 	STGMEDIUM stg;
 	HRESULT hr;
@@ -702,8 +700,7 @@ HRESULT CDropHandler::CopyFileDescriptorData(IDataObject *pDataObject,FILEGROUPD
 	return hr;
 }
 
-HRESULT CDropHandler::CopyUnicodeTextData(IDataObject *pDataObject,
-	std::list<std::wstring> &PastedFileList)
+HRESULT CDropHandler::CopyUnicodeTextData(IDataObject *pDataObject,std::list<std::wstring> &PastedFileList)
 {
 	STGMEDIUM stg;
 	HRESULT hr;
@@ -738,8 +735,7 @@ HRESULT CDropHandler::CopyUnicodeTextData(IDataObject *pDataObject,
 	return hr;
 }
 
-HRESULT CDropHandler::CopyAnsiTextData(IDataObject *pDataObject,
-	std::list<std::wstring> &PastedFileList)
+HRESULT CDropHandler::CopyAnsiTextData(IDataObject *pDataObject,std::list<std::wstring> &PastedFileList)
 {
 	STGMEDIUM stg;
 	HRESULT hr;
@@ -780,8 +776,7 @@ HRESULT CDropHandler::CopyAnsiTextData(IDataObject *pDataObject,
 	return hr;
 }
 
-HRESULT CDropHandler::CopyDIBV5Data(IDataObject *pDataObject,
-	std::list<std::wstring> &PastedFileList)
+HRESULT CDropHandler::CopyDIBV5Data(IDataObject *pDataObject,std::list<std::wstring> &PastedFileList)
 {
 	STGMEDIUM stg;
 	HRESULT hr;
@@ -882,134 +877,88 @@ HRESULT CDropHandler::CopyDIBV5Data(IDataObject *pDataObject,
 
 void CDropHandler::HandleRightClickDrop(void)
 {
-	IShellFolder *pDesktop=NULL;
-	IShellFolder *pShellFolder=NULL;
-	IDropTarget *pDrop=NULL;
-	LPITEMIDLIST pidlDirectory=NULL;
-	DWORD dwe;
-	HRESULT hr;
-
-	hr=GetIdlFromParsingName(m_szDestDirectory,&pidlDirectory);
-
-	if (SUCCEEDED(hr))
+	LPITEMIDLIST pidlDirectory;
+	if (SUCCEEDED(GetIdlFromParsingName(m_szDestDirectory,&pidlDirectory)))
 	{
-		hr=SHGetDesktopFolder(&pDesktop);
-
-		if (SUCCEEDED(hr))
+		IShellFolder *pDesktop;
+		if (SUCCEEDED(SHGetDesktopFolder(&pDesktop)))
 		{
-			hr=pDesktop->BindToObject(pidlDirectory,0,IID_IShellFolder,(void **)&pShellFolder);
-
-			if (SUCCEEDED(hr))
+			IShellFolder *pShellFolder=NULL, *pShellDroppedOnFolder=NULL;
+			if (IsDesktop(m_szDestDirectory))
+				pShellDroppedOnFolder=pDesktop;
+			else
 			{
-				dwe=m_dwEffect;
-
-				hr=pShellFolder->CreateViewObject(m_hwndDrop,IID_IDropTarget,(void **)&pDrop);
-
-				if (SUCCEEDED(hr))
+				if (SUCCEEDED(pDesktop->BindToObject(pidlDirectory,0,IID_IShellFolder,(void **)&pShellFolder)))
+					pShellDroppedOnFolder=pShellFolder;
+			}
+			if (pShellDroppedOnFolder)
+			{
+				DWORD dwe=m_dwEffect;
+				IDropTarget *pDrop;
+				if (SUCCEEDED(pShellDroppedOnFolder->CreateViewObject(m_hwndDrop,IID_IDropTarget,(void **)&pDrop)))
 				{
 					pDrop->DragEnter(m_pDataObject,MK_RBUTTON,m_ptl,&dwe);
-
 					dwe=m_dwEffect;
 					pDrop->Drop(m_pDataObject,m_grfKeyState,m_ptl,&dwe);
-
 					pDrop->DragLeave();
-
 					pDrop->Release();
 				}
-
-				pShellFolder->Release();
 			}
-
+			if (pShellFolder)
+				pShellFolder->Release();
 			pDesktop->Release();
 		}
-
 		CoTaskMemFree(pidlDirectory);
 	}
 }
 
-/* Loop through each of the dropped files. Add them to
-the list of files that are to be copied. Then, copy the
-files themselves in a separate background thread,
-update the filename list if any files were renamed
-(due to a collision), and then send the list back
-to the caller.
-
-Differences between drag and drop/paste:
--Effect may already be specified on paste.
--No drop point used when pasting files.
-*/
 void CDropHandler::CopyDroppedFiles(const HDROP &hd,BOOL bPreferredEffect,DWORD dwPreferredEffect)
 {
 	std::list<std::wstring> CopyFilenameList;
 	std::list<std::wstring> MoveFilenameList;
-	BOOL bRenameOnCollision=FALSE;
+	bool bRenameOnCollision=false;
 
 	int nDroppedFiles=DragQueryFile(hd,0xFFFFFFFF,NULL,NULL);
-
 	for (int i=0; i<nDroppedFiles; i++)
 	{
 		TCHAR szFullFileName[MAX_PATH];
 		DragQueryFile(hd,i,szFullFileName,SIZEOF_ARRAY(szFullFileName));
-
 		TCHAR szSourceDirectory[MAX_PATH];
 		StringCchCopy(szSourceDirectory,SIZEOF_ARRAY(szSourceDirectory),szFullFileName);
 		PathRemoveFileSpec(szSourceDirectory);
-
-		/* Force files to be renamed when they are copied and pasted
-		in the same directory. */
+		// Force files to be renamed when they are copied and pasted in the same directory
 		if (lstrcmpi(m_szDestDirectory,szSourceDirectory)==0)
-		{
-			bRenameOnCollision=TRUE;
-		}
+			bRenameOnCollision=true;
 
 		DWORD dwEffect;
-
 		if (bPreferredEffect)
-		{
 			dwEffect=dwPreferredEffect;
-		}
 		else
 		{
 			BOOL bOnSameDrive;
-
-			/* If no preferred drop effect is specified,
-			decide whether to copy/move files based on their
-			locations. */
+			// If no preferred drop effect is specified, decide whether to copy/move files based on their location
 			bOnSameDrive=CheckItemLocations(i);
-
-			dwEffect=DetermineCurrentDragEffect(m_grfKeyState,
-			m_dwEffect,TRUE,bOnSameDrive);
+			dwEffect=DetermineCurrentDragEffect(m_grfKeyState,m_dwEffect,TRUE,bOnSameDrive);
 		}
-
 		TCHAR szFileName[MAX_PATH];
 		StringCchCopy(szFileName,SIZEOF_ARRAY(szFileName),szFullFileName);
 		PathStripPath(szFileName);
 
 		if (dwEffect & DROPEFFECT_MOVE)
-		{
 			MoveFilenameList.push_back(szFullFileName);
-		}
 		else if (dwEffect & DROPEFFECT_COPY)
-		{
 			CopyFilenameList.push_back(szFullFileName);
-		}
 		else if (dwEffect & DROPEFFECT_LINK)
-		{
 			CreateShortcutToDroppedFile(szFullFileName);
-		}
 	}
-
 	CopyDroppedFilesInternal(CopyFilenameList,TRUE,bRenameOnCollision);
 	CopyDroppedFilesInternal(MoveFilenameList,FALSE,bRenameOnCollision);
 }
 
-void CDropHandler::CopyDroppedFilesInternal(const std::list<std::wstring> &FullFilenameList,
-						BOOL bCopy,BOOL bRenameOnCollision)
+void CDropHandler::CopyDroppedFilesInternal(const std::list<std::wstring> &FullFilenameList,BOOL bCopy,BOOL bRenameOnCollision)
 {
-	if (FullFilenameList.size()==0)
-	{
+	if (!FullFilenameList.size())
 		return;
-	}
 
 	PastedFilesInfo_t *ppfi=new PastedFilesInfo_t;
 	ppfi->pReferenceCount=this;
