@@ -8,6 +8,8 @@
 #include "../Helper/Macros.h"
 
 
+bool g_bNewFileRenamed=false;
+
 void CShellBrowser::DirectoryAltered(void)
 {
 	EnterCriticalSection(&m_csDirectoryAltered);
@@ -31,19 +33,15 @@ void CShellBrowser::DirectoryAltered(void)
 				break;
 
 			case FILE_ACTION_REMOVED:
-				{
-				int iItemInternal=LocateFileItemInternalIndex(af.szFileName);
-				if (iItemInternal!=-1)
-					RemoveItem(iItemInternal);
-				}
+				RemoveItemInternal(af.szFileName);
 				break;
 
 			case FILE_ACTION_RENAMED_OLD_NAME:
-				m_OldRenamedItem=LocateFileItemInternalIndex(af.szFileName);
+				OnFileActionRenamedOldName(af.szFileName);
 				break;
 
 			case FILE_ACTION_RENAMED_NEW_NAME:
-				RenameItem(m_OldRenamedItem,af.szFileName);
+				OnFileActionRenamedNewName(af.szFileName);
 				break;
 			}
 		}
@@ -56,7 +54,6 @@ void CShellBrowser::DirectoryAltered(void)
 	{
 		if (!ListView_IsItemVisible(m_hListView,m_iDropped))
 			ListView_EnsureVisible(m_hListView,m_iDropped,TRUE);
-
 		m_iDropped=-1;
 	}
 
@@ -115,6 +112,7 @@ void CShellBrowser::FilesModified(DWORD Action,TCHAR *FileName,int EventId,int i
 
 void CShellBrowser::OnFileActionAdded(TCHAR *szFileName)
 {
+	bool bFileAdded=false;
 	TCHAR FullFileName[MAX_PATH];
 	StringCchPrintf(FullFileName,SIZEOF_ARRAY(FullFileName),_T("%s\\%s"),m_CurDir,szFileName);
 	LPITEMIDLIST pidlFull;
@@ -138,11 +136,33 @@ void CShellBrowser::OnFileActionAdded(TCHAR *szFileName)
 				int iSorted=DetermineItemSortedPosition(iItemId);
 				AddItemInternal(iSorted,iItemId,TRUE);
 				InsertAwaitingItems();
+				bFileAdded=true;
 			}
 			pShellFolder->Release();
 		}
 		CoTaskMemFree(pidlFull);
 	}
+	
+	if (!bFileAdded)
+	{
+		/* The file does not exist: it is possible that is was renamed shortly after been created and before the listview is refreshed
+	     (for example when saving a file using excel). Record the filename temporarily, so that the item can be added later */
+		m_FilesAdded.push_back(std::wstring(szFileName));
+	}
+}
+
+void CShellBrowser::RemoveItemInternal(TCHAR *szFileName)
+{
+	// First check if this item is in the queue of awaiting items
+	for (auto itr=m_FilesAdded.begin(); itr!=m_FilesAdded.end(); itr++)
+		if (lstrcmp(szFileName,itr->c_str())==0)
+		{
+			m_FilesAdded.erase(itr);
+			return;
+		}
+	int iItemInternal=LocateFileItemInternalIndex(szFileName);
+	if (iItemInternal!=-1)
+		RemoveItem(iItemInternal);
 }
 
 void CShellBrowser::ModifyItemInternal(TCHAR *FileName)
@@ -263,6 +283,35 @@ void CShellBrowser::ModifyItemInternal(TCHAR *FileName)
 			m_pwfdFiles[iItemInternal].nFileSizeHigh=0;
 		}
 	}
+}
+
+void CShellBrowser::OnFileActionRenamedOldName(TCHAR *szFileName)
+{
+	// First check if this item is in the queue of awaiting items
+	for (auto itr=m_FilesAdded.begin(); itr!=m_FilesAdded.end(); itr++)
+	{
+		if (lstrcmp(szFileName,itr->c_str())==0)
+		{
+			g_bNewFileRenamed=true;
+			m_FilesAdded.erase(itr);
+			return;
+		}
+	}
+	/* Find the index of the item that was renamed. Store the index so that it is known which item needs
+	renaming when the files new name is received. */
+	m_OldRenamedItem=LocateFileItemInternalIndex(szFileName);
+}
+
+void CShellBrowser::OnFileActionRenamedNewName(TCHAR *szFileName)
+{
+	if (g_bNewFileRenamed)
+	{
+		// The file that was previously added was renamed before it could be added. Add the file now
+		OnFileActionAdded(szFileName);
+		g_bNewFileRenamed=false;
+	}
+	else
+		RenameItem(m_OldRenamedItem,szFileName);
 }
 
 /* TODO: This code should be coalesced with the code that adds items as well as the code that finds their icons.

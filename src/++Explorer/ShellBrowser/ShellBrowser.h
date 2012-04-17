@@ -295,7 +295,10 @@ private:
 	/* Directory altered support. */
 	void				OnFileActionAdded(TCHAR *szFileName);
 	void				RemoveItem(int iItemInternal);
+	void				RemoveItemInternal(TCHAR *szFileName);
 	void				ModifyItemInternal(TCHAR *FileName);
+	void				OnFileActionRenamedOldName(TCHAR *szFileName);
+	void				OnFileActionRenamedNewName(TCHAR *szFileName);
 	void				RenameItem(int iItemInternal,TCHAR *szNewFileName);
 	int					DetermineItemSortedPosition(LPARAM lParam);
 
@@ -351,6 +354,7 @@ private:
 
 	CRITICAL_SECTION	m_csDirectoryAltered;
 	std::list<AlteredFile_t> m_AlteredList;
+	std::list<std::wstring>	m_FilesAdded;
 	std::list<AwaitingAdd_t> m_AwaitingAddList;
 	int						m_nAwaitingAdd;
 

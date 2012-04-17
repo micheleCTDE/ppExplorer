@@ -18,7 +18,6 @@ void Explorerplusplus::OnShowOptions(void)
 	PROPSHEETPAGE	psp[NUM_DIALOG_OPTIONS_PAGES];
 	HPROPSHEETPAGE hpsp[NUM_DIALOG_OPTIONS_PAGES];
 	PROPSHEETHEADER	psh;
-	TCHAR	szTitle[64];
 	unsigned int nSheet=0;
 
 	// General options page

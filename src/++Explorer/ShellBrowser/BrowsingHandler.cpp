@@ -178,8 +178,6 @@ void CShellBrowser::RemoveItem(int iItemInternal)
 
 	// Invalidate the items internal data. This will mark it as free, so that it can be used by another item
 	m_pItemMap[iItemInternal]=0;
-
-	int nItems=ListView_GetItemCount(m_hListView);
 	m_nTotalItems--;
 }
 
