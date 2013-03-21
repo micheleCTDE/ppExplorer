@@ -43,7 +43,7 @@ BOOL			ExecuteFileAction(HWND hwnd,TCHAR *szVerb,TCHAR *szParameters,TCHAR *szSt
 BOOL			LocalSystemTimeToFileTime(LPSYSTEMTIME lpLocalTime,LPFILETIME lpFileTime);
 BOOL			FileTimeToLocalSystemTime(LPFILETIME lpFileTime,LPSYSTEMTIME lpLocalTime);
 int				GetDefaultIcon(int iIconType);
-BOOL			GetFileNameFromUser(HWND hwnd,TCHAR *FullFileName,TCHAR *InitialDirectory);
+bool			GetFileNameFromUser(HWND hwnd,const TCHAR *szFullFileName,const TCHAR *szInitialDirectory);
 TCHAR*    DecodePrinterStatus(DWORD dwStatus);
 DWORD			GetCurrentProcessImageName(TCHAR *szImageName,DWORD nSize);
 bool			GetUserHomeDir(TCHAR *szDir,DWORD nSize);

@@ -211,23 +211,24 @@ void BuildFileAttributeStringInternal(DWORD dwFileAttributes,TCHAR *szOutput,DWO
 	StringCchCopy(szOutput,cchMax,szAttributes);
 }
 
-BOOL GetFileNameFromUser(HWND hwnd,TCHAR *FullFileName,TCHAR *InitialDirectory)
+bool GetFileNameFromUser(HWND hwnd,const TCHAR *szFullFileName,const TCHAR *szInitialDirectory)
 {
-	TCHAR *Filter=_T("Text Document (*.txt)\0*.txt\0All Files\0*.*\0\0");
-	OPENFILENAME ofn;
-	BOOL bRet;
+	const TCHAR *Filter=_T("Text Document (*.txt)\0*.txt\0All Files\0*.*\0\0");
+  TCHAR szFileName[MAX_PATH];
+	StringCchCopy(szFileName,MAX_PATH,szFullFileName);
 
-	ofn.lStructSize=sizeof(ofn);
+  OPENFILENAME ofn;
+  ofn.lStructSize=sizeof(ofn);
 	ofn.hwndOwner=hwnd;
 	ofn.lpstrFilter=Filter;
 	ofn.lpstrCustomFilter=NULL;
 	ofn.nMaxCustFilter=0;
 	ofn.nFilterIndex=0;
-	ofn.lpstrFile=FullFileName;
+	ofn.lpstrFile=szFileName;
 	ofn.nMaxFile=MAX_PATH;
 	ofn.lpstrFileTitle=NULL;
 	ofn.nMaxFileTitle=0;
-	ofn.lpstrInitialDir=InitialDirectory;
+	ofn.lpstrInitialDir=szInitialDirectory;
 	ofn.lpstrTitle=NULL;
 	ofn.Flags=OFN_ENABLESIZING|OFN_OVERWRITEPROMPT|OFN_EXPLORER;
 	ofn.lpstrDefExt=_T("txt");
@@ -237,9 +238,7 @@ BOOL GetFileNameFromUser(HWND hwnd,TCHAR *FullFileName,TCHAR *InitialDirectory)
 	ofn.dwReserved=NULL;
 	ofn.FlagsEx=NULL;
 
-	bRet=GetSaveFileName(&ofn);
-
-	return bRet;
+	return GetSaveFileName(&ofn);
 }
 
 void TabCtrl_SwapItems(HWND hTabCtrl,int iItem1,int iItem2)
