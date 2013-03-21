@@ -172,7 +172,7 @@ void CContextMenuManager::AddMenuEntries(HMENU hMenu,UINT uIDPrevious,int iMinID
 	}
 
 	// Removed unwanted separators between shell extension items
-	for (int i=0; i<m_MenuHandlers.size(); )
+	for (unsigned int i=0; i<m_MenuHandlers.size(); )
 	{
 		MENUITEMINFO mii;
 		mii.cbSize=sizeof(mii);
@@ -186,17 +186,16 @@ void CContextMenuManager::AddMenuEntries(HMENU hMenu,UINT uIDPrevious,int iMinID
 	}
 }
 
-LRESULT CALLBACK ContextMenuHookProc(HWND hwnd,UINT uMsg,
-	WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
+LRESULT CALLBACK ContextMenuHookProc(HWND hwnd,UINT uMsg, WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
 	CContextMenuManager *pcmm=reinterpret_cast<CContextMenuManager *>(dwRefData);
 
 	switch (uMsg)
 	{
-	case WM_INITMENUPOPUP:
-	case WM_MEASUREITEM:
-	case WM_DRAWITEM:
-	case WM_MENUCHAR:
+	  case WM_INITMENUPOPUP:
+	  case WM_MEASUREITEM:
+	  case WM_DRAWITEM:
+	  case WM_MENUCHAR:
 		{
 			LRESULT lRes;
 			HRESULT hr=pcmm->HandleMenuMessage(uMsg,wParam,lParam,lRes);

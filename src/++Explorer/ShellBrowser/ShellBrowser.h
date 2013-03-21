@@ -351,6 +351,9 @@ private:
 	int				 *m_pItemMap;
 	int					m_iDropped;
 	int					m_OldRenamedItem;
+	bool				m_bNewFileRenamed;
+
+
 
 	CRITICAL_SECTION	m_csDirectoryAltered;
 	std::list<AlteredFile_t> m_AlteredList;

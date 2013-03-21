@@ -669,13 +669,13 @@ HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType
 		BuildHDropList(&ftc[0],&stg[0],FilenameList);
 		BuildShellIDList(&ftc[1],&stg[1],pidlDirectory,ItemList);
 		IDataObject *pDataObject=NULL;
-		IAsyncOperation *pAsyncOperation=NULL;
+		IDataObjectAsyncCapability *pDataObjectAsyncCapability=NULL;
 		hr=CreateDataObject(ftc,stg,&pDataObject,2);
-		pDataObject->QueryInterface(IID_IAsyncOperation,(void **)&pAsyncOperation);
+		pDataObject->QueryInterface(IID_IDataObjectAsyncCapability,(void **)&pDataObjectAsyncCapability);
 		/* Docs mention setting the argument to VARIANT_TRUE/VARIANT_FALSE.
 		But the argument is a BOOL, so we'll go with regular TRUE/FALSE. */
-		if (pAsyncOperation)
-			pAsyncOperation->SetAsyncMode(TRUE);
+		if (pDataObjectAsyncCapability)
+			pDataObjectAsyncCapability->SetAsyncMode(TRUE);
 		POINT pt={0,0};
 		hr=pDragSourceHelper->InitializeFromWindow(m_hActiveListView,&pt,pDataObject);
 		m_pActiveShellBrowser->DragStarted(pnmlv->iItem,&pnmlv->ptAction);
@@ -690,8 +690,8 @@ HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType
 		m_pShellBrowser[iDragStartObjectIndex]->DragStopped();
 
 		BOOL bInAsyncOp;
-		hr=pAsyncOperation->InOperation(&bInAsyncOp);
-		pAsyncOperation->Release();
+		hr=pDataObjectAsyncCapability->InOperation(&bInAsyncOp);
+		pDataObjectAsyncCapability->Release();
 		pDataObject->Release();
 		pDropSource->Release();
 		pDragSourceHelper->Release();

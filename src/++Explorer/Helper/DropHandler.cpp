@@ -28,7 +28,7 @@ struct PastedFilesInfo_t
 	BOOL					bCopy;
 	BOOL					bRenameOnCollision;
 
-	IAsyncOperation			*pao;
+	IDataObjectAsyncCapability			*pao;
 
 	IDropFilesCallback		*pDropFilesCallback;
 	POINT					pt;
@@ -36,7 +36,7 @@ struct PastedFilesInfo_t
 
 struct AsyncOperationInfo_t
 {
-	IAsyncOperation	*pao;
+	IDataObjectAsyncCapability	*pao;
 	HRESULT			hr;
 	DWORD			dwEffect;
 };
@@ -972,11 +972,11 @@ void CDropHandler::CopyDroppedFilesInternal(const std::list<std::wstring> &FullF
 	ppfi->pt.x=m_ptl.x;
 	ppfi->pt.y=m_ptl.y;
 
-	IAsyncOperation *pao=NULL;
+	IDataObjectAsyncCapability *pao=NULL;
 	BOOL bAsyncSupported=FALSE;
 
 	/* Does the drop source support asynchronous copy? */
-	HRESULT hr=m_pDataObject->QueryInterface(IID_IAsyncOperation,reinterpret_cast<void **>(&pao));
+	HRESULT hr=m_pDataObject->QueryInterface(IID_IDataObjectAsyncCapability,reinterpret_cast<void **>(&pao));
 
 	if (hr==S_OK)
 	{

@@ -9,7 +9,7 @@ struct DataObjectInternal
 	STGMEDIUM	stg;
 };
 
-class CDataObject : public IDataObject, public IAsyncOperation
+class CDataObject : public IDataObject, public IDataObjectAsyncCapability
 {
 public:
 
@@ -30,7 +30,7 @@ public:
 	HRESULT		__stdcall	DUnadvise(DWORD dwConnection);
 	HRESULT		__stdcall	EnumDAdvise(IEnumSTATDATA **ppenumAdvise);
 
-	/* IAsyncOperation. */
+	/* IDataObjectAsyncCapability. */
 	HRESULT __stdcall	EndOperation(HRESULT hResult,IBindCtx *pbcReserved,DWORD dwEffects);
 	HRESULT __stdcall	GetAsyncMode(BOOL *pfIsOpAsync);
 	HRESULT __stdcall	InOperation(BOOL *pfInAsyncOp);
@@ -92,9 +92,9 @@ HRESULT __stdcall CDataObject::QueryInterface(REFIID iid, void **ppvObject)
 	{
 		*ppvObject=this;
 	}
-	else if (IsEqualIID(iid,IID_IAsyncOperation))
+	else if (IsEqualIID(iid,IID_IDataObjectAsyncCapability))
 	{
-		*ppvObject=static_cast<IAsyncOperation *>(this);
+		*ppvObject=static_cast<IDataObjectAsyncCapability *>(this);
 	}
 
 	if (*ppvObject)

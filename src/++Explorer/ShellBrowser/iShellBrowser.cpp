@@ -89,6 +89,8 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 	TCHAR szUserDir[MAX_PATH];
 	if (!(GetUserHomeDir(szUserDir,SIZEOF_ARRAY(szUserDir)) && SUCCEEDED(GetIdlFromParsingName(szUserDir,&m_pidlUserDir))))
 		m_pidlUserDir=NULL;
+	m_OldRenamedItem=-1;
+	m_bNewFileRenamed=false;
 
 	m_RealFolderColumnList=pSettings->RealFolderColumnList;
 	m_MyComputerColumnList=pSettings->MyComputerColumnList;

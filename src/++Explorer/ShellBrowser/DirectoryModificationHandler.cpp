@@ -8,8 +8,6 @@
 #include "../Helper/Macros.h"
 
 
-bool g_bNewFileRenamed=false;
-
 void CShellBrowser::DirectoryAltered(void)
 {
 	EnterCriticalSection(&m_csDirectoryAltered);
@@ -292,7 +290,7 @@ void CShellBrowser::OnFileActionRenamedOldName(TCHAR *szFileName)
 	{
 		if (lstrcmp(szFileName,itr->c_str())==0)
 		{
-			g_bNewFileRenamed=true;
+			m_bNewFileRenamed=true;
 			m_FilesAdded.erase(itr);
 			return;
 		}
@@ -304,11 +302,11 @@ void CShellBrowser::OnFileActionRenamedOldName(TCHAR *szFileName)
 
 void CShellBrowser::OnFileActionRenamedNewName(TCHAR *szFileName)
 {
-	if (g_bNewFileRenamed)
+	if (m_bNewFileRenamed)
 	{
 		// The file that was previously added was renamed before it could be added. Add the file now
 		OnFileActionAdded(szFileName);
-		g_bNewFileRenamed=false;
+		m_bNewFileRenamed=false;
 	}
 	else
 		RenameItem(m_OldRenamedItem,szFileName);

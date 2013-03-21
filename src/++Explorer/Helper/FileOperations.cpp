@@ -232,12 +232,12 @@ HRESULT CopyFilesToClipboard(std::list<std::wstring> FileNameList,BOOL bMove,IDa
 
 	hr=CreateDataObject(ftc,stg,pClipboardDataObject,2);
 
-	IAsyncOperation *pAsyncOperation=NULL;
+	IDataObjectAsyncCapability *pDataObjectAsyncCapability=NULL;
 
-	(*pClipboardDataObject)->QueryInterface(IID_IAsyncOperation,(void **)&pAsyncOperation);
+	(*pClipboardDataObject)->QueryInterface(IID_IDataObjectAsyncCapability,(void **)&pDataObjectAsyncCapability);
 
-	pAsyncOperation->SetAsyncMode(TRUE);
-	pAsyncOperation->Release();
+	pDataObjectAsyncCapability->SetAsyncMode(TRUE);
+	pDataObjectAsyncCapability->Release();
 
 	if (SUCCEEDED(hr))
 	{
