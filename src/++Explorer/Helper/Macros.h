@@ -9,9 +9,9 @@
 // --- Constant values ---
 enum
 {
-	SIZE_KB=	    1024,
-	SIZE_MB=   1048576,
-	SIZE_GB=1073741824
+	SIZE_KB=1<<10,  //	     1024
+	SIZE_MB=1<<20,  //    1048576
+	SIZE_GB=1<<30   // 1073741824
 };
 
 

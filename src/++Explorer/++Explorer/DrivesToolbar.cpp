@@ -140,7 +140,7 @@ LRESULT CDrivesToolbar::OnCommand(WPARAM wParam,LPARAM lParam)
 			if (SendMessage(m_hToolbar,TB_GETBUTTON,iIndex,(LPARAM)&tbButton))
 			{
 				TCHAR *pszDrivePath=(TCHAR *)tbButton.dwData;
-				if (GetKeyState(VK_CONTROL) & 0x80)
+				if (CtrlIsPressed())
 					m_pexpp->m_pMyTreeView->ToggleNode(m_pexpp->m_pMyTreeView->LocateItem(pszDrivePath));
 				else
 					m_pexpp->BrowseFolder(pszDrivePath,SBSP_ABSOLUTE);
@@ -174,7 +174,7 @@ bool CDrivesToolbar::HandleRClick(LPNMHDR pnmh,LPNMMOUSE pnmm)
 					idlLists.push_back(idlList);
 					CFileContextMenuManager fcmm(m_hToolbar,idlLists);
 					DWORD dwFrom=FROM_DRIVEBAR;
-					fcmm.ShowMenu(m_pexpp,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,&pnmm->pt,(DWORD_PTR)(&dwFrom),FALSE,GetKeyState(VK_SHIFT) & 0x80);
+					fcmm.ShowMenu(m_pexpp,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,&pnmm->pt,(DWORD_PTR)(&dwFrom),FALSE,ShiftIsPressed());
 					CoTaskMemFree(pidlItem);
 					return true;
 				}

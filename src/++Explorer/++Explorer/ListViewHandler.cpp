@@ -190,7 +190,7 @@ void Explorerplusplus::OnListViewMButtonUp(WPARAM wParam,LPARAM lParam)
 							TCHAR szParsingPath[MAX_PATH];
 							pShellFolder->GetDisplayNameOf(ridl,SHGDN_FORPARSING,&str);
 							StrRetToBuf(&str,ridl,szParsingPath,MAX_PATH);
-							bool bSwitch=(GetKeyState(VK_CONTROL) & 0x80)? true : false;
+							bool bSwitch=CtrlIsPressed()? true : false;
 							BrowseFolder(szParsingPath,SBSP_ABSOLUTE,true,bSwitch);
 						}
 						else if (uAttributes & SFGAO_LINK)
@@ -207,7 +207,7 @@ void Explorerplusplus::OnListViewMButtonUp(WPARAM wParam,LPARAM lParam)
 								// Link resolved. Now try to open the parent folder of the destination
 								if (PathRemoveFileSpec(szTargetPath))
 								{
-									if (GetKeyState(VK_CONTROL) & 0x80)
+									if (CtrlIsPressed())
 										OpenItem(szTargetPath,true);	// Open in new tab 
 									else
 										OpenItem(szTargetPath,false);	// Open in current tab
@@ -226,7 +226,7 @@ void Explorerplusplus::OnListViewMButtonUp(WPARAM wParam,LPARAM lParam)
 	}
 	else
 	{
-		if (GetKeyState(VK_MENU) & 0x80)
+		if (AltIsPressed())
 			m_pMyTreeView->ToggleSelectedNode();
 	}
 }
@@ -246,24 +246,24 @@ LRESULT Explorerplusplus::OnListViewKeyDown(LPARAM lParam)
 		break;
 
 		case VK_BACK:
-			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
+			if (CtrlIsPressed() && !ShiftIsPressed() && !AltIsPressed())
 				NavigateToTreeRoot();
 			else
 				NavigateUp();
 		break;
 
 		case 'X':
-			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
+			if (CtrlIsPressed() && !ShiftIsPressed() && !AltIsPressed())
 				OnListViewCopy(false);
 		break;
 
 		case 'C':
-			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
+			if (CtrlIsPressed() && !ShiftIsPressed() && !AltIsPressed())
 				OnListViewCopy(true);
 		break;
 
 		case 'V':
-			if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
+			if (CtrlIsPressed() && !ShiftIsPressed() && !AltIsPressed())
 				OnListViewPaste();
 		break;
 	}
@@ -552,7 +552,7 @@ void Explorerplusplus::OnListViewRClick(HWND hParent,POINT *pCursorPos)
 
 	SetForegroundWindow(m_hContainer);
 
-	if ((GetKeyState(VK_SHIFT) & 0x80) && !(GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_MENU) & 0x80))
+	if (ShiftIsPressed() && !CtrlIsPressed() && !AltIsPressed())
 	{
 		LVHITTESTINFO lvhti;
 
@@ -624,7 +624,7 @@ void Explorerplusplus::OnListViewItemRClick(POINT *pCursorPos)
 		idlLists.push_back(idlList);
 		CFileContextMenuManager fcmm(m_hActiveListView,idlLists);
 		DWORD dwFrom=FROM_LISTVIEW;
-		fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,pCursorPos,(DWORD_PTR)(&dwFrom),TRUE,GetKeyState(VK_SHIFT)&0x80);
+		fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,pCursorPos,(DWORD_PTR)(&dwFrom),TRUE,ShiftIsPressed());
 
 		CoTaskMemFree(idlList.idlParent);
 		for each(auto idl in idlList.idlItems)
@@ -728,7 +728,7 @@ void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)
 
 		if (ht.flags!=LVHT_NOWHERE && ht.iItem!=-1)
 		{
-			if (GetKeyState(VK_MENU) & 0x80)
+			if (AltIsPressed())
 			{
 				LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 				LPITEMIDLIST pidl=m_pActiveShellBrowser->QueryItemRelativeIdl(ht.iItem);
@@ -736,14 +736,14 @@ void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)
 				CoTaskMemFree(pidl);
 				CoTaskMemFree(pidlDirectory);
 			}
-			else if (GetKeyState(VK_CONTROL) & 0x80)
+			else if (CtrlIsPressed())
 				OpenListViewItem(ht.iItem,true);	// Open the item in a new tab
 			else
 				OpenListViewItem(ht.iItem,false);
 		}
 		else if (ht.flags==LVHT_NOWHERE)
 		{
-			if (GetKeyState(VK_CONTROL) & 0x80)
+			if (CtrlIsPressed())
 				NavigateToTreeRoot();
 			else
 				NavigateUp();

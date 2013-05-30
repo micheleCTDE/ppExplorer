@@ -560,14 +560,14 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 	and forward it to the window currently underneath the mouse. */
 	if (hwnd==m_hActiveListView)
 	{
-		if ((GetKeyState(VK_CONTROL) & 0x80) && (m_pActiveShellBrowser->m_ViewMode==VM_THUMBNAILS))
+		if (CtrlIsPressed() && (m_pActiveShellBrowser->m_ViewMode==VM_THUMBNAILS))
 		{
 			m_pActiveShellBrowser->m_ThumbnailSize+=16*zDelta/WHEEL_DELTA;
 			if (m_pActiveShellBrowser->m_ThumbnailSize<32)
 				m_pActiveShellBrowser->m_ThumbnailSize=32;
 			m_pActiveShellBrowser->RefreshThumbnails();
 		}
-		else if (GetKeyState(VK_SHIFT) & 0x80)
+		else if (ShiftIsPressed())
 		{
 			if (m_zDeltaTotal<0)
 			{
@@ -580,7 +580,7 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 					BrowseFolder(EMPTY_STRING,SBSP_NAVIGATEFORWARD|SBSP_SAMEBROWSER);
 			}
 		}
-		else if (GetKeyState(VK_MENU) & 0x80)
+		else if (AltIsPressed())
 		{
 			m_pMyTreeView->SelectItemRelativePos(-zDelta/WHEEL_DELTA);
 			bMessageHandled=TRUE;
@@ -596,7 +596,7 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 	}
 	else if (hwnd==m_hTreeView)
 	{
-		if (GetKeyState(VK_MENU) & 0x80)
+		if (AltIsPressed())
 		{
 			bMessageHandled=TRUE;
 			m_pMyTreeView->SelectItemRelativePos(-zDelta/WHEEL_DELTA);
@@ -611,7 +611,7 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 	{
 		bMessageHandled=TRUE;
 		// Mouse wheel on tab control
-		if (GetKeyState(VK_CONTROL) & 0x80)
+		if (CtrlIsPressed())
 		{
 			// If CTRL is pressed, switch to next/previous tab
 			if (zDelta<0)

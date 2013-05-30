@@ -3,6 +3,8 @@
 
 #include <list>
 
+// Disable the '#pragma deprecated' warnings
+#pragma warning( disable : 4800 )
 
 // Major version numbers for various versions of Windows
 #define WINDOWS_VISTA_SEVEN_MAJORVERSION	6
@@ -75,6 +77,10 @@ inline void SetMenuItem_Enable(HMENU hMenu,UINT ItemID,bool bCheck);
 inline int  GetRectHeight(RECT *rc);
 inline int  GetRectWidth(RECT *rc);
 
+inline bool CtrlIsPressed();
+inline bool ShiftIsPressed();
+inline bool AltIsPressed();
+
 
 // ----- Inline functions definition -----
 inline void SetDlgButtonStatus(HWND hDlg,int ButtonId,bool bCheck)
@@ -107,5 +113,19 @@ inline int GetRectWidth(RECT *rc)
 	return rc->right-rc->left;
 }
 
+inline bool CtrlIsPressed()
+{
+  return GetKeyState(VK_CONTROL) & 0x80;
+}
+
+inline bool ShiftIsPressed()
+{
+  return GetKeyState(VK_SHIFT) & 0x80;
+}
+
+inline bool AltIsPressed()
+{
+  return GetKeyState(VK_MENU) & 0x80;
+}
 
 #endif

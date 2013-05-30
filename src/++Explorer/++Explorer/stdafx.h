@@ -35,10 +35,11 @@
 
 #define OEMRESOURCE
 
-/* Disable 'unreferenced formal parameter' warning. */
+// Disable 'unreferenced formal parameter' warning
 #pragma warning( disable : 4100 )
 
-/* Disable the '#pragma deprecated' warning. */
+// Disable the '#pragma deprecated' warnings
+#pragma warning( disable : 4800 )
 #pragma warning( disable : 4995 )
 
 // Windows Header Files:

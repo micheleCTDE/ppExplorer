@@ -33,7 +33,7 @@ LRESULT CALLBACK Explorerplusplus::TreeViewSubclass(HWND hwnd,UINT uMsg,WPARAM w
 			if (tvht.hItem)
 			{
 				LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(tvht.hItem);
-				if (GetKeyState(VK_CONTROL) & 0x80)
+				if (CtrlIsPressed())
 					BrowseFolder(pidl,SBSP_ABSOLUTE,true,false);
 				else
 				{
@@ -104,7 +104,7 @@ void Explorerplusplus::OnTreeViewFileDelete(void)
 void Explorerplusplus::OnTreeViewClick()
 {
 	TVHITTESTINFO tvht=m_pMyTreeView->GetHitItem();
-	if (tvht.hItem && (GetKeyState(VK_MENU) & 0x80) )
+	if (tvht.hItem && AltIsPressed())
 	{
 		// Alt key pressed
 		LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(tvht.hItem);
@@ -150,7 +150,7 @@ void Explorerplusplus::OnTreeViewRightClick(WPARAM wParam,LPARAM lParam)
 			idlLists.push_back(idlList);
 			CFileContextMenuManager fcmm(m_hContainer,idlLists);
 			DWORD dwFrom=FROM_TREEVIEW;
-			fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,ppt,(DWORD_PTR)(&dwFrom),TRUE,GetKeyState(VK_SHIFT) & 0x80);
+			fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,ppt,(DWORD_PTR)(&dwFrom),TRUE,ShiftIsPressed());
 			CoTaskMemFree(idlList.idlParent);
 		}
 		pShellParentFolder->Release();
@@ -383,22 +383,22 @@ LRESULT Explorerplusplus::OnTreeViewKeyDown(LPARAM lParam)
 		break;
 
 		case 'C':
-			if ((GetKeyState(VK_CONTROL) & 0x80))
+			if (CtrlIsPressed())
 				OnTreeViewCopy(true);
 		break;
 
 		case 'V':
-			if ((GetKeyState(VK_CONTROL) & 0x80))
+			if (CtrlIsPressed())
 				OnTreeViewPaste();
 		break;
 
 		case 'X':
-			if ((GetKeyState(VK_CONTROL) & 0x80))
+			if (CtrlIsPressed())
 				OnTreeViewCopy(false);
 		break;
 
 		case VK_BACK:
-			if (GetKeyState(VK_CONTROL) & 0x80)
+			if (CtrlIsPressed())
 				NavigateToTreeRoot();
 			/* MICHELE : for some reason VK_BACK nel treeview funziona gia'. Se si usa NavigateUp(), si sale di due livelli.
 			             Da capire perche'.
@@ -408,7 +408,7 @@ LRESULT Explorerplusplus::OnTreeViewKeyDown(LPARAM lParam)
 	}
 
 	// If the ctrl key is down, this key sequence is likely a modifier. Stop any other pressed key from been used in an incremental search
-	if (GetKeyState(VK_CONTROL) & 0x80)
+	if (CtrlIsPressed())
 		return 1;
 
 	return 0;

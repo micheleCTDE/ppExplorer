@@ -196,7 +196,7 @@ BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		switch (LOWORD(wParam))
 		{
 			case IDC_MRD_CLEAR_STANDARD:
-				if (!(GetKeyState(VK_CONTROL) & 0x80))
+				if (!CtrlIsPressed())
 				{
 					if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),PPE_PROGRAM_NAME,MB_ICONQUESTION|MB_YESNO)==IDYES)
 						m_ACBStandard.DeleteHistory();
@@ -210,7 +210,7 @@ BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 			break;
 
 			case IDC_MRD_CLEAR_MATCH:
-				if (!(GetKeyState(VK_CONTROL) & 0x80))
+				if (!CtrlIsPressed())
 				{
 					if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),PPE_PROGRAM_NAME,MB_ICONQUESTION|MB_YESNO)==IDYES)
 						m_ACBMatch.DeleteHistory();
@@ -224,7 +224,7 @@ BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 			break;
 
 			case IDC_MRD_CLEAR_REPLACE:
-				if (!(GetKeyState(VK_CONTROL) & 0x80))
+				if (!CtrlIsPressed())
 				{
 					if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),PPE_PROGRAM_NAME,MB_ICONQUESTION|MB_YESNO)==IDYES)
 						m_ACBReplace.DeleteHistory();
@@ -310,9 +310,9 @@ BOOL CMassRenameDialog::OnNotify(NMHDR *pnmhdr)
 			NMLVKEYDOWN *lv_key=lv_key=(NMLVKEYDOWN*)pnmhdr;
 			if (lv_key->wVKey=='A')
 			{
-				if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80))
+				if (CtrlIsPressed() && !ShiftIsPressed())
 					NListView::SelectAllItems(m_hListView,true);
-				else if ((GetKeyState(VK_CONTROL) & 0x80) && (GetKeyState(VK_SHIFT) & 0x80))
+				else if (CtrlIsPressed() && ShiftIsPressed())
 					NListView::SelectAllItems(m_hListView,false);
 
         OnPatternChange();

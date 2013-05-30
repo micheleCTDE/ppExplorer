@@ -272,7 +272,7 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 			if (pidl)
 			{
 				GetDisplayName(pidl,szParsingPath,SHGDN_FORPARSING);
-				if (!(GetKeyState(VK_CONTROL) & 0x80) || !lstrlen(szDirectory))
+				if (!CtrlIsPressed() || !lstrlen(szDirectory))
 					m_ACBDirectory.SetEditText(szParsingPath);
 				else
 				{
@@ -286,7 +286,7 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		break;
 
 		case IDC_BUTTON_FILE_CLEAR_HISTORY:
-			if (!(GetKeyState(VK_CONTROL) & 0x80))
+			if (!CtrlIsPressed())
 			{
 				if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),PPE_PROGRAM_NAME,MB_ICONQUESTION|MB_YESNO)==IDYES)
 					m_ACBFilename.DeleteHistory();
@@ -300,7 +300,7 @@ BOOL CSearchDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 		break;
 
 		case IDC_BUTTON_DIR_CLEAR_HISTORY:
-			if (!(GetKeyState(VK_CONTROL) & 0x80))
+			if (!CtrlIsPressed())
 			{
 				if (MessageBox(m_hDlg,_T("Are you sure you want\nto delete all history?"),PPE_PROGRAM_NAME,MB_ICONQUESTION|MB_YESNO)==IDYES)
 					m_ACBDirectory.DeleteHistory();
@@ -686,9 +686,9 @@ BOOL CSearchDialog::OnNotify(NMHDR *pnmhdr)
 			NMLVKEYDOWN *lv_key=lv_key=(NMLVKEYDOWN*)pnmhdr;
 			if (lv_key->wVKey=='A')
 			{
-				if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80))
+				if (CtrlIsPressed() && !ShiftIsPressed())
 					NListView::SelectAllItems(m_hListView,true);
-				else if ((GetKeyState(VK_CONTROL) & 0x80) && (GetKeyState(VK_SHIFT) & 0x80))
+				else if (CtrlIsPressed() && ShiftIsPressed())
 					NListView::SelectAllItems(m_hListView,false);
 			}
 			else if (lv_key->wVKey==VK_DELETE)
@@ -972,7 +972,7 @@ void CSearchDialog::OnListRClick()
 		POINT ptCursor;
 		ptCursor.x=GET_X_LPARAM(dwCursorPos);
 		ptCursor.y=GET_Y_LPARAM(dwCursorPos);
-		fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,&ptCursor,NULL,FALSE,GetKeyState(VK_SHIFT) & 0x80);
+		fcmm.ShowMenu(this,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,&ptCursor,NULL,FALSE,ShiftIsPressed());
 		for each (auto list in idlLists)
 			CoTaskMemFree(list.idlParent);
 		for each (auto idl in idlListGarbage)

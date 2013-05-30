@@ -432,7 +432,7 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 				/* If the folder is not filtered, 
 				- open the "set filter" dialog if CTRL is not pressed
 				- reapply the last filter is CTRL is pressed */
-				if (!(GetKeyState(VK_CONTROL) & 0x80))
+				if (!CtrlIsPressed())
 					CFilterDialog::GetClassInstance(g_hLanguageModule,IDD_FILTER,hwnd,this,CFilterDialog::SM_FILTER).ShowModalDialog();
 				else
 					ToggleFilterStatus();
