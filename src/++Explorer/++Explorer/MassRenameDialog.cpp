@@ -304,6 +304,21 @@ BOOL CMassRenameDialog::OnNotify(NMHDR *pnmhdr)
     case NM_RCLICK:   // ... right click inside the listview
        OnPatternChange();
     break;
+
+		case LVN_KEYDOWN:
+		{
+			NMLVKEYDOWN *lv_key=lv_key=(NMLVKEYDOWN*)pnmhdr;
+			if (lv_key->wVKey=='A')
+			{
+				if ((GetKeyState(VK_CONTROL) & 0x80) && !(GetKeyState(VK_SHIFT) & 0x80))
+					NListView::SelectAllItems(m_hListView,true);
+				else if ((GetKeyState(VK_CONTROL) & 0x80) && (GetKeyState(VK_SHIFT) & 0x80))
+					NListView::SelectAllItems(m_hListView,false);
+
+        OnPatternChange();
+      }
+		}
+		break;
   }
 	return 0;
 }
