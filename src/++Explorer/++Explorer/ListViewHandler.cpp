@@ -32,15 +32,9 @@ HWND Explorerplusplus::CreateListView(HWND hParent,DWORD Style)
 
 LRESULT CALLBACK ListViewSubclassProcStub(HWND ListView,UINT msg,WPARAM wParam,LPARAM lParam)
 {
-	ListViewInfo_t	*plvi=NULL;
-	Explorerplusplus		*pContainer=NULL;
-
-	plvi=(ListViewInfo_t *)GetWindowLongPtr(ListView,GWLP_USERDATA);
-
-	pContainer=(Explorerplusplus *)plvi->pContainer;
-
-	/* Jump across to the member window function (will handle all requests). */
-	return pContainer->ListViewSubclassProc(ListView,msg,wParam,lParam);
+	ListViewInfo_t *plvi=(ListViewInfo_t *)GetWindowLongPtr(ListView,GWLP_USERDATA);
+	Explorerplusplus *pContainer=(Explorerplusplus *)plvi->pContainer;
+  return pContainer->ListViewSubclassProc(ListView,msg,wParam,lParam);
 }
 
 LRESULT CALLBACK Explorerplusplus::ListViewSubclassProc(HWND ListView,UINT msg,WPARAM wParam,LPARAM lParam)

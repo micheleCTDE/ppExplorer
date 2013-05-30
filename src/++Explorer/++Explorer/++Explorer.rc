@@ -30,7 +30,7 @@ FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
     LTEXT           "++Explorer Version %s - %s",IDC_STATIC_VERSIONNUMBER,5,5,178,8
     LTEXT           "Build Time: %s",IDC_STATIC_BUILDTIME,5,17,177,8
-    LTEXT           "Copyright 2010-2012 Michele Calgaro",IDC_STATIC,5,30,150,8
+    LTEXT           "Copyright 2010-2013 Michele Calgaro",IDC_STATIC,5,30,150,8
     CONTROL         "",IDC_STATIC_ETCHEDHORZ,"Static",SS_ETCHEDHORZ,5,41,171,1
     LTEXT           "Original Explorer++ code by David Erceg 2005-2012",IDC_STATIC,5,45,173,8
     LTEXT           "www.explorerplusplus.com",IDC_STATIC,5,54,91,12

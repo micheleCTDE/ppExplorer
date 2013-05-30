@@ -30,7 +30,6 @@ static enum
 	MRD_REGEX
 };
 
-
 CMassRenameDialog& CMassRenameDialog::GetClassInstance()
 {
 	static CMassRenameDialog theInstance;
@@ -109,7 +108,7 @@ BOOL CMassRenameDialog::OnInitDialog()
 
 	SendMessage(m_hListView,LVM_SETCOLUMNWIDTH,0,m_iColumnWidth0);
 	SendMessage(m_hListView,LVM_SETCOLUMNWIDTH,1,m_iColumnWidth1);
-
+  
 	// Add each file to the listview, along with its icon
 	int iItem=0;
 	for each (auto strFilename in m_FullFilenameList)
@@ -300,7 +299,12 @@ BOOL CMassRenameDialog::OnNotify(NMHDR *pnmhdr)
 			}
 		}
 		break;
-	}
+
+    case NM_CLICK:    // Left and ...
+    case NM_RCLICK:   // ... right click inside the listview
+       OnPatternChange();
+    break;
+  }
 	return 0;
 }
 	
@@ -407,7 +411,7 @@ void CMassRenameDialog::ApplyStandardTarget(const std::wstring &strTarget, const
 
 		if (std::tr1::regex_search(itrStart,itrEnd,mr,rxPattern))
 		{
-			int iCntPrec=0,iCntStart=1,iCntStep=1;
+			int iCntPrec=0, iCntStart=1, iCntStep=1;
 			std::wstring wFillChar(_T("0"));
 			if (mr[2].matched)
 				iCntPrec=_wtoi(std::wstring(mr[2]).c_str());
@@ -436,30 +440,43 @@ void CMassRenameDialog::ApplyStandardTarget(const std::wstring &strTarget, const
 
 void CMassRenameDialog::OnPatternChange()
 {
-	if (m_iPatternType==MRD_STANDARD)
+	// If only some items are selected, only rename those ones. Otherwise rename all items.
+	bool bRenameAll=true;
+	int nSelected=ListView_GetSelectedCount(m_hListView);
+  int nItems=ListView_GetItemCount(m_hListView);
+	if (nSelected && nSelected!=nItems)
+		bRenameAll=false;
+
+  if (m_iPatternType==MRD_STANDARD)
 	{
-		TCHAR szStandardTarget[MAX_PATH];
+    TCHAR szStandardTarget[MAX_PATH];
 		m_ACBStandard.GetEditText(szStandardTarget,SIZEOF_ARRAY(szStandardTarget));
-		int iItem=0;
-		for each (auto strFilename in m_FullFilenameList)
-		{
+
+    int iCounter=0;
+    for (int iItem=0; iItem<nItems; ++iItem)
+    {
 			TCHAR szFilename[MAX_PATH];
-			StringCchCopy(szFilename,SIZEOF_ARRAY(szFilename),strFilename.c_str());
+      ListView_GetItemText(m_hListView,iItem,0,szFilename,SIZEOF_ARRAY(szFilename));
 			PathStripPath(szFilename);
-			
-			std::wstring strNewFilename;
-			ApplyStandardTarget(szStandardTarget,szFilename,iItem,strNewFilename);
-			TCHAR szNewFilename[MAX_PATH];
-			StringCchCopy(szNewFilename,SIZEOF_ARRAY(szNewFilename),strNewFilename.c_str());
-			
+
+		  TCHAR szNewFilename[MAX_PATH];
+      if (bRenameAll || NListView::IsItemSelected(m_hListView,iItem))
+      {    
+  		  std::wstring strNewFilename;
+			  ApplyStandardTarget(szStandardTarget,szFilename,iCounter,strNewFilename);
+			  StringCchCopy(szNewFilename,SIZEOF_ARRAY(szNewFilename),strNewFilename.c_str());
+        ++iCounter;
+      }
+      else
+			  StringCchCopy(szNewFilename,SIZEOF_ARRAY(szNewFilename),szFilename);
+
 			LVITEM lvItem;
 			lvItem.mask=LVIF_TEXT;
 			lvItem.iItem=iItem;
 			lvItem.iSubItem=1;
 			lvItem.pszText=szNewFilename;
 			ListView_SetItem(m_hListView,&lvItem);
-			iItem++;
-		}
+    }
 	}
 	else
 	{
@@ -474,20 +491,26 @@ void CMassRenameDialog::OnPatternChange()
 			WideCharToMultiByte(CP_ACP,0,szRegexReplace,-1,szAnsiRegexReplace,SIZEOF_ARRAY(szAnsiRegexReplace),NULL,NULL);
 			
 			boost::regex rxMatch(szAnsiRegexMatch);
-			int iItem=0;
-			for each (auto strFilename in m_FullFilenameList)
+      int iCounter=0;
+      for (int iItem=0; iItem<nItems; ++iItem)
 			{
-				TCHAR szFilename[MAX_PATH];
-				StringCchCopy(szFilename,SIZEOF_ARRAY(szFilename),strFilename.c_str());
-				PathStripPath(szFilename);
-			
-				// Regex match is done on ANSI string
-				CHAR szAnsiFilename[MAX_PATH];
-				WideCharToMultiByte(CP_ACP,0,szFilename,-1,szAnsiFilename,SIZEOF_ARRAY(szAnsiFilename),NULL,NULL);
-				std::string strAnsiFilename(szAnsiFilename);
-				std::string strAnsiNewFilename=boost::regex_replace(strAnsiFilename,rxMatch,szAnsiRegexReplace,boost::format_sed);
-				TCHAR szNewFilename[MAX_PATH];
-				MultiByteToWideChar(CP_ACP,0,strAnsiNewFilename.c_str(),(int)strAnsiNewFilename.length()+1,szNewFilename,SIZEOF_ARRAY(szNewFilename));
+			  TCHAR szFilename[MAX_PATH];
+        ListView_GetItemText(m_hListView,iItem,0,szFilename,SIZEOF_ARRAY(szFilename));
+			  PathStripPath(szFilename);
+				
+			  TCHAR szNewFilename[MAX_PATH];
+        if (bRenameAll || NListView::IsItemSelected(m_hListView,iItem))
+        {    
+				  // Regex match is done on ANSI string
+				  CHAR szAnsiFilename[MAX_PATH];
+				  WideCharToMultiByte(CP_ACP,0,szFilename,-1,szAnsiFilename,SIZEOF_ARRAY(szAnsiFilename),NULL,NULL);
+				  std::string strAnsiFilename(szAnsiFilename);
+				  std::string strAnsiNewFilename=boost::regex_replace(strAnsiFilename,rxMatch,szAnsiRegexReplace,boost::format_sed);
+				  MultiByteToWideChar(CP_ACP,0,strAnsiNewFilename.c_str(),(int)strAnsiNewFilename.length()+1,szNewFilename,SIZEOF_ARRAY(szNewFilename));
+          ++iCounter;
+        }
+        else
+			    StringCchCopy(szNewFilename,SIZEOF_ARRAY(szNewFilename),szFilename);
 			
 				LVITEM lvItem;
 				lvItem.mask=LVIF_TEXT;
@@ -495,7 +518,6 @@ void CMassRenameDialog::OnPatternChange()
 				lvItem.iSubItem=1;
 				lvItem.pszText=szNewFilename;
 				ListView_SetItem(m_hListView,&lvItem);
-				iItem++;
 			}
 		}
 		catch (...)
