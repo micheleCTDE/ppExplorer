@@ -3,7 +3,7 @@
 
 #include <list>
 
-// Disable the '#pragma deprecated' warnings
+// Disable the '#pragma deprecated' warning
 #pragma warning( disable : 4800 )
 
 // Major version numbers for various versions of Windows

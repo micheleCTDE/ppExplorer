@@ -336,11 +336,9 @@ void CMassRenameDialog::OnApply()
 	else
 	{
 		m_ACBMatch.GetEditText(szPattern,SIZEOF_ARRAY(szPattern));
-		PathRemoveBlanks(szPattern);
 		m_ACBMatch.AddItem(szPattern,0,true);  
 
 		m_ACBReplace.GetEditText(szPattern,SIZEOF_ARRAY(szPattern));
-		PathRemoveBlanks(szPattern);
 		m_ACBReplace.AddItem(szPattern,0,true);  
 	}
 
