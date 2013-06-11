@@ -64,7 +64,7 @@ int CDirectoryMonitor::WatchDirectory(HANDLE hDirectory,TCHAR *Directory,UINT Wa
 	pDirInfo.m_bWatchSubTree=bWatchSubTree;
 	pDirInfo.m_bMarkedForDeletion=FALSE;
 
-	/* This suppresses crtical error message boxes, such as the one that mey arise from CreateFile() when opening attempting to
+	/* This suppresses critical error message boxes, such as the one that mey arise from CreateFile() when opening attempting to
 	open a floppy drive that doesn't have a floppy disk (also CD/DVD drives etc). */
 	SetErrorMode(SEM_FAILCRITICALERRORS);
 	StringCchCopy(pDirInfo.m_DirPath,MAX_PATH,Directory);
@@ -98,7 +98,7 @@ void CDirectoryMonitor::WatchDirectoryInternal(ULONG_PTR dwParam)
 	}
 	pDirInfo->m_FileNotifyBuffer=(FILE_NOTIFY_INFORMATION *)malloc(PRIMARY_BUFFER_SIZE);
 	pDirInfo->m_bDirMonitored=ReadDirectoryChangesW(pDirInfo->m_hDirectory,	pDirInfo->m_FileNotifyBuffer,PRIMARY_BUFFER_SIZE,
-																					pDirInfo->m_bWatchSubTree,pDirInfo->m_WatchFlags,NULL,&pDirInfo->m_Async,CompletionRoutine);
+																pDirInfo->m_bWatchSubTree,pDirInfo->m_WatchFlags,NULL,&pDirInfo->m_Async,CompletionRoutine);
 	if (!pDirInfo->m_bDirMonitored)
 	{
 		free(pDirInfo->m_FileNotifyBuffer);

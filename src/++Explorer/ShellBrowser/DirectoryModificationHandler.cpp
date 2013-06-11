@@ -112,7 +112,12 @@ void CShellBrowser::OnFileActionAdded(TCHAR *szFileName)
 {
 	bool bFileAdded=false;
 	TCHAR FullFileName[MAX_PATH];
-	StringCchPrintf(FullFileName,SIZEOF_ARRAY(FullFileName),_T("%s\\%s"),m_CurDir,szFileName);
+  int iLenCurDir=lstrlen(m_CurDir);
+  if (iLenCurDir>0 && m_CurDir[iLenCurDir-1]==_T('\\'))
+  	StringCchPrintf(FullFileName,SIZEOF_ARRAY(FullFileName),_T("%s%s"),m_CurDir,szFileName);
+  else
+  	StringCchPrintf(FullFileName,SIZEOF_ARRAY(FullFileName),_T("%s\\%s"),m_CurDir,szFileName);
+
 	LPITEMIDLIST pidlFull;
 	if (SUCCEEDED(GetIdlFromParsingName(FullFileName,&pidlFull)))
 	{
