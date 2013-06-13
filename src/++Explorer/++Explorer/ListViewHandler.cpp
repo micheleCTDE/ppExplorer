@@ -763,21 +763,31 @@ void Explorerplusplus::OnListViewFileRename(void)
 		if (iSelected!=-1)
 			ListView_EditLabel(m_hActiveListView,iSelected);
 	}
-	else if (nSelected>1)
+	else 
 	{ // Mass rename
-		std::list<std::wstring>	FullFilenameList;
-		TCHAR szFullFilename[MAX_PATH];
-		int iIndex=-1;
-		for (int i=0; i<nSelected; i++)
+		CMassRenameDialog &mrd=CMassRenameDialog::GetClassInstance();
+		if (mrd.m_hDlg)
 		{
-			iIndex=ListView_GetNextItem(m_hActiveListView,iIndex,LVNI_SELECTED);
-			if (iIndex!=-1)
-			{
-				m_pActiveShellBrowser->QueryFullItemName(iIndex,szFullFilename);
-				FullFilenameList.push_back(szFullFilename);
-			}
+			ShowWindow(mrd.m_hDlg,SW_SHOW);
+			SetFocus(mrd.m_hDlg);
 		}
-		CMassRenameDialog::GetClassInstance(g_hLanguageModule,IDD_MASSRENAME,m_hContainer,FullFilenameList,&m_FileActionHandler).ShowModalDialog();
+    else if (nSelected>1)
+    {
+		  std::list<std::wstring>	FullFilenameList;
+		  TCHAR szFullFilename[MAX_PATH];
+		  int iIndex=-1;
+		  for (int i=0; i<nSelected; i++)
+		  {
+			  iIndex=ListView_GetNextItem(m_hActiveListView,iIndex,LVNI_SELECTED);
+			  if (iIndex!=-1)
+			  {
+				  m_pActiveShellBrowser->QueryFullItemName(iIndex,szFullFilename);
+				  FullFilenameList.push_back(szFullFilename);
+			  }
+		  }
+		  CMassRenameDialog::GetClassInstance(g_hLanguageModule, IDD_MASSRENAME, m_hContainer, FullFilenameList,
+                                          &m_FileActionHandler).ShowModelessDialog();
+    }
 	}
 }
 

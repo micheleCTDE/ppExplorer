@@ -574,10 +574,10 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		break;
 
 		case IDM_TOOLS_SEARCH:
-		{
+    {
 			TCHAR szCurrentDirectory[MAX_PATH];
 			m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(szCurrentDirectory),szCurrentDirectory);
-			CSearchDialog& sd=CSearchDialog::GetClassInstance();
+			CSearchDialog &sd=CSearchDialog::GetClassInstance();
 			sd.SetSearchDirectory(szCurrentDirectory);
 			if (sd.m_hDlg)
 			{

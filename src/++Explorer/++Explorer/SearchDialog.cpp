@@ -64,7 +64,7 @@ CSearchDialog& CSearchDialog::GetClassInstance()
 
 CSearchDialog& CSearchDialog::GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,Explorerplusplus *pexpp)
 {
-	CSearchDialog& sd=CSearchDialog::GetClassInstance();
+	CSearchDialog &sd=CSearchDialog::GetClassInstance();
 	sd.InitDialogParameters(hInstance,iResource,hParent,true);
 	sd.m_pexpp=pexpp;
 	sd.m_bSearching=FALSE;
@@ -142,6 +142,7 @@ BOOL CSearchDialog::OnInitDialog()
 	HIMAGELIST himl=ImageList_Create(16,16,ILC_COLOR32|ILC_MASK,0,48);
 	HBITMAP hBitmap=LoadBitmap(GetModuleHandle(0),MAKEINTRESOURCE(IDB_SHELLIMAGES));
 	ImageList_Add(himl,hBitmap,NULL);
+
 	m_hDirectoryIcon =ImageList_GetIcon(himl,SHELLIMAGES_NEWTAB,ILD_NORMAL);
 	m_hDialogIcon    =ImageList_GetIcon(himl,SHELLIMAGES_SEARCH,ILD_NORMAL);
 	m_hDelHistoryIcon=ImageList_GetIcon(himl,SHELLIMAGES_DELETE,ILD_NORMAL);
@@ -889,11 +890,12 @@ BOOL CSearchDialog::OnDestroy()
 
 	m_ACBFilename.CancelGUIParameters();
 	m_ACBDirectory.CancelGUIParameters();
-	m_bShowingModelessDialog=FALSE;
 
 	DestroyIcon(m_hDialogIcon);
 	DestroyIcon(m_hDirectoryIcon);
 	DestroyIcon(m_hDelHistoryIcon);
+
+  m_bShowingModelessDialog=FALSE;
 	return 0;
 }
 

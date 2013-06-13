@@ -39,7 +39,7 @@ CMassRenameDialog& CMassRenameDialog::GetClassInstance()
 CMassRenameDialog& CMassRenameDialog::GetClassInstance(HINSTANCE hInstance,int iResource,HWND hParent,
 																						std::list<std::wstring> FullFilenameList,CFileActionHandler *pFileActionHandler)
 {
-	CMassRenameDialog& mrd=CMassRenameDialog::GetClassInstance();
+	CMassRenameDialog &mrd=CMassRenameDialog::GetClassInstance();
 	mrd.InitDialogParameters(hInstance,iResource,hParent,true);
 	mrd.m_FullFilenameList=FullFilenameList;
 	mrd.m_pFileActionHandler=pFileActionHandler;
@@ -75,7 +75,6 @@ BOOL CMassRenameDialog::OnInitDialog()
 	SendMessage(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_STANDARD),BM_SETIMAGE,IMAGE_ICON,(LPARAM)(m_hDelHistoryIcon));
 	SendMessage(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_MATCH),BM_SETIMAGE,IMAGE_ICON,(LPARAM)(m_hDelHistoryIcon));
 	SendMessage(GetDlgItem(m_hDlg,IDC_MRD_CLEAR_REPLACE),BM_SETIMAGE,IMAGE_ICON,(LPARAM)(m_hDelHistoryIcon));
-
 	DeleteObject(hBitmap);
 	ImageList_Destroy(himl);
 
@@ -152,6 +151,7 @@ BOOL CMassRenameDialog::OnInitDialog()
 	AddResizableControl(CResizableControl(IDC_MRD_REGEX_REPLACE,RBIT_RESIZE|RBIT_RX));
 	AddResizableControl(CResizableControl(IDC_MRD_CLEAR_REPLACE,RBIT_MOVE|RBIT_MX));
 	AddResizableControl(CResizableControl(IDC_MASSRENAME_FILELISTVIEW,RBIT_RESIZE|RBIT_RX|RBIT_RY));
+	AddResizableControl(CResizableControl(IDC_BUTTON_HIDE,RBIT_MOVE|RBIT_MY));
 	AddResizableControl(CResizableControl(IDC_MRD_BUTTON_APPLY,RBIT_MOVE|RBIT_MX|RBIT_MY));
 	AddResizableControl(CResizableControl(IDOK,RBIT_MOVE|RBIT_MX|RBIT_MY));
 	AddResizableControl(CResizableControl(IDCANCEL,RBIT_MOVE|RBIT_MX|RBIT_MY));
@@ -246,6 +246,10 @@ BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 				OnPatternChange();
 			break;
 
+		  case IDC_BUTTON_HIDE:
+			  ShowWindow(m_hDlg,SW_HIDE);
+		  break;
+
 			case IDC_MRD_BUTTON_APPLY:
 				OnApply();
 				OnPatternChange();
@@ -257,7 +261,7 @@ BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 			break;
 
 			case IDCANCEL:
-				EndDialog(m_hDlg,0);
+  			DestroyWindow(m_hDlg);
 			break;
 		}
 	}
@@ -269,9 +273,12 @@ BOOL CMassRenameDialog::OnDestroy()
 	m_ACBStandard.CancelGUIParameters();
 	m_ACBMatch.CancelGUIParameters();
 	m_ACBReplace.CancelGUIParameters();
+
 	DestroyIcon(m_hDelHistoryIcon);
 	DestroyIcon(m_hDialogIcon);
-	return 0;
+
+  m_bShowingModelessDialog=FALSE;
+  return 0;
 }
 
 BOOL CMassRenameDialog::OnNotify(NMHDR *pnmhdr)

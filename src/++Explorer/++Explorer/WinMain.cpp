@@ -4,6 +4,7 @@
 #include "../Helper/ShellHelper.h"
 #include "../Helper/Macros.h"
 #include <atlconv.h>
+#include "MassRenameDialog.h"
 #include "SearchDialog.h"
 
 typedef BOOL (WINAPI *MINIDUMPWRITEDUMP)(HANDLE hProcee,DWORD ProcessId,HANDLE hFile,MINIDUMP_TYPE DumpType,
@@ -15,7 +16,7 @@ extern LRESULT CALLBACK WndProcStub(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lPar
 
 DWORD dwControlClasses=ICC_BAR_CLASSES|ICC_COOL_CLASSES|ICC_LISTVIEW_CLASSES|ICC_USEREX_CLASSES|ICC_STANDARD_CLASSES|ICC_LINK_CLASS;
 
-/* Search and options dialogs. */
+// Search and options dialogs
 HWND g_hwndOptions;
 
 HINSTANCE g_hLanguageModule;
@@ -69,19 +70,14 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 		}
 	}
 
-	/* Initialize OLE, as well as the various window classes that
-	will be needed (listview, TreeView, comboboxex, etc.). */
-	INITCOMMONCONTROLSEX	ccEx;
+	// Initialize OLE, as well as the various window classes that	will be needed (listview, TreeView, comboboxex, etc.)
+	INITCOMMONCONTROLSEX ccEx;
 	ccEx.dwSize=sizeof(INITCOMMONCONTROLSEX);
 	ccEx.dwICC=dwControlClasses;
 	InitCommonControlsEx(&ccEx);
 	OleInitialize(NULL);
 
 	HANDLE hMutex=CreateMutex(NULL,TRUE,_T("++Explorer"));
-
-	/* This dll is needed to create a richedit control. */
-	HMODULE	hRichEditLib;
-	hRichEditLib=LoadLibrary(_T("Riched20.dll"));
 
 	// Registers the main window class.
 	WNDCLASSEX wcex;
@@ -100,7 +96,6 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 	if (!RegisterClassEx(&wcex))
 	{
 		MessageBox(NULL,_T("Could not register class"),PPE_PROGRAM_NAME,MB_OK|MB_ICONERROR);
-		FreeLibrary(hRichEditLib);
 		OleUninitialize();
 		return 0;
 	}
@@ -113,7 +108,6 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 	if (!hwnd)
 	{
 		MessageBox(NULL,_T("Could not create main window."),PPE_PROGRAM_NAME,MB_OK|MB_ICONERROR);
-		FreeLibrary(hRichEditLib);
 		OleUninitialize();
 		return 0;
 	}
@@ -141,16 +135,17 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 
 	HACCEL hAccl=LoadAccelerators(hInstance,MAKEINTRESOURCE(IDR_MAINACCELERATORS));
 	MSG	msg;
+	CSearchDialog &sd=CSearchDialog::GetClassInstance();
+	CMassRenameDialog &mrd=CMassRenameDialog::GetClassInstance();
 	while (GetMessage(&msg,NULL,0,0)>0)
 	{
-		CSearchDialog& sd=CSearchDialog::GetClassInstance();
-		if (!(sd.m_hDlg && IsDialogMessage(sd.m_hDlg,&msg)) && !PropSheet_IsDialogMessage(g_hwndOptions,&msg))
+		if (!(g_hwndOptions && IsDialogMessage(g_hwndOptions,&msg)) && 
+        !(sd.m_hDlg     && IsDialogMessage(sd.m_hDlg,&msg)) && 
+		    !(mrd.m_hDlg    && IsDialogMessage(mrd.m_hDlg,&msg)) &&
+        !TranslateAccelerator(hwnd,hAccl,&msg) )
 		{
-			if (!TranslateAccelerator(hwnd,hAccl,&msg))
-			{
-				TranslateMessage(&msg);
-				DispatchMessage(&msg);
-			}
+			TranslateMessage(&msg);
+			DispatchMessage(&msg);
 		}
 		if (!PropSheet_GetCurrentPageHwnd(g_hwndOptions))
 		{
@@ -159,7 +154,6 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 		}
 	}
 
-	FreeLibrary(hRichEditLib);
 	OleUninitialize();
 	if (hMutex)
 		CloseHandle(hMutex);
