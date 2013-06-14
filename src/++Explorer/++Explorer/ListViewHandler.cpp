@@ -756,37 +756,56 @@ void Explorerplusplus::OnListViewFileRename(void)
 	if (m_pActiveShellBrowser->m_bVirtualFolder)
 		return;
 
-	int nSelected=ListView_GetSelectedCount(m_hActiveListView);
-	if (nSelected==1)
-	{
-		int iSelected=ListView_GetNextItem(m_hActiveListView,-1,LVNI_SELECTED|LVNI_FOCUSED);
-		if (iSelected!=-1)
-			ListView_EditLabel(m_hActiveListView,iSelected);
-	}
-	else 
-	{ // Mass rename
-		CMassRenameDialog &mrd=CMassRenameDialog::GetClassInstance();
-		if (mrd.m_hDlg)
-		{
-			ShowWindow(mrd.m_hDlg,SW_SHOW);
-			SetFocus(mrd.m_hDlg);
-		}
-    else if (nSelected>1)
-    {
-		  std::list<std::wstring>	FullFilenameList;
-		  TCHAR szFullFilename[MAX_PATH];
-		  int iIndex=-1;
-		  for (int i=0; i<nSelected; i++)
+  int nItems=ListView_GetItemCount(m_hActiveListView);
+  if (!nItems)
+    return;
+  else if (nItems==1)
+  {
+    NListView::SelectItem(m_hActiveListView,0,true);
+    ListView_EditLabel(m_hActiveListView,0);
+  }
+  else 
+  { // 2 or more items
+  	int nSelected=ListView_GetSelectedCount(m_hActiveListView);
+    if (nSelected==1)
+	  {
+		  int iSelected=ListView_GetNextItem(m_hActiveListView,-1,LVNI_SELECTED|LVNI_FOCUSED);
+		  if (iSelected!=-1)
+			  ListView_EditLabel(m_hActiveListView,iSelected);
+	  }
+	  else 
+	  { // Mass rename
+		  CMassRenameDialog &mrd=CMassRenameDialog::GetClassInstance();
+		  if (mrd.m_hDlg)
 		  {
-			  iIndex=ListView_GetNextItem(m_hActiveListView,iIndex,LVNI_SELECTED);
-			  if (iIndex!=-1)
-			  {
-				  m_pActiveShellBrowser->QueryFullItemName(iIndex,szFullFilename);
-				  FullFilenameList.push_back(szFullFilename);
-			  }
+			  ShowWindow(mrd.m_hDlg,SW_SHOW);
+			  SetFocus(mrd.m_hDlg);
 		  }
-		  CMassRenameDialog::GetClassInstance(g_hLanguageModule, IDD_MASSRENAME, m_hContainer, FullFilenameList,
-                                          &m_FileActionHandler).ShowModelessDialog();
+      else
+      {
+        int nToGetItems=nSelected;
+        UINT uToGetflags=LVNI_SELECTED;
+        if (!nSelected)
+        {
+          nToGetItems=nItems;
+          uToGetflags=LVNI_ALL;
+        }
+
+		    std::list<std::wstring>	FullFilenameList;
+		    TCHAR szFullFilename[MAX_PATH];
+		    int iIndex=-1;
+		    for (int i=0; i<nToGetItems; ++i)
+		    {
+			    iIndex=ListView_GetNextItem(m_hActiveListView, iIndex, uToGetflags);
+			    if (iIndex!=-1)
+			    {
+				    m_pActiveShellBrowser->QueryFullItemName(iIndex,szFullFilename);
+				    FullFilenameList.push_back(szFullFilename);
+			    }
+		    }
+		    CMassRenameDialog::GetClassInstance(g_hLanguageModule, IDD_MASSRENAME, m_hContainer, FullFilenameList,
+                                            &m_FileActionHandler).ShowModelessDialog();
+      }
     }
 	}
 }
