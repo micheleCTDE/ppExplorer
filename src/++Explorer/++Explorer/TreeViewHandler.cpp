@@ -34,12 +34,12 @@ LRESULT CALLBACK Explorerplusplus::TreeViewSubclass(HWND hwnd,UINT uMsg,WPARAM w
 			{
 				LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(tvht.hItem);
 				if (CtrlIsPressed())
-					BrowseFolder(pidl,SBSP_ABSOLUTE,true,false);
-				else
 				{
 					BrowseFolder(pidl,SBSP_ABSOLUTE);
 					m_pMyTreeView->ToggleNode(tvht.hItem);
 				}
+				else
+					BrowseFolder(pidl,SBSP_ABSOLUTE,true,false);
 				CoTaskMemFree(pidl);
 			}
 			else
