@@ -257,7 +257,7 @@ BOOL CMassRenameDialog::OnCommand(WPARAM wParam,LPARAM lParam)
 
 			case IDOK:
 				OnApply();
-				EndDialog(m_hDlg,1);
+  			DestroyWindow(m_hDlg);
 			break;
 
 			case IDCANCEL:
