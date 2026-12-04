@@ -19,7 +19,6 @@ ppExplorer is a tabbed file manager for Windows, written in C++ against the Win3
 - Windows XP or later
 - Visual Studio 2012 build tools (platform toolset `v110`)
 - The Windows SDK
-- [Boost](https://www.boost.org/), with the `BOOST` environment variable pointing at its root directory
 
 ## Repository layout
 

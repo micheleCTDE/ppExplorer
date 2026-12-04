@@ -2,7 +2,7 @@
 #define BOOKMARK_INCLUDED
 
 #include <list>
-#include <boost/variant.hpp>
+#include <memory>
 
 #define BOOKMARK_TYPE_FOLDER	0
 #define BOOKMARK_TYPE_BOOKMARK	1
@@ -58,10 +58,19 @@ private:
 	void	ExportBookmarkInternal(BookmarkInternal_t *pbi,Bookmark_t *pBookmark);
 };
 
+/* Common base for the items stored in a bookmark folder. */
+class BookmarkItem
+{
+public:
+	virtual ~BookmarkItem() {}
+};
+
 class Bookmark;
 class BookmarkFolder;
 
-class BookmarkFolder
+typedef std::list<std::shared_ptr<BookmarkItem>> BookmarkItemList;
+
+class BookmarkFolder : public BookmarkItem
 {
 public:
 
@@ -76,10 +85,10 @@ public:
 	void			SetName(const std::wstring &strName);
 	void			SetDescription(const std::wstring &strDescription);
 
-	std::list<boost::variant<BookmarkFolder,Bookmark>>::iterator	begin();
-	std::list<boost::variant<BookmarkFolder,Bookmark>>::iterator	end();
+	BookmarkItemList::iterator	begin();
+	BookmarkItemList::iterator	end();
 
-	void			InsertBookmark(const Bookmark &bm,UINT uPosition);
+	void			InsertBookmark(std::shared_ptr<BookmarkItem> pItem,UINT uPosition);
 	void			InsertBookmarkFolder();
 
 	void			RemoveBookmark();
@@ -102,10 +111,10 @@ private:
 	the ordering within this list defines the ordering
 	between child items (i.e. there is no explicit
 	ordering). */
-	std::list<boost::variant<BookmarkFolder,Bookmark>>	m_ChildList;
+	BookmarkItemList	m_ChildList;
 };
 
-class Bookmark
+class Bookmark : public BookmarkItem
 {
 public:
 

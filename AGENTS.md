@@ -21,7 +21,7 @@ Dependencies run in one direction. `++Explorer` depends on `ShellBrowser` and `M
 
 ## Build
 
-- Requirements: Visual Studio 2012 build tools (platform toolset `v110`; the `.sln` is in VS 2010 format), the Windows SDK, and Boost. The projects read `$(BOOST)` for include paths and `$(BOOST)\stage\lib` for library paths, so set `BOOST` to the Boost root directory.
+- Requirements: Visual Studio 2012 build tools (platform toolset `v110`; the `.sln` is in VS 2010 format) and the Windows SDK. The code does not use Boost. The project files still reference `$(BOOST)`, which is no longer needed and can be removed in a follow-up.
 - Configurations: `Debug|Win32`, `Debug|x64`, `Release|Win32`, `Release|x64`.
 - Build from a developer prompt, for example: `msbuild "src\++Explorer\++Explorer__trunk__.sln" /p:Configuration=Release /p:Platform=x64`. This command has not been run against this repository.
 - Every `++Explorer` configuration runs a pre-build step: `GenerateVersion.ps1` writes `Version.h` from `Version.h.tmpl`. The version string is derived from git (commit count and short hash), so git must be on `PATH`. `Version.h` is generated and is not in the repository. Edit `Version.h.tmpl` or `GenerateVersion.ps1`, never `Version.h`.
@@ -61,7 +61,7 @@ Match the style of the file you are editing. These are the dominant patterns:
 - The active tab is tracked by `m_iCurrTabId`, `m_pActiveShellBrowser`, and `m_hActiveListView`.
 - Directory changes are watched by `CDirectoryMonitor`, which uses `ReadDirectoryChangesW`. Callbacks reach `Explorerplusplus::DirectoryAlteredCallback` and the per-browser handlers. Closing a tab stops its monitor.
 - Icons, columns, folder sizes, and thumbnails are filled in by worker threads, which deliver results through APCs (`FindThumbnailAPC`, `SetAllColumnDataAPC`).
-- Two bookmark models coexist in `Helper/Bookmark.h`: the older `CBookmark` with `Bookmark_t`, and the `BookmarkFolder`/`Bookmark` classes built on `boost::variant`. Check which one the code you are changing uses.
+- Two bookmark models coexist in `Helper/Bookmark.h`: the older `CBookmark` with `Bookmark_t`, which the application uses, and the `BookmarkFolder`/`Bookmark` classes, which derive from `BookmarkItem` and are not referenced outside `Bookmark.cpp`. Check which one the code you are changing uses.
 
 ## Known issues and gotchas
 

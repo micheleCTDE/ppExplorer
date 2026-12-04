@@ -2,7 +2,6 @@
 #include <iomanip>
 #include <list>
 #include <regex>
-#include <boost/regex.hpp>
 #include "../Helper/Helper.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
@@ -458,6 +457,60 @@ void CMassRenameDialog::ApplyStandardTarget(const std::wstring &strTarget, const
 		strOutput.replace(iPos,2,pExt);
 }
 
+/* Replaces every match of rx in input. The replacement uses sed-style syntax:
+\n inserts capture group n, & inserts the whole match, and \& or \\ insert a
+literal character. This keeps the replacement syntax the regex mode has always
+used, which std::regex_replace would otherwise interpret differently. */
+static std::string SedStyleRegexReplace(const std::string &input,const std::regex &rx,const std::string &format)
+{
+	std::string result;
+	std::string::const_iterator last=input.begin();
+
+	std::sregex_iterator itr(input.begin(),input.end(),rx);
+	std::sregex_iterator itrEnd;
+
+	for (; itr!=itrEnd; ++itr)
+	{
+		const std::smatch &match=*itr;
+		result.append(last,match[0].first);
+
+		for (size_t i=0; i<format.length(); i++)
+		{
+			char ch=format[i];
+
+			if (ch=='&')
+			{
+				result.append(match[0].first,match[0].second);
+			}
+			else if (ch=='\\' && i+1<format.length())
+			{
+				char next=format[++i];
+
+				if (next>='0' && next<='9')
+				{
+					size_t group=next-'0';
+
+					if (group<match.size())
+						result.append(match[group].first,match[group].second);
+				}
+				else
+				{
+					result.push_back(next);
+				}
+			}
+			else
+			{
+				result.push_back(ch);
+			}
+		}
+
+		last=match[0].second;
+	}
+
+	result.append(last,input.end());
+	return result;
+}
+
 void CMassRenameDialog::OnPatternChange()
 {
 	// If only some items are selected, only rename those ones. Otherwise rename all items.
@@ -510,7 +563,7 @@ void CMassRenameDialog::OnPatternChange()
 			WideCharToMultiByte(CP_ACP,0,szRegexMatch,-1,szAnsiRegexMatch,SIZEOF_ARRAY(szAnsiRegexMatch),NULL,NULL);
 			WideCharToMultiByte(CP_ACP,0,szRegexReplace,-1,szAnsiRegexReplace,SIZEOF_ARRAY(szAnsiRegexReplace),NULL,NULL);
 			
-			boost::regex rxMatch(szAnsiRegexMatch);
+			std::regex rxMatch(szAnsiRegexMatch);
       int iCounter=0;
       for (int iItem=0; iItem<nItems; ++iItem)
 			{
@@ -525,7 +578,7 @@ void CMassRenameDialog::OnPatternChange()
 				  CHAR szAnsiFilename[MAX_PATH];
 				  WideCharToMultiByte(CP_ACP,0,szFilename,-1,szAnsiFilename,SIZEOF_ARRAY(szAnsiFilename),NULL,NULL);
 				  std::string strAnsiFilename(szAnsiFilename);
-				  std::string strAnsiNewFilename=boost::regex_replace(strAnsiFilename,rxMatch,szAnsiRegexReplace,boost::format_sed);
+				  std::string strAnsiNewFilename=SedStyleRegexReplace(strAnsiFilename,rxMatch,szAnsiRegexReplace);
 				  MultiByteToWideChar(CP_ACP,0,strAnsiNewFilename.c_str(),(int)strAnsiNewFilename.length()+1,szNewFilename,SIZEOF_ARRAY(szNewFilename));
           ++iCounter;
         }

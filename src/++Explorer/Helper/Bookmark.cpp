@@ -346,17 +346,17 @@ UINT BookmarkFolder::GetID()
 	return m_ID;
 }
 
-void BookmarkFolder::InsertBookmark(const Bookmark &bm,UINT uPosition)
+void BookmarkFolder::InsertBookmark(std::shared_ptr<BookmarkItem> pItem,UINT uPosition)
 {
-	m_ChildList.push_back(bm);
+	m_ChildList.push_back(pItem);
 }
 
-std::list<boost::variant<BookmarkFolder,Bookmark>>::iterator BookmarkFolder::begin()
+BookmarkItemList::iterator BookmarkFolder::begin()
 {
 	return m_ChildList.begin();
 }
 
-std::list<boost::variant<BookmarkFolder,Bookmark>>::iterator BookmarkFolder::end()
+BookmarkItemList::iterator BookmarkFolder::end()
 {
 	return m_ChildList.end();
 }
