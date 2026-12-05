@@ -16,8 +16,8 @@ ppExplorer is a tabbed file manager for Windows, written in C++ against the Win3
 
 ## Requirements
 
-- Windows XP or later
-- Visual Studio 2012 build tools (platform toolset `v110`)
+- Windows 10 or later
+- Visual Studio 2026 with the MSVC v145 build tools (x86 and x64) and a Windows 10 or 11 SDK
 - The Windows SDK
 
 ## Repository layout

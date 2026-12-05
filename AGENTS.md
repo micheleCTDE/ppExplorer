@@ -21,9 +21,9 @@ Dependencies run in one direction. `++Explorer` depends on `ShellBrowser` and `M
 
 ## Build
 
-- Requirements: Visual Studio 2012 build tools (platform toolset `v110`; the `.sln` is in VS 2010 format) and the Windows SDK. The code does not use Boost. The project files still reference `$(BOOST)`, which is no longer needed and can be removed in a follow-up.
+- Requirements: Visual Studio 2026 with the MSVC v145 build tools (x86 and x64, platform toolset `v145`) and a Windows 10 or 11 SDK. The code does not use Boost, and the project files do not reference `$(BOOST)`.
 - Configurations: `Debug|Win32`, `Debug|x64`, `Release|Win32`, `Release|x64`.
-- Build from a developer prompt, for example: `msbuild "src\++Explorer\++Explorer__trunk__.sln" /p:Configuration=Release /p:Platform=x64`. This command has not been run against this repository.
+- Build from a developer prompt, for example: `msbuild "src\++Explorer\++Explorer__trunk__.sln" /p:Configuration=Release /p:Platform=x64`.
 - Every `++Explorer` configuration runs a pre-build step: `GenerateVersion.ps1` writes `Version.h` from `Version.h.tmpl`. The version string is derived from git (commit count and short hash), so git must be on `PATH`. `Version.h` is generated and is not in the repository. Edit `Version.h.tmpl` or `GenerateVersion.ps1`, never `Version.h`.
 - Release builds set `TreatWarningAsError=true` at warning level 4, and they use whole-program optimization. New code must compile without warnings.
 - Win32 builds target `MachineX86`. x64 builds define `WIN64`.
@@ -67,8 +67,8 @@ Match the style of the file you are editing. These are the dominant patterns:
 
 - Single-instance is not enforced. `WinMain` creates a named mutex called `++Explorer`, but it never checks whether the mutex already existed.
 - Several `MICHELE` comments mark unfinished work. For example, `ToolbarStatus_t` in `++Explorer.h` is an empty struct with a note saying it still needs toolbar information and flags.
-- `WinMain` checks for Windows XP or later at startup. Newer APIs need runtime checks.
-- There is no `.gitignore`. Build output (`Debug\`, `Release\`, `x64\`, `*.obj`, `*.pdb`) will appear as untracked files, so do not commit it.
+- The app targets Windows 10 or later (`WINVER` and `_WIN32_WINNT` are `0x0A00`). APIs newer than Windows 10 still need runtime checks.
+- `.gitignore` excludes build output and the generated `Version.h`. Do not commit build output.
 - This clone sets `core.symlinks=false` and `core.filemode=false`. Do not rely on symlinks in the repository, because they will not work on Windows.
 
 ## Git
