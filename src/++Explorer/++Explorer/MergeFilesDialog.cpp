@@ -64,7 +64,7 @@ BOOL CMergeFilesDialog::OnInitDialog()
 	rxPattern.assign(_T(".*[\\.]?part[0-9]+"),std::regex_constants::icase);
 	for each (auto strFullFilename in m_FullFilenameList)
 	{
-		if (!std::tr1::regex_match(strFullFilename,rxPattern))
+		if (!std::regex_match(strFullFilename,rxPattern))
 		{
 			bAllMatchPattern=false;
 			break;
@@ -77,7 +77,7 @@ BOOL CMergeFilesDialog::OnInitDialog()
 		// Since the filenames all match the pattern, construct the output filename from the first files name
 		m_FullFilenameList.sort(CompareFilenames);
 		rxPattern.assign(_T("[\\.]?part[0-9]+"),std::regex_constants::icase);
-		strOutputFilename=std::tr1::regex_replace(m_FullFilenameList.front(),rxPattern,std::wstring(EMPTY_STRING));
+		strOutputFilename=std::regex_replace(m_FullFilenameList.front(),rxPattern,std::wstring(EMPTY_STRING));
 	}
 	else
 		strOutputFilename=_T("output_file");

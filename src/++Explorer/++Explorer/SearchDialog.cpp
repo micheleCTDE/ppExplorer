@@ -1125,7 +1125,7 @@ void CSearch::SearchDirectory(const TCHAR *szDirectory)
 					bool bMatchFileName=false;
 					if (m_bUseRegularExpressions)
 					{
-						if (std::tr1::regex_match(wfd.cFileName,m_rxPattern))
+						if (std::regex_match(wfd.cFileName,m_rxPattern))
 							bMatchFileName=true;
 					}
 					else

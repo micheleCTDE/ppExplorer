@@ -428,7 +428,7 @@ void CMassRenameDialog::ApplyStandardTarget(const std::wstring &strTarget, const
 		std::wstring::const_iterator itrStart=strOutput.begin();
 		std::wstring::const_iterator itrEnd=strOutput.end();
 
-		if (std::tr1::regex_search(itrStart,itrEnd,mr,rxPattern))
+		if (std::regex_search(itrStart,itrEnd,mr,rxPattern))
 		{
 			int iCntPrec=0, iCntStart=1, iCntStep=1;
 			std::wstring wFillChar(_T("0"));

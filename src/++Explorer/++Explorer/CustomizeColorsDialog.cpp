@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include <algorithm>
 #include "../Helper/Helper.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"

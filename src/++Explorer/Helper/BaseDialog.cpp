@@ -4,7 +4,7 @@
 #include "Helper.h"
 
 
-static std::tr1::unordered_map<HWND,CBaseDialog*>	g_WindowMap;
+static std::unordered_map<HWND,CBaseDialog*>	g_WindowMap;
 
 CResizableControl::CResizableControl(int ID, int Constraint) : 
 					iID(ID),iConstraint(Constraint),iMXMargin(0),iMYMargin(0),iRXMargin(0),iRYMargin(0)
@@ -22,7 +22,7 @@ INT_PTR CALLBACK BaseDialogProcStub(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lPa
 			Since two or more dialogs may beshown at once (as a dialog can be modeless), this function needs to be able
 			to send the specified messages to thecorrect object. May also use thunks-see
 			http://www.hackcraft.net/cpp/windowsThunk/ */
-			g_WindowMap.insert(std::tr1::unordered_map<HWND,CBaseDialog *>::
+			g_WindowMap.insert(std::unordered_map<HWND,CBaseDialog *>::
 				value_type(hDlg,reinterpret_cast<CBaseDialog *>(lParam)));
 		}
 		break;
