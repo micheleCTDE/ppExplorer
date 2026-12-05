@@ -59,17 +59,6 @@ LONG WINAPI MyUnhandledExceptionFilter(struct _EXCEPTION_POINTERS *pExceptionInf
 
 int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,int nCmdShow)
 {
-	OSVERSIONINFO	VersionInfo;
-	VersionInfo.dwOSVersionInfoSize=sizeof(OSVERSIONINFO);
-	if (GetVersionEx(&VersionInfo)!=0)
-	{
-		if (VersionInfo.dwMajorVersion<WINDOWS_XP_MAJORVERSION)
-		{
-			MessageBox(NULL,_T("This application needs Windows XP or above to run properly."),_T("++Explorer"),MB_ICONERROR|MB_OK);
-			return 0;
-		}
-	}
-
 	// Initialize OLE, as well as the various window classes that	will be needed (listview, TreeView, comboboxex, etc.)
 	INITCOMMONCONTROLSEX ccEx;
 	ccEx.dwSize=sizeof(INITCOMMONCONTROLSEX);

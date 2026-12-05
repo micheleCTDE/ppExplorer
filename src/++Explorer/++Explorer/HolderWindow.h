@@ -3,10 +3,6 @@
 
 #define WM_USER_HOLDERRESIZED		WM_APP+300
 
-/* Used for testing what version of Windows we're running on. */
-#define WINDOWS_VISTA_MAJORVERSION	6
-#define WINDOWS_XP_MAJORVERSION		5
-
 HWND	CreateHolderWindow(HWND hParent,UINT uStyle);
 
 class CHolderWindow

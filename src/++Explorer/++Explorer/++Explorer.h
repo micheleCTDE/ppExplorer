@@ -542,8 +542,6 @@ private:
 	HMENU					m_hBookmarksRightClickMenu;
 	HMENU					m_hApplicationRightClickMenu;
 	TCHAR					m_CurrentDirectory[MAX_PATH];
-	DWORD					m_dwMajorVersion;
-	DWORD					m_dwMinorVersion;
 	BOOL					m_bTreeViewRightClick;
 	bool					m_bSelectingTreeViewDirectory;
 	BOOL					m_bTreeViewOpenInNewTab;

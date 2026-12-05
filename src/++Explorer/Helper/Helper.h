@@ -6,10 +6,6 @@
 // Disable the '#pragma deprecated' warning
 #pragma warning( disable : 4800 )
 
-// Major version numbers for various versions of Windows
-#define WINDOWS_VISTA_SEVEN_MAJORVERSION	6
-#define WINDOWS_XP_MAJORVERSION						5
-
 #define MAX_STRING_LENGTH	512
 
 /* ShellHelper definitions. */

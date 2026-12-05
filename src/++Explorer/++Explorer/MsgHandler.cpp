@@ -231,7 +231,7 @@ void Explorerplusplus::OpenItem(LPITEMIDLIST pidlItem,bool bOpenInNewTab)
 		CoTaskMemFree(pidlControlPanel);
 	}
 	// Check also against Control Panel "Category View"
-	if (!bControlPanelParent && m_dwMajorVersion>=WINDOWS_VISTA_SEVEN_MAJORVERSION &&
+	if (!bControlPanelParent &&
 		  SUCCEEDED(GetIdlFromParsingName(CONTROL_PANEL_CATEGORY_VIEW,&pidlControlPanel)))
 	{
 		if (ILIsParent(pidlControlPanel,pidlItem,FALSE) && !CompareIdls(pidlControlPanel,pidlItem))

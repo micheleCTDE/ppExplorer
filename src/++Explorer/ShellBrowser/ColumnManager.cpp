@@ -352,7 +352,7 @@ void CShellBrowser::SetPrinterStatusColumnData(int iItem,int iColumn)
 
 void CShellBrowser::PlaceColumns(void)
 {
-	/* In Windows XP it is not possible to delete column 0. So first add all columns
+	/* Column 0 cannot be deleted directly. So first add all columns
 	   starting from the left and then remove all the old remaining columns on the right */
 	if (!m_pActiveColumnList)
 		return;

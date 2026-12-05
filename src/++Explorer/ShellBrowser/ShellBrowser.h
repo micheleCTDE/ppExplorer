@@ -18,10 +18,6 @@
 #define MEM_ALLOCATION_LEVEL_LOW		1000
 #define MEM_ALLOCATION_LEVEL_MEDIUM	5000
 
-/* Used for testing what version of Windows we're running on. */
-#define WINDOWS_VISTA_MAJORVERSION	6
-#define WINDOWS_XP_MAJORVERSION		5
-
 #define THUMBNAIL_TYPE_ICON				0
 #define THUMBNAIL_TYPE_EXTRACTED	1
 

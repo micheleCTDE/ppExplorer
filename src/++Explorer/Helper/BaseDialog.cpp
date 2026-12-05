@@ -85,20 +85,7 @@ INT_PTR CALLBACK CBaseDialog::BaseDialogProc(HWND hDlg,UINT uMsg,WPARAM wParam,L
 			break;
 
 		case WM_NOTIFY:
-			if (((NMHDR*)(lParam))->code==LVN_ENDSCROLL)
-			{	
-				OSVERSIONINFO VersionInfo;
-				VersionInfo.dwOSVersionInfoSize=sizeof(VersionInfo);
-				GetVersionEx(&VersionInfo);
-
-				/* Automatic fix for KB813791 (gridlines draw incorrectly on Windows XP). */
-				if (VersionInfo.dwMajorVersion==WINDOWS_XP_MAJORVERSION)
-				{
-					InvalidateRect(((NMHDR*)lParam)->hwndFrom,NULL,TRUE);
-					UpdateWindow(((NMHDR*)lParam)->hwndFrom);
-				}
-			}
-			else
+			if (((NMHDR*)(lParam))->code!=LVN_ENDSCROLL)
 				return OnNotify((LPNMHDR)(lParam));
 		break;
 

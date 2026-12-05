@@ -441,8 +441,7 @@ BOOL Explorerplusplus::OnListViewBeginLabelEdit(LPARAM lParam)
 	NMLVDISPINFO *pnmdi=(NMLVDISPINFO*)lParam;
 	HWND hEdit=ListView_GetEditControl(m_hActiveListView);
 	/* Subclass the edit window. The only reason this is done is so that when the listview item is put into
-	edit mode, any extension the file has will not be selected along with the rest of the text. Although
-	selection works directly from here in Windows Vista, it does not work in Windows XP. */
+	edit mode, any extension the file has will not be selected along with the rest of the text. Selection in the edit box must be set explicitly. */
 	SetWindowSubclass(hEdit,ListViewEditProcStub,0,(DWORD_PTR)this);
 	m_iItemEditing=pnmdi->item.iItem;
 	m_bListViewRenaming=TRUE;

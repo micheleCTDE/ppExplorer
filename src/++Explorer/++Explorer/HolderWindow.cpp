@@ -11,10 +11,6 @@ CHolderWindow::CHolderWindow(HWND hHolder)
 {
 	m_hHolder=hHolder;
 	m_bHolderResizing=FALSE;
-
-	OSVERSIONINFO VersionInfo;
-
-	VersionInfo.dwOSVersionInfoSize=sizeof(OSVERSIONINFO);
 }
 
 CHolderWindow::~CHolderWindow()
