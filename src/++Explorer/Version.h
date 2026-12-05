@@ -1,0 +1,13 @@
+#define BUILD_VERSION	711
+
+#define QUOTE_(x)		#x
+#define QUOTE(x)		QUOTE_(x)
+
+#define VERSION_STRING	"711 (5563f5a4)"
+#define VERSION_STRING_W	_T(VERSION_STRING)
+
+#define COPYRIGHT_YEAR	2026
+
+#define BUILD_TIME		05/12/2026 16:09:37
+#define BUILD_TIME_STRING	_T(QUOTE(BUILD_TIME))
+
