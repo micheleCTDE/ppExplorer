@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include <commctrl.h>
 #include <sstream>
 #include "FileOperations.h"
 #include "Helper.h"
@@ -31,16 +32,76 @@ BOOL NFileOperations::RenameFile(const std::wstring &strOldFilename,const std::w
 	return bRes;
 }
 
-BOOL NFileOperations::DeleteFiles(HWND hwnd,const std::list<std::wstring> &FullFilenameList)
+/* Subst drives (for example E: mapped to Z:\dsk_e) are not known to the Recycle Bin,
+so a delete through the subst path is performed permanently. Map such paths back
+to the real path, which the Recycle Bin can resolve. */
+static std::wstring ResolveSubstitutedPath(const std::wstring &strPath)
 {
-	TCHAR *pszFullFilenames=NFileOperations::BuildFilenameList(FullFilenameList);
+	if (strPath.size()<3 || strPath[1]!=':' || strPath[2]!='\\')
+		return strPath;
+
+	TCHAR szDrive[3]={strPath[0],':','\0'};
+	TCHAR szTarget[MAX_PATH*2];
+	if (QueryDosDevice(szDrive,szTarget,SIZEOF_ARRAY(szTarget))==0)
+		return strPath;
+
+	/* Subst drives report their target as \??\<path>. Physical drives report a device path. */
+	std::wstring strTarget=szTarget;
+	const std::wstring strSubstPrefix=_T("\\??\\");
+	if (strTarget.compare(0,strSubstPrefix.size(),strSubstPrefix)!=0)
+		return strPath;
+
+	return strTarget.substr(strSubstPrefix.size())+strPath.substr(2);
+}
+
+static BOOL ConfirmDeleteFiles(HWND hwnd,BOOL bPermanent,int iNumItems)
+{
+	TCHAR szMainInstruction[256];
+	TCHAR szContent[256];
+	if (bPermanent)
+	{
+		StringCchPrintf(szMainInstruction,SIZEOF_ARRAY(szMainInstruction),_T("Permanently delete %d item(s)?"),iNumItems);
+		StringCchCopy(szContent,SIZEOF_ARRAY(szContent),_T("These items will be deleted permanently and cannot be restored."));
+	}
+	else
+	{
+		StringCchPrintf(szMainInstruction,SIZEOF_ARRAY(szMainInstruction),_T("Move %d item(s) to the Recycle Bin?"),iNumItems);
+		StringCchCopy(szContent,SIZEOF_ARRAY(szContent),_T("You can restore them from the Recycle Bin."));
+	}
+
+	TASKDIALOGCONFIG tdc;
+	ZeroMemory(&tdc,sizeof(tdc));
+	tdc.cbSize=sizeof(tdc);
+	tdc.hwndParent=hwnd;
+	tdc.dwFlags=TDF_ALLOW_DIALOG_CANCELLATION;
+	tdc.dwCommonButtons=TDCBF_YES_BUTTON|TDCBF_CANCEL_BUTTON;
+	tdc.pszWindowTitle=bPermanent ? _T("Delete Permanently") : _T("Move to Recycle Bin");
+	tdc.pszMainIcon=TD_WARNING_ICON;
+	tdc.pszMainInstruction=szMainInstruction;
+	tdc.pszContent=szContent;
+
+	int nButton=IDCANCEL;
+	if (FAILED(TaskDialogIndirect(&tdc,&nButton,NULL,NULL)))
+		return FALSE;
+	return (nButton==IDYES);
+}
+BOOL NFileOperations::DeleteFiles(HWND hwnd,const std::list<std::wstring> &FullFilenameList,BOOL bPermanent)
+{
+	if (!ConfirmDeleteFiles(hwnd,bPermanent,(int)FullFilenameList.size()))
+		return FALSE;
+
+	std::list<std::wstring> ResolvedFilenameList;
+	for each(auto Filename in FullFilenameList)
+		ResolvedFilenameList.push_back(ResolveSubstitutedPath(Filename));
+
+	TCHAR *pszFullFilenames=NFileOperations::BuildFilenameList(ResolvedFilenameList);
 
 	SHFILEOPSTRUCT shfo;
 	shfo.hwnd=hwnd;
 	shfo.wFunc=FO_DELETE;
 	shfo.pFrom=pszFullFilenames;
 	shfo.pTo=NULL;
-	shfo.fFlags=0;
+	shfo.fFlags=(FILEOP_FLAGS)(bPermanent ? FOF_NOCONFIRMATION : (FOF_ALLOWUNDO|FOF_NOCONFIRMATION|FOF_WANTNUKEWARNING));
 	shfo.fAnyOperationsAborted=NULL;
 	shfo.hNameMappings=NULL;
 	shfo.lpszProgressTitle=NULL;

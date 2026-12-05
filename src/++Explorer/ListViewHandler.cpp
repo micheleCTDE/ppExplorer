@@ -710,7 +710,7 @@ void Explorerplusplus::OnListViewFileDelete(void)
 		m_pActiveShellBrowser->QueryFullItemName(iItem,szFullFilename);
 		FullFilenameList.push_back(szFullFilename);
 	}
-	NFileOperations::DeleteFiles(m_hContainer,FullFilenameList);
+	NFileOperations::DeleteFiles(m_hContainer,FullFilenameList,ShiftIsPressed());
 }
 
 void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)

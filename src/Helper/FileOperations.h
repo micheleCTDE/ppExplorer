@@ -16,7 +16,7 @@ namespace NFileOperations
 	};
 
 	BOOL	RenameFile(const std::wstring &strOldFilename,const std::wstring &strNewFilename);
-	BOOL	DeleteFiles(HWND hwnd,const std::list<std::wstring> &FullFilenameList);
+	BOOL	DeleteFiles(HWND hwnd,const std::list<std::wstring> &FullFilenameList,BOOL bPermanent=FALSE);
 	void	DeleteFileSecurely(const std::wstring &strFilename,int uOverwriteMethod);
 
 	TCHAR	*BuildFilenameList(const std::list<std::wstring> &FilenameList);
