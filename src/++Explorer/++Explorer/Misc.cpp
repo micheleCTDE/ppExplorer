@@ -58,9 +58,9 @@ void Explorerplusplus::AdjustFolderPanePosition(void)
 	IndentBottom+=m_hStatusBarRect.bottom-m_hStatusBarRect.top;
 	if (m_bShowFolders)
 	{
-		RECT rc;
-		GetClientRect(m_hHolder,&rc);
-		SetWindowPos(m_hHolder,NULL,0,IndentTop,rc.right,
+		RECT rcHolder;
+		GetClientRect(m_hHolder,&rcHolder);
+		SetWindowPos(m_hHolder,NULL,0,IndentTop,rcHolder.right,
 		height-IndentBottom-IndentTop,SWP_SHOWWINDOW|SWP_NOZORDER);
 	}
 }

@@ -13,7 +13,7 @@
 // Application ToolBar Special ParameterS
 static const TCHAR* szAppTBSPS[]={_T("/++"),_T("/++CD"),_T("/++SI"),_T("/++UI"),_T("/++DI")};
 
-static enum AppTBSPSEnum
+enum AppTBSPSEnum
 {
 	AppTBSPS_Prefix=0,	// prefix for special parameters
 	AppTBSPS_CD,				// current directory

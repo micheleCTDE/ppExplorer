@@ -6,7 +6,7 @@
 
 #define REG_SETFILEATTRIB_SETTINGS_KEY		_T("SetFileAttributes")
 
-static enum
+enum
 {
 	DATE_TIME_MODIFIED=0,
 	DATE_TIME_CREATED,

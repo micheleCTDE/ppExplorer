@@ -779,7 +779,7 @@ void Explorerplusplus::OnCreateNewFolder(void)
 		UpdateWindowStates();
 		SetFocus(m_hActiveListView);
 
-		LPITEMIDLIST pidlItem;
+		LPITEMIDLIST pidlItem=NULL;
 		GetIdlFromParsingName(szNewFolderName,&pidlItem);
 		m_pActiveShellBrowser->QueueRename((LPITEMIDLIST)pidlItem);
 		CoTaskMemFree(pidlItem);

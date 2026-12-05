@@ -32,7 +32,7 @@
 #define SEARCH_MAX_ITEMS_BATCH_PROCESS			100
 #define MENU_ID_OPEN_FILE_LOCATION					MAX_SHELL_MENU_ID+1
 
-static enum
+enum
 {
 	WM_APP_SEARCHITEMFOUND=WM_APP+1,
 	WM_APP_SEARCHFINISHED,
@@ -40,7 +40,7 @@ static enum
 	WM_APP_REGULAREXPRESSIONINVALID
 };
 
-static enum
+enum
 {
 	SORT_NONE=0,
 	SORT_NAME,
@@ -188,7 +188,7 @@ BOOL CSearchDialog::OnInitDialog()
 	if (m_bStateSaved)
 	{
 		bool bFlag=true;
-		for (int i=0; i<m_Columns.size(); i++)
+		for (i=0; i<(int)m_Columns.size(); i++)
 		{
 			if (m_Columns[i].iWidth==-1)
 			{
@@ -198,7 +198,7 @@ BOOL CSearchDialog::OnInitDialog()
 		}
 		if (bFlag)
 		{
-			for (int i=0; i<m_Columns.size(); i++)
+			for (i=0; i<(int)m_Columns.size(); i++)
 				ListView_SetColumnWidth(m_hListView,i,m_Columns[i].iWidth);
 		}
 	}
@@ -791,7 +791,7 @@ BOOL CSearchDialog::OnTimer(int iTimerID)
 		StringCchCopy(szDirectory,SIZEOF_ARRAY(szDirectory),szFullFileName);
 		PathRemoveFileSpec(szDirectory);
 		SearchedFileInfo_t sfi;
-		LPITEMIDLIST pidl;
+		LPITEMIDLIST pidl=NULL;
 		GetIdlFromParsingName(szFullFileName,&pidl);
 		SHFILEINFO shfi;
 		SHGetFileInfo((LPCWSTR)pidl,0,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_SYSICONINDEX);
@@ -923,7 +923,7 @@ void CSearchDialog::SaveState()
 	m_bReadOnly =GetDlgButtonStatus(m_hDlg,IDC_CHECK_READONLY);
 	m_bSystem   =GetDlgButtonStatus(m_hDlg,IDC_CHECK_SYSTEM);
 
-	for (int i=0; i<m_Columns.size(); i++)
+	for (int i=0; i<(int)m_Columns.size(); i++)
 		m_Columns[i].iWidth=ListView_GetColumnWidth(m_hListView,i);
 
 	m_bStateSaved=TRUE;
@@ -985,7 +985,7 @@ void CSearchDialog::OnListRClick()
 void CSearchDialog::SaveExtraRegistrySettings(HKEY hKey)
 {
 	TCHAR szKeyName[128];
-	for (int i=0; i<m_Columns.size(); i++)
+	for (int i=0; i<(int)m_Columns.size(); i++)
 	{
 		StringCchPrintf(szKeyName,SIZEOF_ARRAY(szKeyName),_T("%s%d"),REG_SEARCH_COLUMN_WIDTH,i);
 		NRegistrySettings::SaveDword(hKey,szKeyName,m_Columns[i].iWidth);
@@ -1005,7 +1005,7 @@ void CSearchDialog::SaveExtraRegistrySettings(HKEY hKey)
 void CSearchDialog::LoadExtraRegistrySettings(HKEY hKey)
 {
 	TCHAR szKeyName[128];
-	for (int i=0; i<m_Columns.size(); i++)
+	for (int i=0; i<(int)m_Columns.size(); i++)
 	{
 		StringCchPrintf(szKeyName,SIZEOF_ARRAY(szKeyName),_T("%s%d"),REG_SEARCH_COLUMN_WIDTH,i);
 		NRegistrySettings::ReadDword(hKey,szKeyName,(LPDWORD)(&m_Columns[i].iWidth));

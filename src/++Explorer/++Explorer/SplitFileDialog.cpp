@@ -14,7 +14,7 @@
 #define ELAPSED_TIMER_ID						1
 #define ELAPSED_TIMER_TIMEOUT				1000
 
-static enum
+enum
 {
 	POSITION_BYTES=0,
 	POSITION_KB,
@@ -22,7 +22,7 @@ static enum
 	POSITION_GB
 };
 
-static enum
+enum
 {
 	ERROR_NONE=0,
 	ERROR_OUTPUT_FILENAME_EMPTY,
@@ -31,7 +31,7 @@ static enum
 	ERROR_SPLIT_SIZE
 };
 
-static enum
+enum
 {
 	WM_APP_SETTOTALSPLITCOUNT=WM_APP+1,
 	WM_APP_SETCURRENTSPLITCOUNT,

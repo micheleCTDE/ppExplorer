@@ -311,7 +311,7 @@ void Explorerplusplus::LoadColumn(HKEY hColumnsKey,TCHAR *szKeyName,std::list<Co
 	Column_t *pColumnList=(Column_t*)malloc(dwSize);
 	DWORD dwType=REG_BINARY;
 	RegQueryValueEx(hColumnsKey,szKeyName,0,&dwType,(LPBYTE)pColumnList,&dwSize);
-	for (int i=0; i<dwSize/sizeof(Column_t); i++)
+	for (int i=0; i<(int)(dwSize/sizeof(Column_t)); i++)
 	{
 		if (pColumnList[i].iWidth<=0)
 			pColumnList[i].iWidth=DEFAULT_COLUMN_WIDTH;

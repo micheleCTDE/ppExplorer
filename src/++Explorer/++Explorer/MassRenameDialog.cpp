@@ -23,7 +23,7 @@
 #define REG_MRD_REPLACE_ENTRY			_T("Replace_")
 #define REG_MRD_REPLACE						_T("Replace_*")
 
-static enum
+enum
 {
 	MRD_STANDARD,
 	MRD_REGEX

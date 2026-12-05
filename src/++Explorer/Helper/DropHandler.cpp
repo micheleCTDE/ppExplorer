@@ -859,10 +859,10 @@ HRESULT CDropHandler::CopyDIBV5Data(IDataObject *pDataObject,std::list<std::wstr
 
 				delete[] pData;
 
-				TCHAR szFileName[MAX_PATH];
-				StringCchCopy(szFileName,SIZEOF_ARRAY(szFileName),szFullFileName);
-				PathStripPath(szFileName);
-				PastedFileList.push_back(szFileName);
+				TCHAR szPastedFileName[MAX_PATH];
+				StringCchCopy(szPastedFileName,SIZEOF_ARRAY(szPastedFileName),szFullFileName);
+				PathStripPath(szPastedFileName);
+				PastedFileList.push_back(szPastedFileName);
 			}
 
 			GlobalUnlock(stg.hGlobal);

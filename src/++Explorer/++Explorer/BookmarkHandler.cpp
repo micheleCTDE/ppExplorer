@@ -211,7 +211,7 @@ void Explorerplusplus::InsertBookmarkIntoToolbar(Bookmark_t *pBookmark,int id)
 	tbButton.idCommand=id;
 	tbButton.fsState=TBSTATE_ENABLED;
 	tbButton.fsStyle=BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT | BTNS_NOPREFIX;
-	tbButton.dwData=(DWORD)pBookmark->pHandle;
+	tbButton.dwData=(DWORD_PTR)pBookmark->pHandle;
 	tbButton.iString=(INT_PTR)pBookmark->szItemName;
 
 	SendMessage(m_hBookmarksToolbar,TB_ADDBUTTONS,(WPARAM)1,(LPARAM)&tbButton);

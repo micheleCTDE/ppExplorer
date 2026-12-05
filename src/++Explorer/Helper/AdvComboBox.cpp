@@ -55,7 +55,7 @@ void AdvComboBox::SetEditText(const TCHAR *pText) const
 
 void AdvComboBox::SetEditTextFromHistory(const int iPos) const
 {
-	if (m_History.empty() || iPos<0 || iPos>=m_History.size())
+	if (m_History.empty() || iPos<0 || iPos>=(int)m_History.size())
 		SetEditText(EMPTY_STRING);
 	else
 	{
@@ -91,7 +91,7 @@ void AdvComboBox::AddItem(TCHAR *pItem, int iPos, bool bSelect)
 	}
 	else
 	{
-		if (iPos>m_History.size())
+		if (iPos>(int)m_History.size())
 			iPos=(int)m_History.size();
 
 		auto itr=m_History.begin();
