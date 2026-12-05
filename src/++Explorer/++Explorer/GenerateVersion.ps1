@@ -1,5 +1,5 @@
 # Generates Version.h from Version.h.tmpl using git.
-# Version string format: <commit count>-<8-digit short hash>
+# Version string format: <commit count> (<8-digit short hash>)
 param(
     [Parameter(Mandatory = $true)][string]$RepoDir,
     [Parameter(Mandatory = $true)][string]$Template,
@@ -19,9 +19,10 @@ if ($shallow -eq 'true') {
     Write-Warning 'Shallow clone detected: the commit count will be wrong. Fetch full history.'
 }
 
-$version   = "$count-$hash"
+$version   = "$count ($hash)"
 $buildTime = Get-Date -Format 'dd/MM/yyyy HH:mm:ss'
+$copyrightYear = Get-Date -Format 'yyyy'
 
 $text = Get-Content -Path $Template -Raw
-$text = $text.Replace('@BUILD_NUMBER@', $count).Replace('@VERSION_STRING@', $version).Replace('@BUILD_TIME@', $buildTime)
+$text = $text.Replace('@BUILD_NUMBER@', $count).Replace('@VERSION_STRING@', $version).Replace('@BUILD_TIME@', $buildTime).Replace('@COPYRIGHT_YEAR@', $copyrightYear)
 Set-Content -Path $Output -Value $text -Encoding ascii

@@ -45,6 +45,10 @@ BOOL CAboutDialog::OnInitDialog()
 	StringCchPrintf(szBuildTime,SIZEOF_ARRAY(szBuildTime),_T("Build Time: %s"),BUILD_TIME_STRING);
 	SetDlgItemText(m_hDlg,IDC_STATIC_BUILDTIME,szBuildTime);
 
+	TCHAR szCopyright[64];
+	StringCchPrintf(szCopyright,SIZEOF_ARRAY(szCopyright),_T("Copyright 2010-%d Michele Calgaro"),COPYRIGHT_YEAR);
+	SetDlgItemText(m_hDlg,IDC_STATIC_COPYRIGHT,szCopyright);
+
 	CenterWindow(GetParent(m_hDlg),m_hDlg);
 	return TRUE;
 }
