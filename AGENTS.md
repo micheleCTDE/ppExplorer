@@ -10,7 +10,7 @@ ppExplorer is a tabbed Windows file manager written in C++ against the Win32 and
 
 The repository contains only `.git/` and `src/`. There is no README, LICENSE, `.gitignore`, test suite, or CI configuration.
 
-All source lives under `src/++Explorer/`. The solution file is `src/++Explorer/++Explorer__trunk__.sln`, and it contains four projects:
+All source lives under `src/`. The solution file is `++Explorer.sln` at the repository root, and it contains four projects:
 
 - `++Explorer/` is the application. It holds `WinMain.cpp`, the main window class `Explorerplusplus` (`++Explorer.cpp` and `++Explorer.h`), tabs, toolbars, menus, dialogs, and settings. It also holds `GenerateVersion.ps1` and `Version.h.tmpl`.
 - `ShellBrowser/` holds the per-tab file list (`CShellBrowser`): navigation, sorting, columns, filtering, thumbnails, and drag and drop.
@@ -23,7 +23,7 @@ Dependencies run in one direction. `++Explorer` depends on `ShellBrowser` and `M
 
 - Requirements: Visual Studio 2026 with the MSVC v145 build tools (x86 and x64, platform toolset `v145`) and a Windows 10 or 11 SDK. The code does not use Boost, and the project files do not reference `$(BOOST)`.
 - Configurations: `Debug|Win32`, `Debug|x64`, `Release|Win32`, `Release|x64`.
-- Build from a developer prompt, for example: `msbuild "src\++Explorer\++Explorer__trunk__.sln" /p:Configuration=Release /p:Platform=x64`.
+- Build from a developer prompt, for example: `msbuild "++Explorer.sln" /p:Configuration=Release /p:Platform=x64`.
 - Every `++Explorer` configuration runs a pre-build step: `GenerateVersion.ps1` writes `Version.h` from `Version.h.tmpl`. The version string is derived from git (commit count and short hash), so git must be on `PATH`. `Version.h` is generated and is not in the repository. Edit `Version.h.tmpl` or `GenerateVersion.ps1`, never `Version.h`.
 - Release builds set `TreatWarningAsError=true` at warning level 4, and they use whole-program optimization. New code must compile without warnings.
 - Win32 builds target `MachineX86`. x64 builds define `WIN64`.

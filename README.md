@@ -22,19 +22,19 @@ ppExplorer is a tabbed file manager for Windows, written in C++ against the Win3
 
 ## Repository layout
 
-- `src/++Explorer/++Explorer/`: the application, including the main window, tabs, menus, dialogs, and settings
-- `src/++Explorer/ShellBrowser/`: the file list shown in each tab
-- `src/++Explorer/MyTreeView/`: the folder tree pane
-- `src/++Explorer/Helper/`: shared utilities, such as bookmarks, menus, file operations, and directory monitoring
+- `src/++Explorer/`: the application, including the main window, tabs, menus, dialogs, and settings
+- `src/ShellBrowser/`: the file list shown in each tab
+- `src/MyTreeView/`: the folder tree pane
+- `src/Helper/`: shared utilities, such as bookmarks, menus, file operations, and directory monitoring
 
-The solution file is `src/++Explorer/++Explorer__trunk__.sln`. It has Debug and Release configurations for Win32 and x64.
+The solution file is `++Explorer.sln` in the repository root. It has Debug and Release configurations for Win32 and x64.
 
 ## Building
 
 Open the solution in Visual Studio, or build it from a developer prompt:
 
 ```
-msbuild "src\++Explorer\++Explorer__trunk__.sln" /p:Configuration=Release /p:Platform=x64
+msbuild "++Explorer.sln" /p:Configuration=Release /p:Platform=x64
 ```
 
 Each build generates `Version.h` from `Version.h.tmpl`, using git to supply the version string, so git must be on your `PATH`.
