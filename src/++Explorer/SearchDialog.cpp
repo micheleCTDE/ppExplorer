@@ -1064,7 +1064,7 @@ bool CSearch::CompileRegex()
 	return true;
 }
 
-bool CSearch::FilenameMatchPattern(const TCHAR *szFileName,const TCHAR *szFullFileName) const
+bool CSearch::FilenameMatchPattern(const TCHAR *szFileName) const
 {
 	if (m_bUseRegularExpressions)
 	{
@@ -1074,12 +1074,11 @@ bool CSearch::FilenameMatchPattern(const TCHAR *szFileName,const TCHAR *szFullFi
 
 		try
 		{
-			// "Use *...* pattern" ticked: the regex may match anywhere in the text. Unticked: it must match the whole text.
-			// The regex is tested against the file name and against the full path. Either one is enough.
+			// "Use *...* pattern" ticked: the regex may match anywhere in the file name. Unticked: it must match the whole name.
 			if (m_bUseStarPattern)
-				return std::regex_search(szFileName,m_rxPattern) || (szFullFileName[0]!=_T('\0') && std::regex_search(szFullFileName,m_rxPattern));
+				return std::regex_search(szFileName,m_rxPattern);
 			else
-				return std::regex_match(szFileName,m_rxPattern) || (szFullFileName[0]!=_T('\0') && std::regex_match(szFullFileName,m_rxPattern));
+				return std::regex_match(szFileName,m_rxPattern);
 		}
 		catch (const std::regex_error &)
 		{
@@ -1153,11 +1152,7 @@ void CSearch::SearchDirectory(const TCHAR *szDirectory)
 			{
 				if (lstrcmpi(wfd.cFileName,_T("."))!=0 && lstrcmpi(wfd.cFileName,_T(".."))!=0)
 				{
-					TCHAR szFullPath[MAX_PATH];
-					szFullPath[0]=_T('\0');
-					if (!PathCombine(szFullPath,szSearchDir,wfd.cFileName))
-						szFullPath[0]=_T('\0');  // Path too long: only the file name is tested
-					bool bMatchFileName=FilenameMatchPattern(wfd.cFileName,szFullPath);
+					bool bMatchFileName=FilenameMatchPattern(wfd.cFileName);
 
 					bool bMatchAttributes=false;
 					if ((wfd.dwFileAttributes & m_dwAttributes)==m_dwAttributes)
