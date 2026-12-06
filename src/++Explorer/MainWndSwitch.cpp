@@ -104,6 +104,9 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 					case 'Z':		/* Ctrl+Z */
 						return (bCtrl && !bShift && !bAlt) ? TRUE : FALSE;
 
+					case 'T':		/* Ctrl+T */
+						return (bCtrl && !bShift && !bAlt) ? TRUE : FALSE;
+
 					case 'V':		/* Ctrl+Shift+V */
 						return (bCtrl && bShift && !bAlt) ? TRUE : FALSE;
 
@@ -122,6 +125,23 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 				return FALSE;
 			}
 			break;
+
+		case WM_USER_ISTABWHEEL:
+			{
+				const MSG *pmsg=(const MSG *)lParam;
+
+				/* Ctrl+wheel over the tab bar switches tabs. Wheel messages go to the focused
+				window, and some windows (e.g. the holder window) do not forward them to
+				OnMouseWheel. Intercept them here, before they are dispatched. */
+				if (pmsg->message!=WM_MOUSEWHEEL || !CtrlIsPressed())
+					return FALSE;
+				if (WindowFromPoint(pmsg->pt)!=m_hTabCtrl)
+					return FALSE;
+
+				OnMouseWheel(MOUSEWHEEL_SOURCE_OTHER,pmsg->wParam,pmsg->lParam);
+				return TRUE;
+			}
+		break;
 
 		case WM_INITMENU:
 			m_pCustomMenu->OnInitMenu(wParam);

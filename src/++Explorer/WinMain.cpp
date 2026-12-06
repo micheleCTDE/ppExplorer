@@ -132,7 +132,8 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 		if (!(g_hwndOptions && IsDialogMessage(g_hwndOptions,&msg)) && 
         !(sd.m_hDlg     && IsDialogMessage(sd.m_hDlg,&msg)) && 
 		    !(mrd.m_hDlg    && IsDialogMessage(mrd.m_hDlg,&msg)) &&
-        !(!SendMessage(hwnd,WM_USER_ISADDRESSBARKEY,0,(LPARAM)&msg) && TranslateAccelerator(hwnd,hAccl,&msg)) )
+        !(!SendMessage(hwnd,WM_USER_ISADDRESSBARKEY,0,(LPARAM)&msg) && TranslateAccelerator(hwnd,hAccl,&msg)) &&
+        !SendMessage(hwnd,WM_USER_ISTABWHEEL,0,(LPARAM)&msg) )
 		{
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);

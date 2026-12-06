@@ -490,7 +490,7 @@ BEGIN
     POPUP "&Actions"
     BEGIN
         MENUITEM "New &Folder\tCtrl+N",         IDM_ACTIONS_NEWFOLDER
-        MENUITEM "&New Tab",                    IDM_FILE_NEWTAB
+        MENUITEM "&New Tab\tCtrl+T",            IDM_FILE_NEWTAB
         MENUITEM "&Close Tab\tCtrl+W",          IDM_FILE_CLOSETAB
         MENUITEM SEPARATOR
         MENUITEM "&Split File...",              IDM_ACTIONS_SPLITFILE
