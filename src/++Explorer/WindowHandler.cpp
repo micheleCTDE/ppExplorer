@@ -163,7 +163,7 @@ void Explorerplusplus::CreateMainToolbar(void)
 
 void Explorerplusplus::CreateAddressBar(void)
 {
-	m_hAddressBar=CreateWindowEx(WS_EX_TOOLWINDOW,WC_EDIT,EMPTY_STRING,WS_CHILD|WS_VISIBLE|WS_TABSTOP|WS_HSCROLL|ES_AUTOHSCROLL|ES_LEFT,
+	m_hAddressBar=CreateWindowEx(WS_EX_TOOLWINDOW,WC_EDIT,EMPTY_STRING,WS_CHILD|WS_VISIBLE|WS_TABSTOP|ES_AUTOHSCROLL|ES_LEFT,
 															 0,0,0,20,m_hMainRebar,NULL,GetModuleHandle(0),NULL);
 	SetWindowSubclass(m_hAddressBar,EditSubclassStub,0,(DWORD_PTR)this);
 	HFONT hfDefault=(HFONT)(GetStockObject(DEFAULT_GUI_FONT));
@@ -199,6 +199,28 @@ LRESULT CALLBACK Explorerplusplus::EditSubclass(HWND hwnd,UINT msg,WPARAM wParam
 					SendMessage(m_hContainer,CBN_KEYDOWN,VK_RETURN,0);
 					return 0;
 					break;
+
+				case VK_ESCAPE:
+					Edit_SetModify(hwnd,FALSE);
+					HandleAddressBarTitle();
+					SetFocus(m_hLastActiveWindow);
+					return 0;
+					break;
+
+				case 'A':
+					if ((GetKeyState(VK_CONTROL)&0x8000) && !(GetKeyState(VK_SHIFT)&0x8000) && !(GetKeyState(VK_MENU)&0x8000))
+					{
+						Edit_SetSel(hwnd,0,-1);
+						return 0;
+					}
+					break;
+			}
+			break;
+
+		case WM_CHAR:
+			if (wParam==0x01 || wParam==VK_RETURN || wParam==VK_ESCAPE)
+			{
+				return 0;
 			}
 			break;
 

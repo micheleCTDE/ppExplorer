@@ -64,9 +64,64 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 				m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(szCurrentDirectory),szCurrentDirectory);
 				TCHAR szFullFilePath[MAX_PATH];
 				DecodePath(szPath,szCurrentDirectory,szFullFilePath,SIZEOF_ARRAY(szFullFilePath));
-				OpenItem(szFullFilePath,false);
+
+				LPITEMIDLIST pidl=NULL;
+				if (SUCCEEDED(GetIdlFromParsingName(szFullFilePath,&pidl)))
+				{
+					Edit_SetModify(m_hAddressBar,FALSE);
+					HandleAddressBarTitle();
+					SetFocus(m_hActiveListView);
+					OpenItem(pidl,false);
+					CoTaskMemFree(pidl);
+				}
+				else
+				{
+					/* Keep the typed text, selected, so it can be corrected. */
+					MessageBeep(MB_ICONWARNING);
+					Edit_SetSel(m_hAddressBar,0,-1);
+				}
 			}
 		break;
+
+		case WM_USER_ISADDRESSBARKEY:
+			{
+				const MSG *pmsg=(const MSG *)lParam;
+				BOOL bCtrl=(GetKeyState(VK_CONTROL)&0x8000)!=0;
+				BOOL bShift=(GetKeyState(VK_SHIFT)&0x8000)!=0;
+				BOOL bAlt=(GetKeyState(VK_MENU)&0x8000)!=0;
+
+				if (pmsg->hwnd!=m_hAddressBar || (pmsg->message!=WM_KEYDOWN && pmsg->message!=WM_SYSKEYDOWN))
+					return FALSE;
+
+				/* Accelerators that would act on the file list or navigation while the
+				user is typing in the location bar. Everything else is left to the
+				accelerator table. */
+				switch (pmsg->wParam)
+				{
+					case 'A':		/* Ctrl+A, Ctrl+Shift+A */
+						return (bCtrl && !bAlt) ? TRUE : FALSE;
+
+					case 'Z':		/* Ctrl+Z */
+						return (bCtrl && !bShift && !bAlt) ? TRUE : FALSE;
+
+					case 'V':		/* Ctrl+Shift+V */
+						return (bCtrl && bShift && !bAlt) ? TRUE : FALSE;
+
+					case VK_LEFT:	/* Ctrl+Left */
+					case VK_RIGHT:	/* Ctrl+Right */
+						return (bCtrl && !bShift && !bAlt) ? TRUE : FALSE;
+
+					case VK_F2:
+					case VK_APPS:
+						return (!bCtrl && !bShift && !bAlt) ? TRUE : FALSE;
+
+					case VK_F10:	/* Shift+F10 */
+						return (!bCtrl && bShift && !bAlt) ? TRUE : FALSE;
+				}
+
+				return FALSE;
+			}
+			break;
 
 		case WM_INITMENU:
 			m_pCustomMenu->OnInitMenu(wParam);

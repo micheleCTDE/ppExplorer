@@ -20,6 +20,7 @@
 
 #define WM_USER_ASSOCCHANGED	(WM_APP+54)
 #define WM_USER_KEYDOWN				(WM_APP+55)
+#define WM_USER_ISADDRESSBARKEY		(WM_APP+56)
 
 /* The number of toolbars that appear in the main rebar. */
 #define NUM_MAIN_TOOLBARS	5
