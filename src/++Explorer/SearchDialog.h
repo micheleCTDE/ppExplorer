@@ -21,12 +21,15 @@ public:
 					bool bCaseInsensitive,bool bSearchSubFolders, bool bUseStarPattern);
 	~CSearch();
 
+	bool				CompileRegex();
+
 	void				StartSearching();
 	void				StopSearching();
 
 private:
 
 	void				SearchDirectory(const TCHAR *szDirectory);
+	bool				FilenameMatchPattern(const TCHAR *szFileName,const TCHAR *szFullFileName) const;
 
 	HWND				m_hDlg;
 	TCHAR				m_szBaseDirectory[MAX_PATH*2];

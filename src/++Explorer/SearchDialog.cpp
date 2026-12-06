@@ -36,8 +36,7 @@ enum
 {
 	WM_APP_SEARCHITEMFOUND=WM_APP+1,
 	WM_APP_SEARCHFINISHED,
-	WM_APP_SEARCHCHANGEDDIRECTORY,
-	WM_APP_REGULAREXPRESSIONINVALID
+	WM_APP_SEARCHCHANGEDDIRECTORY
 };
 
 enum
@@ -342,19 +341,6 @@ void CSearchDialog::OnSearch()
 {
 	if (!m_bSearching)
 	{
-		if (m_AwaitingSearchItems.size())
-		{
-			// Needs to release dynamic allocated memory if there are still old entries not processed
-			for each (auto pointer in m_AwaitingSearchItems)
-				delete[] pointer;
-		}
-		m_AwaitingSearchItems.clear();
-		m_SearchFilesMap.clear();
-		m_iInternalIndex=0;
-		m_SortMode=SORT_NONE;
-		UpdateListViewHeader();
-		ListView_DeleteAllItems(m_hListView);
-
 		bool bSearchSubFolders=GetDlgButtonStatus(m_hDlg,IDC_CHECK_SEARCHSUBFOLDERS);
 		bool bUseRegularExpressions=GetDlgButtonStatus(m_hDlg,IDC_CHECK_USEREGULAREXPRESSIONS);
 		bool bCaseInsensitive=GetDlgButtonStatus(m_hDlg,IDC_CHECK_CASEINSENSITIVE);
@@ -369,19 +355,45 @@ void CSearchDialog::OnSearch()
 		if (GetDlgButtonStatus(m_hDlg,IDC_CHECK_SYSTEM))
 			dwAttributes|=FILE_ATTRIBUTE_SYSTEM;
 
-		// Save the filename pattern
+		// Read the filename pattern
 		TCHAR szSearchPattern[MAX_PATH*2];
 		m_ACBFilename.GetEditText(szSearchPattern,SIZEOF_ARRAY(szSearchPattern));
 		PathRemoveBlanks(szSearchPattern);
-		m_ACBFilename.AddItem(szSearchPattern,0,true);  
-		// Save the directory pattern
+
+		// Read the directory pattern
 		TCHAR szBaseDirectory[MAX_PATH*2];
 		m_ACBDirectory.GetEditText(szBaseDirectory,SIZEOF_ARRAY(szBaseDirectory));
 		PathRemoveBlanks(szBaseDirectory);
+
+		CSearch *pSearch=new CSearch(m_hDlg,szBaseDirectory,szSearchPattern,dwAttributes,bUseRegularExpressions,
+													bCaseInsensitive,bSearchSubFolders,bUseStarPattern);
+
+		// An invalid pattern is rejected before the current results or the history are changed
+		if (!pSearch->CompileRegex())
+		{
+			pSearch->Release();
+			MessageBox(m_hDlg,_T("Invalid regular expression."),PPE_PROGRAM_NAME,MB_ICONERROR|MB_OK);
+			m_ACBFilename.SetFocusOnControl();
+			return;
+		}
+
+		if (m_AwaitingSearchItems.size())
+		{
+			// Needs to release dynamic allocated memory if there are still old entries not processed
+			for each (auto pointer in m_AwaitingSearchItems)
+				delete[] pointer;
+		}
+		m_AwaitingSearchItems.clear();
+		m_SearchFilesMap.clear();
+		m_iInternalIndex=0;
+		m_SortMode=SORT_NONE;
+		UpdateListViewHeader();
+		ListView_DeleteAllItems(m_hListView);
+
+		m_ACBFilename.AddItem(szSearchPattern,0,true);
 		m_ACBDirectory.AddItem(szBaseDirectory,0,true);
 
-		m_pSearch=new CSearch(m_hDlg,szBaseDirectory,szSearchPattern,dwAttributes,bUseRegularExpressions,
-													bCaseInsensitive,bSearchSubFolders,bUseStarPattern);
+		m_pSearch=pSearch;
 		m_pSearch->AddRef();
 
 		GetDlgItemText(m_hDlg,IDSEARCH,m_szSearchButton,SIZEOF_ARRAY(m_szSearchButton));
@@ -756,19 +768,6 @@ void CSearchDialog::OnPrivateMessage(UINT uMsg,WPARAM wParam,LPARAM lParam)
 			SetDlgItemText(m_hDlg,IDC_SEARCH_STATUS,szStatus);
 		}
 		break;
-
-		case WM_APP_REGULAREXPRESSIONINVALID:
-		{
-			if (m_pSearch)
-			{
-				m_pSearch->Release();
-				m_pSearch=NULL;
-			}
-			m_bSearching=FALSE;
-			m_bStopSearching=FALSE;
-			SetDlgItemText(m_hDlg,IDSEARCH,m_szSearchButton);
-		}
-		break;
 	}
 }
 
@@ -1044,26 +1043,58 @@ CSearch::~CSearch()
 	DeleteCriticalSection(&m_csStop);
 }
 
+bool CSearch::CompileRegex()
+{
+	if (!m_bUseRegularExpressions || lstrcmp(m_szSearchPattern,EMPTY_STRING)==0)
+		return true;
+
+	try
+	{
+		std::wregex rxPattern;
+		if (m_bCaseInsensitive)
+			rxPattern.assign(m_szSearchPattern,std::regex_constants::icase);
+		else
+			rxPattern.assign(m_szSearchPattern);
+		m_rxPattern=rxPattern;
+	}
+	catch (const std::regex_error &)
+	{
+		return false;
+	}
+	return true;
+}
+
+bool CSearch::FilenameMatchPattern(const TCHAR *szFileName,const TCHAR *szFullFileName) const
+{
+	if (m_bUseRegularExpressions)
+	{
+		// An empty pattern matches nothing, and a regex that failed to compile must never be used
+		if (lstrcmp(m_szSearchPattern,EMPTY_STRING)==0)
+			return false;
+
+		try
+		{
+			// "Use *...* pattern" ticked: the regex may match anywhere in the text. Unticked: it must match the whole text.
+			// The regex is tested against the file name and against the full path. Either one is enough.
+			if (m_bUseStarPattern)
+				return std::regex_search(szFileName,m_rxPattern) || (szFullFileName[0]!=_T('\0') && std::regex_search(szFullFileName,m_rxPattern));
+			else
+				return std::regex_match(szFileName,m_rxPattern) || (szFullFileName[0]!=_T('\0') && std::regex_match(szFullFileName,m_rxPattern));
+		}
+		catch (const std::regex_error &)
+		{
+			return false;
+		}
+	}
+
+	// Wildcard mode: file name only, as before
+	return CheckWildcardMatch(m_szSearchPattern,szFileName,!m_bCaseInsensitive,m_bUseStarPattern);
+}
+
 void CSearch::StartSearching()
 {
 	m_iFoldersFound=0;
 	m_iFilesFound=0;
-
-	if (lstrcmp(m_szSearchPattern,EMPTY_STRING)!=0 && m_bUseRegularExpressions)
-	{
-		try
-		{
-			if (m_bCaseInsensitive)
-				m_rxPattern.assign(m_szSearchPattern,std::regex_constants::icase);
-			else
-				m_rxPattern.assign(m_szSearchPattern);
-		}
-		catch(std::exception)
-		{
-			SendMessage(m_hDlg,WM_APP_REGULAREXPRESSIONINVALID,0,0);
-			return;
-		}
-	}
 
 	// Handles search in multiple folders. If the directory path contains '|', split the path into multiple subpaths.
 	BOOL bMultipleFolders=FALSE;
@@ -1122,17 +1153,11 @@ void CSearch::SearchDirectory(const TCHAR *szDirectory)
 			{
 				if (lstrcmpi(wfd.cFileName,_T("."))!=0 && lstrcmpi(wfd.cFileName,_T(".."))!=0)
 				{
-					bool bMatchFileName=false;
-					if (m_bUseRegularExpressions)
-					{
-						if (std::regex_match(wfd.cFileName,m_rxPattern))
-							bMatchFileName=true;
-					}
-					else
-					{
-						if (CheckWildcardMatch(m_szSearchPattern,wfd.cFileName,!m_bCaseInsensitive,m_bUseStarPattern))
-							bMatchFileName=true; 
-					}
+					TCHAR szFullPath[MAX_PATH];
+					szFullPath[0]=_T('\0');
+					if (!PathCombine(szFullPath,szSearchDir,wfd.cFileName))
+						szFullPath[0]=_T('\0');  // Path too long: only the file name is tested
+					bool bMatchFileName=FilenameMatchPattern(wfd.cFileName,szFullPath);
 
 					bool bMatchAttributes=false;
 					if ((wfd.dwFileAttributes & m_dwAttributes)==m_dwAttributes)
