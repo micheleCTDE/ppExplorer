@@ -70,6 +70,13 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 	m_bFilterUseRegex=pSettings->bFilterUseRegex;
 	m_bFilterUseStarPattern=pSettings->bFilterUseStarPattern;
 	StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),pSettings->szFilterPattern);
+	if (!CompileFilterRegex())
+	{
+		// The stored pattern is no longer a valid regex, so show all files rather than none.
+		StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),EMPTY_STRING);
+		m_bApplyFilter=false;
+		m_bFilterUseRegex=false;
+	}
 	
 	// Internal state
 	m_bFolderVisited=FALSE;
@@ -265,7 +272,16 @@ bool CShellBrowser::FilenameMatchPattern(TCHAR *FileName) const
 		return false;
 
 	if (m_bFilterUseRegex)
-		return regex_match(FileName,m_rxFilterPattern);
+	{
+		try
+		{
+			return std::regex_search(FileName,m_rxFilterPattern);
+		}
+		catch (const std::regex_error &)
+		{
+			return false;
+		}
+	}
 	else
 		return CheckWildcardMatch(m_szFilterPattern,FileName,m_bFilterCaseSensitive,m_bFilterUseStarPattern);
 }
@@ -860,23 +876,37 @@ void CShellBrowser::FilterItem(int iItem,int iItemInternal)
 	m_FilteredItemsList.push_back(iItemInternal);
 }
 
+bool CShellBrowser::CompileFilterRegex(void)
+{
+	if (!m_bFilterUseRegex || lstrcmp(m_szFilterPattern,EMPTY_STRING)==0)
+		return true;
+
+	try
+	{
+		std::wregex rxPattern;
+		if (m_bFilterCaseSensitive)
+			rxPattern.assign(m_szFilterPattern);
+		else
+			rxPattern.assign(m_szFilterPattern,std::regex_constants::icase);
+		m_rxFilterPattern=rxPattern;
+	}
+	catch (const std::regex_error &)
+	{
+		return false;
+	}
+	return true;
+}
+
 bool CShellBrowser::SetFilterPattern(TCHAR *szFilterPattern)
 {
+	TCHAR szPreviousPattern[SIZEOF_ARRAY(m_szFilterPattern)];
+	StringCchCopy(szPreviousPattern,SIZEOF_ARRAY(szPreviousPattern),m_szFilterPattern);
 	StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),szFilterPattern);
-	if (m_bFilterUseRegex)
+	if (!CompileFilterRegex())
 	{
-		try
-		{
-			if (m_bFilterCaseSensitive)
-				m_rxFilterPattern.assign(szFilterPattern);
-			else
-				m_rxFilterPattern.assign(szFilterPattern,std::regex_constants::icase);
-		}
-		catch (...)
-		{
-			StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),EMPTY_STRING);
-			return false;
-		}
+		// Keep the previous filter intact when the new pattern is invalid
+		StringCchCopy(m_szFilterPattern,SIZEOF_ARRAY(m_szFilterPattern),szPreviousPattern);
+		return false;
 	}
 	return true;
 }

@@ -267,6 +267,17 @@ int Explorerplusplus::LoadTabSettings()
 				RegQueryValueEx(hTabKey,_T("Directory"),0,&Type,(LPBYTE)pidlDirectory,&cbData);
 
 				InitialSettings_t	Settings;
+				// Defaults for values that may be missing from the registry (match CreateNewTab)
+				Settings.ThumbnailSize=128;
+				Settings.ViewMode=VM_DETAILS;
+				Settings.SortMode=CM_NAME;
+				Settings.bSortAscending=true;
+				Settings.bApplyFilter=false;
+				Settings.bFilterCaseSensitive=false;
+				Settings.bFilterUseRegex=false;
+				Settings.bFilterUseStarPattern=true;
+				StringCchCopy(Settings.szFilterPattern,SIZEOF_ARRAY(Settings.szFilterPattern),EMPTY_STRING);
+
 				NRegistrySettings::ReadDword(hTabKey,_T("ThumbnailSize"),(LPDWORD)&Settings.ThumbnailSize);
 				NRegistrySettings::ReadDword(hTabKey,_T("ViewMode"),(LPDWORD)&Settings.ViewMode);
 				NRegistrySettings::ReadDword(hTabKey,_T("SortMode"),(LPDWORD)&Settings.SortMode);

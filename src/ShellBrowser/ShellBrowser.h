@@ -302,6 +302,7 @@ private:
 	void				FilterItems();
 	void				FilterItem(int iItem,int iItemInternal);
 	void				UnfilterAllItems();
+	bool				CompileFilterRegex();
 
 	/* Thumbnails view. */
 	void				SetupThumbnailsView();

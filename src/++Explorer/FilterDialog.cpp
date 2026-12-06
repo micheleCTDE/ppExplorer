@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include <regex>
 #include "../Helper/Helper.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
@@ -125,51 +126,100 @@ BOOL CFilterDialog::OnDestroy()
 
 void CFilterDialog::OnOk()
 {
-	m_pexpp->m_pActiveShellBrowser->m_bFilterCaseSensitive=GetDlgButtonStatus(m_hDlg,IDC_FILTERS_CASESENSITIVE);
-	m_pexpp->m_pActiveShellBrowser->m_bFilterUseRegex=GetDlgButtonStatus(m_hDlg,IDC_FILTERS_USEREGEX);
-	m_pexpp->m_pActiveShellBrowser->m_bFilterUseStarPattern=GetDlgButtonStatus(m_hDlg,IDC_FILTERS_USESTARPATTERN);
+	bool bCaseSensitive=GetDlgButtonStatus(m_hDlg,IDC_FILTERS_CASESENSITIVE);
+	bool bUseRegex=GetDlgButtonStatus(m_hDlg,IDC_FILTERS_USEREGEX);
+	bool bUseStarPattern=GetDlgButtonStatus(m_hDlg,IDC_FILTERS_USESTARPATTERN);
 
 	TCHAR szPattern[MAX_PATH*2];
 	m_ACBPattern.GetEditText(szPattern,SIZEOF_ARRAY(szPattern));
 	PathRemoveBlanks(szPattern);
-	m_ACBPattern.AddItem(szPattern,0,true);  // Save the pattern
-	if (lstrcmp(szPattern,EMPTY_STRING)!=0)
+	if (lstrcmp(szPattern,EMPTY_STRING)==0)
 	{
-		if (m_pexpp->m_pActiveShellBrowser->SetFilterPattern(szPattern))
-		{
-			switch (m_SelectMode)
-			{
-				case SM_FILTER:
-					m_pexpp->m_pActiveShellBrowser->ApplyFilter(true);
-					// Needed. Otherwise after applying a new filter on an already filtered folder, the file details are not shown
-					m_pexpp->RefreshTab(m_pexpp->m_iCurrTabId); 
-				break;
+		EndDialog(m_hDlg,1);
+		return;
+	}
 
-				case SM_SELECT:
-				case SM_DESELECT:
-					HWND hListView=m_pexpp->m_hActiveListView;
-					SendMessage(hListView,WM_SETREDRAW,FALSE,0);
-					m_pexpp->m_bSelectingItems=true;
-					int nItems=ListView_GetItemCount(hListView);
-					TCHAR szFilename[MAX_PATH];
-					for (int i=0; i<nItems; i++)
-					{
-						m_pexpp->m_pActiveShellBrowser->QueryDisplayName(i,SIZEOF_ARRAY(szFilename),szFilename);
-						if (m_pexpp->m_pActiveShellBrowser->FilenameMatchPattern(szFilename)) 
-						{
-							if (m_SelectMode==SM_SELECT)
-								NListView::SelectItem(hListView,i,true);
-							else
-								NListView::SelectItem(hListView,i,false); // Deselect
-						}
-					}
-					m_pexpp->m_bSelectingItems=false;
-					SendMessage(hListView,WM_SETREDRAW,TRUE,0);
-					m_pexpp->UpdateWindowStates();
-					SetFocus(hListView);
-				break;
+	auto ShowInvalidPattern=[this]()
+	{
+		MessageBox(m_hDlg,_T("Invalid regular expression."),PPE_PROGRAM_NAME,MB_ICONERROR|MB_OK);
+		m_ACBPattern.SetFocusOnControl();
+	};
+
+	if (m_SelectMode==SM_FILTER)
+	{
+		CShellBrowser *pShellBrowser=m_pexpp->m_pActiveShellBrowser;
+
+		// Remember the current settings, so they can be restored if the new pattern is invalid
+		bool bPrevCaseSensitive=pShellBrowser->m_bFilterCaseSensitive;
+		bool bPrevUseRegex=pShellBrowser->m_bFilterUseRegex;
+		bool bPrevUseStarPattern=pShellBrowser->m_bFilterUseStarPattern;
+
+		pShellBrowser->m_bFilterCaseSensitive=bCaseSensitive;
+		pShellBrowser->m_bFilterUseRegex=bUseRegex;
+		pShellBrowser->m_bFilterUseStarPattern=bUseStarPattern;
+
+		if (!pShellBrowser->SetFilterPattern(szPattern))
+		{
+			pShellBrowser->m_bFilterCaseSensitive=bPrevCaseSensitive;
+			pShellBrowser->m_bFilterUseRegex=bPrevUseRegex;
+			pShellBrowser->m_bFilterUseStarPattern=bPrevUseStarPattern;
+			ShowInvalidPattern();
+			return;
+		}
+
+		m_ACBPattern.AddItem(szPattern,0,true);  // Save the pattern
+		pShellBrowser->ApplyFilter(true);
+		// Needed. Otherwise after applying a new filter on an already filtered folder, the file details are not shown
+		m_pexpp->RefreshTab(m_pexpp->m_iCurrTabId);
+	}
+	else
+	{
+		// Select/Deselect only evaluate the pattern for this operation. They must not change the active filter.
+		std::wregex rxPattern;
+		if (bUseRegex)
+		{
+			try
+			{
+				if (bCaseSensitive)
+					rxPattern.assign(szPattern);
+				else
+					rxPattern.assign(szPattern,std::regex_constants::icase);
+			}
+			catch (const std::regex_error &)
+			{
+				ShowInvalidPattern();
+				return;
 			}
 		}
+
+		m_ACBPattern.AddItem(szPattern,0,true);  // Save the pattern
+
+		HWND hListView=m_pexpp->m_hActiveListView;
+		SendMessage(hListView,WM_SETREDRAW,FALSE,0);
+		m_pexpp->m_bSelectingItems=true;
+		int nItems=ListView_GetItemCount(hListView);
+		TCHAR szFilename[MAX_PATH];
+		for (int i=0; i<nItems; i++)
+		{
+			m_pexpp->m_pActiveShellBrowser->QueryDisplayName(i,SIZEOF_ARRAY(szFilename),szFilename);
+			bool bMatch;
+			if (bUseRegex)
+				bMatch=std::regex_search(szFilename,rxPattern);
+			else
+				bMatch=CheckWildcardMatch(szPattern,szFilename,bCaseSensitive,bUseStarPattern);
+
+			if (bMatch)
+			{
+				if (m_SelectMode==SM_SELECT)
+					NListView::SelectItem(hListView,i,true);
+				else
+					NListView::SelectItem(hListView,i,false); // Deselect
+			}
+		}
+		m_pexpp->m_bSelectingItems=false;
+		SendMessage(hListView,WM_SETREDRAW,TRUE,0);
+		m_pexpp->UpdateWindowStates();
+		SetFocus(hListView);
 	}
 
 	EndDialog(m_hDlg,1);
