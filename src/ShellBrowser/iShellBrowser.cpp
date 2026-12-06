@@ -275,7 +275,11 @@ bool CShellBrowser::FilenameMatchPattern(TCHAR *FileName) const
 	{
 		try
 		{
-			return std::regex_search(FileName,m_rxFilterPattern);
+			// "Use *...* pattern" ticked: match anywhere in the name. Unticked: match the whole name.
+			if (m_bFilterUseStarPattern)
+				return std::regex_search(FileName,m_rxFilterPattern);
+			else
+				return std::regex_match(FileName,m_rxFilterPattern);
 		}
 		catch (const std::regex_error &)
 		{

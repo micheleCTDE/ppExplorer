@@ -204,7 +204,20 @@ void CFilterDialog::OnOk()
 			m_pexpp->m_pActiveShellBrowser->QueryDisplayName(i,SIZEOF_ARRAY(szFilename),szFilename);
 			bool bMatch;
 			if (bUseRegex)
-				bMatch=std::regex_search(szFilename,rxPattern);
+			{
+				// "Use *...* pattern" ticked: match anywhere in the name. Unticked: match the whole name.
+				try
+				{
+					if (bUseStarPattern)
+						bMatch=std::regex_search(szFilename,rxPattern);
+					else
+						bMatch=std::regex_match(szFilename,rxPattern);
+				}
+				catch (const std::regex_error &)
+				{
+					bMatch=false;
+				}
+			}
 			else
 				bMatch=CheckWildcardMatch(szPattern,szFilename,bCaseSensitive,bUseStarPattern);
 
