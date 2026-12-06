@@ -517,6 +517,7 @@ private:
 	HWND m_hTreeView;
 	HWND m_hHolder;
 	HWND m_hAddressBar;
+	std::wstring m_strAddressBarTitle;
 	HWND m_hMainToolbar;
 	HWND m_hListView[MAX_TABS];
 	HWND m_hTabBacking;

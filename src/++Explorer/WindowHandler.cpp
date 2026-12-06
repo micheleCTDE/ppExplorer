@@ -163,8 +163,12 @@ void Explorerplusplus::CreateMainToolbar(void)
 
 void Explorerplusplus::CreateAddressBar(void)
 {
+	HDC hdc=GetDC(m_hContainer);
+	int iHeight=MulDiv(20,GetDeviceCaps(hdc,LOGPIXELSY),96);
+	ReleaseDC(m_hContainer,hdc);
+
 	m_hAddressBar=CreateWindowEx(WS_EX_TOOLWINDOW,WC_EDIT,EMPTY_STRING,WS_CHILD|WS_VISIBLE|WS_TABSTOP|ES_AUTOHSCROLL|ES_LEFT,
-															 0,0,0,20,m_hMainRebar,NULL,GetModuleHandle(0),NULL);
+															 0,0,0,iHeight,m_hMainRebar,NULL,GetModuleHandle(0),NULL);
 	SetWindowSubclass(m_hAddressBar,EditSubclassStub,0,(DWORD_PTR)this);
 	HFONT hfDefault=(HFONT)(GetStockObject(DEFAULT_GUI_FONT));
 	SendMessage(m_hAddressBar,WM_SETFONT,(WPARAM)hfDefault, MAKELPARAM(FALSE, 0));

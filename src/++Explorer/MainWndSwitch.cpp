@@ -672,7 +672,11 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		break;
 
 		case IDA_ADDRESSBAR:
-			SetFocus(m_hAddressBar);
+			if (m_bShowAddressBar)
+			{
+				SetFocus(m_hAddressBar);
+				Edit_SetSel(m_hAddressBar,0,-1);
+			}
 		break;
 
 		case IDA_PREVIOUSWINDOW:

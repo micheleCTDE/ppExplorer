@@ -70,6 +70,14 @@ void Explorerplusplus::HandleAddressBarTitle(void)
 	else
 		StringCchCopy(szAddressBarTitle,SIZEOF_ARRAY(szAddressBarTitle),szParsingPath);
 	CoTaskMemFree(pidl);
+
+	/* Do not overwrite text the user is typing (for example, when the folder is refreshed). */
+	if (GetFocus()==m_hAddressBar && Edit_GetModify(m_hAddressBar) && m_strAddressBarTitle==szAddressBarTitle)
+	{
+		return;
+	}
+
+	m_strAddressBarTitle=szAddressBarTitle;
 	Edit_SetText(m_hAddressBar,szAddressBarTitle);
 }
 
