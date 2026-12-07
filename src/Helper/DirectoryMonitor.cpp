@@ -130,6 +130,20 @@ void CALLBACK CDirectoryMonitor::CompletionRoutine(DWORD dwErrorCode,DWORD Numbe
 		pDirInfo->m_FileNotifyBuffer=NULL;
 		WatchDirectoryInternal((ULONG_PTR)pDirInfo);	// Rewatch the directory
 	}
+	else if (dwErrorCode==ERROR_SUCCESS)
+	{
+		/* A successful completion with no data means the change buffer overflowed, so changes have been lost.
+		Tell the owner that the directory needs reloading, and rewatch it. */
+		if (!lpOverlapped->hEvent)
+			return;
+
+		pDirInfo=(CDirInfo*)(lpOverlapped->hEvent);
+		TCHAR	szFileName[MAX_PATH]=_T("");
+		pDirInfo->m_DirectoryAltered(szFileName,DIR_MONITOR_OVERFLOW,pDirInfo->m_pData);
+		free(pDirInfo->m_FileNotifyBuffer);
+		pDirInfo->m_FileNotifyBuffer=NULL;
+		WatchDirectoryInternal((ULONG_PTR)pDirInfo);	// Rewatch the directory
+	}
 	else if (dwErrorCode==ERROR_OPERATION_ABORTED)
 	{
 		pDirInfo=(CDirInfo*)(lpOverlapped->hEvent);

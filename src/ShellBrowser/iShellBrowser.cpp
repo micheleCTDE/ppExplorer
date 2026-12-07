@@ -100,6 +100,7 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 		m_pidlUserDir=NULL;
 	m_OldRenamedItem=-1;
 	m_bNewFileRenamed=false;
+	m_bFileNameIndexValid=false;
 
 	m_RealFolderColumnList=pSettings->RealFolderColumnList;
 	m_MyComputerColumnList=pSettings->MyComputerColumnList;
@@ -356,6 +357,20 @@ int CShellBrowser::LocateFileItemIndex(const TCHAR *szFileName)
 
 int CShellBrowser::LocateFileItemInternalIndex(const TCHAR *szFileName)
 {
+	/* While a batch of directory changes is applied, the index is used instead of searching the list view. */
+	if (m_bFileNameIndexValid)
+	{
+		auto itr=m_FileNameIndex.find(szFileName);
+		if (itr!=m_FileNameIndex.end())
+			return itr->second;
+
+		auto altItr=m_AltFileNameIndex.find(szFileName);
+		if (altItr!=m_AltFileNameIndex.end())
+			return altItr->second;
+
+		return -1;
+	}
+
 	for (int i=0; i<m_nTotalItems; i++)
 	{
 		LVITEM lvItem;
@@ -581,8 +596,10 @@ void CALLBACK FindIconAPC(ULONG_PTR dwParam)
 			ListView_SetItem(pListViewInfo.hListView,&lvItem);
 
 			DestroyIcon(shfi.hIcon);
-			CoTaskMemFree(pListViewInfo.pidlFull);
 		}
+
+		/* The PIDL belongs to the queue entry, so it is freed whether or not an icon was retrieved. */
+		CoTaskMemFree(pListViewInfo.pidlFull);
 
 		bQueueNotEmpty=RemoveFromIconFinderQueue(&pListViewInfo,pListViewInfo.hEvent);
 	}
@@ -804,24 +821,25 @@ void CShellBrowser::PositionDroppedItems(void)
 
 int CShellBrowser::DetermineItemSortedPosition(LPARAM lParam)
 {
-	int nItems=ListView_GetItemCount(m_hListView);
-	int	i;
-	int res=1;
-	for (i=0; i<nItems && res>0; i++)
+	/* The rows are in sorted order, so the position is found with a binary search rather than by comparing against
+	every row. The result is the index of the first row that does not sort before the item, or the number of rows
+	if there is none. */
+	int iLow=0;
+	int iHigh=ListView_GetItemCount(m_hListView);
+	while (iLow<iHigh)
 	{
+		int iMid=iLow+(iHigh-iLow)/2;
+
 		LVITEM lvItem;
 		lvItem.mask=LVIF_PARAM;
-		lvItem.iItem=i;
+		lvItem.iItem=iMid;
 		lvItem.iSubItem=0;
-		if (ListView_GetItem(m_hListView,&lvItem))
-			res=SortItems(lParam,lvItem.lParam);
+		if (ListView_GetItem(m_hListView,&lvItem) && SortItems(lParam,lvItem.lParam)>0)
+			iLow=iMid+1;
 		else
-			res=0;
+			iHigh=iMid;
 	}
-	if (i==nItems && res>0)
-		return i;
-	else
-		return i-1;
+	return iLow;
 }
 
 bool CShellBrowser::IsFileReal(int iItem)
@@ -1083,8 +1101,15 @@ void CShellBrowser::QueueRename(LPCITEMIDLIST pidlItem)
 void CShellBrowser::SelectItems(const std::list<std::wstring> &PastedFileList)
 {
 	bool bFocused=false;
-	m_FileSelectionList.clear();
-	for each(auto PastedFile in PastedFileList)
+	std::list<std::wstring> NotFound;
+
+	/* A large paste makes this loop long. Rows are found through the name index, and the list view is not
+	redrawn, nor is the status bar updated, for each item. */
+	BuildFileNameIndex();
+	SendMessage(m_hListView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
+	SendMessage(m_hOwner,WM_USER_SELECTINGITEMS,TRUE,m_ID);
+
+	for (const auto &PastedFile : PastedFileList)
 	{
 		int iIndex=LocateFileItemIndex(PastedFile.c_str());
 		if (iIndex!=-1)
@@ -1099,8 +1124,17 @@ void CShellBrowser::SelectItems(const std::list<std::wstring> &PastedFileList)
 			}
 		}
 		else
-			m_FileSelectionList.push_back(PastedFile);
+			NotFound.push_back(PastedFile);
 	}
+
+	SendMessage(m_hOwner,WM_USER_SELECTINGITEMS,FALSE,m_ID);
+	SendMessage(m_hListView,WM_SETREDRAW,(WPARAM)TRUE,(LPARAM)NULL);
+	ClearFileNameIndex();
+
+	/* Items that are not in the list yet are selected when they are added (see DirectoryAltered). */
+	EnterCriticalSection(&m_csDirectoryAltered);
+	m_FileSelectionList.swap(NotFound);
+	LeaveCriticalSection(&m_csDirectoryAltered);
 }
 
 void CShellBrowser::RefreshAllIcons(void)

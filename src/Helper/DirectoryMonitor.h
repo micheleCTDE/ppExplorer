@@ -1,6 +1,10 @@
 #ifndef DIRECTORYMONITOR_INCLUDED
 #define DIRECTORYMONITOR_INCLUDED
 
+/* Passed as the action to the directory altered callback when the change buffer overflowed and
+changes were lost. The value is outside the range of the FILE_ACTION_* values. */
+#define DIR_MONITOR_OVERFLOW	0xFFFF
+
 
 class CDirectoryMonitor
 {
@@ -15,7 +19,7 @@ public:
 
 private:
 
-	#define PRIMARY_BUFFER_SIZE 1000*sizeof(FILE_NOTIFY_INFORMATION)
+	#define PRIMARY_BUFFER_SIZE (64*1024)
 
 	static void CALLBACK CompletionRoutine(DWORD dwErrorCode,DWORD NumberOfBytesTransferred,LPOVERLAPPED lpOverlapped);
 	static void CALLBACK StopDirectoryWatch(ULONG_PTR dwParam);

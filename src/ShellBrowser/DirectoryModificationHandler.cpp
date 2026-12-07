@@ -1,46 +1,150 @@
 #include "stdafx.h"
+#include <algorithm>
 #include <list>
+#include <unordered_set>
+#include <vector>
 #include "ShellBrowser.h"
 #include "../Helper/Helper.h"
 #include "../Helper/FileOperations.h"
 #include "../Helper/ShellHelper.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
+#include "../Helper/DirectoryMonitor.h"
 
+
+/* Removes the events that are made redundant by a later event for the same file, so that each file is only processed
+once per batch. A modification is redundant when an add or rename into the same name appears earlier in the batch (the
+add reads the file afresh), or when the same file is modified again or removed later in the batch. Other events are
+never removed or reordered, since renames and the pending add list depend on their order. */
+static std::vector<AlteredFile_t> CoalesceAlteredFiles(const std::vector<AlteredFile_t> &Events)
+{
+	std::vector<bool> bKeep(Events.size(),true);
+
+	std::unordered_set<std::wstring> AddedNames;
+	for (size_t i=0;i<Events.size();i++)
+	{
+		const AlteredFile_t &af=Events[i];
+
+		if (af.dwAction==FILE_ACTION_ADDED || af.dwAction==FILE_ACTION_RENAMED_NEW_NAME)
+			AddedNames.insert(af.szFileName);
+		else if (af.dwAction==FILE_ACTION_MODIFIED && AddedNames.count(af.szFileName)>0)
+			bKeep[i]=false;
+	}
+
+	std::unordered_set<std::wstring> LaterChangedNames;
+	for (size_t i=Events.size();i-->0;)
+	{
+		const AlteredFile_t &af=Events[i];
+
+		if (af.dwAction==FILE_ACTION_REMOVED)
+		{
+			LaterChangedNames.insert(af.szFileName);
+		}
+		else if (af.dwAction==FILE_ACTION_MODIFIED && bKeep[i])
+		{
+			if (LaterChangedNames.count(af.szFileName)>0)
+				bKeep[i]=false;
+			else
+				LaterChangedNames.insert(af.szFileName);
+		}
+	}
+
+	std::vector<AlteredFile_t> Result;
+	for (size_t i=0;i<Events.size();i++)
+	{
+		if (bKeep[i])
+			Result.push_back(Events[i]);
+	}
+	return Result;
+}
 
 void CShellBrowser::DirectoryAltered(void)
 {
+	/* The events are taken out under the lock, so that the directory monitor thread is not held up while they are
+	processed. */
+	std::list<AlteredFile_t> AlteredList;
 	EnterCriticalSection(&m_csDirectoryAltered);
-
+	AlteredList.swap(m_AlteredList);
 	BOOL bNewItemCreated=m_bNewItemCreated;
-	SendMessage(m_hListView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
-	for each(auto af in m_AlteredList)
+	LeaveCriticalSection(&m_csDirectoryAltered);
+
+	std::vector<AlteredFile_t> Events;
+	for (auto &af : AlteredList)
 	{
 		/* Only undertake the modification if the unique folder index on the modified item and current folder match up
 		(i.e. ensure the directory has not changed since these files were modified). */
-		if (af.iFolderIndex==m_iUniqueFolderIndex)
+		if (af.iFolderIndex!=m_iUniqueFolderIndex)
+			continue;
+
+		if (af.dwAction==DIR_MONITOR_OVERFLOW)
 		{
-			switch (af.dwAction)
+			/* Changes were lost, so the list cannot be brought up to date from the remaining events. Reload the folder instead. */
+			PostMessage(m_hOwner,WM_USER_REFRESHTAB,m_ID,0);
+			return;
+		}
+
+		Events.push_back(af);
+	}
+
+	Events=CoalesceAlteredFiles(Events);
+
+	BuildFileNameIndex();
+	SendMessage(m_hListView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
+
+	std::vector<int> ModifiedItems;
+	for (auto &af : Events)
+	{
+		switch (af.dwAction)
+		{
+		case FILE_ACTION_ADDED:
+			OnFileActionAdded(af.szFileName);
+			break;
+
+		case FILE_ACTION_MODIFIED:
 			{
-			case FILE_ACTION_ADDED:
-				OnFileActionAdded(af.szFileName);
-				break;
+				int iItemInternal=ModifyItemInternal(af.szFileName);
+				if (iItemInternal!=-1)
+					ModifiedItems.push_back(iItemInternal);
+			}
+			break;
 
-			case FILE_ACTION_MODIFIED:
-				ModifyItemInternal(af.szFileName);
-				break;
+		case FILE_ACTION_REMOVED:
+			RemoveItemInternal(af.szFileName);
+			break;
 
-			case FILE_ACTION_REMOVED:
-				RemoveItemInternal(af.szFileName);
-				break;
+		case FILE_ACTION_RENAMED_OLD_NAME:
+			OnFileActionRenamedOldName(af.szFileName);
+			break;
 
-			case FILE_ACTION_RENAMED_OLD_NAME:
-				OnFileActionRenamedOldName(af.szFileName);
-				break;
+		case FILE_ACTION_RENAMED_NEW_NAME:
+			OnFileActionRenamedNewName(af.szFileName);
+			break;
+		}
+	}
 
-			case FILE_ACTION_RENAMED_NEW_NAME:
-				OnFileActionRenamedNewName(af.szFileName);
-				break;
+	if (!Events.empty())
+		RecalculateFileSelectionSize();
+
+	/* Icons and overlays are retrieved in the background. This is done once the rows are in their final positions,
+	so that the row of each item can be found. */
+	if (!m_bNotifiedOfTermination)
+	{
+		std::sort(ModifiedItems.begin(),ModifiedItems.end());
+		ModifiedItems.erase(std::unique(ModifiedItems.begin(),ModifiedItems.end()),ModifiedItems.end());
+
+		for (int iItemInternal : ModifiedItems)
+		{
+			LVFINDINFO lvfi;
+			lvfi.flags=LVFI_PARAM;
+			lvfi.lParam=iItemInternal;
+			int iItem=ListView_FindItem(m_hListView,-1,&lvfi);
+			if (iItem!=-1)
+			{
+				LVITEM lvItem;
+				lvItem.iItem=iItem;
+				lvItem.iSubItem=0;
+				lvItem.lParam=iItemInternal;
+				AddToIconFinderQueue(&lvItem);
 			}
 		}
 	}
@@ -60,34 +164,48 @@ void CShellBrowser::DirectoryAltered(void)
 	if (bNewItemCreated && !m_bNewItemCreated)
 		SendMessage(m_hOwner,WM_USER_NEWITEMINSERTED,0,m_iIndexNewItem);
 
-	m_AlteredList.clear();
-
-	BOOL bFocusSet=FALSE;
-	int iIndex;
-
-	// Select the specified items, and place the focus on the first item
-	auto itr=m_FileSelectionList.begin();
-	while (itr!=m_FileSelectionList.end())
-	{
-		iIndex=LocateFileItemIndex(itr->c_str());
-		if (iIndex!=-1)
-		{
-			NListView::SelectItem(m_hListView,iIndex,true);
-			if (!bFocusSet)
-			{
-				NListView::FocusItem(m_hListView,iIndex,true);
-				ListView_EnsureVisible(m_hListView,iIndex,TRUE);
-				bFocusSet=TRUE;
-			}
-			itr=m_FileSelectionList.erase(itr);
-		}
-		else
-			++itr;
-	}
-
+	/* The items to select are taken out under the lock. Any that are still not in the folder are put back afterwards. */
+	std::list<std::wstring> PendingSelection;
+	EnterCriticalSection(&m_csDirectoryAltered);
+	PendingSelection.swap(m_FileSelectionList);
 	LeaveCriticalSection(&m_csDirectoryAltered);
 
-	return;
+	if (!PendingSelection.empty())
+	{
+		BOOL bFocusSet=FALSE;
+		int iIndex;
+
+		/* Selecting many items would otherwise update the status bar and toolbar once for each of them. */
+		SendMessage(m_hOwner,WM_USER_SELECTINGITEMS,TRUE,m_ID);
+
+		// Select the specified items, and place the focus on the first item
+		auto itr=PendingSelection.begin();
+		while (itr!=PendingSelection.end())
+		{
+			iIndex=LocateFileItemIndex(itr->c_str());
+			if (iIndex!=-1)
+			{
+				NListView::SelectItem(m_hListView,iIndex,true);
+				if (!bFocusSet)
+				{
+					NListView::FocusItem(m_hListView,iIndex,true);
+					ListView_EnsureVisible(m_hListView,iIndex,TRUE);
+					bFocusSet=TRUE;
+				}
+				itr=PendingSelection.erase(itr);
+			}
+			else
+				++itr;
+		}
+
+		SendMessage(m_hOwner,WM_USER_SELECTINGITEMS,FALSE,m_ID);
+
+		EnterCriticalSection(&m_csDirectoryAltered);
+		m_FileSelectionList.splice(m_FileSelectionList.end(),PendingSelection);
+		LeaveCriticalSection(&m_csDirectoryAltered);
+	}
+
+	ClearFileNameIndex();
 }
 
 void CALLBACK TimerProc(HWND hwnd,UINT uMsg,UINT_PTR idEvent,DWORD dwTime)
@@ -139,6 +257,8 @@ void CShellBrowser::OnFileActionAdded(TCHAR *szFileName)
 				int iSorted=DetermineItemSortedPosition(iItemId);
 				AddItemInternal(iSorted,iItemId,TRUE);
 				InsertAwaitingItems();
+				if (m_bFileNameIndexValid)
+					m_FileNameIndex[m_pwfdFiles[iItemId].cFileName]=iItemId;
 				bFileAdded=true;
 			}
 			pShellFolder->Release();
@@ -168,14 +288,12 @@ void CShellBrowser::RemoveItemInternal(TCHAR *szFileName)
 		RemoveItem(iItemInternal);
 }
 
-void CShellBrowser::ModifyItemInternal(TCHAR *FileName)
+int CShellBrowser::ModifyItemInternal(TCHAR *FileName)
 {
 	HANDLE			hFirstFile;
 	ULARGE_INTEGER	ulFileSize;
-	LVITEM			lvItem;
 	TCHAR			FullFileName[MAX_PATH];
-	BOOL			bFolder;
-	BOOL			res;
+	TCHAR			szOldFileName[MAX_PATH];
 	int				iItem;
 	int				iItemInternal=-1;
 
@@ -205,87 +323,84 @@ void CShellBrowser::ModifyItemInternal(TCHAR *FileName)
 	else
 	{
 		// The item exists in the listview
+		LVITEM lvItem;
 		lvItem.mask=LVIF_PARAM;
 		lvItem.iItem=iItem;
 		lvItem.iSubItem=0;
-		res=ListView_GetItem(m_hListView,&lvItem);
-
-		if (res!=FALSE)
+		if (ListView_GetItem(m_hListView,&lvItem))
 			iItemInternal=(int)lvItem.lParam;
-
-		TCHAR szFullFileName[MAX_PATH];
-		StringCchCopy(szFullFileName,SIZEOF_ARRAY(szFullFileName),m_CurDir);
-		PathAppend(szFullFileName,FileName);
-
-		// When a file is modified, its icon overlay may change
-		SHFILEINFO shfi;
-		if (SHGetFileInfo(szFullFileName,0,&shfi,sizeof(SHFILEINFO),SHGFI_ICON|SHGFI_OVERLAYINDEX))
-		{
-			lvItem.mask=LVIF_STATE;
-			lvItem.iItem=iItem;
-			lvItem.iSubItem=0;
-			lvItem.stateMask=LVIS_OVERLAYMASK;
-			lvItem.state=INDEXTOOVERLAYMASK(shfi.iIcon >> 24);
-			ListView_SetItem(m_hListView,&lvItem);
-			DestroyIcon(shfi.hIcon);
-		}
 	}
 
-	if (iItemInternal!=-1)
+	if (iItemInternal==-1)
+		return -1;
+
+	// Take the old size of the file out of the total directory size
+	ulFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
+	ulFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
+	m_ulTotalDirSize.QuadPart -= ulFileSize.QuadPart;
+
+	StringCchCopy(FullFileName,SIZEOF_ARRAY(FullFileName),m_CurDir);
+	PathAppend(FullFileName,FileName);
+
+	StringCchCopy(szOldFileName,SIZEOF_ARRAY(szOldFileName),m_pwfdFiles[iItemInternal].cFileName);
+	hFirstFile=FindFirstFile(FullFileName,&m_pwfdFiles[iItemInternal]);
+
+	if (hFirstFile!=INVALID_HANDLE_VALUE)
 	{
-		/* Is this item a folder? */
-		bFolder=(m_pwfdFiles[iItemInternal].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)==FILE_ATTRIBUTE_DIRECTORY;
+		FindClose(hFirstFile);
+		UpdateFileNameIndex(iItemInternal,szOldFileName);
 
 		ulFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
 		ulFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
+		m_ulTotalDirSize.QuadPart+=ulFileSize.QuadPart;
 
-		m_ulTotalDirSize.QuadPart -= ulFileSize.QuadPart;
-
-		if (NListView::IsItemSelected(m_hListView,iItem))
+		/* Only an item that has a list view row needs its display updated. The selected size is
+		recalculated once the batch has been applied. */
+		if (iItem!=-1)
 		{
-			ulFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
-			ulFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
-			m_ulFileSelectionSize.QuadPart-=ulFileSize.QuadPart;
-		}
-
-		StringCchCopy(FullFileName,SIZEOF_ARRAY(FullFileName),m_CurDir);
-		PathAppend(FullFileName,FileName);
-
-		hFirstFile=FindFirstFile(FullFileName,&m_pwfdFiles[iItemInternal]);
-
-		if (hFirstFile!=INVALID_HANDLE_VALUE)
-		{
-			ulFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
-			ulFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
-
-			m_ulTotalDirSize.QuadPart+=ulFileSize.QuadPart;
-
-			if (NListView::IsItemSelected(m_hListView,iItem))
-			{
-				ulFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
-				ulFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
-				m_ulFileSelectionSize.QuadPart+=ulFileSize.QuadPart;
-			}
 			ListView_SetItemState(m_hListView,iItem,0,LVIS_CUT);
 
 			if (m_ViewMode==VM_DETAILS)
 			{
 				int iColumnIndex=0;
 				for (auto itr=m_pActiveColumnList->begin(); itr!=m_pActiveColumnList->end(); itr++)
-					SetColumnData(itr->id,iItem,iColumnIndex++);
+				{
+					switch (itr->id)
+					{
+					case CM_NAME:
+					case CM_TYPE:
+						/* Neither the name nor the type of a file changes when its contents are modified. */
+						break;
+
+					case CM_ATTRIBUTES:
+						{
+							/* The data above has just been read from the file, so there is no need to read it again. */
+							TCHAR szAttributes[32];
+							BuildFileAttributeStringInternal(m_pwfdFiles[iItemInternal].dwFileAttributes,szAttributes,SIZEOF_ARRAY(szAttributes));
+							ListView_SetItemText(m_hListView,iItem,iColumnIndex,szAttributes);
+						}
+						break;
+
+					default:
+						SetColumnData(itr->id,iItem,iColumnIndex);
+						break;
+					}
+					iColumnIndex++;
+				}
 			}
-			FindClose(hFirstFile);
-		}
-		else
-		{
-			/* The file may not exist if, for example, it was	renamed just after a file with the same name was deleted. If this does happen,
-			a modification message will likely be sent out after the file	has been renamed, indicating the new items properties. However,
-			the files' size will be subtracted on modification. If the internal structures still hold the old size, the total directory size
-			will become	corrupted. */
-			m_pwfdFiles[iItemInternal].nFileSizeLow=0;
-			m_pwfdFiles[iItemInternal].nFileSizeHigh=0;
 		}
 	}
+	else
+	{
+		/* The file may not exist if, for example, it was	renamed just after a file with the same name was deleted. If this does happen,
+		a modification message will likely be sent out after the file	has been renamed, indicating the new items properties. However,
+		the files' size will be subtracted on modification. If the internal structures still hold the old size, the total directory size
+		will become	corrupted. */
+		m_pwfdFiles[iItemInternal].nFileSizeLow=0;
+		m_pwfdFiles[iItemInternal].nFileSizeHigh=0;
+	}
+
+	return iItemInternal;
 }
 
 void CShellBrowser::OnFileActionRenamedOldName(TCHAR *szFileName)
@@ -352,7 +467,7 @@ void CShellBrowser::RenameItem(int iItemInternal,TCHAR *szNewFileName)
 				m_pExtraItemInfo[iItemInternal].pridl=ILClone(pidlRelative);
 				StringCchCopy(m_pExtraItemInfo[iItemInternal].szDisplayName,SIZEOF_ARRAY(m_pExtraItemInfo[iItemInternal].szDisplayName),szDisplayName);
 								// Need to update internal storage for the item, since it's name has now changed
-				StringCchCopy(m_pwfdFiles[iItemInternal].cFileName,SIZEOF_ARRAY(m_pwfdFiles[iItemInternal].cFileName),szNewFileName);
+				SetItemFileName(iItemInternal,szNewFileName);
 				// The files' type may have changed, so retrieve the files'	icon again
 				res=SHGetFileInfo((LPTSTR)pidlFull,0,&shfi,sizeof(SHFILEINFO),SHGFI_PIDL|SHGFI_ICON|SHGFI_OVERLAYINDEX);
 				if (res)
@@ -385,6 +500,105 @@ void CShellBrowser::RenameItem(int iItemInternal,TCHAR *szNewFileName)
 	else
 	{
 		StringCchCopy(m_pExtraItemInfo[iItemInternal].szDisplayName,MAX_PATH,szNewFileName);
-		StringCchCopy(m_pwfdFiles[iItemInternal].cFileName,SIZEOF_ARRAY(m_pwfdFiles[iItemInternal].cFileName),szNewFileName);
+		SetItemFileName(iItemInternal,szNewFileName);
 	}
+}
+
+/* TODO: This code should be coalesced with the code that adds items as well as the code that finds their icons.
+ALL changes to an items name/internal properties/icon/overlay icon should go through a central function. */
+void CShellBrowser::SetItemFileName(int iItemInternal,const TCHAR *szNewFileName)
+{
+	TCHAR szOldFileName[MAX_PATH];
+	StringCchCopy(szOldFileName,SIZEOF_ARRAY(szOldFileName),m_pwfdFiles[iItemInternal].cFileName);
+	StringCchCopy(m_pwfdFiles[iItemInternal].cFileName,SIZEOF_ARRAY(m_pwfdFiles[iItemInternal].cFileName),szNewFileName);
+	UpdateFileNameIndex(iItemInternal,szOldFileName);
+}
+
+/* Brings the name index up to date after the name of an item has changed from szOldFileName. Does nothing when
+the index is not in use. */
+void CShellBrowser::UpdateFileNameIndex(int iItemInternal,const TCHAR *szOldFileName)
+{
+	if (!m_bFileNameIndexValid)
+		return;
+
+	auto itr=m_FileNameIndex.find(szOldFileName);
+	if (itr!=m_FileNameIndex.end() && itr->second==iItemInternal)
+		m_FileNameIndex.erase(itr);
+
+	m_FileNameIndex[m_pwfdFiles[iItemInternal].cFileName]=iItemInternal;
+}
+
+/* Indexes the items that currently have a list view row. Where names are duplicated, the first row is used,
+as with a linear search. */
+void CShellBrowser::BuildFileNameIndex(void)
+{
+	m_FileNameIndex.clear();
+	m_AltFileNameIndex.clear();
+
+	int nItems=ListView_GetItemCount(m_hListView);
+	for (int i=0; i<nItems; i++)
+	{
+		LVITEM lvItem;
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=i;
+		lvItem.iSubItem=0;
+		ListView_GetItem(m_hListView,&lvItem);
+
+		int iItemInternal=(int)lvItem.lParam;
+		m_FileNameIndex.insert(std::make_pair(std::wstring(m_pwfdFiles[iItemInternal].cFileName),iItemInternal));
+		if (m_pwfdFiles[iItemInternal].cAlternateFileName[0]!=_T('\0'))
+			m_AltFileNameIndex.insert(std::make_pair(std::wstring(m_pwfdFiles[iItemInternal].cAlternateFileName),iItemInternal));
+	}
+
+	m_bFileNameIndexValid=true;
+}
+
+void CShellBrowser::ClearFileNameIndex(void)
+{
+	m_FileNameIndex.clear();
+	m_AltFileNameIndex.clear();
+	m_bFileNameIndexValid=false;
+}
+
+/* Removes the names of an item from the index. Must be called before the item is removed from the internal data. */
+void CShellBrowser::EraseFileNameIndexEntries(int iItemInternal)
+{
+	if (!m_bFileNameIndexValid)
+		return;
+
+	auto itr=m_FileNameIndex.find(m_pwfdFiles[iItemInternal].cFileName);
+	if (itr!=m_FileNameIndex.end() && itr->second==iItemInternal)
+		m_FileNameIndex.erase(itr);
+
+	auto altItr=m_AltFileNameIndex.find(m_pwfdFiles[iItemInternal].cAlternateFileName);
+	if (altItr!=m_AltFileNameIndex.end() && altItr->second==iItemInternal)
+		m_AltFileNameIndex.erase(altItr);
+}
+
+/* Sums the sizes of the selected items. Called once a batch of changes has been applied, which keeps the total
+correct without adjusting it for each modified item. */
+void CShellBrowser::RecalculateFileSelectionSize(void)
+{
+	ULARGE_INTEGER ulSelectionSize;
+	ulSelectionSize.QuadPart=0;
+
+	int iItem=-1;
+	while ((iItem=ListView_GetNextItem(m_hListView,iItem,LVNI_SELECTED))!=-1)
+	{
+		LVITEM lvItem;
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=iItem;
+		lvItem.iSubItem=0;
+		if (ListView_GetItem(m_hListView,&lvItem))
+		{
+			int iItemInternal=(int)lvItem.lParam;
+
+			ULARGE_INTEGER ulFileSize;
+			ulFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
+			ulFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
+			ulSelectionSize.QuadPart+=ulFileSize.QuadPart;
+		}
+	}
+
+	m_ulFileSelectionSize=ulSelectionSize;
 }

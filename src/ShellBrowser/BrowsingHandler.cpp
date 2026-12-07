@@ -163,6 +163,8 @@ void CShellBrowser::RemoveItem(int iItemInternal)
 		return;
 	CoTaskMemFree(m_pExtraItemInfo[iItemInternal].pridl);
 
+	EraseFileNameIndexEntries(iItemInternal);
+
 	LVFINDINFO lvfi;
 	lvfi.flags=LVFI_PARAM;
 	lvfi.lParam=iItemInternal;

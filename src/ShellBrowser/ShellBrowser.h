@@ -3,6 +3,7 @@
 
 #include <list>
 #include <regex>
+#include <unordered_map>
 #include "HistoryManager.h"
 #include "../Helper/Helper.h"
 #include "../Helper/DropHandler.h"
@@ -13,6 +14,9 @@
 #define WM_USER_NEWITEMINSERTED			(WM_APP+200)
 #define WM_USER_GETCOLUMNNAMEINDEX	(WM_APP+203)
 #define WM_USER_DIRECTORYMODIFIED		(WM_APP+204)
+#define WM_USER_SELECTINGITEMS			(WM_APP+205)
+#define WM_USER_REFRESHTAB				(WM_APP+206)
+#define WM_USER_PASTEDFILES				(WM_APP+207)
 
 #define DEFAULT_MEM_ALLOC						 250
 #define MEM_ALLOCATION_LEVEL_LOW		1000
@@ -292,10 +296,16 @@ private:
 	void				OnFileActionAdded(TCHAR *szFileName);
 	void				RemoveItem(int iItemInternal);
 	void				RemoveItemInternal(TCHAR *szFileName);
-	void				ModifyItemInternal(TCHAR *FileName);
+	int				ModifyItemInternal(TCHAR *FileName);
 	void				OnFileActionRenamedOldName(TCHAR *szFileName);
 	void				OnFileActionRenamedNewName(TCHAR *szFileName);
 	void				RenameItem(int iItemInternal,TCHAR *szNewFileName);
+	void					SetItemFileName(int iItemInternal,const TCHAR *szNewFileName);
+	void					UpdateFileNameIndex(int iItemInternal,const TCHAR *szOldFileName);
+	void					BuildFileNameIndex(void);
+	void					ClearFileNameIndex(void);
+	void					EraseFileNameIndexEntries(int iItemInternal);
+	void					RecalculateFileSelectionSize(void);
 	int					DetermineItemSortedPosition(LPARAM lParam);
 
 	/* Filtering support. */
@@ -348,6 +358,11 @@ private:
 	int					m_iDropped;
 	int					m_OldRenamedItem;
 	bool				m_bNewFileRenamed;
+
+	/* Name index of the items that have a list view row. Only valid while a batch of directory changes is applied. */
+	std::unordered_map<std::wstring,int> m_FileNameIndex;
+	std::unordered_map<std::wstring,int> m_AltFileNameIndex;
+	bool					m_bFileNameIndexValid;
 
 
 

@@ -992,8 +992,11 @@ void Explorerplusplus::OnListViewPaste(void)
 
 void Explorerplusplus::OnDropFile(const std::list<std::wstring> &PastedFileList,POINT *ppt)
 {
-	if (!(m_pActiveShellBrowser->m_NumFilesSelected+m_pActiveShellBrowser->m_NumFoldersSelected))
-		m_pActiveShellBrowser->SelectItems(PastedFileList);
+	/* This can be called from the thread that performs an asynchronous copy. The selection must be changed on the
+	main thread, so the list is copied and posted to the main window, which selects the items. */
+	std::list<std::wstring> *pPastedFileList=new std::list<std::wstring>(PastedFileList);
+	if (!PostMessage(m_hContainer,WM_USER_PASTEDFILES,0,(LPARAM)pPastedFileList))
+		delete pPastedFileList;
 }
 
 void Explorerplusplus::BuildListViewFileSelectionList(HWND hListView,std::list<std::wstring> *pFileSelectionList)

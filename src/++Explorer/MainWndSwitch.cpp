@@ -188,6 +188,39 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 			return LookupColumnNameStringIndex((int)wParam);
 		break;
 
+		case WM_USER_REFRESHTAB:
+			if (m_bTabsMap[(int)wParam])
+			{
+				if ((int)wParam==m_iCurrTabId)
+					RefreshTab((int)wParam);
+				else
+				{
+					/* The tab is not the active one, so only its contents are reloaded. */
+					LPITEMIDLIST pidlDirectory=m_pShellBrowser[wParam]->QueryCurrentDirectoryIdl();
+					m_pShellBrowser[wParam]->BrowseFolder(pidlDirectory,SBSP_SAMEBROWSER|SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
+					CoTaskMemFree(pidlDirectory);
+				}
+			}
+		break;
+
+		case WM_USER_SELECTINGITEMS:
+			m_bSelectingItems=(wParam!=0);
+			if (!m_bSelectingItems && (int)lParam==m_iCurrTabId)
+			{
+				HandleStatusText();
+				UpdateMainTBButtonStates();
+			}
+		break;
+
+		case WM_USER_PASTEDFILES:
+			{
+				std::list<std::wstring> *pPastedFileList=(std::list<std::wstring> *)lParam;
+				if (!(m_pActiveShellBrowser->m_NumFilesSelected+m_pActiveShellBrowser->m_NumFoldersSelected))
+					m_pActiveShellBrowser->SelectItems(*pPastedFileList);
+				delete pPastedFileList;
+			}
+		break;
+
 		case WM_USER_DIRECTORYMODIFIED:
 			if ((int)wParam==m_iCurrTabId)
 				HandleStatusText();
