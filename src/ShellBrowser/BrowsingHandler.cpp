@@ -177,7 +177,10 @@ void CShellBrowser::RemoveItem(int iItemInternal)
 		ulFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
 		m_ulTotalDirSize.QuadPart-=ulFileSize.QuadPart;
 
+		/* The row is going away, so the selection change it causes does not need to update its check box. */
+		m_bRemovingItem=true;
 		ListView_DeleteItem(m_hListView,iItem);
+		m_bRemovingItem=false;
 		m_nTotalItems--;
 	}
 	else

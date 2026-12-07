@@ -304,7 +304,7 @@ void Explorerplusplus::OnListViewItemChanged(LPARAM lParam)
 	else if (!(ItemChanged->uNewState & LVIS_SELECTED) && (ItemChanged->uOldState & LVIS_SELECTED))
 	{
 		// Item deselected
-		if (ListView_GetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem)!=0)
+		if (!m_pShellBrowser[iObjectIndex]->m_bRemovingItem && ListView_GetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem)!=0)
 			ListView_SetCheckState(m_hListView[iObjectIndex],ItemChanged->iItem,FALSE);
 		if (iObjectIndex==m_iCurrTabId)
 			m_nSelected--;

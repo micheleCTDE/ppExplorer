@@ -91,6 +91,9 @@ void CShellBrowser::DirectoryAltered(void)
 	BuildFileNameIndex();
 	SendMessage(m_hListView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
 
+	/* Removing many selected items would otherwise update the status bar and toolbar once for each of them. */
+	SendMessage(m_hOwner,WM_USER_SELECTINGITEMS,TRUE,m_ID);
+
 	std::vector<int> ModifiedItems;
 	for (auto &af : Events)
 	{
@@ -124,6 +127,8 @@ void CShellBrowser::DirectoryAltered(void)
 
 	if (!Events.empty())
 		RecalculateFileSelectionSize();
+
+	SendMessage(m_hOwner,WM_USER_SELECTINGITEMS,FALSE,m_ID);
 
 	/* Icons and overlays are retrieved in the background. This is done once the rows are in their final positions,
 	so that the row of each item can be found. */

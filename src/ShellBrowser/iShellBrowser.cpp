@@ -90,6 +90,7 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 	m_iDirMonitorId=-1;
 	m_pActiveColumnList=NULL;
 	m_bPerformingDrag=FALSE;
+	m_bRemovingItem=false;
 	m_bNotifiedOfTermination=false;
 	m_bNewItemCreated=FALSE;
 	m_iDropped=-1;

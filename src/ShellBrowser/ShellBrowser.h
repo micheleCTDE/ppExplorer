@@ -250,6 +250,7 @@ public:
 	bool m_bFilterUseStarPattern;
 	bool m_bNotifiedOfTermination;
 	bool m_bPerformingDrag;
+	bool m_bRemovingItem;
 	bool m_bApplyFilter;
 	ULARGE_INTEGER m_ulTotalDirSize;
 	ULARGE_INTEGER m_ulFileSelectionSize;
