@@ -168,9 +168,7 @@ void CFilterDialog::OnOk()
 		}
 
 		m_ACBPattern.AddItem(szPattern,0,true);  // Save the pattern
-		pShellBrowser->ApplyFilter(true);
-		// Needed. Otherwise after applying a new filter on an already filtered folder, the file details are not shown
-		m_pexpp->RefreshTab(m_pexpp->m_iCurrTabId);
+		m_pexpp->ApplyFilterToActiveTab(true);
 	}
 	else
 	{

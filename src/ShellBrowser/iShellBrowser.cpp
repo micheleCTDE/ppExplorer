@@ -4,6 +4,8 @@
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
+#include <algorithm>
+#include <vector>
 
 
 void CALLBACK	TimerProc(HWND hwnd,UINT uMsg,UINT_PTR idEvent,DWORD dwTime);
@@ -845,27 +847,6 @@ void CShellBrowser::SetGhostStatus(int iItem,bool bGhost)
 	}
 }
 
-void CShellBrowser::FilterItems(void)
-{
-	if (!m_bApplyFilter)
-		return;
-
-	int nItems=ListView_GetItemCount(m_hListView);
-	for (int i=nItems-1; i>=0; i--)
-	{
-		LVITEM lvItem;
-		lvItem.mask=LVIF_PARAM;
-		lvItem.iItem=i;
-		lvItem.iSubItem=0;
-		ListView_GetItem(m_hListView,&lvItem);
-
-		// If the filename diesn't matches the filter pattern, it has to be hidden
-		if (!FilenameMatchPattern(m_pExtraItemInfo[(int)lvItem.lParam].szDisplayName))
-			FilterItem(i,(int)lvItem.lParam);
-	}
-	SendMessage(m_hOwner,WM_USER_UPDATEWINDOWS,0,0);
-}
-
 void CShellBrowser::FilterItem(int iItem,int iItemInternal)
 {
 	ULARGE_INTEGER ulFileSize;
@@ -918,26 +899,94 @@ bool CShellBrowser::SetFilterPattern(TCHAR *szFilterPattern)
 void CShellBrowser::ApplyFilter(bool bFilterStatus)
 {
 	m_bApplyFilter=bFilterStatus;
-	UnfilterAllItems();
-	if (m_bApplyFilter)
-		FilterItems();
+
+	/* The visible items are already in sorted order in the list view. The hidden items are not in the list view,
+	so they are sorted here and merged in. This gives the full sorted order in one pass, without re-enumerating
+	the folder and without any per-item list view operations. */
+	int nVisible=ListView_GetItemCount(m_hListView);
+	std::vector<int> VisibleItems;
+	VisibleItems.reserve(nVisible);
+	for (int i=0; i<nVisible; i++)
+	{
+		LVITEM lvItem;
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=i;
+		lvItem.iSubItem=0;
+		ListView_GetItem(m_hListView,&lvItem);
+		VisibleItems.push_back((int)lvItem.lParam);
+	}
+
+	std::vector<int> HiddenItems(m_FilteredItemsList.begin(),m_FilteredItemsList.end());
+	std::stable_sort(HiddenItems.begin(),HiddenItems.end(),[this](int a,int b) { return SortItems(a,b)<0; });
+
+	std::vector<int> AllItems;
+	AllItems.reserve(VisibleItems.size()+HiddenItems.size());
+	std::merge(VisibleItems.begin(),VisibleItems.end(),HiddenItems.begin(),HiddenItems.end(),
+		std::back_inserter(AllItems),[this](int a,int b) { return SortItems(a,b)<0; });
+
+	EmptyIconFinderQueue();
+	EmptyThumbnailsQueue();
+	EmptyColumnQueue();
+	EmptyFolderQueue();
+
+	/* Update the list view once: no redraw while the items are removed and re-inserted. */
+	SendMessage(m_hListView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
+	ListView_DeleteAllItems(m_hListView);
+
+	/* Deleting the items sends selection notifications, so these are reset after the delete. */
+	m_NumFilesSelected=0;
+	m_NumFoldersSelected=0;
+	m_ulTotalDirSize.QuadPart=0;
+	m_ulFileSelectionSize.QuadPart=0;
+	m_nTotalItems=0;
+
+	m_FilteredItemsList.clear();
+	m_AwaitingAddList.clear();
+
+	/* Every thumbnail insert adds a new image to the image list, so start with a fresh one (as BrowseFolder does). */
+	if (m_ViewMode==VM_THUMBNAILS)
+		ResetThumbnailImageList((int)AllItems.size());
+
+	int iItem=0;
+	EnterCriticalSection(&m_column_cs);
+	EnterCriticalSection(&m_folder_cs);
+	for (int iItemInternal : AllItems)
+	{
+		if (FileToBeFiltered(iItemInternal))
+		{
+			m_FilteredItemsList.push_back(iItemInternal);
+			continue;
+		}
+
+		AwaitingAdd_t	AwaitingAdd;
+		AwaitingAdd.iItem=iItem;
+		AwaitingAdd.iItemInternal=iItemInternal;
+		AwaitingAdd.bPosition=FALSE;
+		AwaitingAdd.iAfter=iItem-1;
+		m_AwaitingAddList.push_back(AwaitingAdd);
+		m_pColumnInfoList.push_back(iItem);
+		m_pFolderInfoList.push_back(iItem);
+		iItem++;
+	}
+	LeaveCriticalSection(&m_folder_cs);
+	LeaveCriticalSection(&m_column_cs);
+
+	/* The items are inserted in sorted order, so no sort is needed here. */
+	InsertAwaitingItems();
+
+	SendMessage(m_hListView,WM_SETREDRAW,(WPARAM)TRUE,(LPARAM)NULL);
+	SendMessage(m_hOwner,WM_USER_UPDATEWINDOWS,0,0);
 }
 
-void CShellBrowser::UnfilterAllItems(void)
+void CShellBrowser::ResetThumbnailImageList(int nItems)
 {
-	for (auto itr=m_FilteredItemsList.begin(); itr!=m_FilteredItemsList.end(); itr++)
-	{
-		int iSorted=DetermineItemSortedPosition(*itr);
-		AwaitingAdd_t	AwaitingAdd;
-		AwaitingAdd.iItem=iSorted;
-		AwaitingAdd.bPosition=TRUE;
-		AwaitingAdd.iAfter=iSorted-1;
-		AwaitingAdd.iItemInternal=*itr;
-		m_AwaitingAddList.push_back(AwaitingAdd);
-	}
-	m_FilteredItemsList.clear();
-	InsertAwaitingItems();
-	SendMessage(m_hOwner,WM_USER_UPDATEWINDOWS,0,0);
+	EnterCriticalSection(&g_csThumbnails);
+	HIMAGELIST himlOld=ListView_GetImageList(m_hListView,LVSIL_NORMAL);
+	// Create and set the new imagelist
+	HIMAGELIST himl=ImageList_Create(m_ThumbnailSize,m_ThumbnailSize,ILC_COLOR32,nItems,nItems+100);
+	ListView_SetImageList(m_hListView,himl,LVSIL_NORMAL);
+	ImageList_Destroy(himlOld);
+	LeaveCriticalSection(&g_csThumbnails);
 }
 
 void CShellBrowser::VerifySortMode(void)
@@ -964,16 +1013,7 @@ void CShellBrowser::ResetFolderMemoryAllocations(void)
 
 	// If we're in thumbnails view, destroy the current imagelist, and create a new one
 	if (m_ViewMode==VM_THUMBNAILS)
-	{
-		EnterCriticalSection(&g_csThumbnails);
-		HIMAGELIST himlOld=ListView_GetImageList(m_hListView,LVSIL_NORMAL);
-		int nItems=ListView_GetItemCount(m_hListView);
-		// Create and set the new imagelist
-		HIMAGELIST himl=ImageList_Create(m_ThumbnailSize,m_ThumbnailSize,ILC_COLOR32,nItems,nItems+100);
-		ListView_SetImageList(m_hListView,himl,LVSIL_NORMAL);
-		ImageList_Destroy(himlOld);
-		LeaveCriticalSection(&g_csThumbnails);
-	}
+		ResetThumbnailImageList(ListView_GetItemCount(m_hListView));
 	EnterCriticalSection(&m_csDirectoryAltered);
 	m_AlteredList.clear();
 	LeaveCriticalSection(&m_csDirectoryAltered);

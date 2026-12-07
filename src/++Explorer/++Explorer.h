@@ -486,6 +486,7 @@ private:
 
 	/* Filtering. */
 	void					ToggleFilterStatus();
+	void					ApplyFilterToActiveTab(bool bFilterStatus);
 
 	/* Miscellaneous. */
 	void					OnShowOptions();

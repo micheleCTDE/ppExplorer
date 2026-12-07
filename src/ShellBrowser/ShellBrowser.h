@@ -299,12 +299,11 @@ private:
 	int					DetermineItemSortedPosition(LPARAM lParam);
 
 	/* Filtering support. */
-	void				FilterItems();
 	void				FilterItem(int iItem,int iItemInternal);
-	void				UnfilterAllItems();
 	bool				CompileFilterRegex();
 
 	/* Thumbnails view. */
+	void				ResetThumbnailImageList(int nItems);
 	void				SetupThumbnailsView();
 	void				RemoveThumbnailsView();
 	void				DrawIconThumbnailInternal(HDC hdcBacking,int iInternalIndex);

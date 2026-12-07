@@ -163,22 +163,29 @@ void CShellBrowser::RemoveItem(int iItemInternal)
 		return;
 	CoTaskMemFree(m_pExtraItemInfo[iItemInternal].pridl);
 
-	// Take the file size of the removed file away from the total directory size
-	ULARGE_INTEGER ulFileSize;
-	ulFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
-	ulFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
-	m_ulTotalDirSize.QuadPart-=ulFileSize.QuadPart;
-
 	LVFINDINFO lvfi;
 	lvfi.flags=LVFI_PARAM;
 	lvfi.lParam=iItemInternal;
 	int iItem=ListView_FindItem(m_hListView,-1,&lvfi);
 	if (iItem!=-1)
+	{
+		// Take the file size of the removed file away from the total directory size
+		ULARGE_INTEGER ulFileSize;
+		ulFileSize.LowPart=m_pwfdFiles[iItemInternal].nFileSizeLow;
+		ulFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
+		m_ulTotalDirSize.QuadPart-=ulFileSize.QuadPart;
+
 		ListView_DeleteItem(m_hListView,iItem);
+		m_nTotalItems--;
+	}
+	else
+	{
+		// A hidden item is not in the list view, and its size was already taken away when it was hidden
+		m_FilteredItemsList.remove(iItemInternal);
+	}
 
 	// Invalidate the items internal data. This will mark it as free, so that it can be used by another item
 	m_pItemMap[iItemInternal]=0;
-	m_nTotalItems--;
 }
 
 HRESULT CShellBrowser::ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,BOOL *bStoreHistory)

@@ -841,8 +841,20 @@ void Explorerplusplus::OnRefresh(void)
 
 void Explorerplusplus::ToggleFilterStatus(void)
 {
-	m_pActiveShellBrowser->ApplyFilter(!m_pActiveShellBrowser->m_bApplyFilter);
-	RefreshCurrentTab();
+	ApplyFilterToActiveTab(!m_pActiveShellBrowser->m_bApplyFilter);
+}
+
+void Explorerplusplus::ApplyFilterToActiveTab(bool bFilterStatus)
+{
+	/* Stop the selection notifications caused by rebuilding the list from refreshing the status bar and toolbars. */
+	m_bSelectingItems=true;
+	m_pActiveShellBrowser->ApplyFilter(bFilterStatus);
+	m_nSelected=0;
+	m_bSelectingItems=false;
+
+	/* Set the focus back to the first item, as is done when a folder is refreshed. */
+	ListView_SetItemState(m_hActiveListView,0,LVIS_FOCUSED,LVIS_FOCUSED);
+	UpdateWindowStates();
 }
 
 void Explorerplusplus::OnIdaRClick(void)
