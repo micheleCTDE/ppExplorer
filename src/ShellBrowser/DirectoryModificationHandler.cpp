@@ -88,6 +88,15 @@ void CShellBrowser::DirectoryAltered(void)
 
 	Events=CoalesceAlteredFiles(Events);
 
+	/* Make room for the items about to be added, so that the item arrays are not reallocated once for each of them. */
+	int nAdded=0;
+	for (auto &af : Events)
+	{
+		if (af.dwAction==FILE_ACTION_ADDED || af.dwAction==FILE_ACTION_RENAMED_NEW_NAME)
+			nAdded++;
+	}
+	GrowItemMemory(m_nTotalItems+(int)m_FilteredItemsList.size()+nAdded);
+
 	BuildFileNameIndex();
 	SendMessage(m_hListView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
 
@@ -95,6 +104,8 @@ void CShellBrowser::DirectoryAltered(void)
 	SendMessage(m_hOwner,WM_USER_SELECTINGITEMS,TRUE,m_ID);
 
 	std::vector<int> ModifiedItems;
+	/* Rows are inserted as each event is applied, but the column data for them is queued once, after the last event (see below). */
+	m_bBatchingAdds=true;
 	for (auto &af : Events)
 	{
 		switch (af.dwAction)
@@ -123,6 +134,19 @@ void CShellBrowser::DirectoryAltered(void)
 			OnFileActionRenamedNewName(af.szFileName);
 			break;
 		}
+	}
+
+	m_bBatchingAdds=false;
+
+	/* One APC for the whole batch, queued once every row is in place. */
+	bool bColumnsPending;
+	EnterCriticalSection(&m_column_cs);
+	bColumnsPending=!m_pColumnInfoList.empty();
+	LeaveCriticalSection(&m_column_cs);
+	if (bColumnsPending && m_ViewMode==VM_DETAILS && !m_bNotifiedOfTermination)
+	{
+		this->AddRef();
+		QueueUserAPC(SetAllColumnDataAPC,m_hThread,(ULONG_PTR)this);
 	}
 
 	if (!Events.empty())

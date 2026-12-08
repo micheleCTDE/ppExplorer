@@ -130,7 +130,7 @@ void CShellBrowser::InsertAwaitingItems()
 	NListView::SetAutoArrange(m_hListView,TRUE);
 
 	m_nTotalItems=nPrevItems+nAdded;
-	if (m_ViewMode==VM_DETAILS)
+	if (m_ViewMode==VM_DETAILS && !m_bBatchingAdds)
 	{
 		this->AddRef();
 		QueueUserAPC(SetAllColumnDataAPC,m_hThread,(ULONG_PTR)this);
@@ -315,31 +315,45 @@ HRESULT CShellBrowser::AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition
 	AwaitingAdd.iAfter=iItemIndex-1;
 
 	m_AwaitingAddList.push_back(AwaitingAdd);
-	m_pColumnInfoList.push_back(AwaitingAdd.iItem);
-	m_pFolderInfoList.push_back(AwaitingAdd.iItem);
+	EnterCriticalSection(&m_column_cs);
+	m_pColumnInfoList.push_back({iItemId,AwaitingAdd.iItem});
+	LeaveCriticalSection(&m_column_cs);
+	EnterCriticalSection(&m_folder_cs);
+	m_pFolderInfoList.push_back({iItemId,AwaitingAdd.iItem});
+	LeaveCriticalSection(&m_folder_cs);
 
 	return S_OK;
 }
 
-int CShellBrowser::SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName)
+/* Grows the arrays that hold the item data so that they can hold nRequired items. Returns false if the memory could not be
+allocated. */
+bool CShellBrowser::GrowItemMemory(int nRequired)
 {
-	m_nAwaitingAdd++;
-	if ((m_nTotalItems+m_nAwaitingAdd)>(m_iCurrentAllocation-1))
+	if (nRequired<=(m_iCurrentAllocation-1))
+		return true;
+
+	int PrevSize=m_iCurrentAllocation;
+	while (nRequired>(m_iCurrentAllocation-1))
 	{
-		int PrevSize=m_iCurrentAllocation;
 		if (m_iCurrentAllocation>MEM_ALLOCATION_LEVEL_MEDIUM)
 			m_iCurrentAllocation+=MEM_ALLOCATION_LEVEL_MEDIUM;
 		else if (m_iCurrentAllocation>MEM_ALLOCATION_LEVEL_LOW)
 			m_iCurrentAllocation+=MEM_ALLOCATION_LEVEL_LOW;
 		else
 			m_iCurrentAllocation+=DEFAULT_MEM_ALLOC;
-		m_pwfdFiles=(WIN32_FIND_DATA *)realloc(m_pwfdFiles,m_iCurrentAllocation*(sizeof(WIN32_FIND_DATA)));
-		m_pExtraItemInfo=(CItemObject*)realloc(m_pExtraItemInfo,m_iCurrentAllocation*sizeof(CItemObject));
-		m_pItemMap=(int*)realloc(m_pItemMap,m_iCurrentAllocation*sizeof(int));
-		InitializeItemMap(PrevSize,m_iCurrentAllocation);
-		if (!m_pwfdFiles || !m_pExtraItemInfo)
-			return E_OUTOFMEMORY;
 	}
+	m_pwfdFiles=(WIN32_FIND_DATA *)realloc(m_pwfdFiles,m_iCurrentAllocation*(sizeof(WIN32_FIND_DATA)));
+	m_pExtraItemInfo=(CItemObject*)realloc(m_pExtraItemInfo,m_iCurrentAllocation*sizeof(CItemObject));
+	m_pItemMap=(int*)realloc(m_pItemMap,m_iCurrentAllocation*sizeof(int));
+	InitializeItemMap(PrevSize,m_iCurrentAllocation);
+	return (m_pwfdFiles!=NULL && m_pExtraItemInfo!=NULL);
+}
+
+int CShellBrowser::SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName)
+{
+	m_nAwaitingAdd++;
+	if (!GrowItemMemory(m_nTotalItems+m_nAwaitingAdd))
+		return E_OUTOFMEMORY;
 
 	LPITEMIDLIST pidlItem=ILCombine(pidlDirectory,pidlRelative);
 	TCHAR szPath[MAX_PATH];

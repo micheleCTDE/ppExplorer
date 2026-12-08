@@ -54,7 +54,28 @@ void CShellBrowser::EmptyColumnQueue(void)
 	LeaveCriticalSection(&m_column_cs);
 }
 
-BOOL CShellBrowser::RemoveFromColumnQueue(int *iItem)
+/* Finds the row that holds an item. The row the item was queued at is tried first, since it is usually still correct. Rows
+move as other items are inserted, so when it is not, the item is searched for by its id. Returns -1 if the item is not in the
+list view, for example because it was removed or filtered out after it was queued. */
+int LocateItemRow(HWND hListView,int iRowHint,int iItemInternal)
+{
+	if (iRowHint>=0)
+	{
+		LVITEM lvItem;
+		lvItem.mask=LVIF_PARAM;
+		lvItem.iItem=iRowHint;
+		lvItem.iSubItem=0;
+		if (ListView_GetItem(hListView,&lvItem) && (int)lvItem.lParam==iItemInternal)
+			return iRowHint;
+	}
+
+	LVFINDINFO lvfi;
+	lvfi.flags=LVFI_PARAM;
+	lvfi.lParam=iItemInternal;
+	return ListView_FindItem(hListView,-1,&lvfi);
+}
+
+BOOL CShellBrowser::RemoveFromColumnQueue(ColumnQueueEntry_t *pEntry)
 {
 	BOOL bQueueNotEmpty;
 	EnterCriticalSection(&m_column_cs);
@@ -65,7 +86,7 @@ BOOL CShellBrowser::RemoveFromColumnQueue(int *iItem)
 	}
 	else
 	{
-		*iItem=*(m_pColumnInfoList.begin());
+		*pEntry=*(m_pColumnInfoList.begin());
 		ResetEvent(m_hColumnQueueEvent);
 		m_pColumnInfoList.erase(m_pColumnInfoList.begin());
 		bQueueNotEmpty=TRUE;
@@ -82,13 +103,14 @@ void CShellBrowser::SetAllColumnData()
 		 would involve the use of a critical section to control the access to 'm_pActiveColumnList' and avoid race conditions */
 	std::list<Column_t> Columns=*m_pActiveColumnList;
 
-	int	iItem;
+	ColumnQueueEntry_t QueueEntry;
 	bool bRequestExit=false;
-	BOOL bQueueNotEmpty=RemoveFromColumnQueue(&iItem);
+	BOOL bQueueNotEmpty=RemoveFromColumnQueue(&QueueEntry);
 	int	iColumnIndex=0;
 	while (bQueueNotEmpty && !m_bBrowsing && !bRequestExit)
 	{
-		for (auto itr=Columns.begin(); itr!=Columns.end() && !m_bBrowsing && !bRequestExit; itr++)
+		int iItem=LocateItemRow(m_hListView,QueueEntry.iRowHint,QueueEntry.iItemInternal);
+		for (auto itr=Columns.begin(); itr!=Columns.end() && !m_bBrowsing && !bRequestExit && iItem!=-1; itr++)
 		{
 			/* Before calling 'SetColumnData()' check if the current column is part if the active column set. If not, it means the column set
 			   has changed and so stop all updates. This is part of the quick-and-dirty fix mentioned above */
@@ -107,11 +129,11 @@ void CShellBrowser::SetAllColumnData()
 				bRequestExit=true;
 		}
 		iColumnIndex=0;
-		bQueueNotEmpty=RemoveFromColumnQueue(&iItem);
+		bQueueNotEmpty=RemoveFromColumnQueue(&QueueEntry);
 	}
 	// Remove pending elements in case the operation was interrupted
 	while (bQueueNotEmpty)
-		bQueueNotEmpty=RemoveFromColumnQueue(&iItem);
+		bQueueNotEmpty=RemoveFromColumnQueue(&QueueEntry);
 	if (!m_bBrowsing && !bRequestExit)
 		ApplyHeaderSortArrow();
 	return;
@@ -124,7 +146,7 @@ void CShellBrowser::EmptyFolderQueue(void)
 	LeaveCriticalSection(&m_folder_cs);
 }
 
-BOOL CShellBrowser::RemoveFromFolderQueue(int *iItem)
+BOOL CShellBrowser::RemoveFromFolderQueue(ColumnQueueEntry_t *pEntry)
 {
 	BOOL bQueueNotEmpty;
 	EnterCriticalSection(&m_folder_cs);
@@ -133,9 +155,9 @@ BOOL CShellBrowser::RemoveFromFolderQueue(int *iItem)
 		bQueueNotEmpty=FALSE;
 	else
 	{
-		std::list<int>::iterator itr=m_pFolderInfoList.end();
+		std::list<ColumnQueueEntry_t>::iterator itr=m_pFolderInfoList.end();
 		itr--;
-		*iItem=*itr;
+		*pEntry=*itr;
 		ResetEvent(m_hFolderQueueEvent);
 		m_pFolderInfoList.erase(itr);
 		bQueueNotEmpty=TRUE;

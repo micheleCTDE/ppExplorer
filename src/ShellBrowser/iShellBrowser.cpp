@@ -101,6 +101,7 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 		m_pidlUserDir=NULL;
 	m_OldRenamedItem=-1;
 	m_bNewFileRenamed=false;
+	m_bBatchingAdds=false;
 	m_bFileNameIndexValid=false;
 
 	m_RealFolderColumnList=pSettings->RealFolderColumnList;
@@ -190,8 +191,24 @@ void CShellBrowser::SetCurrentViewMode(int ViewMode)
 	{
 		case VM_DETAILS:
 			{
+				/* The rows are read before the lock is taken, since reading them sends messages to the list view. */
+				std::vector<ColumnQueueEntry_t> Entries;
+				Entries.reserve(m_nTotalItems);
 				for (int i=0; i<m_nTotalItems; i++)
-					m_pColumnInfoList.push_back(i);
+				{
+					LVITEM lvItem;
+					lvItem.mask=LVIF_PARAM;
+					lvItem.iItem=i;
+					lvItem.iSubItem=0;
+					lvItem.lParam=-1;
+					ListView_GetItem(m_hListView,&lvItem);
+					Entries.push_back({(int)lvItem.lParam,i});
+				}
+
+				EnterCriticalSection(&m_column_cs);
+				m_pColumnInfoList.insert(m_pColumnInfoList.end(),Entries.begin(),Entries.end());
+				LeaveCriticalSection(&m_column_cs);
+
 				this->AddRef();
 				QueueUserAPC(SetAllColumnDataAPC,m_hThread,(ULONG_PTR)this);
 			}
@@ -983,8 +1000,8 @@ void CShellBrowser::ApplyFilter(bool bFilterStatus)
 		AwaitingAdd.bPosition=FALSE;
 		AwaitingAdd.iAfter=iItem-1;
 		m_AwaitingAddList.push_back(AwaitingAdd);
-		m_pColumnInfoList.push_back(iItem);
-		m_pFolderInfoList.push_back(iItem);
+		m_pColumnInfoList.push_back({iItemInternal,iItem});
+		m_pFolderInfoList.push_back({iItemInternal,iItem});
 		iItem++;
 	}
 	LeaveCriticalSection(&m_folder_cs);

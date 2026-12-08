@@ -99,6 +99,12 @@ struct AwaitingAdd_t
 	int		iAfter;
 };
 
+struct ColumnQueueEntry_t
+{
+	int iItemInternal;	// Stable item id (the list view item's lParam)
+	int iRowHint;		// Row when the entry was queued. Only a hint: it is checked before use.
+};
+
 struct DraggedFile_t
 {
 	TCHAR szFileName[MAX_PATH];
@@ -135,6 +141,9 @@ extern BOOL g_bcsThumbnailInitialized;
 /* Thumbnails. */
 void CALLBACK FindThumbnailAPC(ULONG_PTR dwParam);
 void CALLBACK SetAllColumnDataAPC(ULONG_PTR dwParam);
+
+/* Returns the row that holds an item, or -1 if the item is not in the list view. The row it was queued at is checked first. */
+int LocateItemRow(HWND hListView,int iRowHint,int iItemInternal);
 
 class CShellBrowser : public IDropTarget,public IDropFilesCallback
 {
@@ -198,11 +207,11 @@ public:
 
 	/* Column queueing. */
 	void				EmptyColumnQueue();
-	BOOL				RemoveFromColumnQueue(int *iItem);
+	BOOL				RemoveFromColumnQueue(ColumnQueueEntry_t *pEntry);
 
 	/* Folder size queueing. */
 	void				EmptyFolderQueue();
-	BOOL				RemoveFromFolderQueue(int *iItem);
+	BOOL				RemoveFromFolderQueue(ColumnQueueEntry_t *pEntry);
 
 	// Listview sorting
 	int	 SortItems(LPARAM lParam1,LPARAM lParam2);
@@ -272,6 +281,7 @@ private:
 	void				InsertAwaitingItems();
 	HRESULT			AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition);
 	int					SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName);
+	bool GrowItemMemory(int nRequired);
 	void				ResetFolderMemoryAllocations();
 	void				SetCurrentViewModeInternal(DWORD ViewMode);
 	std::list<Column_t>* GetCurrentColumnsList();
@@ -359,6 +369,7 @@ private:
 	int					m_iDropped;
 	int					m_OldRenamedItem;
 	bool				m_bNewFileRenamed;
+	bool m_bBatchingAdds;
 
 	/* Name index of the items that have a list view row. Only valid while a batch of directory changes is applied. */
 	std::unordered_map<std::wstring,int> m_FileNameIndex;
@@ -382,12 +393,12 @@ private:
 	std::list<std::wstring>	m_FileSelectionList;
 
 	/* Column gathering information. */
-	std::list<int>		m_pColumnInfoList;
+	std::list<ColumnQueueEntry_t>		m_pColumnInfoList;
 	CRITICAL_SECTION	m_column_cs;
 	HANDLE						m_hColumnQueueEvent;
 
 	/* Folder size information. */
-	std::list<int>		m_pFolderInfoList;
+	std::list<ColumnQueueEntry_t>		m_pFolderInfoList;
 	CRITICAL_SECTION	m_folder_cs;
 	HANDLE						m_hFolderQueueEvent;
 
