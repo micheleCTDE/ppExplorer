@@ -127,6 +127,7 @@ struct FolderListViewInfo_t
 	int iItem;
 	CItemObject *m_pExtraItemInfo;
 	HANDLE hEvent;
+	int iItemInternal;
 };
 
 // Global variables

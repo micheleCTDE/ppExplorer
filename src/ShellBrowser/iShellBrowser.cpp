@@ -480,6 +480,7 @@ void CShellBrowser::AddToIconFinderQueue(LVITEM *plvItem)
 
 	lvil.hListView=m_hListView;
 	lvil.iItem=plvItem->iItem;
+	lvil.iItemInternal=(int)plvItem->lParam;
 	lvil.pidlFull=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)plvItem->lParam].pridl);
 	lvil.hEvent=m_hIconEvent;
 
@@ -572,7 +573,7 @@ BOOL RemoveFromIconFinderQueue(FolderListViewInfo_t *pListViewInfo,HANDLE hStopE
 }
 
 /* What happens when a ShellBrowser is destroyed in the middle of this procedure:
-As this code only relies on the iItem, pidlFull and hListView members of the FolderListViewInfo_t
+As this code only relies on the iItem, iItemInternal, pidlFull and hListView members of the FolderListViewInfo_t
 structure, there is no inherent danger in deleting a ShellBrowser in the middle of this code.
 Since the FolderListViewInfo_t structure in use CANNOT be freed or destroyed outside of this code, there is
 no danger in the pidlFull member becoming corrupted whilst this code is running.
@@ -599,10 +600,11 @@ void CALLBACK FindIconAPC(ULONG_PTR dwParam)
 		res=SHGetFileInfo((LPTSTR)pListViewInfo.pidlFull,0,&shfi,
 			sizeof(SHFILEINFO),SHGFI_PIDL|SHGFI_ICON|SHGFI_OVERLAYINDEX);
 
+		int iRow=LocateItemRow(pListViewInfo.hListView,pListViewInfo.iItem,pListViewInfo.iItemInternal);
 		if (res!=0)
 		{
 			lvItem.mask=LVIF_IMAGE|LVIF_STATE;
-			lvItem.iItem=pListViewInfo.iItem;
+			lvItem.iItem=iRow;
 			lvItem.iSubItem=0;
 			lvItem.iImage=shfi.iIcon;
 			lvItem.stateMask=LVIS_OVERLAYMASK;
@@ -611,6 +613,7 @@ void CALLBACK FindIconAPC(ULONG_PTR dwParam)
 			bits of shfi.iIcon. */
 			lvItem.state=INDEXTOOVERLAYMASK(shfi.iIcon >> 24);
 
+			if (iRow!=-1)
 			ListView_SetItem(pListViewInfo.hListView,&lvItem);
 
 			DestroyIcon(shfi.hIcon);
