@@ -213,13 +213,12 @@ void Explorerplusplus::ApplicationToolbarRefreshButton(int iItem)
 
 		TBBUTTONINFO tbi;
 		tbi.cbSize =sizeof(tbi);
-		tbi.dwMask =TBIF_IMAGE|TBIF_STYLE;
+		tbi.dwMask =TBIF_IMAGE|TBIF_STYLE|TBIF_TEXT;
 		tbi.iImage =shfi.iIcon;
 		tbi.fsStyle=BTNS_AUTOSIZE;
+		tbi.pszText=pab->szName;
 		if (pab->bShowNameOnToolbar)
 		{
-			tbi.dwMask|=TBIF_TEXT;
-			tbi.pszText=pab->szName;
 			tbi.fsStyle|=BTNS_SHOWTEXT;
 		}
 
