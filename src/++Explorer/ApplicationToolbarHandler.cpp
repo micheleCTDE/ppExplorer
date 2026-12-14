@@ -24,6 +24,18 @@ enum AppTBSPSEnum
 
 static void CheckBufferAndCopy(TCHAR *&szDestBuf,int &iDestBufLgh,int &iCurrentPos,const TCHAR *szSrc);
 
+static int GetApplicationButtonIcon(TCHAR *szCommand)
+{
+	TCHAR szExpandedPath[MAX_PATH];
+	MyExpandEnvironmentStrings(szCommand,szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
+
+	SHFILEINFO shfi;
+	if (SHGetFileInfo(szExpandedPath,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX)==0)
+		return 0;		// Assign a generic icon if the file was not found
+
+	return shfi.iIcon;
+}
+
 void Explorerplusplus::CreateApplicationToolbar(void)
 {
 	m_hApplicationToolbar=CreateWindow(TOOLBARCLASSNAME,EMPTY_STRING,AppTBStyles,0,0,0,0,m_hMainRebar,NULL,GetModuleHandle(NULL),NULL);
@@ -165,12 +177,7 @@ void Explorerplusplus::ApplicationToolbarAddButtonToToolbar(ApplicationButton_t 
 	if (lstrcmp(pab->szName,APP_TB_SEPARATOR_NAME)!=0)
 	{
 		// Normal button
-		TCHAR	szExpandedPath[MAX_PATH];
-		MyExpandEnvironmentStrings(pab->szCommand,szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
-		SHFILEINFO	shfi;
-		if (SHGetFileInfo(szExpandedPath,0,&shfi,sizeof(shfi),SHGFI_SYSICONINDEX)==0)
-			shfi.iIcon=0;		// Assign a generic icon if the file was not found
-		tbButton.iBitmap=shfi.iIcon;
+		tbButton.iBitmap=GetApplicationButtonIcon(pab->szCommand);
 		tbButton.idCommand=TOOLBAR_APPLICATIONS_ID_START+m_iAppIdOffset;
 		tbButton.fsStyle=BTNS_AUTOSIZE;
 		tbButton.dwData=(DWORD_PTR)pab;
@@ -204,17 +211,12 @@ void Explorerplusplus::ApplicationToolbarRefreshButton(int iItem)
 	TBBUTTON tbButton;
 	if (SendMessage(m_hApplicationToolbar,TB_GETBUTTON,iItem,(LPARAM)&tbButton))
 	{
-		SHFILEINFO shfi;
-		TCHAR szExpandedPath[MAX_PATH];
 		ApplicationButton_t	*pab=(ApplicationButton_t *)tbButton.dwData;
-
-		MyExpandEnvironmentStrings(pab->szCommand, szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
-		SHGetFileInfo(szExpandedPath,0,&shfi,sizeof(shfi), SHGFI_SYSICONINDEX);
 
 		TBBUTTONINFO tbi;
 		tbi.cbSize =sizeof(tbi);
 		tbi.dwMask =TBIF_IMAGE|TBIF_STYLE|TBIF_TEXT;
-		tbi.iImage =shfi.iIcon;
+		tbi.iImage =GetApplicationButtonIcon(pab->szCommand);
 		tbi.fsStyle=BTNS_AUTOSIZE;
 		tbi.pszText=pab->szName;
 		if (pab->bShowNameOnToolbar)
