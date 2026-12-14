@@ -586,10 +586,16 @@ void UpdateToolbarBandSizing(HWND hRebar,HWND hToolbar)
 	if (iBand!=-1)
 	{
 		SendMessage(hToolbar,TB_GETMAXSIZE,0,(LPARAM)&sz);
+		DWORD dwButtonSize=(DWORD)SendMessage(hToolbar,TB_GETBUTTONSIZE,0,0);
 
+		ZeroMemory(&rbbi,sizeof(rbbi));
 		rbbi.cbSize=sizeof(rbbi);
-		rbbi.fMask=RBBIM_IDEALSIZE;
+		rbbi.fMask=RBBIM_IDEALSIZE|RBBIM_CHILDSIZE;
 		rbbi.cxIdeal=sz.cx;
+		rbbi.cxMinChild=0;
+		rbbi.cyMinChild=HIWORD(dwButtonSize);
+		rbbi.cyChild=HIWORD(dwButtonSize);
+		rbbi.cyMaxChild=HIWORD(dwButtonSize);
 		SendMessage(hRebar,RB_SETBANDINFO,iBand,(LPARAM)&rbbi);
 	}
 }
