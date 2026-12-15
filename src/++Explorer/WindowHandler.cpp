@@ -169,10 +169,10 @@ void Explorerplusplus::CreateAddressBar(void)
 
 	m_hAddressBar=CreateWindowEx(WS_EX_TOOLWINDOW,WC_EDIT,EMPTY_STRING,WS_CHILD|WS_VISIBLE|WS_TABSTOP|ES_AUTOHSCROLL|ES_LEFT,
 															 0,0,0,iHeight,m_hMainRebar,NULL,GetModuleHandle(0),NULL);
-	SetWindowSubclass(m_hAddressBar,EditSubclassStub,0,(DWORD_PTR)this);
 	HFONT hfDefault=(HFONT)(GetStockObject(DEFAULT_GUI_FONT));
 	SendMessage(m_hAddressBar,WM_SETFONT,(WPARAM)hfDefault, MAKELPARAM(FALSE, 0));
-	SHAutoComplete(m_hAddressBar,SHACF_FILESYSTEM|SHACF_AUTOSUGGEST_FORCE_ON);
+	SHAutoComplete(m_hAddressBar,SHACF_FILESYSTEM|SHACF_AUTOSUGGEST_FORCE_ON|SHACF_AUTOAPPEND_FORCE_OFF);
+	SetWindowSubclass(m_hAddressBar,EditSubclassStub,0,(DWORD_PTR)this);
 }
 
 void Explorerplusplus::CreateBookmarksToolbar(void)
