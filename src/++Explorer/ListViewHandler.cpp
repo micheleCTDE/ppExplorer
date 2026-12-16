@@ -397,7 +397,10 @@ LRESULT CALLBACK Explorerplusplus::ListViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 					else
 						iNewSel=iSel-1;
 				}
-				ListView_EditLabel(GetParent(hwnd),iNewSel);
+				HWND hListView=GetParent(hwnd);
+				ListView_CancelEditLabel(hListView);
+				SetFocus(hListView);
+				ListView_EditLabel(hListView,iNewSel);
 				return 0;
 			}
 			break;
