@@ -259,11 +259,11 @@ void CShellBrowser::OnFileActionAdded(TCHAR *szFileName)
 {
 	bool bFileAdded=false;
 	TCHAR FullFileName[MAX_PATH];
-  int iLenCurDir=lstrlen(m_CurDir);
+  int iLenCurDir=lstrlen(m_CurDir.c_str());
   if (iLenCurDir>0 && m_CurDir[iLenCurDir-1]==_T('\\'))
-  	StringCchPrintf(FullFileName,SIZEOF_ARRAY(FullFileName),_T("%s%s"),m_CurDir,szFileName);
+  	StringCchPrintf(FullFileName,SIZEOF_ARRAY(FullFileName),_T("%s%s"),m_CurDir.c_str(),szFileName);
   else
-  	StringCchPrintf(FullFileName,SIZEOF_ARRAY(FullFileName),_T("%s\\%s"),m_CurDir,szFileName);
+  	StringCchPrintf(FullFileName,SIZEOF_ARRAY(FullFileName),_T("%s\\%s"),m_CurDir.c_str(),szFileName);
 
 	LPITEMIDLIST pidlFull;
 	if (SUCCEEDED(GetIdlFromParsingName(FullFileName,&pidlFull)))
@@ -368,7 +368,7 @@ int CShellBrowser::ModifyItemInternal(TCHAR *FileName)
 	ulFileSize.HighPart=m_pwfdFiles[iItemInternal].nFileSizeHigh;
 	m_ulTotalDirSize.QuadPart -= ulFileSize.QuadPart;
 
-	StringCchCopy(FullFileName,SIZEOF_ARRAY(FullFileName),m_CurDir);
+	StringCchCopy(FullFileName,SIZEOF_ARRAY(FullFileName),m_CurDir.c_str());
 	PathAppend(FullFileName,FileName);
 
 	StringCchCopy(szOldFileName,SIZEOF_ARRAY(szOldFileName),m_pwfdFiles[iItemInternal].cFileName);
@@ -480,7 +480,7 @@ void CShellBrowser::RenameItem(int iItemInternal,TCHAR *szNewFileName)
 	if (iItemInternal==-1)
 		return;
 
-	StringCchCopy(szFullFileName,MAX_PATH,m_CurDir);
+	StringCchCopy(szFullFileName,MAX_PATH,m_CurDir.c_str());
 	PathAppend(szFullFileName,szNewFileName);
 
 	hr=GetIdlFromParsingName(szFullFileName,&pidlFull);

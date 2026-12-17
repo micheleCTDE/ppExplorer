@@ -57,7 +57,7 @@ bool			CheckWildcardMatch(const TCHAR *szWildcard,const TCHAR *szString,const bo
 bool			CheckWildcardMatchInternal(const TCHAR *szWildcard,const TCHAR *szString,const bool bCaseSensitive, const bool bStarPattern);
 void			ReplaceCharacters(TCHAR *str,char ch,char replacement);
 TCHAR*		GetToken(TCHAR *ptr,TCHAR *Buffer,TCHAR *BufferLength);
-HRESULT		DecodeFriendlyPath(TCHAR *szFriendlyPath,TCHAR *szParsingPath);
+HRESULT		DecodeFriendlyPath(const TCHAR *szFriendlyPath,TCHAR *szParsingPath);
 void			ReplaceCharacterWithString(TCHAR *szBaseString,TCHAR *szOutput,UINT cchMax,TCHAR chToReplace,TCHAR *szReplacement);
 void			CenterWindow(HWND hParent,HWND hChild);
 void			UpdateToolbarBandSizing(HWND hRebar,HWND hToolbar);

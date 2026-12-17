@@ -86,7 +86,6 @@ static bool GetDetailString(IShellFolder2 *pShellFolder2,LPCITEMIDLIST pidlRelat
 
 HRESULT CShellBrowser::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 {
-	TCHAR	szParsingPath[MAX_PATH];
 	BOOL StoreHistory=TRUE;
 
 	LPITEMIDLIST pidl=ILClone(pidlDirectory);
@@ -107,8 +106,7 @@ HRESULT CShellBrowser::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 	m_FileSelectionList.clear();
 	LeaveCriticalSection(&m_csDirectoryAltered);
 
-	GetDisplayName(pidl,szParsingPath,SHGDN_FORPARSING);
-	StringCchCopy(m_CurDir,SIZEOF_ARRAY(m_CurDir),szParsingPath);
+	GetDisplayName(pidl,m_CurDir,SHGDN_FORPARSING);
 
 	if (StoreHistory)
 		m_pHistoryManager->StoreIdl(pidl);
@@ -326,8 +324,8 @@ int CShellBrowser::BrowseVirtualFolder(TCHAR *szParsingName)
 int CShellBrowser::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 {
 	int nItems=0;
-	TCHAR szParsingPath[MAX_PATH];
-	m_bVirtualFolder=!SHGetPathFromIDList(pidlDirectory,szParsingPath);
+	std::wstring strParsingPath;
+	m_bVirtualFolder=!GetFileSystemPath(pidlDirectory,strParsingPath);
 	IShellFolder *pDesktopFolder;
 	if (SUCCEEDED(SHGetDesktopFolder(&pDesktopFolder)))
 	{
@@ -472,9 +470,8 @@ int CShellBrowser::SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pi
 		return E_OUTOFMEMORY;
 
 	LPITEMIDLIST pidlItem=ILCombine(pidlDirectory,pidlRelative);
-	TCHAR szPath[MAX_PATH];
-	szPath[0]=_T('\0');
-	BOOL bHasPath=SHGetPathFromIDList(pidlItem,szPath);
+	std::wstring strPath;
+	BOOL bHasPath=GetFileSystemPath(pidlItem,strPath);
 
 	int uItemId=GenerateUniqueItemId();
 	m_pExtraItemInfo[uItemId].pridl=ILClone(pidlRelative);
@@ -485,14 +482,14 @@ int CShellBrowser::SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pi
 	m_pExtraItemInfo[uItemId].dwShellAttributes=uShellAttributes;
 	m_pExtraItemInfo[uItemId].szTypeName[0]=_T('\0');
 	HANDLE hFirstFile=INVALID_HANDLE_VALUE;
-	if (bHasPath && !PathIsRoot(szPath))
+	if (bHasPath && !PathIsRoot(strPath.c_str()))
 	{
 		StringCchCopy(m_pExtraItemInfo[uItemId].szDisplayName,MAX_PATH,szFileName);
-		hFirstFile=FindFirstFile(szPath,&m_pwfdFiles[uItemId]);
+		hFirstFile=FindFirstFile(strPath.c_str(),&m_pwfdFiles[uItemId]);
 	}
 	else if (bHasPath)
 	{
-		StringCchPrintf(m_pExtraItemInfo[uItemId].szDisplayName,MAX_PATH,_T("%.2s"),szPath); // Drive
+		StringCchPrintf(m_pExtraItemInfo[uItemId].szDisplayName,MAX_PATH,_T("%.2s"),strPath.c_str()); // Drive
 		// Do not call FindFirstFile() on root drives (especially floppy drives). Doing so may cause a delay of up to a few seconds
 		hFirstFile=INVALID_HANDLE_VALUE;
 	}

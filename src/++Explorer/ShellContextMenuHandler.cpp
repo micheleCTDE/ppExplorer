@@ -97,7 +97,6 @@ void Explorerplusplus::HandleCustomMenuItem(CFCMIdlList& idlList,int iCmd)
 		case MENU_OPEN_IN_NEW_TAB:
 			{
 				LPITEMIDLIST pidlComplete;
-				TCHAR szParsingPath[MAX_PATH];
 				bool bOpenInNewTab;
 				if (idlList.idlItems.size()!=0)
 				{
@@ -111,8 +110,7 @@ void Explorerplusplus::HandleCustomMenuItem(CFCMIdlList& idlList,int iCmd)
 					bOpenInNewTab=true;
 				}
 
-				GetDisplayName(pidlComplete,szParsingPath,SHGDN_FORPARSING);
-				BrowseFolder(szParsingPath,SBSP_ABSOLUTE,true,true);
+				BrowseFolder(pidlComplete,SBSP_ABSOLUTE,true,true);
 				m_bTreeViewOpenInNewTab=TRUE;
 				CoTaskMemFree(pidlComplete);
 			}

@@ -185,13 +185,11 @@ void Explorerplusplus::OnListViewMButtonUp(WPARAM wParam,LPARAM lParam)
 					{
 						if ((uAttributes & SFGAO_FOLDER) && !(uAttributes & SFGAO_STREAM))
 						{
-							// Folder, no zip file
-							STRRET str;
-							TCHAR szParsingPath[MAX_PATH];
-							pShellFolder->GetDisplayNameOf(ridl,SHGDN_FORPARSING,&str);
-							StrRetToBuf(&str,ridl,szParsingPath,MAX_PATH);
+							// Folder, no zip file. The item is browsed by its PIDL, so a path the shell cannot parse back still opens.
+							LPITEMIDLIST pidlFolder=ILCombine(pidl,ridl);
 							bool bSwitch=CtrlIsPressed()? true : false;
-							BrowseFolder(szParsingPath,SBSP_ABSOLUTE,true,bSwitch);
+							BrowseFolder(pidlFolder,SBSP_ABSOLUTE,true,bSwitch);
+							CoTaskMemFree(pidlFolder);
 						}
 						else if (uAttributes & SFGAO_LINK)
 						{

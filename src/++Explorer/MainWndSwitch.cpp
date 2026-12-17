@@ -58,15 +58,18 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 		case CBN_KEYDOWN:
 			if (wParam==VK_RETURN)
 			{
-				TCHAR szPath[MAX_PATH];
-				SendMessage(m_hAddressBar,WM_GETTEXT,SIZEOF_ARRAY(szPath),(LPARAM)szPath);
-				TCHAR szCurrentDirectory[MAX_PATH];
-				m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(szCurrentDirectory),szCurrentDirectory);
-				TCHAR szFullFilePath[MAX_PATH];
-				DecodePath(szPath,szCurrentDirectory,szFullFilePath,SIZEOF_ARRAY(szFullFilePath));
+				// The address is read into a string rather than a MAX_PATH buffer, so that long paths are not cut off.
+				std::wstring strPath(GetWindowTextLength(m_hAddressBar)+1,_T('\0'));
+				GetWindowText(m_hAddressBar,&strPath[0],(int)strPath.size());
+				LPITEMIDLIST pidlCurrent=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+				std::wstring strCurrentDirectory;
+				GetDisplayName(pidlCurrent,strCurrentDirectory,SHGDN_FORPARSING);
+				CoTaskMemFree(pidlCurrent);
+				std::wstring strFullFilePath;
+				DecodePath(strPath.c_str(),strCurrentDirectory.c_str(),strFullFilePath);
 
 				LPITEMIDLIST pidl=NULL;
-				if (SUCCEEDED(GetIdlFromParsingName(szFullFilePath,&pidl)))
+				if (SUCCEEDED(GetIdlFromParsingName(strFullFilePath.c_str(),&pidl)))
 				{
 					Edit_SetModify(m_hAddressBar,FALSE);
 					HandleAddressBarTitle();

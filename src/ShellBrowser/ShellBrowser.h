@@ -367,7 +367,7 @@ private:
 	LPITEMIDLIST m_pidlUserDir;
 	LPITEMIDLIST	m_pidlDirectory;
 	HANDLE			m_hIconEvent;
-	TCHAR				m_CurDir[MAX_PATH];
+	std::wstring		m_CurDir;
 	BOOL				m_bFolderVisited;
 	int					m_iCurrentAllocation;
 	int					m_iCachedPosition;
@@ -458,8 +458,8 @@ inline void CShellBrowser::DragStopped(void)
 
 inline UINT CShellBrowser::QueryCurrentDirectory(int BufferSize,TCHAR *Buffer)
 {
-	StringCchCopy(Buffer,BufferSize,m_CurDir);
-	return lstrlen(m_CurDir);
+	StringCchCopy(Buffer,BufferSize,m_CurDir.c_str());
+	return (UINT)m_CurDir.size();
 }
 
 inline void CShellBrowser::InitializeItemMap(int iStart,int iEnd)

@@ -50,35 +50,36 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 
 void Explorerplusplus::HandleMainWindowText(void)
 {
-	TCHAR	szFolderDisplayName[MAX_PATH];
-	if (!m_pActiveShellBrowser->m_bVirtualFolder)
-		GetDisplayName(m_CurrentDirectory,szFolderDisplayName,SHGDN_FORPARSING);
-	else
-		GetDisplayName(m_CurrentDirectory,szFolderDisplayName,SHGDN_NORMAL); // Don't show full paths for virtual folders
-	SetWindowText(m_hContainer,szFolderDisplayName);
+	/* The folder is named by its PIDL, rather than by its path string, which the shell cannot always parse back (for example, on a phone). */
+	LPITEMIDLIST pidl=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+	std::wstring strFolderDisplayName;
+	// Don't show full paths for virtual folders
+	GetDisplayName(pidl,strFolderDisplayName,m_pActiveShellBrowser->m_bVirtualFolder ? SHGDN_NORMAL : SHGDN_FORPARSING);
+	CoTaskMemFree(pidl);
+	SetWindowText(m_hContainer,strFolderDisplayName.c_str());
 }
 
 void Explorerplusplus::HandleAddressBarTitle(void)
 {
 	LPITEMIDLIST pidl=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-	TCHAR szParsingPath[MAX_PATH];
-	GetDisplayName(pidl,szParsingPath,SHGDN_FORPARSING);
+	std::wstring strParsingPath;
+	GetDisplayName(pidl,strParsingPath,SHGDN_FORPARSING);
 	// If the path is a GUID (i.e. of the form ::{20D04FE0-3AEA-1069-A2D8-08002B30309D}), show the folder name
-	TCHAR szAddressBarTitle[MAX_PATH];
-	if (IsPathGUID(szParsingPath))
-		GetDisplayName(pidl,szAddressBarTitle,SHGDN_INFOLDER);
+	std::wstring strAddressBarTitle;
+	if (IsPathGUID(strParsingPath.c_str()))
+		GetDisplayName(pidl,strAddressBarTitle,SHGDN_INFOLDER);
 	else
-		StringCchCopy(szAddressBarTitle,SIZEOF_ARRAY(szAddressBarTitle),szParsingPath);
+		strAddressBarTitle=strParsingPath;
 	CoTaskMemFree(pidl);
 
 	/* Do not overwrite text the user is typing (for example, when the folder is refreshed). */
-	if (GetFocus()==m_hAddressBar && Edit_GetModify(m_hAddressBar) && m_strAddressBarTitle==szAddressBarTitle)
+	if (GetFocus()==m_hAddressBar && Edit_GetModify(m_hAddressBar) && m_strAddressBarTitle==strAddressBarTitle)
 	{
 		return;
 	}
 
-	m_strAddressBarTitle=szAddressBarTitle;
-	Edit_SetText(m_hAddressBar,szAddressBarTitle);
+	m_strAddressBarTitle=strAddressBarTitle;
+	Edit_SetText(m_hAddressBar,strAddressBarTitle.c_str());
 }
 
 void Explorerplusplus::HandleTabCtrlRange(void)

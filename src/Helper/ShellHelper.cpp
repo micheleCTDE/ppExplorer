@@ -3,18 +3,18 @@
 #include "Macros.h"
 #include "RegistrySettings.h"
 #include "ShellHelper.h"
+#include <memory>
 
 
 HRESULT GetIdlFromParsingName(const TCHAR *szParsingName,LPITEMIDLIST *pidl)
 {
 	if (!szParsingName)
 		return E_FAIL;
-	WCHAR szParsingNameW[MAX_PATH];
-	StringCchCopy(szParsingNameW,SIZEOF_ARRAY(szParsingNameW),szParsingName);
-	return SHParseDisplayName(szParsingNameW,NULL,pidl,NULL,NULL);
+	/* The name is not copied into a fixed size buffer. A long path cut off there could parse to a different folder. */
+	return SHParseDisplayName(szParsingName,NULL,pidl,NULL,NULL);
 }
 
-bool GetDisplayName(TCHAR *szParsingPath,TCHAR *szDisplayName,DWORD uFlags)
+bool GetDisplayName(const TCHAR *szParsingPath,TCHAR *szDisplayName,DWORD uFlags)
 {
 	if (!szParsingPath || !szDisplayName)
 		return false;
@@ -44,7 +44,64 @@ bool GetDisplayName(LPCITEMIDLIST pidlDirectory,TCHAR *szDisplayName,DWORD uFlag
 		hr=pShellFolder->GetDisplayNameOf(pidlRelative,uFlags,&str);
 		if (SUCCEEDED(hr))
 			StrRetToBuf(&str,pidlDirectory,szDisplayName,MAX_PATH);
+		else
+			szDisplayName[0]=_T('\0');
 		pShellFolder->Release();
+		return SUCCEEDED(hr);
+	}
+	return false;
+}
+
+/* Unlike the version above, the name is not limited to MAX_PATH characters. The shell allocates the string, so it is copied out and freed here. */
+bool GetDisplayName(LPCITEMIDLIST pidlDirectory,std::wstring &strDisplayName,DWORD uFlags)
+{
+	strDisplayName.clear();
+	if (!pidlDirectory)
+		return false;
+
+	IShellFolder *pShellFolder;
+	LPITEMIDLIST pidlRelative;
+	HRESULT hr=SHBindToParent(pidlDirectory,IID_IShellFolder,(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative);
+	if (FAILED(hr))
+		return false;
+
+	STRRET str;
+	hr=pShellFolder->GetDisplayNameOf(pidlRelative,uFlags,&str);
+	if (SUCCEEDED(hr))
+	{
+		LPWSTR pszName=NULL;
+		hr=StrRetToStr(&str,pidlRelative,&pszName);
+		if (SUCCEEDED(hr))
+		{
+			strDisplayName=pszName;
+			CoTaskMemFree(pszName);
+		}
+	}
+	pShellFolder->Release();
+	return SUCCEEDED(hr);
+}
+
+/* Returns the file system path of an item. Unlike SHGetPathFromIDList with a MAX_PATH buffer, this also works for paths longer
+than MAX_PATH. Items without a file system path (virtual folders, and items on a phone) return false. */
+bool GetFileSystemPath(LPCITEMIDLIST pidl,std::wstring &strPath)
+{
+	strPath.clear();
+	if (!pidl)
+		return false;
+
+	TCHAR szPath[MAX_PATH];
+	if (SHGetPathFromIDListEx(pidl,szPath,SIZEOF_ARRAY(szPath),GPFIDL_DEFAULT))
+	{
+		strPath=szPath;
+		return true;
+	}
+
+	/* Only paths that do not fit in a MAX_PATH buffer get this far. The buffer is not zeroed, since this can run for every item in a folder. */
+	const DWORD dwBufferSize=32768;
+	std::unique_ptr<TCHAR[]> pszLongPath(new TCHAR[dwBufferSize]);
+	if (SHGetPathFromIDListEx(pidl,pszLongPath.get(),dwBufferSize,GPFIDL_DEFAULT))
+	{
+		strPath=pszLongPath.get();
 		return true;
 	}
 	return false;
@@ -145,6 +202,11 @@ bool CompareVirtualFolders(const TCHAR *pDir, const UINT uFolderCSIDL)
 	return false;
 }
 
+bool CompareVirtualFolders(const std::wstring &strDir, const UINT uFolderCSIDL)
+{
+	return CompareVirtualFolders(strDir.c_str(),uFolderCSIDL);
+}
+
 HRESULT GetVirtualParentPath(LPITEMIDLIST pidlDirectory,LPITEMIDLIST *pidlParent)
 {
 	if (IsDesktop(pidlDirectory))
@@ -185,16 +247,16 @@ bool IsDesktopSubChild(TCHAR *szFullFileName)
 
 bool CheckIdl(LPITEMIDLIST pidl)
 {
-	/* Items with a file system path are checked by parsing their path, as before. */
-	TCHAR szPath[MAX_PATH];
-	if (SHGetPathFromIDList(pidl,szPath))
+	/* Items with a file system path are checked by parsing their path, as before. The path is not held in a MAX_PATH buffer, so long paths are checked too. */
+	std::wstring strPath;
+	if (GetFileSystemPath(pidl,strPath))
 	{
-		TCHAR szTabText[MAX_PATH];
-		if (!GetDisplayName(pidl,szTabText,SHGDN_FORPARSING))
+		std::wstring strParsingName;
+		if (!GetDisplayName(pidl,strParsingName,SHGDN_FORPARSING))
 			return false;
 
 		LPITEMIDLIST pidlCheck;
-		if (!SUCCEEDED(GetIdlFromParsingName(szTabText,&pidlCheck)))
+		if (FAILED(GetIdlFromParsingName(strParsingName.c_str(),&pidlCheck)))
 			return false;
 
 		CoTaskMemFree(pidlCheck);
@@ -221,7 +283,7 @@ bool IsIdlDirectory(LPITEMIDLIST pidl)
 	return (((Attributes & SFGAO_FOLDER)==SFGAO_FOLDER));
 }
 
-HRESULT DecodeFriendlyPath(TCHAR *szFriendlyPath,TCHAR *szParsingPath)
+HRESULT DecodeFriendlyPath(const TCHAR *szFriendlyPath,TCHAR *szParsingPath)
 {
 	LPITEMIDLIST pidl=NULL;
 	TCHAR szName[MAX_PATH];
@@ -326,7 +388,7 @@ int GetDefaultIcon(int iIconType)
 	return shfi.iIcon;
 }
 
-bool MyExpandEnvironmentStrings(TCHAR *szSrc,TCHAR *szExpandedPath,DWORD nSize)
+bool MyExpandEnvironmentStrings(const TCHAR *szSrc,TCHAR *szExpandedPath,DWORD nSize)
 {
 	bool bRet=false;
 	HANDLE hProcess=OpenProcess(PROCESS_QUERY_INFORMATION,FALSE,GetCurrentProcessId());
@@ -503,7 +565,7 @@ HRESULT BindToShellFolder(LPCITEMIDLIST pidlDirectory,IShellFolder **pShellFolde
 	return hr;
 }
 
-bool IsPathGUID(TCHAR *szPath)
+bool IsPathGUID(const TCHAR *szPath)
 {
 	if (!szPath)
 		return false;
@@ -524,41 +586,64 @@ following:
 -A URL (e.g. http://www.google.com.au)
 -A real path that is either canonicalized (i.e. contains "." or ".."), or contains embedded environments variables (i.e. %systemroot%\system32)
 */
-void DecodePath(TCHAR *szInitialPath,TCHAR *szCurrentDirectory,TCHAR *szParsingPath,size_t cchDest)
+void DecodePath(const TCHAR *szInitialPath,const TCHAR *szCurrentDirectory,std::wstring &strParsingPath)
 {
+	strParsingPath.clear();
+
 	// If the path starts with "::", then this is a GUID for a particular folder. Copy it straight to the output
 	if (lstrlen(szInitialPath)>=2 && szInitialPath[0]==':' && szInitialPath[1]==':')
-		StringCchCopy(szParsingPath,cchDest,szInitialPath);
-	else
 	{
-		TCHAR szVirtualParsingPath[MAX_PATH];
-		if (SUCCEEDED(DecodeFriendlyPath(szInitialPath,szVirtualParsingPath)))
-			StringCchCopy(szParsingPath,cchDest,szVirtualParsingPath);
-		else
-		{
-			// Attempt to expand the path (in the event that it contains embedded environment variables)
-			TCHAR szExpandedPath[MAX_PATH];
-			bool bRet=MyExpandEnvironmentStrings(szInitialPath,szExpandedPath,SIZEOF_ARRAY(szExpandedPath));
-			if (!bRet)
-				StringCchCopy(szExpandedPath,SIZEOF_ARRAY(szExpandedPath),szInitialPath);
-
-			// Canonicalizing the path will remove any "." and ".." components
-			TCHAR szCanonicalPath[MAX_PATH];
-			PathCanonicalize(szCanonicalPath,szExpandedPath);
-			if (PathIsURL(szCanonicalPath))
-				StringCchCopy(szParsingPath,cchDest,szCanonicalPath);
-			else
-			{
-				if (PathIsRelative(szCanonicalPath))
-				{
-					StringCchCopy(szParsingPath,cchDest,szCurrentDirectory);
-					PathAppend(szParsingPath,szCanonicalPath);
-				}
-				else
-					StringCchCopy(szParsingPath,cchDest,szCanonicalPath);
-			}
-		}
+		strParsingPath=szInitialPath;
+		return;
 	}
+
+	TCHAR szVirtualParsingPath[MAX_PATH];
+	if (SUCCEEDED(DecodeFriendlyPath(szInitialPath,szVirtualParsingPath)))
+	{
+		strParsingPath=szVirtualParsingPath;
+		return;
+	}
+
+	/* From here on the path is not copied into MAX_PATH buffers, since a long path would be cut off and could then
+	name a different folder. */
+
+	// Attempt to expand the path (in the event that it contains embedded environment variables)
+	const DWORD dwBufferSize=32768;
+	std::wstring strExpandedPath;
+	strExpandedPath.resize(dwBufferSize);
+	if (MyExpandEnvironmentStrings(szInitialPath,&strExpandedPath[0],dwBufferSize))
+		strExpandedPath.resize((size_t)lstrlen(strExpandedPath.c_str()));
+	else
+		strExpandedPath=szInitialPath;
+
+	// Canonicalizing the path will remove any "." and ".." components. PathCanonicalize writes into a MAX_PATH buffer, so
+	// only paths that fit in one are canonicalized. Longer paths are used as they are.
+	std::wstring strCanonicalPath;
+	if (strExpandedPath.size()<(size_t)MAX_PATH)
+	{
+		TCHAR szCanonicalPath[MAX_PATH];
+		if (PathCanonicalize(szCanonicalPath,strExpandedPath.c_str()))
+			strCanonicalPath=szCanonicalPath;
+		else
+			strCanonicalPath=strExpandedPath;
+	}
+	else
+		strCanonicalPath=strExpandedPath;
+
+	if (PathIsURL(strCanonicalPath.c_str()))
+		strParsingPath=strCanonicalPath;
+	else if (PathIsRelative(strCanonicalPath.c_str()))
+	{
+		// Join the path onto the current directory, in the same way PathAppend would
+		strParsingPath=szCurrentDirectory;
+		if (!strParsingPath.empty() && strParsingPath.back()!=_T('\\'))
+			strParsingPath+=_T('\\');
+		size_t iStart=strCanonicalPath.find_first_not_of(_T('\\'));
+		if (iStart!=std::wstring::npos)
+			strParsingPath+=strCanonicalPath.substr(iStart);
+	}
+	else
+		strParsingPath=strCanonicalPath;
 }
 
 bool CompareIdls(LPCITEMIDLIST pidl1,LPCITEMIDLIST pidl2)

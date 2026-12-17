@@ -37,7 +37,7 @@
 
 struct ClosedTabInfo_t
 {
-	TCHAR szDirectory[MAX_PATH];
+	LPITEMIDLIST pidlDirectory;	// Owned by the entry. Freed once the tab has been reopened.
 };
 
 struct DirectoryAltered_t

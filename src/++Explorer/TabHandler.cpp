@@ -215,7 +215,7 @@ void Explorerplusplus::CloseTab(const int TabNum)
 
 	// Closed tab stack history
 	ClosedTabInfo_t closedTabInfo;
-	m_pShellBrowser[iTabId]->QueryCurrentDirectory(MAX_PATH,closedTabInfo.szDirectory);
+	closedTabInfo.pidlDirectory=m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
 	m_ClosedTabs.push(closedTabInfo);
 	SetMenuItem_Enable(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,TRUE);
 
@@ -660,9 +660,9 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 
 void Explorerplusplus::DuplicateTab(int iTabInternal)
 {
-	TCHAR szTabDirectory[MAX_PATH];
-	m_pShellBrowser[iTabInternal]->QueryCurrentDirectory(SIZEOF_ARRAY(szTabDirectory),szTabDirectory);
-	BrowseFolder(szTabDirectory,SBSP_ABSOLUTE,true,false);
+	LPITEMIDLIST pidlDirectory=m_pShellBrowser[iTabInternal]->QueryCurrentDirectoryIdl();
+	BrowseFolder(pidlDirectory,SBSP_ABSOLUTE,true,false);
+	CoTaskMemFree(pidlDirectory);
 }
 
 void Explorerplusplus::OpenParentInNewTab(const int iTab)
@@ -686,7 +686,8 @@ void Explorerplusplus::ReopenClosedTab(void)
 	{
 		ClosedTabInfo_t closedTab=m_ClosedTabs.top();
 		m_ClosedTabs.pop();
-		BrowseFolder(closedTab.szDirectory,SBSP_ABSOLUTE,true,true);
+		BrowseFolder(closedTab.pidlDirectory,SBSP_ABSOLUTE,true,true);
+		CoTaskMemFree(closedTab.pidlDirectory);
 	}
 	if (m_ClosedTabs.size()==0)
 		SetMenuItem_Enable(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,FALSE);
