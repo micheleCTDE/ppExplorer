@@ -116,6 +116,12 @@ struct CItemObject
 	LPITEMIDLIST pridl;
 	TCHAR szDisplayName[MAX_PATH];
 	bool bReal;
+	/* True if the item has a file system path. Items without one (for example on a phone) get their size, date and type from the shell. */
+	bool bHasPath;
+	bool bSizeKnown;
+	bool bDateKnown;
+	DWORD dwShellAttributes;
+	TCHAR szTypeName[128];
 	BOOL bIconRetrieved;
 	int iIcon;
 };
@@ -281,7 +287,9 @@ private:
 	HRESULT			ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,BOOL *bWriteHistory);
 	void				InsertAwaitingItems();
 	HRESULT			AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition);
-	int					SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName);
+	int					SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName,ULONG uShellAttributes=0,IShellFolder2 *pShellFolder2=NULL);
+	void				SetShellItemDetails(int iItemId,IShellFolder2 *pShellFolder2,LPCITEMIDLIST pidlRelative,ULONG uShellAttributes);
+	void				QueryItemTypeName(int iItemInternal,TCHAR *szTypeName,int cchTypeName);
 	bool GrowItemMemory(int nRequired);
 	void				ResetFolderMemoryAllocations();
 	void				SetCurrentViewModeInternal(DWORD ViewMode);

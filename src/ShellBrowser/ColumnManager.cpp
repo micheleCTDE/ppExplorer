@@ -187,7 +187,7 @@ int CShellBrowser::SetSizeColumnData(HWND hListView,int iItem,int iColumn)
 	lvItem.iItem=iItem;
 	if (ListView_GetItem(hListView,&lvItem))
 	{
-		if (!(m_pwfdFiles[(int)lvItem.lParam].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
+		if (!(m_pwfdFiles[(int)lvItem.lParam].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && (m_pExtraItemInfo[(int)lvItem.lParam].bHasPath || m_pExtraItemInfo[(int)lvItem.lParam].bSizeKnown))
 		{
 			ULARGE_INTEGER lFileSize;
 			lFileSize.LowPart=m_pwfdFiles[(int)lvItem.lParam].nFileSizeLow;
@@ -202,6 +202,16 @@ int CShellBrowser::SetSizeColumnData(HWND hListView,int iItem,int iColumn)
 
 int CShellBrowser::SetTypeColumnData(HWND hListView,int iItem,int iColumn)
 {
+	LVITEM lvItem;
+	lvItem.mask=LVIF_PARAM;
+	lvItem.iItem=iItem;
+	lvItem.iSubItem=0;
+	if (ListView_GetItem(hListView,&lvItem) && !m_pExtraItemInfo[(int)lvItem.lParam].bHasPath)
+	{
+		/* With no path for SHGetFileInfo() to use, the type name the shell gave the item is shown. */
+		ListView_SetItemText(m_hListView,iItem,iColumn,m_pExtraItemInfo[(int)lvItem.lParam].szTypeName);
+		return m_nTotalItems;
+	}
 	SHFILEINFO shfi;
 	TCHAR FullFileName[MAX_PATH];
 	QueryFullItemName(iItem,FullFileName);
@@ -261,7 +271,7 @@ int CShellBrowser::SetDateModifiedColumnData(HWND hListView,int iItem,int iColum
 	if (ListView_GetItem(hListView,&File))
 	{
 		TCHAR lpszFileTime[64];
-		if (CreateFileTimeString(&m_pwfdFiles[(int)File.lParam].ftLastWriteTime,lpszFileTime,SIZEOF_ARRAY(lpszFileTime)))
+		if ((m_pExtraItemInfo[(int)File.lParam].bHasPath || m_pExtraItemInfo[(int)File.lParam].bDateKnown) && CreateFileTimeString(&m_pwfdFiles[(int)File.lParam].ftLastWriteTime,lpszFileTime,SIZEOF_ARRAY(lpszFileTime)))
 		{
 			ListView_SetItemText(m_hListView,iItem,iColumn,lpszFileTime);
 		}
@@ -275,6 +285,15 @@ int CShellBrowser::SetDateModifiedColumnData(HWND hListView,int iItem,int iColum
 
 int CShellBrowser::SetAttributeColumnData(HWND hListView,int iItem,int iColumn)
 {
+	LVITEM lvItem;
+	lvItem.mask=LVIF_PARAM;
+	lvItem.iItem=iItem;
+	lvItem.iSubItem=0;
+	if (ListView_GetItem(hListView,&lvItem) && !m_pExtraItemInfo[(int)lvItem.lParam].bHasPath)
+	{
+		/* With no file to read attributes from, the cell is left blank. */
+		return m_nTotalItems;
+	}
 	TCHAR FullFileName[MAX_PATH];
 	if (QueryFullItemName(iItem,FullFileName))
 	{

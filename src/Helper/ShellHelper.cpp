@@ -185,16 +185,33 @@ bool IsDesktopSubChild(TCHAR *szFullFileName)
 
 bool CheckIdl(LPITEMIDLIST pidl)
 {
-	TCHAR szTabText[MAX_PATH];
-	if (!GetDisplayName(pidl,szTabText,SHGDN_FORPARSING))
+	/* Items with a file system path are checked by parsing their path, as before. */
+	TCHAR szPath[MAX_PATH];
+	if (SHGetPathFromIDList(pidl,szPath))
+	{
+		TCHAR szTabText[MAX_PATH];
+		if (!GetDisplayName(pidl,szTabText,SHGDN_FORPARSING))
+			return false;
+
+		LPITEMIDLIST pidlCheck;
+		if (!SUCCEEDED(GetIdlFromParsingName(szTabText,&pidlCheck)))
+			return false;
+
+		CoTaskMemFree(pidlCheck);
+		return true;
+	}
+
+	/* Items with no path (for example on a phone) cannot be parsed back from their names: the shell cannot parse the name of
+	an item inside a device. They are checked against their parent folder instead, with no string round trip. */
+	IShellFolder *pShellFolder;
+	LPITEMIDLIST pidlRelative;
+	if (FAILED(SHBindToParent(pidl,IID_IShellFolder,(void **)&pShellFolder,(LPCITEMIDLIST *)&pidlRelative)))
 		return false;
 
-	LPITEMIDLIST pidlCheck;
-	if (!SUCCEEDED(GetIdlFromParsingName(szTabText,&pidlCheck)))
-		return false;
-
-	CoTaskMemFree(pidlCheck);
-	return true;
+	SFGAOF Attributes=SFGAO_FOLDER;
+	HRESULT hr=pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&pidlRelative,&Attributes);
+	pShellFolder->Release();
+	return SUCCEEDED(hr);
 }
 
 bool IsIdlDirectory(LPITEMIDLIST pidl)

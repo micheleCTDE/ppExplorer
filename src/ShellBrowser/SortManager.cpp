@@ -98,6 +98,21 @@ int CShellBrowser::SortBySize(LPARAM lParam1,LPARAM lParam2)
 	return ReturnValue;
 }
 
+/* Gets the type name of an item. An item with no file system path keeps the type name the shell gave it. */
+void CShellBrowser::QueryItemTypeName(int iItemInternal,TCHAR *szTypeName,int cchTypeName)
+{
+	if (!m_pExtraItemInfo[iItemInternal].bHasPath)
+	{
+		StringCchCopy(szTypeName,cchTypeName,m_pExtraItemInfo[iItemInternal].szTypeName);
+		return;
+	}
+	SHFILEINFO shfi;
+	LPITEMIDLIST pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[iItemInternal].pridl);
+	SHGetFileInfo((LPTSTR)pidlComplete,0,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_TYPENAME);
+	CoTaskMemFree(pidlComplete);
+	StringCchCopy(szTypeName,cchTypeName,shfi.szTypeName);
+}
+
 int CShellBrowser::SortByType(LPARAM lParam1,LPARAM lParam2)
 {
 	WIN32_FIND_DATA	*File1=&m_pwfdFiles[(int)lParam1];
@@ -108,15 +123,10 @@ int CShellBrowser::SortByType(LPARAM lParam1,LPARAM lParam2)
 		return -1;
 	if (IsFolder2 && !IsFolder1)
 		return 1;
-	SHFILEINFO shfi1, shfi2;
-	LPITEMIDLIST pidlComplete;
-	pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[lParam1].pridl);
-	SHGetFileInfo((LPTSTR)pidlComplete,0,&shfi1,sizeof(shfi1),SHGFI_PIDL|SHGFI_TYPENAME);
-	CoTaskMemFree(pidlComplete);
-	pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[lParam2].pridl);
-	SHGetFileInfo((LPTSTR)pidlComplete,0,&shfi2,sizeof(shfi2),SHGFI_PIDL|SHGFI_TYPENAME);
-	CoTaskMemFree(pidlComplete);
-	int ReturnValue=lstrcmp(shfi1.szTypeName,shfi2.szTypeName);
+	TCHAR szType1[128],szType2[128];
+	QueryItemTypeName((int)lParam1,szType1,SIZEOF_ARRAY(szType1));
+	QueryItemTypeName((int)lParam2,szType2,SIZEOF_ARRAY(szType2));
+	int ReturnValue=lstrcmp(szType1,szType2);
 	if (!m_bSortAscending)
 		ReturnValue=-ReturnValue;
 	return ReturnValue;
