@@ -264,6 +264,7 @@ private:
 	bool					OnListViewEndLabelEdit(LPARAM lParam);
 	void					OnListViewGetDisplayInfo(LPARAM lParam);
 	void					OnListViewFileDelete();
+	void					DeleteDeviceItems(const std::list<LPITEMIDLIST> &pidlList);
 	void					OnListViewRClick(HWND hParent,POINT *pCursorPos);
 	void					OnListViewBackgroundRClick(POINT *pCursorPos);
 	void					OnListViewItemRClick(POINT *pCursorPos);

@@ -26,6 +26,10 @@ namespace NShellFileOperations
 
 	BOOL	IsFolderWritable(LPCITEMIDLIST pidlDirectory);
 
+	/* Returns TRUE for an item with no file system path that the shell can delete, which is the case for items inside a device.
+	The shell's own delete does not tell this program about the change, since nothing watches a device. */
+	BOOL	IsDeletableDeviceItem(LPCITEMIDLIST pidl);
+
 	/* Looks for a child of the folder with the given display name. Returns S_OK and the child's relative PIDL (which the caller
 	frees) if it exists, or S_FALSE if not. */
 	HRESULT	FindChild(LPCITEMIDLIST pidlDirectory,const std::wstring &strName,LPITEMIDLIST *ppidlChild);

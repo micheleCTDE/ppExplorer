@@ -724,6 +724,21 @@ HRESULT NShellFileOperations::FindChild(LPCITEMIDLIST pidlDirectory,const std::w
 	return FindChildByName(pidlDirectory,strName,ppidlChild);
 }
 
+BOOL NShellFileOperations::IsDeletableDeviceItem(LPCITEMIDLIST pidl)
+{
+	std::wstring strPath;
+
+	if (GetFileSystemPath(pidl,strPath))
+		return FALSE;
+
+	SFGAOF attributes=SFGAO_CANDELETE;
+
+	if (FAILED(GetItemAttributes(pidl,&attributes)))
+		return FALSE;
+
+	return ((attributes & SFGAO_CANDELETE)==SFGAO_CANDELETE);
+}
+
 BOOL NShellFileOperations::IsFolderWritable(LPCITEMIDLIST pidlDirectory)
 {
 	SFGAOF attributes=SFGAO_CANCOPY;

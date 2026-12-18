@@ -96,7 +96,16 @@ void Explorerplusplus::OnTreeViewFileDelete(void)
 	if (hItem)
 	{
 		pidl=m_pMyTreeView->BuildPath(hItem);
-		hr=ExecuteActionFromContextMenu(pidl,NULL,0,_T("delete"),CMIC_MASK_SHIFT_DOWN);
+
+		if (NShellFileOperations::IsDeletableDeviceItem(pidl))
+		{
+			/* The shell does not tell this program when it deletes an item inside a device, so such an item is deleted here. */
+			std::list<LPITEMIDLIST> pidlList;
+			pidlList.push_back(pidl);
+			DeleteDeviceItems(pidlList);
+		}
+		else
+			hr=ExecuteActionFromContextMenu(pidl,NULL,0,_T("delete"),CMIC_MASK_SHIFT_DOWN);
 
 		CoTaskMemFree(pidl);
 	}

@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "++Explorer.h"
 #include "../Helper/ShellHelper.h"
+#include "../Helper/ShellFileOperations.h"
 #include "../Helper/Macros.h"
 
 
@@ -86,6 +87,30 @@ BOOL Explorerplusplus::HandleShellMenuItem(CFCMIdlList& idlList,DWORD_PTR dwData
 		else if (dwFrom==FROM_TREEVIEW)
 			OnTreeViewCopy(false);
 		return TRUE;
+	}
+	else if (StrCmpI(szCmd,_T("delete"))==0)
+	{
+		/* The shell does not tell this program when it deletes an item inside a device, since nothing watches a device. Such items
+		are deleted here instead, so that the list and the tree are updated. Items on disk are left to the shell. */
+		std::list<LPITEMIDLIST> pidlList;
+		bool bAllDeviceItems=!idlList.idlItems.empty();
+
+		for each (auto pidl in idlList.idlItems)
+		{
+			LPITEMIDLIST pidlComplete=ILCombine(idlList.idlParent,pidl);
+			pidlList.push_back(pidlComplete);
+
+			if (!NShellFileOperations::IsDeletableDeviceItem(pidlComplete))
+				bAllDeviceItems=false;
+		}
+
+		if (bAllDeviceItems)
+			DeleteDeviceItems(pidlList);
+
+		for each (auto pidlComplete in pidlList)
+			CoTaskMemFree(pidlComplete);
+
+		return bAllDeviceItems;
 	}
 	return FALSE;
 }

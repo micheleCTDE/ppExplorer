@@ -742,6 +742,40 @@ HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType
 	return hr;
 }
 
+/* Deletes items inside a device, which have no file system path and no Recycle Bin, so they are always deleted permanently. The
+shell does not tell this program about the change, since nothing watches a device, so the list and the tree are updated here. */
+void Explorerplusplus::DeleteDeviceItems(const std::list<LPITEMIDLIST> &pidlList)
+{
+	if (pidlList.empty() || !ConfirmDeleteFiles(m_hContainer,TRUE,(int)pidlList.size()))
+		return;
+
+	/* The folders are found before the delete, since the shell cannot be asked about them afterwards. */
+	std::list<LPITEMIDLIST> pidlFolderList;
+
+	for each (auto pidl in pidlList)
+	{
+		SFGAOF attributes=SFGAO_FOLDER|SFGAO_STREAM;
+
+		if (SUCCEEDED(GetItemAttributes(pidl,&attributes)) && (attributes & SFGAO_FOLDER) && !(attributes & SFGAO_STREAM))
+			pidlFolderList.push_back(ILClone(pidl));
+	}
+
+	HRESULT hr=NShellFileOperations::DeleteItems(m_hContainer,pidlList);
+
+	if (FAILED(hr))
+		MessageBox(m_hContainer,_T("The selected items could not be deleted"),PPE_PROGRAM_NAME,MB_ICONERROR|MB_OK);
+	else
+	{
+		for each (auto pidlFolder in pidlFolderList)
+			m_pMyTreeView->RemoveItemByPidl(pidlFolder);
+	}
+
+	PostMessage(m_hContainer,WM_USER_REFRESHTAB,m_iCurrTabId,0);
+
+	for each (auto pidl in pidlFolderList)
+		CoTaskMemFree(pidl);
+}
+
 void Explorerplusplus::OnListViewFileDelete(void)
 {
 	int nSelected=ListView_GetSelectedCount(m_hActiveListView);
@@ -750,7 +784,6 @@ void Explorerplusplus::OnListViewFileDelete(void)
 
 	std::list<std::wstring> FullFilenameList;
 	std::list<LPITEMIDLIST> pidlList;
-	std::list<LPITEMIDLIST> pidlFolderList;	// The folders among pidlList, which are also shown in the tree
 	LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 	int iItem=-1;
 	while ((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
@@ -764,10 +797,7 @@ void Explorerplusplus::OnListViewFileDelete(void)
 		else
 		{
 			LPITEMIDLIST pidlRelative=m_pActiveShellBrowser->QueryItemRelativeIdl(iItem);
-			LPITEMIDLIST pidlItem=ILCombine(pidlDirectory,pidlRelative);
-			pidlList.push_back(pidlItem);
-			if (m_pActiveShellBrowser->QueryFileAttributes(iItem) & FILE_ATTRIBUTE_DIRECTORY)
-				pidlFolderList.push_back(ILClone(pidlItem));
+			pidlList.push_back(ILCombine(pidlDirectory,pidlRelative));
 			CoTaskMemFree(pidlRelative);
 		}
 	}
@@ -775,33 +805,12 @@ void Explorerplusplus::OnListViewFileDelete(void)
 	if (!FullFilenameList.empty())
 		NFileOperations::DeleteFiles(m_hContainer,FullFilenameList,ShiftIsPressed());
 
-	if (!pidlList.empty())
-	{
-		/* Items inside a device have no Recycle Bin, so they are always deleted permanently. */
-		if (ConfirmDeleteFiles(m_hContainer,TRUE,(int)pidlList.size()))
-		{
-			HRESULT hr=NShellFileOperations::DeleteItems(m_hContainer,pidlList);
-
-			if (FAILED(hr))
-				MessageBox(m_hContainer,_T("The selected items could not be deleted"),PPE_PROGRAM_NAME,MB_ICONERROR|MB_OK);
-			else
-			{
-				/* A device does not report deleted folders, so the tree is told of them here. */
-				for each (auto pidlFolder in pidlFolderList)
-					m_pMyTreeView->RemoveItemByPidl(pidlFolder);
-			}
-
-			PostMessage(m_hContainer,WM_USER_REFRESHTAB,m_iCurrTabId,0);
-		}
-	}
+	DeleteDeviceItems(pidlList);
 
 	for each (auto pidl in pidlList)
 		CoTaskMemFree(pidl);
-	for each (auto pidl in pidlFolderList)
-		CoTaskMemFree(pidl);
 	CoTaskMemFree(pidlDirectory);
 }
-
 void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)
 {
 	if (nmhdr->hwndFrom==m_hActiveListView)
