@@ -602,6 +602,12 @@ void Explorerplusplus::OnListViewRClick(HWND hParent,POINT *pCursorPos)
 void Explorerplusplus::OnListViewBackgroundRClick(POINT *pCursorPos)
 {
 	HMENU hMenu=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_MAINMENU_RCLICK)),0);
+
+	/* On a disk folder, the shell's "New" menu provides this entry. A folder inside a device (such as a phone) does not load shell
+	extensions, so the entry is offered here instead, but only when the device allows items to be created in the folder. */
+	if (!(m_pActiveShellBrowser->m_bVirtualFolder && m_pActiveShellBrowser->CanCreate()))
+		DeleteMenu(hMenu,IDM_ACTIONS_NEWFOLDER,MF_BYCOMMAND);
+
 	LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 	LPITEMIDLIST pidlParent=ILClone(pidlDirectory);
 	ILRemoveLastID(pidlParent);

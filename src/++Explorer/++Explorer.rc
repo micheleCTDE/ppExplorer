@@ -532,6 +532,7 @@ IDR_MAINMENU_RCLICK MENU
 BEGIN
     POPUP "Popup"
     BEGIN
+        MENUITEM "New &Folder",                 IDM_ACTIONS_NEWFOLDER
         MENUITEM "Pr&operties",                 IDM_RCLICK_PROPERTIES
         MENUITEM "&Paste",                      IDM_EDIT_PASTE
         MENUITEM "Paste S&hortcut",             IDM_EDIT_PASTESHORTCUT
