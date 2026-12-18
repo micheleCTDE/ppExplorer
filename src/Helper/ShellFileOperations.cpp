@@ -719,6 +719,11 @@ HRESULT NShellFileOperations::CreateDataObjectForItems(LPCITEMIDLIST pidlDirecto
 	return hr;
 }
 
+HRESULT NShellFileOperations::FindChild(LPCITEMIDLIST pidlDirectory,const std::wstring &strName,LPITEMIDLIST *ppidlChild)
+{
+	return FindChildByName(pidlDirectory,strName,ppidlChild);
+}
+
 BOOL NShellFileOperations::IsFolderWritable(LPCITEMIDLIST pidlDirectory)
 {
 	SFGAOF attributes=SFGAO_CANCOPY;

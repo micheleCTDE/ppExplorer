@@ -484,7 +484,23 @@ bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 		LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 		LPITEMIDLIST pidlRelative=m_pActiveShellBrowser->QueryItemRelativeIdl(pItem->iItem);
 		LPITEMIDLIST pidlItem=ILCombine(pidlDirectory,pidlRelative);
+		bool bFolder=((m_pActiveShellBrowser->QueryFileAttributes(pItem->iItem) & FILE_ATTRIBUTE_DIRECTORY)!=0);
 		HRESULT hr=NShellFileOperations::RenameItem(pidlItem,strNewName);
+
+		if (SUCCEEDED(hr) && bFolder)
+		{
+			/* A device does not report renamed folders, so the tree is told of the new name here. */
+			LPITEMIDLIST pidlNewRelative=NULL;
+
+			if (NShellFileOperations::FindChild(pidlDirectory,strNewName,&pidlNewRelative)==S_OK)
+			{
+				LPITEMIDLIST pidlNew=ILCombine(pidlDirectory,pidlNewRelative);
+				m_pMyTreeView->RenameItemByPidl(pidlItem,pidlNew);
+				CoTaskMemFree(pidlNew);
+				CoTaskMemFree(pidlNewRelative);
+			}
+		}
+
 		CoTaskMemFree(pidlItem);
 		CoTaskMemFree(pidlRelative);
 		CoTaskMemFree(pidlDirectory);
@@ -734,6 +750,7 @@ void Explorerplusplus::OnListViewFileDelete(void)
 
 	std::list<std::wstring> FullFilenameList;
 	std::list<LPITEMIDLIST> pidlList;
+	std::list<LPITEMIDLIST> pidlFolderList;	// The folders among pidlList, which are also shown in the tree
 	LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 	int iItem=-1;
 	while ((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
@@ -747,7 +764,10 @@ void Explorerplusplus::OnListViewFileDelete(void)
 		else
 		{
 			LPITEMIDLIST pidlRelative=m_pActiveShellBrowser->QueryItemRelativeIdl(iItem);
-			pidlList.push_back(ILCombine(pidlDirectory,pidlRelative));
+			LPITEMIDLIST pidlItem=ILCombine(pidlDirectory,pidlRelative);
+			pidlList.push_back(pidlItem);
+			if (m_pActiveShellBrowser->QueryFileAttributes(iItem) & FILE_ATTRIBUTE_DIRECTORY)
+				pidlFolderList.push_back(ILClone(pidlItem));
 			CoTaskMemFree(pidlRelative);
 		}
 	}
@@ -764,12 +784,20 @@ void Explorerplusplus::OnListViewFileDelete(void)
 
 			if (FAILED(hr))
 				MessageBox(m_hContainer,_T("The selected items could not be deleted"),PPE_PROGRAM_NAME,MB_ICONERROR|MB_OK);
+			else
+			{
+				/* A device does not report deleted folders, so the tree is told of them here. */
+				for each (auto pidlFolder in pidlFolderList)
+					m_pMyTreeView->RemoveItemByPidl(pidlFolder);
+			}
 
 			PostMessage(m_hContainer,WM_USER_REFRESHTAB,m_iCurrTabId,0);
 		}
 	}
 
 	for each (auto pidl in pidlList)
+		CoTaskMemFree(pidl);
+	for each (auto pidl in pidlFolderList)
 		CoTaskMemFree(pidl);
 	CoTaskMemFree(pidlDirectory);
 }
@@ -1081,6 +1109,9 @@ void Explorerplusplus::OnListViewPaste(void)
 		{
 			LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 			HRESULT hrPaste=NShellFileOperations::TransferDataObject(m_hContainer,pClipboardObject,pidlDirectory,NULL);
+
+			/* Pasted folders are not reported by a device, so the node of the tree for this folder is refreshed. */
+			m_pMyTreeView->RefreshItemByPidl(pidlDirectory);
 			CoTaskMemFree(pidlDirectory);
 
 			if (FAILED(hrPaste))

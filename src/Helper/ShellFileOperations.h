@@ -25,6 +25,10 @@ namespace NShellFileOperations
 	HRESULT	CreateDataObjectForItems(LPCITEMIDLIST pidlDirectory,const std::list<LPITEMIDLIST> &pidlRelativeList,IDataObject **ppDataObject);
 
 	BOOL	IsFolderWritable(LPCITEMIDLIST pidlDirectory);
+
+	/* Looks for a child of the folder with the given display name. Returns S_OK and the child's relative PIDL (which the caller
+	frees) if it exists, or S_FALSE if not. */
+	HRESULT	FindChild(LPCITEMIDLIST pidlDirectory,const std::wstring &strName,LPITEMIDLIST *ppidlChild);
 }
 
 #endif

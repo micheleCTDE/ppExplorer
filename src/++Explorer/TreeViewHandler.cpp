@@ -562,7 +562,9 @@ void Explorerplusplus::OnTreeViewPaste(void)
 					if (FAILED(hrPaste))
 						MessageBox(m_hContainer,_T("The items could not be pasted"),PPE_PROGRAM_NAME,MB_ICONERROR|MB_OK);
 
-					/* A device does not report new items, so the list is refreshed if it shows the folder that was pasted into. */
+					/* A device does not report new items, so the node of the tree is refreshed, and so is the list if it shows the folder that
+					was pasted into. */
+					m_pMyTreeView->RefreshItemByPidl(pidl);
 					LPITEMIDLIST pidlCurrent=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 
 					if (CompareIdls(pidl,pidlCurrent))

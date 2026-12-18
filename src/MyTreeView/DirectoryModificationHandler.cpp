@@ -291,6 +291,146 @@ void CMyTreeView::AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName)
 	CoTaskMemFree(pidlComplete);
 }
 
+/* Adds a folder to the tree, if its parent is shown on it. This is the equivalent of AddItem() for an item with no file system path. */
+void CMyTreeView::AddItemByPidl(LPITEMIDLIST pidlComplete)
+{
+	LPITEMIDLIST pidlParent=ILClone(pidlComplete);
+	ILRemoveLastID(pidlParent);
+	HTREEITEM hParent=LocateExistingItem(pidlParent);
+	CoTaskMemFree(pidlParent);
+
+	// If the parent of the item isn't currently shown on the treeview, there is nothing to update
+	if (!hParent)
+		return;
+
+	TVITEMEX tvItem;
+	tvItem.mask=TVIF_CHILDREN|TVIF_STATE;
+	tvItem.hItem=hParent;
+	if (!TreeView_GetItem(m_hTreeView,&tvItem))
+		return;
+	bool bParentExpanded=((tvItem.state & TVIS_EXPANDED)!=0);
+
+	IShellFolder *pShellFolder;
+	LPCITEMIDLIST pidlRelative;
+	if (FAILED(SHBindToParent(pidlComplete,IID_IShellFolder,(void **)&pShellFolder,&pidlRelative)))
+		return;
+
+	SFGAOF Attributes=SFGAO_HASSUBFOLDER|SFGAO_FOLDER|SFGAO_STREAM;
+	HRESULT hr=pShellFolder->GetAttributesOf(1,&pidlRelative,&Attributes);
+	pShellFolder->Release();
+
+	if (FAILED(hr) || !(Attributes & SFGAO_FOLDER) || (Attributes & SFGAO_STREAM))
+		return;
+
+	// Indicate that the parent item now has children
+	tvItem.mask=TVIF_CHILDREN;
+	tvItem.hItem=hParent;
+	tvItem.cChildren=1;
+	TreeView_SetItem(m_hTreeView,&tvItem);
+
+	// Only insert the item if the parent node is expanded, and the item is not in it already
+	if (!bParentExpanded || LocateExistingItem(pidlComplete))
+		return;
+
+	TCHAR szDisplayName[MAX_PATH];
+	if (!GetDisplayName(pidlComplete,szDisplayName,SHGDN_NORMAL))
+		return;
+
+	SHFILEINFO shfi;
+	SHGetFileInfo((LPCTSTR)pidlComplete,0,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_SYSICONINDEX);
+
+	int iItemId=GenerateUniqueItemId();
+	m_pItemInfo[iItemId].pidl=ILClone(pidlComplete);
+	m_pItemInfo[iItemId].pridl=ILClone(pidlRelative);
+	tvItem.mask=TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM|TVIF_CHILDREN;
+	tvItem.pszText=szDisplayName;
+	tvItem.iImage=shfi.iIcon;
+	tvItem.iSelectedImage=shfi.iIcon;
+	tvItem.lParam=(LPARAM)iItemId;
+	tvItem.cChildren=((Attributes & SFGAO_HASSUBFOLDER) ? 1 : 0);
+
+	TVINSERTSTRUCT tvis;
+	tvis.hParent=hParent;
+	tvis.hInsertAfter=TVI_FIRST;
+	tvis.itemex=tvItem;
+	TreeView_InsertItem(m_hTreeView,&tvis);
+	SortChildren(hParent);	// Sort treeview items after adding the item
+}
+
+/* Removes a folder from the tree, if it is shown on it. This is the equivalent of DirectoryAlteredRemoveFile() for an item with
+no file system path. */
+void CMyTreeView::RemoveItemByPidl(LPITEMIDLIST pidlComplete)
+{
+	HTREEITEM hItem=LocateExistingItem(pidlComplete);
+	if (hItem)
+		RemoveItem(hItem);
+
+	LPITEMIDLIST pidlParent=ILClone(pidlComplete);
+	ILRemoveLastID(pidlParent);
+	HTREEITEM hParent=LocateExistingItem(pidlParent);
+	CoTaskMemFree(pidlParent);
+
+	if (hParent)
+	{
+		/* If the parent has no folders left, it no longer has an expander. This is read from the nodes in the tree, because a
+		device may not report whether a folder has subfolders. */
+		TVITEMEX tvItem;
+		tvItem.mask=TVIF_STATE;
+		tvItem.hItem=hParent;
+		if (TreeView_GetItem(m_hTreeView,&tvItem) && (tvItem.state & TVIS_EXPANDED) && !TreeView_GetChild(m_hTreeView,hParent))
+		{
+			tvItem.mask=TVIF_CHILDREN;
+			tvItem.hItem=hParent;
+			tvItem.cChildren=0;
+			TreeView_SetItem(m_hTreeView,&tvItem);
+			TreeView_Expand(m_hTreeView,hParent,TVE_COLLAPSE);
+		}
+	}
+}
+
+/* Renames a folder in the tree, if it is shown on it. This is the equivalent of DirectoryAlteredRenameFile() for an item with
+no file system path. */
+void CMyTreeView::RenameItemByPidl(LPITEMIDLIST pidlOld,LPITEMIDLIST pidlNew)
+{
+	HTREEITEM hItem=LocateExistingItem(pidlOld);
+	if (!hItem)
+		return;
+
+	TVITEMEX tvItem;
+	tvItem.mask=TVIF_PARAM|TVIF_HANDLE;
+	tvItem.hItem=hItem;
+	if (!TreeView_GetItem(m_hTreeView,&tvItem))
+		return;
+
+	TCHAR szDisplayName[MAX_PATH];
+	if (!GetDisplayName(pidlNew,szDisplayName,SHGDN_NORMAL))
+		return;
+
+	ItemInfo_t *pItemInfo=&m_pItemInfo[(int)tvItem.lParam];
+	CoTaskMemFree(pItemInfo->pidl);
+	CoTaskMemFree(pItemInfo->pridl);
+	pItemInfo->pidl=ILClone(pidlNew);
+	pItemInfo->pridl=ILClone(ILFindLastID(pidlNew));
+
+	SHFILEINFO shfi;
+	SHGetFileInfo((LPCTSTR)pidlNew,0,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_SYSICONINDEX);
+	tvItem.mask=TVIF_HANDLE|TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE;
+	tvItem.hItem=hItem;
+	tvItem.pszText=szDisplayName;
+	tvItem.iImage=shfi.iIcon;
+	tvItem.iSelectedImage=shfi.iIcon;
+	TreeView_SetItem(m_hTreeView,&tvItem);
+	UpdateChildren(hItem,pItemInfo->pidl);
+	SortChildren(TreeView_GetParent(m_hTreeView,hItem));	// Sort treeview items after rename
+}
+
+/* Refreshes a node of the tree, if it is shown on it. */
+void CMyTreeView::RefreshItemByPidl(LPITEMIDLIST pidl)
+{
+	HTREEITEM hItem=LocateExistingItem(pidl);
+	if (hItem)
+		RefreshNode(hItem);
+}
 /* Renames an item in the treeview. This essentially involves changing the items display text, and updating it's pidl. 
 Note that the children of this item MUST ALL BE UPDATED as well, since their pidl's will also change. */
 void CMyTreeView::RenameItem(HTREEITEM hItem,TCHAR *szFullFileName)

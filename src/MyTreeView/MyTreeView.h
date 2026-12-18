@@ -38,6 +38,14 @@ public:
 	void					RefreshAllIcons();
 	void					RefreshNode(HTREEITEM hItem);
 	void					RefreshTree();
+
+	/* Updates for items that have no file system path (for example inside a phone). No directory monitor reports changes to
+	these, so the caller reports them. They work from PIDLs, and change the tree in the same way that the directory monitor does
+	for a folder on disk. */
+	void					AddItemByPidl(LPITEMIDLIST pidlComplete);
+	void					RemoveItemByPidl(LPITEMIDLIST pidlComplete);
+	void					RenameItemByPidl(LPITEMIDLIST pidlOld,LPITEMIDLIST pidlNew);
+	void					RefreshItemByPidl(LPITEMIDLIST pidl);
 	void					SelectItemRelativePos(const int iPosition);
 	void					ToggleNode(HTREEITEM hItem);
 

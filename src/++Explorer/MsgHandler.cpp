@@ -786,6 +786,8 @@ void Explorerplusplus::OnCreateNewFolder(void)
 			SetFocus(m_hActiveListView);
 
 			LPITEMIDLIST pidlItem=ILCombine(pidlDirectory,pidlNewFolder);
+			/* A device does not report new folders, so the tree is told of it here. */
+			m_pMyTreeView->AddItemByPidl(pidlItem);
 			m_pActiveShellBrowser->QueueRename(pidlItem);
 			CoTaskMemFree(pidlItem);
 			CoTaskMemFree(pidlNewFolder);
