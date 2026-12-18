@@ -97,6 +97,209 @@ static bool IsMoveRequested(IDataObject *pDataObject)
 	return bMove;
 }
 
+/* Returns true if the item is directly inside the given folder. */
+static bool IsItemInFolder(IShellItem *psi,IShellItem *psiFolder)
+{
+	IShellItem *psiParent=NULL;
+
+	if (FAILED(psi->GetParent(&psiParent)))
+		return false;
+
+	int iOrder=1;
+	HRESULT hr=psiParent->Compare(psiFolder,SICHINT_CANONICAL,&iOrder);
+	psiParent->Release();
+
+	return (hr==S_OK && iOrder==0);
+}
+
+/* Builds the name for a copy of an item that is pasted into the folder it came from, in the same form as a copy of a file on disk:
+"name - Copy.ext", then "name - Copy (2).ext" and so on. Returns false if no free name could be found. */
+static bool BuildCopyName(IShellItem *psi,LPCITEMIDLIST pidlDirectory,std::wstring &strCopyName)
+{
+	LPWSTR pszName=NULL;
+
+	if (FAILED(psi->GetDisplayName(SIGDN_NORMALDISPLAY,&pszName)))
+		return false;
+
+	std::wstring strName=pszName;
+	CoTaskMemFree(pszName);
+
+	/* A folder has no extension. A folder that is also a stream (such as a zip file) is treated as a file. */
+	SFGAOF attributes=0;
+	bool bFolder=false;
+
+	if (SUCCEEDED(psi->GetAttributes(SFGAO_FOLDER|SFGAO_STREAM,&attributes)))
+		bFolder=((attributes & SFGAO_FOLDER)!=0 && (attributes & SFGAO_STREAM)==0);
+
+	std::wstring strBase=strName;
+	std::wstring strExtension;
+
+	if (!bFolder)
+	{
+		size_t pos=strName.find_last_of(_T('.'));
+
+		if (pos!=std::wstring::npos && pos>0)
+		{
+			strBase=strName.substr(0,pos);
+			strExtension=strName.substr(pos);
+		}
+	}
+
+	for (int i=1; i<1000; i++)
+	{
+		std::wstring strCandidate=strBase+_T(" - Copy");
+
+		if (i>1)
+		{
+			TCHAR szNumber[16];
+			StringCchPrintf(szNumber,SIZEOF_ARRAY(szNumber),_T(" (%d)"),i);
+			strCandidate+=szNumber;
+		}
+
+		strCandidate+=strExtension;
+
+		LPITEMIDLIST pidlExisting=NULL;
+		HRESULT hr=FindChildByName(pidlDirectory,strCandidate,&pidlExisting);
+
+		if (hr==S_FALSE)
+		{
+			strCopyName=strCandidate;
+			return true;
+		}
+
+		if (FAILED(hr))
+			return false;
+
+		CoTaskMemFree(pidlExisting);
+	}
+
+	return false;
+}
+/* Returns true if the item has a file system path. Items inside a device, such as a phone, do not. */
+static bool HasFileSystemPath(IShellItem *psi)
+{
+	LPWSTR pszPath=NULL;
+
+	if (FAILED(psi->GetDisplayName(SIGDN_FILESYSPATH,&pszPath)))
+		return false;
+
+	CoTaskMemFree(pszPath);
+	return true;
+}
+
+/* Copies one item with its own file operation. Returns E_ABORT if the user cancelled or skipped it. */
+static HRESULT CopyOneItem(HWND hwnd,IShellItem *psi,IShellItem *psiDestination,LPCWSTR pszNewName)
+{
+	IFileOperation *pfo=NULL;
+	HRESULT hr=CreateFileOperation(hwnd,&pfo);
+
+	if (FAILED(hr))
+		return hr;
+
+	hr=pfo->CopyItem(psi,psiDestination,pszNewName,NULL);
+
+	if (SUCCEEDED(hr))
+		hr=pfo->PerformOperations();
+
+	if (SUCCEEDED(hr))
+	{
+		BOOL bAborted=FALSE;
+		pfo->GetAnyOperationsAborted(&bAborted);
+
+		if (bAborted)
+			hr=E_ABORT;
+	}
+
+	pfo->Release();
+
+	return hr;
+}
+
+/* Copies an item from a device to a folder on the same or another device, through a temporary folder on disk. A device runs one
+transfer at a time, and a copy inside it reads the source and writes the destination together, which the device refuses as busy.
+Staging the item on disk turns that into two separate transfers. */
+static HRESULT CopyItemThroughTempFolder(HWND hwnd,IShellItem *psi,IShellItem *psiDestination,LPCWSTR pszNewName)
+{
+	TCHAR szTemp[MAX_PATH];
+
+	if (!GetTempPath(SIZEOF_ARRAY(szTemp),szTemp))
+		return HRESULT_FROM_WIN32(GetLastError());
+
+	GUID guid;
+	TCHAR szGuid[64];
+
+	if (FAILED(CoCreateGuid(&guid)) || !StringFromGUID2(guid,szGuid,SIZEOF_ARRAY(szGuid)))
+		return E_FAIL;
+
+	/* The path is double null terminated, as SHFileOperation needs for the clean up. */
+	TCHAR szStaging[MAX_PATH+2]={0};
+
+	if (FAILED(StringCchPrintf(szStaging,MAX_PATH,_T("%sppExplorer%s"),szTemp,szGuid)))
+		return E_FAIL;
+
+	if (!CreateDirectory(szStaging,NULL))
+		return HRESULT_FROM_WIN32(GetLastError());
+
+	IShellItem *psiStaging=NULL;
+	HRESULT hr=SHCreateItemFromParsingName(szStaging,NULL,IID_PPV_ARGS(&psiStaging));
+
+	if (SUCCEEDED(hr))
+	{
+		hr=CopyOneItem(hwnd,psi,psiStaging,NULL);
+		psiStaging->Release();
+	}
+
+	if (SUCCEEDED(hr))
+	{
+		/* The item is the only entry in the staging folder, and its name there may differ from its name on the device. */
+		TCHAR szPattern[MAX_PATH];
+		StringCchPrintf(szPattern,SIZEOF_ARRAY(szPattern),_T("%s\\*"),szStaging);
+
+		WIN32_FIND_DATA wfd;
+		HANDLE hFind=FindFirstFile(szPattern,&wfd);
+		std::wstring strStaged;
+
+		if (hFind!=INVALID_HANDLE_VALUE)
+		{
+			do
+			{
+				if (lstrcmp(wfd.cFileName,_T("."))!=0 && lstrcmp(wfd.cFileName,_T(".."))!=0)
+				{
+					strStaged=wfd.cFileName;
+					break;
+				}
+			}
+			while (FindNextFile(hFind,&wfd));
+
+			FindClose(hFind);
+		}
+
+		hr=E_FAIL;
+
+		if (!strStaged.empty())
+		{
+			TCHAR szStagedPath[MAX_PATH];
+			StringCchPrintf(szStagedPath,SIZEOF_ARRAY(szStagedPath),_T("%s\\%s"),szStaging,strStaged.c_str());
+
+			IShellItem *psiStaged=NULL;
+			hr=SHCreateItemFromParsingName(szStagedPath,NULL,IID_PPV_ARGS(&psiStaged));
+
+			if (SUCCEEDED(hr))
+			{
+				hr=CopyOneItem(hwnd,psiStaged,psiDestination,pszNewName);
+				psiStaged->Release();
+			}
+		}
+	}
+
+	SHFILEOPSTRUCT sfo={0};
+	sfo.wFunc=FO_DELETE;
+	sfo.pFrom=szStaging;
+	sfo.fFlags=FOF_NOCONFIRMATION|FOF_NOERRORUI|FOF_SILENT;
+	SHFileOperation(&sfo);
+
+	return hr;
+}
 /* Gets shell items from the data. Shell item data is used when it is present, since it covers
 items inside devices. Otherwise the file paths in CF_HDROP are used. The caller releases the items. */
 static HRESULT GetShellItemsFromDataObject(IDataObject *pDataObject,std::list<IShellItem *> &psiList)
@@ -286,6 +489,9 @@ HRESULT NShellFileOperations::TransferDataObject(HWND hwnd,IDataObject *pDataObj
 	if (SUCCEEDED(hr))
 	{
 		bool bMove=IsMoveRequested(pDataObject);
+		bool bDestinationHasPath=HasFileSystemPath(psiDestination);
+		bool bQueued=false;
+		std::list<std::pair<IShellItem *,std::wstring> > StagedList;
 		IFileOperation *pfo=NULL;
 		hr=CreateFileOperation(hwnd,&pfo);
 
@@ -293,33 +499,65 @@ HRESULT NShellFileOperations::TransferDataObject(HWND hwnd,IDataObject *pDataObj
 		{
 			for each (auto psi in psiList)
 			{
-				if (bMove)
-					hr=pfo->MoveItem(psi,psiDestination,NULL,NULL);
-				else
-					hr=pfo->CopyItem(psi,psiDestination,NULL,NULL);
+				/* Copying an item into the folder it is already in would collide with the item itself, so the copy is
+				given its own name, as it is for a copy on disk. */
+				std::wstring strCopyName;
+				bool bRename=(!bMove && IsItemInFolder(psi,psiDestination) && BuildCopyName(psi,pidlDestination,strCopyName));
 
-				if (FAILED(hr))
-					break;
+				if (!bMove && !bDestinationHasPath && !HasFileSystemPath(psi))
+				{
+					/* Device to device: copied one at a time through the PC, once the other items are done. */
+					StagedList.push_back(std::make_pair(psi,strCopyName));
+				}
+				else
+				{
+					if (bMove)
+						hr=pfo->MoveItem(psi,psiDestination,NULL,NULL);
+					else
+						hr=pfo->CopyItem(psi,psiDestination,bRename ? strCopyName.c_str() : NULL,NULL);
+
+					if (FAILED(hr))
+						break;
+
+					bQueued=true;
+				}
 
 				if (pItemNames)
 				{
-					LPWSTR pszName=NULL;
-
-					if (SUCCEEDED(psi->GetDisplayName(SIGDN_NORMALDISPLAY,&pszName)))
+					if (bRename)
+						pItemNames->push_back(strCopyName);
+					else
 					{
-						pItemNames->push_back(pszName);
-						CoTaskMemFree(pszName);
+						LPWSTR pszName=NULL;
+
+						if (SUCCEEDED(psi->GetDisplayName(SIGDN_NORMALDISPLAY,&pszName)))
+						{
+							pItemNames->push_back(pszName);
+							CoTaskMemFree(pszName);
+						}
 					}
 				}
 			}
 
-			if (SUCCEEDED(hr))
+			if (SUCCEEDED(hr) && bQueued)
 				hr=pfo->PerformOperations();
 
 			pfo->Release();
 		}
-	}
 
+		/* This runs after the file operation above is released, so that two transfers never run on a device together. */
+		for each (auto Staged in StagedList)
+		{
+			if (FAILED(hr))
+				break;
+
+			hr=CopyItemThroughTempFolder(hwnd,Staged.first,psiDestination,Staged.second.empty() ? NULL : Staged.second.c_str());
+		}
+
+		/* The user cancelled or skipped an item, which is not an error. */
+		if (hr==E_ABORT)
+			hr=S_OK;
+	}
 	for each (auto psi in psiList)
 		psi->Release();
 
