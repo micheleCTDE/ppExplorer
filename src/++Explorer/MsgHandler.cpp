@@ -958,8 +958,16 @@ LRESULT Explorerplusplus::OnCustomDraw(LPARAM lParam)
 
 				DWORD dwAttributes=m_pActiveShellBrowser->QueryFileAttributes((int)(pnmcd->dwItemSpec));
 				TCHAR szFileName[MAX_PATH];
-				m_pActiveShellBrowser->QueryFullItemName((int)(pnmcd->dwItemSpec),szFileName);
-				PathStripPath(szFileName);
+				if (m_pActiveShellBrowser->HasFileSystemPath((int)(pnmcd->dwItemSpec)))
+				{
+					m_pActiveShellBrowser->QueryFullItemName((int)(pnmcd->dwItemSpec),szFileName);
+					PathStripPath(szFileName);
+				}
+				else
+				{
+					/* The parsing name of an item without a path (for example on a phone) does not end in its name. */
+					m_pActiveShellBrowser->QueryDisplayName((int)(pnmcd->dwItemSpec),SIZEOF_ARRAY(szFileName),szFileName);
+				}
 
 				for each (auto ColorRule in m_ColorRuleList)
 				{
@@ -971,8 +979,9 @@ LRESULT Explorerplusplus::OnCustomDraw(LPARAM lParam)
 						DWORD dwAttrib=(ColorRule.dwFilterAttributes & ~FILE_ATTRIBUTE_VIRTUAL);
 						if (!dwAttrib || (dwAttrib & dwAttributes))
 							bMatchAttributes=true;
+						/* Items inside a device are content, so they are not virtual items. */
 						if (bMatchAttributes && (ColorRule.dwFilterAttributes & FILE_ATTRIBUTE_VIRTUAL) &&
-							  m_pActiveShellBrowser->IsFileReal((int)(pnmcd->dwItemSpec)))
+							  (m_pActiveShellBrowser->IsFileReal((int)(pnmcd->dwItemSpec)) || m_pActiveShellBrowser->IsDeviceItem((int)(pnmcd->dwItemSpec))))
 							bMatchAttributes=false;
 					}
 					if (bMatchFileName && bMatchAttributes)

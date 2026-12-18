@@ -875,6 +875,17 @@ bool CShellBrowser::HasFileSystemPath(int iItem)
 	return false;
 }
 
+bool CShellBrowser::IsDeviceItem(int iItem)
+{
+	LVITEM lvItem;
+	lvItem.mask=LVIF_PARAM;
+	lvItem.iItem=iItem;
+	lvItem.iSubItem=0;
+	if (ListView_GetItem(m_hListView,&lvItem))
+		return m_pExtraItemInfo[(int)lvItem.lParam].bDeviceItem;
+	return false;
+}
+
 bool CShellBrowser::IsFileReal(int iItem)
 {
 	LVITEM lvItem;

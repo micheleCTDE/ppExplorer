@@ -477,6 +477,7 @@ int CShellBrowser::SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pi
 	m_pExtraItemInfo[uItemId].pridl=ILClone(pidlRelative);
 	m_pExtraItemInfo[uItemId].bIconRetrieved=FALSE;
 	m_pExtraItemInfo[uItemId].bHasPath=(bHasPath!=FALSE);
+	m_pExtraItemInfo[uItemId].bDeviceItem=false;
 	m_pExtraItemInfo[uItemId].bSizeKnown=false;
 	m_pExtraItemInfo[uItemId].bDateKnown=false;
 	m_pExtraItemInfo[uItemId].dwShellAttributes=uShellAttributes;
@@ -518,6 +519,9 @@ int CShellBrowser::SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pi
 		memset(&m_pwfdFiles[uItemId],0,sizeof(WIN32_FIND_DATA));
 		StringCchCopy(m_pwfdFiles[uItemId].cFileName,SIZEOF_ARRAY(m_pwfdFiles[uItemId].cFileName),szFileName);
 		m_pExtraItemInfo[uItemId].bReal=false;
+		/* The shell is only asked for these attributes inside a virtual folder. Items that can be copied, deleted or renamed
+		are content in a device, and not a purely virtual item. */
+		m_pExtraItemInfo[uItemId].bDeviceItem=((uShellAttributes & (SFGAO_CANCOPY|SFGAO_CANDELETE|SFGAO_CANRENAME))!=0);
 		SetShellItemDetails(uItemId,pShellFolder2,pidlRelative,uShellAttributes);
 	}
 	CoTaskMemFree(pidlItem);

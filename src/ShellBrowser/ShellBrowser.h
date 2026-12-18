@@ -118,6 +118,9 @@ struct CItemObject
 	bool bReal;
 	/* True if the item has a file system path. Items without one (for example on a phone) get their size, date and type from the shell. */
 	bool bHasPath;
+	/* True if the item is inside a device (for example a phone): it has no file system path, but it is content that can be copied
+	and deleted, unlike a purely virtual item such as an entry of the Control Panel. */
+	bool bDeviceItem;
 	bool bSizeKnown;
 	bool bDateKnown;
 	DWORD dwShellAttributes;
@@ -190,6 +193,7 @@ public:
 	void				QueryDisplayName(int iItem,UINT BufferSize,TCHAR *Buffer);
 	bool				IsFileReal(int iItem);
 				bool					HasFileSystemPath(int iItem);
+	bool					IsDeviceItem(int iItem);
 	bool				QueryFullItemName(int iIndex,TCHAR *FullItemPath);
 	
 	// Column support
