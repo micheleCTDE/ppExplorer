@@ -358,15 +358,117 @@ static HRESULT GetShellItemsFromDataObject(IDataObject *pDataObject,std::list<IS
 	return S_OK;
 }
 
-HRESULT NShellFileOperations::DeleteItems(HWND hwnd,const std::list<LPITEMIDLIST> &pidlList)
+struct ChildItem_t
 {
-	IFileOperation *pfo=NULL;
-	HRESULT hr=CreateFileOperation(hwnd,&pfo);
+	IShellItem *psi;
+	bool bFolder;
+};
+
+/* Deletes everything inside a folder, working from the bottom up: the contents of each subfolder first, then the items of the
+folder itself in one operation. The folder is left empty, and the caller deletes it. A device cannot reliably delete a folder that
+has contents in one step, so the items are removed from the inside out. */
+static HRESULT DeleteFolderContents(HWND hwnd,IShellItem *psiFolder)
+{
+	LPITEMIDLIST pidlFolder=NULL;
+	HRESULT hr=SHGetIDListFromObject(psiFolder,&pidlFolder);
 
 	if (FAILED(hr))
 		return hr;
 
-	pfo->SetOperationFlags(FOF_NOCONFIRMATION);
+	IShellFolder *pShellFolder=NULL;
+	hr=SHBindToObject(NULL,pidlFolder,NULL,IID_PPV_ARGS(&pShellFolder));
+	CoTaskMemFree(pidlFolder);
+
+	if (FAILED(hr))
+		return hr;
+
+	/* The items are collected before any is deleted, so that nothing is removed while the folder is being enumerated. */
+	std::vector<ChildItem_t> children;
+	IEnumIDList *pEnumIDList=NULL;
+	hr=pShellFolder->EnumObjects(NULL,SHCONTF_FOLDERS|SHCONTF_NONFOLDERS|SHCONTF_INCLUDEHIDDEN,&pEnumIDList);
+
+	if (SUCCEEDED(hr) && pEnumIDList)
+	{
+		LPITEMIDLIST pidlChild=NULL;
+
+		while (pEnumIDList->Next(1,&pidlChild,NULL)==S_OK)
+		{
+			ChildItem_t child={NULL,false};
+
+			if (SUCCEEDED(SHCreateItemWithParent(NULL,pShellFolder,pidlChild,IID_PPV_ARGS(&child.psi))))
+			{
+				/* A folder that is also a stream (such as a zip file) is deleted as a single item. */
+				SFGAOF attributes=SFGAO_FOLDER|SFGAO_STREAM;
+				pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&pidlChild,&attributes);
+				child.bFolder=((attributes & SFGAO_FOLDER)!=0 && (attributes & SFGAO_STREAM)==0);
+				children.push_back(child);
+			}
+
+			CoTaskMemFree(pidlChild);
+			pidlChild=NULL;
+		}
+
+		pEnumIDList->Release();
+	}
+
+	hr=S_OK;
+
+	for each (auto child in children)
+	{
+		if (child.bFolder)
+		{
+			hr=DeleteFolderContents(hwnd,child.psi);
+
+			if (FAILED(hr))
+				break;
+		}
+	}
+
+	if (SUCCEEDED(hr) && !children.empty())
+	{
+		IFileOperation *pfo=NULL;
+		hr=CreateFileOperation(hwnd,&pfo);
+
+		if (SUCCEEDED(hr))
+		{
+			pfo->SetOperationFlags(FOF_NOCONFIRMATION);
+
+			for each (auto child in children)
+			{
+				hr=pfo->DeleteItem(child.psi,NULL);
+
+				if (FAILED(hr))
+					break;
+			}
+
+			if (SUCCEEDED(hr))
+				hr=pfo->PerformOperations();
+
+			if (SUCCEEDED(hr))
+			{
+				BOOL bAborted=FALSE;
+				pfo->GetAnyOperationsAborted(&bAborted);
+
+				if (bAborted)
+					hr=E_ABORT;
+			}
+
+			pfo->Release();
+		}
+	}
+
+	for each (auto child in children)
+		child.psi->Release();
+
+	pShellFolder->Release();
+
+	return hr;
+}
+
+HRESULT NShellFileOperations::DeleteItems(HWND hwnd,const std::list<LPITEMIDLIST> &pidlList)
+{
+	std::list<IShellItem *> psiList;
+	HRESULT hr=S_OK;
 
 	for each (auto pidl in pidlList)
 	{
@@ -376,26 +478,56 @@ HRESULT NShellFileOperations::DeleteItems(HWND hwnd,const std::list<LPITEMIDLIST
 		if (FAILED(hr))
 			break;
 
-		hr=pfo->DeleteItem(psi,NULL);
-		psi->Release();
+		psiList.push_back(psi);
 
-		if (FAILED(hr))
-			break;
+		/* A folder with contents is emptied first. This is done before the delete operation below is created, so that
+		only one operation talks to the device at a time. */
+		SFGAOF attributes=SFGAO_FOLDER|SFGAO_STREAM;
+
+		if (SUCCEEDED(psi->GetAttributes(SFGAO_FOLDER|SFGAO_STREAM,&attributes)) &&
+			(attributes & SFGAO_FOLDER) && !(attributes & SFGAO_STREAM))
+		{
+			hr=DeleteFolderContents(hwnd,psi);
+
+			if (FAILED(hr))
+				break;
+		}
 	}
 
 	if (SUCCEEDED(hr))
-		hr=pfo->PerformOperations();
+	{
+		IFileOperation *pfo=NULL;
+		hr=CreateFileOperation(hwnd,&pfo);
 
-	BOOL bAborted=FALSE;
-	pfo->GetAnyOperationsAborted(&bAborted);
-	pfo->Release();
+		if (SUCCEEDED(hr))
+		{
+			pfo->SetOperationFlags(FOF_NOCONFIRMATION);
 
-	if (SUCCEEDED(hr) && bAborted)
-		hr=E_ABORT;
+			for each (auto psi in psiList)
+			{
+				hr=pfo->DeleteItem(psi,NULL);
+
+				if (FAILED(hr))
+					break;
+			}
+
+			if (SUCCEEDED(hr))
+				hr=pfo->PerformOperations();
+
+			BOOL bAborted=FALSE;
+			pfo->GetAnyOperationsAborted(&bAborted);
+			pfo->Release();
+
+			if (SUCCEEDED(hr) && bAborted)
+				hr=E_ABORT;
+		}
+	}
+
+	for each (auto psi in psiList)
+		psi->Release();
 
 	return hr;
 }
-
 HRESULT NShellFileOperations::RenameItem(LPCITEMIDLIST pidlItem,const std::wstring &strNewName)
 {
 	IShellItem *psi=NULL;
