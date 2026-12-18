@@ -3,6 +3,7 @@
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
+#include "../Helper/ShellFileOperations.h"
 #include "++Explorer.h"
 #include "DrivesToolbar.h"
 
@@ -257,8 +258,12 @@ bool Explorerplusplus::CanPaste(void)
 			LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(hItem);
 			SFGAOF Attributes=SFGAO_FILESYSTEM;
 			HRESULT hr=GetItemAttributes(pidl,&Attributes);
+			/* A folder inside a device is not a file system folder, but items can be pasted into it if the device allows it. */
+			bool bDeviceFolderWritable=(hr==S_FALSE && NShellFileOperations::IsFolderWritable(pidl));
 			CoTaskMemFree(pidl);
 			if (hr==S_OK)
+				return bDataAvailable;
+			if (bDeviceFolderWritable)
 				return bDataAvailable;
 		}
 	}

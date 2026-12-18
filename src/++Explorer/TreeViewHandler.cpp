@@ -2,6 +2,7 @@
 #include "++Explorer.h"
 #include "SetFileAttributesDialog.h"
 #include "../Helper/ShellHelper.h"
+#include "../Helper/ShellFileOperations.h"
 #include "../Helper/FileContextMenuManager.h"
 #include "../Helper/Helper.h"
 #include "../Helper/Macros.h"
@@ -260,6 +261,41 @@ void Explorerplusplus::OnTreeViewCopy(bool bCopy)
 	if (hItem)
 	{
 		LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(hItem);
+		std::wstring strFileSystemPath;
+
+		if (!GetFileSystemPath(pidl,strFileSystemPath))
+		{
+			/* A folder inside a device has no file system path, so the clipboard gets the shell data object of the folder in its
+			parent instead. Cutting items inside a device is not supported yet. */
+			if (bCopy)
+			{
+				LPITEMIDLIST pidlParent=ILClone(pidl);
+				ILRemoveLastID(pidlParent);
+				std::list<LPITEMIDLIST> pidlRelativeList;
+				pidlRelativeList.push_back(ILClone(ILFindLastID(pidl)));
+
+				IDataObject *pDataObject=NULL;
+				HRESULT hrData=NShellFileOperations::CreateDataObjectForItems(pidlParent,pidlRelativeList,&pDataObject);
+
+				if (SUCCEEDED(hrData))
+				{
+					hrData=OleSetClipboard(pDataObject);
+
+					if (SUCCEEDED(hrData))
+						m_pClipboardDataObject=pDataObject;
+					else
+						pDataObject->Release();
+				}
+
+				for each (auto pidlRelative in pidlRelativeList)
+					CoTaskMemFree(pidlRelative);
+				CoTaskMemFree(pidlParent);
+			}
+
+			CoTaskMemFree(pidl);
+			return;
+		}
+
 		std::list<std::wstring> FileNameList;
 		TCHAR szFullFileName[MAX_PATH];
 		GetDisplayName(pidl,szFullFileName,SHGDN_FORPARSING);
@@ -512,8 +548,35 @@ void Explorerplusplus::OnTreeViewPaste(void)
 		IDataObject *pClipboardObject;
 		if (OleGetClipboard(&pClipboardObject)==S_OK)
 		{
-			CDropHandler *pDropHandler=CDropHandler::CreateNew();
 			LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(hItem);
+			std::wstring strFileSystemPath;
+
+			if (!GetFileSystemPath(pidl,strFileSystemPath))
+			{
+				/* A folder inside a device has no file system path, so the items are pasted through its shell folder, as long as
+				the device allows items to be created in it. */
+				if (NShellFileOperations::IsFolderWritable(pidl))
+				{
+					HRESULT hrPaste=NShellFileOperations::TransferDataObject(m_hContainer,pClipboardObject,pidl,NULL);
+
+					if (FAILED(hrPaste))
+						MessageBox(m_hContainer,_T("The items could not be pasted"),PPE_PROGRAM_NAME,MB_ICONERROR|MB_OK);
+
+					/* A device does not report new items, so the list is refreshed if it shows the folder that was pasted into. */
+					LPITEMIDLIST pidlCurrent=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+
+					if (CompareIdls(pidl,pidlCurrent))
+						RefreshCurrentTab();
+
+					CoTaskMemFree(pidlCurrent);
+				}
+
+				CoTaskMemFree(pidl);
+				pClipboardObject->Release();
+				return;
+			}
+
+			CDropHandler *pDropHandler=CDropHandler::CreateNew();
 			TCHAR szFullFileName[MAX_PATH+1];
 			GetDisplayName(pidl,szFullFileName,SHGDN_FORPARSING);
 			pDropHandler->CopyClipboardData(pClipboardObject,m_hTreeView,szFullFileName,NULL);
