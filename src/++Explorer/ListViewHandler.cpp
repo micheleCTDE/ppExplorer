@@ -4,6 +4,7 @@
 #include "../Helper/iDataObject.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
+#include "../Helper/ShellFileOperations.h"
 #include "++Explorer.h"
 #include "MassRenameDialog.h"
 #include "SetFileAttributesDialog.h"
@@ -474,6 +475,28 @@ bool Explorerplusplus::OnListViewEndLabelEdit(LPARAM lParam)
 		return false;
 	}
 
+	/* Items inside a device have no file system path, so they are renamed through their shell folder. */
+	if (!m_pActiveShellBrowser->HasFileSystemPath(pItem->iItem))
+	{
+		std::wstring strNewName=pItem->pszText;
+		TrimString(strNewName,_T(" "));
+
+		LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+		LPITEMIDLIST pidlRelative=m_pActiveShellBrowser->QueryItemRelativeIdl(pItem->iItem);
+		LPITEMIDLIST pidlItem=ILCombine(pidlDirectory,pidlRelative);
+		HRESULT hr=NShellFileOperations::RenameItem(pidlItem,strNewName);
+		CoTaskMemFree(pidlItem);
+		CoTaskMemFree(pidlRelative);
+		CoTaskMemFree(pidlDirectory);
+
+		if (FAILED(hr))
+			MessageBox(m_hContainer,_T("The specified file could not be renamed"),PPE_PROGRAM_NAME,MB_ICONWARNING|MB_OK);
+		else
+			PostMessage(m_hContainer,WM_USER_REFRESHTAB,m_iCurrTabId,0);
+
+		return SUCCEEDED(hr);
+	}
+
 	TCHAR	CurrentDirectory[MAX_PATH];
 	m_pActiveShellBrowser->QueryCurrentDirectory(MAX_PATH,CurrentDirectory);
 	TCHAR OldName[MAX_PATH];
@@ -704,14 +727,45 @@ void Explorerplusplus::OnListViewFileDelete(void)
 		return;
 
 	std::list<std::wstring> FullFilenameList;
+	std::list<LPITEMIDLIST> pidlList;
+	LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 	int iItem=-1;
 	while ((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
 	{
-		TCHAR szFullFilename[MAX_PATH];
-		m_pActiveShellBrowser->QueryFullItemName(iItem,szFullFilename);
-		FullFilenameList.push_back(szFullFilename);
+		if (m_pActiveShellBrowser->HasFileSystemPath(iItem))
+		{
+			TCHAR szFullFilename[MAX_PATH];
+			m_pActiveShellBrowser->QueryFullItemName(iItem,szFullFilename);
+			FullFilenameList.push_back(szFullFilename);
+		}
+		else
+		{
+			LPITEMIDLIST pidlRelative=m_pActiveShellBrowser->QueryItemRelativeIdl(iItem);
+			pidlList.push_back(ILCombine(pidlDirectory,pidlRelative));
+			CoTaskMemFree(pidlRelative);
+		}
 	}
-	NFileOperations::DeleteFiles(m_hContainer,FullFilenameList,ShiftIsPressed());
+
+	if (!FullFilenameList.empty())
+		NFileOperations::DeleteFiles(m_hContainer,FullFilenameList,ShiftIsPressed());
+
+	if (!pidlList.empty())
+	{
+		/* Items inside a device have no Recycle Bin, so they are always deleted permanently. */
+		if (ConfirmDeleteFiles(m_hContainer,TRUE,(int)pidlList.size()))
+		{
+			HRESULT hr=NShellFileOperations::DeleteItems(m_hContainer,pidlList);
+
+			if (FAILED(hr))
+				MessageBox(m_hContainer,_T("The selected items could not be deleted"),PPE_PROGRAM_NAME,MB_ICONERROR|MB_OK);
+
+			PostMessage(m_hContainer,WM_USER_REFRESHTAB,m_iCurrTabId,0);
+		}
+	}
+
+	for each (auto pidl in pidlList)
+		CoTaskMemFree(pidl);
+	CoTaskMemFree(pidlDirectory);
 }
 
 void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)
@@ -753,7 +807,7 @@ void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)
 
 void Explorerplusplus::OnListViewFileRename(void)
 {
-	if (m_pActiveShellBrowser->m_bVirtualFolder)
+	if (m_pActiveShellBrowser->m_bVirtualFolder && !m_pActiveShellBrowser->CanCreate())
 		return;
 
   int nItems=ListView_GetItemCount(m_hActiveListView);
@@ -775,6 +829,8 @@ void Explorerplusplus::OnListViewFileRename(void)
 	  }
 	  else 
 	  { // Mass rename
+		  if (m_pActiveShellBrowser->m_bVirtualFolder)
+			  return;
 		  CMassRenameDialog &mrd=CMassRenameDialog::GetClassInstance();
 		  if (mrd.m_hDlg)
 		  {
@@ -908,8 +964,53 @@ void Explorerplusplus::OnListViewCopyUniversalPaths(void)
 	CopyTextToClipboard(strUniversalPaths);
 }
 
+/* Items inside a device have no file system path, so the clipboard gets the shell data object of
+the items in their folder instead. Returns false if it could not be built. */
+static bool CopyShellItemsToClipboard(CShellBrowser *pShellBrowser,HWND hListView,IDataObject **ppClipboardDataObject)
+{
+	std::list<LPITEMIDLIST> pidlRelativeList;
+	int iItem=-1;
+
+	while ((iItem=ListView_GetNextItem(hListView,iItem,LVNI_SELECTED))!=-1)
+		pidlRelativeList.push_back(pShellBrowser->QueryItemRelativeIdl(iItem));
+
+	LPITEMIDLIST pidlDirectory=pShellBrowser->QueryCurrentDirectoryIdl();
+	IDataObject *pDataObject=NULL;
+	HRESULT hr=NShellFileOperations::CreateDataObjectForItems(pidlDirectory,pidlRelativeList,&pDataObject);
+
+	if (SUCCEEDED(hr))
+	{
+		hr=OleSetClipboard(pDataObject);
+
+		if (SUCCEEDED(hr))
+			*ppClipboardDataObject=pDataObject;
+		else
+			pDataObject->Release();
+	}
+
+	for each (auto pidl in pidlRelativeList)
+		CoTaskMemFree(pidl);
+	CoTaskMemFree(pidlDirectory);
+
+	return SUCCEEDED(hr);
+}
+
 void Explorerplusplus::OnListViewCopy(bool bCopy)
 {
+	if (!AreAllSelectedFilesReal())
+	{
+		/* Cutting items inside a device is not supported yet. */
+		if (bCopy)
+		{
+			IDataObject *pClipboardDataObject=NULL;
+
+			if (CopyShellItemsToClipboard(m_pActiveShellBrowser,m_hActiveListView,&pClipboardDataObject))
+				m_pClipboardDataObject=pClipboardDataObject;
+		}
+
+		return;
+	}
+
 	if (!CanCutOrCopySelection())
 		return;
 
@@ -966,6 +1067,25 @@ void Explorerplusplus::OnListViewPaste(void)
 	HRESULT hr;
 
 	hr=OleGetClipboard(&pClipboardObject);
+
+	if (hr==S_OK && m_pActiveShellBrowser->m_bVirtualFolder)
+	{
+		/* A folder inside a device has no file system path, so the items are pasted through its shell folder. */
+		if (m_pActiveShellBrowser->CanCreate())
+		{
+			LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+			HRESULT hrPaste=NShellFileOperations::TransferDataObject(m_hContainer,pClipboardObject,pidlDirectory,NULL);
+			CoTaskMemFree(pidlDirectory);
+
+			if (FAILED(hrPaste))
+				MessageBox(m_hContainer,_T("The items could not be pasted"),PPE_PROGRAM_NAME,MB_ICONERROR|MB_OK);
+
+			RefreshCurrentTab();
+		}
+
+		pClipboardObject->Release();
+		return;
+	}
 
 	if (hr==S_OK)
 	{

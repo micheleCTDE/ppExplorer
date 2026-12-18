@@ -2,6 +2,7 @@
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
+#include "../Helper/ShellFileOperations.h"
 #include "++Explorer.h"
 
 #define CONTROL_PANEL_CATEGORY_VIEW	_T("::{26EE0668-A00A-44D7-9371-BEB064C98683}")
@@ -767,6 +768,34 @@ void Explorerplusplus::OnLockToolbars(void)
 
 void Explorerplusplus::OnCreateNewFolder(void)
 {
+	if (m_pActiveShellBrowser->m_bVirtualFolder)
+	{
+		/* A folder inside a device has no file system path, so the new folder is created through its shell folder. */
+		LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+		LPITEMIDLIST pidlNewFolder=NULL;
+
+		if (SUCCEEDED(NShellFileOperations::NewFolder(pidlDirectory,&pidlNewFolder)))
+		{
+			/* The new folder is not reported by the device, so the list is refreshed to show it. */
+			RefreshCurrentTab();
+
+			m_bSelectingItems=true;
+			NListView::SelectAllItems(m_hActiveListView,false);
+			m_bSelectingItems=false;
+			UpdateWindowStates();
+			SetFocus(m_hActiveListView);
+
+			LPITEMIDLIST pidlItem=ILCombine(pidlDirectory,pidlNewFolder);
+			m_pActiveShellBrowser->QueueRename(pidlItem);
+			CoTaskMemFree(pidlItem);
+			CoTaskMemFree(pidlNewFolder);
+		}
+		else
+			MessageBox(m_hContainer,_T("The folder could not be created"),PPE_PROGRAM_NAME,MB_ICONERROR|MB_OK);
+
+		CoTaskMemFree(pidlDirectory);
+		return;
+	}
 	TCHAR szNewFolderName[MAX_PATH*10];
 	if (SUCCEEDED(CreateNewFolder(m_CurrentDirectory,szNewFolderName,SIZEOF_ARRAY(szNewFolderName))))
 	{

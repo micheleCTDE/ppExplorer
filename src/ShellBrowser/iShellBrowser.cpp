@@ -4,6 +4,7 @@
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
+#include "../Helper/ShellFileOperations.h"
 #include <algorithm>
 #include <vector>
 
@@ -648,7 +649,7 @@ bool CShellBrowser::CanCreate(void)
 	LPITEMIDLIST pidl;
 	if (SUCCEEDED(SHGetFolderLocation(NULL,CSIDL_DESKTOP,NULL,0,&pidl)))
 	{
-		bCanCreate=!m_bVirtualFolder || CompareIdls(m_pidlDirectory,pidl);
+		bCanCreate=!m_bVirtualFolder || CompareIdls(m_pidlDirectory,pidl) || NShellFileOperations::IsFolderWritable(m_pidlDirectory);
 		CoTaskMemFree(pidl);
 	}
 	return bCanCreate;
@@ -861,6 +862,17 @@ int CShellBrowser::DetermineItemSortedPosition(LPARAM lParam)
 			iHigh=iMid;
 	}
 	return iLow;
+}
+
+bool CShellBrowser::HasFileSystemPath(int iItem)
+{
+	LVITEM lvItem;
+	lvItem.mask=LVIF_PARAM;
+	lvItem.iItem=iItem;
+	lvItem.iSubItem=0;
+	if (ListView_GetItem(m_hListView,&lvItem))
+		return m_pExtraItemInfo[(int)lvItem.lParam].bHasPath;
+	return false;
 }
 
 bool CShellBrowser::IsFileReal(int iItem)

@@ -19,8 +19,8 @@
 #define _WIN32_WINDOWS 0x0410 // Change this to the appropriate value to target Windows Me or later.
 #endif
 
-#ifndef _WIN32_IE			// Allow use of features specific to IE 6.0 or later.
-#define _WIN32_IE 0x0601	// Change this to the appropriate value to target other versions of IE.
+#ifndef _WIN32_IE			// Allow use of features specific to IE 7.0 or later (needed by IFileOperation and the shell item APIs).
+#define _WIN32_IE 0x0700	// Change this to the appropriate value to target other versions of IE.
 #endif
 
 //#ifndef NTDDI_VERSION

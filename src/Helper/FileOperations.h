@@ -31,6 +31,7 @@ namespace NFileOperations
 };
 
 HRESULT	CreateNewFolder(TCHAR *Directory,TCHAR *szNewFolderName,int cchMax);
+BOOL	ConfirmDeleteFiles(HWND hwnd,BOOL bPermanent,int iNumItems);
 HRESULT	CopyFilesToClipboard(std::list<std::wstring> FileNameList,BOOL bMove,IDataObject **pClipboardDataObject);
 int PasteFilesFromClipboardSpecial(TCHAR *szDestination,UINT fPasteType);
 

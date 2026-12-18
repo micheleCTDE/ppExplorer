@@ -1,0 +1,30 @@
+#ifndef SHELLFILEOPERATIONS_INCLUDED
+#define SHELLFILEOPERATIONS_INCLUDED
+
+#include <list>
+#include <string>
+
+/* Operations on shell items that may have no file system path (for example,
+items inside a phone). They use IFileOperation, which works from shell items
+rather than from paths. */
+namespace NShellFileOperations
+{
+	/* The items are deleted permanently, since items inside a device have no
+	Recycle Bin. The caller is responsible for asking the user first. */
+	HRESULT	DeleteItems(HWND hwnd,const std::list<LPITEMIDLIST> &pidlList);
+	HRESULT	RenameItem(LPCITEMIDLIST pidlItem,const std::wstring &strNewName);
+
+	/* On success, *ppidlNewFolder is the relative PIDL of the new folder, which the caller frees. */
+	HRESULT	NewFolder(LPCITEMIDLIST pidlDirectory,LPITEMIDLIST *ppidlNewFolder);
+
+	/* Copies (or moves, if the data asks for it) the items in pDataObject into the folder.
+	The display names of the items are returned in pItemNames, if it is not NULL. */
+	HRESULT	TransferDataObject(HWND hwnd,IDataObject *pDataObject,LPCITEMIDLIST pidlDestination,std::list<std::wstring> *pItemNames);
+
+	/* Builds a data object for items in a folder, which can be placed on the clipboard or dragged. */
+	HRESULT	CreateDataObjectForItems(LPCITEMIDLIST pidlDirectory,const std::list<LPITEMIDLIST> &pidlRelativeList,IDataObject **ppDataObject);
+
+	BOOL	IsFolderWritable(LPCITEMIDLIST pidlDirectory);
+}
+
+#endif

@@ -189,6 +189,7 @@ public:
 	DWORD				QueryFileAttributes(int iItem);
 	void				QueryDisplayName(int iItem,UINT BufferSize,TCHAR *Buffer);
 	bool				IsFileReal(int iItem);
+				bool					HasFileSystemPath(int iItem);
 	bool				QueryFullItemName(int iIndex,TCHAR *FullItemPath);
 	
 	// Column support

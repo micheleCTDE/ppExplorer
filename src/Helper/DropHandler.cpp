@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "DropHandler.h"
+#include "ShellFileOperations.h"
 #include "ContextMenuManager.h"
 #include "Macros.h"
 
@@ -340,48 +341,26 @@ HRESULT CDropHandler::CopyHDropData(IDataObject *pDataObject,BOOL bPrefferedEffe
 
 HRESULT CDropHandler::CopyShellIDListData(IDataObject *pDataObject,std::list<std::wstring> &PastedFileList)
 {
-	STGMEDIUM stg;
-	HRESULT hr;
+	/* The items may have no file system path (for example, when they are inside a phone), so they are copied through IFileOperation. */
+	LPITEMIDLIST pidlDestination=NULL;
+	HRESULT hr=GetIdlFromParsingName(m_szDestDirectory,&pidlDestination);
 
-	hr=pDataObject->GetData(&m_ftcShellIDList,&stg);
+	if (FAILED(hr))
+		return hr;
 
-	if (hr==S_OK)
+	std::list<std::wstring> ItemNames;
+	hr=NShellFileOperations::TransferDataObject(m_hwndDrop,pDataObject,pidlDestination,&ItemNames);
+	CoTaskMemFree(pidlDestination);
+
+	if (SUCCEEDED(hr))
 	{
-		CIDA *pcida=(CIDA *)GlobalLock(stg.hGlobal);
+		std::wstring strDestination=m_szDestDirectory;
 
-		if (pcida)
-		{
-			IShellFolder *pShellFolder=NULL;
+		if (!strDestination.empty() && strDestination.back()!='\\')
+			strDestination+=_T("\\");
 
-			LPCITEMIDLIST pidlDirectory=HIDA_GetPIDLFolder(pcida);
-
-			hr=BindToShellFolder(pidlDirectory,&pShellFolder);
-
-			if (SUCCEEDED(hr))
-			{
-				LPCITEMIDLIST pidlItem=NULL;
-				IStorage *pStorage=NULL;
-
-				for (unsigned int i=0; i<pcida->cidl; i++)
-				{
-					pidlItem=HIDA_GetPIDLItem(pcida,i);
-
-					hr=pShellFolder->BindToStorage(pidlItem,NULL,IID_IStorage,(LPVOID *)&pStorage);
-
-					if (SUCCEEDED(hr))
-					{
-						/* TODO: Copy the files. */
-						pStorage->Release();
-					}
-				}
-
-				pShellFolder->Release();
-			}
-
-			GlobalUnlock(stg.hGlobal);
-		}
-
-		ReleaseStgMedium(&stg);
+		for each (auto strName in ItemNames)
+			PastedFileList.push_back(strDestination+strName);
 	}
 
 	return hr;

@@ -54,7 +54,7 @@ static std::wstring ResolveSubstitutedPath(const std::wstring &strPath)
 	return strTarget.substr(strSubstPrefix.size())+strPath.substr(2);
 }
 
-static BOOL ConfirmDeleteFiles(HWND hwnd,BOOL bPermanent,int iNumItems)
+BOOL ConfirmDeleteFiles(HWND hwnd,BOOL bPermanent,int iNumItems)
 {
 	TCHAR szMainInstruction[256];
 	TCHAR szContent[256];
