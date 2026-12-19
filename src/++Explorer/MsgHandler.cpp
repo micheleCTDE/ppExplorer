@@ -536,6 +536,7 @@ void Explorerplusplus::OnDrawClipboard(void)
 			}
 
 			m_CutFileNameList.clear();
+			ClearCutDeviceState();
 
 			/* Deghost any cut treeview items. */
 			if (m_hCutTreeViewItem)

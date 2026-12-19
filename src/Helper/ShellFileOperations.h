@@ -21,8 +21,9 @@ namespace NShellFileOperations
 	The display names of the items are returned in pItemNames, if it is not NULL. */
 	HRESULT	TransferDataObject(HWND hwnd,IDataObject *pDataObject,LPCITEMIDLIST pidlDestination,std::list<std::wstring> *pItemNames);
 
-	/* Builds a data object for items in a folder, which can be placed on the clipboard or dragged. */
-	HRESULT	CreateDataObjectForItems(LPCITEMIDLIST pidlDirectory,const std::list<LPITEMIDLIST> &pidlRelativeList,IDataObject **ppDataObject);
+	/* Builds a data object for items in a folder, which can be placed on the clipboard or dragged. If bMove is true, the data
+	asks for the items to be moved when they are pasted (that is, they are cut). */
+	HRESULT	CreateDataObjectForItems(LPCITEMIDLIST pidlDirectory,const std::list<LPITEMIDLIST> &pidlRelativeList,IDataObject **ppDataObject,bool bMove=false);
 
 	BOOL	IsFolderWritable(LPCITEMIDLIST pidlDirectory);
 

@@ -275,6 +275,9 @@ private:
 	void					OnListViewCopyUniversalPaths();
 	void					OnListViewSetFileAttributes();
 	void					OnListViewPaste();
+	void					ClearCutDeviceState();
+	bool					IsPasteIntoCutSource(LPCITEMIDLIST pidlDestination);
+	void					OnDeviceCutPasted();
 
 	/* TreeView private message handlers. */
 	void					OnTreeViewFileRename();
@@ -647,6 +650,8 @@ private:
 	/* Cut items data. */
 	std::list<std::wstring>	m_CutFileNameList;
 	int						m_iCutTabInternal;
+	bool					m_bCutFromDevice;			// The cut items are inside a device (for example, a phone)
+	LPITEMIDLIST			m_pidlCutDeviceDirectory;	// The folder those items were cut from
 
 	/* Mousewheel. */
 	int						m_zDeltaTotal;

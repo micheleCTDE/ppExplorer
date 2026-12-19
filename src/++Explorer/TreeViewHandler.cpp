@@ -566,10 +566,22 @@ void Explorerplusplus::OnTreeViewPaste(void)
 				the device allows items to be created in it. */
 				if (NShellFileOperations::IsFolderWritable(pidl))
 				{
+					if (IsPasteIntoCutSource(pidl))
+					{
+						/* Moving items into the folder they are already in changes nothing, so the cut is simply ended. */
+						OleSetClipboard(NULL);
+						ClearCutDeviceState();
+						CoTaskMemFree(pidl);
+						pClipboardObject->Release();
+						return;
+					}
+
 					HRESULT hrPaste=NShellFileOperations::TransferDataObject(m_hContainer,pClipboardObject,pidl,NULL);
 
 					if (FAILED(hrPaste))
 						MessageBox(m_hContainer,_T("The items could not be pasted"),PPE_PROGRAM_NAME,MB_ICONERROR|MB_OK);
+					else
+						OnDeviceCutPasted();
 
 					/* A device does not report new items, so the node of the tree is refreshed, and so is the list if it shows the folder that
 					was pasted into. */
@@ -591,6 +603,8 @@ void Explorerplusplus::OnTreeViewPaste(void)
 			TCHAR szFullFileName[MAX_PATH+1];
 			GetDisplayName(pidl,szFullFileName,SHGDN_FORPARSING);
 			pDropHandler->CopyClipboardData(pClipboardObject,m_hTreeView,szFullFileName,NULL);
+			/* Items cut inside a device are moved by the copy above, which leaves a stale folder behind. */
+			OnDeviceCutPasted();
 			CoTaskMemFree(pidl);
 			pDropHandler->Release();
 			pClipboardObject->Release();

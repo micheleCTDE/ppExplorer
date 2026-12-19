@@ -1022,7 +1022,7 @@ void Explorerplusplus::OnListViewCopyUniversalPaths(void)
 
 /* Items inside a device have no file system path, so the clipboard gets the shell data object of
 the items in their folder instead. Returns false if it could not be built. */
-static bool CopyShellItemsToClipboard(CShellBrowser *pShellBrowser,HWND hListView,IDataObject **ppClipboardDataObject)
+static bool CopyShellItemsToClipboard(CShellBrowser *pShellBrowser,HWND hListView,IDataObject **ppClipboardDataObject,bool bMove=false)
 {
 	std::list<LPITEMIDLIST> pidlRelativeList;
 	int iItem=-1;
@@ -1032,7 +1032,7 @@ static bool CopyShellItemsToClipboard(CShellBrowser *pShellBrowser,HWND hListVie
 
 	LPITEMIDLIST pidlDirectory=pShellBrowser->QueryCurrentDirectoryIdl();
 	IDataObject *pDataObject=NULL;
-	HRESULT hr=NShellFileOperations::CreateDataObjectForItems(pidlDirectory,pidlRelativeList,&pDataObject);
+	HRESULT hr=NShellFileOperations::CreateDataObjectForItems(pidlDirectory,pidlRelativeList,&pDataObject,bMove);
 
 	if (SUCCEEDED(hr))
 	{
@@ -1051,17 +1051,106 @@ static bool CopyShellItemsToClipboard(CShellBrowser *pShellBrowser,HWND hListVie
 	return SUCCEEDED(hr);
 }
 
+/* Items can only be cut if the device allows each of them to be deleted, since a move leaves nothing behind. */
+static bool CanCutShellItems(CShellBrowser *pShellBrowser,HWND hListView)
+{
+	LPITEMIDLIST pidlDirectory=pShellBrowser->QueryCurrentDirectoryIdl();
+	bool bCanCut=(ListView_GetSelectedCount(hListView)>0);
+	int iItem=-1;
+
+	while (bCanCut && (iItem=ListView_GetNextItem(hListView,iItem,LVNI_SELECTED))!=-1)
+	{
+		LPITEMIDLIST pidlRelative=pShellBrowser->QueryItemRelativeIdl(iItem);
+		LPITEMIDLIST pidlFull=ILCombine(pidlDirectory,pidlRelative);
+
+		if (!NShellFileOperations::IsDeletableDeviceItem(pidlFull))
+			bCanCut=false;
+
+		CoTaskMemFree(pidlFull);
+		CoTaskMemFree(pidlRelative);
+	}
+
+	CoTaskMemFree(pidlDirectory);
+
+	return bCanCut;
+}
+
+void Explorerplusplus::ClearCutDeviceState()
+{
+	m_bCutFromDevice=false;
+	CoTaskMemFree(m_pidlCutDeviceDirectory);
+	m_pidlCutDeviceDirectory=NULL;
+}
+
+/* Returns true if the items that were cut inside a device are being pasted into the folder they were cut from, where a move
+changes nothing. */
+bool Explorerplusplus::IsPasteIntoCutSource(LPCITEMIDLIST pidlDestination)
+{
+	return (m_bCutFromDevice && m_pidlCutDeviceDirectory && CompareIdls(m_pidlCutDeviceDirectory,pidlDestination));
+}
+
+/* Called after items cut inside a device have been pasted. A device does not report that the items have gone, so the folder
+they were in is refreshed, and the clipboard is emptied, as it is after a move on disk. */
+void Explorerplusplus::OnDeviceCutPasted()
+{
+	if (!m_bCutFromDevice)
+		return;
+
+	int iSourceTab=m_iCutTabInternal;
+	LPITEMIDLIST pidlSource=m_pidlCutDeviceDirectory;
+	m_pidlCutDeviceDirectory=NULL;
+	m_bCutFromDevice=false;
+
+	/* This also removes the ghosting of the cut items. */
+	OleSetClipboard(NULL);
+
+	if (pidlSource)
+	{
+		m_pMyTreeView->RefreshItemByPidl(pidlSource);
+
+		if (m_bTabsMap[iSourceTab])
+		{
+			LPITEMIDLIST pidlTab=m_pShellBrowser[iSourceTab]->QueryCurrentDirectoryIdl();
+
+			if (CompareIdls(pidlTab,pidlSource))
+				PostMessage(m_hContainer,WM_USER_REFRESHTAB,iSourceTab,0);
+
+			CoTaskMemFree(pidlTab);
+		}
+
+		CoTaskMemFree(pidlSource);
+	}
+}
+
 void Explorerplusplus::OnListViewCopy(bool bCopy)
 {
 	if (!AreAllSelectedFilesReal())
 	{
-		/* Cutting items inside a device is not supported yet. */
+		IDataObject *pClipboardDataObject=NULL;
+
 		if (bCopy)
 		{
-			IDataObject *pClipboardDataObject=NULL;
-
 			if (CopyShellItemsToClipboard(m_pActiveShellBrowser,m_hActiveListView,&pClipboardDataObject))
 				m_pClipboardDataObject=pClipboardDataObject;
+		}
+		else if (CanCutShellItems(m_pActiveShellBrowser,m_hActiveListView) &&
+			CopyShellItemsToClipboard(m_pActiveShellBrowser,m_hActiveListView,&pClipboardDataObject,true))
+		{
+			m_pClipboardDataObject=pClipboardDataObject;
+			m_iCutTabInternal=m_iCurrTabId;
+			ClearCutDeviceState();
+			m_bCutFromDevice=true;
+			m_pidlCutDeviceDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+
+			// 'Ghost' each of the cut items
+			int iItem=-1;
+			while ((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
+			{
+				TCHAR szFilename[MAX_PATH];
+				m_pActiveShellBrowser->QueryDisplayName(iItem,SIZEOF_ARRAY(szFilename),szFilename);
+				m_CutFileNameList.push_back(szFilename);
+				m_pActiveShellBrowser->SetGhostStatus(iItem,true);
+			}
 		}
 
 		return;
@@ -1130,6 +1219,17 @@ void Explorerplusplus::OnListViewPaste(void)
 		if (m_pActiveShellBrowser->CanCreate())
 		{
 			LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+
+			if (IsPasteIntoCutSource(pidlDirectory))
+			{
+				/* Moving items into the folder they are already in changes nothing, so the cut is simply ended. */
+				OleSetClipboard(NULL);
+				ClearCutDeviceState();
+				CoTaskMemFree(pidlDirectory);
+				pClipboardObject->Release();
+				return;
+			}
+
 			HRESULT hrPaste=NShellFileOperations::TransferDataObject(m_hContainer,pClipboardObject,pidlDirectory,NULL);
 
 			/* Pasted folders are not reported by a device, so the node of the tree for this folder is refreshed. */
@@ -1138,6 +1238,8 @@ void Explorerplusplus::OnListViewPaste(void)
 
 			if (FAILED(hrPaste))
 				MessageBox(m_hContainer,_T("The items could not be pasted"),PPE_PROGRAM_NAME,MB_ICONERROR|MB_OK);
+			else
+				OnDeviceCutPasted();
 
 			RefreshCurrentTab();
 		}
@@ -1164,6 +1266,9 @@ void Explorerplusplus::OnListViewPaste(void)
 
 		pDropHandler->CopyClipboardData(pClipboardObject,
 					m_hContainer,szDestination,this);
+
+		/* Items cut inside a device are moved by the copy above, which leaves a stale folder behind. */
+		OnDeviceCutPasted();
 
 		pDropHandler->Release();
 		pClipboardObject->Release();

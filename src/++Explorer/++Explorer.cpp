@@ -66,6 +66,8 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	m_pClipboardDataObject=NULL;
 	m_iCutTabInternal=0;
 	m_hCutTreeViewItem=NULL;
+	m_bCutFromDevice=false;
+	m_pidlCutDeviceDirectory=NULL;
 }
 
 Explorerplusplus::~Explorerplusplus()

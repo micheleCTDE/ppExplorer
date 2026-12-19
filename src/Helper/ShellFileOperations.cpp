@@ -607,6 +607,37 @@ HRESULT NShellFileOperations::NewFolder(LPCITEMIDLIST pidlDirectory,LPITEMIDLIST
 	return hr;
 }
 
+/* Deletes one item inside a device permanently, after emptying it if it is a folder. */
+static HRESULT DeleteOneItem(HWND hwnd,IShellItem *psi)
+{
+	SFGAOF attributes=SFGAO_FOLDER|SFGAO_STREAM;
+
+	if (SUCCEEDED(psi->GetAttributes(SFGAO_FOLDER|SFGAO_STREAM,&attributes)) &&
+		(attributes & SFGAO_FOLDER) && !(attributes & SFGAO_STREAM))
+	{
+		HRESULT hrContents=DeleteFolderContents(hwnd,psi);
+
+		if (FAILED(hrContents))
+			return hrContents;
+	}
+
+	IFileOperation *pfo=NULL;
+	HRESULT hr=CreateFileOperation(hwnd,&pfo);
+
+	if (FAILED(hr))
+		return hr;
+
+	pfo->SetOperationFlags(FOF_NOCONFIRMATION);
+	hr=pfo->DeleteItem(psi,NULL);
+
+	if (SUCCEEDED(hr))
+		hr=pfo->PerformOperations();
+
+	pfo->Release();
+
+	return hr;
+}
+
 HRESULT NShellFileOperations::TransferDataObject(HWND hwnd,IDataObject *pDataObject,LPCITEMIDLIST pidlDestination,std::list<std::wstring> *pItemNames)
 {
 	IShellItem *psiDestination=NULL;
@@ -636,9 +667,10 @@ HRESULT NShellFileOperations::TransferDataObject(HWND hwnd,IDataObject *pDataObj
 				std::wstring strCopyName;
 				bool bRename=(!bMove && IsItemInFolder(psi,psiDestination) && BuildCopyName(psi,pidlDestination,strCopyName));
 
-				if (!bMove && !bDestinationHasPath && !HasFileSystemPath(psi))
+				if (!bDestinationHasPath && !HasFileSystemPath(psi))
 				{
-					/* Device to device: copied one at a time through the PC, once the other items are done. */
+					/* Device to device: copied one at a time through the PC, once the other items are done. A move is a copy followed
+					by a delete, since the device refuses to read and write together for a move as well. */
 					StagedList.push_back(std::make_pair(psi,strCopyName));
 				}
 				else
@@ -684,6 +716,10 @@ HRESULT NShellFileOperations::TransferDataObject(HWND hwnd,IDataObject *pDataObj
 				break;
 
 			hr=CopyItemThroughTempFolder(hwnd,Staged.first,psiDestination,Staged.second.empty() ? NULL : Staged.second.c_str());
+
+			/* The original is only removed once the copy is complete, so a failed or skipped item is never lost. */
+			if (bMove && hr==S_OK)
+				hr=DeleteOneItem(hwnd,Staged.first);
 		}
 
 		/* The user cancelled or skipped an item, which is not an error. */
@@ -698,7 +734,40 @@ HRESULT NShellFileOperations::TransferDataObject(HWND hwnd,IDataObject *pDataObj
 	return hr;
 }
 
-HRESULT NShellFileOperations::CreateDataObjectForItems(LPCITEMIDLIST pidlDirectory,const std::list<LPITEMIDLIST> &pidlRelativeList,IDataObject **ppDataObject)
+/* Tells the data object that the items are to be moved, rather than copied, when they are pasted. */
+static HRESULT SetMoveAsPreferredDropEffect(IDataObject *pDataObject)
+{
+	HGLOBAL hGlobal=GlobalAlloc(GMEM_MOVEABLE,sizeof(DWORD));
+
+	if (!hGlobal)
+		return E_OUTOFMEMORY;
+
+	DWORD *pdwEffect=static_cast<DWORD *>(GlobalLock(hGlobal));
+
+	if (!pdwEffect)
+	{
+		GlobalFree(hGlobal);
+		return E_FAIL;
+	}
+
+	*pdwEffect=DROPEFFECT_MOVE;
+	GlobalUnlock(hGlobal);
+
+	FORMATETC ftc={(CLIPFORMAT)RegisterClipboardFormat(CFSTR_PREFERREDDROPEFFECT),NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
+	STGMEDIUM stg={0};
+	stg.tymed=TYMED_HGLOBAL;
+	stg.hGlobal=hGlobal;
+
+	/* The data object takes ownership of the memory if this succeeds. */
+	HRESULT hr=pDataObject->SetData(&ftc,&stg,TRUE);
+
+	if (FAILED(hr))
+		GlobalFree(hGlobal);
+
+	return hr;
+}
+
+HRESULT NShellFileOperations::CreateDataObjectForItems(LPCITEMIDLIST pidlDirectory,const std::list<LPITEMIDLIST> &pidlRelativeList,IDataObject **ppDataObject,bool bMove)
 {
 	*ppDataObject=NULL;
 
@@ -715,6 +784,17 @@ HRESULT NShellFileOperations::CreateDataObjectForItems(LPCITEMIDLIST pidlDirecto
 
 	hr=pShellFolder->GetUIObjectOf(NULL,(UINT)pidlArray.size(),pidlArray.data(),IID_IDataObject,NULL,(void **)ppDataObject);
 	pShellFolder->Release();
+
+	if (SUCCEEDED(hr) && bMove)
+	{
+		hr=SetMoveAsPreferredDropEffect(*ppDataObject);
+
+		if (FAILED(hr))
+		{
+			(*ppDataObject)->Release();
+			*ppDataObject=NULL;
+		}
+	}
 
 	return hr;
 }
