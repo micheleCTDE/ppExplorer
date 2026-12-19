@@ -409,6 +409,68 @@ int Explorerplusplus::OnTreeViewEndLabelEdit(LPARAM lParam)
 	if (!pdi->item.pszText)
 		return FALSE;
 
+	/* A folder inside a device has no file system path, so it is renamed through its shell folder. */
+	LPITEMIDLIST pidlItem=m_pMyTreeView->BuildPath(pdi->item.hItem);
+	std::wstring strFileSystemPath;
+
+	if (!GetFileSystemPath(pidlItem,strFileSystemPath))
+	{
+		std::wstring strNewName=pdi->item.pszText;
+		TrimString(strNewName,_T(" "));
+		bool bRenamed=false;
+		bool bFailed=strNewName.empty();
+
+		if (!bFailed)
+		{
+			bFailed=FAILED(NShellFileOperations::RenameItem(pidlItem,strNewName));
+
+			if (!bFailed)
+			{
+				LPITEMIDLIST pidlParent=ILClone(pidlItem);
+				ILRemoveLastID(pidlParent);
+				LPITEMIDLIST pidlNewRelative=NULL;
+
+				if (NShellFileOperations::FindChild(pidlParent,strNewName,&pidlNewRelative)==S_OK)
+				{
+					LPITEMIDLIST pidlNew=ILCombine(pidlParent,pidlNewRelative);
+					LPITEMIDLIST pidlCurrent=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+					bool bWasShown=CompareIdls(pidlItem,pidlCurrent);
+					bool bParentShown=CompareIdls(pidlParent,pidlCurrent);
+
+					/* A device does not report renamed folders, so the tree, and the list if it shows the folder or the folder
+					it is in, are told of the new name here. */
+					m_pMyTreeView->RenameItemByPidl(pidlItem,pidlNew);
+
+					if (bWasShown)
+						BrowseFolder(pidlNew,SBSP_SAMEBROWSER|SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
+					else if (bParentShown)
+						PostMessage(m_hContainer,WM_USER_REFRESHTAB,m_iCurrTabId,0);
+
+					bRenamed=true;
+					CoTaskMemFree(pidlCurrent);
+					CoTaskMemFree(pidlNew);
+					CoTaskMemFree(pidlNewRelative);
+				}
+				else
+				{
+					/* The folder was renamed, but its new name could not be found, so the folder it is in is read again. */
+					m_pMyTreeView->RefreshItemByPidl(pidlParent);
+				}
+
+				CoTaskMemFree(pidlParent);
+			}
+		}
+
+		if (bFailed)
+			MessageBox(m_hContainer,_T("The specified file could not be renamed"),PPE_PROGRAM_NAME,MB_ICONWARNING|MB_OK);
+
+		CoTaskMemFree(pidlItem);
+
+		return bRenamed ? TRUE : FALSE;
+	}
+
+	CoTaskMemFree(pidlItem);
+
 	/* Build the new filename from the text entered
 	and the parent directory component of the old
 	filename. */
