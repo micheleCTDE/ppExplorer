@@ -294,6 +294,18 @@ int Explorerplusplus::LoadTabSettings()
 				Settings.OthersColumnList=m_OthersColumnList;
 				if (CreateNewTab(pidlDirectory,&Settings,TRUE,NULL)==S_OK)
 					nTabsCreated++;
+				else
+				{
+					/* The folder cannot be opened (for example, its phone is not connected), so the tab opens at This PC
+					rather than silently disappearing. */
+					LPITEMIDLIST pidlDrives=NULL;
+					if (SUCCEEDED(SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidlDrives)))
+					{
+						if (CreateNewTab(pidlDrives,&Settings,TRUE,NULL)==S_OK)
+							nTabsCreated++;
+						CoTaskMemFree(pidlDrives);
+					}
+				}
 				CoTaskMemFree((LPVOID)pidlDirectory);
 			}
 			RegCloseKey(hTabKey);

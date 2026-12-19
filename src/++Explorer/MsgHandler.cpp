@@ -486,8 +486,19 @@ void Explorerplusplus::OnTabCtrlGetDispInfo(LPARAM lParam)
 		tcItem.mask=TCIF_PARAM;
 		TabCtrl_GetItem(m_hTabCtrl,nmhdr->idFrom,&tcItem);
 
-		m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectory(SIZEOF_ARRAY(szTabToolTip),
-			szTabToolTip);
+		CShellBrowser *pTabShellBrowser=m_pShellBrowser[(int)tcItem.lParam];
+		std::wstring strTabToolTip;
+		LPITEMIDLIST pidlTab=NULL;
+		if (pTabShellBrowser->m_bVirtualFolder)
+			pidlTab=pTabShellBrowser->QueryCurrentDirectoryIdl();
+
+		/* The parsing name of a folder inside a device is not readable, so the name shown in the address bar is used instead. */
+		if (pidlTab && GetDisplayName(pidlTab,strTabToolTip,SHGDN_FORADDRESSBAR))
+			StringCchCopy(szTabToolTip,SIZEOF_ARRAY(szTabToolTip),strTabToolTip.c_str());
+		else
+			pTabShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(szTabToolTip),szTabToolTip);
+
+		CoTaskMemFree(pidlTab);
 		lpnmtdi->lpszText=szTabToolTip;
 	}
 }
@@ -1006,6 +1017,18 @@ void Explorerplusplus::NavigateUp(void)
 	TCHAR szDirectory[MAX_PATH];
 	m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(szDirectory),szDirectory);
 	PathStripPath(szDirectory);
+
+	if (m_pActiveShellBrowser->m_bVirtualFolder)
+	{
+		/* The last part of the parsing name of a folder inside a device is not the name of the folder in the list above it,
+		so the name of the folder is used instead. */
+		LPITEMIDLIST pidlCurrent=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+		std::wstring strName;
+		if (GetDisplayName(pidlCurrent,strName,SHGDN_INFOLDER))
+			StringCchCopy(szDirectory,SIZEOF_ARRAY(szDirectory),strName.c_str());
+		CoTaskMemFree(pidlCurrent);
+	}
+
 	BrowseFolder(EMPTY_STRING,SBSP_PARENT|SBSP_SAMEBROWSER);
 	m_pActiveShellBrowser->SelectFiles(szDirectory);
 }

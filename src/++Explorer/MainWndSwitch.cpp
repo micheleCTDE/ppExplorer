@@ -61,6 +61,14 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 				// The address is read into a string rather than a MAX_PATH buffer, so that long paths are not cut off.
 				std::wstring strPath(GetWindowTextLength(m_hAddressBar)+1,_T('\0'));
 				GetWindowText(m_hAddressBar,&strPath[0],(int)strPath.size());
+
+				if (m_pActiveShellBrowser->m_bVirtualFolder && lstrcmp(strPath.c_str(),m_strAddressBarTitle.c_str())==0)
+				{
+					/* Nothing was changed, and the name of a folder inside a device cannot always be parsed back, so stay here. */
+					Edit_SetModify(m_hAddressBar,FALSE);
+					SetFocus(m_hActiveListView);
+					break;
+				}
 				LPITEMIDLIST pidlCurrent=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 				std::wstring strCurrentDirectory;
 				GetDisplayName(pidlCurrent,strCurrentDirectory,SHGDN_FORPARSING);
