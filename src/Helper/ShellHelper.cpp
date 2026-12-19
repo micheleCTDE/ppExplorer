@@ -14,6 +14,78 @@ HRESULT GetIdlFromParsingName(const TCHAR *szParsingName,LPITEMIDLIST *pidl)
 	return SHParseDisplayName(szParsingName,NULL,pidl,NULL,NULL);
 }
 
+/* Finds a folder from the path shown in the address bar (for example, "This PC\Phone\Internal storage\DCIM"). The shell cannot parse
+that kind of name for a folder inside a device, so the folders are searched one level at a time, starting at the desktop, and matched
+by the name they show in their parent folder. */
+HRESULT GetIdlFromAddressBarName(const TCHAR *szName,LPITEMIDLIST *pidl)
+{
+	if (!szName || !pidl)
+		return E_INVALIDARG;
+	*pidl=NULL;
+
+	std::wstring strRemaining(szName);
+	IShellFolder *pCurrentFolder=NULL;
+	HRESULT hr=SHGetDesktopFolder(&pCurrentFolder);
+	if (FAILED(hr))
+		return hr;
+
+	LPITEMIDLIST pidlCurrent=NULL;
+	bool bFoundAny=false;
+	hr=S_OK;
+
+	while (SUCCEEDED(hr) && !strRemaining.empty())
+	{
+		size_t uSeparator=strRemaining.find(_T('\\'));
+		std::wstring strPart=strRemaining.substr(0,uSeparator);
+		strRemaining=(uSeparator==std::wstring::npos) ? std::wstring() : strRemaining.substr(uSeparator+1);
+		if (strPart.empty())
+			continue;
+
+		hr=HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);
+		IEnumIDList *pEnum=NULL;
+		if (FAILED(pCurrentFolder->EnumObjects(NULL,SHCONTF_FOLDERS|SHCONTF_INCLUDEHIDDEN,&pEnum)) || !pEnum)
+			break;
+
+		LPITEMIDLIST pidlChild=NULL;
+		while (pEnum->Next(1,&pidlChild,NULL)==S_OK)
+		{
+			STRRET str;
+			LPWSTR pszName=NULL;
+			bool bMatch=false;
+			if (SUCCEEDED(pCurrentFolder->GetDisplayNameOf(pidlChild,SHGDN_INFOLDER,&str)) && SUCCEEDED(StrRetToStr(&str,pidlChild,&pszName)))
+			{
+				bMatch=(lstrcmpi(pszName,strPart.c_str())==0);
+				CoTaskMemFree(pszName);
+			}
+
+			IShellFolder *pNextFolder=NULL;
+			if (bMatch && SUCCEEDED(pCurrentFolder->BindToObject(pidlChild,NULL,IID_IShellFolder,(void **)&pNextFolder)))
+			{
+				LPITEMIDLIST pidlNext=pidlCurrent ? ILCombine(pidlCurrent,pidlChild) : ILClone(pidlChild);
+				CoTaskMemFree(pidlCurrent);
+				pidlCurrent=pidlNext;
+				pCurrentFolder->Release();
+				pCurrentFolder=pNextFolder;
+				bFoundAny=true;
+				hr=S_OK;
+				CoTaskMemFree(pidlChild);
+				break;
+			}
+			CoTaskMemFree(pidlChild);
+		}
+		pEnum->Release();
+	}
+
+	pCurrentFolder->Release();
+	if (SUCCEEDED(hr) && bFoundAny)
+	{
+		*pidl=pidlCurrent;
+		return S_OK;
+	}
+	CoTaskMemFree(pidlCurrent);
+	return FAILED(hr) ? hr : E_FAIL;
+}
+
 bool GetDisplayName(const TCHAR *szParsingPath,TCHAR *szDisplayName,DWORD uFlags)
 {
 	if (!szParsingPath || !szDisplayName)

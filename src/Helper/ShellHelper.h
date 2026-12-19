@@ -12,6 +12,7 @@ struct ContextMenuHandler_t
 
 void			DecodePath(const TCHAR *szInitialPath,const TCHAR *szCurrentDirectory,std::wstring &strParsingPath);
 HRESULT		GetIdlFromParsingName(const TCHAR *szParsingName,LPITEMIDLIST *pidl);
+HRESULT		GetIdlFromAddressBarName(const TCHAR *szName,LPITEMIDLIST *pidl);
 bool			GetDisplayName(const TCHAR *szParsingPath,TCHAR *szDisplayName,DWORD uFlags);
 bool			GetDisplayName(LPCITEMIDLIST pidlDirectory,TCHAR *szDisplayName,DWORD uFlags);
 bool			GetDisplayName(LPCITEMIDLIST pidlDirectory,std::wstring &strDisplayName,DWORD uFlags);

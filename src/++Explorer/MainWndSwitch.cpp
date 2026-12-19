@@ -77,7 +77,8 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 				DecodePath(strPath.c_str(),strCurrentDirectory.c_str(),strFullFilePath);
 
 				LPITEMIDLIST pidl=NULL;
-				if (SUCCEEDED(GetIdlFromParsingName(strFullFilePath.c_str(),&pidl)))
+				/* A path shown for a folder inside a device cannot be parsed by the shell, so it is looked up by name. */
+				if (SUCCEEDED(GetIdlFromParsingName(strFullFilePath.c_str(),&pidl)) || SUCCEEDED(GetIdlFromAddressBarName(strPath.c_str(),&pidl)))
 				{
 					Edit_SetModify(m_hAddressBar,FALSE);
 					HandleAddressBarTitle();
