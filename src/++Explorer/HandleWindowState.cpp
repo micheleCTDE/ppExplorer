@@ -66,7 +66,12 @@ void Explorerplusplus::HandleAddressBarTitle(void)
 	GetDisplayName(pidl,strParsingPath,SHGDN_FORPARSING);
 	// If the path is a GUID (i.e. of the form ::{20D04FE0-3AEA-1069-A2D8-08002B30309D}), show the folder name
 	std::wstring strAddressBarTitle;
-	if (IsPathGUID(strParsingPath.c_str()))
+	/* A path that starts with a GUID and continues after it is a folder inside a device (for example, a phone). Its parsing name is
+	not readable, so it is shown by its full name, as in the tab tooltip. A GUID on its own is a virtual folder such as This PC. */
+	bool bInsideDevice=m_pActiveShellBrowser->m_bVirtualFolder && IsPathGUID(strParsingPath.c_str()) && strParsingPath.find(_T('\\'))!=std::wstring::npos;
+	if (bInsideDevice && GetDisplayName(pidl,strAddressBarTitle,SHGDN_FORADDRESSBAR))
+		;
+	else if (IsPathGUID(strParsingPath.c_str()))
 		GetDisplayName(pidl,strAddressBarTitle,SHGDN_INFOLDER);
 	else
 		strAddressBarTitle=strParsingPath;
