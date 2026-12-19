@@ -83,6 +83,7 @@ public:
 
 	/* Directory modification. */
 	static void				DirectoryAlteredCallback(TCHAR *szFileName,DWORD dwAction,void *pData);
+	static void				NewMenuInvokedCallback(void *pData);
 
 	/* IUnknown methods. */
 	HRESULT __stdcall	QueryInterface(REFIID iid,void **ppvObject);
@@ -267,6 +268,7 @@ private:
 	void					DeleteDeviceItems(const std::list<LPITEMIDLIST> &pidlList);
 	void					OnListViewRClick(HWND hParent,POINT *pCursorPos);
 	void					OnListViewBackgroundRClick(POINT *pCursorPos);
+	void					OnNewMenuInvoked();
 	void					OnListViewItemRClick(POINT *pCursorPos);
 	void					OnListViewShowFileProperties();
 	void					OnListViewCopyItemPath();

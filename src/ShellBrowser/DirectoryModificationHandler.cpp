@@ -193,6 +193,18 @@ void CShellBrowser::DirectoryAltered(void)
 	if (bNewItemCreated && !m_bNewItemCreated)
 		SendMessage(m_hOwner,WM_USER_NEWITEMINSERTED,0,m_iIndexNewItem);
 
+	if (m_bNewShellItemAdded)
+	{
+		/* The row is looked up now that every change is applied, since the rows may have moved while they were. */
+		m_bNewShellItemAdded=false;
+		LVFINDINFO lvfi;
+		lvfi.flags=LVFI_PARAM;
+		lvfi.lParam=m_iNewShellItemId;
+		int iNewRow=ListView_FindItem(m_hListView,-1,&lvfi);
+		if (iNewRow!=-1)
+			SendMessage(m_hOwner,WM_USER_NEWITEMINSERTED,0,iNewRow);
+	}
+
 	/* The items to select are taken out under the lock. Any that are still not in the folder are put back afterwards. */
 	std::list<std::wstring> PendingSelection;
 	EnterCriticalSection(&m_csDirectoryAltered);
@@ -289,6 +301,17 @@ void CShellBrowser::OnFileActionAdded(TCHAR *szFileName)
 				if (m_bFileNameIndexValid)
 					m_FileNameIndex[m_pwfdFiles[iItemId].cFileName]=iItemId;
 				bFileAdded=true;
+
+				if (m_bExpectNewItem)
+				{
+					m_bExpectNewItem=false;
+
+					if ((LONG)(m_dwExpectNewItemUntil-GetTickCount())>0)
+					{
+						m_bNewShellItemAdded=true;
+						m_iNewShellItemId=iItemId;
+					}
+				}
 			}
 			pShellFolder->Release();
 		}

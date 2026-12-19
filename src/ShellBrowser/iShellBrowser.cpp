@@ -94,6 +94,10 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 	m_bRemovingItem=false;
 	m_bNotifiedOfTermination=false;
 	m_bNewItemCreated=FALSE;
+	m_bExpectNewItem=false;
+	m_dwExpectNewItemUntil=0;
+	m_bNewShellItemAdded=false;
+	m_iNewShellItemId=-1;
 	m_iDropped=-1;
 	m_iUniqueFolderIndex=0;
 	m_pidlDirectory=NULL;
@@ -1130,7 +1134,7 @@ void CShellBrowser::QueueRename(LPCITEMIDLIST pidlItem)
 		{
 			CoTaskMemFree(pidlComplete);
 			bItemFound=true;
-			ListView_EditLabel(m_hListView,i);
+			NListView::EditItemLabel(m_hListView,i);
 			break;
 		}
 		CoTaskMemFree(pidlComplete);
@@ -1140,6 +1144,14 @@ void CShellBrowser::QueueRename(LPCITEMIDLIST pidlItem)
 		m_bNewItemCreated=TRUE;
 		m_pidlNewItem=ILClone(pidlItem);
 	}
+}
+
+/* The shell is about to create an item in this folder (through the "New" menu). The next item that is added to the folder is put into
+edit mode, once it shows in the list. */
+void CShellBrowser::ExpectNewItem()
+{
+	m_bExpectNewItem=true;
+	m_dwExpectNewItemUntil=GetTickCount()+5000;
 }
 
 void CShellBrowser::SelectItems(const std::list<std::wstring> &PastedFileList)

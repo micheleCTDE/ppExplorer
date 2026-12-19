@@ -10,6 +10,7 @@ namespace NListView
 	void	SwapItemsNolParam(HWND hListView,int iItem1,int iItem2);
 
 	// Inline functions
+	void	EditItemLabel(HWND hListView,int iItem);
 	void	FocusItem(HWND hListView,int iItem,bool bFocus);
 	bool	IsItemSelected(HWND hListView,int iItem);
 	void	SelectAllItems(HWND hListView,bool bSelect);
@@ -18,6 +19,18 @@ namespace NListView
 
 
 // ----- Inline functions definition -----
+/* Puts the item into label edit mode. The item is made the only selected item first, since renaming is only allowed for the
+selected item, and the list view needs the focus for the edit to start. */
+inline void NListView::EditItemLabel(HWND hListView,int iItem)
+{
+	SetFocus(hListView);
+	SelectAllItems(hListView,false);
+	FocusItem(hListView,iItem,true);
+	SelectItem(hListView,iItem,true);
+	ListView_EnsureVisible(hListView,iItem,FALSE);
+	ListView_EditLabel(hListView,iItem);
+}
+
 inline void NListView::FocusItem(HWND hListView,int iItem,bool bFocus)
 {
 	ListView_SetItemState(hListView,iItem,(bFocus ? LVIS_FOCUSED : 0),LVIS_FOCUSED);

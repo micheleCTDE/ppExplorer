@@ -10,6 +10,9 @@ const TCHAR CContextMenuManager::CMH_FOLDER_DRAG_AND_DROP[]=_T("Folder\\ShellEx\
 const TCHAR CContextMenuManager::CMH_DIRECTORY_BACKGROUND[]=_T("Directory\\Background\\shellex\\ContextMenuHandlers");
 const TCHAR CContextMenuManager::CMH_DIRECTORY_DRAG_AND_DROP[]=_T("Directory\\shellex\\DragDropHandlers");
 
+/* The shell extension that provides the "New" menu. */
+static const TCHAR NEW_MENU_CLSID[]=_T("{D969A300-E7FF-11d0-A93B-00A0C90F2719}");
+
 /* The following steps are taken when showing shell
 extensions on an existing menu:
 1. Load shell extensions.
@@ -19,6 +22,9 @@ extensions on an existing menu:
 CContextMenuManager::CContextMenuManager(ContextMenuType_t ContextMenuType,
 					LPCITEMIDLIST pidlDirectory,IDataObject *pDataObject,IUnknown *pUnkSite)
 {
+	m_pfnNewMenuCallback=NULL;
+	m_pNewMenuData=NULL;
+
 	ItemType_t ItemType=GetItemType(pidlDirectory);
 
 	const TCHAR *pszRegContext=NULL;
@@ -97,6 +103,7 @@ CContextMenuManager::CContextMenuManager(ContextMenuType_t ContextMenuType,
 
 				MenuHandler.uStartID=0;
 				MenuHandler.uEndID=0;
+				MenuHandler.bNewMenu=(lstrcmpi(ContextMenuHandler.szCLSID,NEW_MENU_CLSID)==0);
 
 				m_MenuHandlers.push_back(MenuHandler);
 			}
@@ -290,6 +297,12 @@ int CContextMenuManager::GetMenuItemPos(HMENU hMenu,UINT uID)
 	return iPos;
 }
 
+void CContextMenuManager::SetNewMenuCallback(NewMenuCallback_t pfnCallback,void *pData)
+{
+	m_pfnNewMenuCallback=pfnCallback;
+	m_pNewMenuData=pData;
+}
+
 void CContextMenuManager::InvokeMenuEntry(HWND hwnd,UINT uCmd)
 {
 	for each(auto MenuHandler in m_MenuHandlers)
@@ -304,6 +317,9 @@ void CContextMenuManager::InvokeMenuEntry(HWND hwnd,UINT uCmd)
 			cmici.lpParameters=NULL;
 			cmici.lpDirectory=NULL;
 			cmici.nShow=SW_SHOW;
+
+			if (MenuHandler.bNewMenu && m_pfnNewMenuCallback)
+				m_pfnNewMenuCallback(m_pNewMenuData);
 
 			MenuHandler.pContextMenuActual->InvokeCommand(&cmici);
 			break;

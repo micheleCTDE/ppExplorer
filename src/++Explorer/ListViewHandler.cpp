@@ -615,6 +615,18 @@ void Explorerplusplus::OnListViewRClick(HWND hParent,POINT *pCursorPos)
 		OnListViewItemRClick(pCursorPos);
 }
 
+/* The shell's "New" menu is about to create an item. The shell has no view of its own to put it into edit mode, so the list view does it
+once the new item shows in the list. */
+void Explorerplusplus::NewMenuInvokedCallback(void *pData)
+{
+	static_cast<Explorerplusplus *>(pData)->OnNewMenuInvoked();
+}
+
+void Explorerplusplus::OnNewMenuInvoked()
+{
+	m_pActiveShellBrowser->ExpectNewItem();
+}
+
 void Explorerplusplus::OnListViewBackgroundRClick(POINT *pCursorPos)
 {
 	HMENU hMenu=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_MAINMENU_RCLICK)),0);
@@ -645,6 +657,7 @@ void Explorerplusplus::OnListViewBackgroundRClick(POINT *pCursorPos)
 		if (SUCCEEDED(pShellFolder->GetUIObjectOf(NULL,1,&pidlChildFolder,IID_IDataObject,NULL,(void**)(&pDataObject))))
 		{
 			CContextMenuManager cmm(CContextMenuManager::CONTEXT_MENU_TYPE_BACKGROUND,pidlDirectory,pDataObject,(IUnknown*)(this));
+			cmm.SetNewMenuCallback(NewMenuInvokedCallback,this);
 			cmm.ShowMenu(m_hContainer,hMenu,IDM_RCLICK_PROPERTIES,MIN_SHELL_MENU_ID,MAX_SHELL_MENU_ID,*pCursorPos);
 			pDataObject->Release();
 		}

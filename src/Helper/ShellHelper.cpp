@@ -701,6 +701,7 @@ void LoadContextMenuHandlers(IN const TCHAR *szRegKey,OUT std::list<ContextMenuH
 					ContextMenuHandler_t ContextMenuHandler;
 					if (LoadIUnknownFromCLSID(szCLSID,&ContextMenuHandler))
 					{
+						StringCchCopy(ContextMenuHandler.szCLSID,SIZEOF_ARRAY(ContextMenuHandler.szCLSID),szCLSID);
 						pContextMenuHandlers->push_back(ContextMenuHandler);
 					}
 				}

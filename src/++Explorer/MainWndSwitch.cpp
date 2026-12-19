@@ -184,7 +184,7 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 
 		case WM_USER_NEWITEMINSERTED:
 			if ((int)lParam!=-1)
-				ListView_EditLabel(m_hActiveListView,(int)lParam);
+				NListView::EditItemLabel(m_hActiveListView,(int)lParam);
 		break;
 
 		case WM_USER_GETCOLUMNNAMEINDEX:

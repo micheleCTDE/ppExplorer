@@ -7,6 +7,7 @@ struct ContextMenuHandler_t
 {
 	HMODULE		hDLL;
 	IUnknown	*pUnknown;
+	TCHAR		szCLSID[64];
 };
 
 void			DecodePath(const TCHAR *szInitialPath,const TCHAR *szCurrentDirectory,std::wstring &strParsingPath);

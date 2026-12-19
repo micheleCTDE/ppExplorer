@@ -237,6 +237,7 @@ public:
 	void				ColumnClicked(int iClickedColumn);
 	void				OnDeviceChange(WPARAM wParam,LPARAM lParam);
 	void				QueueRename(LPCITEMIDLIST pidlItem);
+	void				ExpectNewItem();
 	void				RefreshAllIcons();
 	void				SetGhostStatus(int iItem,bool bGhost);
 	void				SetTerminationStatus();
@@ -402,6 +403,12 @@ private:
 	BOOL					m_bNewItemCreated;
 	LPITEMIDLIST	m_pidlNewItem;
 	int						m_iIndexNewItem;
+	/* An item created by the shell (through the "New" menu) is not known by its PIDL. The first item that the directory monitor
+	adds within a few seconds of the menu command is the one to put into edit mode. */
+	bool					m_bExpectNewItem;
+	DWORD					m_dwExpectNewItemUntil;
+	bool					m_bNewShellItemAdded;
+	int						m_iNewShellItemId;
 
 	/* File selection. */
 	std::list<std::wstring>	m_FileSelectionList;

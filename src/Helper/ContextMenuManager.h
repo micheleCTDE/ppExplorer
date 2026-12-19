@@ -25,6 +25,10 @@ public:
 
 	bool ShowMenu(HWND hwnd,HMENU hMenu,UINT uIDPrevious,UINT uMinID,UINT uMaxID,const POINT &pt);
 
+	/* The callback is called just before a command of the shell's "New" menu is invoked, since that command creates an item in the folder. */
+	typedef void (*NewMenuCallback_t)(void *pData);
+	void SetNewMenuCallback(NewMenuCallback_t pfnCallback,void *pData);
+
 private:
 
 	enum ItemType_t
@@ -44,6 +48,8 @@ private:
 
 		UINT uStartID;
 		UINT uEndID;
+
+		bool bNewMenu;
 	};
 
 	/* Context menu handler registry entries. */
@@ -63,6 +69,9 @@ private:
 
 	UINT m_uMinID;
 	UINT m_uMaxID;
+
+	NewMenuCallback_t m_pfnNewMenuCallback;
+	void *m_pNewMenuData;
 };
 
 #endif
