@@ -278,6 +278,7 @@ private:
 	void					ClearCutDeviceState();
 	bool					IsPasteIntoCutSource(LPCITEMIDLIST pidlDestination);
 	void					OnDeviceCutPasted();
+	bool					PasteFromContextMenu(LPITEMIDLIST pidlDestination);
 
 	/* TreeView private message handlers. */
 	void					OnTreeViewFileRename();
@@ -652,6 +653,7 @@ private:
 	int						m_iCutTabInternal;
 	bool					m_bCutFromDevice;			// The cut items are inside a device (for example, a phone)
 	LPITEMIDLIST			m_pidlCutDeviceDirectory;	// The folder those items were cut from
+	std::list<LPITEMIDLIST>	m_CutDeviceFolderList;		// The cut items that are folders, which are taken out of the tree after a paste
 
 	/* Mousewheel. */
 	int						m_zDeltaTotal;

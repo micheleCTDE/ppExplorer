@@ -275,8 +275,8 @@ void Explorerplusplus::OnTreeViewCopy(bool bCopy)
 		if (!GetFileSystemPath(pidl,strFileSystemPath))
 		{
 			/* A folder inside a device has no file system path, so the clipboard gets the shell data object of the folder in its
-			parent instead. Cutting items inside a device is not supported yet. */
-			if (bCopy)
+			parent instead. A folder can only be cut if the device allows it to be deleted, since a move leaves nothing behind. */
+			if (bCopy || NShellFileOperations::IsDeletableDeviceItem(pidl))
 			{
 				LPITEMIDLIST pidlParent=ILClone(pidl);
 				ILRemoveLastID(pidlParent);
@@ -284,14 +284,33 @@ void Explorerplusplus::OnTreeViewCopy(bool bCopy)
 				pidlRelativeList.push_back(ILClone(ILFindLastID(pidl)));
 
 				IDataObject *pDataObject=NULL;
-				HRESULT hrData=NShellFileOperations::CreateDataObjectForItems(pidlParent,pidlRelativeList,&pDataObject);
+				HRESULT hrData=NShellFileOperations::CreateDataObjectForItems(pidlParent,pidlRelativeList,&pDataObject,!bCopy);
 
 				if (SUCCEEDED(hrData))
 				{
 					hrData=OleSetClipboard(pDataObject);
 
 					if (SUCCEEDED(hrData))
+					{
 						m_pClipboardDataObject=pDataObject;
+
+						if (!bCopy)
+						{
+							/* Show the folder as cut, and remember where it was cut from so that the folder is refreshed after a paste. */
+							ClearCutDeviceState();
+							m_bCutFromDevice=true;
+							m_pidlCutDeviceDirectory=ILClone(pidlParent);
+							m_CutDeviceFolderList.push_back(ILClone(pidl));
+							m_hCutTreeViewItem=hItem;
+							m_iCutTabInternal=m_iCurrTabId;
+							TVITEM tvItem;
+							tvItem.mask=TVIF_HANDLE|TVIF_STATE;
+							tvItem.hItem=hItem;
+							tvItem.state=TVIS_CUT;
+							tvItem.stateMask=TVIS_CUT;
+							TreeView_SetItem(m_hTreeView,&tvItem);
+						}
+					}
 					else
 						pDataObject->Release();
 				}

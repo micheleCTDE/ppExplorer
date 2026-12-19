@@ -1080,6 +1080,11 @@ void Explorerplusplus::ClearCutDeviceState()
 	m_bCutFromDevice=false;
 	CoTaskMemFree(m_pidlCutDeviceDirectory);
 	m_pidlCutDeviceDirectory=NULL;
+
+	for each (auto pidlFolder in m_CutDeviceFolderList)
+		CoTaskMemFree(pidlFolder);
+
+	m_CutDeviceFolderList.clear();
 }
 
 /* Returns true if the items that were cut inside a device are being pasted into the folder they were cut from, where a move
@@ -1100,9 +1105,20 @@ void Explorerplusplus::OnDeviceCutPasted()
 	LPITEMIDLIST pidlSource=m_pidlCutDeviceDirectory;
 	m_pidlCutDeviceDirectory=NULL;
 	m_bCutFromDevice=false;
+	std::list<LPITEMIDLIST> CutFolderList;
+	CutFolderList.swap(m_CutDeviceFolderList);
 
 	/* This also removes the ghosting of the cut items. */
 	OleSetClipboard(NULL);
+
+	/* The folders that were moved are taken out of the tree, as they are after a delete. The item that was shown as cut is gone. */
+	m_hCutTreeViewItem=NULL;
+
+	for each (auto pidlFolder in CutFolderList)
+	{
+		m_pMyTreeView->RemoveItemByPidl(pidlFolder);
+		CoTaskMemFree(pidlFolder);
+	}
 
 	if (pidlSource)
 	{
@@ -1146,6 +1162,18 @@ void Explorerplusplus::OnListViewCopy(bool bCopy)
 			int iItem=-1;
 			while ((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
 			{
+				/* Folders are remembered, since the tree has to drop them once they have been moved. */
+				LPITEMIDLIST pidlRelative=m_pActiveShellBrowser->QueryItemRelativeIdl(iItem);
+				LPITEMIDLIST pidlFull=ILCombine(m_pidlCutDeviceDirectory,pidlRelative);
+				SFGAOF attributes=SFGAO_FOLDER|SFGAO_STREAM;
+
+				if (SUCCEEDED(GetItemAttributes(pidlFull,&attributes)) && (attributes & SFGAO_FOLDER) && !(attributes & SFGAO_STREAM))
+					m_CutDeviceFolderList.push_back(pidlFull);
+				else
+					CoTaskMemFree(pidlFull);
+
+				CoTaskMemFree(pidlRelative);
+
 				TCHAR szFilename[MAX_PATH];
 				m_pActiveShellBrowser->QueryDisplayName(iItem,SIZEOF_ARRAY(szFilename),szFilename);
 				m_CutFileNameList.push_back(szFilename);

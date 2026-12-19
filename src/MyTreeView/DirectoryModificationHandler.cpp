@@ -428,8 +428,52 @@ void CMyTreeView::RenameItemByPidl(LPITEMIDLIST pidlOld,LPITEMIDLIST pidlNew)
 void CMyTreeView::RefreshItemByPidl(LPITEMIDLIST pidl)
 {
 	HTREEITEM hItem=LocateExistingItem(pidl);
-	if (hItem)
+
+	if (!hItem)
+		return;
+
+	TVITEMEX tvItem;
+	tvItem.mask=TVIF_STATE;
+	tvItem.hItem=hItem;
+
+	if (TreeView_GetItem(m_hTreeView,&tvItem) && (tvItem.state & TVIS_EXPANDED))
+	{
 		RefreshNode(hItem);
+		return;
+	}
+
+	/* A folder that is not expanded only shows an expander if it has folders in it. A device may not report whether it does, so
+	the folder is searched, and any folders already loaded under it are dropped so that they are read again when it is expanded. */
+	bool bHasFolder=false;
+	IShellFolder *pShellFolder=NULL;
+
+	if (SUCCEEDED(SHBindToObject(NULL,pidl,NULL,IID_PPV_ARGS(&pShellFolder))))
+	{
+		IEnumIDList *pEnumIDList=NULL;
+
+		if (SUCCEEDED(pShellFolder->EnumObjects(NULL,SHCONTF_FOLDERS,&pEnumIDList)) && pEnumIDList)
+		{
+			LPITEMIDLIST pidlChild=NULL;
+
+			if (pEnumIDList->Next(1,&pidlChild,NULL)==S_OK)
+			{
+				bHasFolder=true;
+				CoTaskMemFree(pidlChild);
+			}
+
+			pEnumIDList->Release();
+		}
+
+		pShellFolder->Release();
+	}
+
+	if (TreeView_GetChild(m_hTreeView,hItem))
+		SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)(TVE_COLLAPSE|TVE_COLLAPSERESET),(LPARAM)hItem);
+
+	tvItem.mask=TVIF_CHILDREN;
+	tvItem.hItem=hItem;
+	tvItem.cChildren=bHasFolder ? 1 : 0;
+	TreeView_SetItem(m_hTreeView,&tvItem);
 }
 /* Renames an item in the treeview. This essentially involves changing the items display text, and updating it's pidl. 
 Note that the children of this item MUST ALL BE UPDATED as well, since their pidl's will also change. */

@@ -42,6 +42,68 @@ void Explorerplusplus::AddMenuEntries(CFCMIdlList& idlList,DWORD_PTR dwData,HMEN
 	}
 }
 
+/* The shell does not tell this program when it pastes into a folder inside a device, since nothing watches a device, and it does not
+know about the cut items of this program. So these pastes are done here, and the tree and the list are updated afterwards. Returns false
+if the shell should paste instead. */
+bool Explorerplusplus::PasteFromContextMenu(LPITEMIDLIST pidlDestination)
+{
+	std::wstring strPath;
+	bool bHasPath=GetFileSystemPath(pidlDestination,strPath);
+
+	if (bHasPath)
+	{
+		/* A folder on disk is left to the shell, unless the items were cut inside a device, which need the clean up below. */
+		if (!m_bCutFromDevice || strPath.size()>=MAX_PATH)
+			return false;
+	}
+	else if (!NShellFileOperations::IsFolderWritable(pidlDestination))
+		return false;
+
+	IDataObject *pClipboardObject=NULL;
+
+	if (OleGetClipboard(&pClipboardObject)!=S_OK)
+		return false;
+
+	if (bHasPath)
+	{
+		/* The path must be double null terminated. */
+		TCHAR szDestination[MAX_PATH+2]={0};
+		StringCchCopy(szDestination,MAX_PATH,strPath.c_str());
+
+		CDropHandler *pDropHandler=CDropHandler::CreateNew();
+		pDropHandler->CopyClipboardData(pClipboardObject,m_hContainer,szDestination,NULL);
+		pDropHandler->Release();
+		OnDeviceCutPasted();
+	}
+	else if (IsPasteIntoCutSource(pidlDestination))
+	{
+		/* Moving items into the folder they are already in changes nothing, so the cut is simply ended. */
+		OleSetClipboard(NULL);
+		ClearCutDeviceState();
+	}
+	else
+	{
+		HRESULT hrPaste=NShellFileOperations::TransferDataObject(m_hContainer,pClipboardObject,pidlDestination,NULL);
+
+		if (FAILED(hrPaste))
+			MessageBox(m_hContainer,_T("The items could not be pasted"),PPE_PROGRAM_NAME,MB_ICONERROR|MB_OK);
+		else
+			OnDeviceCutPasted();
+
+		m_pMyTreeView->RefreshItemByPidl(pidlDestination);
+		LPITEMIDLIST pidlCurrent=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+
+		if (CompareIdls(pidlDestination,pidlCurrent))
+			RefreshCurrentTab();
+
+		CoTaskMemFree(pidlCurrent);
+	}
+
+	pClipboardObject->Release();
+
+	return true;
+}
+
 BOOL Explorerplusplus::HandleShellMenuItem(CFCMIdlList& idlList,DWORD_PTR dwData,TCHAR *szCmd)
 {
 	DWORD dwFrom=*((DWORD*)(dwData));
@@ -87,6 +149,17 @@ BOOL Explorerplusplus::HandleShellMenuItem(CFCMIdlList& idlList,DWORD_PTR dwData
 		else if (dwFrom==FROM_TREEVIEW)
 			OnTreeViewCopy(false);
 		return TRUE;
+	}
+	else if (StrCmpI(szCmd,_T("paste"))==0)
+	{
+		/* The destination is the folder that was right-clicked, or the folder shown if the background was. */
+		if (idlList.idlItems.size()>1)
+			return FALSE;
+
+		LPITEMIDLIST pidlDestination=idlList.idlItems.empty() ? ILClone(idlList.idlParent) : ILCombine(idlList.idlParent,idlList.idlItems.front());
+		BOOL bHandled=PasteFromContextMenu(pidlDestination);
+		CoTaskMemFree(pidlDestination);
+		return bHandled;
 	}
 	else if (StrCmpI(szCmd,_T("delete"))==0)
 	{
