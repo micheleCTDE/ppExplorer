@@ -175,7 +175,7 @@ BOOL CMyTreeView::CheckItemLocations(IDataObject *pDataObject,HTREEITEM hItem,in
 					DragQueryFile((HDROP)pdf,iDroppedItem,szFullFileName,
 						SIZEOF_ARRAY(szFullFileName));
 
-					GetDisplayName(pidlDest,szDestDirectory,SHGDN_FORPARSING);
+					if (SHGetPathFromIDList(pidlDest,szDestDirectory))
 
 					bOnSameDrive=PathIsSameRoot(szDestDirectory,szFullFileName);
 
@@ -208,12 +208,19 @@ HRESULT _stdcall CMyTreeView::Drop(IDataObject *pDataObject,DWORD grfKeyState,PO
 		LPITEMIDLIST pidlDirectory=BuildPath(tvht.hItem);
 
 		TCHAR szDestDirectory[MAX_PATH+1];
-		GetDisplayName(pidlDirectory,szDestDirectory,SHGDN_FORPARSING);
-
-		CDropHandler *pDropHandler=CDropHandler::CreateNew();
-		pDropHandler->Drop(pDataObject, grfKeyState, pt, pdwEffect, m_hTreeView,
-						   m_DragType, szDestDirectory, NULL);
-		pDropHandler->Release();
+		if (SHGetPathFromIDList(pidlDirectory,szDestDirectory))
+		{
+			CDropHandler *pDropHandler=CDropHandler::CreateNew();
+			pDropHandler->Drop(pDataObject, grfKeyState, pt, pdwEffect, m_hTreeView,
+							   m_DragType, szDestDirectory, NULL);
+			pDropHandler->Release();
+		}
+		else
+		{
+			/* The folder has no file system path (for example, a folder inside a phone), so the drop
+			is handled by the shell's drop target for that folder. */
+			CDropHandler::DropOnShellFolder(m_hTreeView,pDataObject,grfKeyState,pt,pdwEffect,pidlDirectory);
+		}
 
 		CoTaskMemFree(pidlDirectory);
 	}

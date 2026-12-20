@@ -43,6 +43,8 @@ public:
 
 	static CDropHandler	*CreateNew();
 
+	static HRESULT		DropOnShellFolder(HWND hwndDrop,IDataObject *pDataObject,DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect,LPCITEMIDLIST pidlDestination);
+
 	static HRESULT		GetDropFormats(std::list<FORMATETC> &ftcList);
 
 	void	Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect,

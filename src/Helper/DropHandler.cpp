@@ -891,6 +891,37 @@ void CDropHandler::HandleRightClickDrop(void)
 	}
 }
 
+/* Drops onto a folder that has no file system path (for example, a folder inside a phone). The shell's own drop target for that
+folder handles the data, so every format it accepts is copied, and the file dates are kept. */
+HRESULT CDropHandler::DropOnShellFolder(HWND hwndDrop,IDataObject *pDataObject,DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect,LPCITEMIDLIST pidlDestination)
+{
+	IShellFolder *pDesktop=NULL;
+	HRESULT hr=SHGetDesktopFolder(&pDesktop);
+	if (FAILED(hr))
+		return hr;
+
+	IShellFolder *pShellFolder=NULL;
+	hr=pDesktop->BindToObject(pidlDestination,NULL,IID_IShellFolder,(void **)&pShellFolder);
+	pDesktop->Release();
+	if (FAILED(hr))
+		return hr;
+
+	IDropTarget *pDropTarget=NULL;
+	hr=pShellFolder->CreateViewObject(hwndDrop,IID_IDropTarget,(void **)&pDropTarget);
+	pShellFolder->Release();
+	if (FAILED(hr))
+		return hr;
+
+	hr=pDropTarget->DragEnter(pDataObject,grfKeyState,ptl,pdwEffect);
+	if (SUCCEEDED(hr))
+		hr=pDropTarget->Drop(pDataObject,grfKeyState,ptl,pdwEffect);
+	else
+		pDropTarget->DragLeave();
+
+	pDropTarget->Release();
+	return hr;
+}
+
 void CDropHandler::CopyDroppedFiles(const HDROP &hd,BOOL bPreferredEffect,DWORD dwPreferredEffect)
 {
 	std::list<std::wstring> CopyFilenameList;
