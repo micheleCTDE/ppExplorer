@@ -30,6 +30,7 @@ CMyTreeView::CMyTreeView(HWND hTreeView,HWND hParent,CDirectoryMonitor *pDirMon,
 {
 	m_hTreeView=hTreeView;
 	m_hParent=hParent;
+	m_hLocateScope=NULL;
 	
 	SetWindowSubclass(m_hTreeView,TreeViewProcStub,0,(DWORD_PTR)this);
 
@@ -322,6 +323,9 @@ void CMyTreeView::AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST p
 			CoTaskMemFree(itemPidl);
 		}
 		pEnumIDList->Release();
+		/* The devices that This PC lists (for example a phone) are shown directly under the Desktop node as well */
+		if (IsDesktop(pidlDirectory) && SynchronizeDesktopDevices(hParent)>0)
+			bHasChildren=true;
 		if (bHasChildren)
 			SortChildren(hParent);
 		else
@@ -642,6 +646,8 @@ HTREEITEM CMyTreeView::LocateExistingItem(TCHAR *szParsingPath)
 
 HTREEITEM CMyTreeView::LocateExistingItem(LPITEMIDLIST pidlDirectory)
 {
+	if (m_hLocateScope)
+		return LocateItemInSubtree(m_hLocateScope,pidlDirectory,TRUE);
 	return LocateItem(pidlDirectory,TRUE);
 }
 
@@ -656,6 +662,16 @@ HTREEITEM CMyTreeView::LocateItem(LPITEMIDLIST pidlDirectory,BOOL bOnlyLocateVis
 	bool bFound=false;
 	while (!bFound && hItem)
 	{
+		/* A device is also shown under the Desktop node, as an alias of the one under This PC. Only the one under This PC is ever
+		located here, so that the code that uses this function finds the same node as it always did. */
+		if (IsDeviceAliasItem(hItem))
+		{
+			hItem=TreeView_GetNextSibling(m_hTreeView,hItem);
+			Item.mask=TVIF_PARAM|TVIF_HANDLE;
+			Item.hItem=hItem;
+			TreeView_GetItem(m_hTreeView,&Item);
+			continue;
+		}
 		ItemInfo_t *pItemInfo=&m_pItemInfo[(int)Item.lParam];
 		if (CompareIdls((LPCITEMIDLIST)pItemInfo->pidl,pidlDirectory))
 		{
@@ -680,6 +696,39 @@ HTREEITEM CMyTreeView::LocateItem(LPITEMIDLIST pidlDirectory,BOOL bOnlyLocateVis
 		TreeView_GetItem(m_hTreeView,&Item);
 	}
 	return hItem;
+}
+
+/* Locates an item like LocateItem() does, but only within the node hSubtreeRoot and the items below it. This is used for the alias of
+a device under the Desktop node, since the same pidl is in the tree twice then (under This PC, and under the alias). */
+HTREEITEM CMyTreeView::LocateItemInSubtree(HTREEITEM hSubtreeRoot,LPITEMIDLIST pidlDirectory,BOOL bOnlyLocateVisibleItem)
+{
+	HTREEITEM hItem=hSubtreeRoot;
+	TVITEMEX Item;
+	while (hItem)
+	{
+		Item.mask=TVIF_PARAM|TVIF_HANDLE;
+		Item.hItem=hItem;
+		if (!TreeView_GetItem(m_hTreeView,&Item))
+			return NULL;
+		LPCITEMIDLIST pidlItem=m_pItemInfo[(int)Item.lParam].pidl;
+		if (CompareIdls(pidlItem,pidlDirectory))
+			return hItem;
+		if (ILIsParent(pidlItem,pidlDirectory,FALSE))
+		{
+			if (!TreeView_GetChild(m_hTreeView,hItem))
+			{
+				if (bOnlyLocateVisibleItem)
+					return NULL;
+				SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_EXPAND,(LPARAM)hItem);
+			}
+			hItem=TreeView_GetChild(m_hTreeView,hItem);
+		}
+		else if (hItem==hSubtreeRoot)
+			return NULL;	// The folder is not in this node
+		else
+			hItem=TreeView_GetNextSibling(m_hTreeView,hItem);
+	}
+	return NULL;
 }
 
 HTREEITEM CMyTreeView::LocateItemByPath(TCHAR *szItemPath)

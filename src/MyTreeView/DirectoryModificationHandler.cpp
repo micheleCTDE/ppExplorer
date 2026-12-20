@@ -294,6 +294,21 @@ void CMyTreeView::AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName)
 /* Adds a folder to the tree, if its parent is shown on it. This is the equivalent of AddItem() for an item with no file system path. */
 void CMyTreeView::AddItemByPidl(LPITEMIDLIST pidlComplete)
 {
+	m_hLocateScope=NULL;
+	AddItemByPidlInternal(pidlComplete);
+
+	// A device is shown under the Desktop node too, so the folder is added there as well
+	HTREEITEM hAlias=FindDeviceAlias(pidlComplete);
+	if (hAlias)
+	{
+		m_hLocateScope=hAlias;
+		AddItemByPidlInternal(pidlComplete);
+		m_hLocateScope=NULL;
+	}
+}
+
+void CMyTreeView::AddItemByPidlInternal(LPITEMIDLIST pidlComplete)
+{
 	LPITEMIDLIST pidlParent=ILClone(pidlComplete);
 	ILRemoveLastID(pidlParent);
 	HTREEITEM hParent=LocateExistingItem(pidlParent);
@@ -361,6 +376,21 @@ void CMyTreeView::AddItemByPidl(LPITEMIDLIST pidlComplete)
 no file system path. */
 void CMyTreeView::RemoveItemByPidl(LPITEMIDLIST pidlComplete)
 {
+	m_hLocateScope=NULL;
+	RemoveItemByPidlInternal(pidlComplete);
+
+	// A device is shown under the Desktop node too, so the folder is removed there as well
+	HTREEITEM hAlias=FindDeviceAlias(pidlComplete);
+	if (hAlias)
+	{
+		m_hLocateScope=hAlias;
+		RemoveItemByPidlInternal(pidlComplete);
+		m_hLocateScope=NULL;
+	}
+}
+
+void CMyTreeView::RemoveItemByPidlInternal(LPITEMIDLIST pidlComplete)
+{
 	HTREEITEM hItem=LocateExistingItem(pidlComplete);
 	if (hItem)
 		RemoveItem(hItem);
@@ -392,6 +422,30 @@ void CMyTreeView::RemoveItemByPidl(LPITEMIDLIST pidlComplete)
 whose children (for example a phone) appear and disappear without any directory monitor reporting it. Only items with no file system
 path are ever removed, so drives, and the expanded state of the other nodes, are left alone. */
 void CMyTreeView::SynchronizeItemByPidl(LPITEMIDLIST pidl)
+{
+	m_hLocateScope=NULL;
+	SynchronizeItemByPidlInternal(pidl);
+
+	// A device is shown under the Desktop node too, so its folders are made to match there as well
+	HTREEITEM hAlias=FindDeviceAlias(pidl);
+	if (hAlias)
+	{
+		m_hLocateScope=hAlias;
+		SynchronizeItemByPidlInternal(pidl);
+		m_hLocateScope=NULL;
+	}
+
+	// The devices that This PC lists are shown under the Desktop node as well
+	LPITEMIDLIST pidlDrives=NULL;
+	if (SUCCEEDED(SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidlDrives)))
+	{
+		if (ILIsEqual(pidlDrives,pidl))
+			SynchronizeDesktopDevices(TreeView_GetRoot(m_hTreeView));
+		CoTaskMemFree(pidlDrives);
+	}
+}
+
+void CMyTreeView::SynchronizeItemByPidlInternal(LPITEMIDLIST pidl)
 {
 	HTREEITEM hParent=LocateExistingItem(pidl);
 	if (!hParent)
@@ -447,7 +501,7 @@ void CMyTreeView::SynchronizeItemByPidl(LPITEMIDLIST pidl)
 
 		// Add the items that are not in the tree yet (items that are already there are left as they are)
 		for (auto itr=pidlCurrentList.begin(); itr!=pidlCurrentList.end(); itr++)
-			AddItemByPidl(*itr);
+			AddItemByPidlInternal(*itr);
 	}
 
 	for (auto itr=pidlCurrentList.begin(); itr!=pidlCurrentList.end(); itr++)
@@ -457,6 +511,21 @@ void CMyTreeView::SynchronizeItemByPidl(LPITEMIDLIST pidl)
 /* Renames a folder in the tree, if it is shown on it. This is the equivalent of DirectoryAlteredRenameFile() for an item with
 no file system path. */
 void CMyTreeView::RenameItemByPidl(LPITEMIDLIST pidlOld,LPITEMIDLIST pidlNew)
+{
+	m_hLocateScope=NULL;
+	RenameItemByPidlInternal(pidlOld,pidlNew);
+
+	// A device is shown under the Desktop node too, so the folder is renamed there as well
+	HTREEITEM hAlias=FindDeviceAlias(pidlOld);
+	if (hAlias)
+	{
+		m_hLocateScope=hAlias;
+		RenameItemByPidlInternal(pidlOld,pidlNew);
+		m_hLocateScope=NULL;
+	}
+}
+
+void CMyTreeView::RenameItemByPidlInternal(LPITEMIDLIST pidlOld,LPITEMIDLIST pidlNew)
 {
 	HTREEITEM hItem=LocateExistingItem(pidlOld);
 	if (!hItem)
@@ -492,6 +561,21 @@ void CMyTreeView::RenameItemByPidl(LPITEMIDLIST pidlOld,LPITEMIDLIST pidlNew)
 
 /* Refreshes a node of the tree, if it is shown on it. */
 void CMyTreeView::RefreshItemByPidl(LPITEMIDLIST pidl)
+{
+	m_hLocateScope=NULL;
+	RefreshItemByPidlInternal(pidl);
+
+	// A device is shown under the Desktop node too, so the folder is refreshed there as well
+	HTREEITEM hAlias=FindDeviceAlias(pidl);
+	if (hAlias)
+	{
+		m_hLocateScope=hAlias;
+		RefreshItemByPidlInternal(pidl);
+		m_hLocateScope=NULL;
+	}
+}
+
+void CMyTreeView::RefreshItemByPidlInternal(LPITEMIDLIST pidl)
 {
 	HTREEITEM hItem=LocateExistingItem(pidl);
 
@@ -541,6 +625,233 @@ void CMyTreeView::RefreshItemByPidl(LPITEMIDLIST pidl)
 	tvItem.cChildren=bHasFolder ? 1 : 0;
 	TreeView_SetItem(m_hTreeView,&tvItem);
 }
+
+/* A device (for example a phone) is a folder of This PC that has no file system path. This makes the nodes shown for the devices
+directly under the Desktop node (the aliases) match the devices that This PC lists now. An alias has the same pidl as the device under
+This PC, and is a second way to reach it. Returns the number of devices that This PC lists. */
+int CMyTreeView::SynchronizeDesktopDevices(HTREEITEM hDesktop)
+{
+	if (!hDesktop)
+		return 0;
+
+	LPITEMIDLIST pidlDrives=NULL;
+	if (FAILED(SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidlDrives)))
+		return 0;
+
+	bool bEnumerated=false;
+	std::list<LPITEMIDLIST> pidlDeviceList;
+	IShellFolder *pShellFolder=NULL;
+	if (SUCCEEDED(SHBindToObject(NULL,pidlDrives,NULL,IID_PPV_ARGS(&pShellFolder))))
+	{
+		IEnumIDList *pEnumIDList=NULL;
+		if (SUCCEEDED(pShellFolder->EnumObjects(NULL,SHCONTF_FOLDERS|SHCONTF_INCLUDEHIDDEN,&pEnumIDList)) && pEnumIDList)
+		{
+			bEnumerated=true;
+			LPITEMIDLIST pidlChild=NULL;
+			while (pEnumIDList->Next(1,&pidlChild,NULL)==S_OK)
+			{
+				LPITEMIDLIST pidlComplete=ILCombine(pidlDrives,pidlChild);
+				TCHAR szPath[MAX_PATH];
+				if (pidlComplete && !SHGetPathFromIDList(pidlComplete,szPath))
+					pidlDeviceList.push_back(pidlComplete);
+				else
+					CoTaskMemFree(pidlComplete);
+				CoTaskMemFree(pidlChild);
+			}
+			pEnumIDList->Release();
+		}
+		pShellFolder->Release();
+	}
+	CoTaskMemFree(pidlDrives);
+
+	int nDevices=(int)pidlDeviceList.size();
+
+	if (bEnumerated)
+	{
+		bool bChanged=false;
+
+		// Remove the aliases of the devices that This PC no longer lists
+		HTREEITEM hChild=TreeView_GetChild(m_hTreeView,hDesktop);
+		while (hChild)
+		{
+			HTREEITEM hNext=TreeView_GetNextSibling(m_hTreeView,hChild);	// The item may be removed below
+			if (IsDeviceAliasItem(hChild))
+			{
+				TVITEMEX tvItem;
+				tvItem.mask=TVIF_PARAM|TVIF_HANDLE;
+				tvItem.hItem=hChild;
+				if (TreeView_GetItem(m_hTreeView,&tvItem))
+				{
+					LPCITEMIDLIST pidlItem=m_pItemInfo[(int)tvItem.lParam].pidl;
+					bool bPresent=false;
+					for (auto itr=pidlDeviceList.begin(); itr!=pidlDeviceList.end() && !bPresent; itr++)
+						bPresent=(ILIsEqual(*itr,pidlItem)!=FALSE);
+					if (!bPresent)
+					{
+						RemoveItem(hChild);
+						bChanged=true;
+					}
+				}
+			}
+			hChild=hNext;
+		}
+
+		// Add the aliases of the devices that are not shown under the Desktop node yet
+		for (auto itr=pidlDeviceList.begin(); itr!=pidlDeviceList.end(); itr++)
+		{
+			bool bShown=false;
+			hChild=TreeView_GetChild(m_hTreeView,hDesktop);
+			while (hChild && !bShown)
+			{
+				if (IsDeviceAliasItem(hChild))
+				{
+					TVITEMEX tvItem;
+					tvItem.mask=TVIF_PARAM|TVIF_HANDLE;
+					tvItem.hItem=hChild;
+					if (TreeView_GetItem(m_hTreeView,&tvItem))
+						bShown=(ILIsEqual(m_pItemInfo[(int)tvItem.lParam].pidl,*itr)!=FALSE);
+				}
+				hChild=TreeView_GetNextSibling(m_hTreeView,hChild);
+			}
+			if (bShown)
+				continue;
+
+			TCHAR szDisplayName[MAX_PATH];
+			if (!GetDisplayName(*itr,szDisplayName,SHGDN_NORMAL))
+				continue;
+
+			int iItemId=GenerateUniqueItemId();
+			if (iItemId==-1)
+				continue;
+			m_pItemInfo[iItemId].pidl=ILClone(*itr);
+			m_pItemInfo[iItemId].pridl=ILClone(ILFindLastID(*itr));
+
+			TVITEMEX tvItem;
+			tvItem.mask=TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM|TVIF_CHILDREN;
+			tvItem.pszText=szDisplayName;
+			tvItem.iImage=I_IMAGECALLBACK;
+			tvItem.iSelectedImage=I_IMAGECALLBACK;
+			tvItem.cChildren=1;	// A device may not report whether it has folders, and the plus sign is removed if it has none
+			tvItem.lParam=(LPARAM)iItemId;
+
+			TVINSERTSTRUCT tvis;
+			tvis.hParent=hDesktop;
+			tvis.hInsertAfter=TVI_LAST;
+			tvis.itemex=tvItem;
+			if (TreeView_InsertItem(m_hTreeView,&tvis))
+				bChanged=true;
+			else
+			{
+				CoTaskMemFree(m_pItemInfo[iItemId].pidl);
+				CoTaskMemFree(m_pItemInfo[iItemId].pridl);
+				m_uItemMap[iItemId]=0;
+			}
+		}
+
+		if (bChanged)
+			SortChildren(hDesktop);
+	}
+
+	for (auto itr=pidlDeviceList.begin(); itr!=pidlDeviceList.end(); itr++)
+		CoTaskMemFree(*itr);
+
+	return nDevices;
+}
+
+/* Returns true if the item is the alias, shown directly under the Desktop node, of a device that This PC lists. No item that the
+shell itself lists under the Desktop has a pidl that is inside This PC. */
+bool CMyTreeView::IsDeviceAliasItem(HTREEITEM hItem)
+{
+	HTREEITEM hRoot=TreeView_GetRoot(m_hTreeView);
+	if (!hItem || !hRoot || TreeView_GetParent(m_hTreeView,hItem)!=hRoot)
+		return false;
+
+	TVITEMEX tvItem;
+	tvItem.mask=TVIF_PARAM|TVIF_HANDLE;
+	tvItem.hItem=hItem;
+	if (!TreeView_GetItem(m_hTreeView,&tvItem))
+		return false;
+
+	LPCITEMIDLIST pidlItem=m_pItemInfo[(int)tvItem.lParam].pidl;
+	LPITEMIDLIST pidlDrives=NULL;
+	bool bAlias=false;
+	if (pidlItem && SUCCEEDED(SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidlDrives)))
+	{
+		bAlias=(ILIsParent(pidlDrives,pidlItem,FALSE) && !ILIsEqual(pidlDrives,pidlItem));
+		CoTaskMemFree(pidlDrives);
+	}
+	return bAlias;
+}
+
+/* Returns the alias, shown directly under the Desktop node, of the device that contains the folder (or is the folder). Returns NULL if
+the folder is not in a device that is shown there. */
+HTREEITEM CMyTreeView::FindDeviceAlias(LPITEMIDLIST pidl)
+{
+	HTREEITEM hRoot=TreeView_GetRoot(m_hTreeView);
+	HTREEITEM hChild=(hRoot ? TreeView_GetChild(m_hTreeView,hRoot) : NULL);
+	while (hChild)
+	{
+		if (IsDeviceAliasItem(hChild))
+		{
+			TVITEMEX tvItem;
+			tvItem.mask=TVIF_PARAM|TVIF_HANDLE;
+			tvItem.hItem=hChild;
+			if (TreeView_GetItem(m_hTreeView,&tvItem))
+			{
+				LPCITEMIDLIST pidlAlias=m_pItemInfo[(int)tvItem.lParam].pidl;
+				if (ILIsEqual(pidlAlias,pidl) || ILIsParent(pidlAlias,pidl,FALSE))
+					return hChild;
+			}
+		}
+		hChild=TreeView_GetNextSibling(m_hTreeView,hChild);
+	}
+	return NULL;
+}
+
+/* Returns the alias (shown directly under the Desktop node) of a device if the selected item is that alias or is inside it, else NULL. */
+HTREEITEM CMyTreeView::FindSelectedDeviceAlias()
+{
+	HTREEITEM hRoot=TreeView_GetRoot(m_hTreeView);
+	HTREEITEM hItem=TreeView_GetSelection(m_hTreeView);
+	while (hItem && hRoot)
+	{
+		HTREEITEM hParent=TreeView_GetParent(m_hTreeView,hItem);
+		if (hParent==hRoot)
+			return IsDeviceAliasItem(hItem) ? hItem : NULL;
+		hItem=hParent;
+	}
+	return NULL;
+}
+
+bool CMyTreeView::IsSelectionInDeviceAlias()
+{
+	return (FindSelectedDeviceAlias()!=NULL);
+}
+
+/* Locates the node for a folder. If the user is working under the alias of a device, and the folder is in that device, the node under
+the alias is found, so that the tree stays where the user is. Otherwise this is the same as LocateItem(). */
+HTREEITEM CMyTreeView::LocateItemForSelection(LPITEMIDLIST pidlDirectory,BOOL bOnlyLocateVisibleItem)
+{
+	HTREEITEM hAlias=FindSelectedDeviceAlias();
+	if (hAlias)
+	{
+		TVITEMEX tvItem;
+		tvItem.mask=TVIF_PARAM|TVIF_HANDLE;
+		tvItem.hItem=hAlias;
+		if (TreeView_GetItem(m_hTreeView,&tvItem))
+		{
+			LPCITEMIDLIST pidlAlias=m_pItemInfo[(int)tvItem.lParam].pidl;
+			if (ILIsEqual(pidlAlias,pidlDirectory) || ILIsParent(pidlAlias,pidlDirectory,FALSE))
+			{
+				HTREEITEM hItem=LocateItemInSubtree(hAlias,pidlDirectory,bOnlyLocateVisibleItem);
+				if (hItem)
+					return hItem;
+			}
+		}
+	}
+	return LocateItem(pidlDirectory,bOnlyLocateVisibleItem);
+}
+
 /* Renames an item in the treeview. This essentially involves changing the items display text, and updating it's pidl. 
 Note that the children of this item MUST ALL BE UPDATED as well, since their pidl's will also change. */
 void CMyTreeView::RenameItem(HTREEITEM hItem,TCHAR *szFullFileName)

@@ -47,6 +47,10 @@ public:
 	void					RenameItemByPidl(LPITEMIDLIST pidlOld,LPITEMIDLIST pidlNew);
 	void					RefreshItemByPidl(LPITEMIDLIST pidl);
 	void					SynchronizeItemByPidl(LPITEMIDLIST pidl);
+
+	/* A device is shown under This PC and under the Desktop node. These make the tree follow the one that the user is working in. */
+	bool					IsSelectionInDeviceAlias();
+	HTREEITEM			LocateItemForSelection(LPITEMIDLIST pidlDirectory,BOOL bOnlyLocateVisibleItem);
 	void					SelectItemRelativePos(const int iPosition);
 	void					ToggleNode(HTREEITEM hItem);
 
@@ -115,6 +119,20 @@ private:
 	HTREEITEM	LocateExistingItem(LPITEMIDLIST pidlDirectory);
 	void			MonitorAllDrives();
 
+	/* A device (for example a phone) is a folder of This PC that has no file system path. It is shown directly under the Desktop node
+	as well. That entry (an alias) has the same pidl as the device under This PC, and is a second way to reach it. The locating
+	functions only ever find the nodes under This PC, unless they are told to look inside a given alias. */
+	int				SynchronizeDesktopDevices(HTREEITEM hDesktop);
+	bool			IsDeviceAliasItem(HTREEITEM hItem);
+	HTREEITEM	FindSelectedDeviceAlias();
+	HTREEITEM	FindDeviceAlias(LPITEMIDLIST pidl);
+	HTREEITEM	LocateItemInSubtree(HTREEITEM hSubtreeRoot,LPITEMIDLIST pidlDirectory,BOOL bOnlyLocateVisibleItem);
+	void			AddItemByPidlInternal(LPITEMIDLIST pidlComplete);
+	void			RemoveItemByPidlInternal(LPITEMIDLIST pidlComplete);
+	void			RenameItemByPidlInternal(LPITEMIDLIST pidlOld,LPITEMIDLIST pidlNew);
+	void			RefreshItemByPidlInternal(LPITEMIDLIST pidl);
+	void			SynchronizeItemByPidlInternal(LPITEMIDLIST pidl);
+
 	// Inline private functions
 	inline void RemoveItem(HTREEITEM hItem);
 
@@ -178,6 +196,7 @@ private:
 	CRITICAL_SECTION m_cs;
 	TCHAR	m_szAlteredOldFileName[MAX_PATH];
 	LPITEMIDLIST m_oldPidl;
+	HTREEITEM m_hLocateScope;	// When not NULL, LocateExistingItem() only looks inside this node (an alias of a device)
 	std::list<DriveEvent_t>	m_pDriveList;		
 };
 

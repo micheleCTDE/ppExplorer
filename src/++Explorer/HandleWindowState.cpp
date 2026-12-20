@@ -75,6 +75,14 @@ void Explorerplusplus::HandleAddressBarTitle(void)
 		GetDisplayName(pidl,strAddressBarTitle,SHGDN_INFOLDER);
 	else
 		strAddressBarTitle=strParsingPath;
+
+	/* A device that is reached through its entry under the Desktop node is not shown as being inside This PC. */
+	if (bInsideDevice && m_pMyTreeView->IsSelectionInDeviceAlias())
+	{
+		size_t uSeparator=strAddressBarTitle.find(_T('\\'));
+		if (uSeparator!=std::wstring::npos)
+			strAddressBarTitle.erase(0,uSeparator+1);
+	}
 	CoTaskMemFree(pidl);
 
 	/* Do not overwrite text the user is typing (for example, when the folder is refreshed). */

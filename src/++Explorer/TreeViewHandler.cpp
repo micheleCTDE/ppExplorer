@@ -816,7 +816,19 @@ void Explorerplusplus::HandleTreeViewSelection(void)
 	// Do not automatically sync the treeview with network or UNC paths, unless the user has chosen to do so
 	if (!bNetworkPath || m_bSynchronizeTreeviewUNCPath)
 	{
-		HTREEITEM hItem=m_pMyTreeView->LocateItem(pidlDirectory,FALSE);
+		HTREEITEM hItem=NULL;
+		HTREEITEM hSelection=TreeView_GetSelection(m_hTreeView);
+		if (hSelection)
+		{
+			/* A device is shown twice in the tree (under This PC, and directly under the Desktop node). If the selected item is already
+			this folder, it stays selected, so that the selection does not jump from one of them to the other. */
+			LPITEMIDLIST pidlSelection=m_pMyTreeView->BuildPath(hSelection);
+			if (CompareIdls(pidlSelection,pidlDirectory))
+				hItem=hSelection;
+			CoTaskMemFree(pidlSelection);
+		}
+		if (!hItem)
+			hItem=m_pMyTreeView->LocateItemForSelection(pidlDirectory,FALSE);
 		if (hItem)
 		{
 			// The only case to handle is when the treeview selection is changed by browsing using the listview
