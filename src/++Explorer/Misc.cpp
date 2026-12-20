@@ -66,8 +66,98 @@ void Explorerplusplus::AdjustFolderPanePosition(void)
 	}
 }
 
+/* Returns true if the folder, a direct child of This PC, is currently listed in it by the shell. */
+static bool IsListedInThisPC(LPCITEMIDLIST pidlDrives,LPCITEMIDLIST pidlFolder)
+{
+	bool bListed=false;
+	IShellFolder *pShellFolder=NULL;
+
+	if (SUCCEEDED(SHBindToObject(NULL,pidlDrives,NULL,IID_PPV_ARGS(&pShellFolder))))
+	{
+		IEnumIDList *pEnumIDList=NULL;
+
+		if (SUCCEEDED(pShellFolder->EnumObjects(NULL,SHCONTF_FOLDERS|SHCONTF_INCLUDEHIDDEN,&pEnumIDList)) && pEnumIDList)
+		{
+			LPITEMIDLIST pidlChild=NULL;
+
+			while (!bListed && pEnumIDList->Next(1,&pidlChild,NULL)==S_OK)
+			{
+				LPITEMIDLIST pidlComplete=ILCombine(pidlDrives,pidlChild);
+				bListed=(ILIsEqual(pidlComplete,pidlFolder)!=FALSE);
+				CoTaskMemFree(pidlComplete);
+				CoTaskMemFree(pidlChild);
+			}
+
+			pEnumIDList->Release();
+		}
+
+		pShellFolder->Release();
+	}
+
+	return bListed;
+}
+
+/* Called a moment after a phone has been plugged in or out. The phone is shown or hidden in the treeview, and any tab that was
+inside the phone goes to This PC. */
+void Explorerplusplus::OnPortableDeviceChanged(void)
+{
+	LPITEMIDLIST pidlDrives=NULL;
+	if (FAILED(SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidlDrives)))
+		return;
+
+	int nTabs=TabCtrl_GetItemCount(m_hTabCtrl);
+	for (int i=0; i<nTabs; i++)
+	{
+		TCITEM tcItem;
+		tcItem.mask=TCIF_PARAM;
+		TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
+		int iTabId=(int)tcItem.lParam;
+
+		LPITEMIDLIST pidlCurrent=m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
+		TCHAR szPath[MAX_PATH];
+
+		// A folder on disk has a path. The folders inside a device (below This PC) do not
+		if (ILIsParent(pidlDrives,pidlCurrent,FALSE) && !SHGetPathFromIDList(pidlCurrent,szPath))
+		{
+			// The device itself is the direct child of This PC that contains the folder
+			LPITEMIDLIST pidlDevice=ILClone(pidlCurrent);
+			while (!ILIsParent(pidlDrives,pidlDevice,TRUE))
+			{
+				if (!ILRemoveLastID(pidlDevice))
+					break;
+			}
+
+			if (!IsListedInThisPC(pidlDrives,pidlDevice))
+			{
+				HRESULT hr=m_pShellBrowser[iTabId]->BrowseFolder(pidlDrives,SBSP_SAMEBROWSER|SBSP_ABSOLUTE);
+				if (SUCCEEDED(hr))
+					OnDirChanged(iTabId);
+			}
+
+			CoTaskMemFree(pidlDevice);
+		}
+
+		CoTaskMemFree(pidlCurrent);
+	}
+
+	m_pMyTreeView->SynchronizeItemByPidl(pidlDrives);
+	CoTaskMemFree(pidlDrives);
+}
+
 HRESULT Explorerplusplus::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 {
+	// A phone has been plugged in or out. It is not a volume, so it is handled separately, once the shell has caught up
+	if ((wParam==DBT_DEVICEARRIVAL || wParam==DBT_DEVICEREMOVECOMPLETE) && lParam)
+	{
+		DEV_BROADCAST_HDR *dbhPortable=(DEV_BROADCAST_HDR*)lParam;
+		if (dbhPortable->dbch_devicetype==DBT_DEVTYP_DEVICEINTERFACE &&
+			IsEqualGUID(((DEV_BROADCAST_DEVICEINTERFACE*)dbhPortable)->dbcc_classguid,PORTABLE_DEVICE_INTERFACE_GUID))
+		{
+			SetTimer(m_hContainer,PORTABLE_DEVICE_TIMER_ID,PORTABLE_DEVICE_TIMER_ELAPSE,NULL);
+			return TRUE;
+		}
+	}
+
 	// Forward this notification out to all tabs
 	int nTabs=TabCtrl_GetItemCount(m_hTabCtrl);
 	for (int i=0; i<nTabs; i++)

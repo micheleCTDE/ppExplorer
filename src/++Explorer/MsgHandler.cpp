@@ -81,6 +81,14 @@ void Explorerplusplus::OnWindowCreate(void)
 	// Register for any shell changes. This should be done after the tabs have been created
 	SHChangeNotifyRegister(m_hContainer,SHCNRF_ShellLevel,SHCNE_ASSOCCHANGED,WM_USER_ASSOCCHANGED,1,&shcne);
 
+	// A phone is not a volume, so it is reported through the portable device interface class instead
+	DEV_BROADCAST_DEVICEINTERFACE dbdi;
+	ZeroMemory(&dbdi,sizeof(dbdi));
+	dbdi.dbcc_size=sizeof(dbdi);
+	dbdi.dbcc_devicetype=DBT_DEVTYP_DEVICEINTERFACE;
+	dbdi.dbcc_classguid=PORTABLE_DEVICE_INTERFACE_GUID;
+	m_hPortableDevNotify=RegisterDeviceNotification(m_hContainer,&dbdi,DEVICE_NOTIFY_WINDOW_HANDLE);
+
 	InitializeMenus();
 	// Initialize bookmarks
 	InitializeBookmarkToolbarMap();
@@ -431,6 +439,12 @@ int Explorerplusplus::OnDestroy(void)
 			remains there after we exit. */
 			OleFlushClipboard();
 		}
+	}
+
+	if (m_hPortableDevNotify)
+	{
+		UnregisterDeviceNotification(m_hPortableDevNotify);
+		m_hPortableDevNotify=NULL;
 	}
 
 	QueueUserAPC(QuitIconAPC,m_hIconThread,NULL);

@@ -388,6 +388,72 @@ void CMyTreeView::RemoveItemByPidl(LPITEMIDLIST pidlComplete)
 	}
 }
 
+/* Makes the folders shown under a node of the tree match the folders that the shell has in it now. This is for a node such as This PC,
+whose children (for example a phone) appear and disappear without any directory monitor reporting it. Only items with no file system
+path are ever removed, so drives, and the expanded state of the other nodes, are left alone. */
+void CMyTreeView::SynchronizeItemByPidl(LPITEMIDLIST pidl)
+{
+	HTREEITEM hParent=LocateExistingItem(pidl);
+	if (!hParent)
+		return;
+
+	IShellFolder *pShellFolder=NULL;
+	if (FAILED(SHBindToObject(NULL,pidl,NULL,IID_PPV_ARGS(&pShellFolder))))
+		return;
+
+	bool bEnumerated=false;
+	std::list<LPITEMIDLIST> pidlCurrentList;
+	IEnumIDList *pEnumIDList=NULL;
+	if (SUCCEEDED(pShellFolder->EnumObjects(NULL,SHCONTF_FOLDERS|SHCONTF_INCLUDEHIDDEN,&pEnumIDList)) && pEnumIDList)
+	{
+		bEnumerated=true;
+		LPITEMIDLIST pidlChild=NULL;
+		while (pEnumIDList->Next(1,&pidlChild,NULL)==S_OK)
+		{
+			pidlCurrentList.push_back(ILCombine(pidl,pidlChild));
+			CoTaskMemFree(pidlChild);
+		}
+		pEnumIDList->Release();
+	}
+	pShellFolder->Release();
+
+	if (bEnumerated)
+	{
+		// Remove the items that are no longer in the folder
+		HTREEITEM hChild=TreeView_GetChild(m_hTreeView,hParent);
+		while (hChild)
+		{
+			HTREEITEM hNext=TreeView_GetNextSibling(m_hTreeView,hChild);	// The item may be removed below
+
+			TVITEMEX tvItem;
+			tvItem.mask=TVIF_PARAM|TVIF_HANDLE;
+			tvItem.hItem=hChild;
+			if (TreeView_GetItem(m_hTreeView,&tvItem))
+			{
+				LPCITEMIDLIST pidlItem=m_pItemInfo[(int)tvItem.lParam].pidl;
+				TCHAR szPath[MAX_PATH];
+				if (!SHGetPathFromIDList(pidlItem,szPath))
+				{
+					bool bPresent=false;
+					for (auto itr=pidlCurrentList.begin(); itr!=pidlCurrentList.end() && !bPresent; itr++)
+						bPresent=(ILIsEqual(*itr,pidlItem)!=FALSE);
+					if (!bPresent)
+						RemoveItem(hChild);
+				}
+			}
+
+			hChild=hNext;
+		}
+
+		// Add the items that are not in the tree yet (items that are already there are left as they are)
+		for (auto itr=pidlCurrentList.begin(); itr!=pidlCurrentList.end(); itr++)
+			AddItemByPidl(*itr);
+	}
+
+	for (auto itr=pidlCurrentList.begin(); itr!=pidlCurrentList.end(); itr++)
+		CoTaskMemFree(*itr);
+}
+
 /* Renames a folder in the tree, if it is shown on it. This is the equivalent of DirectoryAlteredRenameFile() for an item with
 no file system path. */
 void CMyTreeView::RenameItemByPidl(LPITEMIDLIST pidlOld,LPITEMIDLIST pidlNew)

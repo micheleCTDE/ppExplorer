@@ -46,6 +46,7 @@ public:
 	void					RemoveItemByPidl(LPITEMIDLIST pidlComplete);
 	void					RenameItemByPidl(LPITEMIDLIST pidlOld,LPITEMIDLIST pidlNew);
 	void					RefreshItemByPidl(LPITEMIDLIST pidl);
+	void					SynchronizeItemByPidl(LPITEMIDLIST pidl);
 	void					SelectItemRelativePos(const int iPosition);
 	void					ToggleNode(HTREEITEM hItem);
 

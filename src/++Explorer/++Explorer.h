@@ -227,6 +227,7 @@ private:
 	void					OnChangeCBChain(WPARAM wParam,LPARAM lParam);
 	void					OnSetFocus();
 	HRESULT				OnDeviceChange(WPARAM wParam,LPARAM lParam);
+	void					OnPortableDeviceChanged();
 	void					HandleDirectoryMonitoring(int iTabId);
 	void					OnTbnDropDown(LPARAM lParam);
 	void					OnTabMClick(WPARAM wParam,LPARAM lParam);
@@ -519,6 +520,7 @@ private:
 	//       Internal state
 	int m_iRefCount;
 	HWND m_hContainer;
+	HDEVNOTIFY m_hPortableDevNotify;		// Notifications for portable devices (phones)
 	HWND m_hStatusBar;
 	HWND m_hMainRebar;
 	HWND m_hTabCtrl;

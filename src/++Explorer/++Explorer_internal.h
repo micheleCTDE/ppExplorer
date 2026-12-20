@@ -23,6 +23,14 @@
 #define WM_USER_ISADDRESSBARKEY		(WM_APP+56)
 #define WM_USER_ISTABWHEEL			(WM_APP+57)
 
+/* A phone (or any other portable device) that is plugged in or out is not a volume, and the shell only shows or hides it a moment
+after the notification arrives. The change is applied when this timer elapses. */
+#define PORTABLE_DEVICE_TIMER_ID		1
+#define PORTABLE_DEVICE_TIMER_ELAPSE	1500
+
+/* Interface class of portable devices (GUID_DEVINTERFACE_WPD). */
+const GUID PORTABLE_DEVICE_INTERFACE_GUID={0x6AC27878,0xA6FA,0x4155,{0xBA,0x85,0xF9,0x8F,0x49,0x1D,0x4F,0x33}};
+
 /* The number of toolbars that appear in the main rebar. */
 #define NUM_MAIN_TOOLBARS	5
 

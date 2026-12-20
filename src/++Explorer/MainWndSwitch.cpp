@@ -178,6 +178,15 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 			OnDeviceChange(wParam,lParam);
 		break;
 
+		case WM_TIMER:
+			if (wParam==PORTABLE_DEVICE_TIMER_ID)
+			{
+				KillTimer(hwnd,PORTABLE_DEVICE_TIMER_ID);
+				OnPortableDeviceChanged();
+				return 0;
+			}
+		break;
+
 		case WM_USER_UPDATEWINDOWS:
 			UpdateWindowStates();
 		break;
