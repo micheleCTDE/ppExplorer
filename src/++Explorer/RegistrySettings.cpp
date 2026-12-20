@@ -25,6 +25,15 @@
 
 extern DWORD g_Language;
 
+bool IsListedInThisPC(LPCITEMIDLIST pidlDrives,LPCITEMIDLIST pidlFolder);
+
+/* Returns true if the folder is inside a device (a phone) shown below This PC. Such folders have no file system path. */
+static bool IsInsideDevice(LPCITEMIDLIST pidlDrives,LPCITEMIDLIST pidlFolder)
+{
+	TCHAR szPath[MAX_PATH];
+	return (ILIsParent(pidlDrives,pidlFolder,FALSE) && !SHGetPathFromIDList(pidlFolder,szPath));
+}
+
 bool Explorerplusplus::LoadWindowPosition(WINDOWPLACEMENT *pwndpl)
 {
 	HKEY hSettingsKey;
@@ -218,6 +227,8 @@ void Explorerplusplus::SaveTabSettings()
 	if (RegCreateKeyEx(HKEY_CURRENT_USER,REG_TABS_KEY,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hKey,&Disposition)==ERROR_SUCCESS)
 	{
 		int iNumTabs=TabCtrl_GetItemCount(m_hTabCtrl);
+		int iSelectedTab=TabCtrl_GetCurSel(m_hTabCtrl);
+		bool bSelectionInDeviceAlias=(m_pMyTreeView!=NULL && m_pMyTreeView->IsSelectionInDeviceAlias());
 		TCITEM tcItem;
 		tcItem.mask=TCIF_PARAM;
 		for (int i=0; i<iNumTabs; i++)
@@ -231,6 +242,9 @@ void Explorerplusplus::SaveTabSettings()
 				LPITEMIDLIST pidlDirectory=m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
 				RegSetValueEx(hTabKey,_T("Directory"),0,REG_BINARY,(LPBYTE)pidlDirectory,ILGetSize(pidlDirectory));
 				CoTaskMemFree((LPVOID)pidlDirectory);
+
+				// Only the selected tab is known to be shown through the Desktop; the others are reopened under This PC
+				NRegistrySettings::SaveBool(hTabKey,_T("ViaDesktopDevice"),(i==iSelectedTab && bSelectionInDeviceAlias));
 
 				NRegistrySettings::SaveDword(hTabKey,_T("ThumbnailSize"),m_pShellBrowser[(int)tcItem.lParam]->m_ThumbnailSize);
 				NRegistrySettings::SaveDword(hTabKey,_T("ViewMode"),m_pShellBrowser[(int)tcItem.lParam]->m_ViewMode);
@@ -292,20 +306,43 @@ int Explorerplusplus::LoadTabSettings()
 				Settings.MyComputerColumnList=m_MyComputerColumnList;
 				Settings.PrintersColumnList=m_PrintersColumnList;
 				Settings.OthersColumnList=m_OthersColumnList;
-				if (CreateNewTab(pidlDirectory,&Settings,TRUE,NULL)==S_OK)
+				bool bViaDesktopDevice=NRegistrySettings::ReadBool(hTabKey,_T("ViaDesktopDevice"));
+
+				/* A folder inside a phone that is no longer connected is not touched at all (the shell would show a warning).
+				The tab opens at Desktop if the folder was reached through the Desktop, otherwise at This PC. */
+				LPITEMIDLIST pidlDrives=NULL;
+				SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidlDrives);
+				bool bDeviceMissing=false;
+				if (pidlDrives && IsInsideDevice(pidlDrives,pidlDirectory))
+				{
+					LPITEMIDLIST pidlDevice=ILClone(pidlDirectory);
+					while (!ILIsParent(pidlDrives,pidlDevice,TRUE))
+					{
+						if (!ILRemoveLastID(pidlDevice))
+							break;
+					}
+					bDeviceMissing=!IsListedInThisPC(pidlDrives,pidlDevice);
+					CoTaskMemFree(pidlDevice);
+				}
+
+				bool bCreated=false;
+				if (!bDeviceMissing)
+					bCreated=(CreateNewTab(pidlDirectory,&Settings,TRUE,NULL)==S_OK);
+
+				if (bCreated)
 					nTabsCreated++;
 				else
 				{
-					/* The folder cannot be opened (for example, its phone is not connected), so the tab opens at This PC
-					rather than silently disappearing. */
-					LPITEMIDLIST pidlDrives=NULL;
-					if (SUCCEEDED(SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidlDrives)))
+					LPITEMIDLIST pidlFallback=NULL;
+					if (SUCCEEDED(SHGetFolderLocation(NULL,(bDeviceMissing && bViaDesktopDevice)?CSIDL_DESKTOP:CSIDL_DRIVES,NULL,0,&pidlFallback)))
 					{
-						if (CreateNewTab(pidlDrives,&Settings,TRUE,NULL)==S_OK)
+						if (CreateNewTab(pidlFallback,&Settings,TRUE,NULL)==S_OK)
 							nTabsCreated++;
-						CoTaskMemFree(pidlDrives);
+						CoTaskMemFree(pidlFallback);
 					}
 				}
+				if (pidlDrives)
+					CoTaskMemFree(pidlDrives);
 				CoTaskMemFree((LPVOID)pidlDirectory);
 			}
 			RegCloseKey(hTabKey);

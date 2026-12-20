@@ -67,7 +67,7 @@ void Explorerplusplus::AdjustFolderPanePosition(void)
 }
 
 /* Returns true if the folder, a direct child of This PC, is currently listed in it by the shell. */
-static bool IsListedInThisPC(LPCITEMIDLIST pidlDrives,LPCITEMIDLIST pidlFolder)
+bool IsListedInThisPC(LPCITEMIDLIST pidlDrives,LPCITEMIDLIST pidlFolder)
 {
 	bool bListed=false;
 	IShellFolder *pShellFolder=NULL;
