@@ -702,12 +702,19 @@ HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType
 	LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 	std::list<LPITEMIDLIST> ItemList;
 	std::list<std::wstring> FilenameList;
+	bool bAllHaveFileSystemPath=true;
 	while ((iItem=ListView_GetNextItem(m_hActiveListView,iItem,LVNI_SELECTED))!=-1)
 	{
 		ItemList.push_back(m_pActiveShellBrowser->QueryItemRelativeIdl(iItem));
-		TCHAR szFullFilename[MAX_PATH];
-		m_pActiveShellBrowser->QueryFullItemName(iItem,szFullFilename);
-		FilenameList.push_back(szFullFilename);
+
+		if (m_pActiveShellBrowser->HasFileSystemPath(iItem))
+		{
+			TCHAR szFullFilename[MAX_PATH];
+			m_pActiveShellBrowser->QueryFullItemName(iItem,szFullFilename);
+			FilenameList.push_back(szFullFilename);
+		}
+		else
+			bAllHaveFileSystemPath=false;
 	}
 
 	IDragSourceHelper	*pDragSourceHelper;
@@ -717,12 +724,20 @@ HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType
 		IDropSource *pDropSource=new CDropSource(DragType);
 		FORMATETC ftc[2];
 		STGMEDIUM stg[2];
-		// We'll export two formats: CF_HDROP and CFSTR_SHELLIDLIST
-		BuildHDropList(&ftc[0],&stg[0],FilenameList);
-		BuildShellIDList(&ftc[1],&stg[1],pidlDirectory,ItemList);
+		int nFormats=0;
+		/* CF_HDROP is only offered when every item has a file system path. Items inside a device (such as a phone) have none, and
+		a drop target prefers CF_HDROP, so offering it with made-up paths would make the drop fail. Those items are only offered
+		as CFSTR_SHELLIDLIST, which the drop target transfers through the shell. */
+		if (bAllHaveFileSystemPath)
+		{
+			BuildHDropList(&ftc[nFormats],&stg[nFormats],FilenameList);
+			nFormats++;
+		}
+		BuildShellIDList(&ftc[nFormats],&stg[nFormats],pidlDirectory,ItemList);
+		nFormats++;
 		IDataObject *pDataObject=NULL;
 		IDataObjectAsyncCapability *pDataObjectAsyncCapability=NULL;
-		hr=CreateDataObject(ftc,stg,&pDataObject,2);
+		hr=CreateDataObject(ftc,stg,&pDataObject,nFormats);
 		pDataObject->QueryInterface(IID_IDataObjectAsyncCapability,(void **)&pDataObjectAsyncCapability);
 		/* Docs mention setting the argument to VARIANT_TRUE/VARIANT_FALSE.
 		But the argument is a BOOL, so we'll go with regular TRUE/FALSE. */
@@ -734,12 +749,43 @@ HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType
 		m_bDragging=TRUE;
 		// Need to remember which tab started the drag (as it may be different from the tab in which the drag finishes)
 		int iDragStartObjectIndex=m_iCurrTabId;
+
+		/* The folders are found before the drag, since the shell cannot be asked about them once they have been moved. */
+		std::list<LPITEMIDLIST> DragFolderList;
+
+		if (!bAllHaveFileSystemPath)
+		{
+			for each (auto pidlRelative in ItemList)
+			{
+				LPITEMIDLIST pidlItem=ILCombine(pidlDirectory,pidlRelative);
+				SFGAOF attributes=SFGAO_FOLDER|SFGAO_STREAM;
+
+				if (pidlItem && SUCCEEDED(GetItemAttributes(pidlItem,&attributes)) && (attributes & SFGAO_FOLDER) && !(attributes & SFGAO_STREAM))
+					DragFolderList.push_back(pidlItem);
+				else
+					CoTaskMemFree(pidlItem);
+			}
+		}
+
 		DWORD dwEffect;
 		hr=DoDragDrop(pDataObject,pDropSource,DROPEFFECT_COPY|DROPEFFECT_MOVE|DROPEFFECT_LINK,&dwEffect);
 		m_bDragging=FALSE;
 		/* The object that starts any drag may NOT be the	object that stops it (i.e. when a file is dragged	between tabs). 
 		Therefore, need to tell the object that STARTED dragging that dragging has stopped. */
 		m_pShellBrowser[iDragStartObjectIndex]->DragStopped();
+
+		/* A device does not report that items were moved out of it, so the list and the tree are updated here. */
+		if (!bAllHaveFileSystemPath && (dwEffect & DROPEFFECT_MOVE) && SUCCEEDED(hr))
+		{
+			for each (auto pidlFolder in DragFolderList)
+				m_pMyTreeView->RemoveItemByPidl(pidlFolder);
+
+			m_pMyTreeView->RefreshItemByPidl(pidlDirectory);
+			PostMessage(m_hContainer,WM_USER_REFRESHTAB,iDragStartObjectIndex,0);
+		}
+
+		for each (auto pidlFolder in DragFolderList)
+			CoTaskMemFree(pidlFolder);
 
 		BOOL bInAsyncOp;
 		hr=pDataObjectAsyncCapability->InOperation(&bInAsyncOp);

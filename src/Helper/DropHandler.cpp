@@ -246,7 +246,8 @@ void CDropHandler::HandleLeftClickDrop(IDataObject *pDataObject,POINTL *pptl)
 	}
 	else if (CheckDropFormatSupported(pDataObject,&m_ftcShellIDList))
 	{
-		hrCopy=CopyShellIDListData(pDataObject,PastedFileList);
+		/* A preferred drop effect (cut or copy on the clipboard) is read from the data object. Otherwise the effect of the drop decides. */
+		hrCopy=CopyShellIDListData(pDataObject,PastedFileList,bPrefferedEffect ? DROPEFFECT_NONE : m_dwEffect);
 	}
 	else if (CheckDropFormatSupported(pDataObject,&m_ftcFileDescriptorW))
 	{
@@ -339,7 +340,7 @@ HRESULT CDropHandler::CopyHDropData(IDataObject *pDataObject,BOOL bPrefferedEffe
 	return hr;
 }
 
-HRESULT CDropHandler::CopyShellIDListData(IDataObject *pDataObject,std::list<std::wstring> &PastedFileList)
+HRESULT CDropHandler::CopyShellIDListData(IDataObject *pDataObject,std::list<std::wstring> &PastedFileList,DWORD dwDropEffect)
 {
 	/* The items may have no file system path (for example, when they are inside a phone), so they are copied through IFileOperation. */
 	LPITEMIDLIST pidlDestination=NULL;
@@ -349,7 +350,7 @@ HRESULT CDropHandler::CopyShellIDListData(IDataObject *pDataObject,std::list<std
 		return hr;
 
 	std::list<std::wstring> ItemNames;
-	hr=NShellFileOperations::TransferDataObject(m_hwndDrop,pDataObject,pidlDestination,&ItemNames);
+	hr=NShellFileOperations::TransferDataObject(m_hwndDrop,pDataObject,pidlDestination,&ItemNames,dwDropEffect);
 	CoTaskMemFree(pidlDestination);
 
 	if (SUCCEEDED(hr))

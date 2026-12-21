@@ -131,6 +131,13 @@ DWORD CShellBrowser::CheckItemLocations(IDataObject *pDataObject,int iDroppedIte
 
 	hr=pDataObject->GetData(&ftc,&stg);
 
+	if (hr!=S_OK)
+	{
+		/* Items inside a device have no paths, so only the shell ID list is offered. If this folder started the drag, the items
+		are being dragged inside it, which is a move by default. */
+		return m_bDragging;
+	}
+
 	if (hr==S_OK)
 	{
 		pdf=(DROPFILES *)GlobalLock(stg.hGlobal);
@@ -342,12 +349,9 @@ If no modifiers are held down and the source and destination are on different dr
 */
 HRESULT _stdcall CShellBrowser::Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect)
 {
-	FORMATETC		ftcHDrop={CF_HDROP,NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
-	STGMEDIUM		stg;
 	POINT			pt;
 	TCHAR			szDestDirectory[MAX_PATH+1];
 	DWORD			dwEffect;
-	int				nDroppedFiles;
 
 	/* Need to remove the drag image before any files are copied/moved.
 	This is because a copy/replace dialog may need to shown (if there
@@ -382,22 +386,16 @@ HRESULT _stdcall CShellBrowser::Drop(IDataObject *pDataObject,DWORD grfKeyState,
 		BOOL bHandled=FALSE;
 		if (m_DragType==DRAG_TYPE_LEFTCLICK && m_bDragging && !m_bOverFolder)
 		{
-			if (pDataObject->GetData(&ftcHDrop,&stg)==S_OK)
+			/* The items are being dragged inside this folder. Not every drag offers CF_HDROP (items inside a device do not), so
+			the effect alone decides whether they are repositioned. */
+			dwEffect=DetermineCurrentDragEffect(grfKeyState,*pdwEffect,m_bDataAccept,m_bOnSameDrive);
+			if (dwEffect==DROPEFFECT_MOVE)
 			{
-				DROPFILES	*pdf=(DROPFILES*)GlobalLock(stg.hGlobal);
-				if (pdf)
-				{
-					nDroppedFiles=DragQueryFile((HDROP)pdf,0xFFFFFFFF,NULL,NULL);
-					dwEffect=DetermineCurrentDragEffect(grfKeyState,*pdwEffect,m_bDataAccept,m_bOnSameDrive);
-					if (dwEffect==DROPEFFECT_MOVE)
-					{
-						POINT point;
-						point.x=pt.x;
-						point.y=pt.y;
-						RepositionLocalFiles(&point);
-						bHandled=TRUE;
-					}
-				}
+				POINT point;
+				point.x=pt.x;
+				point.y=pt.y;
+				RepositionLocalFiles(&point);
+				bHandled=TRUE;
 			}
 		}
 
