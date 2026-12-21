@@ -137,6 +137,7 @@ FORMATETC	CDropHandler::m_ftcDIBV5={CF_DIBV5,NULL,DVASPECT_CONTENT,-1,TYMED_HGLO
 
 CDropHandler::CDropHandler()
 {
+	m_bFromDragDrop=FALSE;
 }
 
 CDropHandler::~CDropHandler()
@@ -164,6 +165,7 @@ void CDropHandler::Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL ptl,DW
 						HWND hwndDrop,DragTypes_t DragType,TCHAR *szDestDirectory,
 						IDropFilesCallback *pDropFilesCallback)
 {
+	m_bFromDragDrop=TRUE;
 	m_pDataObject=pDataObject;
 	m_grfKeyState=grfKeyState;
 	m_ptl=ptl;
@@ -188,6 +190,7 @@ void CDropHandler::Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL ptl,DW
 void CDropHandler::CopyClipboardData(IDataObject *pDataObject,HWND hwndDrop,
 						TCHAR *szDestDirectory,IDropFilesCallback *pDropFilesCallback)
 {
+	m_bFromDragDrop=FALSE;
 	m_pDataObject=pDataObject;
 	m_dwEffect=DROPEFFECT_COPY;
 	m_hwndDrop=hwndDrop;
@@ -246,8 +249,9 @@ void CDropHandler::HandleLeftClickDrop(IDataObject *pDataObject,POINTL *pptl)
 	}
 	else if (CheckDropFormatSupported(pDataObject,&m_ftcShellIDList))
 	{
-		/* A preferred drop effect (cut or copy on the clipboard) is read from the data object. Otherwise the effect of the drop decides. */
-		hrCopy=CopyShellIDListData(pDataObject,PastedFileList,bPrefferedEffect ? DROPEFFECT_NONE : m_dwEffect);
+		/* A preferred drop effect is only used for a paste (cut or copy on the clipboard). A drag and drop is decided by the effect of
+		the drop, so that it behaves the same wherever it is dropped. */
+		hrCopy=CopyShellIDListData(pDataObject,PastedFileList,(bPrefferedEffect && !m_bFromDragDrop) ? DROPEFFECT_NONE : m_dwEffect);
 	}
 	else if (CheckDropFormatSupported(pDataObject,&m_ftcFileDescriptorW))
 	{

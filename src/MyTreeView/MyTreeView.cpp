@@ -1225,6 +1225,10 @@ HRESULT CMyTreeView::OnBeginDrag(int iItemId,DragTypes_t DragType)
 
 			m_DragType=DragType;
 
+			/* The item may be removed from the tree while this runs, so its pidl is kept. */
+			LPITEMIDLIST pidlDragged=ILClone(pItemInfo->pidl);
+
+			Effect=DROPEFFECT_NONE;
 			hr=DoDragDrop(pDataObject,this,DROPEFFECT_COPY|DROPEFFECT_MOVE|
 				DROPEFFECT_LINK,&Effect);
 
@@ -1232,6 +1236,25 @@ HRESULT CMyTreeView::OnBeginDrag(int iItemId,DragTypes_t DragType)
 
 			pDataObject->Release();
 			pShellFolder->Release();
+
+			/* A folder inside a device that was moved out of it (wherever it was dropped) is gone, but the device does not report that, so
+			the tree and the list are updated here. A drop on the tree reports no move, as it updates the tree itself. */
+			if (pidlDragged && SUCCEEDED(hr) && (Effect & DROPEFFECT_MOVE))
+			{
+				LPITEMIDLIST pidlParent=ILClone(pidlDragged);
+				TCHAR szParentPath[MAX_PATH];
+
+				if (pidlParent && ILRemoveLastID(pidlParent) && !SHGetPathFromIDList(pidlParent,szParentPath))
+				{
+					RemoveItemByPidl(pidlDragged);
+					RefreshItemByPidl(pidlParent);
+					PostMessage(GetAncestor(m_hTreeView,GA_ROOT),WM_USER_TREEVIEW_DROPPED,0,0);
+				}
+
+				CoTaskMemFree(pidlParent);
+			}
+
+			CoTaskMemFree(pidlDragged);
 		}
 
 		pDragSourceHelper->Release();

@@ -92,6 +92,7 @@ private:
 	DWORD				m_grfKeyState;
 	POINTL				m_ptl;
 	DWORD				m_dwEffect;
+	BOOL				m_bFromDragDrop;
 	HWND				m_hwndDrop;
 	DragTypes_t			m_DragType;
 	TCHAR				*m_szDestDirectory;
