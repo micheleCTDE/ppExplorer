@@ -3,6 +3,7 @@
 #include "../Helper/Helper.h"
 #include "../Helper/FileOperations.h"
 #include "../Helper/DropHandler.h"
+#include "../Helper/ShellFileOperations.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 
@@ -14,6 +15,14 @@
 #define Y_SCROLL_AMOUNT	10
 
 
+/* Returns true for a folder inside a device (such as a phone) that items can be copied into. Such a folder has no file system path. */
+static bool IsWritableDeviceFolder(LPCITEMIDLIST pidl)
+{
+	TCHAR szPath[MAX_PATH];
+
+	return (!SHGetPathFromIDList(pidl,szPath) && NShellFileOperations::IsFolderWritable(pidl));
+}
+
 HRESULT _stdcall CShellBrowser::DragEnter(IDataObject *pDataObject,DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect)
 {
 	HRESULT hReturn;
@@ -21,7 +30,13 @@ HRESULT _stdcall CShellBrowser::DragEnter(IDataObject *pDataObject,DWORD grfKeyS
 	m_bPerformingDrag=TRUE;
 	m_bDeselectDropFolder=FALSE;
 	m_iDropFolder=-1;
-	if (m_bVirtualFolder && !m_bDragging)
+
+	/* Items can be dropped into a folder of a device, which is handled by the shell when they are dropped. */
+	LPITEMIDLIST pidlCurrent=QueryCurrentDirectoryIdl();
+	bool bDeviceFolder=(m_bVirtualFolder && IsWritableDeviceFolder(pidlCurrent));
+	CoTaskMemFree(pidlCurrent);
+
+	if (m_bVirtualFolder && !m_bDragging && !bDeviceFolder)
 	{
 		m_bDataAccept=FALSE;
 		*pdwEffect=DROPEFFECT_NONE;
@@ -350,7 +365,7 @@ If no modifiers are held down and the source and destination are on different dr
 HRESULT _stdcall CShellBrowser::Drop(IDataObject *pDataObject,DWORD grfKeyState,POINTL ptl,DWORD *pdwEffect)
 {
 	POINT			pt;
-	TCHAR			szDestDirectory[MAX_PATH+1];
+	TCHAR			szDestDirectory[MAX_PATH+2];
 	DWORD			dwEffect;
 
 	/* Need to remove the drag image before any files are copied/moved.
@@ -368,7 +383,9 @@ HRESULT _stdcall CShellBrowser::Drop(IDataObject *pDataObject,DWORD grfKeyState,
 
 	pt.x=ptl.x;
 	pt.y=ptl.y;
-	QueryCurrentDirectory(SIZEOF_ARRAY(szDestDirectory),szDestDirectory);
+	/* The name of a folder inside a device can be longer than a path. One character is left free for the second terminating null below. */
+	szDestDirectory[0]='\0';
+	QueryCurrentDirectory(SIZEOF_ARRAY(szDestDirectory)-1,szDestDirectory);
 
 	// If the item(s) have been dropped over a folder in the listview, append the folders name onto the destination path
 	if (m_bOverFolder)
@@ -397,6 +414,78 @@ HRESULT _stdcall CShellBrowser::Drop(IDataObject *pDataObject,DWORD grfKeyState,
 				RepositionLocalFiles(&point);
 				bHandled=TRUE;
 			}
+		}
+
+		/* The folder dropped on has no file system path if it is inside a device, so the items are transferred through the shell. */
+		LPITEMIDLIST pidlDestination=NULL;
+
+		if (!bHandled)
+		{
+			pidlDestination=QueryCurrentDirectoryIdl();
+
+			if (m_bOverFolder)
+			{
+				LPITEMIDLIST pidlRelative=QueryItemRelativeIdl(m_iDropFolder);
+				LPITEMIDLIST pidlChild=ILCombine(pidlDestination,pidlRelative);
+				CoTaskMemFree(pidlRelative);
+				CoTaskMemFree(pidlDestination);
+				pidlDestination=pidlChild;
+			}
+
+			TCHAR szDestinationPath[MAX_PATH];
+
+			if (pidlDestination && !SHGetPathFromIDList(pidlDestination,szDestinationPath))
+			{
+				DWORD dwTransferEffect=DetermineCurrentDragEffect(grfKeyState,*pdwEffect,m_bDataAccept,m_bOnSameDrive);
+				bool bCancelled=false;
+
+				if (dwTransferEffect==DROPEFFECT_LINK)
+					dwTransferEffect=DROPEFFECT_COPY;
+
+				if (m_DragType==DRAG_TYPE_RIGHTCLICK)
+				{
+					/* The choice is asked here, as it is in the tree view, and the items are then transferred by this program. */
+					HMENU hMenu=CreatePopupMenu();
+					AppendMenu(hMenu,MF_STRING,1,_T("Copy here"));
+					AppendMenu(hMenu,MF_STRING,2,_T("Move here"));
+					AppendMenu(hMenu,MF_SEPARATOR,0,NULL);
+					AppendMenu(hMenu,MF_STRING,3,_T("Cancel"));
+					SetMenuDefaultItem(hMenu,(dwTransferEffect & DROPEFFECT_MOVE) ? 2 : 1,FALSE);
+
+					SetForegroundWindow(GetAncestor(m_hListView,GA_ROOT));
+					int iCmd=TrackPopupMenu(hMenu,TPM_RETURNCMD|TPM_RIGHTBUTTON,pt.x,pt.y,0,m_hListView,NULL);
+					DestroyMenu(hMenu);
+
+					if (iCmd==1)
+						dwTransferEffect=DROPEFFECT_COPY;
+					else if (iCmd==2)
+						dwTransferEffect=DROPEFFECT_MOVE;
+					else
+						bCancelled=true;
+				}
+
+				if (bCancelled)
+					*pdwEffect=DROPEFFECT_NONE;
+				else if (SUCCEEDED(NShellFileOperations::TransferDataObject(m_hListView,pDataObject,pidlDestination,NULL,dwTransferEffect)))
+				{
+					/* The source is told what was done, so that it can update itself after a move. */
+					*pdwEffect=dwTransferEffect;
+
+					/* A device does not report new items, so the tree and the list are updated by the main window, which frees the pidl. */
+					PostMessage(GetAncestor(m_hListView,GA_ROOT),WM_USER_DEVICEDROPPED,(WPARAM)pidlDestination,0);
+					pidlDestination=NULL;
+				}
+				else
+				{
+					*pdwEffect=DROPEFFECT_NONE;
+					MessageBox(m_hListView,_T("The items could not be dropped"),NULL,MB_ICONERROR|MB_OK);
+				}
+
+				bHandled=TRUE;
+			}
+
+			CoTaskMemFree(pidlDestination);
+			pidlDestination=NULL;
 		}
 
 		if (!bHandled)

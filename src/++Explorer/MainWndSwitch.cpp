@@ -205,6 +205,14 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 			RefreshCurrentTab();
 		break;
 
+		case WM_USER_DEVICEDROPPED:
+			/* Items dropped on a folder of a device in the list are not reported by the device, so the node of the folder in the tree is
+			refreshed, and the list is read again. The pidl was allocated by the drop target. */
+			m_pMyTreeView->RefreshItemByPidl((LPITEMIDLIST)wParam);
+			CoTaskMemFree((LPITEMIDLIST)wParam);
+			RefreshCurrentTab();
+		break;
+
 		case WM_USER_NEWITEMINSERTED:
 			if ((int)lParam!=-1)
 				NListView::EditItemLabel(m_hActiveListView,(int)lParam);
