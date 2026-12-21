@@ -19,7 +19,8 @@ namespace NShellFileOperations
 
 	/* Copies (or moves, if the data asks for it) the items in pDataObject into the folder.
 	The display names of the items are returned in pItemNames, if it is not NULL. */
-	HRESULT	TransferDataObject(HWND hwnd,IDataObject *pDataObject,LPCITEMIDLIST pidlDestination,std::list<std::wstring> *pItemNames);
+	HRESULT	TransferDataObject(HWND hwnd,IDataObject *pDataObject,LPCITEMIDLIST pidlDestination,std::list<std::wstring> *pItemNames,DWORD dwDropEffect=DROPEFFECT_NONE);
+	/* If dwDropEffect is DROPEFFECT_MOVE or DROPEFFECT_COPY (a drag and drop), it decides, instead of the preferred drop effect of the data. */
 
 	/* Builds a data object for items in a folder, which can be placed on the clipboard or dragged. If bMove is true, the data
 	asks for the items to be moved when they are pasted (that is, they are cut). */

@@ -2,6 +2,7 @@
 #include "MyTreeView.h"
 #include "../Helper/Helper.h"
 #include "../Helper/DropHandler.h"
+#include "../Helper/ShellFileOperations.h"
 #include "../Helper/ShellHelper.h"
 #include "../Helper/Macros.h"
 
@@ -13,6 +14,65 @@
 
 
 void CALLBACK DragExpandTimerProc(HWND hwnd, UINT uMsg, UINT_PTR idEvent, DWORD dwTime);
+
+/* Two folders with no file system path are in the same device if they have the same first two IDs (This PC and the device). */
+static bool IsSameDevice(LPCITEMIDLIST pidl1,LPCITEMIDLIST pidl2)
+{
+	/* Both must have at least two IDs. */
+	if (pidl1->mkid.cb==0 || ILGetNext(pidl1)->mkid.cb==0 || pidl2->mkid.cb==0 || ILGetNext(pidl2)->mkid.cb==0)
+		return false;
+
+	LPITEMIDLIST pidlCopy1=ILClone(pidl1);
+	LPITEMIDLIST pidlCopy2=ILClone(pidl2);
+
+	/* Keep only the first two IDs. */
+	LPITEMIDLIST pidlEnd1=ILGetNext(ILGetNext(pidlCopy1));
+	LPITEMIDLIST pidlEnd2=ILGetNext(ILGetNext(pidlCopy2));
+	pidlEnd1->mkid.cb=0;
+	pidlEnd2->mkid.cb=0;
+
+	bool bSame=(ILIsEqual(pidlCopy1,pidlCopy2)!=FALSE);
+
+	CoTaskMemFree(pidlCopy1);
+	CoTaskMemFree(pidlCopy2);
+	return bSame;
+}
+
+/* Gets the folder that the dropped items come from, and the dropped items that are folders. Only possible if the source offers the
+shell ID list format. The caller frees the pidls. */
+static void GetShellDropSource(IDataObject *pDataObject,LPITEMIDLIST *ppidlParent,std::list<LPITEMIDLIST> &FolderList)
+{
+	*ppidlParent=NULL;
+	FORMATETC ftc={(CLIPFORMAT)RegisterClipboardFormat(CFSTR_SHELLIDLIST),NULL,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
+	STGMEDIUM stg;
+
+	if (pDataObject->GetData(&ftc,&stg)!=S_OK)
+		return;
+
+	CIDA *pida=(CIDA *)GlobalLock(stg.hGlobal);
+
+	if (pida)
+	{
+		LPCITEMIDLIST pidlParent=(LPCITEMIDLIST)(((LPBYTE)pida)+pida->aoffset[0]);
+		*ppidlParent=ILClone(pidlParent);
+
+		for (UINT i=0; i<pida->cidl; i++)
+		{
+			LPCITEMIDLIST pidlItem=(LPCITEMIDLIST)(((LPBYTE)pida)+pida->aoffset[i+1]);
+			LPITEMIDLIST pidlFull=ILCombine(pidlParent,pidlItem);
+			SFGAOF attributes=SFGAO_FOLDER|SFGAO_STREAM;
+
+			if (pidlFull && SUCCEEDED(GetItemAttributes(pidlFull,&attributes)) && (attributes & SFGAO_FOLDER) && !(attributes & SFGAO_STREAM))
+				FolderList.push_back(pidlFull);
+			else
+				CoTaskMemFree(pidlFull);
+		}
+
+		GlobalUnlock(stg.hGlobal);
+	}
+
+	ReleaseStgMedium(&stg);
+}
 
 
 HRESULT _stdcall CMyTreeView::DragEnter(IDataObject *pDataObject,DWORD grfKeyState,POINTL pt,DWORD *pdwEffect)
@@ -156,6 +216,25 @@ BOOL CMyTreeView::CheckItemLocations(IDataObject *pDataObject,HTREEITEM hItem,in
 
 	hr=pDataObject->GetData(&ftc,&stg);
 
+	if (hr!=S_OK)
+	{
+		/* Items inside a device have no paths. Dragging them inside the same device is a move by default. */
+		LPITEMIDLIST pidlSourceParent=NULL;
+		std::list<LPITEMIDLIST> FolderList;
+		GetShellDropSource(pDataObject,&pidlSourceParent,FolderList);
+		pidlDest=BuildPath(hItem);
+
+		if (pidlSourceParent && pidlDest && !SHGetPathFromIDList(pidlSourceParent,szDestDirectory) && !SHGetPathFromIDList(pidlDest,szDestDirectory))
+			bOnSameDrive=IsSameDevice(pidlSourceParent,pidlDest);
+
+		for each (auto pidlFolder in FolderList)
+			CoTaskMemFree(pidlFolder);
+
+		CoTaskMemFree(pidlSourceParent);
+		CoTaskMemFree(pidlDest);
+		return bOnSameDrive;
+	}
+
 	if (hr==S_OK)
 	{
 		pdf=(DROPFILES *)GlobalLock(stg.hGlobal);
@@ -219,7 +298,84 @@ HRESULT _stdcall CMyTreeView::Drop(IDataObject *pDataObject,DWORD grfKeyState,PO
 		{
 			/* The folder has no file system path (for example, a folder inside a phone), so the drop
 			is handled by the shell's drop target for that folder. */
-			CDropHandler::DropOnShellFolder(m_hTreeView,pDataObject,grfKeyState,pt,pdwEffect,pidlDirectory);
+			DWORD dwEntryEffect=*pdwEffect;
+			LPITEMIDLIST pidlSourceParent=NULL;
+			std::list<LPITEMIDLIST> SourceFolderList;
+			GetShellDropSource(pDataObject,&pidlSourceParent,SourceFolderList);
+
+			HRESULT hrDrop;
+			DWORD dwTransferEffect=dwEntryEffect;
+			bool bCancelled=false;
+
+			if (m_DragType==DRAG_TYPE_RIGHTCLICK)
+			{
+				/* The shell's own menu for a device does its work in the background, so the tree could not be updated once it has
+				finished. The choice is asked here, and the items are then transferred by this program. */
+				HMENU hMenu=CreatePopupMenu();
+				AppendMenu(hMenu,MF_STRING,1,_T("Copy here"));
+				AppendMenu(hMenu,MF_STRING,2,_T("Move here"));
+				AppendMenu(hMenu,MF_SEPARATOR,0,NULL);
+				AppendMenu(hMenu,MF_STRING,3,_T("Cancel"));
+				SetMenuDefaultItem(hMenu,(dwEntryEffect & DROPEFFECT_MOVE) ? 2 : 1,FALSE);
+
+				SetForegroundWindow(m_hTreeView);
+				int iCmd=TrackPopupMenu(hMenu,TPM_RETURNCMD|TPM_RIGHTBUTTON,pt.x,pt.y,0,m_hTreeView,NULL);
+				DestroyMenu(hMenu);
+
+				if (iCmd==1)
+					dwTransferEffect=DROPEFFECT_COPY;
+				else if (iCmd==2)
+					dwTransferEffect=DROPEFFECT_MOVE;
+				else
+					bCancelled=true;
+			}
+
+			if (!bCancelled)
+			{
+				/* The shell's drop target for a device works in the background, so the tree could not be updated once it has finished.
+				The items are transferred here instead, which returns when the operation has completed. */
+				hrDrop=NShellFileOperations::TransferDataObject(m_hTreeView,pDataObject,pidlDirectory,NULL,dwTransferEffect);
+
+				if (SUCCEEDED(hrDrop))
+				{
+					/* A move has already removed the originals, so the source must not delete them again. */
+					*pdwEffect=(dwTransferEffect & DROPEFFECT_MOVE) ? DROPEFFECT_NONE : DROPEFFECT_COPY;
+				}
+				else
+				{
+					*pdwEffect=DROPEFFECT_NONE;
+					MessageBox(m_hTreeView,_T("The items could not be dropped"),NULL,MB_ICONERROR|MB_OK);
+				}
+			}
+			else
+			{
+				hrDrop=E_ABORT;
+				*pdwEffect=DROPEFFECT_NONE;
+			}
+
+			if (SUCCEEDED(hrDrop))
+			{
+				/* A device does not report new or removed items, so the tree is updated here. */
+				TCHAR szSourcePath[MAX_PATH];
+
+				if ((dwTransferEffect & DROPEFFECT_MOVE) && pidlSourceParent && !SHGetPathFromIDList(pidlSourceParent,szSourcePath))
+				{
+					for each (auto pidlFolder in SourceFolderList)
+						RemoveItemByPidl(pidlFolder);
+
+					RefreshItemByPidl(pidlSourceParent);
+				}
+
+				RefreshItemByPidl(pidlDirectory);
+
+				/* The list may show the folder that was dropped on, or the one that was moved from. */
+				PostMessage(GetAncestor(m_hTreeView,GA_ROOT),WM_USER_TREEVIEW_DROPPED,0,0);
+			}
+
+			for each (auto pidlFolder in SourceFolderList)
+				CoTaskMemFree(pidlFolder);
+
+			CoTaskMemFree(pidlSourceParent);
 		}
 
 		CoTaskMemFree(pidlDirectory);

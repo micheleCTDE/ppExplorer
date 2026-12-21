@@ -200,6 +200,11 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 			m_hLastActiveWindow=m_hTreeView;
 		break;
 
+		case WM_USER_TREEVIEW_DROPPED:
+			/* Items dropped on a device in the tree view are not reported by the device, so the list is read again. */
+			RefreshCurrentTab();
+		break;
+
 		case WM_USER_NEWITEMINSERTED:
 			if ((int)lParam!=-1)
 				NListView::EditItemLabel(m_hActiveListView,(int)lParam);

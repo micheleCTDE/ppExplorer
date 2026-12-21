@@ -638,7 +638,7 @@ static HRESULT DeleteOneItem(HWND hwnd,IShellItem *psi)
 	return hr;
 }
 
-HRESULT NShellFileOperations::TransferDataObject(HWND hwnd,IDataObject *pDataObject,LPCITEMIDLIST pidlDestination,std::list<std::wstring> *pItemNames)
+HRESULT NShellFileOperations::TransferDataObject(HWND hwnd,IDataObject *pDataObject,LPCITEMIDLIST pidlDestination,std::list<std::wstring> *pItemNames,DWORD dwDropEffect)
 {
 	IShellItem *psiDestination=NULL;
 	HRESULT hr=CreateShellItem(pidlDestination,&psiDestination);
@@ -651,7 +651,7 @@ HRESULT NShellFileOperations::TransferDataObject(HWND hwnd,IDataObject *pDataObj
 
 	if (SUCCEEDED(hr))
 	{
-		bool bMove=IsMoveRequested(pDataObject);
+		bool bMove=(dwDropEffect & DROPEFFECT_MOVE) ? true : ((dwDropEffect & DROPEFFECT_COPY) ? false : IsMoveRequested(pDataObject));
 		bool bDestinationHasPath=HasFileSystemPath(psiDestination);
 		bool bQueued=false;
 		std::list<std::pair<IShellItem *,std::wstring> > StagedList;

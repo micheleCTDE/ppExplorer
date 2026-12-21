@@ -6,6 +6,7 @@
 #include "../Helper/DropHandler.h"
 
 #define WM_USER_TREEVIEW_GAINEDFOCUS	WM_APP+72
+#define WM_USER_TREEVIEW_DROPPED		WM_APP+73
 
 class CMyTreeView : public IDropTarget, public IDropSource
 {
