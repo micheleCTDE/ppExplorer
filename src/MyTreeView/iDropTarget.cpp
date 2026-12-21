@@ -15,29 +15,6 @@
 
 void CALLBACK DragExpandTimerProc(HWND hwnd, UINT uMsg, UINT_PTR idEvent, DWORD dwTime);
 
-/* Two folders with no file system path are in the same device if they have the same first two IDs (This PC and the device). */
-static bool IsSameDevice(LPCITEMIDLIST pidl1,LPCITEMIDLIST pidl2)
-{
-	/* Both must have at least two IDs. */
-	if (pidl1->mkid.cb==0 || ILGetNext(pidl1)->mkid.cb==0 || pidl2->mkid.cb==0 || ILGetNext(pidl2)->mkid.cb==0)
-		return false;
-
-	LPITEMIDLIST pidlCopy1=ILClone(pidl1);
-	LPITEMIDLIST pidlCopy2=ILClone(pidl2);
-
-	/* Keep only the first two IDs. */
-	LPITEMIDLIST pidlEnd1=ILGetNext(ILGetNext(pidlCopy1));
-	LPITEMIDLIST pidlEnd2=ILGetNext(ILGetNext(pidlCopy2));
-	pidlEnd1->mkid.cb=0;
-	pidlEnd2->mkid.cb=0;
-
-	bool bSame=(ILIsEqual(pidlCopy1,pidlCopy2)!=FALSE);
-
-	CoTaskMemFree(pidlCopy1);
-	CoTaskMemFree(pidlCopy2);
-	return bSame;
-}
-
 /* Gets the folder that the dropped items come from, and the dropped items that are folders. Only possible if the source offers the
 shell ID list format. The caller frees the pidls. */
 static void GetShellDropSource(IDataObject *pDataObject,LPITEMIDLIST *ppidlParent,std::list<LPITEMIDLIST> &FolderList)
@@ -224,8 +201,12 @@ BOOL CMyTreeView::CheckItemLocations(IDataObject *pDataObject,HTREEITEM hItem,in
 		GetShellDropSource(pDataObject,&pidlSourceParent,FolderList);
 		pidlDest=BuildPath(hItem);
 
-		if (pidlSourceParent && pidlDest && !SHGetPathFromIDList(pidlSourceParent,szDestDirectory) && !SHGetPathFromIDList(pidlDest,szDestDirectory))
-			bOnSameDrive=IsSameDevice(pidlSourceParent,pidlDest);
+		if (pidlSourceParent && pidlDest && !SHGetPathFromIDList(pidlSourceParent,szDestDirectory))
+		{
+			/* The items come from a device. They are moved by default, both inside the device and out of it, as they are when
+			moved into a device. */
+			bOnSameDrive=TRUE;
+		}
 
 		for each (auto pidlFolder in FolderList)
 			CoTaskMemFree(pidlFolder);
@@ -287,7 +268,17 @@ HRESULT _stdcall CMyTreeView::Drop(IDataObject *pDataObject,DWORD grfKeyState,PO
 		LPITEMIDLIST pidlDirectory=BuildPath(tvht.hItem);
 
 		TCHAR szDestDirectory[MAX_PATH+1];
-		if (SHGetPathFromIDList(pidlDirectory,szDestDirectory))
+
+		LPITEMIDLIST pidlSourceParent=NULL;
+		std::list<LPITEMIDLIST> SourceFolderList;
+		GetShellDropSource(pDataObject,&pidlSourceParent,SourceFolderList);
+
+		/* Items dragged out of a device (such as a phone) cannot be moved by the file system, even into a folder on a disk. They are
+		transferred by this program, which copies them and then deletes them from the device, and which updates the tree afterwards. */
+		TCHAR szSourceCheck[MAX_PATH];
+		bool bSourceInDevice=(pidlSourceParent && !SHGetPathFromIDList(pidlSourceParent,szSourceCheck));
+
+		if (!bSourceInDevice && SHGetPathFromIDList(pidlDirectory,szDestDirectory))
 		{
 			CDropHandler *pDropHandler=CDropHandler::CreateNew();
 			pDropHandler->Drop(pDataObject, grfKeyState, pt, pdwEffect, m_hTreeView,
@@ -299,9 +290,6 @@ HRESULT _stdcall CMyTreeView::Drop(IDataObject *pDataObject,DWORD grfKeyState,PO
 			/* The folder has no file system path (for example, a folder inside a phone), so the drop
 			is handled by the shell's drop target for that folder. */
 			DWORD dwEntryEffect=*pdwEffect;
-			LPITEMIDLIST pidlSourceParent=NULL;
-			std::list<LPITEMIDLIST> SourceFolderList;
-			GetShellDropSource(pDataObject,&pidlSourceParent,SourceFolderList);
 
 			HRESULT hrDrop;
 			DWORD dwTransferEffect=dwEntryEffect;
@@ -366,18 +354,20 @@ HRESULT _stdcall CMyTreeView::Drop(IDataObject *pDataObject,DWORD grfKeyState,PO
 					RefreshItemByPidl(pidlSourceParent);
 				}
 
-				RefreshItemByPidl(pidlDirectory);
+				/* A folder on a disk is watched, so the tree adds the new folder by itself. Refreshing it here as well would add it twice. */
+				if (!SHGetPathFromIDList(pidlDirectory,szDestDirectory))
+					RefreshItemByPidl(pidlDirectory);
 
 				/* The list may show the folder that was dropped on, or the one that was moved from. */
 				PostMessage(GetAncestor(m_hTreeView,GA_ROOT),WM_USER_TREEVIEW_DROPPED,0,0);
 			}
 
-			for each (auto pidlFolder in SourceFolderList)
-				CoTaskMemFree(pidlFolder);
-
-			CoTaskMemFree(pidlSourceParent);
 		}
 
+		for each (auto pidlFolder in SourceFolderList)
+			CoTaskMemFree(pidlFolder);
+
+		CoTaskMemFree(pidlSourceParent);
 		CoTaskMemFree(pidlDirectory);
 	}
 

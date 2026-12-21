@@ -133,9 +133,9 @@ DWORD CShellBrowser::CheckItemLocations(IDataObject *pDataObject,int iDroppedIte
 
 	if (hr!=S_OK)
 	{
-		/* Items inside a device have no paths, so only the shell ID list is offered. If this folder started the drag, the items
-		are being dragged inside it, which is a move by default. */
-		return m_bDragging;
+		/* Items inside a device have no paths, so only the shell ID list is offered. They are moved by default, whether they
+		are dragged inside the device or out of it, as they are when moved into a device. */
+		return TRUE;
 	}
 
 	if (hr==S_OK)

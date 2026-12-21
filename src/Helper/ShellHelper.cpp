@@ -510,8 +510,8 @@ DWORD DetermineCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,BOOL bD
 			dwEffect=DROPEFFECT_COPY;
 		else
 		{
-			// No modifier. Determine the drag effect from the location of the source and destination directories
-			if (bOnSameDrive && (dwCurrentEffect & DROPEFFECT_MOVE))
+			// No modifier. A drag with the left button is always a move, wherever the source and destination are. Copy is only used if move is not allowed.
+			if (dwCurrentEffect & DROPEFFECT_MOVE)
 				dwEffect=DROPEFFECT_MOVE;
 			else if (dwCurrentEffect & DROPEFFECT_COPY)
 				dwEffect=DROPEFFECT_COPY;

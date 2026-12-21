@@ -655,6 +655,7 @@ HRESULT NShellFileOperations::TransferDataObject(HWND hwnd,IDataObject *pDataObj
 		bool bDestinationHasPath=HasFileSystemPath(psiDestination);
 		bool bQueued=false;
 		std::list<std::pair<IShellItem *,std::wstring> > StagedList;
+		std::list<IShellItem *> DeviceMoveList;
 		IFileOperation *pfo=NULL;
 		hr=CreateFileOperation(hwnd,&pfo);
 
@@ -672,6 +673,12 @@ HRESULT NShellFileOperations::TransferDataObject(HWND hwnd,IDataObject *pDataObj
 					/* Device to device: copied one at a time through the PC, once the other items are done. A move is a copy followed
 					by a delete, since the device refuses to read and write together for a move as well. */
 					StagedList.push_back(std::make_pair(psi,strCopyName));
+				}
+				else if (bMove && bDestinationHasPath && !HasFileSystemPath(psi))
+				{
+					/* Device to disk: the device cannot hand an item over as a move, and the shell only copies it, leaving the original
+					behind. So the item is copied, and deleted from the device once the copy is complete. */
+					DeviceMoveList.push_back(psi);
 				}
 				else
 				{
@@ -720,6 +727,18 @@ HRESULT NShellFileOperations::TransferDataObject(HWND hwnd,IDataObject *pDataObj
 			/* The original is only removed once the copy is complete, so a failed or skipped item is never lost. */
 			if (bMove && hr==S_OK)
 				hr=DeleteOneItem(hwnd,Staged.first);
+		}
+
+		for each (auto psiMove in DeviceMoveList)
+		{
+			if (FAILED(hr))
+				break;
+
+			hr=CopyOneItem(hwnd,psiMove,psiDestination,NULL);
+
+			/* The original is only removed once the copy is complete, so a failed or skipped item is never lost. */
+			if (hr==S_OK)
+				hr=DeleteOneItem(hwnd,psiMove);
 		}
 
 		/* The user cancelled or skipped an item, which is not an error. */
