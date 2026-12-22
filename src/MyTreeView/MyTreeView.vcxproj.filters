@@ -4,6 +4,9 @@
     <ClCompile Include="DirectoryModificationHandler.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="EnumerationHandler.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="iDropSource.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

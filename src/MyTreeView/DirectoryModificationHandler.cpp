@@ -70,6 +70,7 @@ void CMyTreeView::DirectoryAlteredAddFile(TCHAR *szFullFileName)
 
 void CMyTreeView::DirectoryAlteredRemoveFile(TCHAR *szFullFileName)
 {
+	NoteRemovedPath(szFullFileName);
 	TCHAR szParent[MAX_PATH];
 	StringCchCopy(szParent,SIZEOF_ARRAY(szParent),szFullFileName);
 	PathRemoveFileSpec(szParent);
@@ -107,6 +108,7 @@ void CMyTreeView::DirectoryAlteredRemoveFile(TCHAR *szFullFileName)
 
 void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 {
+	NoteRemovedPath(m_szAlteredOldFileName);
 	HTREEITEM hItem=LocateOldItem(m_szAlteredOldFileName);
 	if (hItem)
 	{
@@ -165,6 +167,11 @@ void CMyTreeView::DirectoryAlteredRenameFile(TCHAR *szFullFileName)
 		{
 			// TODO: Change the filename on the renamed action and push it back into the queue
 		}
+
+		/* A listing that is running may not add the folder under its new name. It is added here, which does nothing unless its
+		parent is shown expanded or is being listed. */
+		if (!bFound && !m_PendingListings.empty())
+			AddItem(szFullFileName);
 	}
 }
 
@@ -244,7 +251,7 @@ void CMyTreeView::AddItemInternal(HTREEITEM hParent,TCHAR *szFullFileName)
 					tvItem.cChildren=1;
 					TreeView_SetItem(m_hTreeView,&tvItem);
 					// Only insert the item if the parent node is expanded
-					if (tvItem.state & TVIS_EXPANDED)
+					if ((tvItem.state & TVIS_EXPANDED) || IsListingPending(hParent))
 					{
 						TCHAR szDisplayName[MAX_PATH];
 						if (PathIsRoot(szFullFileName) && !PathIsUNC(szFullFileName))
@@ -344,7 +351,7 @@ void CMyTreeView::AddItemByPidlInternal(LPITEMIDLIST pidlComplete)
 	TreeView_SetItem(m_hTreeView,&tvItem);
 
 	// Only insert the item if the parent node is expanded, and the item is not in it already
-	if (!bParentExpanded || LocateExistingItem(pidlComplete))
+	if ((!bParentExpanded && !IsListingPending(hParent)) || LocateExistingItem(pidlComplete))
 		return;
 
 	TCHAR szDisplayName[MAX_PATH];
@@ -376,6 +383,8 @@ void CMyTreeView::AddItemByPidlInternal(LPITEMIDLIST pidlComplete)
 no file system path. */
 void CMyTreeView::RemoveItemByPidl(LPITEMIDLIST pidlComplete)
 {
+	NoteRemovedItem(pidlComplete);
+
 	m_hLocateScope=NULL;
 	RemoveItemByPidlInternal(pidlComplete);
 
@@ -512,6 +521,8 @@ void CMyTreeView::SynchronizeItemByPidlInternal(LPITEMIDLIST pidl)
 no file system path. */
 void CMyTreeView::RenameItemByPidl(LPITEMIDLIST pidlOld,LPITEMIDLIST pidlNew)
 {
+	NoteRemovedItem(pidlOld);
+
 	m_hLocateScope=NULL;
 	RenameItemByPidlInternal(pidlOld,pidlNew);
 
@@ -523,6 +534,10 @@ void CMyTreeView::RenameItemByPidl(LPITEMIDLIST pidlOld,LPITEMIDLIST pidlNew)
 		RenameItemByPidlInternal(pidlOld,pidlNew);
 		m_hLocateScope=NULL;
 	}
+
+	// A listing that is running may not add the folder under its new name (this does nothing if it is there already)
+	if (!m_PendingListings.empty())
+		AddItemByPidl(pidlNew);
 }
 
 void CMyTreeView::RenameItemByPidlInternal(LPITEMIDLIST pidlOld,LPITEMIDLIST pidlNew)
@@ -589,6 +604,16 @@ void CMyTreeView::RefreshItemByPidlInternal(LPITEMIDLIST pidl)
 	if (TreeView_GetItem(m_hTreeView,&tvItem) && (tvItem.state & TVIS_EXPANDED))
 	{
 		RefreshNode(hItem);
+		return;
+	}
+
+	/* A node that is still being listed is listed again, since the listing may be out of date. */
+	if (IsListingPending(hItem))
+	{
+		CancelListing(hItem);
+		AddDirectory(hItem,pidl);
+		if (!IsListingPending(hItem) && TreeView_GetChild(m_hTreeView,hItem))
+			TreeView_Expand(m_hTreeView,hItem,TVE_EXPAND);
 		return;
 	}
 

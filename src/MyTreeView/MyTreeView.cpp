@@ -62,6 +62,7 @@ CMyTreeView::CMyTreeView(HWND hTreeView,HWND hParent,CDirectoryMonitor *pDirMon,
 
 CMyTreeView::~CMyTreeView()
 {
+	CancelAllListings();
 	g_Trees.erase(m_hTreeView);
 	free(m_uItemMap);
 	free(m_pItemInfo);
@@ -89,8 +90,18 @@ LRESULT CALLBACK CMyTreeView::TreeViewProc(HWND hwnd,UINT msg,WPARAM wParam,LPAR
 			break;
 
 		case WM_TIMER:
+			if (wParam==TV_ENUM_TIMER_ID)
+			{
+				KillTimer(m_hTreeView,TV_ENUM_TIMER_ID);
+				OnListingDone();
+				return 0;
+			}
 			DirectoryAltered();
 			break;
+
+		case WM_USER_TREEVIEW_ENUMDONE:
+			OnListingDone();
+			return 0;
 
 		case WM_DEVICECHANGE:
 			return OnDeviceChange(wParam,lParam);
@@ -197,6 +208,7 @@ LRESULT CMyTreeView::OnSetCursor(void)
 
 void CMyTreeView::AddRoot(void)
 {
+	CancelAllListings();
 	TreeView_DeleteAllItems(m_hTreeView);
 	LPITEMIDLIST pidl;
 	if (SUCCEEDED(SHGetFolderLocation(NULL,CSIDL_DESKTOP,NULL,0,&pidl)))
@@ -240,105 +252,8 @@ void CMyTreeView::AddRoot(void)
 	}
 }
 
-void CMyTreeView::AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory)
+void CMyTreeView::StartSubFoldersThread(HTREEITEM hParent,LPITEMIDLIST pidlDirectory)
 {
-	IShellFolder *pDesktopFolder;
-	if (SUCCEEDED(SHGetDesktopFolder(&pDesktopFolder)))
-	{
-		HRESULT hr;
-		IShellFolder *pShellFolder;
-		if (IsDesktop(pidlDirectory))
-			hr=SHGetDesktopFolder(&pShellFolder);
-		else
-			hr=pDesktopFolder->BindToObject(pidlDirectory,NULL,IID_IShellFolder,(LPVOID *)&pShellFolder);
-		if (SUCCEEDED(hr))
-		{
-			AddDirectoryInternal(pShellFolder,pidlDirectory,hParent);
-			pShellFolder->Release();
-		}
-		pDesktopFolder->Release();
-	}
-}
-
-void CMyTreeView::AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent)
-{
-	SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
-
-	IEnumIDList	*pEnumIDList;
-	if (SUCCEEDED(pShellFolder->EnumObjects(NULL,SHCONTF_FOLDERS|SHCONTF_INCLUDEHIDDEN,&pEnumIDList)) && pEnumIDList)
-	{
-		// Add subfolders items
-		bool bHasChildren=false;
-		TVITEMEX tvItem;
-		tvItem.mask=TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM|TVIF_CHILDREN;
-		tvItem.iImage=I_IMAGECALLBACK;
-		tvItem.iSelectedImage=I_IMAGECALLBACK;
-		tvItem.cChildren=1;
-		TVINSERTSTRUCT tvis;
-		tvis.hInsertAfter=TVI_LAST;
-		tvis.hParent=hParent;
-		tvis.itemex=tvItem;
-
-		ULONG uFetched=0;
-		LPITEMIDLIST itemPidl;
-		while (pEnumIDList->Next(1,&itemPidl,&uFetched)==S_OK && (uFetched==1))
-		{
-			ULONG Attributes=SFGAO_FOLDER|SFGAO_STREAM;
-			if (SUCCEEDED(pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&itemPidl,&Attributes)))
-			{
-				if ((Attributes & SFGAO_FOLDER) && !(Attributes & SFGAO_STREAM))
-				{
-					STRRET str;
-					if (SUCCEEDED(pShellFolder->GetDisplayNameOf(itemPidl,SHGDN_NORMAL,&str)))
-					{
-						TCHAR ItemName[MAX_PATH];
-						StrRetToBuf(&str,itemPidl,ItemName,SIZEOF_ARRAY(ItemName));
-						TCHAR szFullName[MAX_PATH];
-						pShellFolder->GetDisplayNameOf(itemPidl,SHGDN_FORPARSING,&str);
-						StrRetToBuf(&str,itemPidl,szFullName,SIZEOF_ARRAY(szFullName));
-						if (PathIsRoot(szFullName) && !PathIsUNC(szFullName))
-							StringCchPrintf(ItemName,SIZEOF_ARRAY(ItemName),_T("%.2s"),szFullName);
-
-						// Hides "$RECYCLE.BIN" and "System Volume Information" folder
-						bool bSkipItem=false;
-						if (lstrcmpi(ItemName,_T("$RECYCLE.BIN"))==0 || lstrcmpi(ItemName,_T("RECYCLER"))==0 || lstrcmpi(ItemName,_T("RECYCLE BIN"))==0)
-							bSkipItem=true;
-						if (lstrcmpi(ItemName,_T("System Volume Information"))==0)
-							bSkipItem=true;
-						if (!bSkipItem)
-						{ 
-							LPITEMIDLIST pidlComplete=ILCombine(pidlDirectory,itemPidl);
-							int iItemId=GenerateUniqueItemId();
-							m_pItemInfo[iItemId].pidl=ILClone(pidlComplete);
-							m_pItemInfo[iItemId].pridl=ILClone(itemPidl);
-							CoTaskMemFree(pidlComplete);
-							bHasChildren=true;
-							tvis.itemex.pszText=ItemName;
-							tvis.itemex.lParam=(LPARAM)iItemId;
-							TreeView_InsertItem(m_hTreeView,&tvis);
-						}
-					}
-				}
-			}
-			CoTaskMemFree(itemPidl);
-		}
-		pEnumIDList->Release();
-		/* The devices that This PC lists (for example a phone) are shown directly under the Desktop node as well */
-		if (IsDesktop(pidlDirectory) && SynchronizeDesktopDevices(hParent)>0)
-			bHasChildren=true;
-		if (bHasChildren)
-			SortChildren(hParent);
-		else
-		{ // Reset the number of children of the node to remove the '+' sign if present
-			TVITEM tvParent;
-			tvParent.mask=TVIF_HANDLE|TVIF_CHILDREN;
-			tvParent.hItem=hParent;
-			tvParent.cChildren=0;
-			TreeView_SetItem(m_hTreeView,&tvParent);
-		}
-	}
-	SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)TRUE,(LPARAM)NULL);
-
 	ThreadInfo_t *pThreadInfo=(ThreadInfo_t *)malloc(sizeof(ThreadInfo_t));
 	if (pThreadInfo)
 	{
@@ -687,6 +602,8 @@ HTREEITEM CMyTreeView::LocateItem(LPITEMIDLIST pidlDirectory,BOOL bOnlyLocateVis
 				else
 					SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_EXPAND,(LPARAM)hItem);
 			}
+			if (!bOnlyLocateVisibleItem)
+				EnsurePendingChild(hItem,pidlDirectory);
 			hItem=TreeView_GetChild(m_hTreeView,hItem);
 		}
 		else
@@ -721,6 +638,8 @@ HTREEITEM CMyTreeView::LocateItemInSubtree(HTREEITEM hSubtreeRoot,LPITEMIDLIST p
 					return NULL;
 				SendMessage(m_hTreeView,TVM_EXPAND,(WPARAM)TVE_EXPAND,(LPARAM)hItem);
 			}
+			if (!bOnlyLocateVisibleItem)
+				EnsurePendingChild(hItem,pidlDirectory);
 			hItem=TreeView_GetChild(m_hTreeView,hItem);
 		}
 		else if (hItem==hSubtreeRoot)
@@ -841,6 +760,9 @@ HTREEITEM CMyTreeView::LocateTVRootSubchild(TCHAR *szFullFileName)
 
 void CMyTreeView::EraseItems(HTREEITEM hParent)
 {
+	/* A node that goes away, or is emptied, no longer wants the folders being listed for it. */
+	CancelListing(hParent);
+
 	TVITEMEX	Item;
 	HTREEITEM	hItem;
 	ItemInfo_t	*pItemInfo=NULL;
@@ -855,6 +777,7 @@ void CMyTreeView::EraseItems(HTREEITEM hParent)
 
 		if (Item.cChildren!=0)
 			EraseItems(hItem);
+		CancelListing(hItem);
 
 		EnterCriticalSection(&m_csSubFolders);
 

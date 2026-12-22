@@ -1,12 +1,44 @@
 #ifndef TREEVIEW_INCLUDED
 #define TREEVIEW_INCLUDED
 
+#include <map>
+#include <memory>
+#include <string>
 #include <unordered_map>
+#include <vector>
 #include "../Helper/DirectoryMonitor.h"
 #include "../Helper/DropHandler.h"
 
 #define WM_USER_TREEVIEW_GAINEDFOCUS	WM_APP+72
 #define WM_USER_TREEVIEW_DROPPED		WM_APP+73
+#define WM_USER_TREEVIEW_ENUMDONE	WM_APP+74
+
+/* Timer that retries the insertion of finished listings (other timers of the tree are for directory changes). */
+#define TV_ENUM_TIMER_ID			0x5400
+
+struct TVEnumItem_t
+{
+	LPITEMIDLIST	pidlRelative;
+	std::wstring	strName;
+};
+
+/* What a listing of the folders under a node shares between its thread and the tree. The items belong to the thread until lDone is
+set. The removed lists are only used by the main thread. */
+struct TVEnumState_t
+{
+	TVEnumState_t();
+	~TVEnumState_t();
+
+	volatile LONG				lCancelled;
+	volatile LONG				lDone;
+	bool						bEnumerated;
+	HANDLE						hDoneEvent;
+	HWND						hTreeView;
+	LPITEMIDLIST				pidlFolder;
+	std::vector<TVEnumItem_t>	items;
+	std::vector<LPITEMIDLIST>	removedPidls;
+	std::vector<std::wstring>	removedPaths;
+};
 
 class CMyTreeView : public IDropTarget, public IDropSource
 {
@@ -26,7 +58,6 @@ public:
 	DWORD WINAPI	Thread_SubFolders(LPVOID pParam);
 	int						SortRootChildren(LPARAM lParam1,LPARAM lParam2);
 	void					AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory);
-	void					AddDirectoryInternal(IShellFolder *pShellFolder,LPITEMIDLIST pidlDirectory,HTREEITEM hParent);
 	LPITEMIDLIST	BuildPath(HTREEITEM hTreeItem);
 	void					EraseItems(HTREEITEM hParent);
 	TVHITTESTINFO	GetHitItem();
@@ -134,6 +165,19 @@ private:
 	void			RefreshItemByPidlInternal(LPITEMIDLIST pidl);
 	void			SynchronizeItemByPidlInternal(LPITEMIDLIST pidl);
 
+	/* Listing of folders on a worker thread. */
+	void			InsertListing(HTREEITEM hParent,TVEnumState_t &State);
+	bool			InsertFolderNode(HTREEITEM hParent,LPITEMIDLIST pidlComplete,LPCITEMIDLIST pidlRelative,const TCHAR *szName);
+	void			StartSubFoldersThread(HTREEITEM hParent,LPITEMIDLIST pidlDirectory);
+	void			OnListingDone();
+	bool			IsListingPending(HTREEITEM hItem) const;
+	void			CancelListing(HTREEITEM hItem);
+	void			CancelAllListings();
+	void			EnsurePendingChild(HTREEITEM hParent,LPITEMIDLIST pidlTarget);
+	void			NoteRemovedItem(LPITEMIDLIST pidl);
+	void			NoteRemovedPath(const TCHAR *szPath);
+	bool			WasRemovedDuringListing(const TVEnumState_t &State,LPITEMIDLIST pidlComplete);
+
 	// Inline private functions
 	inline void RemoveItem(HTREEITEM hItem);
 
@@ -197,6 +241,7 @@ private:
 	CRITICAL_SECTION m_cs;
 	TCHAR	m_szAlteredOldFileName[MAX_PATH];
 	LPITEMIDLIST m_oldPidl;
+	std::map<HTREEITEM,std::shared_ptr<TVEnumState_t>> m_PendingListings;
 	HTREEITEM m_hLocateScope;	// When not NULL, LocateExistingItem() only looks inside this node (an alias of a device)
 	std::list<DriveEvent_t>	m_pDriveList;		
 };
