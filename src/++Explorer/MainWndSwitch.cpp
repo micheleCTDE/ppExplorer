@@ -203,6 +203,10 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 				CShellBrowser::DiscardThumbnail((ThumbnailResult_t *)lParam);
 		break;
 
+		case WM_USER_DEVICESPACE:
+			OnDeviceSpace(lParam);
+		break;
+
 		case WM_USER_FILESADDED:
 			if (m_bTabsMap[(int)wParam])
 				m_pShellBrowser[wParam]->DirectoryAltered();

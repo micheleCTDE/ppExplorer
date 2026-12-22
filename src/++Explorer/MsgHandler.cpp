@@ -448,6 +448,11 @@ int Explorerplusplus::OnDestroy(void)
 		m_hPortableDevNotify=NULL;
 	}
 
+	CoTaskMemFree(m_pidlDeviceSpace);
+	m_pidlDeviceSpace=NULL;
+	CoTaskMemFree(m_pidlDeviceSpacePending);
+	m_pidlDeviceSpacePending=NULL;
+
 	QueueUserAPC(QuitIconAPC,m_hIconThread,NULL);
 
 	ImageList_Destroy(m_himlToolbarSmall);

@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include <process.h>
 #include "../Helper/Helper.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
@@ -449,7 +450,15 @@ HRESULT Explorerplusplus::HandleStatusText(void)
 	/* While a folder is being listed, this part holds the progress bar. The free space is also left out, since asking for it may be
 	slow on a slow drive, and this is updated many times. */
 	UpdateLoadingIndicator();
-	if (bLoading || !CreateDriveFreeSpaceString(m_CurrentDirectory,szBuffer,SIZEOF_ARRAY(szBuffer)))
+	bool bFreeSpace=false;
+	if (!bLoading)
+	{
+		if (m_pActiveShellBrowser->m_bVirtualFolder)
+			bFreeSpace=CreateDeviceFreeSpaceString(szBuffer,SIZEOF_ARRAY(szBuffer));
+		else
+			bFreeSpace=CreateDriveFreeSpaceString(m_CurrentDirectory,szBuffer,SIZEOF_ARRAY(szBuffer));
+	}
+	if (!bFreeSpace)
 		StringCchCopy(szBuffer,SIZEOF_ARRAY(szBuffer),EMPTY_STRING);
 	SendMessage(m_hStatusBar,SB_SETTEXT,(WPARAM)2|0,(LPARAM)szBuffer);
 
@@ -472,15 +481,105 @@ bool Explorerplusplus::CreateDriveFreeSpaceString(TCHAR *szPath,TCHAR *szBuffer,
 	if (GetDiskFreeSpaceEx(szPath,&BytesAvailableToCaller,&TotalNumberOfBytes,&TotalNumberOfFreeBytes)==0)
 		return false;
 
-	TCHAR	szFreeSpace[32], szFreeSpaceString[512];
-	FormatSizeString(TotalNumberOfFreeBytes,szFreeSpace,SIZEOF_ARRAY(szFreeSpace));
-	StringCchPrintf(szFreeSpaceString,SIZEOF_ARRAY(szFreeSpace),_T("%s %s (%.0f%%)"),szFreeSpace,
-									_T("free"),TotalNumberOfFreeBytes.QuadPart*100.0/TotalNumberOfBytes.QuadPart);
-
-	StringCchCopy(szBuffer,nBuffer,szFreeSpaceString);
+	FormatFreeSpaceString(TotalNumberOfBytes.QuadPart,TotalNumberOfFreeBytes.QuadPart,szBuffer,nBuffer);
 	return true;
 }
 
+void Explorerplusplus::FormatFreeSpaceString(ULONGLONG ullTotal,ULONGLONG ullFree,TCHAR *szBuffer,int nBuffer)
+{
+	ULARGE_INTEGER nFreeBytes;
+	nFreeBytes.QuadPart=ullFree;
+	TCHAR szFreeSpace[32];
+	FormatSizeString(nFreeBytes,szFreeSpace,SIZEOF_ARRAY(szFreeSpace));
+	StringCchPrintf(szBuffer,nBuffer,_T("%s %s (%.0f%%)"),szFreeSpace,_T("free"),ullTotal ? ullFree*100.0/ullTotal : 0.0);
+}
+
+/* A device may take long to say how much space it has (for example while it is being listed), so it is asked by a thread, and the
+status bar is filled in when the answer arrives. */
+struct DeviceSpaceRequest_t
+{
+	HWND hNotify;
+	LPITEMIDLIST pidlFolder;
+	bool bKnown;
+	ULONGLONG ullTotal;
+	ULONGLONG ullFree;
+};
+
+/* An answer is used for this long before the device is asked again. */
+static const DWORD DEVICE_SPACE_MAX_AGE_MS=5000;
+
+static unsigned __stdcall DeviceSpaceThreadProc(void *pParam)
+{
+	DeviceSpaceRequest_t *pRequest=static_cast<DeviceSpaceRequest_t *>(pParam);
+	HRESULT hr=CoInitializeEx(NULL,COINIT_APARTMENTTHREADED);
+	pRequest->bKnown=GetDeviceSpace(pRequest->pidlFolder,&pRequest->ullTotal,&pRequest->ullFree);
+	if (!PostMessage(pRequest->hNotify,WM_USER_DEVICESPACE,0,(LPARAM)pRequest))
+	{
+		CoTaskMemFree(pRequest->pidlFolder);
+		delete pRequest;
+	}
+	if (SUCCEEDED(hr))
+		CoUninitialize();
+	return 0;
+}
+
+/* Returns the free space of the device that the current folder is in, if it has been read. If it is not, or it is old, it is asked
+for, and the status bar is updated once it is known. */
+bool Explorerplusplus::CreateDeviceFreeSpaceString(TCHAR *szBuffer,int nBuffer)
+{
+	LPITEMIDLIST pidlFolder=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+	bool bSameFolder=(m_pidlDeviceSpace && ILIsEqual(m_pidlDeviceSpace,pidlFolder));
+	bool bResult=false;
+	if (bSameFolder && m_bDeviceSpaceKnown)
+	{
+		FormatFreeSpaceString(m_ullDeviceTotal,m_ullDeviceFree,szBuffer,nBuffer);
+		bResult=true;
+	}
+
+	bool bOld=(!bSameFolder || GetTickCount()-m_dwDeviceSpaceTick>=DEVICE_SPACE_MAX_AGE_MS);
+	bool bAsked=(m_pidlDeviceSpacePending && ILIsEqual(m_pidlDeviceSpacePending,pidlFolder));
+	if (bOld && !bAsked)
+	{
+		DeviceSpaceRequest_t *pRequest=new DeviceSpaceRequest_t;
+		pRequest->hNotify=m_hContainer;
+		pRequest->pidlFolder=ILClone(pidlFolder);
+		HANDLE hThread=(HANDLE)_beginthreadex(NULL,0,DeviceSpaceThreadProc,pRequest,0,NULL);
+		if (hThread)
+		{
+			CloseHandle(hThread);
+			CoTaskMemFree(m_pidlDeviceSpacePending);
+			m_pidlDeviceSpacePending=ILClone(pidlFolder);
+		}
+		else
+		{
+			CoTaskMemFree(pRequest->pidlFolder);
+			delete pRequest;
+		}
+	}
+	CoTaskMemFree(pidlFolder);
+	return bResult;
+}
+
+void Explorerplusplus::OnDeviceSpace(LPARAM lParam)
+{
+	DeviceSpaceRequest_t *pRequest=reinterpret_cast<DeviceSpaceRequest_t *>(lParam);
+	/* Only the latest request counts. The user may have moved on since an earlier one was made. */
+	if (m_pidlDeviceSpacePending && ILIsEqual(m_pidlDeviceSpacePending,pRequest->pidlFolder))
+	{
+		CoTaskMemFree(m_pidlDeviceSpacePending);
+		m_pidlDeviceSpacePending=NULL;
+		CoTaskMemFree(m_pidlDeviceSpace);
+		m_pidlDeviceSpace=pRequest->pidlFolder;
+		pRequest->pidlFolder=NULL;
+		m_bDeviceSpaceKnown=pRequest->bKnown;
+		m_ullDeviceTotal=pRequest->ullTotal;
+		m_ullDeviceFree=pRequest->ullFree;
+		m_dwDeviceSpaceTick=GetTickCount();
+		HandleStatusText();
+	}
+	CoTaskMemFree(pRequest->pidlFolder);
+	delete pRequest;
+}
 bool Explorerplusplus::CheckItemSelection(void)
 {
 	HWND hFocus=GetFocus();

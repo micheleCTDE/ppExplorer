@@ -317,6 +317,120 @@ bool IsDesktopSubChild(TCHAR *szFullFileName)
 	return (wcsncmp(szFullFileName,szDesktop,lstrlen(szDesktop))==0);
 }
 
+/* Reads the capacity and the free space that the shell reports for an item. */
+static bool GetItemSpace(LPCITEMIDLIST pidl,ULONGLONG *pullTotal,ULONGLONG *pullFree)
+{
+	/* System.Capacity and System.FreeSpace. They are defined here, so that the property system library does not need to be linked. */
+	static const PROPERTYKEY keys[2]={
+		{{0x9B174B35,0x40FF,0x11D2,{0xA2,0x7E,0x00,0xC0,0x4F,0xC3,0x08,0x71}},3},
+		{{0x9B174B35,0x40FF,0x11D2,{0xA2,0x7E,0x00,0xC0,0x4F,0xC3,0x08,0x71}},2}};
+
+	IShellFolder2 *pShellFolder2;
+	LPCITEMIDLIST pidlRelative;
+	if (FAILED(SHBindToParent(pidl,IID_IShellFolder2,(void **)&pShellFolder2,&pidlRelative)))
+		return false;
+
+	ULONGLONG ullValues[2];
+	bool bFound=true;
+	for (int i=0; i<2 && bFound; i++)
+	{
+		VARIANT var;
+		VariantInit(&var);
+		bFound=SUCCEEDED(pShellFolder2->GetDetailsEx(pidlRelative,&keys[i],&var)) && (var.vt==VT_UI8 || var.vt==VT_I8);
+		if (bFound)
+			ullValues[i]=var.ullVal;
+		VariantClear(&var);
+	}
+	pShellFolder2->Release();
+
+	if (bFound)
+	{
+		*pullTotal=ullValues[0];
+		*pullFree=ullValues[1];
+	}
+	return bFound;
+}
+
+static UINT GetIdlDepth(LPCITEMIDLIST pidl)
+{
+	UINT uDepth=0;
+	for (; pidl->mkid.cb; pidl=ILGetNext(pidl))
+		uDepth++;
+	return uDepth;
+}
+
+/* Returns the total and free space for a device, or for a folder inside one. A device (for example a phone) is a folder of This PC
+without a file system path, and its folders are its storages. Returns false for anything else, and if the device does not say. The
+device may be slow to answer. */
+bool GetDeviceSpace(LPCITEMIDLIST pidl,ULONGLONG *pullTotal,ULONGLONG *pullFree)
+{
+	LPITEMIDLIST pidlDrives;
+	if (FAILED(SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidlDrives)))
+		return false;
+	bool bInThisPC=(ILIsParent(pidlDrives,pidl,FALSE) && !ILIsEqual(pidlDrives,pidl));
+	UINT uDeviceDepth=GetIdlDepth(pidlDrives)+1;
+	CoTaskMemFree(pidlDrives);
+	if (!bInThisPC)
+		return false;
+
+	UINT uDepth=GetIdlDepth(pidl);
+	LPITEMIDLIST pidlDevice=ILClone(pidl);
+	for (UINT i=uDepth; i>uDeviceDepth; i--)
+		ILRemoveLastID(pidlDevice);
+
+	std::wstring strPath;
+	bool bDevice=!GetFileSystemPath(pidlDevice,strPath);
+	bool bFound=false;
+
+	if (bDevice && uDepth>uDeviceDepth)
+	{
+		// The space is that of the storage that the folder is in
+		LPITEMIDLIST pidlStorage=ILClone(pidl);
+		for (UINT i=uDepth; i>uDeviceDepth+1; i--)
+			ILRemoveLastID(pidlStorage);
+		bFound=GetItemSpace(pidlStorage,pullTotal,pullFree);
+		CoTaskMemFree(pidlStorage);
+	}
+	else if (bDevice)
+	{
+		// A device does not report space itself, so that of its storages is added up
+		IShellFolder *pShellFolder;
+		if (SUCCEEDED(SHBindToObject(NULL,pidlDevice,NULL,IID_PPV_ARGS(&pShellFolder))))
+		{
+			IEnumIDList *pEnumIDList=NULL;
+			if (SUCCEEDED(pShellFolder->EnumObjects(NULL,SHCONTF_FOLDERS,&pEnumIDList)) && pEnumIDList)
+			{
+				ULONGLONG ullTotal=0;
+				ULONGLONG ullFree=0;
+				LPITEMIDLIST pidlChild;
+				while (pEnumIDList->Next(1,&pidlChild,NULL)==S_OK)
+				{
+					LPITEMIDLIST pidlStorage=ILCombine(pidlDevice,pidlChild);
+					ULONGLONG ullStorageTotal;
+					ULONGLONG ullStorageFree;
+					if (GetItemSpace(pidlStorage,&ullStorageTotal,&ullStorageFree))
+					{
+						ullTotal+=ullStorageTotal;
+						ullFree+=ullStorageFree;
+						bFound=true;
+					}
+					CoTaskMemFree(pidlStorage);
+					CoTaskMemFree(pidlChild);
+				}
+				pEnumIDList->Release();
+				if (bFound)
+				{
+					*pullTotal=ullTotal;
+					*pullFree=ullFree;
+				}
+			}
+			pShellFolder->Release();
+		}
+	}
+	CoTaskMemFree(pidlDevice);
+	return bFound;
+}
+
 bool CheckIdl(LPITEMIDLIST pidl)
 {
 	/* Items with a file system path are checked by parsing their path, as before. The path is not held in a MAX_PATH buffer, so long paths are checked too. */

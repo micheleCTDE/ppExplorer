@@ -238,7 +238,15 @@ void CShellBrowser::SetTotalSizeColumnData(int iItem,int iColumn,BOOL bTotalSize
 		StrRetToBuf(&str,pidlRelative,szItem,SIZEOF_ARRAY(szItem));
 		TCHAR szSizeBuf[32];
 		StringCchCopy(szSizeBuf,SIZEOF_ARRAY(szSizeBuf),EMPTY_STRING);
-		if (PathIsRoot(szItem))
+		ULONGLONG ullDeviceTotal;
+		ULONGLONG ullDeviceFree;
+		if (!m_pExtraItemInfo[(int)File.lParam].bHasPath && GetDeviceSpace(pidlComplete,&ullDeviceTotal,&ullDeviceFree))
+		{
+			ULARGE_INTEGER nBytes;
+			nBytes.QuadPart=bTotalSize ? ullDeviceTotal : ullDeviceFree;
+			FormatSizeString(nBytes,szSizeBuf,SIZEOF_ARRAY(szSizeBuf));
+		}
+		else if (PathIsRoot(szItem))
 		{
 			SHFILEINFO shfi;
 			SHGetFileInfo(szItem,0,&shfi,sizeof(shfi),SHGFI_TYPENAME);

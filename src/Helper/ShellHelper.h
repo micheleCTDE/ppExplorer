@@ -18,6 +18,7 @@ bool			GetDisplayName(LPCITEMIDLIST pidlDirectory,TCHAR *szDisplayName,DWORD uFl
 bool			GetDisplayName(LPCITEMIDLIST pidlDirectory,std::wstring &strDisplayName,DWORD uFlags);
 bool			GetFileSystemPath(LPCITEMIDLIST pidl,std::wstring &strPath);
 bool			CheckIdl(LPITEMIDLIST pidl);
+bool			GetDeviceSpace(LPCITEMIDLIST pidl,ULONGLONG *pullTotal,ULONGLONG *pullFree);
 bool			IsIdlDirectory(LPITEMIDLIST pidl);
 void			GetVirtualFolderParsingPath(UINT uFolderCSIDL,TCHAR *szParsingPath);
 bool			CompareVirtualFolders(const TCHAR *pDir, const UINT uFolderCSIDL);

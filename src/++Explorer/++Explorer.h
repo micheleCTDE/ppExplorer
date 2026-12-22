@@ -16,6 +16,9 @@
 #define MENU_BOOKMARK_STARTID		10000
 #define MENU_BOOKMARK_ENDID			11000
 
+/* Posted by the thread that asks a device for its free space. lParam is owned by the receiver. */
+#define WM_USER_DEVICESPACE			(WM_APP+211)
+
 #define CBN_KEYDOWN					WM_APP+2
 
 /* Private definitions. */
@@ -509,6 +512,9 @@ private:
 	void					InitializeMenus();
 	void					SetGoMenuName(HMENU hMenu,UINT uMenuID,UINT csidl);
 	bool					CreateDriveFreeSpaceString(TCHAR *szPath,TCHAR *szBuffer,int nBuffer);
+	bool					CreateDeviceFreeSpaceString(TCHAR *szBuffer,int nBuffer);
+	static void		FormatFreeSpaceString(ULONGLONG ullTotal,ULONGLONG ullFree,TCHAR *szBuffer,int nBuffer);
+	void					OnDeviceSpace(LPARAM lParam);
 	bool					CheckItemSelection();
 	void					ShowMainRebarBand(HWND hwnd,BOOL bShow);
 	BOOL					OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM wParam,LPARAM lParam);
@@ -524,6 +530,14 @@ private:
 	HDEVNOTIFY m_hPortableDevNotify;		// Notifications for portable devices (phones)
 	HWND m_hStatusBar;
 	HWND m_hLoadingProgress;
+
+	/* Free space of the device folder shown in the status bar, as last read, and the folder being asked about. */
+	LPITEMIDLIST	m_pidlDeviceSpace;
+	LPITEMIDLIST	m_pidlDeviceSpacePending;
+	bool					m_bDeviceSpaceKnown;
+	ULONGLONG			m_ullDeviceTotal;
+	ULONGLONG			m_ullDeviceFree;
+	DWORD					m_dwDeviceSpaceTick;
 	HWND m_hMainRebar;
 	HWND m_hTabCtrl;
 	HWND m_hTreeView;

@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "ShellBrowser.h"
+#include "../Helper/ShellHelper.h"
 #include "../Helper/Macros.h"
 
 int CALLBACK SortStub(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
@@ -174,8 +175,24 @@ int CShellBrowser::SortByTotalSize(LPARAM lParam1,LPARAM lParam2,BOOL bTotalSize
 
 	ULARGE_INTEGER nTotalBytes1, nTotalBytes2;
 	ULARGE_INTEGER nFreeBytes1,  nFreeBytes2;
-	GetDiskFreeSpaceEx(szItem1,NULL,&nTotalBytes1,&nFreeBytes1);
-	GetDiskFreeSpaceEx(szItem2,NULL,&nTotalBytes2,&nFreeBytes2);
+	const LPARAM lParams[2]={lParam1,lParam2};
+	const TCHAR *szItems[2]={szItem1,szItem2};
+	ULARGE_INTEGER *pTotals[2]={&nTotalBytes1,&nTotalBytes2};
+	ULARGE_INTEGER *pFrees[2]={&nFreeBytes1,&nFreeBytes2};
+	for (int i=0; i<2; i++)
+	{
+		// Items with no space to report sort as empty
+		pTotals[i]->QuadPart=0;
+		pFrees[i]->QuadPart=0;
+		if (m_pExtraItemInfo[lParams[i]].bHasPath)
+			GetDiskFreeSpaceEx(szItems[i],NULL,pTotals[i],pFrees[i]);
+		else
+		{
+			LPITEMIDLIST pidlItem=ILCombine(m_pidlDirectory,m_pExtraItemInfo[lParams[i]].pridl);
+			GetDeviceSpace(pidlItem,&pTotals[i]->QuadPart,&pFrees[i]->QuadPart);
+			CoTaskMemFree(pidlItem);
+		}
+	}
 
 	if (!bTotalSize)
 	{

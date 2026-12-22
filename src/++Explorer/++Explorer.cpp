@@ -39,6 +39,12 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	m_nSelected						=0;
 	m_bSelectingItems			=false;
 	m_hLoadingProgress			=NULL;
+	m_pidlDeviceSpace					=NULL;
+	m_pidlDeviceSpacePending		=NULL;
+	m_bDeviceSpaceKnown				=false;
+	m_ullDeviceTotal					=0;
+	m_ullDeviceFree						=0;
+	m_dwDeviceSpaceTick				=0;
 	m_bSelectionFromNowhere=FALSE;
 	m_bSelectingTreeViewDirectory=false;
 	m_bTreeViewRightClick	=FALSE;
