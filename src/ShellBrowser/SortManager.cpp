@@ -98,10 +98,10 @@ int CShellBrowser::SortBySize(LPARAM lParam1,LPARAM lParam2)
 	return ReturnValue;
 }
 
-/* Gets the type name of an item. An item with no file system path keeps the type name the shell gave it. */
+/* Gets the type name of an item. The name read when the item was listed is used when there is one. */
 void CShellBrowser::QueryItemTypeName(int iItemInternal,TCHAR *szTypeName,int cchTypeName)
 {
-	if (!m_pExtraItemInfo[iItemInternal].bHasPath)
+	if (!m_pExtraItemInfo[iItemInternal].bHasPath || m_pExtraItemInfo[iItemInternal].bTypeKnown)
 	{
 		StringCchCopy(szTypeName,cchTypeName,m_pExtraItemInfo[iItemInternal].szTypeName);
 		return;

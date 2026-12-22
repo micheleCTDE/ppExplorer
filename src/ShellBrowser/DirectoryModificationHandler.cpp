@@ -60,6 +60,10 @@ static std::vector<AlteredFile_t> CoalesceAlteredFiles(const std::vector<Altered
 
 void CShellBrowser::DirectoryAltered(void)
 {
+	/* While the folder is being listed, the changes are held back. They are applied once the listing is done. */
+	if (m_bEnumerating)
+		return;
+
 	/* The events are taken out under the lock, so that the directory monitor thread is not held up while they are
 	processed. */
 	std::list<AlteredFile_t> AlteredList;
@@ -111,7 +115,15 @@ void CShellBrowser::DirectoryAltered(void)
 		switch (af.dwAction)
 		{
 		case FILE_ACTION_ADDED:
-			OnFileActionAdded(af.szFileName);
+			/* An item added while the folder was being listed may already be in the list. */
+			if (LocateFileItemInternalIndex(af.szFileName)!=-1)
+			{
+				int iItemInternal=ModifyItemInternal(af.szFileName);
+				if (iItemInternal!=-1)
+					ModifiedItems.push_back(iItemInternal);
+			}
+			else
+				OnFileActionAdded(af.szFileName);
 			break;
 
 		case FILE_ACTION_MODIFIED:
@@ -520,6 +532,7 @@ void CShellBrowser::RenameItem(int iItemInternal,TCHAR *szNewFileName)
 				StringCchCopy(m_pExtraItemInfo[iItemInternal].szDisplayName,SIZEOF_ARRAY(m_pExtraItemInfo[iItemInternal].szDisplayName),szDisplayName);
 								// Need to update internal storage for the item, since it's name has now changed
 				SetItemFileName(iItemInternal,szNewFileName);
+				m_pExtraItemInfo[iItemInternal].bTypeKnown=false;
 				// The files' type may have changed, so retrieve the files'	icon again
 				res=SHGetFileInfo((LPTSTR)pidlFull,0,&shfi,sizeof(SHFILEINFO),SHGFI_PIDL|SHGFI_ICON|SHGFI_OVERLAYINDEX);
 				if (res)

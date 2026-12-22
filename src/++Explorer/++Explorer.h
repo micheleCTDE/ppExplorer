@@ -382,6 +382,7 @@ private:
 	void					AdjustFolderPanePosition();
 	void					UpdateMainTBButtonStates();
 	HRESULT				HandleStatusText();
+	void				UpdateLoadingIndicator();
 
 	/* Tab ID's. */
 	void					InitializeTabMap();
@@ -522,6 +523,7 @@ private:
 	HWND m_hContainer;
 	HDEVNOTIFY m_hPortableDevNotify;		// Notifications for portable devices (phones)
 	HWND m_hStatusBar;
+	HWND m_hLoadingProgress;
 	HWND m_hMainRebar;
 	HWND m_hTabCtrl;
 	HWND m_hTreeView;

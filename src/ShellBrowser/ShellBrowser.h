@@ -2,8 +2,11 @@
 #define SHELLBROWSER_INCLUDED
 
 #include <list>
+#include <memory>
 #include <regex>
+#include <string>
 #include <unordered_map>
+#include <vector>
 #include "HistoryManager.h"
 #include "../Helper/Helper.h"
 #include "../Helper/DropHandler.h"
@@ -18,6 +21,8 @@
 #define WM_USER_REFRESHTAB				(WM_APP+206)
 #define WM_USER_PASTEDFILES				(WM_APP+207)
 #define WM_USER_DEVICEDROPPED			(WM_APP+208)
+/* Sent while a folder is being listed, to insert the items read so far. wParam is the id of the tab. */
+#define WM_USER_ENUMBATCH					(WM_APP+209)
 
 #define DEFAULT_MEM_ALLOC						 250
 #define MEM_ALLOCATION_LEVEL_LOW		1000
@@ -124,10 +129,44 @@ struct CItemObject
 	bool bDeviceItem;
 	bool bSizeKnown;
 	bool bDateKnown;
+	/* True while szTypeName holds the type name of the item. */
+	bool bTypeKnown;
 	DWORD dwShellAttributes;
 	TCHAR szTypeName[128];
 	BOOL bIconRetrieved;
 	int iIcon;
+};
+
+/* An item read by the thread that lists a folder. Everything the list needs is read there, since each read can be slow. */
+struct EnumItem_t
+{
+	LPITEMIDLIST pidlRelative;
+	TCHAR szDisplayName[MAX_PATH];
+	WIN32_FIND_DATA wfd;
+	ULONG uAttributes;
+	bool bHasPath;
+	bool bFound;	// The data of the file was read from disk
+	bool bSizeKnown;
+	bool bDateKnown;
+	bool bTypeKnown;
+	TCHAR szTypeName[128];
+};
+
+/* Shared by the browser and the thread that lists a folder. The thread never touches the browser, so the browser can move on
+(or be destroyed) while the thread is still waiting for the folder. */
+struct EnumState_t
+{
+	EnumState_t();
+	~EnumState_t();
+
+	CRITICAL_SECTION cs;
+	std::vector<EnumItem_t> items;	// Items read and not yet taken by the browser
+	bool bDone;
+	volatile LONG lCancelled;
+	HANDLE hDoneEvent;
+	bool bVirtualFolder;
+	HWND hOwner;
+	LPITEMIDLIST pidlFolder;
 };
 
 struct FolderListViewInfo_t
@@ -193,6 +232,10 @@ public:
 	DWORD				QueryFileAttributes(int iItem);
 	void				QueryDisplayName(int iItem,UINT BufferSize,TCHAR *Buffer);
 	bool				IsFileReal(int iItem);
+	/* True while the items of the folder are still being listed. */
+	bool				IsEnumerating() const { return m_bEnumerating; }
+	/* Called on the main thread to insert the items the listing thread has read. */
+	void				OnEnumerationBatch();
 				bool					HasFileSystemPath(int iItem);
 	bool					IsDeviceItem(int iItem);
 	bool				QueryFullItemName(int iIndex,TCHAR *FullItemPath);
@@ -289,13 +332,21 @@ private:
 	void				AllocateInitialItemMemory();
 
 	/* Browsing support. */
-	int					BrowseVirtualFolder(TCHAR *szParsingName);
-	int					BrowseVirtualFolder(LPITEMIDLIST pidlDirectory);
+	void				BrowseVirtualFolder(LPITEMIDLIST pidlDirectory);
 	HRESULT			ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,BOOL *bWriteHistory);
 	void				InsertAwaitingItems();
 	HRESULT			AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition);
-	int					SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName,ULONG uShellAttributes=0,IShellFolder2 *pShellFolder2=NULL);
-	void				SetShellItemDetails(int iItemId,IShellFolder2 *pShellFolder2,LPCITEMIDLIST pidlRelative,ULONG uShellAttributes);
+
+	/* Folders are listed by a thread, so that a large or slow folder does not freeze the window (see EnumerationHandler.cpp). */
+	void				CancelEnumeration();
+	void				AddEnumeratedItem(EnumItem_t &Item);
+	int					StoreItem(LPITEMIDLIST pidlDirectory,EnumItem_t &Item);
+	bool				FillColumnsForRow(int iRow);
+	void				QueueAllColumnData();
+	void				FinishEnumeration();
+	void				ApplyPendingSelection();
+	void				TryStartPendingRename();
+	int					SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName);
 	void				QueryItemTypeName(int iItemInternal,TCHAR *szTypeName,int cchTypeName);
 	bool GrowItemMemory(int nRequired);
 	void				ResetFolderMemoryAllocations();
@@ -386,6 +437,14 @@ private:
 	int					m_OldRenamedItem;
 	bool				m_bNewFileRenamed;
 	bool m_bBatchingAdds;
+
+	/* Listing of the folder in the background. Only the main thread touches these, apart from the shared state. */
+	std::shared_ptr<EnumState_t> m_pEnumState;
+	bool				m_bEnumerating;
+	DWORD				m_dwLastEnumSort;
+	DWORD				m_dwLastEnumSortCost;
+	std::wstring	m_strPendingSelectName;
+	LPITEMIDLIST	m_pidlPendingRename;
 
 	/* Name index of the items that have a list view row. Only valid while a batch of directory changes is applied. */
 	std::unordered_map<std::wstring,int> m_FileNameIndex;

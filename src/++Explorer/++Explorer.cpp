@@ -38,6 +38,7 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	m_iCurrTabId					=-1;
 	m_nSelected						=0;
 	m_bSelectingItems			=false;
+	m_hLoadingProgress			=NULL;
 	m_bSelectionFromNowhere=FALSE;
 	m_bSelectingTreeViewDirectory=false;
 	m_bTreeViewRightClick	=FALSE;

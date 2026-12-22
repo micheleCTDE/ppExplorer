@@ -206,9 +206,9 @@ int CShellBrowser::SetTypeColumnData(HWND hListView,int iItem,int iColumn)
 	lvItem.mask=LVIF_PARAM;
 	lvItem.iItem=iItem;
 	lvItem.iSubItem=0;
-	if (ListView_GetItem(hListView,&lvItem) && !m_pExtraItemInfo[(int)lvItem.lParam].bHasPath)
+	if (ListView_GetItem(hListView,&lvItem) && (!m_pExtraItemInfo[(int)lvItem.lParam].bHasPath || m_pExtraItemInfo[(int)lvItem.lParam].bTypeKnown))
 	{
-		/* With no path for SHGetFileInfo() to use, the type name the shell gave the item is shown. */
+		/* The type name was read when the item was listed. */
 		ListView_SetItemText(m_hListView,iItem,iColumn,m_pExtraItemInfo[(int)lvItem.lParam].szTypeName);
 		return m_nTotalItems;
 	}

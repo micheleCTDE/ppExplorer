@@ -1,88 +1,10 @@
 #include "stdafx.h"
-#include <oleauto.h>
 #include "ShellBrowser.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
 
 
-
-/* Shell property keys for the details of items that have no file system path (System.Size, System.DateModified and
-System.ItemTypeText). They are defined here, so that the property system library does not need to be linked. */
-static const PROPERTYKEY s_pkeyShellSize={{0xB725F130,0x47EF,0x101A,{0xA5,0xF1,0x02,0x60,0x8C,0x9E,0xEB,0xAC}},12};
-static const PROPERTYKEY s_pkeyShellDateModified={{0xB725F130,0x47EF,0x101A,{0xA5,0xF1,0x02,0x60,0x8C,0x9E,0xEB,0xAC}},14};
-static const PROPERTYKEY s_pkeyShellItemTypeText={{0xB725F130,0x47EF,0x101A,{0xA5,0xF1,0x02,0x60,0x8C,0x9E,0xEB,0xAC}},4};
-
-/* Reads a number detail. Returns false if the shell gives no number for it. */
-static bool GetDetailUInt64(IShellFolder2 *pShellFolder2,LPCITEMIDLIST pidlRelative,const PROPERTYKEY &key,ULONGLONG *pullValue)
-{
-	VARIANT var;
-	VariantInit(&var);
-	bool bFound=false;
-	if (SUCCEEDED(pShellFolder2->GetDetailsEx(pidlRelative,&key,&var)))
-	{
-		switch (var.vt)
-		{
-			case VT_UI8:
-				*pullValue=var.ullVal;
-				bFound=true;
-				break;
-			case VT_I8:
-				*pullValue=(ULONGLONG)var.llVal;
-				bFound=true;
-				break;
-			case VT_UI4:
-				*pullValue=var.ulVal;
-				bFound=true;
-				break;
-		}
-	}
-	VariantClear(&var);
-	return bFound;
-}
-
-/* Reads a file time detail. The shell returns it as VT_FILETIME, which VARIANT does not name, so the value is read from the
-64 bit member that VARIANT shares with PROPVARIANT. */
-static bool GetDetailFileTime(IShellFolder2 *pShellFolder2,LPCITEMIDLIST pidlRelative,const PROPERTYKEY &key,FILETIME *pFileTime)
-{
-	VARIANT var;
-	VariantInit(&var);
-	bool bFound=false;
-	if (SUCCEEDED(pShellFolder2->GetDetailsEx(pidlRelative,&key,&var)) && var.vt==VT_FILETIME)
-	{
-		pFileTime->dwLowDateTime=(DWORD)(var.ullVal & 0xFFFFFFFF);
-		pFileTime->dwHighDateTime=(DWORD)(var.ullVal >> 32);
-		bFound=true;
-		var.vt=VT_EMPTY;
-	}
-	VariantClear(&var);
-	return bFound;
-}
-
-/* Reads a text detail. The shell returns it as a BSTR, or as a string that must be freed with CoTaskMemFree(). */
-static bool GetDetailString(IShellFolder2 *pShellFolder2,LPCITEMIDLIST pidlRelative,const PROPERTYKEY &key,TCHAR *szValue,int cchValue)
-{
-	VARIANT var;
-	VariantInit(&var);
-	bool bFound=false;
-	if (SUCCEEDED(pShellFolder2->GetDetailsEx(pidlRelative,&key,&var)))
-	{
-		if (var.vt==VT_BSTR && var.bstrVal)
-		{
-			StringCchCopy(szValue,cchValue,var.bstrVal);
-			bFound=true;
-		}
-		else if (var.vt==VT_LPWSTR && var.bstrVal)
-		{
-			StringCchCopy(szValue,cchValue,var.bstrVal);
-			CoTaskMemFree(var.bstrVal);
-			var.vt=VT_EMPTY;
-			bFound=true;
-		}
-	}
-	VariantClear(&var);
-	return bFound;
-}
 
 HRESULT CShellBrowser::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 {
@@ -94,6 +16,8 @@ HRESULT CShellBrowser::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 		return E_FAIL;
 
 	SetCursor(LoadCursor(NULL,IDC_WAIT));
+
+	CancelEnumeration();
 
 	m_bBrowsing=TRUE;
 	EmptyIconFinderQueue();
@@ -175,6 +99,9 @@ void CShellBrowser::InsertAwaitingItems()
 			lv.iImage=I_IMAGECALLBACK;
 			lv.lParam=itr->iItemInternal;
 			int iItemIndex=ListView_InsertItem(m_hListView,&lv);
+			/* While the folder is being listed, each row is filled here, since the column thread must not read the item data as it grows. */
+			if (m_bEnumerating && m_ViewMode==VM_DETAILS)
+				FillColumnsForRow(iItemIndex);
 			if (itr->bPosition && m_ViewMode!=VM_DETAILS)
 			{
 				POINT ptItem;
@@ -207,7 +134,9 @@ void CShellBrowser::InsertAwaitingItems()
 	NListView::SetAutoArrange(m_hListView,TRUE);
 
 	m_nTotalItems=nPrevItems+nAdded;
-	if (m_ViewMode==VM_DETAILS && !m_bBatchingAdds)
+	if (m_bEnumerating)
+		EmptyColumnQueue();
+	else if (m_ViewMode==VM_DETAILS && !m_bBatchingAdds)
 	{
 		this->AddRef();
 		QueueUserAPC(SetAllColumnDataAPC,m_hThread,(ULONG_PTR)this);
@@ -312,78 +241,6 @@ HRESULT CShellBrowser::ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,BOOL *b
 	return S_OK;
 }
 
-int CShellBrowser::BrowseVirtualFolder(TCHAR *szParsingName)
-{
-	LPITEMIDLIST pidl;
-	GetIdlFromParsingName(szParsingName,&pidl);
-	int nItems=BrowseVirtualFolder(pidl);
-	CoTaskMemFree(pidl);
-	return nItems;
-}
-
-int CShellBrowser::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
-{
-	int nItems=0;
-	std::wstring strParsingPath;
-	m_bVirtualFolder=!GetFileSystemPath(pidlDirectory,strParsingPath);
-	IShellFolder *pDesktopFolder;
-	if (SUCCEEDED(SHGetDesktopFolder(&pDesktopFolder)))
-	{
-		m_pidlDirectory=ILClone(pidlDirectory);
-		HRESULT	hr;
-		IShellFolder *pShellFolder;
-		if (IsDesktop(pidlDirectory))
-			hr=SHGetDesktopFolder(&pShellFolder);
-		else
-			hr=pDesktopFolder->BindToObject(pidlDirectory,NULL,IID_IShellFolder,(LPVOID *)&pShellFolder);
-		if (SUCCEEDED(hr))
-		{
-			IShellFolder2 *pShellFolder2=NULL;
-			pShellFolder->QueryInterface(IID_IShellFolder2,(LPVOID *)&pShellFolder2);
-			SHCONTF EnumFlags=SHCONTF_FOLDERS|SHCONTF_NONFOLDERS|SHCONTF_INCLUDEHIDDEN;
-			IEnumIDList	*pEnumIDList;
-			if (SUCCEEDED(pShellFolder->EnumObjects(m_hOwner,EnumFlags,&pEnumIDList)) && pEnumIDList)
-			{
-				ULONG uFetched=1;
-				LPITEMIDLIST itemPidl;
-				while (pEnumIDList->Next(1,&itemPidl,&uFetched)==S_OK && (uFetched==1))
-				{
-					ULONG uAttributes=SFGAO_FOLDER;
-					if (m_bVirtualFolder)
-						uAttributes|=SFGAO_STREAM|SFGAO_CANCOPY|SFGAO_CANMOVE|SFGAO_CANDELETE|SFGAO_CANRENAME;
-					pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST*)&itemPidl,&uAttributes);
-					STRRET str;
-					if (m_bVirtualFolder || (uAttributes & SFGAO_FOLDER))
-						hr=pShellFolder->GetDisplayNameOf(itemPidl,SHGDN_INFOLDER,&str);
-					else
-						hr=pShellFolder->GetDisplayNameOf(itemPidl,SHGDN_INFOLDER|SHGDN_FORPARSING,&str);
-
-					/* If we are browsing the desktop folder, do not add the item "::{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}" which is the 
-					control panel, since it is already added as "Control panel" */
-					if (!(IsDesktop(pidlDirectory) && !lstrcmp(str.pOleStr,_T("::{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}"))) )
-					{
-						if (SUCCEEDED(hr))
-						{
-							TCHAR szFileName[MAX_PATH];
-							StrRetToBuf(&str,itemPidl,szFileName,MAX_PATH);
-							int uItemId=SetItemInformation(pidlDirectory,itemPidl,szFileName,uAttributes,pShellFolder2);
-							AddItemInternal(-1,uItemId,FALSE);
-							nItems++;
-						}
-					}
-					CoTaskMemFree((LPVOID)itemPidl);
-				}
-				pEnumIDList->Release();
-			}
-			if (pShellFolder2)
-				pShellFolder2->Release();
-			pShellFolder->Release();
-		}
-		pDesktopFolder->Release();
-	}
-	return nItems;
-}
-
 HRESULT CShellBrowser::AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition)
 {
 	AwaitingAdd_t	AwaitingAdd;
@@ -432,98 +289,3 @@ bool CShellBrowser::GrowItemMemory(int nRequired)
 	return (m_pwfdFiles!=NULL && m_pExtraItemInfo!=NULL);
 }
 
-/* Fills in the size, date and type of an item that has no file system path, from the shell. A folder that is also a stream
-(such as a zip file) is treated as a file. */
-void CShellBrowser::SetShellItemDetails(int iItemId,IShellFolder2 *pShellFolder2,LPCITEMIDLIST pidlRelative,ULONG uShellAttributes)
-{
-	WIN32_FIND_DATA *pwfd=&m_pwfdFiles[iItemId];
-	CItemObject *pItem=&m_pExtraItemInfo[iItemId];
-
-	bool bFolder=(uShellAttributes & SFGAO_FOLDER)!=0 && (uShellAttributes & SFGAO_STREAM)==0;
-	pwfd->dwFileAttributes=bFolder ? FILE_ATTRIBUTE_DIRECTORY : FILE_ATTRIBUTE_NORMAL;
-
-	if (!pShellFolder2)
-		return;
-
-	ULONGLONG ullSize=0;
-	if (!bFolder && GetDetailUInt64(pShellFolder2,pidlRelative,s_pkeyShellSize,&ullSize))
-	{
-		pwfd->nFileSizeLow=(DWORD)(ullSize & 0xFFFFFFFF);
-		pwfd->nFileSizeHigh=(DWORD)(ullSize >> 32);
-		pItem->bSizeKnown=true;
-	}
-
-	FILETIME ftModified;
-	if (GetDetailFileTime(pShellFolder2,pidlRelative,s_pkeyShellDateModified,&ftModified))
-	{
-		pwfd->ftLastWriteTime=ftModified;
-		pItem->bDateKnown=true;
-	}
-
-	GetDetailString(pShellFolder2,pidlRelative,s_pkeyShellItemTypeText,pItem->szTypeName,SIZEOF_ARRAY(pItem->szTypeName));
-}
-
-int CShellBrowser::SetItemInformation(LPITEMIDLIST pidlDirectory,LPITEMIDLIST pidlRelative,TCHAR *szFileName,ULONG uShellAttributes,IShellFolder2 *pShellFolder2)
-{
-	m_nAwaitingAdd++;
-	if (!GrowItemMemory(m_nTotalItems+m_nAwaitingAdd))
-		return E_OUTOFMEMORY;
-
-	LPITEMIDLIST pidlItem=ILCombine(pidlDirectory,pidlRelative);
-	std::wstring strPath;
-	BOOL bHasPath=GetFileSystemPath(pidlItem,strPath);
-
-	int uItemId=GenerateUniqueItemId();
-	m_pExtraItemInfo[uItemId].pridl=ILClone(pidlRelative);
-	m_pExtraItemInfo[uItemId].bIconRetrieved=FALSE;
-	m_pExtraItemInfo[uItemId].bHasPath=(bHasPath!=FALSE);
-	m_pExtraItemInfo[uItemId].bDeviceItem=false;
-	m_pExtraItemInfo[uItemId].bSizeKnown=false;
-	m_pExtraItemInfo[uItemId].bDateKnown=false;
-	m_pExtraItemInfo[uItemId].dwShellAttributes=uShellAttributes;
-	m_pExtraItemInfo[uItemId].szTypeName[0]=_T('\0');
-	HANDLE hFirstFile=INVALID_HANDLE_VALUE;
-	if (bHasPath && !PathIsRoot(strPath.c_str()))
-	{
-		StringCchCopy(m_pExtraItemInfo[uItemId].szDisplayName,MAX_PATH,szFileName);
-		hFirstFile=FindFirstFile(strPath.c_str(),&m_pwfdFiles[uItemId]);
-	}
-	else if (bHasPath)
-	{
-		StringCchPrintf(m_pExtraItemInfo[uItemId].szDisplayName,MAX_PATH,_T("%.2s"),strPath.c_str()); // Drive
-		// Do not call FindFirstFile() on root drives (especially floppy drives). Doing so may cause a delay of up to a few seconds
-		hFirstFile=INVALID_HANDLE_VALUE;
-	}
-	else
-		StringCchCopy(m_pExtraItemInfo[uItemId].szDisplayName,MAX_PATH,szFileName);
-	// Need to use this, since may be in a virtual folder (such as the recycle bin), but items still exist
-	if (hFirstFile!=INVALID_HANDLE_VALUE)
-	{
-		FindClose(hFirstFile);
-		m_pExtraItemInfo[uItemId].bReal=true;
-		// Mark the user folder as virtual, for LV and TV sorting reasons (virtual folders and user home folder shown before the other items
-		if (CompareIdls(m_pidlUserDir,pidlItem))
-			m_pExtraItemInfo[uItemId].bReal=false;
-	}
-	else if (bHasPath)
-	{
-		/* Drives, and paths that could not be read, keep the placeholder data they have always had. */
-		memset(&m_pwfdFiles[uItemId],0,sizeof(WIN32_FIND_DATA));
-		StringCchCopy(m_pwfdFiles[uItemId].cFileName,SIZEOF_ARRAY(m_pwfdFiles[uItemId].cFileName),szFileName);
-		m_pwfdFiles[uItemId].dwFileAttributes=FILE_ATTRIBUTE_DIRECTORY;
-		m_pExtraItemInfo[uItemId].bReal=false;
-	}
-	else
-	{
-		/* No file system path (for example an item on a phone), so the shell gives its size, date and type. */
-		memset(&m_pwfdFiles[uItemId],0,sizeof(WIN32_FIND_DATA));
-		StringCchCopy(m_pwfdFiles[uItemId].cFileName,SIZEOF_ARRAY(m_pwfdFiles[uItemId].cFileName),szFileName);
-		m_pExtraItemInfo[uItemId].bReal=false;
-		/* The shell is only asked for these attributes inside a virtual folder. Items that can be copied, deleted or renamed
-		are content in a device, and not a purely virtual item. */
-		m_pExtraItemInfo[uItemId].bDeviceItem=((uShellAttributes & (SFGAO_CANCOPY|SFGAO_CANDELETE|SFGAO_CANRENAME))!=0);
-		SetShellItemDetails(uItemId,pShellFolder2,pidlRelative,uShellAttributes);
-	}
-	CoTaskMemFree(pidlItem);
-	return uItemId;
-}

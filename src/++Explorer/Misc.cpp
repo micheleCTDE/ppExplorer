@@ -373,6 +373,30 @@ bool Explorerplusplus::AreAllSelectedFilesReal(void)
 	return true;
 }
 
+/* Shows a moving bar in the status bar while the folder of the active tab is being listed. */
+void Explorerplusplus::UpdateLoadingIndicator(void)
+{
+	bool bLoading=(m_pActiveShellBrowser && m_pActiveShellBrowser->IsEnumerating());
+
+	if (bLoading)
+	{
+		if (!m_hLoadingProgress)
+		{
+			m_hLoadingProgress=CreateWindow(PROGRESS_CLASS,NULL,WS_CHILD|PBS_MARQUEE,0,0,0,0,m_hStatusBar,NULL,GetModuleHandle(0),NULL);
+			SendMessage(m_hLoadingProgress,PBM_SETMARQUEE,TRUE,0);
+		}
+
+		RECT rc;
+		SendMessage(m_hStatusBar,SB_GETRECT,2,(LPARAM)&rc);
+		SetWindowPos(m_hLoadingProgress,NULL,rc.left+2,rc.top+2,rc.right-rc.left-24,rc.bottom-rc.top-4,SWP_NOZORDER|SWP_SHOWWINDOW);
+	}
+	else if (m_hLoadingProgress)
+	{
+		DestroyWindow(m_hLoadingProgress);
+		m_hLoadingProgress=NULL;
+	}
+}
+
 HRESULT Explorerplusplus::HandleStatusText(void)
 {
 	TCHAR	szItemsSelected[64];
@@ -383,6 +407,7 @@ HRESULT Explorerplusplus::HandleStatusText(void)
 	int nTotal=m_pActiveShellBrowser->m_nTotalItems;
 	int nFilesSelected=m_pActiveShellBrowser->m_NumFilesSelected;
 	int nFoldersSelected=m_pActiveShellBrowser->m_NumFoldersSelected;
+	bool bLoading=m_pActiveShellBrowser->IsEnumerating();
 
 	if (nFilesSelected+nFoldersSelected)
 	{
@@ -395,7 +420,9 @@ HRESULT Explorerplusplus::HandleStatusText(void)
 	else
 	{
 		szNumSelected=PrintComma(nTotal);
-		if (nTotal==1)
+		if (bLoading)
+			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),_T("Loading... %s items"),szNumSelected);
+		else if (nTotal==1)
 			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),_T("%s %s"),szNumSelected,_T("item"));
 		else
 			StringCchPrintf(szItemsSelected,SIZEOF_ARRAY(szItemsSelected),_T("%s %s"),szNumSelected,_T("items"));
@@ -419,7 +446,10 @@ HRESULT Explorerplusplus::HandleStatusText(void)
 	}
 	SendMessage(m_hStatusBar,SB_SETTEXT,(WPARAM)1|0,(LPARAM)lpszSizeBuffer);
 
-	if (!CreateDriveFreeSpaceString(m_CurrentDirectory,szBuffer,SIZEOF_ARRAY(szBuffer)))
+	/* While a folder is being listed, this part holds the progress bar. The free space is also left out, since asking for it may be
+	slow on a slow drive, and this is updated many times. */
+	UpdateLoadingIndicator();
+	if (bLoading || !CreateDriveFreeSpaceString(m_CurrentDirectory,szBuffer,SIZEOF_ARRAY(szBuffer)))
 		StringCchCopy(szBuffer,SIZEOF_ARRAY(szBuffer),EMPTY_STRING);
 	SendMessage(m_hStatusBar,SB_SETTEXT,(WPARAM)2|0,(LPARAM)szBuffer);
 

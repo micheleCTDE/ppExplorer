@@ -107,6 +107,10 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 	m_OldRenamedItem=-1;
 	m_bNewFileRenamed=false;
 	m_bBatchingAdds=false;
+	m_bEnumerating=false;
+	m_dwLastEnumSort=0;
+	m_dwLastEnumSortCost=0;
+	m_pidlPendingRename=NULL;
 	m_bFileNameIndexValid=false;
 
 	m_RealFolderColumnList=pSettings->RealFolderColumnList;
@@ -149,6 +153,7 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 
 CShellBrowser::~CShellBrowser()
 {
+	CancelEnumeration();
 	EmptyIconFinderQueue();
 	EmptyThumbnailsQueue();
 	EmptyColumnQueue();
@@ -196,26 +201,15 @@ void CShellBrowser::SetCurrentViewMode(int ViewMode)
 	{
 		case VM_DETAILS:
 			{
-				/* The rows are read before the lock is taken, since reading them sends messages to the list view. */
-				std::vector<ColumnQueueEntry_t> Entries;
-				Entries.reserve(m_nTotalItems);
-				for (int i=0; i<m_nTotalItems; i++)
+				/* While the folder is being listed, the column thread must not read the item data, so the rows are filled here. */
+				if (m_bEnumerating)
 				{
-					LVITEM lvItem;
-					lvItem.mask=LVIF_PARAM;
-					lvItem.iItem=i;
-					lvItem.iSubItem=0;
-					lvItem.lParam=-1;
-					ListView_GetItem(m_hListView,&lvItem);
-					Entries.push_back({(int)lvItem.lParam,i});
+					int nItems=ListView_GetItemCount(m_hListView);
+					for (int i=0; i<nItems; i++)
+						FillColumnsForRow(i);
 				}
-
-				EnterCriticalSection(&m_column_cs);
-				m_pColumnInfoList.insert(m_pColumnInfoList.end(),Entries.begin(),Entries.end());
-				LeaveCriticalSection(&m_column_cs);
-
-				this->AddRef();
-				QueueUserAPC(SetAllColumnDataAPC,m_hThread,(ULONG_PTR)this);
+				else
+					QueueAllColumnData();
 			}
 			break;
 	}
@@ -362,6 +356,8 @@ void CShellBrowser::SelectFiles(TCHAR *FileNamePattern)
 		NListView::SelectItem(m_hListView,iItem,true);
 		ListView_EnsureVisible(m_hListView,iItem,FALSE);
 	}
+	else if (m_bEnumerating)
+		m_strPendingSelectName=FileNamePattern;
 }
 
 int CShellBrowser::LocateFileItemIndex(const TCHAR *szFileName)
@@ -1095,6 +1091,7 @@ void CShellBrowser::ResetFolderMemoryAllocations(void)
 
 void CShellBrowser::SetTerminationStatus(void)
 {
+	CancelEnumeration();
 	EmptyIconFinderQueue();
 	EmptyThumbnailsQueue();
 	EmptyColumnQueue();
@@ -1139,7 +1136,13 @@ void CShellBrowser::QueueRename(LPCITEMIDLIST pidlItem)
 		}
 		CoTaskMemFree(pidlComplete);
 	}
-	if (!bItemFound)
+	if (!bItemFound && m_bEnumerating)
+	{
+		/* The item may not have been listed yet, so this is tried again once the folder has been. */
+		CoTaskMemFree(m_pidlPendingRename);
+		m_pidlPendingRename=ILClone(pidlItem);
+	}
+	else if (!bItemFound)
 	{
 		m_bNewItemCreated=TRUE;
 		m_pidlNewItem=ILClone(pidlItem);

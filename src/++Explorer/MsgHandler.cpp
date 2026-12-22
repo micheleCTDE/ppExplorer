@@ -422,6 +422,7 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 	GetWindowRect(m_hStatusBar,&rc_sb);
 	SetWindowPos(m_hStatusBar,NULL,0,MainWindowHeight-(rc_sb.bottom-rc_sb.top),MainWindowWidth,24,SWP_NOZORDER);
 	SetStatusBarParts(MainWindowWidth);
+	UpdateLoadingIndicator();
 	// Rebar
 	MoveWindow(m_hMainRebar,0,0,MainWindowWidth,0,FALSE);
 
