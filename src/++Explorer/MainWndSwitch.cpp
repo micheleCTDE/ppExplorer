@@ -196,6 +196,13 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 				m_pShellBrowser[wParam]->OnEnumerationBatch();
 		break;
 
+		case WM_USER_THUMBNAILREADY:
+			if (m_bTabsMap[(int)wParam])
+				m_pShellBrowser[wParam]->OnThumbnailReady((ThumbnailResult_t *)lParam);
+			else
+				CShellBrowser::DiscardThumbnail((ThumbnailResult_t *)lParam);
+		break;
+
 		case WM_USER_FILESADDED:
 			if (m_bTabsMap[(int)wParam])
 				m_pShellBrowser[wParam]->DirectoryAltered();

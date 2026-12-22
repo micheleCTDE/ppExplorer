@@ -88,6 +88,7 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 	m_bDragging=FALSE;
 	m_bVirtualFolder=false;
 	m_bThumbnailsSetup=FALSE;
+	m_uThumbnailGeneration=0;
 	m_iDirMonitorId=-1;
 	m_pActiveColumnList=NULL;
 	m_bPerformingDrag=FALSE;

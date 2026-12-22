@@ -28,6 +28,9 @@
 #define MEM_ALLOCATION_LEVEL_LOW		1000
 #define MEM_ALLOCATION_LEVEL_MEDIUM	5000
 
+/* Posted by a thumbnail thread. wParam is the tab, and lParam a ThumbnailResult_t, which the receiver owns. */
+#define WM_USER_THUMBNAILREADY				(WM_APP+210)
+
 #define THUMBNAIL_TYPE_ICON				0
 #define THUMBNAIL_TYPE_EXTRACTED	1
 
@@ -189,11 +192,18 @@ extern CRITICAL_SECTION g_csThumbnails;
 extern BOOL g_bcsThumbnailInitialized;
 
 /* Thumbnails. */
-void CALLBACK FindThumbnailAPC(ULONG_PTR dwParam);
 void CALLBACK SetAllColumnDataAPC(ULONG_PTR dwParam);
 
 /* Returns the row that holds an item, or -1 if the item is not in the list view. The row it was queued at is checked first. */
 int LocateItemRow(HWND hListView,int iRowHint,int iItemInternal);
+
+/* A thumbnail extracted by a thumbnail thread, on its way to the list it was asked for. */
+struct ThumbnailResult_t
+{
+	unsigned int uGeneration;
+	int iItemInternal;
+	HBITMAP hBitmap;
+};
 
 class CShellBrowser : public IDropTarget,public IDropFilesCallback
 {
@@ -236,6 +246,10 @@ public:
 	bool				IsEnumerating() const { return m_bEnumerating; }
 	/* Called on the main thread to insert the items the listing thread has read. */
 	void				OnEnumerationBatch();
+
+	/* Takes ownership of the result. */
+	void				OnThumbnailReady(ThumbnailResult_t *pResult);
+	static void		DiscardThumbnail(ThumbnailResult_t *pResult);
 				bool					HasFileSystemPath(int iItem);
 	bool					IsDeviceItem(int iItem);
 	bool				QueryFullItemName(int iIndex,TCHAR *FullItemPath);
@@ -485,6 +499,7 @@ private:
 
 	/* Thumbnails. */
 	BOOL							m_bThumbnailsSetup;
+	unsigned int			m_uThumbnailGeneration;	// Changes when pending thumbnails are no longer wanted
 
 	/* Column related data. */
 	std::list<Column_t> *m_pActiveColumnList;

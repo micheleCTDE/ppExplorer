@@ -1,19 +1,50 @@
 #include "stdafx.h"
 #include <list>
+#include <process.h>
 #include "ShellBrowser.h"
 #include "../Helper/Helper.h"
 #include "../Helper/FileOperations.h"
 
 #define THUMBNAIL_ITEM_SPACING	 20
 
-bool RemoveFromThumbnailsFinderQueue(FolderListViewInfo_t *pListViewInfo,HANDLE hStopEvent);
+/* Thumbnails are extracted on threads of their own, apart from the thread that gets icons and column text, since extracting one
+can take seconds. Items without a file system path (for example on a phone) have a thread to themselves, so that a slow device
+does not hold up the thumbnails of other folders. The threads only extract the bitmaps. They are added to the list on the main
+thread (see OnThumbnailReady()). */
+struct ThumbnailRequest_t
+{
+	HWND hListView;
+	HWND hOwner;
+	int iTabId;
+	unsigned int uGeneration;
+	int iItemInternal;
+	int iThumbnailSize;
+	LPITEMIDLIST pidlFull;
+};
 
-std::list<FolderListViewInfo_t>	g_ThumbnailQueue;
+struct ThumbnailLane_t
+{
+	std::list<ThumbnailRequest_t> Queue;
+	HANDLE hThread;
+	int nAPCsQueued;
+	int nAPCsRun;
+};
+
+enum
+{
+	THUMBNAIL_LANE_FILES,
+	THUMBNAIL_LANE_DEVICES,
+	THUMBNAIL_LANE_COUNT
+};
+
+/* Guarded by g_csThumbnails. */
+static ThumbnailLane_t g_ThumbnailLanes[THUMBNAIL_LANE_COUNT];
+
 CRITICAL_SECTION g_csThumbnails;
 BOOL g_bcsThumbnailInitialized=FALSE;
 
-int g_nThumbnailAPCsQueued=0;
-int g_nThumbnailAPCsRun=0;
+/* Only used on the main thread. */
+static unsigned int g_uThumbnailGeneration=0;
 
 void CShellBrowser::SetupThumbnailsView(void)
 {
@@ -62,123 +93,169 @@ void CShellBrowser::RemoveThumbnailsView(void)
 	m_bThumbnailsSetup=FALSE;
 }
 
+/* Drops the requests of this browser. A thumbnail that is being extracted is discarded when it arrives, as the generation has
+changed. */
 void CShellBrowser::EmptyThumbnailsQueue(void)
 {
 	EnterCriticalSection(&g_csThumbnails);
-	g_ThumbnailQueue.clear();
-	LeaveCriticalSection(&g_csThumbnails);
-}
-
-void CShellBrowser::AddToThumbnailFinderQueue(LPARAM lParam)
-{
-	EnterCriticalSection(&g_csThumbnails);
-	FolderListViewInfo_t lvil;
-	lvil.hListView=m_hListView;
-	lvil.iItem=(int)lParam;
-	lvil.pidlFull=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lParam].pridl);
-	lvil.m_pExtraItemInfo=&m_pExtraItemInfo[(int)lParam];
-	lvil.hEvent=m_hIconEvent;
-	g_ThumbnailQueue.push_back(lvil);
-	if (g_nThumbnailAPCsRun==g_nThumbnailAPCsQueued)
+	for (auto &Lane : g_ThumbnailLanes)
 	{
-		g_nThumbnailAPCsQueued++;
-		QueueUserAPC(FindThumbnailAPC,m_hThread,(ULONG_PTR)this);
+		for (auto itr=Lane.Queue.begin(); itr!=Lane.Queue.end(); )
+		{
+			if (itr->hListView==m_hListView)
+			{
+				CoTaskMemFree(itr->pidlFull);
+				itr=Lane.Queue.erase(itr);
+			}
+			else
+				++itr;
+		}
 	}
 	LeaveCriticalSection(&g_csThumbnails);
+	m_uThumbnailGeneration=++g_uThumbnailGeneration;
 }
 
-bool RemoveFromThumbnailsFinderQueue(FolderListViewInfo_t *pListViewInfo,HANDLE hStopEvent)
+/* Takes the newest request of a lane. */
+static bool RemoveFromThumbnailsFinderQueue(ThumbnailLane_t *pLane,ThumbnailRequest_t *pRequest)
 {
 	bool bQueueNotEmpty;
 	EnterCriticalSection(&g_csThumbnails);
-	if (g_ThumbnailQueue.empty()==TRUE)
+	if (pLane->Queue.empty())
 	{
 		bQueueNotEmpty=false;
-		g_nThumbnailAPCsRun++;
+		pLane->nAPCsRun++;
 	}
 	else
 	{
-		std::list<FolderListViewInfo_t>::iterator itr;
-		itr=g_ThumbnailQueue.end();
-		itr--;
-		*pListViewInfo=*itr;
-		g_ThumbnailQueue.erase(itr);
+		*pRequest=pLane->Queue.back();
+		pLane->Queue.pop_back();
 		bQueueNotEmpty=true;
 	}
 	LeaveCriticalSection(&g_csThumbnails);
 	return bQueueNotEmpty;
 }
 
-/*
-This creates the thumbnail bitmap for a file, adds it to the current image list, and then sets the index of the new image as the
-image for the specified file. Bitmap creation occurs as follows:
-1. Thumbnail bitmap is extracted
-2. A new bitmap is created with the same width and height as the thumbnail box, and has its background set to the same color as the
-   listview background
-3. The thumbnail bitmap is drawn on top of the new bitmap in a centered position
-4. The combined bitmap is then added to the imagelist for the listview
-5. The original item is found using its lParam value
-6. The image index for the new item is set to be the index of the combined bitmap in the imagelist */
-void CALLBACK FindThumbnailAPC(ULONG_PTR dwParam)
+static HBITMAP ExtractThumbnail(LPCITEMIDLIST pidlFull,int iThumbnailSize)
 {
-	CShellBrowser *pShellBrowser=(CShellBrowser*)(dwParam);
-	// If this module is in the process of been shutdown, DO NOT load any more thumbnails
-	if (pShellBrowser->m_bNotifiedOfTermination)
-		return;
-
-	FolderListViewInfo_t pListViewInfo;
-	bool bQueueNotEmpty=RemoveFromThumbnailsFinderQueue(&pListViewInfo,NULL);
-	while (bQueueNotEmpty)
-	{	
-		LPITEMIDLIST pidlParent=ILClone(pListViewInfo.pidlFull);
-		ILRemoveLastID(pidlParent);
-		LPITEMIDLIST pridl=ILClone(ILFindLastID(pListViewInfo.pidlFull));
-		IShellFolder *pShellDesktop;
-		if (SUCCEEDED(SHGetDesktopFolder(&pShellDesktop)))
+	HBITMAP hThumbnailBitmap=NULL;
+	IShellFolder *pShellFolder;
+	LPCITEMIDLIST pidlRelative;
+	if (SUCCEEDED(SHBindToParent(pidlFull,IID_IShellFolder,(void **)&pShellFolder,&pidlRelative)))
+	{
+		IExtractImage *pExtractImage;
+		if (SUCCEEDED(pShellFolder->GetUIObjectOf(NULL,1,&pidlRelative,IID_IExtractImage,NULL,(void **)&pExtractImage)))
 		{
-			IShellFolder *pShellFolder;
-			if (SUCCEEDED(pShellDesktop->BindToObject(pidlParent,NULL,IID_IShellFolder,(void **)&pShellFolder)))
-			{
-				IExtractImage *pExtractImage;
-				if (SUCCEEDED(pShellFolder->GetUIObjectOf(NULL,1,(LPCITEMIDLIST *)&pridl,IID_IExtractImage,NULL,(void **)&pExtractImage)))
-				{
-					DWORD dwFlags=IEIFLAG_OFFLINE|IEIFLAG_QUALITY;
-					SIZE size={pShellBrowser->m_ThumbnailSize,pShellBrowser->m_ThumbnailSize};
-					TCHAR szImage[MAX_PATH];
-					DWORD dwPriority;
-					pExtractImage->GetLocation(szImage,MAX_PATH,&dwPriority,&size,32,&dwFlags);
-					HBITMAP hThumbnailBitmap;
-					if (SUCCEEDED(pExtractImage->Extract(&hThumbnailBitmap)))
-					{
-						int iImage=pShellBrowser->GetIconThumbnail(THUMBNAIL_TYPE_EXTRACTED,0,hThumbnailBitmap);
-						LVFINDINFO lvfi;
-						lvfi.flags=LVFI_PARAM;
-						lvfi.lParam=pListViewInfo.iItem;
-						int iItem=ListView_FindItem(pListViewInfo.hListView,-1,&lvfi);
-						if (iItem!=-1)
-						{
-							LVITEM lvItem;
-							lvItem.mask=LVIF_IMAGE;
-							lvItem.iItem=iItem;
-							lvItem.iSubItem=0;
-							lvItem.iImage=iImage;
-							ListView_SetItem(pListViewInfo.hListView,&lvItem);
-						}
-						DeleteObject(hThumbnailBitmap);
-					}
-					pExtractImage->Release();
-				}
-				pShellFolder->Release();
-			}
-			pShellDesktop->Release();
+			DWORD dwFlags=IEIFLAG_OFFLINE|IEIFLAG_QUALITY;
+			SIZE size={iThumbnailSize,iThumbnailSize};
+			TCHAR szImage[MAX_PATH];
+			DWORD dwPriority;
+			pExtractImage->GetLocation(szImage,MAX_PATH,&dwPriority,&size,32,&dwFlags);
+			if (FAILED(pExtractImage->Extract(&hThumbnailBitmap)))
+				hThumbnailBitmap=NULL;
+			pExtractImage->Release();
 		}
-		CoTaskMemFree(pidlParent);
-		CoTaskMemFree(pridl);
-		bQueueNotEmpty=RemoveFromThumbnailsFinderQueue(&pListViewInfo,NULL);
+		pShellFolder->Release();
 	}
-	return;
+	return hThumbnailBitmap;
 }
 
+static void CALLBACK FindThumbnailAPC(ULONG_PTR dwParam)
+{
+	ThumbnailLane_t *pLane=reinterpret_cast<ThumbnailLane_t *>(dwParam);
+	ThumbnailRequest_t Request;
+	while (RemoveFromThumbnailsFinderQueue(pLane,&Request))
+	{
+		HBITMAP hThumbnailBitmap=ExtractThumbnail(Request.pidlFull,Request.iThumbnailSize);
+		CoTaskMemFree(Request.pidlFull);
+		if (hThumbnailBitmap)
+		{
+			ThumbnailResult_t *pResult=new ThumbnailResult_t;
+			pResult->uGeneration=Request.uGeneration;
+			pResult->iItemInternal=Request.iItemInternal;
+			pResult->hBitmap=hThumbnailBitmap;
+			if (!PostMessage(Request.hOwner,WM_USER_THUMBNAILREADY,Request.iTabId,(LPARAM)pResult))
+				CShellBrowser::DiscardThumbnail(pResult);
+		}
+	}
+}
+
+static unsigned __stdcall ThumbnailThreadProc(void *pParam)
+{
+	UNREFERENCED_PARAMETER(pParam);
+	// Apartment threaded, as the icon thread is
+	CoInitializeEx(NULL,COINIT_APARTMENTTHREADED);
+	for (;;)
+		SleepEx(INFINITE,TRUE);
+}
+
+void CShellBrowser::AddToThumbnailFinderQueue(LPARAM lParam)
+{
+	ThumbnailRequest_t Request;
+	Request.hListView=m_hListView;
+	Request.hOwner=m_hOwner;
+	Request.iTabId=m_ID;
+	Request.uGeneration=m_uThumbnailGeneration;
+	Request.iItemInternal=(int)lParam;
+	Request.iThumbnailSize=m_ThumbnailSize;
+	Request.pidlFull=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lParam].pridl);
+
+	EnterCriticalSection(&g_csThumbnails);
+	ThumbnailLane_t &Lane=g_ThumbnailLanes[m_pExtraItemInfo[(int)lParam].bHasPath ? THUMBNAIL_LANE_FILES : THUMBNAIL_LANE_DEVICES];
+	if (!Lane.hThread)
+	{
+		Lane.hThread=(HANDLE)_beginthreadex(NULL,0,ThumbnailThreadProc,NULL,0,NULL);
+		if (Lane.hThread)
+			SetThreadPriority(Lane.hThread,THREAD_PRIORITY_BELOW_NORMAL);
+	}
+	if (Lane.hThread)
+	{
+		Lane.Queue.push_back(Request);
+		if (Lane.nAPCsRun==Lane.nAPCsQueued)
+		{
+			Lane.nAPCsQueued++;
+			QueueUserAPC(FindThumbnailAPC,Lane.hThread,(ULONG_PTR)&Lane);
+		}
+	}
+	else
+		CoTaskMemFree(Request.pidlFull);
+	LeaveCriticalSection(&g_csThumbnails);
+}
+
+void CShellBrowser::DiscardThumbnail(ThumbnailResult_t *pResult)
+{
+	DeleteObject(pResult->hBitmap);
+	delete pResult;
+}
+
+/*
+This puts the thumbnail that was extracted for a file into the image list, and sets the index of the new image as the image for
+the file. Bitmap creation occurs as follows:
+1. A new bitmap is created with the same width and height as the thumbnail box, and has its background set to the same color as the
+   listview background
+2. The thumbnail bitmap is drawn on top of the new bitmap in a centered position
+3. The combined bitmap is then added to the imagelist for the listview
+4. The original item is found using its lParam value
+5. The image index for the new item is set to be the index of the combined bitmap in the imagelist */
+void CShellBrowser::OnThumbnailReady(ThumbnailResult_t *pResult)
+{
+	if (pResult->uGeneration==m_uThumbnailGeneration && m_ViewMode==VM_THUMBNAILS)
+	{
+		LVFINDINFO lvfi;
+		lvfi.flags=LVFI_PARAM;
+		lvfi.lParam=pResult->iItemInternal;
+		int iItem=ListView_FindItem(m_hListView,-1,&lvfi);
+		if (iItem!=-1)
+		{
+			LVITEM lvItem;
+			lvItem.mask=LVIF_IMAGE;
+			lvItem.iItem=iItem;
+			lvItem.iSubItem=0;
+			lvItem.iImage=GetIconThumbnail(THUMBNAIL_TYPE_EXTRACTED,0,pResult->hBitmap);
+			ListView_SetItem(m_hListView,&lvItem);
+		}
+	}
+	DiscardThumbnail(pResult);
+}
 int CShellBrowser::GetIconThumbnail(int iType,int iInternalIndex,HBITMAP hThumbnailBitmap)
 {
 	HIMAGELIST himl;
