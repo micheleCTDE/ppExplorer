@@ -266,11 +266,11 @@ namespace
 			return hr;
 
 		std::wstring strTemporaryPath=JoinPath(strFolder,strTemporary);
-		hr=Context.pDestination->Delete(JoinPath(strFolder,strName).c_str(),nullptr);
+		hr=Context.pDestination->Delete(JoinPath(strFolder,strName).c_str(),DELETE_PERMANENT,nullptr);
 
 		if (FAILED(hr))
 		{
-			Context.pDestination->Delete(strTemporaryPath.c_str(),nullptr);
+			Context.pDestination->Delete(strTemporaryPath.c_str(),DELETE_PERMANENT,nullptr);
 			return hr;
 		}
 
@@ -368,7 +368,7 @@ namespace
 				CopyFileContent(Context,strSource,Source,strFolder,strName);
 
 			if (SUCCEEDED(hr) && bMove)
-				hr=Context.pSource->Delete(strSource.c_str(),Context.pOptions->pCancel);
+				hr=Context.pSource->Delete(strSource.c_str(),DELETE_PERMANENT,Context.pOptions->pCancel);
 
 			return hr;
 		}
@@ -406,7 +406,7 @@ namespace
 			return S_FALSE;
 
 		/* Everything inside has been moved, so only the empty folder is left. */
-		return bMove ? Context.pSource->Delete(strSource.c_str(),Context.pOptions->pCancel) : S_OK;
+		return bMove ? Context.pSource->Delete(strSource.c_str(),DELETE_PERMANENT,Context.pOptions->pCancel) : S_OK;
 	}
 }
 
@@ -440,7 +440,7 @@ HRESULT NStorage::Transfer(IStorageProvider *pSource,const std::wstring &strSour
 	return TransferItem(Context,strSource,Source,strDestinationFolder);
 }
 
-HRESULT NStorage::DeleteItem(IStorageProvider *pProvider,const std::wstring &strPath,ICancel *pCancel)
+HRESULT NStorage::DeleteItem(IStorageProvider *pProvider,const std::wstring &strPath,DWORD dwFlags,ICancel *pCancel)
 {
 	if (!pProvider || strPath.empty())
 		return E_INVALIDARG;
@@ -454,7 +454,7 @@ HRESULT NStorage::DeleteItem(IStorageProvider *pProvider,const std::wstring &str
 	if (!(Item.Info.dwCapabilities & CAP_DELETE))
 		return E_ACCESSDENIED;
 
-	return pProvider->Delete(strPath.c_str(),pCancel);
+	return pProvider->Delete(strPath.c_str(),dwFlags,pCancel);
 }
 
 HRESULT NStorage::RenameItem(IStorageProvider *pProvider,const std::wstring &strPath,const std::wstring &strNewName)

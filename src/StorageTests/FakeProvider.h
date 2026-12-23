@@ -55,7 +55,7 @@ public:
 	HRESULT	Enumerate(LPCWSTR pszFolder,NStorage::IItemSink *pSink,NStorage::ICancel *pCancel) override;
 	HRESULT	CreateFolder(LPCWSTR pszParent,LPCWSTR pszName) override;
 	HRESULT	Rename(LPCWSTR pszPath,LPCWSTR pszNewName) override;
-	HRESULT	Delete(LPCWSTR pszPath,NStorage::ICancel *pCancel) override;
+	HRESULT	Delete(LPCWSTR pszPath,DWORD dwFlags,NStorage::ICancel *pCancel) override;
 	HRESULT	CopyWithin(LPCWSTR pszPath,LPCWSTR pszFolder) override;
 	HRESULT	MoveWithin(LPCWSTR pszPath,LPCWSTR pszFolder) override;
 	HRESULT	OpenRead(LPCWSTR pszPath,IStream **ppStream) override;

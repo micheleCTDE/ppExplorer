@@ -2,26 +2,15 @@
 #include <cstdio>
 #include <string>
 #include <vector>
+#include "Check.h"
 #include "FakeProvider.h"
 #include "../Storage/ChangeHub.h"
 #include "../Storage/Operations.h"
 
 using namespace NStorage;
 
-static int g_iChecks=0;
-static int g_iFailures=0;
-
-#define CHECK(condition) \
-	do \
-	{ \
-		g_iChecks++; \
-		if (!(condition)) \
-		{ \
-			g_iFailures++; \
-			printf("FAILED %s(%d): %s\n",__FUNCTION__,__LINE__,#condition); \
-		} \
-	} \
-	while (0)
+int g_iChecks=0;
+int g_iFailures=0;
 
 struct Resolver : public IConflictResolver
 {
@@ -294,7 +283,7 @@ static void TestChangeEvents()
 	CHECK(Listener.Events.size()==3);
 }
 
-int main()
+int main(int argc,char *argv[])
 {
 	if (FAILED(CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED)))
 		return 1;
@@ -311,6 +300,7 @@ int main()
 	TestRenameDeleteNewFolder();
 	TestMergeIntoOwnAncestor();
 	TestChangeEvents();
+	RunShellProviderTests(argc>1 && strcmp(argv[1],"--recycle")==0);
 
 	CoUninitialize();
 

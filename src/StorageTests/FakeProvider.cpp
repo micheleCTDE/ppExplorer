@@ -314,7 +314,7 @@ HRESULT CFakeProvider::Rename(LPCWSTR pszPath,LPCWSTR pszNewName)
 	return S_OK;
 }
 
-HRESULT CFakeProvider::Delete(LPCWSTR pszPath,ICancel *)
+HRESULT CFakeProvider::Delete(LPCWSTR pszPath,DWORD,ICancel *)
 {
 	auto pNode=Find(pszPath);
 

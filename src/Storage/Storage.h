@@ -13,11 +13,13 @@ and the folders in the root are the devices (or drives) of the provider. */
 namespace NStorage
 {
 	/* Changes whenever anything in this header changes in a way that breaks a driver built against an older one. */
-	const UINT INTERFACE_VERSION=1;
+	const UINT INTERFACE_VERSION=2;
 
 	enum
 	{
 		ITEM_FOLDER=0x1,
+		ITEM_HIDDEN=0x2,
+		ITEM_SYSTEM=0x4,
 
 		CAP_COPY=0x1,		// The content can be read
 		CAP_RENAME=0x2,
@@ -27,7 +29,10 @@ namespace NStorage
 		CAP_RECYCLE=0x20,	// A delete can be undone
 
 		/* The provider cannot read and write at the same time (a phone). */
-		PROVIDER_SINGLE_STREAM=0x1
+		PROVIDER_SINGLE_STREAM=0x1,
+
+		/* Delete for good. Without it, an item with CAP_RECYCLE can be restored afterwards. */
+		DELETE_PERMANENT=0x1
 	};
 
 	struct ItemInfo_t
@@ -99,7 +104,7 @@ namespace NStorage
 		virtual HRESULT	Rename(LPCWSTR pszPath,LPCWSTR pszNewName)=0;
 
 		/* Deletes a folder together with its contents. */
-		virtual HRESULT	Delete(LPCWSTR pszPath,ICancel *pCancel)=0;
+		virtual HRESULT	Delete(LPCWSTR pszPath,DWORD dwFlags,ICancel *pCancel)=0;	// DELETE_*
 
 		/* Copy or move within the provider, keeping the name. Return E_NOTIMPL if the provider cannot do it itself, and
 		the caller then does it through the streams. */

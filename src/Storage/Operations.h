@@ -34,7 +34,7 @@ namespace NStorage
 	HRESULT	Transfer(IStorageProvider *pSource,const std::wstring &strSource,IStorageProvider *pDestination,
 		const std::wstring &strDestinationFolder,const TransferOptions_t &Options);
 
-	HRESULT	DeleteItem(IStorageProvider *pProvider,const std::wstring &strPath,ICancel *pCancel=nullptr);
+	HRESULT	DeleteItem(IStorageProvider *pProvider,const std::wstring &strPath,DWORD dwFlags=0,ICancel *pCancel=nullptr);
 	HRESULT	RenameItem(IStorageProvider *pProvider,const std::wstring &strPath,const std::wstring &strNewName);
 
 	/* Creates "New Folder", or "New Folder (2)" and so on. */

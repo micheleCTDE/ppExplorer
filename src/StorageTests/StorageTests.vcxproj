@@ -66,8 +66,10 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="FakeProvider.cpp" />
+    <ClCompile Include="ShellProviderTests.cpp" />
     <ClCompile Include="StorageTests.cpp" />
     <ClInclude Include="FakeProvider.h" />
+    <ClInclude Include="Check.h" />
     <ClInclude Include="stdafx.h" />
     <ClCompile Include="stdafx.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
