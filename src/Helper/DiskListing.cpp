@@ -1,6 +1,6 @@
 #include "stdafx.h"
 #include "DiskListing.h"
-#include "../Helper/ShellHelper.h"
+#include "ShellHelper.h"
 #include "../Storage/ShellProvider.h"
 
 using namespace NStorage;
@@ -30,8 +30,8 @@ namespace
 	{
 	public:
 
-		CItemSink(IShellFolder *pShellFolder,bool bShowProtected,const DiskItemFn &fn) :
-			m_pShellFolder(pShellFolder),m_bShowProtected(bShowProtected),m_fn(fn)
+		CItemSink(IShellFolder *pShellFolder,bool bShowProtected,bool bFoldersOnly,const DiskItemFn &fn) :
+			m_pShellFolder(pShellFolder),m_bShowProtected(bShowProtected),m_bFoldersOnly(bFoldersOnly),m_fn(fn)
 		{
 		}
 
@@ -48,6 +48,10 @@ namespace
 			const DWORD dwProtected=FILE_ATTRIBUTE_HIDDEN|FILE_ATTRIBUTE_SYSTEM;
 
 			if (!m_bShowProtected && (Item.pFindData->dwFileAttributes & dwProtected)==dwProtected)
+				return;
+
+			/* Skipped before the shell is asked about them, which is the slow part. */
+			if (m_bFoldersOnly && !(Item.pFindData->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
 				return;
 
 			WCHAR szName[MAX_PATH];
@@ -68,6 +72,7 @@ namespace
 
 		IShellFolder		*m_pShellFolder;
 		bool				m_bShowProtected;
+		bool				m_bFoldersOnly;
 		const DiskItemFn	&m_fn;
 	};
 
@@ -139,7 +144,7 @@ Location_t GetDiskLocation(LPCITEMIDLIST pidlFolder)
 }
 
 bool ListDiskFolder(const Location_t &Location,IShellFolder *pShellFolder,const volatile LONG *plCancelled,
-	const DiskItemFn &fn)
+	const DiskItemFn &fn,bool bFoldersOnly)
 {
 	if (Location.IsEmpty() || !IsPlainFolder(Location.strPath))
 		return false;
@@ -149,7 +154,7 @@ bool ListDiskFolder(const Location_t &Location,IShellFolder *pShellFolder,const 
 	if (FAILED(CreateShellProvider(NULL,&pProvider)))
 		return false;
 
-	CItemSink Sink(pShellFolder,ShowProtectedFiles(),fn);
+	CItemSink Sink(pShellFolder,ShowProtectedFiles(),bFoldersOnly,fn);
 	CCancel Cancel(plCancelled);
 	HRESULT hr=pProvider->Enumerate(Location.strPath.c_str(),&Sink,&Cancel);
 	pProvider->Release();

@@ -2,7 +2,7 @@
 #include <oleauto.h>
 #include <process.h>
 #include "ShellBrowser.h"
-#include "DiskListing.h"
+#include "../Helper/DiskListing.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"

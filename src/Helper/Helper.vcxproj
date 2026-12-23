@@ -179,6 +179,7 @@
     <ClCompile Include="iEnumFormatEtc.cpp" />
     <ClCompile Include="ListViewHelper.cpp" />
     <ClCompile Include="ReferenceCount.cpp" />
+    <ClCompile Include="DiskListing.cpp" />
     <ClCompile Include="RegistrySettings.cpp" />
     <ClCompile Include="ShellHelper.cpp" />
     <ClCompile Include="stdafx.cpp">
@@ -208,6 +209,7 @@
     <ClInclude Include="Macros.h" />
     <ClInclude Include="ReferenceCount.h" />
     <ClInclude Include="RegistrySettings.h" />
+    <ClInclude Include="DiskListing.h" />
     <ClInclude Include="ShellHelper.h" />
     <ClInclude Include="stdafx.h" />
   </ItemGroup>

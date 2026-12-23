@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include <process.h>
 #include "MyTreeView.h"
+#include "../Helper/DiskListing.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
 
@@ -62,6 +63,45 @@ static bool GetNodeName(IShellFolder *pShellFolder,LPCITEMIDLIST pidlRelative,st
 	return true;
 }
 
+/* Reads the folders of a folder on disk through its storage provider. Returns false if the shell has to list it instead. */
+static bool EnumerateDiskFolders(TVEnumState_t &State,IShellFolder *pShellFolder)
+{
+	return ListDiskFolder(GetDiskLocation(State.pidlFolder),pShellFolder,&State.lCancelled,
+		[&State,pShellFolder](LPCITEMIDLIST pidlRelative,const WIN32_FIND_DATAW &)
+		{
+			TVEnumItem_t Item;
+			if (GetNodeName(pShellFolder,pidlRelative,Item.strName))
+			{
+				Item.pidlRelative=ILClone(pidlRelative);
+				State.items.push_back(Item);
+			}
+		},true);
+}
+
+/* Reads the folders in a folder that only the shell can list (This PC or a phone, for example). */
+static void EnumerateShellFolders(TVEnumState_t &State,IShellFolder *pShellFolder)
+{
+	IEnumIDList *pEnumIDList=NULL;
+	if (SUCCEEDED(pShellFolder->EnumObjects(NULL,SHCONTF_FOLDERS|SHCONTF_INCLUDEHIDDEN,&pEnumIDList)) && pEnumIDList)
+	{
+		State.bEnumerated=true;
+		ULONG uFetched=0;
+		LPITEMIDLIST pidlItem;
+		while (!State.lCancelled && pEnumIDList->Next(1,&pidlItem,&uFetched)==S_OK && uFetched==1)
+		{
+			TVEnumItem_t Item;
+			if (GetNodeName(pShellFolder,pidlItem,Item.strName))
+			{
+				Item.pidlRelative=pidlItem;
+				State.items.push_back(Item);
+			}
+			else
+				CoTaskMemFree(pidlItem);
+		}
+		pEnumIDList->Release();
+	}
+}
+
 /* Reads the folders in a folder. It can be called from any thread, since it only uses shell objects of its own. */
 static void EnumerateFolders(TVEnumState_t &State)
 {
@@ -78,25 +118,10 @@ static void EnumerateFolders(TVEnumState_t &State)
 
 	if (SUCCEEDED(hr))
 	{
-		IEnumIDList *pEnumIDList=NULL;
-		if (SUCCEEDED(pShellFolder->EnumObjects(NULL,SHCONTF_FOLDERS|SHCONTF_INCLUDEHIDDEN,&pEnumIDList)) && pEnumIDList)
-		{
+		if (EnumerateDiskFolders(State,pShellFolder))
 			State.bEnumerated=true;
-			ULONG uFetched=0;
-			LPITEMIDLIST pidlItem;
-			while (!State.lCancelled && pEnumIDList->Next(1,&pidlItem,&uFetched)==S_OK && uFetched==1)
-			{
-				TVEnumItem_t Item;
-				if (GetNodeName(pShellFolder,pidlItem,Item.strName))
-				{
-					Item.pidlRelative=pidlItem;
-					State.items.push_back(Item);
-				}
-				else
-					CoTaskMemFree(pidlItem);
-			}
-			pEnumIDList->Release();
-		}
+		else
+			EnumerateShellFolders(State,pShellFolder);
 		pShellFolder->Release();
 	}
 	pDesktopFolder->Release();
