@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -159,6 +159,7 @@
     <ClCompile Include="BrowsingHandler.cpp" />
     <ClCompile Include="ColumnManager.cpp" />
     <ClCompile Include="DirectoryModificationHandler.cpp" />
+    <ClCompile Include="DiskListing.cpp" />
     <ClCompile Include="EnumerationHandler.cpp" />
     <ClCompile Include="HandleThumbnails.cpp" />
     <ClCompile Include="iDropTarget.cpp" />
@@ -174,12 +175,17 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ShellBrowser.h" />
+    <ClInclude Include="DiskListing.h" />
     <ClInclude Include="HistoryManager.h" />
     <ClInclude Include="stdafx.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Helper\Helper.vcxproj">
       <Project>{faadbe00-9376-45f8-aeac-1ba3a8e58a1d}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="..\Storage\Storage.vcxproj">
+      <Project>{AFB5B2ED-5862-4A0F-997F-22118C602396}</Project>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
   </ItemGroup>

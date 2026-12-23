@@ -25,6 +25,7 @@ namespace
 		{
 			Item_t Item={Info.pszName,Info};
 			Item.Info.pszName=nullptr;
+			Item.Info.pFindData=nullptr;
 			Items.push_back(Item);
 		}
 	};

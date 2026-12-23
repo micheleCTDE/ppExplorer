@@ -2,6 +2,7 @@
 #include <oleauto.h>
 #include <process.h>
 #include "ShellBrowser.h"
+#include "DiskListing.h"
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
@@ -100,7 +101,7 @@ static bool GetDetailString(IShellFolder2 *pShellFolder2,LPCITEMIDLIST pidlRelat
 /* Reads everything the list shows about an item. It can be called from any thread, as long as the shell folders belong to
 that thread. */
 static void ReadItem(LPCITEMIDLIST pidlDirectory,LPCITEMIDLIST pidlRelative,const TCHAR *szFileName,ULONG uShellAttributes,
-	IShellFolder2 *pShellFolder2,EnumItem_t *pItem)
+	IShellFolder2 *pShellFolder2,EnumItem_t *pItem,const WIN32_FIND_DATA *pListed=NULL)
 {
 	ZeroMemory(pItem,sizeof(EnumItem_t));
 	pItem->pidlRelative=ILClone(pidlRelative);
@@ -114,7 +115,14 @@ static void ReadItem(LPCITEMIDLIST pidlDirectory,LPCITEMIDLIST pidlRelative,cons
 	if (pItem->bHasPath && !PathIsRoot(strPath.c_str()))
 	{
 		StringCchCopy(pItem->szDisplayName,MAX_PATH,szFileName);
-		hFirstFile=FindFirstFile(strPath.c_str(),&pItem->wfd);
+		/* The data is already there if the item came from a disk listing. */
+		if (pListed)
+		{
+			pItem->wfd=*pListed;
+			pItem->bFound=true;
+		}
+		else
+			hFirstFile=FindFirstFile(strPath.c_str(),&pItem->wfd);
 	}
 	else if (pItem->bHasPath)
 	{
@@ -129,7 +137,7 @@ static void ReadItem(LPCITEMIDLIST pidlDirectory,LPCITEMIDLIST pidlRelative,cons
 		FindClose(hFirstFile);
 		pItem->bFound=true;
 	}
-	else
+	else if (!pItem->bFound)
 	{
 		ZeroMemory(&pItem->wfd,sizeof(WIN32_FIND_DATA));
 		StringCchCopy(pItem->wfd.cFileName,SIZEOF_ARRAY(pItem->wfd.cFileName),szFileName);
@@ -198,6 +206,51 @@ EnumState_t::~EnumState_t()
 	DeleteCriticalSection(&cs);
 }
 
+/* Reads an item of the folder, and passes it on to the browser. */
+static void AddListedItem(EnumState_t &State,IShellFolder *pShellFolder,IShellFolder2 *pShellFolder2,LPCITEMIDLIST pidlItem,
+	bool bDesktop,const WIN32_FIND_DATA *pListed)
+{
+	ULONG uAttributes=SFGAO_FOLDER;
+	if (State.bVirtualFolder)
+		uAttributes|=SFGAO_STREAM|SFGAO_CANCOPY|SFGAO_CANMOVE|SFGAO_CANDELETE|SFGAO_CANRENAME;
+	pShellFolder->GetAttributesOf(1,&pidlItem,&uAttributes);
+
+	SHGDNF Flags=SHGDN_INFOLDER;
+	if (!State.bVirtualFolder && !(uAttributes & SFGAO_FOLDER))
+		Flags|=SHGDN_FORPARSING;
+
+	STRRET str;
+	TCHAR szFileName[MAX_PATH];
+	if (SUCCEEDED(pShellFolder->GetDisplayNameOf(pidlItem,Flags,&str)) &&
+		SUCCEEDED(StrRetToBuf(&str,pidlItem,szFileName,MAX_PATH)) &&
+		/* On the desktop, the control panel is already listed as "Control panel", so this second entry is left out. */
+		!(bDesktop && !lstrcmp(szFileName,_T("::{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}"))))
+	{
+		EnumItem_t Item;
+		ReadItem(State.pidlFolder,pidlItem,szFileName,uAttributes,pShellFolder2,&Item,pListed);
+		EnterCriticalSection(&State.cs);
+		State.items.push_back(Item);
+		LeaveCriticalSection(&State.cs);
+	}
+}
+
+/* Lists the folder through the shell: virtual folders, devices, and anything that could not be listed from disk. */
+static void EnumerateShellItems(EnumState_t &State,IShellFolder *pShellFolder,IShellFolder2 *pShellFolder2,bool bDesktop)
+{
+	IEnumIDList *pEnumIDList=NULL;
+	if (SUCCEEDED(pShellFolder->EnumObjects(State.hOwner,SHCONTF_FOLDERS|SHCONTF_NONFOLDERS|SHCONTF_INCLUDEHIDDEN,&pEnumIDList)) && pEnumIDList)
+	{
+		ULONG uFetched=1;
+		LPITEMIDLIST pidlItem;
+		while (!State.lCancelled && pEnumIDList->Next(1,&pidlItem,&uFetched)==S_OK && uFetched==1)
+		{
+			AddListedItem(State,pShellFolder,pShellFolder2,pidlItem,bDesktop,NULL);
+			CoTaskMemFree(pidlItem);
+		}
+		pEnumIDList->Release();
+	}
+}
+
 static void EnumerateItems(EnumState_t &State)
 {
 	IShellFolder *pDesktopFolder;
@@ -216,40 +269,16 @@ static void EnumerateItems(EnumState_t &State)
 	{
 		IShellFolder2 *pShellFolder2=NULL;
 		pShellFolder->QueryInterface(IID_IShellFolder2,(LPVOID *)&pShellFolder2);
-		IEnumIDList *pEnumIDList=NULL;
-		if (SUCCEEDED(pShellFolder->EnumObjects(State.hOwner,SHCONTF_FOLDERS|SHCONTF_NONFOLDERS|SHCONTF_INCLUDEHIDDEN,&pEnumIDList)) && pEnumIDList)
-		{
-			ULONG uFetched=1;
-			LPITEMIDLIST pidlItem;
-			while (!State.lCancelled && pEnumIDList->Next(1,&pidlItem,&uFetched)==S_OK && uFetched==1)
+
+		bool bListed=ListDiskFolder(State.Location,pShellFolder,&State.lCancelled,
+			[&](LPCITEMIDLIST pidlItem,const WIN32_FIND_DATAW &wfd)
 			{
-				ULONG uAttributes=SFGAO_FOLDER;
-				if (State.bVirtualFolder)
-					uAttributes|=SFGAO_STREAM|SFGAO_CANCOPY|SFGAO_CANMOVE|SFGAO_CANDELETE|SFGAO_CANRENAME;
-				pShellFolder->GetAttributesOf(1,(LPCITEMIDLIST *)&pidlItem,&uAttributes);
+				AddListedItem(State,pShellFolder,pShellFolder2,pidlItem,bDesktop,&wfd);
+			});
 
-				SHGDNF Flags=SHGDN_INFOLDER;
-				if (!State.bVirtualFolder && !(uAttributes & SFGAO_FOLDER))
-					Flags|=SHGDN_FORPARSING;
+		if (!bListed && !State.lCancelled)
+			EnumerateShellItems(State,pShellFolder,pShellFolder2,bDesktop);
 
-				STRRET str;
-				TCHAR szFileName[MAX_PATH];
-				if (SUCCEEDED(pShellFolder->GetDisplayNameOf(pidlItem,Flags,&str)) &&
-					SUCCEEDED(StrRetToBuf(&str,pidlItem,szFileName,MAX_PATH)) &&
-					/* On the desktop, the control panel is already listed as "Control panel", so this second entry is left out. */
-					!(bDesktop && !lstrcmp(szFileName,_T("::{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}"))))
-				{
-					EnumItem_t Item;
-					ReadItem(State.pidlFolder,pidlItem,szFileName,uAttributes,pShellFolder2,&Item);
-					EnterCriticalSection(&State.cs);
-					State.items.push_back(Item);
-					LeaveCriticalSection(&State.cs);
-				}
-
-				CoTaskMemFree(pidlItem);
-			}
-			pEnumIDList->Release();
-		}
 		if (pShellFolder2)
 			pShellFolder2->Release();
 		pShellFolder->Release();
@@ -289,11 +318,13 @@ void CShellBrowser::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 	std::wstring strParsingPath;
 	m_bVirtualFolder=!GetFileSystemPath(pidlDirectory,strParsingPath);
 	m_pidlDirectory=ILClone(pidlDirectory);
+	m_Location=GetDiskLocation(pidlDirectory);
 
 	std::shared_ptr<EnumState_t> pState=std::make_shared<EnumState_t>();
 	pState->pidlFolder=ILClone(pidlDirectory);
 	pState->bVirtualFolder=m_bVirtualFolder;
 	pState->hOwner=m_hOwner;
+	pState->Location=m_Location;
 	m_pEnumState=pState;
 
 	std::shared_ptr<EnumState_t> *ppState=new std::shared_ptr<EnumState_t>(pState);

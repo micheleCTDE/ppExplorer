@@ -13,7 +13,7 @@ and the folders in the root are the devices (or drives) of the provider. */
 namespace NStorage
 {
 	/* Changes whenever anything in this header changes in a way that breaks a driver built against an older one. */
-	const UINT INTERFACE_VERSION=2;
+	const UINT INTERFACE_VERSION=3;
 
 	enum
 	{
@@ -44,6 +44,9 @@ namespace NStorage
 		FILETIME	ftModified;
 		BOOL		bSizeKnown;
 		BOOL		bDateKnown;
+
+		/* Everything a disk knows about the item. Only set when listing a disk folder, and only valid during the call. */
+		const WIN32_FIND_DATAW *pFindData;
 	};
 
 	struct Space_t

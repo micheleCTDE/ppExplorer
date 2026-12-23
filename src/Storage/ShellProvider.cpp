@@ -134,12 +134,13 @@ namespace
 	}
 
 	void SendItem(const std::wstring &strPath,const std::wstring &strName,DWORD dwAttributes,DWORD dwSizeHigh,DWORD dwSizeLow,
-		const FILETIME &ftModified,bool bRecycle,IItemSink *pSink)
+		const FILETIME &ftModified,bool bRecycle,const WIN32_FIND_DATAW *pFindData,IItemSink *pSink)
 	{
 		bool bFolder=(dwAttributes & FILE_ATTRIBUTE_DIRECTORY)!=0;
 
 		ItemInfo_t Info={};
 		Info.pszName=strName.c_str();
+		Info.pFindData=pFindData;
 		Info.dwCapabilities=CAP_COPY;
 
 		if (bFolder)
@@ -648,7 +649,7 @@ namespace
 
 			std::wstring strName=(strPath.size()==2) ? strPath : NameFromPath(strPath);
 			SendItem(strPath,strName,Data.dwFileAttributes,Data.nFileSizeHigh,Data.nFileSizeLow,Data.ftLastWriteTime,
-				HasRecycleBin(strPath),pSink);
+				HasRecycleBin(strPath),nullptr,pSink);
 
 			return S_OK;
 		}
@@ -679,7 +680,7 @@ namespace
 			strSearch+=L'*';
 
 			WIN32_FIND_DATAW wfd;
-			HANDLE hFind=FindFirstFileExW(strSearch.c_str(),FindExInfoBasic,&wfd,FindExSearchNameMatch,nullptr,
+			HANDLE hFind=FindFirstFileExW(strSearch.c_str(),FindExInfoStandard,&wfd,FindExSearchNameMatch,nullptr,
 				FIND_FIRST_EX_LARGE_FETCH);
 
 			/* The root of an empty drive has no "." entry, so nothing at all is found. */
@@ -699,7 +700,7 @@ namespace
 				if (wcscmp(wfd.cFileName,L".")!=0 && wcscmp(wfd.cFileName,L"..")!=0)
 				{
 					SendItem(JoinPath(strFolder,wfd.cFileName),wfd.cFileName,wfd.dwFileAttributes,wfd.nFileSizeHigh,
-						wfd.nFileSizeLow,wfd.ftLastWriteTime,bRecycle,pSink);
+						wfd.nFileSizeLow,wfd.ftLastWriteTime,bRecycle,&wfd,pSink);
 				}
 
 				if (!FindNextFileW(hFind,&wfd))

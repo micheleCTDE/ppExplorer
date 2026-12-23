@@ -8,6 +8,7 @@
 #include <unordered_map>
 #include <vector>
 #include "HistoryManager.h"
+#include "../Storage/Location.h"
 #include "../Helper/Helper.h"
 #include "../Helper/DropHandler.h"
 
@@ -168,6 +169,7 @@ struct EnumState_t
 	volatile LONG lCancelled;
 	HANDLE hDoneEvent;
 	bool bVirtualFolder;
+	NStorage::Location_t Location;	// Empty if the folder has no path
 	HWND hOwner;
 	LPITEMIDLIST pidlFolder;
 };
@@ -310,6 +312,8 @@ public:
 	// Inline public functions
 	inline LPITEMIDLIST	QueryCurrentDirectoryIdl();
 	inline void	DragStopped();
+	/* Empty for folders that only the shell knows, and for those inside a device. */
+	const NStorage::Location_t &QueryCurrentLocation() const { return m_Location; }
 	inline UINT	QueryCurrentDirectory(int BufferSize,TCHAR *Buffer);
 	inline void RefreshThumbnails();
 
@@ -438,6 +442,7 @@ private:
 	CItemObject *m_pExtraItemInfo;
 	LPITEMIDLIST m_pidlUserDir;
 	LPITEMIDLIST	m_pidlDirectory;
+	NStorage::Location_t	m_Location;
 	HANDLE			m_hIconEvent;
 	std::wstring		m_CurDir;
 	BOOL				m_bFolderVisited;

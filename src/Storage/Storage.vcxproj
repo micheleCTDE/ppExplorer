@@ -71,6 +71,7 @@
     <ClInclude Include="ChangeHub.h" />
     <ClInclude Include="Operations.h" />
     <ClInclude Include="Paths.h" />
+    <ClInclude Include="Location.h" />
     <ClInclude Include="ShellProvider.h" />
     <ClInclude Include="Storage.h" />
     <ClInclude Include="stdafx.h" />

@@ -362,6 +362,9 @@
       <Project>{074ce152-1c5c-4b88-9c59-fd7f8c171321}</Project>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
+    <ProjectReference Include="..\Storage\Storage.vcxproj">
+      <Project>{AFB5B2ED-5862-4A0F-997F-22118C602396}</Project>
+    </ProjectReference>
     <ProjectReference Include="..\ShellBrowser\ShellBrowser.vcxproj">
       <Project>{be577fa5-be11-49be-867d-d106ab0a34d8}</Project>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
