@@ -11,6 +11,10 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MyTreeView", "src\MyTreeVie
 		{FAADBE00-9376-45F8-AEAC-1BA3A8E58A1D} = {FAADBE00-9376-45F8-AEAC-1BA3A8E58A1D}
 	EndProjectSection
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Storage", "src\Storage\Storage.vcxproj", "{AFB5B2ED-5862-4A0F-997F-22118C602396}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "StorageTests", "src\StorageTests\StorageTests.vcxproj", "{1E3937D9-5397-4F53-AE66-0F7D0440AB38}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Win32 = Debug|Win32
@@ -19,6 +23,22 @@ Global
 		Release|x64 = Release|x64
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{AFB5B2ED-5862-4A0F-997F-22118C602396}.Debug|Win32.ActiveCfg = Debug|Win32
+		{AFB5B2ED-5862-4A0F-997F-22118C602396}.Debug|Win32.Build.0 = Debug|Win32
+		{AFB5B2ED-5862-4A0F-997F-22118C602396}.Debug|x64.ActiveCfg = Debug|x64
+		{AFB5B2ED-5862-4A0F-997F-22118C602396}.Debug|x64.Build.0 = Debug|x64
+		{AFB5B2ED-5862-4A0F-997F-22118C602396}.Release|Win32.ActiveCfg = Release|Win32
+		{AFB5B2ED-5862-4A0F-997F-22118C602396}.Release|Win32.Build.0 = Release|Win32
+		{AFB5B2ED-5862-4A0F-997F-22118C602396}.Release|x64.ActiveCfg = Release|x64
+		{AFB5B2ED-5862-4A0F-997F-22118C602396}.Release|x64.Build.0 = Release|x64
+		{1E3937D9-5397-4F53-AE66-0F7D0440AB38}.Debug|Win32.ActiveCfg = Debug|Win32
+		{1E3937D9-5397-4F53-AE66-0F7D0440AB38}.Debug|Win32.Build.0 = Debug|Win32
+		{1E3937D9-5397-4F53-AE66-0F7D0440AB38}.Debug|x64.ActiveCfg = Debug|x64
+		{1E3937D9-5397-4F53-AE66-0F7D0440AB38}.Debug|x64.Build.0 = Debug|x64
+		{1E3937D9-5397-4F53-AE66-0F7D0440AB38}.Release|Win32.ActiveCfg = Release|Win32
+		{1E3937D9-5397-4F53-AE66-0F7D0440AB38}.Release|Win32.Build.0 = Release|Win32
+		{1E3937D9-5397-4F53-AE66-0F7D0440AB38}.Release|x64.ActiveCfg = Release|x64
+		{1E3937D9-5397-4F53-AE66-0F7D0440AB38}.Release|x64.Build.0 = Release|x64
 		{7544A240-2EBF-4DC1-B55B-C8AE32672ED0}.Debug|Win32.ActiveCfg = Debug|Win32
 		{7544A240-2EBF-4DC1-B55B-C8AE32672ED0}.Debug|Win32.Build.0 = Debug|Win32
 		{7544A240-2EBF-4DC1-B55B-C8AE32672ED0}.Debug|x64.ActiveCfg = Debug|x64
