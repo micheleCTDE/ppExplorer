@@ -10,7 +10,7 @@ using Microsoft::WRL::ComPtr;
 /* The provider for Android phones, through Windows Portable Devices (MTP). A path is "ID\Storage\folder\file", where ID is the
 serial number of the phone; GetDisplayPath() puts the name of the phone in its place.
 
-So far it only lists the phones and their storages. */
+The phone is only read so far. */
 
 namespace
 {
@@ -45,12 +45,34 @@ namespace
 		}
 	}
 
-	void SendFolder(const std::wstring &strName,IItemSink *pSink)
+	/* The phone itself, which is a folder of the root. */
+	void SendDevice(const std::wstring &strName,IItemSink *pSink)
 	{
 		ItemInfo_t Info={};
 		Info.pszName=strName.c_str();
 		Info.dwFlags=ITEM_FOLDER;
 		pSink->OnItem(Info);
+	}
+
+	void SendObject(const Object_t &Object,IItemSink *pSink)
+	{
+		ItemInfo_t Info={};
+		Info.pszName=Object.strName.c_str();
+		Info.dwFlags=(Object.bFolder ? ITEM_FOLDER : 0) | (Object.bHidden ? ITEM_HIDDEN : 0) | (Object.bSystem ? ITEM_SYSTEM : 0);
+		Info.dwCapabilities=CAP_COPY;
+		Info.ullSize=Object.ullSize;
+		Info.ftModified=Object.ftModified;
+		Info.bSizeKnown=Object.bSizeKnown;
+		Info.bDateKnown=Object.bDateKnown;
+		pSink->OnItem(Info);
+	}
+
+	/* Splits a path into the ID of the phone and the path inside it. */
+	void SplitPath(const std::wstring &strPath,std::wstring *pstrDevice,std::wstring *pstrRest)
+	{
+		size_t uSeparator=strPath.find(L'\\');
+		*pstrDevice=strPath.substr(0,uSeparator);
+		*pstrRest=(uSeparator==std::wstring::npos) ? std::wstring() : strPath.substr(uSeparator+1);
 	}
 
 	class CAndroidProvider : public IStorageProvider
@@ -100,9 +122,66 @@ namespace
 			return PROVIDER_SINGLE_STREAM;
 		}
 
-		HRESULT Parse(LPCWSTR,IStringSink *) override
+		/* Accepts a path as it is kept, and as it is shown (with the name of the phone). */
+		HRESULT Parse(LPCWSTR pszInput,IStringSink *pSink) override
 		{
-			return E_NOTIMPL;
+			if (!pszInput || !pSink)
+				return E_INVALIDARG;
+
+			return Guard([&]() -> HRESULT
+			{
+				std::wstring strInput=pszInput;
+				size_t uFirst=strInput.find_first_not_of(L" \t\"");
+
+				if (uFirst==std::wstring::npos)
+				{
+					pSink->OnString(L"");
+					return S_OK;
+				}
+
+				strInput=strInput.substr(uFirst,strInput.find_last_not_of(L" \t\"")-uFirst+1);
+				std::replace(strInput.begin(),strInput.end(),L'/',L'\\');
+
+				while (!strInput.empty() && strInput.back()==L'\\')
+					strInput.pop_back();
+
+				std::wstring strDevice;
+				std::wstring strRest;
+				SplitPath(strInput,&strDevice,&strRest);
+
+				Listed_t Device;
+				HRESULT hr=FindDevice(strDevice,&Device);
+
+				if (hr==NotFound())
+					hr=FindDevice(strDevice,&Device,true);
+
+				if (FAILED(hr))
+					return hr;
+
+				/* Each part is looked up in turn, which also gives it the case that the phone uses. */
+				std::wstring strFound;
+
+				for (size_t uStart=0; uStart<strRest.size(); )
+				{
+					size_t uEnd=(std::min)(strRest.find(L'\\',uStart),strRest.size());
+
+					if (uEnd==uStart)
+						return E_INVALIDARG;
+
+					Object_t Object;
+					hr=Device.pDevice->Find(JoinPath(strFound,strRest.substr(uStart,uEnd-uStart)),&Object);
+
+					if (FAILED(hr))
+						return hr;
+
+					strFound=JoinPath(strFound,Object.strName);
+					uStart=uEnd+1;
+				}
+
+				pSink->OnString((strFound.empty() ? Device.strId : JoinPath(Device.strId,strFound)).c_str());
+
+				return S_OK;
+			});
 		}
 
 		HRESULT GetDisplayPath(LPCWSTR pszPath,IStringSink *pSink) override
@@ -138,9 +217,45 @@ namespace
 			});
 		}
 
-		HRESULT GetItemInfo(LPCWSTR,IItemSink *) override
+		HRESULT GetItemInfo(LPCWSTR pszPath,IItemSink *pSink) override
 		{
-			return E_NOTIMPL;
+			if (!pszPath || !pSink)
+				return E_INVALIDARG;
+
+			return Guard([&]() -> HRESULT
+			{
+				std::wstring strDevice;
+				std::wstring strRest;
+				SplitPath(pszPath,&strDevice,&strRest);
+
+				if (strDevice.empty())
+				{
+					SendDevice(L"",pSink);
+					return S_OK;
+				}
+
+				Listed_t Device;
+				HRESULT hr=FindDevice(strDevice,&Device);
+
+				if (FAILED(hr))
+					return hr;
+
+				if (strRest.empty())
+				{
+					SendDevice(Device.strId,pSink);
+					return S_OK;
+				}
+
+				Object_t Object;
+				hr=Device.pDevice->Find(strRest,&Object);
+
+				if (FAILED(hr))
+					return hr;
+
+				SendObject(Object,pSink);
+
+				return S_OK;
+			});
 		}
 
 		HRESULT Enumerate(LPCWSTR pszFolder,IItemSink *pSink,ICancel *pCancel) override
@@ -150,10 +265,11 @@ namespace
 
 			return Guard([&]() -> HRESULT
 			{
-				std::wstring strFolder=pszFolder;
-				std::vector<std::wstring> Names;
+				std::wstring strDevice;
+				std::wstring strRest;
+				SplitPath(pszFolder,&strDevice,&strRest);
 
-				if (strFolder.empty())
+				if (strDevice.empty())
 				{
 					std::vector<Listed_t> Devices;
 					HRESULT hr=Refresh(&Devices);
@@ -162,40 +278,23 @@ namespace
 						return hr;
 
 					for (const Listed_t &Device : Devices)
-						Names.push_back(Device.strId);
-				}
-				else if (strFolder.find(L'\\')==std::wstring::npos)
-				{
-					Listed_t Device;
-					HRESULT hr=FindDevice(strFolder,&Device);
+					{
+						if (pCancel && pCancel->IsCancelled())
+							return HRESULT_FROM_WIN32(ERROR_CANCELLED);
 
-					if (FAILED(hr))
-						return hr;
+						SendDevice(Device.strId,pSink);
+					}
 
-					std::vector<Storage_t> Storages;
-					hr=Device.pDevice->GetStorages(&Storages);
-
-					if (FAILED(hr))
-						return hr;
-
-					for (const Storage_t &Storage : Storages)
-						Names.push_back(Storage.strName);
-				}
-				else
-				{
-					return E_NOTIMPL;
+					return S_OK;
 				}
 
-				/* The sink is called here, on the thread of the caller, rather than on a worker thread. */
-				for (const std::wstring &strName : Names)
-				{
-					if (pCancel && pCancel->IsCancelled())
-						return HRESULT_FROM_WIN32(ERROR_CANCELLED);
+				Listed_t Device;
+				HRESULT hr=FindDevice(strDevice,&Device);
 
-					SendFolder(strName,pSink);
-				}
+				if (FAILED(hr))
+					return hr;
 
-				return S_OK;
+				return Device.pDevice->List(strRest,pCancel,[pSink](const Object_t &Object) { SendObject(Object,pSink); });
 			});
 		}
 
@@ -214,17 +313,51 @@ namespace
 			return E_ACCESSDENIED;
 		}
 
-		HRESULT OpenRead(LPCWSTR,IStream **ppStream) override
+		HRESULT OpenRead(LPCWSTR pszPath,IStream **ppStream) override
 		{
-			if (ppStream)
-				*ppStream=NULL;
+			if (!pszPath || !ppStream)
+				return E_INVALIDARG;
 
-			return E_NOTIMPL;
+			*ppStream=NULL;
+
+			return Guard([&]() -> HRESULT
+			{
+				std::wstring strDevice;
+				std::wstring strRest;
+				SplitPath(pszPath,&strDevice,&strRest);
+
+				if (strRest.empty())
+					return E_ACCESSDENIED;
+
+				Listed_t Device;
+				HRESULT hr=FindDevice(strDevice,&Device);
+
+				if (FAILED(hr))
+					return hr;
+
+				return Device.pDevice->OpenRead(strRest,ppStream);
+			});
 		}
 
-		HRESULT GetSpace(LPCWSTR,Space_t *) override
+		HRESULT GetSpace(LPCWSTR pszPath,Space_t *pSpace) override
 		{
-			return E_NOTIMPL;
+			if (!pszPath || !pSpace)
+				return E_INVALIDARG;
+
+			return Guard([&]() -> HRESULT
+			{
+				std::wstring strDevice;
+				std::wstring strRest;
+				SplitPath(pszPath,&strDevice,&strRest);
+
+				Listed_t Device;
+				HRESULT hr=FindDevice(strDevice,&Device);
+
+				if (FAILED(hr))
+					return hr;
+
+				return Device.pDevice->GetSpace(strRest,pSpace);
+			});
 		}
 
 		HRESULT GetThumbnail(LPCWSTR,UINT,HBITMAP *phBitmap) override
@@ -283,8 +416,8 @@ namespace
 			m_Ignored.swap(Ignored);
 
 			/* Cheap phones can share a serial number. */
-			std::vector<std::wstring> TakenIds;
-			std::vector<std::wstring> TakenNames;
+			NameSet_t TakenIds;
+			NameSet_t TakenNames;
 			m_Listed.clear();
 
 			for (const auto &Device : m_Open)
@@ -301,7 +434,7 @@ namespace
 		}
 
 		/* Looks for a phone among those found before, and then among those connected now. */
-		HRESULT FindDevice(const std::wstring &strId,Listed_t *pFound)
+		HRESULT FindDevice(const std::wstring &strId,Listed_t *pFound,bool bByName=false)
 		{
 			for (int i=0; i<2; i++)
 			{
@@ -310,7 +443,7 @@ namespace
 
 					for (const Listed_t &Device : m_Listed)
 					{
-						if (NamesEqual(Device.strId,strId))
+						if (NamesEqual(bByName ? Device.strName : Device.strId,strId))
 						{
 							*pFound=Device;
 							return S_OK;

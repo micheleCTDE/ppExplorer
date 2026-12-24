@@ -2,16 +2,39 @@
 #define ANDROIDDEVICE_INCLUDED
 
 #include "Worker.h"
+#include "../Storage/Storage.h"
 
-/* A storage of a device (the internal memory or a card). */
-struct Storage_t
+/* Orders names and paths without regard to case. */
+struct NameLess_t
 {
-	std::wstring	strName;		// Unique among the storages of the device
-	std::wstring	strObjectId;
+	bool operator()(const std::wstring &strFirst,const std::wstring &strSecond) const
+	{
+		return CompareStringOrdinal(strFirst.c_str(),-1,strSecond.c_str(),-1,TRUE)==CSTR_LESS_THAN;
+	}
 };
 
-/* A phone that is connected through MTP, opened for reading. */
-class CDevice
+typedef std::set<std::wstring,NameLess_t> NameSet_t;
+
+/* A storage, folder or file of a device. */
+struct Object_t
+{
+	std::wstring	strObjectId;
+	std::wstring	strRawName;		// As the device gives it
+	std::wstring	strName;		// As used in paths: unique in its folder
+	bool			bFolder=false;
+	bool			bHidden=false;
+	bool			bSystem=false;
+	bool			bSizeKnown=false;
+	bool			bDateKnown=false;
+	ULONGLONG		ullSize=0;
+	FILETIME		ftModified={};
+};
+
+typedef std::function<void(const Object_t &)> ObjectFn;
+
+/* A phone that is connected through MTP, opened for reading. Paths are relative to the device, so that the first part names a
+storage (the internal memory or a card). A locked phone, or one that only charges, has no storages. */
+class CDevice : public std::enable_shared_from_this<CDevice>
 {
 public:
 
@@ -26,20 +49,54 @@ public:
 	/* The name that the user sees. */
 	const std::wstring	&GetName() const { return m_strName; }
 
-	/* A locked phone, or one that only charges, has no storages. */
-	HRESULT	GetStorages(std::vector<Storage_t> *pStorages);
+	/* Looks up the item at a path, which must not be empty. */
+	HRESULT	Find(const std::wstring &strPath,Object_t *pObject);
+
+	/* Calls fn, on the calling thread, for each item of a folder. An empty path lists the storages. Items arrive in batches,
+	while the rest of a large folder is still being read. */
+	HRESULT	List(const std::wstring &strFolder,NStorage::ICancel *pCancel,const ObjectFn &fn);
+
+	/* The space of the storage that holds the path, or of all the storages if the path is empty. */
+	HRESULT	GetSpace(const std::wstring &strPath,NStorage::Space_t *pSpace);
+
+	HRESULT	OpenRead(const std::wstring &strPath,IStream **ppStream);
+
+	/* Runs a task on the thread that talks to the device. */
+	HRESULT	Run(const std::function<HRESULT()> &Task) { return m_Worker.Run(Task); }
 
 private:
 
+	/* A folder that is being listed. */
+	struct Listing_t
+	{
+		std::wstring									strFolder;
+		Microsoft::WRL::ComPtr<IEnumPortableDeviceObjectIDs>	pEnum;
+		NameSet_t										Taken;
+		bool											bDone=false;
+	};
+
 	CDevice() = default;
 
+	/* All of these are only called on the worker thread. */
 	HRESULT	OpenOnWorker();
-	HRESULT	GetStoragesOnWorker(std::vector<Storage_t> *pStorages);
+	HRESULT	ReadObject(const std::wstring &strObjectId,Object_t *pObject,IPortableDeviceValues **ppValues=NULL);
+	HRESULT	ReadStorages(std::vector<Object_t> *pStorages);
+	HRESULT	FindOnWorker(const std::wstring &strPath,Object_t *pObject);
+	HRESULT	BeginListing(const std::wstring &strFolder,const std::wstring &strObjectId,Listing_t *pListing);
+	HRESULT	ReadBatch(Listing_t *pListing,NStorage::ICancel *pCancel,std::vector<Object_t> *pObjects);
+	void	Forget(const std::wstring &strPath);
 
 	std::wstring							m_strPnpId;
 	std::wstring							m_strSerialId;
 	std::wstring							m_strName;
-	Microsoft::WRL::ComPtr<IPortableDevice>	m_pDevice;	// Only used on the worker thread
+
+	/* Only used on the worker thread. */
+	Microsoft::WRL::ComPtr<IPortableDevice>				m_pDevice;
+	Microsoft::WRL::ComPtr<IPortableDeviceContent>		m_pContent;
+	Microsoft::WRL::ComPtr<IPortableDeviceProperties>	m_pProperties;
+	Microsoft::WRL::ComPtr<IPortableDeviceKeyCollection>	m_pObjectKeys;	// What ReadObject() asks for
+	std::map<std::wstring,Object_t,NameLess_t>			m_Cache;	// The items seen so far, by path
+
 	CWorker									m_Worker;
 };
 
@@ -47,6 +104,6 @@ private:
 std::wstring	ToPathPart(const std::wstring &strName);
 
 /* Returns strName, or "strName (2)" and so on if it is taken already, and marks the result as taken. */
-std::wstring	MakeUniqueName(const std::wstring &strName,std::vector<std::wstring> *pTaken);
+std::wstring	MakeUniqueName(const std::wstring &strName,NameSet_t *pTaken);
 
 #endif

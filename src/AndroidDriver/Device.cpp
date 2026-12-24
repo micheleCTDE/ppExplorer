@@ -2,10 +2,24 @@
 #include "Device.h"
 #include "../Storage/Paths.h"
 
+using namespace NStorage;
 using Microsoft::WRL::ComPtr;
 
 namespace
 {
+	/* How many items are read before they are passed on. */
+	const ULONG BATCH_SIZE=64;
+
+	HRESULT NotFound()
+	{
+		return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);
+	}
+
+	HRESULT Cancelled()
+	{
+		return HRESULT_FROM_WIN32(ERROR_CANCELLED);
+	}
+
 	std::wstring GetString(IPortableDeviceValues *pValues,REFPROPERTYKEY Key)
 	{
 		LPWSTR pszValue=NULL;
@@ -17,6 +31,33 @@ namespace
 		CoTaskMemFree(pszValue);
 
 		return strValue;
+	}
+
+	bool GetBool(IPortableDeviceValues *pValues,REFPROPERTYKEY Key)
+	{
+		BOOL bValue=FALSE;
+
+		return SUCCEEDED(pValues->GetBoolValue(Key,&bValue)) && bValue;
+	}
+
+	/* A phone gives its dates in its own local time, without a time zone. It is taken to be that of this computer. */
+	bool GetDate(IPortableDeviceValues *pValues,REFPROPERTYKEY Key,FILETIME *pftDate)
+	{
+		PROPVARIANT Value;
+		PropVariantInit(&Value);
+		bool bFound=false;
+
+		if (SUCCEEDED(pValues->GetValue(Key,&Value)) && Value.vt==VT_DATE)
+		{
+			SYSTEMTIME stLocal;
+			SYSTEMTIME stUtc;
+			bFound=VariantTimeToSystemTime(Value.date,&stLocal) &&
+				TzSpecificLocalTimeToSystemTime(NULL,&stLocal,&stUtc) && SystemTimeToFileTime(&stUtc,pftDate);
+		}
+
+		PropVariantClear(&Value);
+
+		return bFound;
 	}
 
 	/* Who is asking. The device is only asked for read access. */
@@ -39,6 +80,115 @@ namespace
 
 		return S_OK;
 	}
+
+	/* Reads a file of a device. The device is only talked to on its own thread. */
+	class CReadStream : public IStream
+	{
+	public:
+
+		CReadStream(const std::shared_ptr<CDevice> &pDevice,const ComPtr<IStream> &pStream,DWORD dwChunk) :
+			m_pDevice(pDevice),m_pStream(pStream),m_dwChunk(dwChunk ? dwChunk : 65536)
+		{
+		}
+
+		HRESULT __stdcall QueryInterface(REFIID riid,void **ppv) override
+		{
+			if (!ppv)
+				return E_POINTER;
+
+			if (riid==IID_IUnknown || riid==IID_ISequentialStream || riid==IID_IStream)
+			{
+				*ppv=static_cast<IStream *>(this);
+				AddRef();
+
+				return S_OK;
+			}
+
+			*ppv=NULL;
+
+			return E_NOINTERFACE;
+		}
+
+		ULONG __stdcall AddRef() override
+		{
+			return InterlockedIncrement(&m_lRefCount);
+		}
+
+		ULONG __stdcall Release() override
+		{
+			LONG lRefCount=InterlockedDecrement(&m_lRefCount);
+
+			if (lRefCount==0)
+			{
+				try
+				{
+					m_pDevice->Run([this] { m_pStream.Reset(); return S_OK; });
+				}
+				catch (...)
+				{
+				}
+
+				delete this;
+			}
+
+			return lRefCount;
+		}
+
+		HRESULT __stdcall Read(void *pv,ULONG cb,ULONG *pcbRead) override
+		{
+			ULONG ulTotal=0;
+			HRESULT hr;
+
+			try
+			{
+				hr=m_pDevice->Run([this,pv,cb,&ulTotal]() -> HRESULT
+				{
+					while (ulTotal<cb)
+					{
+						ULONG ulRead=0;
+						HRESULT hrRead=m_pStream->Read(static_cast<BYTE *>(pv)+ulTotal,std::min(cb-ulTotal,m_dwChunk),&ulRead);
+
+						if (FAILED(hrRead))
+							return hrRead;
+
+						if (ulRead==0)
+							return S_FALSE;
+
+						ulTotal+=ulRead;
+					}
+
+					return S_OK;
+				});
+			}
+			catch (...)
+			{
+				hr=E_FAIL;
+			}
+
+			if (pcbRead)
+				*pcbRead=ulTotal;
+
+			return hr;
+		}
+
+		HRESULT __stdcall Write(const void *,ULONG,ULONG *) override { return E_ACCESSDENIED; }
+		HRESULT __stdcall Seek(LARGE_INTEGER,DWORD,ULARGE_INTEGER *) override { return E_NOTIMPL; }
+		HRESULT __stdcall SetSize(ULARGE_INTEGER) override { return E_NOTIMPL; }
+		HRESULT __stdcall CopyTo(IStream *,ULARGE_INTEGER,ULARGE_INTEGER *,ULARGE_INTEGER *) override { return E_NOTIMPL; }
+		HRESULT __stdcall Commit(DWORD) override { return E_NOTIMPL; }
+		HRESULT __stdcall Revert() override { return E_NOTIMPL; }
+		HRESULT __stdcall LockRegion(ULARGE_INTEGER,ULARGE_INTEGER,DWORD) override { return E_NOTIMPL; }
+		HRESULT __stdcall UnlockRegion(ULARGE_INTEGER,ULARGE_INTEGER,DWORD) override { return E_NOTIMPL; }
+		HRESULT __stdcall Stat(STATSTG *,DWORD) override { return E_NOTIMPL; }
+		HRESULT __stdcall Clone(IStream **) override { return E_NOTIMPL; }
+
+	private:
+
+		LONG						m_lRefCount=1;
+		std::shared_ptr<CDevice>	m_pDevice;
+		ComPtr<IStream>				m_pStream;
+		DWORD						m_dwChunk;
+	};
 }
 
 std::wstring ToPathPart(const std::wstring &strName)
@@ -49,17 +199,12 @@ std::wstring ToPathPart(const std::wstring &strName)
 	return strPart;
 }
 
-std::wstring MakeUniqueName(const std::wstring &strName,std::vector<std::wstring> *pTaken)
+std::wstring MakeUniqueName(const std::wstring &strName,NameSet_t *pTaken)
 {
 	std::wstring strUnique=strName;
 
-	for (int i=2; std::any_of(pTaken->begin(),pTaken->end(),
-		[&strUnique](const std::wstring &strTaken) { return NStorage::NamesEqual(strTaken,strUnique); }); i++)
-	{
+	for (int i=2; !pTaken->insert(strUnique).second; i++)
 		strUnique=strName+L" ("+std::to_wstring(i)+L")";
-	}
-
-	pTaken->push_back(strUnique);
 
 	return strUnique;
 }
@@ -85,6 +230,10 @@ CDevice::~CDevice()
 	{
 		m_Worker.Run([this]
 		{
+			m_pObjectKeys.Reset();
+			m_pProperties.Reset();
+			m_pContent.Reset();
+
 			if (m_pDevice)
 			{
 				m_pDevice->Close();
@@ -119,21 +268,31 @@ HRESULT CDevice::OpenOnWorker()
 		return hr;
 
 	m_pDevice=pDevice;
-
-	ComPtr<IPortableDeviceContent> pContent;
-	ComPtr<IPortableDeviceProperties> pProperties;
-	ComPtr<IPortableDeviceValues> pValues;
-	hr=pDevice->Content(&pContent);
+	hr=pDevice->Content(&m_pContent);
 
 	if (SUCCEEDED(hr))
-		hr=pContent->Properties(&pProperties);
+		hr=m_pContent->Properties(&m_pProperties);
 
 	/* All the properties of the device itself are asked for. */
+	ComPtr<IPortableDeviceValues> pValues;
+
 	if (SUCCEEDED(hr))
-		hr=pProperties->GetValues(WPD_DEVICE_OBJECT_ID,NULL,&pValues);
+		hr=m_pProperties->GetValues(WPD_DEVICE_OBJECT_ID,NULL,&pValues);
 
 	if (FAILED(hr))
 		return hr;
+
+	/* Only these are asked for of each item: a phone takes much longer to give all of its properties. */
+	hr=CoCreateInstance(CLSID_PortableDeviceKeyCollection,NULL,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&m_pObjectKeys));
+
+	if (FAILED(hr))
+		return hr;
+
+	const PROPERTYKEY *Keys[]={&WPD_OBJECT_ORIGINAL_FILE_NAME,&WPD_OBJECT_NAME,&WPD_OBJECT_CONTENT_TYPE,&WPD_OBJECT_SIZE,
+		&WPD_OBJECT_DATE_MODIFIED,&WPD_OBJECT_ISHIDDEN,&WPD_OBJECT_ISSYSTEM,&WPD_FUNCTIONAL_OBJECT_CATEGORY};
+
+	for (const PROPERTYKEY *pKey : Keys)
+		m_pObjectKeys->Add(*pKey);
 
 	if (GetString(pValues.Get(),WPD_DEVICE_PROTOCOL).compare(0,3,L"MTP")!=0)
 		return S_FALSE;
@@ -159,28 +318,47 @@ HRESULT CDevice::OpenOnWorker()
 	return S_OK;
 }
 
-HRESULT CDevice::GetStorages(std::vector<Storage_t> *pStorages)
+/* Reads what a listing shows about an item. strName is not set. */
+HRESULT CDevice::ReadObject(const std::wstring &strObjectId,Object_t *pObject,IPortableDeviceValues **ppValues)
 {
-	return m_Worker.Run([this,pStorages] { return GetStoragesOnWorker(pStorages); });
-}
-
-HRESULT CDevice::GetStoragesOnWorker(std::vector<Storage_t> *pStorages)
-{
-	ComPtr<IPortableDeviceContent> pContent;
-	ComPtr<IPortableDeviceProperties> pProperties;
-	ComPtr<IEnumPortableDeviceObjectIDs> pEnum;
-	HRESULT hr=m_pDevice->Content(&pContent);
-
-	if (SUCCEEDED(hr))
-		hr=pContent->Properties(&pProperties);
-
-	if (SUCCEEDED(hr))
-		hr=pContent->EnumObjects(0,WPD_DEVICE_OBJECT_ID,NULL,&pEnum);
+	ComPtr<IPortableDeviceValues> pValues;
+	HRESULT hr=m_pProperties->GetValues(strObjectId.c_str(),m_pObjectKeys.Get(),&pValues);
 
 	if (FAILED(hr))
 		return hr;
 
-	std::vector<std::wstring> Taken;
+	pObject->strObjectId=strObjectId;
+	pObject->strRawName=GetString(pValues.Get(),WPD_OBJECT_ORIGINAL_FILE_NAME);
+
+	if (pObject->strRawName.empty())
+		pObject->strRawName=GetString(pValues.Get(),WPD_OBJECT_NAME);
+
+	GUID ContentType=GUID_NULL;
+	pValues->GetGuidValue(WPD_OBJECT_CONTENT_TYPE,&ContentType);
+	pObject->bFolder=IsEqualGUID(ContentType,WPD_CONTENT_TYPE_FOLDER) ||
+		IsEqualGUID(ContentType,WPD_CONTENT_TYPE_FUNCTIONAL_OBJECT);
+
+	pObject->bHidden=GetBool(pValues.Get(),WPD_OBJECT_ISHIDDEN);
+	pObject->bSystem=GetBool(pValues.Get(),WPD_OBJECT_ISSYSTEM);
+	pObject->bSizeKnown=!pObject->bFolder &&
+		SUCCEEDED(pValues->GetUnsignedLargeIntegerValue(WPD_OBJECT_SIZE,&pObject->ullSize));
+	pObject->bDateKnown=GetDate(pValues.Get(),WPD_OBJECT_DATE_MODIFIED,&pObject->ftModified);
+
+	if (ppValues)
+		*ppValues=pValues.Detach();
+
+	return S_OK;
+}
+
+HRESULT CDevice::ReadStorages(std::vector<Object_t> *pStorages)
+{
+	ComPtr<IEnumPortableDeviceObjectIDs> pEnum;
+	HRESULT hr=m_pContent->EnumObjects(0,WPD_DEVICE_OBJECT_ID,NULL,&pEnum);
+
+	if (FAILED(hr))
+		return hr;
+
+	NameSet_t Taken;
 
 	for (;;)
 	{
@@ -197,9 +375,10 @@ HRESULT CDevice::GetStoragesOnWorker(std::vector<Storage_t> *pStorages)
 		std::wstring strObjectId=pszObjectId;
 		CoTaskMemFree(pszObjectId);
 
+		Object_t Storage;
 		ComPtr<IPortableDeviceValues> pValues;
 
-		if (FAILED(pProperties->GetValues(strObjectId.c_str(),NULL,&pValues)))
+		if (FAILED(ReadObject(strObjectId,&Storage,&pValues)))
 			continue;
 
 		/* The device also has objects that are not storages (for its services, for example). */
@@ -211,13 +390,273 @@ HRESULT CDevice::GetStoragesOnWorker(std::vector<Storage_t> *pStorages)
 			continue;
 		}
 
-		std::wstring strName=GetString(pValues.Get(),WPD_OBJECT_NAME);
-
-		if (strName.empty())
-			strName=L"Storage";
-
-		pStorages->push_back({MakeUniqueName(ToPathPart(strName),&Taken),strObjectId});
+		Storage.strName=MakeUniqueName(Storage.strRawName.empty() ? L"Storage" : ToPathPart(Storage.strRawName),&Taken);
+		m_Cache[Storage.strName]=Storage;
+		pStorages->push_back(Storage);
 	}
 
 	return S_OK;
+}
+
+/* Drops an item, and anything inside it, from the cache. */
+void CDevice::Forget(const std::wstring &strPath)
+{
+	m_Cache.erase(strPath);
+
+	std::wstring strPrefix=strPath+L"\\";
+	auto itr=m_Cache.lower_bound(strPrefix);
+
+	while (itr!=m_Cache.end() && IsSameOrInside(itr->first,strPath))
+		itr=m_Cache.erase(itr);
+}
+
+HRESULT CDevice::FindOnWorker(const std::wstring &strPath,Object_t *pObject)
+{
+	auto itr=m_Cache.find(strPath);
+
+	if (itr!=m_Cache.end())
+	{
+		/* The item may have been deleted or renamed on the phone since it was seen. */
+		Object_t Current;
+
+		if (SUCCEEDED(ReadObject(itr->second.strObjectId,&Current)) && Current.strRawName==itr->second.strRawName)
+		{
+			Current.strName=itr->second.strName;
+			itr->second=Current;
+			*pObject=Current;
+
+			return S_OK;
+		}
+
+		Forget(strPath);
+	}
+
+	std::wstring strParent=ParentPath(strPath);
+	HRESULT hr;
+
+	if (strParent.empty())
+	{
+		std::vector<Object_t> Storages;
+		hr=ReadStorages(&Storages);
+	}
+	else
+	{
+		Object_t Parent;
+		hr=FindOnWorker(strParent,&Parent);
+
+		if (FAILED(hr))
+			return hr;
+
+		if (!Parent.bFolder)
+			return NotFound();
+
+		Listing_t Listing;
+		hr=BeginListing(strParent,Parent.strObjectId,&Listing);
+
+		while (SUCCEEDED(hr) && !Listing.bDone)
+		{
+			std::vector<Object_t> Objects;
+			hr=ReadBatch(&Listing,NULL,&Objects);
+		}
+	}
+
+	if (FAILED(hr))
+		return hr;
+
+	itr=m_Cache.find(strPath);
+
+	if (itr==m_Cache.end())
+		return NotFound();
+
+	*pObject=itr->second;
+
+	return S_OK;
+}
+
+HRESULT CDevice::BeginListing(const std::wstring &strFolder,const std::wstring &strObjectId,Listing_t *pListing)
+{
+	/* What was inside is read again. */
+	std::wstring strPrefix=strFolder+L"\\";
+	auto itr=m_Cache.lower_bound(strPrefix);
+
+	while (itr!=m_Cache.end() && IsSameOrInside(itr->first,strFolder))
+		itr=m_Cache.erase(itr);
+
+	pListing->strFolder=strFolder;
+
+	return m_pContent->EnumObjects(0,strObjectId.c_str(),NULL,&pListing->pEnum);
+}
+
+HRESULT CDevice::ReadBatch(Listing_t *pListing,ICancel *pCancel,std::vector<Object_t> *pObjects)
+{
+	LPWSTR Ids[BATCH_SIZE]={};
+	ULONG uFetched=0;
+	HRESULT hr=pListing->pEnum->Next(BATCH_SIZE,Ids,&uFetched);
+
+	if (FAILED(hr))
+		return hr;
+
+	pListing->bDone=(uFetched==0);
+	hr=S_OK;
+
+	for (ULONG i=0; i<uFetched; i++)
+	{
+		if (hr==S_OK && pCancel && pCancel->IsCancelled())
+			hr=Cancelled();
+
+		Object_t Object;
+
+		/* An item that cannot be read is left out. */
+		if (hr==S_OK && SUCCEEDED(ReadObject(Ids[i],&Object)) && !Object.strRawName.empty())
+		{
+			Object.strName=MakeUniqueName(ToPathPart(Object.strRawName),&pListing->Taken);
+			m_Cache[JoinPath(pListing->strFolder,Object.strName)]=Object;
+			pObjects->push_back(Object);
+		}
+
+		CoTaskMemFree(Ids[i]);
+	}
+
+	return hr;
+}
+
+HRESULT CDevice::Find(const std::wstring &strPath,Object_t *pObject)
+{
+	return m_Worker.Run([this,&strPath,pObject] { return FindOnWorker(strPath,pObject); });
+}
+
+HRESULT CDevice::List(const std::wstring &strFolder,ICancel *pCancel,const ObjectFn &fn)
+{
+	Listing_t Listing;
+	std::vector<Object_t> Objects;
+
+	HRESULT hr=m_Worker.Run([this,&strFolder,&Listing,&Objects]() -> HRESULT
+	{
+		if (strFolder.empty())
+		{
+			Listing.bDone=true;
+			return ReadStorages(&Objects);
+		}
+
+		Object_t Folder;
+		HRESULT hrFind=FindOnWorker(strFolder,&Folder);
+
+		if (FAILED(hrFind))
+			return hrFind;
+
+		if (!Folder.bFolder)
+			return HRESULT_FROM_WIN32(ERROR_DIRECTORY);
+
+		return BeginListing(strFolder,Folder.strObjectId,&Listing);
+	});
+
+	while (SUCCEEDED(hr))
+	{
+		/* Passed on here, on the thread of the caller, so that the device is free in the meantime. */
+		for (const Object_t &Object : Objects)
+		{
+			if (pCancel && pCancel->IsCancelled())
+			{
+				hr=Cancelled();
+				break;
+			}
+
+			fn(Object);
+		}
+
+		if (FAILED(hr) || Listing.bDone)
+			break;
+
+		Objects.clear();
+		hr=m_Worker.Run([this,&Listing,pCancel,&Objects] { return ReadBatch(&Listing,pCancel,&Objects); });
+	}
+
+	m_Worker.Run([&Listing] { Listing.pEnum.Reset(); return S_OK; });
+
+	return hr;
+}
+
+HRESULT CDevice::GetSpace(const std::wstring &strPath,Space_t *pSpace)
+{
+	return m_Worker.Run([this,&strPath,pSpace]() -> HRESULT
+	{
+		std::vector<Object_t> Storages;
+
+		if (strPath.empty())
+		{
+			HRESULT hr=ReadStorages(&Storages);
+
+			if (FAILED(hr))
+				return hr;
+		}
+		else
+		{
+			Object_t Storage;
+			HRESULT hr=FindOnWorker(strPath.substr(0,strPath.find(L'\\')),&Storage);
+
+			if (FAILED(hr))
+				return hr;
+
+			Storages.push_back(Storage);
+		}
+
+		Space_t Total={};
+
+		for (const Object_t &Storage : Storages)
+		{
+			ComPtr<IPortableDeviceValues> pValues;
+			HRESULT hr=m_pProperties->GetValues(Storage.strObjectId.c_str(),NULL,&pValues);
+
+			if (FAILED(hr))
+				return hr;
+
+			ULONGLONG ullCapacity=0;
+			ULONGLONG ullFree=0;
+			hr=pValues->GetUnsignedLargeIntegerValue(WPD_STORAGE_CAPACITY,&ullCapacity);
+
+			if (SUCCEEDED(hr))
+				hr=pValues->GetUnsignedLargeIntegerValue(WPD_STORAGE_FREE_SPACE_IN_BYTES,&ullFree);
+
+			if (FAILED(hr))
+				return hr;
+
+			Total.ullTotal+=ullCapacity;
+			Total.ullFree+=ullFree;
+		}
+
+		*pSpace=Total;
+
+		return Storages.empty() ? NotFound() : S_OK;
+	});
+}
+
+HRESULT CDevice::OpenRead(const std::wstring &strPath,IStream **ppStream)
+{
+	ComPtr<IStream> pStream;
+	DWORD dwChunk=0;
+
+	HRESULT hr=m_Worker.Run([this,&strPath,&pStream,&dwChunk]() -> HRESULT
+	{
+		Object_t File;
+		HRESULT hrFind=FindOnWorker(strPath,&File);
+
+		if (FAILED(hrFind))
+			return hrFind;
+
+		if (File.bFolder)
+			return E_ACCESSDENIED;
+
+		ComPtr<IPortableDeviceResources> pResources;
+		HRESULT hrStream=m_pContent->Transfer(&pResources);
+
+		if (SUCCEEDED(hrStream))
+			hrStream=pResources->GetStream(File.strObjectId.c_str(),WPD_RESOURCE_DEFAULT,STGM_READ,&dwChunk,&pStream);
+
+		return hrStream;
+	});
+
+	if (SUCCEEDED(hr))
+		*ppStream=new CReadStream(shared_from_this(),pStream,dwChunk);
+
+	return hr;
 }

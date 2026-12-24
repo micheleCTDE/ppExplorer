@@ -2,6 +2,7 @@
 #include <cstdio>
 #include <string>
 #include <vector>
+#include <shellapi.h>
 #include "Check.h"
 #include "../Storage/Storage.h"
 
@@ -9,15 +10,40 @@ using namespace NStorage;
 
 namespace
 {
+	struct Found_t
+	{
+		std::wstring	strName;
+		bool			bFolder;
+		ULONGLONG		ullSize;
+		bool			bSizeKnown;
+		bool			bDateKnown;
+		FILETIME		ftModified;
+	};
+
 	class CNames : public IItemSink
 	{
 	public:
 
-		std::vector<std::wstring> Names;
+		std::vector<std::wstring>	Names;
+		std::vector<Found_t>		Items;
 
 		void OnItem(const ItemInfo_t &Item) override
 		{
 			Names.push_back(Item.pszName);
+			Items.push_back({Item.pszName,(Item.dwFlags & ITEM_FOLDER)!=0,Item.ullSize,Item.bSizeKnown!=FALSE,
+				Item.bDateKnown!=FALSE,Item.ftModified});
+		}
+	};
+
+	class CCancelAfter : public ICancel
+	{
+	public:
+
+		bool bCancel=false;
+
+		bool IsCancelled() override
+		{
+			return bCancel;
 		}
 	};
 
@@ -46,6 +72,102 @@ namespace
 		return strPath+L"\\bin\\ppDriverAndroid.dll";
 	}
 
+	/* Reads a file to its end, and returns its length. */
+	ULONGLONG ReadLength(IStorageProvider *pProvider,const std::wstring &strPath)
+	{
+		IStream *pStream=nullptr;
+		CHECK(pProvider->OpenRead(strPath.c_str(),&pStream)==S_OK);
+
+		if (!pStream)
+			return 0;
+
+		std::vector<BYTE> Buffer(1024*1024);
+		ULONGLONG ullTotal=0;
+		ULONG ulRead=0;
+
+		while (SUCCEEDED(pStream->Read(Buffer.data(),static_cast<ULONG>(Buffer.size()),&ulRead)) && ulRead>0)
+			ullTotal+=ulRead;
+
+		pStream->Release();
+
+		return ullTotal;
+	}
+
+	/* Lists a folder, and says how long it took. */
+	CNames TimedList(IStorageProvider *pProvider,const std::wstring &strFolder)
+	{
+		CNames Listing;
+		ULONGLONG ullStart=GetTickCount64();
+		CHECK(pProvider->Enumerate(strFolder.c_str(),&Listing,nullptr)==S_OK);
+		wprintf(L"  %zu items in %llu ms\n",Listing.Items.size(),GetTickCount64()-ullStart);
+
+		return Listing;
+	}
+
+	/* Looks at the camera folder of a storage, which is usually the largest one. */
+	void CheckBrowsing(IStorageProvider *pProvider,const std::wstring &strStorage,const std::wstring &strShownStorage)
+	{
+		Space_t Space={};
+		CHECK(pProvider->GetSpace(strStorage.c_str(),&Space)==S_OK);
+		CHECK(Space.ullTotal>0 && Space.ullFree<=Space.ullTotal);
+		wprintf(L"  %llu MB free of %llu MB\n",Space.ullFree>>20,Space.ullTotal>>20);
+
+		std::wstring strCamera=strStorage+L"\\DCIM\\Camera";
+		CNames Info;
+
+		if (FAILED(pProvider->GetItemInfo(strCamera.c_str(),&Info)))
+		{
+			wprintf(L"  no DCIM\\Camera folder, so browsing is not checked\n");
+			return;
+		}
+
+		CHECK(Info.Items.size()==1 && Info.Items[0].bFolder);
+
+		CNames Camera=TimedList(pProvider,strCamera);
+
+		/* A second listing gives the same names. */
+		CHECK(TimedList(pProvider,strCamera).Names==Camera.Names);
+
+		/* The shown form, in any case, gives the stored path. */
+		CString Parsed;
+		CHECK(pProvider->Parse((strShownStorage+L"/dcim/camera/").c_str(),&Parsed)==S_OK);
+		CHECK(Parsed.str==strCamera);
+		CHECK(pProvider->Parse((strCamera+L"\\no such file").c_str(),&Parsed)==HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND));
+
+		const Found_t *pSmallest=nullptr;
+		int iUnknown=0;
+
+		for (const Found_t &Item : Camera.Items)
+		{
+			if (!Item.bDateKnown || (!Item.bFolder && !Item.bSizeKnown))
+				iUnknown++;
+
+			if (!Item.bFolder && (!pSmallest || Item.ullSize<pSmallest->ullSize))
+				pSmallest=&Item;
+		}
+
+		wprintf(L"  %d items without a size or date\n",iUnknown);
+
+		if (pSmallest)
+		{
+			std::wstring strFile=strCamera+L"\\"+pSmallest->strName;
+			CNames File;
+			CHECK(pProvider->GetItemInfo(strFile.c_str(),&File)==S_OK);
+			CHECK(File.Items.size()==1 && File.Items[0].ullSize==pSmallest->ullSize);
+			CHECK(ReadLength(pProvider,strFile)==pSmallest->ullSize);
+			CHECK(pProvider->Enumerate(strFile.c_str(),&File,nullptr)==HRESULT_FROM_WIN32(ERROR_DIRECTORY));
+		}
+
+		if (!Camera.Items.empty())
+		{
+			CCancelAfter Cancel;
+			Cancel.bCancel=true;
+			CNames None;
+			CHECK(pProvider->Enumerate(strCamera.c_str(),&None,&Cancel)==HRESULT_FROM_WIN32(ERROR_CANCELLED));
+			CHECK(None.Items.empty());
+		}
+	}
+
 	void ListPhones(IStorageProvider *pProvider)
 	{
 		CNames Devices;
@@ -67,8 +189,36 @@ namespace
 				wprintf(L"  no storages (is the phone unlocked and set to file transfer?)\n");
 
 			for (const std::wstring &strStorage : Storages.Names)
+			{
 				wprintf(L"  %s\n",strStorage.c_str());
+				CheckBrowsing(pProvider,strId+L"\\"+strStorage,Name.str+L"\\"+strStorage);
+			}
 		}
+	}
+}
+
+/* Prints the items of a folder as "name|size|date", in UTF-8, to compare with what Windows shows. */
+static void PrintFolder(IStorageProvider *pProvider,const wchar_t *pszPath)
+{
+	CString Parsed;
+	CNames Listing;
+	CHECK(pProvider->Parse(pszPath,&Parsed)==S_OK);
+	CHECK(pProvider->Enumerate(Parsed.str.c_str(),&Listing,nullptr)==S_OK);
+
+	for (const Found_t &Item : Listing.Items)
+	{
+		SYSTEMTIME stUtc={};
+		SYSTEMTIME stLocal={};
+		FileTimeToSystemTime(&Item.ftModified,&stUtc);
+		SystemTimeToTzSpecificLocalTime(nullptr,&stUtc,&stLocal);
+
+		WCHAR szLine[1024];
+		swprintf_s(szLine,L"%s|%llu|%04d-%02d-%02d %02d:%02d",Item.strName.c_str(),Item.ullSize,stLocal.wYear,stLocal.wMonth,
+			stLocal.wDay,stLocal.wHour,stLocal.wMinute);
+
+		char szUtf8[4096];
+		WideCharToMultiByte(CP_UTF8,0,szLine,-1,szUtf8,sizeof(szUtf8),nullptr,nullptr);
+		printf("%s\n",szUtf8);
 	}
 }
 
@@ -98,7 +248,15 @@ void RunAndroidTests()
 			CHECK(pProvider->Enumerate(L"no such phone",&None,nullptr)==HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND));
 			CHECK(pProvider->Delete(L"a\\b",0,nullptr)==E_ACCESSDENIED);
 
-			ListPhones(pProvider);
+			int nArguments=0;
+			LPWSTR *pArguments=CommandLineToArgvW(GetCommandLineW(),&nArguments);
+
+			if (pArguments && nArguments>2)
+				PrintFolder(pProvider,pArguments[2]);
+			else
+				ListPhones(pProvider);
+
+			LocalFree(pArguments);
 			CHECK(pProvider->Release()==0);
 		}
 	}
