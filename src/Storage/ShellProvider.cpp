@@ -622,6 +622,17 @@ namespace
 			return S_OK;
 		}
 
+		HRESULT GetDisplayPath(LPCWSTR pszPath,IStringSink *pSink) override
+		{
+			if (!pszPath || !pSink)
+				return E_INVALIDARG;
+
+			/* A disk path is shown as it is kept. */
+			pSink->OnString(pszPath);
+
+			return S_OK;
+		}
+
 		HRESULT GetItemInfo(LPCWSTR pszPath,IItemSink *pSink) override
 		{
 			if (!pszPath || !pSink)
@@ -872,6 +883,17 @@ namespace
 			pSpace->ullFree=uliFree.QuadPart;
 
 			return S_OK;
+		}
+
+		/* The application takes the thumbnails of files on disk from the shell. */
+		HRESULT GetThumbnail(LPCWSTR,UINT,HBITMAP *phBitmap) override
+		{
+			if (!phBitmap)
+				return E_INVALIDARG;
+
+			*phBitmap=NULL;
+
+			return E_NOTIMPL;
 		}
 
 		HRESULT Watch(IChangeSink *pSink) override

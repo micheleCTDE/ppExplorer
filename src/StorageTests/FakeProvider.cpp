@@ -253,6 +253,13 @@ HRESULT CFakeProvider::Parse(LPCWSTR pszInput,IStringSink *pSink)
 	return S_OK;
 }
 
+HRESULT CFakeProvider::GetDisplayPath(LPCWSTR pszPath,IStringSink *pSink)
+{
+	pSink->OnString(pszPath);
+
+	return S_OK;
+}
+
 HRESULT CFakeProvider::GetItemInfo(LPCWSTR pszPath,IItemSink *pSink)
 {
 	auto pNode=Find(pszPath);
@@ -409,6 +416,12 @@ HRESULT CFakeProvider::Create(LPCWSTR pszFolder,const ItemInfo_t &Item,IStream *
 
 HRESULT CFakeProvider::GetSpace(LPCWSTR,Space_t *)
 {
+	return E_NOTIMPL;
+}
+
+HRESULT CFakeProvider::GetThumbnail(LPCWSTR,UINT,HBITMAP *phBitmap)
+{
+	*phBitmap=nullptr;
 	return E_NOTIMPL;
 }
 

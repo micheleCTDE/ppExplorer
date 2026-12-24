@@ -157,6 +157,23 @@ namespace
 		CHECK(f.pProvider->Parse(f.Path(L"nothing").c_str(),&Parsed)==HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND));
 	}
 
+	void TestShellDisplayPathAndThumbnail()
+	{
+		DiskFixture f;
+		String Shown;
+		CHECK(f.pProvider->GetDisplayPath(f.Path(L"docs").c_str(),&Shown)==S_OK);
+		CHECK(Shown.str==f.Path(L"docs"));
+
+		/* What is shown can be typed back. */
+		String Parsed;
+		CHECK(f.pProvider->Parse(Shown.str.c_str(),&Parsed)==S_OK);
+		CHECK(Parsed.str==f.Path(L"docs"));
+
+		HBITMAP hBitmap=reinterpret_cast<HBITMAP>(1);
+		CHECK(f.pProvider->GetThumbnail(f.Path(L"docs\\a.txt").c_str(),96,&hBitmap)==E_NOTIMPL);
+		CHECK(hBitmap==NULL);
+	}
+
 	/* Nothing may be changed through a path that is relative, or that is a whole drive or share. */
 	void TestShellRefusals()
 	{
@@ -255,6 +272,7 @@ void RunShellProviderTests(bool bRecycleBin)
 {
 	TestShellBrowsing();
 	TestShellParse();
+	TestShellDisplayPathAndThumbnail();
 	TestShellRefusals();
 	TestShellChanges();
 	TestShellStreams();

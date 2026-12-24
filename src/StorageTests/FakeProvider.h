@@ -51,6 +51,7 @@ public:
 	LPCWSTR	GetId() override;
 	DWORD	GetProviderFlags() override;
 	HRESULT	Parse(LPCWSTR pszInput,NStorage::IStringSink *pSink) override;
+	HRESULT	GetDisplayPath(LPCWSTR pszPath,NStorage::IStringSink *pSink) override;
 	HRESULT	GetItemInfo(LPCWSTR pszPath,NStorage::IItemSink *pSink) override;
 	HRESULT	Enumerate(LPCWSTR pszFolder,NStorage::IItemSink *pSink,NStorage::ICancel *pCancel) override;
 	HRESULT	CreateFolder(LPCWSTR pszParent,LPCWSTR pszName) override;
@@ -61,6 +62,7 @@ public:
 	HRESULT	OpenRead(LPCWSTR pszPath,IStream **ppStream) override;
 	HRESULT	Create(LPCWSTR pszFolder,const NStorage::ItemInfo_t &Item,IStream **ppStream) override;
 	HRESULT	GetSpace(LPCWSTR pszPath,NStorage::Space_t *pSpace) override;
+	HRESULT	GetThumbnail(LPCWSTR pszPath,UINT uSize,HBITMAP *phBitmap) override;
 	HRESULT	Watch(NStorage::IChangeSink *pSink) override;
 	HRESULT	Unwatch(NStorage::IChangeSink *pSink) override;
 

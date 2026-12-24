@@ -13,7 +13,7 @@ and the folders in the root are the devices (or drives) of the provider. */
 namespace NStorage
 {
 	/* Changes whenever anything in this header changes in a way that breaks a driver built against an older one. */
-	const UINT INTERFACE_VERSION=3;
+	const UINT INTERFACE_VERSION=4;
 
 	enum
 	{
@@ -100,6 +100,10 @@ namespace NStorage
 		/* Turns a path as typed by the user into the form that the provider uses. */
 		virtual HRESULT	Parse(LPCWSTR pszInput,IStringSink *pSink)=0;
 
+		/* The reverse of Parse(): the path as it is shown to the user. A provider may keep an ID in its paths where the
+		user sees a name (a phone). Parse() accepts the result. */
+		virtual HRESULT	GetDisplayPath(LPCWSTR pszPath,IStringSink *pSink)=0;
+
 		virtual HRESULT	GetItemInfo(LPCWSTR pszPath,IItemSink *pSink)=0;
 		virtual HRESULT	Enumerate(LPCWSTR pszFolder,IItemSink *pSink,ICancel *pCancel)=0;
 
@@ -120,6 +124,10 @@ namespace NStorage
 		virtual HRESULT	Create(LPCWSTR pszFolder,const ItemInfo_t &Item,IStream **ppStream)=0;
 
 		virtual HRESULT	GetSpace(LPCWSTR pszPath,Space_t *pSpace)=0;
+
+		/* A picture of a file, no more than uSize pixels wide or high. The caller deletes it with DeleteObject(). Returns
+		E_NOTIMPL if the provider has none to give, and *phBitmap is then NULL. */
+		virtual HRESULT	GetThumbnail(LPCWSTR pszPath,UINT uSize,HBITMAP *phBitmap)=0;
 
 		virtual HRESULT	Watch(IChangeSink *pSink)=0;
 		virtual HRESULT	Unwatch(IChangeSink *pSink)=0;
