@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../Helper/DiskListing.h"
 #include "../Helper/Macros.h"
 #include "../Helper/RegistrySettings.h"
 #include "++Explorer.h"
@@ -217,6 +218,25 @@ void Explorerplusplus::LoadBookmarksInternal(HKEY hBookmarks,void *ParentFolder)
 	} while (res==ERROR_SUCCESS);
 }
 
+/* A saved tab holds the PIDL of its folder, and also its location if it has one. The PIDL is used when there is one, since it
+keeps the way the folder was reached (through a library or the Desktop, for example). */
+static void SaveTabLocation(HKEY hTabKey,const NStorage::Location_t &Location)
+{
+	if (Location.IsEmpty())
+		return;
+
+	NRegistrySettings::SaveString(hTabKey,_T("LocationProvider"),Location.strProvider.c_str());
+	NRegistrySettings::SaveString(hTabKey,_T("LocationPath"),Location.strPath.c_str());
+}
+
+static NStorage::Location_t LoadTabLocation(HKEY hTabKey)
+{
+	NStorage::Location_t Location;
+	NRegistrySettings::ReadString(hTabKey,_T("LocationProvider"),Location.strProvider);
+	NRegistrySettings::ReadString(hTabKey,_T("LocationPath"),Location.strPath);
+	return Location;
+}
+
 void Explorerplusplus::SaveTabSettings()
 {
 	// First, delete all current tab keys
@@ -242,6 +262,7 @@ void Explorerplusplus::SaveTabSettings()
 				LPITEMIDLIST pidlDirectory=m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
 				RegSetValueEx(hTabKey,_T("Directory"),0,REG_BINARY,(LPBYTE)pidlDirectory,ILGetSize(pidlDirectory));
 				CoTaskMemFree((LPVOID)pidlDirectory);
+				SaveTabLocation(hTabKey,m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentLocation());
 
 				// Only the selected tab is known to be shown through the Desktop; the others are reopened under This PC
 				NRegistrySettings::SaveBool(hTabKey,_T("ViaDesktopDevice"),(i==iSelectedTab && bSelectionInDeviceAlias));
@@ -273,13 +294,22 @@ int Explorerplusplus::LoadTabSettings()
 		StringCchPrintf(szItemKey,SIZEOF_ARRAY(szItemKey),_T("%d"),i);
 		while (RegOpenKeyEx(hKey,szItemKey,0,KEY_READ,&hTabKey)==ERROR_SUCCESS)
 		{
+			LPITEMIDLIST pidlDirectory=NULL;
+			NStorage::Location_t Location=LoadTabLocation(hTabKey);
 			DWORD cbData;
-			if (RegQueryValueEx(hTabKey,_T("Directory"),0,NULL,NULL,&cbData)==ERROR_SUCCESS)
+			bool bSavedIdl=(RegQueryValueEx(hTabKey,_T("Directory"),0,NULL,NULL,&cbData)==ERROR_SUCCESS);
+
+			if (bSavedIdl)
 			{
-				LPITEMIDLIST pidlDirectory=(LPITEMIDLIST)CoTaskMemAlloc(cbData);
+				pidlDirectory=(LPITEMIDLIST)CoTaskMemAlloc(cbData);
 				DWORD Type;
 				RegQueryValueEx(hTabKey,_T("Directory"),0,&Type,(LPBYTE)pidlDirectory,&cbData);
+			}
+			else
+				pidlDirectory=GetLocationIdl(Location);
 
+			if (bSavedIdl || !Location.IsEmpty())
+			{
 				InitialSettings_t	Settings;
 				// Defaults for values that may be missing from the registry (match CreateNewTab)
 				Settings.ThumbnailSize=128;
@@ -313,7 +343,7 @@ int Explorerplusplus::LoadTabSettings()
 				LPITEMIDLIST pidlDrives=NULL;
 				SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidlDrives);
 				bool bDeviceMissing=false;
-				if (pidlDrives && IsInsideDevice(pidlDrives,pidlDirectory))
+				if (pidlDrives && pidlDirectory && IsInsideDevice(pidlDrives,pidlDirectory))
 				{
 					LPITEMIDLIST pidlDevice=ILClone(pidlDirectory);
 					while (!ILIsParent(pidlDrives,pidlDevice,TRUE))
@@ -326,7 +356,7 @@ int Explorerplusplus::LoadTabSettings()
 				}
 
 				bool bCreated=false;
-				if (!bDeviceMissing)
+				if (!bDeviceMissing && pidlDirectory)
 					bCreated=(CreateNewTab(pidlDirectory,&Settings,TRUE,NULL)==S_OK);
 
 				if (bCreated)

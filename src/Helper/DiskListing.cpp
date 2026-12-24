@@ -143,6 +143,21 @@ Location_t GetDiskLocation(LPCITEMIDLIST pidlFolder)
 	return Location;
 }
 
+LPITEMIDLIST GetLocationIdl(const Location_t &Location)
+{
+	if (Location.strProvider!=L"shell" || Location.strPath.empty())
+		return NULL;
+
+	/* A drive is kept without its '\', which the shell needs. */
+	std::wstring strPath=(Location.strPath.size()==2) ? Location.strPath+L"\\" : Location.strPath;
+	LPITEMIDLIST pidl=NULL;
+
+	if (FAILED(SHParseDisplayName(strPath.c_str(),NULL,&pidl,0,NULL)))
+		return NULL;
+
+	return pidl;
+}
+
 bool ListDiskFolder(const Location_t &Location,IShellFolder *pShellFolder,const volatile LONG *plCancelled,
 	const DiskItemFn &fn,bool bFoldersOnly)
 {

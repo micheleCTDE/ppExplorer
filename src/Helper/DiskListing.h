@@ -11,6 +11,10 @@ needs for icons, context menus and drag and drop. The list view and the tree bot
 main thread. */
 NStorage::Location_t GetDiskLocation(LPCITEMIDLIST pidlFolder);
 
+/* The reverse of GetDiskLocation(): returns the PIDL of a location, or NULL if there is none. The disk is read. The PIDL is
+freed with CoTaskMemFree(). */
+LPITEMIDLIST GetLocationIdl(const NStorage::Location_t &Location);
+
 /* Called for each item. The PIDL is relative to the folder, and only valid during the call. */
 typedef std::function<void(LPCITEMIDLIST pidlRelative,const WIN32_FIND_DATAW &wfd)> DiskItemFn;
 
