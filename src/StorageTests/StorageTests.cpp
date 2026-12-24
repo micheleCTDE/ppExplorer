@@ -302,6 +302,9 @@ int main(int argc,char *argv[])
 	TestChangeEvents();
 	RunShellProviderTests(argc>1 && strcmp(argv[1],"--recycle")==0);
 
+	if (argc>1 && strcmp(argv[1],"--android")==0)
+		RunAndroidTests();
+
 	CoUninitialize();
 
 	printf("%d checks, %d failed\n",g_iChecks,g_iFailures);

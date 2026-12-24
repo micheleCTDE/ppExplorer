@@ -65,6 +65,7 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="AndroidTests.cpp" />
     <ClCompile Include="FakeProvider.cpp" />
     <ClCompile Include="ShellProviderTests.cpp" />
     <ClCompile Include="StorageTests.cpp" />
@@ -78,6 +79,11 @@
   <ItemGroup>
     <ProjectReference Include="..\Storage\Storage.vcxproj">
       <Project>{AFB5B2ED-5862-4A0F-997F-22118C602396}</Project>
+    </ProjectReference>
+    <!-- Only built first: the tests load the driver at run time. -->
+    <ProjectReference Include="..\AndroidDriver\AndroidDriver.vcxproj">
+      <Project>{6C2A9E41-7D35-4B8F-9A12-3E5C8F04D7B6}</Project>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

@@ -21,4 +21,7 @@ extern int g_iFailures;
 /* The tests of the shell provider. The one that uses the Recycle Bin leaves a file in it, so it only runs when asked for. */
 void RunShellProviderTests(bool bRecycleBin);
 
+/* Loads the Android driver and prints the phones that it finds. */
+void RunAndroidTests();
+
 #endif
