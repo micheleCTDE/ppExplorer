@@ -2,8 +2,26 @@
 #define PATHMANAGER_INCLUDED
 
 #include <list>
+#include <memory>
+#include <vector>
+#include "../Storage/Location.h"
 
-#define DEFAULT_ALLOCATION	10
+/* A folder that has been visited. The PIDL is used when there is one, since it keeps the way the folder was reached (through a
+library or the Desktop, for example). The location is for a folder without one. */
+struct HistoryEntry_t
+{
+	HistoryEntry_t(LPCITEMIDLIST pidlFolder);
+	~HistoryEntry_t();
+
+	HistoryEntry_t(const HistoryEntry_t &)=delete;
+	HistoryEntry_t &operator=(const HistoryEntry_t &)=delete;
+
+	/* Returns a new PIDL of the folder, or NULL. It is freed with CoTaskMemFree(). */
+	LPITEMIDLIST CloneIdl() const;
+
+	NStorage::Location_t	Location;
+	LPITEMIDLIST			pidl;
+};
 
 class CHistoryManager
 {
@@ -24,11 +42,11 @@ private:
 	int m_iRefCount;
 	int m_iCurrent;			// Points one past the "current" path
 	int m_nTotal;				// Points one past the end of the valid paths
-	int m_nAllocated;		// Number of paths allocated
 
-	void ShiftIdlArray(int iStart);
+	void RemoveEntry(int iStart);
 
-	LPITEMIDLIST *ppidlList;
+	/* Has a slot for every position that has been used, which can be more than m_nTotal. */
+	std::vector<std::shared_ptr<HistoryEntry_t>>	m_Entries;
 };
 
 #endif
