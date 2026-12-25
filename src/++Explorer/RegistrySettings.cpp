@@ -92,6 +92,7 @@ void Explorerplusplus::LoadGenericSettings()
 		NRegistrySettings::ReadDword(hSettingsKey,_T("LastSelectedTab"),(LPDWORD)&m_iLastSelectedTab);
 		NRegistrySettings::ReadDword(hSettingsKey,_T("TreeViewWidth"),(LPDWORD)&m_TreeViewWidth);
 		NRegistrySettings::ReadDword(hSettingsKey,_T("ReplaceExplorerMode"),(LPDWORD)&m_ReplaceExplorerMode);
+		m_bUseAndroidDriver=NRegistrySettings::ReadBool(hSettingsKey,_T("UseAndroidDriver"));
 		RegCloseKey(hSettingsKey);
 	}
 }

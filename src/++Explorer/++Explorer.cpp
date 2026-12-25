@@ -46,6 +46,7 @@ Explorerplusplus::Explorerplusplus(HWND hwnd)
 	m_ullDeviceFree						=0;
 	m_dwDeviceSpaceTick				=0;
 	m_bSelectionFromNowhere=FALSE;
+	m_bUseAndroidDriver			=false;
 	m_bSelectingTreeViewDirectory=false;
 	m_bTreeViewRightClick	=FALSE;
 	m_bTabBeenDragged			=FALSE;

@@ -47,6 +47,11 @@ void Explorerplusplus::OnWindowCreate(void)
 
 	g_hLanguageModule=GetModuleHandle(NULL);
 
+	/* Before the tabs are restored, so that they can use it. If the DLL is missing or does not match the application, the old
+	phone code is all there is, as when the setting is off. */
+	if (m_bUseAndroidDriver)
+		m_PhoneDriver.Start(m_hContainer,WM_USER_STORAGECHANGE);
+
 	m_hIconThread=CreateThread(NULL,0,Thread_IconFinder,NULL,0,NULL);
 	SetThreadPriority(m_hIconThread,THREAD_PRIORITY_BELOW_NORMAL);
 	QueueUserAPC(IconThreadInitialization,m_hIconThread,NULL);
@@ -432,6 +437,8 @@ BOOL Explorerplusplus::OnSize(int MainWindowWidth,int MainWindowHeight)
 
 int Explorerplusplus::OnDestroy(void)
 {
+	m_PhoneDriver.Stop();
+
 	if (m_pClipboardDataObject)
 	{
 		if (OleIsCurrentClipboard(m_pClipboardDataObject)==S_OK)

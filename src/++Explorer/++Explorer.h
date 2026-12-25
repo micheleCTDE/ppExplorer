@@ -9,6 +9,7 @@
 #include "../Helper/FileContextMenuManager.h"
 #include "../MyTreeView/MyTreeView.h"
 #include "++Explorer_internal.h"
+#include "PhoneDriver.h"
 
 
 #define MAX_TABS									100
@@ -18,6 +19,9 @@
 
 /* Posted by the thread that asks a device for its free space. lParam is owned by the receiver. */
 #define WM_USER_DEVICESPACE			(WM_APP+211)
+
+/* Posted when a storage driver reports a change. lParam is a StorageChange_t, owned by the receiver. */
+#define WM_USER_STORAGECHANGE		(WM_APP+212)
 
 #define CBN_KEYDOWN					WM_APP+2
 
@@ -231,6 +235,7 @@ private:
 	void					OnSetFocus();
 	HRESULT				OnDeviceChange(WPARAM wParam,LPARAM lParam);
 	void					OnPortableDeviceChanged();
+	void					OnStorageChange(LPARAM lParam);
 	void					HandleDirectoryMonitoring(int iTabId);
 	void					OnTbnDropDown(LPARAM lParam);
 	void					OnTabMClick(WPARAM wParam,LPARAM lParam);
@@ -590,6 +595,12 @@ private:
 	bool m_bShowFolders;
 	bool m_bSynchronizeTreeviewUNCPath;
 	ReplaceExplorerModes_t	m_ReplaceExplorerMode;
+
+	/* Temporary, while the new phone code is being written: read at startup from the registry, and never saved. */
+	bool m_bUseAndroidDriver;
+
+	/* Only started if m_bUseAndroidDriver is set. */
+	CPhoneDriver			m_PhoneDriver;
 
 	/* Undo support. */
 	CFileActionHandler		m_FileActionHandler;

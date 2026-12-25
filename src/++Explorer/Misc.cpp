@@ -145,6 +145,12 @@ void Explorerplusplus::OnPortableDeviceChanged(void)
 	CoTaskMemFree(pidlDrives);
 }
 
+/* A change reported by the Android driver. No view shows its items yet, so there is nothing to update. */
+void Explorerplusplus::OnStorageChange(LPARAM lParam)
+{
+	delete reinterpret_cast<StorageChange_t *>(lParam);
+}
+
 HRESULT Explorerplusplus::OnDeviceChange(WPARAM wParam,LPARAM lParam)
 {
 	// A phone has been plugged in or out. It is not a volume, so it is handled separately, once the shell has caught up

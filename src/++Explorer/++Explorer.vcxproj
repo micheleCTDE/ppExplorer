@@ -282,6 +282,7 @@
     <ClCompile Include="MsgHandler.cpp" />
     <ClCompile Include="NewBookmarkFolderDialog.cpp" />
     <ClCompile Include="OptionsDialog.cpp" />
+    <ClCompile Include="PhoneDriver.cpp" />
     <ClCompile Include="OrganizeBookmarksDialog.cpp" />
     <ClCompile Include="RegistrySettings.cpp" />
     <ClCompile Include="SearchDialog.cpp" />
@@ -312,6 +313,7 @@
     <ClInclude Include="DrivesToolbar.h" />
     <ClInclude Include="FilterDialog.h" />
     <ClInclude Include="HolderWindow.h" />
+    <ClInclude Include="PhoneDriver.h" />
     <ClInclude Include="MainResource.h" />
     <ClInclude Include="MassRenameDialog.h" />
     <ClInclude Include="MergeFilesDialog.h" />

@@ -207,6 +207,10 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 			OnDeviceSpace(lParam);
 		break;
 
+		case WM_USER_STORAGECHANGE:
+			OnStorageChange(lParam);
+		break;
+
 		case WM_USER_FILESADDED:
 			if (m_bTabsMap[(int)wParam])
 				m_pShellBrowser[wParam]->DirectoryAltered();

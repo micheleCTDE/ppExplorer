@@ -66,9 +66,11 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="ChangeHub.cpp" />
+    <ClCompile Include="Driver.cpp" />
     <ClCompile Include="Operations.cpp" />
     <ClCompile Include="ShellProvider.cpp" />
     <ClInclude Include="ChangeHub.h" />
+    <ClInclude Include="Driver.h" />
     <ClInclude Include="Operations.h" />
     <ClInclude Include="Paths.h" />
     <ClInclude Include="Location.h" />

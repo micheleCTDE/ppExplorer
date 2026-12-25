@@ -5,7 +5,7 @@
 #include <vector>
 #include <shellapi.h>
 #include "Check.h"
-#include "../Storage/Storage.h"
+#include "../Storage/Driver.h"
 
 using namespace NStorage;
 
@@ -294,48 +294,47 @@ static void PrintFolder(IStorageProvider *pProvider,const wchar_t *pszPath)
 /* Loads the Android driver and lists what is connected. It needs no phone to pass, but only shows something with one. */
 void RunAndroidTests()
 {
-	HMODULE hDriver=LoadLibraryW(GetDriverPath().c_str());
-	CHECK(hDriver!=NULL);
+	CDriver Driver;
 
-	if (!hDriver)
-		return;
+	/* A DLL that is missing, is not a driver or is out of date is not used. */
+	CHECK(FAILED(Driver.Load(GetDriverPath()+L".missing")) && !Driver.GetProvider());
+	CHECK(Driver.Load(L"kernel32.dll")==HRESULT_FROM_WIN32(ERROR_PROC_NOT_FOUND) && !Driver.GetProvider());
+	CHECK(Driver.Load(GetDriverPath(),INTERFACE_VERSION-1)==HRESULT_FROM_WIN32(ERROR_REVISION_MISMATCH) &&
+		!Driver.GetProvider());
 
-	auto pfnCreate=reinterpret_cast<CreateStorageProviderFn>(GetProcAddress(hDriver,"CreateStorageProvider"));
-	CHECK(pfnCreate!=nullptr);
+	CHECK(Driver.Load(GetDriverPath())==S_OK);
+	IStorageProvider *pProvider=Driver.GetProvider();
 
-	if (pfnCreate)
+	if (pProvider)
 	{
-		IStorageProvider *pProvider=nullptr;
-		CHECK(FAILED(pfnCreate(INTERFACE_VERSION-1,&pProvider)) && !pProvider);
-		CHECK(pfnCreate(INTERFACE_VERSION,&pProvider)==S_OK && pProvider);
+		CHECK(std::wstring(pProvider->GetId())==L"android");
 
-		if (pProvider)
-		{
-			CHECK(std::wstring(pProvider->GetId())==L"android");
+		CNames None;
+		CHECK(pProvider->Enumerate(L"no such phone",&None,nullptr)==HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND));
+		CHECK(pProvider->Delete(L"a\\b",0,nullptr)==E_ACCESSDENIED);
 
-			CNames None;
-			CHECK(pProvider->Enumerate(L"no such phone",&None,nullptr)==HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND));
-			CHECK(pProvider->Delete(L"a\\b",0,nullptr)==E_ACCESSDENIED);
+		CEvents Events;
+		CHECK(pProvider->Watch(nullptr)==E_INVALIDARG);
+		CHECK(pProvider->Watch(&Events)==S_OK);
+		CHECK(pProvider->Unwatch(&Events)==S_OK);
 
-			CEvents Events;
-			CHECK(pProvider->Watch(nullptr)==E_INVALIDARG);
-			CHECK(pProvider->Watch(&Events)==S_OK);
-			CHECK(pProvider->Unwatch(&Events)==S_OK);
+		int nArguments=0;
+		LPWSTR *pArguments=CommandLineToArgvW(GetCommandLineW(),&nArguments);
 
-			int nArguments=0;
-			LPWSTR *pArguments=CommandLineToArgvW(GetCommandLineW(),&nArguments);
+		if (pArguments && nArguments>1 && wcscmp(pArguments[1],L"--android-watch")==0)
+			WatchPhones(pProvider,nArguments>2 ? _wtoi(pArguments[2]) : 60);
+		else if (pArguments && nArguments>2)
+			PrintFolder(pProvider,pArguments[2]);
+		else
+			ListPhones(pProvider);
 
-			if (pArguments && nArguments>1 && wcscmp(pArguments[1],L"--android-watch")==0)
-				WatchPhones(pProvider,nArguments>2 ? _wtoi(pArguments[2]) : 60);
-			else if (pArguments && nArguments>2)
-				PrintFolder(pProvider,pArguments[2]);
-			else
-				ListPhones(pProvider);
+		LocalFree(pArguments);
 
-			LocalFree(pArguments);
-			CHECK(pProvider->Release()==0);
-		}
+		/* Nothing else holds the provider. */
+		pProvider->AddRef();
+		CHECK(pProvider->Release()==1);
 	}
 
-	FreeLibrary(hDriver);
+	Driver.Unload();
+	CHECK(!Driver.GetProvider());
 }
