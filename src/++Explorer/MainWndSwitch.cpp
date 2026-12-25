@@ -250,9 +250,7 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 				else
 				{
 					/* The tab is not the active one, so only its contents are reloaded. */
-					LPITEMIDLIST pidlDirectory=m_pShellBrowser[wParam]->QueryCurrentDirectoryIdl();
-					m_pShellBrowser[wParam]->BrowseFolder(pidlDirectory,SBSP_SAMEBROWSER|SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
-					CoTaskMemFree(pidlDirectory);
+					m_pShellBrowser[wParam]->Refresh();
 				}
 			}
 		break;
@@ -426,6 +424,9 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 	else if (LOWORD(wParam)>=TOOLBAR_APPLICATIONS_ID_START && LOWORD(wParam)<TOOLBAR_APPLICATIONS_ID_END)
 		OnApplicationToolbarCommand(wParam,lParam);
 
+	if (IsCommandTargetInDevice() && NeedsShellFolder(LOWORD(wParam)))
+		return 0;
+
 	switch (LOWORD(wParam))
 	{
 		case IDM_FILE_NEWTAB:
@@ -451,7 +452,10 @@ LRESULT CALLBACK Explorerplusplus::CommandHandler(HWND hwnd,UINT Msg,WPARAM wPar
 		break;
 
 		case IDM_FILE_COPYFOLDERPATH:
-			CopyTextToClipboard(m_CurrentDirectory);
+			if (m_pActiveShellBrowser->IsLocationFolder())
+				CopyTextToClipboard(m_pActiveShellBrowser->QueryLocationDisplayPath());
+			else
+				CopyTextToClipboard(m_CurrentDirectory);
 		break;
 
 		case IDM_FILE_COPYITEMPATH:
@@ -1115,9 +1119,9 @@ LRESULT CALLBACK Explorerplusplus::NotifyHandler(HWND hwnd,UINT Msg,WPARAM wPara
 							iCmd=-(iCmd-ID_REBAR_MENU_BACK_START);
 						else
 							iCmd=iCmd-ID_REBAR_MENU_FORWARD_START;
-						LPITEMIDLIST pidl=m_pActiveShellBrowser->m_pHistoryManager->RetrievePath(iCmd);
-						BrowseFolder(pidl,SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
-						CoTaskMemFree(pidl);
+						std::shared_ptr<HistoryEntry_t> pPlace=m_pActiveShellBrowser->m_pHistoryManager->RetrievePath(iCmd);
+						if (pPlace)
+							BrowsePlace(*pPlace,SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
 					}
 					else
 						SendMessage(m_hContainer,WM_COMMAND,MAKEWPARAM(iCmd,0),0);

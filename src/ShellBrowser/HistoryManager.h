@@ -3,6 +3,7 @@
 
 #include <list>
 #include <memory>
+#include <string>
 #include <vector>
 #include "../Storage/Location.h"
 
@@ -11,6 +12,7 @@ library or the Desktop, for example). The location is for a folder without one. 
 struct HistoryEntry_t
 {
 	HistoryEntry_t(LPCITEMIDLIST pidlFolder);
+	HistoryEntry_t(const NStorage::Location_t &FolderLocation,const std::wstring &strFolderName);
 	~HistoryEntry_t();
 
 	HistoryEntry_t(const HistoryEntry_t &)=delete;
@@ -19,8 +21,15 @@ struct HistoryEntry_t
 	/* Returns a new PIDL of the folder, or NULL. It is freed with CoTaskMemFree(). */
 	LPITEMIDLIST CloneIdl() const;
 
-	NStorage::Location_t	Location;
-	LPITEMIDLIST			pidl;
+	/* A folder of a device driver, which has no PIDL. */
+	bool IsLocationOnly() const { return !pidl && !Location.IsEmpty(); }
+
+	/* The name of the folder, as shown in menus and tabs. */
+	std::wstring GetName() const;
+
+	NStorage::Location_t Location;
+	LPITEMIDLIST   pidl;
+	std::wstring   strName; // Only for a folder with no PIDL
 };
 
 class CHistoryManager
@@ -32,10 +41,14 @@ public:
 	int  GetNumBackPathsStored();
 	int	 GetNumForwardPathsStored();
 	UINT CreateHistoryPopupMenu(HWND Parent,POINT *Origin,bool bBack);
-	void GetBackHistory(std::list<LPITEMIDLIST> *lHistory);
-	void GetForwardHistory(std::list<LPITEMIDLIST> *lHistory);
+	void GetBackHistory(std::list<std::shared_ptr<HistoryEntry_t>> *lHistory);
+	void GetForwardHistory(std::list<std::shared_ptr<HistoryEntry_t>> *lHistory);
 	void StoreIdl(LPITEMIDLIST pidl);
-	LPITEMIDLIST RetrievePath(int iIndex);
+	void StoreLocation(const NStorage::Location_t &Location,const std::wstring &strName);
+
+	/* The entry that many steps away. RetrievePath() also moves to it. */
+	std::shared_ptr<HistoryEntry_t> PeekPath(int iIndex) const;
+	std::shared_ptr<HistoryEntry_t> RetrievePath(int iIndex);
 	LPITEMIDLIST RetrieveAndValidateIdl(int iIndex);
 
 private:
@@ -43,6 +56,7 @@ private:
 	int m_iCurrent;			// Points one past the "current" path
 	int m_nTotal;				// Points one past the end of the valid paths
 
+	void Store(std::shared_ptr<HistoryEntry_t> pEntry);
 	void RemoveEntry(int iStart);
 
 	/* Has a slot for every position that has been used, which can be more than m_nTotal. */

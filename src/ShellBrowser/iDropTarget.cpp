@@ -33,10 +33,10 @@ HRESULT _stdcall CShellBrowser::DragEnter(IDataObject *pDataObject,DWORD grfKeyS
 
 	/* Items can be dropped into a folder of a device, which is handled by the shell when they are dropped. */
 	LPITEMIDLIST pidlCurrent=QueryCurrentDirectoryIdl();
-	bool bDeviceFolder=(m_bVirtualFolder && IsWritableDeviceFolder(pidlCurrent));
+	bool bDeviceFolder=(m_bVirtualFolder && !IsLocationFolder() && IsWritableDeviceFolder(pidlCurrent));
 	CoTaskMemFree(pidlCurrent);
 
-	if (m_bVirtualFolder && !m_bDragging && !bDeviceFolder)
+	if (IsLocationFolder() || (m_bVirtualFolder && !m_bDragging && !bDeviceFolder))
 	{
 		m_bDataAccept=FALSE;
 		*pdwEffect=DROPEFFECT_NONE;

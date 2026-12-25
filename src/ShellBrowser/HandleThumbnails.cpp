@@ -190,6 +190,10 @@ static unsigned __stdcall ThumbnailThreadProc(void *pParam)
 
 void CShellBrowser::AddToThumbnailFinderQueue(LPARAM lParam)
 {
+	/* A device folder shows the icons of its file types only, so far. */
+	if (IsLocationFolder())
+		return;
+
 	ThumbnailRequest_t Request;
 	Request.hListView=m_hListView;
 	Request.hOwner=m_hOwner;
@@ -286,9 +290,15 @@ int CShellBrowser::GetIconThumbnail(int iType,int iInternalIndex,HBITMAP hThumbn
 
 void CShellBrowser::DrawIconThumbnailInternal(HDC hdcBacking,int iInternalIndex)
 {
-	LPITEMIDLIST pidlFull=ILCombine(m_pidlDirectory,m_pExtraItemInfo[iInternalIndex].pridl);
 	SHFILEINFO shfi;
-	SHGetFileInfo((LPCTSTR)pidlFull,0,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_SYSICONINDEX);
+	if (IsLocationFolder())
+		shfi.iIcon=GetFileTypeIcon(iInternalIndex);
+	else
+	{
+		LPITEMIDLIST pidlFull=ILCombine(m_pidlDirectory,m_pExtraItemInfo[iInternalIndex].pridl);
+		SHGetFileInfo((LPCTSTR)pidlFull,0,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_SYSICONINDEX);
+		CoTaskMemFree(pidlFull);
+	}
 	HICON hIcon=ImageList_GetIcon(m_hListViewImageList,shfi.iIcon,ILD_NORMAL);
 	int iIconWidth,iIconHeight;
 	ImageList_GetIconSize(m_hListViewImageList,&iIconWidth,&iIconHeight);

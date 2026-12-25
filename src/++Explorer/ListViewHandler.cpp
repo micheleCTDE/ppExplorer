@@ -165,7 +165,13 @@ void Explorerplusplus::OnListViewMButtonUp(WPARAM wParam,LPARAM lParam)
 	{
 		/* Only open an item if it was the one on which the middle mouse button was
 		initially clicked on. */
-		if (ht.iItem==m_ListViewMButtonItem)
+		if (ht.iItem==m_ListViewMButtonItem && m_pActiveShellBrowser->IsLocationFolder())
+		{
+			std::shared_ptr<HistoryEntry_t> pChild=m_pActiveShellBrowser->QueryChildPlace(ht.iItem);
+			if (pChild)
+				BrowsePlace(*pChild,SBSP_ABSOLUTE,true,CtrlIsPressed()? true : false);
+		}
+		else if (ht.iItem==m_ListViewMButtonItem)
 		{
 			IShellFolder *pDesktopFolder;
 			HRESULT hr=SHGetDesktopFolder(&pDesktopFolder);
@@ -629,6 +635,10 @@ void Explorerplusplus::OnNewMenuInvoked()
 
 void Explorerplusplus::OnListViewBackgroundRClick(POINT *pCursorPos)
 {
+	/* The menu is built from the shell folder, which a folder of a device driver does not have. */
+	if (m_pActiveShellBrowser->IsLocationFolder())
+		return;
+
 	HMENU hMenu=GetSubMenu(LoadMenu(g_hLanguageModule,MAKEINTRESOURCE(IDR_MAINMENU_RCLICK)),0);
 
 	/* On a disk folder, the shell's "New" menu provides this entry. A folder inside a device (such as a phone) does not load shell
@@ -671,7 +681,7 @@ void Explorerplusplus::OnListViewBackgroundRClick(POINT *pCursorPos)
 void Explorerplusplus::OnListViewItemRClick(POINT *pCursorPos)
 {
 	int nSelected=ListView_GetSelectedCount(m_hActiveListView);
-	if (nSelected>0)
+	if (nSelected>0 && !m_pActiveShellBrowser->IsLocationFolder())
 	{
 		CFCMIdlList idlList;
 		idlList.idlParent=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
@@ -692,7 +702,8 @@ void Explorerplusplus::OnListViewItemRClick(POINT *pCursorPos)
 
 HRESULT Explorerplusplus::OnListViewBeginDrag(LPARAM lParam,DragTypes_t DragType)
 {
-	if (ListView_GetSelectedCount(m_hActiveListView)==0)
+	/* Items of a device driver cannot be copied off it yet. */
+	if (ListView_GetSelectedCount(m_hActiveListView)==0 || m_pActiveShellBrowser->IsLocationFolder())
 		return E_FAIL;
 
 
@@ -838,7 +849,7 @@ void Explorerplusplus::DeleteDeviceItems(const std::list<LPITEMIDLIST> &pidlList
 void Explorerplusplus::OnListViewFileDelete(void)
 {
 	int nSelected=ListView_GetSelectedCount(m_hActiveListView);
-	if (nSelected==0)
+	if (nSelected==0 || m_pActiveShellBrowser->IsLocationFolder())
 		return;
 
 	std::list<std::wstring> FullFilenameList;
@@ -884,7 +895,7 @@ void Explorerplusplus::OnListViewDoubleClick(NMHDR *nmhdr)
 
 		if (ht.flags!=LVHT_NOWHERE && ht.iItem!=-1)
 		{
-			if (AltIsPressed())
+			if (AltIsPressed() && !m_pActiveShellBrowser->IsLocationFolder())
 			{
 				LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 				LPITEMIDLIST pidl=m_pActiveShellBrowser->QueryItemRelativeIdl(ht.iItem);
@@ -978,7 +989,7 @@ void Explorerplusplus::OnListViewShowFileProperties(void)
 
 	nSelected=ListView_GetSelectedCount(m_hActiveListView);
 
-	if (nSelected==0)
+	if (nSelected==0 || m_pActiveShellBrowser->IsLocationFolder())
 	{
 		ppidl=NULL;
 	}
@@ -1186,6 +1197,9 @@ void Explorerplusplus::OnDeviceCutPasted()
 
 void Explorerplusplus::OnListViewCopy(bool bCopy)
 {
+	if (m_pActiveShellBrowser->IsLocationFolder())
+		return;
+
 	if (!AreAllSelectedFilesReal())
 	{
 		IDataObject *pClipboardDataObject=NULL;
@@ -1282,6 +1296,9 @@ void Explorerplusplus::OnListViewSetFileAttributes(void)
 
 void Explorerplusplus::OnListViewPaste(void)
 {
+	if (m_pActiveShellBrowser->IsLocationFolder())
+		return;
+
 	IDataObject *pClipboardObject=NULL;
 	HRESULT hr;
 

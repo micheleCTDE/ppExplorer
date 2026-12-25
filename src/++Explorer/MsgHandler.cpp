@@ -206,6 +206,17 @@ void Explorerplusplus::GotoFolder(int FolderCSIDL)
 
 void Explorerplusplus::OpenListViewItem(int iItem,bool bOpenInNewTab)
 {
+	if (m_pActiveShellBrowser->IsLocationFolder())
+	{
+		/* Only folders can be opened on a phone so far. */
+		std::shared_ptr<HistoryEntry_t> pChild=m_pActiveShellBrowser->QueryChildPlace(iItem);
+		if (pChild)
+			BrowsePlace(*pChild,SBSP_SAMEBROWSER|SBSP_ABSOLUTE,bOpenInNewTab,false);
+		else
+			MessageBeep(MB_ICONWARNING);
+		return;
+	}
+
 	LPITEMIDLIST pidl=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 	LPITEMIDLIST ridl=m_pActiveShellBrowser->QueryItemRelativeIdl(iItem);
 	if (ridl)
@@ -520,7 +531,9 @@ void Explorerplusplus::OnTabCtrlGetDispInfo(LPARAM lParam)
 			pidlTab=pTabShellBrowser->QueryCurrentDirectoryIdl();
 
 		/* The parsing name of a folder inside a device is not readable, so the name shown in the address bar is used instead. */
-		if (pidlTab && GetDisplayName(pidlTab,strTabToolTip,SHGDN_FORADDRESSBAR))
+		if (pTabShellBrowser->IsLocationFolder())
+			StringCchCopy(szTabToolTip,SIZEOF_ARRAY(szTabToolTip),pTabShellBrowser->QueryLocationDisplayPath().c_str());
+		else if (pidlTab && GetDisplayName(pidlTab,strTabToolTip,SHGDN_FORADDRESSBAR))
 			StringCchCopy(szTabToolTip,SIZEOF_ARRAY(szTabToolTip),strTabToolTip.c_str());
 		else
 			pTabShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(szTabToolTip),szTabToolTip);
@@ -626,27 +639,22 @@ void Explorerplusplus::OnTbnDropDown(LPARAM lParam)
 	POINT	ptOrigin;
 	ptOrigin.x=rc.left;
 	ptOrigin.y=rc.bottom-4;
-	LPITEMIDLIST pidl;
 	NMTOOLBAR	*nmTB=(NMTOOLBAR*)lParam;
 	if (nmTB->iItem==TOOLBAR_BACK)
 	{
 		SendMessage(m_hMainToolbar,TB_GETRECT,(WPARAM)TOOLBAR_BACK,(LPARAM)&rc);
 		ptOrigin.x+=rc.left;
-		if (m_pActiveShellBrowser->CreateHistoryPopup(m_hContainer,&pidl,&ptOrigin,TRUE))
-		{
-			BrowseFolder(pidl,SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
-			CoTaskMemFree(pidl);
-		}
+		std::shared_ptr<HistoryEntry_t> pPlace=m_pActiveShellBrowser->CreateHistoryPopup(m_hContainer,&ptOrigin,TRUE);
+		if (pPlace)
+			BrowsePlace(*pPlace,SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
 	}
 	else if (nmTB->iItem==TOOLBAR_FORWARD)
 	{
 		SendMessage(m_hMainToolbar,TB_GETRECT,(WPARAM)TOOLBAR_FORWARD,(LPARAM)&rc);
 		ptOrigin.x+=rc.left;
-		if (m_pActiveShellBrowser->CreateHistoryPopup(m_hContainer,&pidl,&ptOrigin,FALSE))
-		{
-			BrowseFolder(pidl,SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
-			CoTaskMemFree(pidl);
-		}
+		std::shared_ptr<HistoryEntry_t> pPlace=m_pActiveShellBrowser->CreateHistoryPopup(m_hContainer,&ptOrigin,FALSE);
+		if (pPlace)
+			BrowsePlace(*pPlace,SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
 	}
 }
 
@@ -746,6 +754,24 @@ HRESULT Explorerplusplus::BrowseFolder(const TCHAR *szPath,UINT wFlags,bool bOpe
 	BrowseFolder(pidl,wFlags,bOpenInNewTab,bSwitchToNewTab);
 	if (SUCCEEDED(hr))
 		CoTaskMemFree(pidl);
+	return hr;
+}
+
+HRESULT Explorerplusplus::BrowsePlace(const HistoryEntry_t &Place,UINT wFlags,bool bOpenInNewTab,bool bSwitchToNewTab)
+{
+	if (!Place.IsLocationOnly())
+		return BrowseFolder(Place.pidl,wFlags,bOpenInNewTab,bSwitchToNewTab);
+
+	int iTabObjectIndex=m_iCurrTabId;
+	HRESULT hr;
+	if (!bOpenInNewTab)
+		hr=m_pActiveShellBrowser->BrowsePlace(Place,wFlags);
+	else
+		hr=CreateLocationTab(Place,NULL,bSwitchToNewTab,&iTabObjectIndex);
+
+	if (SUCCEEDED(hr))
+		OnDirChanged(iTabObjectIndex);
+
 	return hr;
 }
 
@@ -1046,7 +1072,9 @@ void Explorerplusplus::NavigateUp(void)
 	m_pActiveShellBrowser->QueryCurrentDirectory(SIZEOF_ARRAY(szDirectory),szDirectory);
 	PathStripPath(szDirectory);
 
-	if (m_pActiveShellBrowser->m_bVirtualFolder)
+	if (m_pActiveShellBrowser->IsLocationFolder())
+		StringCchCopy(szDirectory,SIZEOF_ARRAY(szDirectory),m_pActiveShellBrowser->QueryLocationName().c_str());
+	else if (m_pActiveShellBrowser->m_bVirtualFolder)
 	{
 		/* The last part of the parsing name of a folder inside a device is not the name of the folder in the list above it,
 		so the name of the folder is used instead. */

@@ -44,7 +44,7 @@
 
 struct ClosedTabInfo_t
 {
-	LPITEMIDLIST pidlDirectory;	// Owned by the entry. Freed once the tab has been reopened.
+	std::shared_ptr<HistoryEntry_t> pPlace; // The folder the tab showed
 };
 
 struct DirectoryAltered_t
@@ -249,7 +249,14 @@ private:
 	void					OnPreviousWindow();
 	void					OnNextWindow();
 	HRESULT				BrowseFolder(const TCHAR *szPath,UINT wFlags,bool bOpenInNewTab =false,bool bSwitchToNewTab =false);
-	HRESULT				BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,bool bOpenInNewTab =false,bool bSwitchToNewTab =false);
+	HRESULT    BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags,bool bOpenInNewTab =false,bool bSwitchToNewTab =false);
+
+	/* Like BrowseFolder(), for a folder that may have no PIDL (a folder of a device driver). */
+	HRESULT    BrowsePlace(const HistoryEntry_t &Place,UINT wFlags,bool bOpenInNewTab =false,bool bSwitchToNewTab =false);
+
+	/* True for the commands that cannot work in such a folder. */
+	static bool    NeedsShellFolder(UINT uCommand);
+	bool     IsCommandTargetInDevice() const;
 	void					OnLockToolbars();
 	void					OnCreateNewFolder();
 	void					OnPaste();
@@ -325,7 +332,9 @@ private:
 	void					SelectTab(const int iTabNum, const bool bUpdateState);
 	void					SelectAdjacentTab(const bool bNextTab);
 	HRESULT				CreateNewTab(TCHAR *TabDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex);
-	HRESULT				CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex);
+	HRESULT    CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex);
+	HRESULT    CreateLocationTab(const HistoryEntry_t &Place,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex);
+	HRESULT    CreateTab(LPITEMIDLIST pidlDirectory,const HistoryEntry_t *pPlace,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex);
 	void					InsertNewTab(LPITEMIDLIST pidlDirectory,int iNewTabIndex,int iTabId);
 	void					CloseTab(const int TabNum);
 	void					RestoreTabs();

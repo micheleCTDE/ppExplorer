@@ -46,10 +46,64 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	SetMenuItem_Enable(hProgramMenu,IDM_ACTIONS_MERGEFILES,m_nSelected>1);
 	SetMenuItem_Enable(hProgramMenu,IDM_ACTIONS_DESTROYFILES,m_nSelected!=0);
 	SetMenuItem_Enable(hProgramMenu,IDM_FILE_CLOSETAB,TabCtrl_GetItemCount(m_hTabCtrl)!=0);
+
+	if (IsCommandTargetInDevice())
+	{
+		for (UINT uCommand=0; uCommand<0xFFFF; uCommand++)
+		{
+			if (NeedsShellFolder(uCommand))
+				EnableMenuItem(hProgramMenu,uCommand,MF_BYCOMMAND|MF_GRAYED);
+		}
+	}
+}
+
+/* True while commands would act on a folder of a device driver, or on the items in it. The treeview has its own selection,
+which is not affected. */
+bool Explorerplusplus::IsCommandTargetInDevice() const
+{
+	return m_pActiveShellBrowser && m_pActiveShellBrowser->IsLocationFolder() && GetFocus()!=m_hTreeView;
+}
+
+/* The commands that work on a PIDL or a file system path, neither of which a folder of a device driver has. */
+bool Explorerplusplus::NeedsShellFolder(UINT uCommand)
+{
+	switch (uCommand)
+	{
+		case IDM_FILE_SAVEDIRECTORYLISTING:
+		case TOOLBAR_SHOWCOMMANDPROMPT:
+		case IDM_FILE_SHOWCOMMANDPROMPT:
+		case IDM_FILE_COPYITEMPATH:
+		case IDM_FILE_COPYUNIVERSALFILEPATHS:
+		case IDM_FILE_SETFILEATTRIBUTES:
+		case IDM_FILE_DELETE:
+		case IDM_FILE_RENAME:
+		case IDA_FILE_RENAME:
+		case IDM_FILE_PROPERTIES:
+		case IDM_RCLICK_PROPERTIES:
+		case IDM_EDIT_PASTE:
+		case IDM_EDIT_PASTESHORTCUT:
+		case IDM_EDIT_PASTEHARDLINK:
+		case IDM_ACTIONS_NEWFOLDER:
+		case IDM_ACTIONS_MERGEFILES:
+		case IDM_ACTIONS_SPLITFILE:
+		case IDM_ACTIONS_DESTROYFILES:
+		case IDM_BOOKMARKS_BOOKMARKTHISTAB:
+		case IDM_VIEW_SAVECOLUMNLAYOUTASDEFAULT:
+		case IDM_TOOLS_SEARCH:
+			return true;
+	}
+
+	return false;
 }
 
 void Explorerplusplus::HandleMainWindowText(void)
 {
+	if (m_pActiveShellBrowser->IsLocationFolder())
+	{
+		SetWindowText(m_hContainer,m_pActiveShellBrowser->QueryLocationName().c_str());
+		return;
+	}
+
 	/* The folder is named by its PIDL, rather than by its path string, which the shell cannot always parse back (for example, on a phone). */
 	LPITEMIDLIST pidl=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 	std::wstring strFolderDisplayName;
@@ -69,7 +123,9 @@ void Explorerplusplus::HandleAddressBarTitle(void)
 	/* A path that starts with a GUID and continues after it is a folder inside a device (for example, a phone). Its parsing name is
 	not readable, so it is shown by its full name, as in the tab tooltip. A GUID on its own is a virtual folder such as This PC. */
 	bool bInsideDevice=m_pActiveShellBrowser->m_bVirtualFolder && IsPathGUID(strParsingPath.c_str()) && strParsingPath.find(_T('\\'))!=std::wstring::npos;
-	if (bInsideDevice && GetDisplayName(pidl,strAddressBarTitle,SHGDN_FORADDRESSBAR))
+	if (m_pActiveShellBrowser->IsLocationFolder())
+		strAddressBarTitle=m_pActiveShellBrowser->QueryLocationDisplayPath();
+	else if (bInsideDevice && GetDisplayName(pidl,strAddressBarTitle,SHGDN_FORADDRESSBAR))
 		;
 	else if (IsPathGUID(strParsingPath.c_str()))
 		GetDisplayName(pidl,strAddressBarTitle,SHGDN_INFOLDER);
@@ -106,8 +162,11 @@ void Explorerplusplus::HandleTabCtrlRange(void)
 void Explorerplusplus::HandleTabText(int iTab,int iTabId)
 {
 	LPITEMIDLIST pidlDirectory=m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
-	TCHAR szTabText[MAX_PATH],szExpandedTabText[MAX_PATH];
-	GetDisplayName(pidlDirectory,szTabText,SHGDN_INFOLDER);
+	TCHAR szTabText[MAX_PATH]=EMPTY_STRING,szExpandedTabText[MAX_PATH];
+	if (m_pShellBrowser[iTabId]->IsLocationFolder())
+		StringCchCopy(szTabText,SIZEOF_ARRAY(szTabText),m_pShellBrowser[iTabId]->QueryLocationName().c_str());
+	else
+		GetDisplayName(pidlDirectory,szTabText,SHGDN_INFOLDER);
 	ReplaceCharacterWithString(szTabText,szExpandedTabText,SIZEOF_ARRAY(szExpandedTabText),'&',_T("&&"));
 	TCITEM tcItem;
 	tcItem.mask=TCIF_TEXT;

@@ -191,7 +191,9 @@ EnumState_t::EnumState_t() :
 	bDone(false),
 	bVirtualFolder(false),
 	hOwner(NULL),
-	pidlFolder(NULL)
+	pidlFolder(NULL),
+	pProvider(NULL),
+	hModule(NULL)
 {
 	InitializeCriticalSection(&cs);
 	hDoneEvent=CreateEvent(NULL,TRUE,FALSE,NULL);
@@ -291,7 +293,15 @@ static unsigned __stdcall EnumThreadProc(void *pParam)
 	std::shared_ptr<EnumState_t> *ppState=static_cast<std::shared_ptr<EnumState_t> *>(pParam);
 	HRESULT hr=CoInitializeEx(NULL,COINIT_APARTMENTTHREADED);
 
-	EnumerateItems(**ppState);
+	HMODULE hModule=(*ppState)->hModule;
+
+	if ((*ppState)->pProvider)
+	{
+		EnumerateLocation(**ppState);
+		(*ppState)->pProvider->Release();
+	}
+	else
+		EnumerateItems(**ppState);
 
 	EnterCriticalSection(&(*ppState)->cs);
 	(*ppState)->bDone=true;
@@ -301,6 +311,8 @@ static unsigned __stdcall EnumThreadProc(void *pParam)
 	delete ppState;
 	if (SUCCEEDED(hr))
 		CoUninitialize();
+	if (hModule)
+		FreeLibrary(hModule);
 	return 0;
 }
 
@@ -325,6 +337,12 @@ void CShellBrowser::BrowseVirtualFolder(LPITEMIDLIST pidlDirectory)
 	pState->bVirtualFolder=m_bVirtualFolder;
 	pState->hOwner=m_hOwner;
 	pState->Location=m_Location;
+
+	StartEnumeration(pState);
+}
+
+void CShellBrowser::StartEnumeration(std::shared_ptr<EnumState_t> pState)
+{
 	m_pEnumState=pState;
 
 	std::shared_ptr<EnumState_t> *ppState=new std::shared_ptr<EnumState_t>(pState);
@@ -407,7 +425,7 @@ int CShellBrowser::StoreItem(LPITEMIDLIST pidlDirectory,EnumItem_t &Item)
 		pItem->bReal=true;
 		// Mark the user folder as virtual, for LV and TV sorting reasons (virtual folders and user home folder shown before the other items
 		LPITEMIDLIST pidlItem=ILCombine(pidlDirectory,Item.pidlRelative);
-		if (CompareIdls(m_pidlUserDir,pidlItem))
+		if (Item.pidlRelative && CompareIdls(m_pidlUserDir,pidlItem))
 			pItem->bReal=false;
 		CoTaskMemFree(pidlItem);
 	}

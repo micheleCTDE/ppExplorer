@@ -10,13 +10,61 @@ HRESULT CShellBrowser::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 {
 	BOOL StoreHistory=TRUE;
 
+	if ((wFlags & SBSP_PARENT) && IsLocationFolder())
+		return NavigateLocationParent(wFlags);
+
+	if (wFlags & (SBSP_NAVIGATEBACK|SBSP_NAVIGATEFORWARD))
+	{
+		int iOffset=(wFlags & SBSP_NAVIGATEBACK) ? -1 : 1;
+		std::shared_ptr<HistoryEntry_t> pEntry=m_pHistoryManager->PeekPath(iOffset);
+
+		/* A device may only be gone for a while, so its entry is kept if it cannot be opened. */
+		if (pEntry && pEntry->IsLocationOnly())
+		{
+			HRESULT hr=NavigateLocation(pEntry->Location,false);
+			if (SUCCEEDED(hr))
+				m_pHistoryManager->RetrievePath(iOffset);
+			return hr;
+		}
+	}
+	else if ((wFlags & SBSP_RELATIVE) && IsLocationFolder())
+		return E_FAIL;
+
 	LPITEMIDLIST pidl=ILClone(pidlDirectory);
 	HRESULT hr=ParsePath(&pidl,wFlags,&StoreHistory);  // The path may not be absolute
 	if (hr!=S_OK)
 		return E_FAIL;
 
+	NStorage::Location_t Location;
+	if (FindDeviceLocation(pidl,&Location) && SUCCEEDED(NavigateLocation(Location,StoreHistory!=FALSE)))
+	{
+		CoTaskMemFree(pidl);
+		return S_OK;
+	}
+
 	SetCursor(LoadCursor(NULL,IDC_WAIT));
 
+	PrepareNavigation();
+
+	GetDisplayName(pidl,m_CurDir,SHGDN_FORPARSING);
+
+	if (StoreHistory)
+		m_pHistoryManager->StoreIdl(pidl);
+	if (m_bFolderVisited)
+		ResetFolderMemoryAllocations();
+
+	m_nTotalItems=0;
+	BrowseVirtualFolder(pidl);
+	CoTaskMemFree(pidl);
+
+	ShowFolder();
+
+	return S_OK;
+}
+
+/* Ends everything that is still being done for the folder that is left. */
+void CShellBrowser::PrepareNavigation()
+{
 	CancelEnumeration();
 
 	m_bBrowsing=TRUE;
@@ -29,17 +77,11 @@ HRESULT CShellBrowser::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 	EnterCriticalSection(&m_csDirectoryAltered);
 	m_FileSelectionList.clear();
 	LeaveCriticalSection(&m_csDirectoryAltered);
+}
 
-	GetDisplayName(pidl,m_CurDir,SHGDN_FORPARSING);
-
-	if (StoreHistory)
-		m_pHistoryManager->StoreIdl(pidl);
-	if (m_bFolderVisited)
-		ResetFolderMemoryAllocations();
-
-	m_nTotalItems=0;
-	BrowseVirtualFolder(pidl);
-	CoTaskMemFree(pidl);
+/* Fills the list view with the folder that has just been listed, or started to be listed. */
+void CShellBrowser::ShowFolder()
+{
 
 	/* Stop the list view from redrawing itself each time is inserted.
 	Redrawing will be allowed once all items have being inserted.
@@ -70,7 +112,6 @@ HRESULT CShellBrowser::BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags)
 	m_bFolderVisited=TRUE;
 	SetCursor(LoadCursor(NULL,IDC_ARROW));
 	m_iUniqueFolderIndex++;
-	return S_OK;
 }
 
 void CShellBrowser::InsertAwaitingItems()
@@ -231,7 +272,7 @@ HRESULT CShellBrowser::ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,BOOL *b
 		*bStoreHistory=FALSE;
 		*pidlDirectory=m_pHistoryManager->RetrieveAndValidateIdl(1);
 	}
-	else if (!pidlDirectory)
+	else if (!pidlDirectory || !*pidlDirectory)
 		return E_INVALIDARG;
 	
 	if (uFlags & SBSP_WRITENOHISTORY)

@@ -798,6 +798,10 @@ LRESULT CALLBACK Explorerplusplus::TreeViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 
 void Explorerplusplus::HandleTreeViewSelection(void)
 {
+	/* The tree does not show the folders of a device driver yet, so its selection is left as it is. */
+	if (m_pActiveShellBrowser->IsLocationFolder())
+		return;
+
 	TCHAR	szDirectory[MAX_PATH];
 	LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 	GetDisplayName(pidlDirectory,szDirectory,SHGDN_FORPARSING);

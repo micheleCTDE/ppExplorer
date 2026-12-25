@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "++Explorer.h"
+#include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
 
 
@@ -152,8 +153,8 @@ void Explorerplusplus::SetDefaultValues(void)
 HMENU Explorerplusplus::CreateRebarHistoryMenu(BOOL bBack)
 {
 	HMENU hSubMenu=NULL;
-	std::list<LPITEMIDLIST> lHistory;
-	std::list<LPITEMIDLIST>::iterator itr;
+	std::list<std::shared_ptr<HistoryEntry_t>> lHistory;
+	std::list<std::shared_ptr<HistoryEntry_t>>::iterator itr;
 	MENUITEMINFO mii;
 	TCHAR szDisplayName[MAX_PATH];
 	int iBase;
@@ -175,14 +176,13 @@ HMENU Explorerplusplus::CreateRebarHistoryMenu(BOOL bBack)
 		hSubMenu=CreateMenu();
 		for (itr=lHistory.begin(); itr!=lHistory.end(); itr++)
 		{
-			GetDisplayName(*itr,szDisplayName,SHGDN_INFOLDER);
+			StringCchCopy(szDisplayName,SIZEOF_ARRAY(szDisplayName),(*itr)->GetName().c_str());
 			mii.cbSize=sizeof(mii);
 			mii.fMask=MIIM_ID|MIIM_STRING;
 			mii.wID=iBase+i+1;
 			mii.dwTypeData=szDisplayName;
 			InsertMenuItem(hSubMenu,i,TRUE,&mii);
 			i++;
-			CoTaskMemFree(*itr);
 		}
 		lHistory.clear();
 		SetMenuOwnerDraw(hSubMenu);

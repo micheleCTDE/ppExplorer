@@ -118,7 +118,7 @@ void Explorerplusplus::OnPortableDeviceChanged(void)
 		TCHAR szPath[MAX_PATH];
 
 		// A folder on disk has a path. The folders inside a device (below This PC) do not
-		if (ILIsParent(pidlDrives,pidlCurrent,FALSE) && !SHGetPathFromIDList(pidlCurrent,szPath))
+		if (pidlCurrent && ILIsParent(pidlDrives,pidlCurrent,FALSE) && !SHGetPathFromIDList(pidlCurrent,szPath))
 		{
 			// The device itself is the direct child of This PC that contains the folder
 			LPITEMIDLIST pidlDevice=ILClone(pidlCurrent);
@@ -233,6 +233,10 @@ HRESULT Explorerplusplus::TestListViewSelectionAttributes(SFGAOF *pItemAttribute
 	LPITEMIDLIST	pidlComplete=NULL;
 	HRESULT			hr=E_FAIL;
 	int				iSelected;
+
+	/* With no attributes, none of the commands that depend on them is offered. */
+	if (m_pActiveShellBrowser->IsLocationFolder())
+		return E_FAIL;
 
 	iSelected=ListView_GetNextItem(m_hActiveListView,-1,LVNI_SELECTED);
 
@@ -436,7 +440,7 @@ HRESULT Explorerplusplus::HandleStatusText(void)
 	}
 	SendMessage(m_hStatusBar,SB_SETTEXT,(WPARAM)0|0,(LPARAM)szItemsSelected);
 
-	if (m_pActiveShellBrowser->m_bVirtualFolder)
+	if (m_pActiveShellBrowser->m_bVirtualFolder && !m_pActiveShellBrowser->IsLocationFolder())
 		StringCchCopy(lpszSizeBuffer,SIZEOF_ARRAY(lpszSizeBuffer),_T("Virtual Folder"));
 	else
 	{
@@ -533,6 +537,10 @@ static unsigned __stdcall DeviceSpaceThreadProc(void *pParam)
 for, and the status bar is updated once it is known. */
 bool Explorerplusplus::CreateDeviceFreeSpaceString(TCHAR *szBuffer,int nBuffer)
 {
+	/* Not shown yet for a folder of a device driver. */
+	if (m_pActiveShellBrowser->IsLocationFolder())
+		return false;
+
 	LPITEMIDLIST pidlFolder=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
 	bool bSameFolder=(m_pidlDeviceSpace && ILIsEqual(m_pidlDeviceSpace,pidlFolder));
 	bool bResult=false;

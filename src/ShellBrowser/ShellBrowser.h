@@ -9,6 +9,7 @@
 #include <vector>
 #include "HistoryManager.h"
 #include "../Storage/Location.h"
+#include "../Storage/Storage.h"
 #include "../Helper/Helper.h"
 #include "../Helper/DropHandler.h"
 
@@ -172,7 +173,16 @@ struct EnumState_t
 	NStorage::Location_t Location;	// Empty if the folder has no path
 	HWND hOwner;
 	LPITEMIDLIST pidlFolder;
+	NStorage::IStorageProvider *pProvider; // Only for a folder of a device driver. Released by the listing thread
+	HMODULE hModule;       // The DLL of that provider
 };
+
+/* Lists a folder of a device driver. Called on the listing thread. */
+void EnumerateLocation(EnumState_t &State);
+
+/* Returns false if the location is not a folder that the driver can show now. */
+bool QueryDeviceFolder(NStorage::IStorageProvider *pProvider,const NStorage::Location_t &Location,std::wstring *pstrName,
+	std::wstring *pstrDisplayPath);
 
 struct FolderListViewInfo_t
 {
@@ -220,7 +230,18 @@ public:
 	ULONG __stdcall		Release();
 
 	/* Navigation. */
-	HRESULT	BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags);
+	HRESULT BrowseFolder(LPITEMIDLIST pidlDirectory,UINT wFlags);
+
+	/* Folders of a device driver (such as a phone) have no PIDL, so they are passed around as places. */
+	void    SetDeviceProvider(NStorage::IStorageProvider *pProvider) { m_pDeviceProvider=pProvider; }
+	bool    IsLocationFolder() const { return !m_pidlDirectory && !m_Location.IsEmpty(); }
+	HRESULT BrowsePlace(const HistoryEntry_t &Place,UINT wFlags);
+	HRESULT Refresh();
+	std::shared_ptr<HistoryEntry_t> QueryCurrentPlace() const;
+	std::shared_ptr<HistoryEntry_t> QueryParentPlace() const;
+	std::shared_ptr<HistoryEntry_t> QueryChildPlace(int iItem);
+	const std::wstring &QueryLocationName() const { return m_strLocationName; }
+	const std::wstring &QueryLocationDisplayPath() const { return m_strLocationDisplayPath; }
 
 	/* Drag and Drop. */
 	void				DragStarted(int iFirstItem,POINT *ptCursor);
@@ -267,7 +288,7 @@ public:
 	bool FilenameMatchPattern(TCHAR *FileName) const;
 
 	void				UpdateFileSelectionInfo(int,BOOL);
-	bool				CreateHistoryPopup(HWND hParent,LPITEMIDLIST *pidl,POINT *pt,bool bBackOrForward);
+	std::shared_ptr<HistoryEntry_t> CreateHistoryPopup(HWND hParent,POINT *pt,bool bBackOrForward);
 	void				SelectFiles(TCHAR *FileNamePattern);
 	int					LocateFileItemIndex(const TCHAR *szFileName);
 	void				OnListViewGetDisplayInfo(LPARAM lParam);
@@ -350,7 +371,14 @@ private:
 	void				AllocateInitialItemMemory();
 
 	/* Browsing support. */
-	void				BrowseVirtualFolder(LPITEMIDLIST pidlDirectory);
+	void    BrowseVirtualFolder(LPITEMIDLIST pidlDirectory);
+	void    StartEnumeration(std::shared_ptr<EnumState_t> pState);
+	void    PrepareNavigation();
+	void    ShowFolder();
+	bool    FindDeviceLocation(LPCITEMIDLIST pidlDirectory,NStorage::Location_t *pLocation) const;
+	HRESULT NavigateLocation(const NStorage::Location_t &Location,bool bStoreHistory);
+	HRESULT NavigateLocationParent(UINT wFlags);
+	int     GetFileTypeIcon(int iItemInternal) const;
 	HRESULT			ParsePath(LPITEMIDLIST *pidlDirectory,UINT uFlags,BOOL *bWriteHistory);
 	void				InsertAwaitingItems();
 	HRESULT			AddItemInternal(int iItemIndex,int iItemId,BOOL bPosition);
@@ -442,8 +470,11 @@ private:
 	CItemObject *m_pExtraItemInfo;
 	LPITEMIDLIST m_pidlUserDir;
 	LPITEMIDLIST	m_pidlDirectory;
-	NStorage::Location_t	m_Location;
-	HANDLE			m_hIconEvent;
+	NStorage::Location_t m_Location;
+	NStorage::IStorageProvider *m_pDeviceProvider; // NULL if no device driver is in use
+	std::wstring  m_strLocationName;  // Only for a folder of a device driver
+	std::wstring  m_strLocationDisplayPath;
+	HANDLE   m_hIconEvent;
 	std::wstring		m_CurDir;
 	BOOL				m_bFolderVisited;
 	int					m_iCurrentAllocation;

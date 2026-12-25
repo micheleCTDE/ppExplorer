@@ -163,6 +163,7 @@
     <ClCompile Include="HandleThumbnails.cpp" />
     <ClCompile Include="iDropTarget.cpp" />
     <ClCompile Include="HistoryManager.cpp" />
+    <ClCompile Include="LocationHandler.cpp" />
     <ClCompile Include="iShellBrowser.cpp" />
     <ClCompile Include="SortManager.cpp" />
     <ClCompile Include="stdafx.cpp">

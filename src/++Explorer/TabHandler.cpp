@@ -66,6 +66,21 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 	if (!CheckIdl(pidlDirectory) || !IsIdlDirectory(pidlDirectory))
 		return E_FAIL;
 
+	return CreateTab(pidlDirectory,NULL,pSettings,bSwitchToNewTab,pTabObjectIndex);
+}
+
+HRESULT Explorerplusplus::CreateLocationTab(const HistoryEntry_t &Place,InitialSettings_t *pSettings,BOOL bSwitchToNewTab,int *pTabObjectIndex)
+{
+	/* Checked first, so that no empty tab is left behind if the device is gone. */
+	if (!QueryDeviceFolder(m_PhoneDriver.GetProvider(),Place.Location,NULL,NULL))
+		return E_FAIL;
+
+	return CreateTab(NULL,&Place,pSettings,bSwitchToNewTab,pTabObjectIndex);
+}
+
+HRESULT Explorerplusplus::CreateTab(LPITEMIDLIST pidlDirectory,const HistoryEntry_t *pPlace,InitialSettings_t *pSettings,
+	BOOL bSwitchToNewTab,int *pTabObjectIndex)
+{
 	int iNewTabNum=TabCtrl_GetItemCount(m_hTabCtrl);
 	int iTabId=GenerateUniqueTabId();
 	if (iTabId==-1)
@@ -104,6 +119,7 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 	}
 
 	m_pShellBrowser[iTabId]=new CShellBrowser(m_hContainer,m_hListView[iTabId],pSettings,m_hIconThread);
+	m_pShellBrowser[iTabId]->SetDeviceProvider(m_PhoneDriver.GetProvider());
 
 	if (pSettings->bApplyFilter)
 		ListView_SetBkColor(m_hListView[iTabId],RGB(0,255,0));
@@ -126,9 +142,16 @@ HRESULT Explorerplusplus::CreateNewTab(LPITEMIDLIST pidlDirectory,InitialSetting
 		SelectTab(iNewTabNum,false);
 
 	UINT uFlags=SBSP_ABSOLUTE;
-	HRESULT hr=m_pShellBrowser[iTabId]->BrowseFolder(pidlDirectory,uFlags);
+	HRESULT hr=pPlace ? m_pShellBrowser[iTabId]->BrowsePlace(*pPlace,uFlags) : m_pShellBrowser[iTabId]->BrowseFolder(pidlDirectory,uFlags);
 	if (hr!=S_OK)
 		return E_FAIL;
+
+	/* A folder of a device driver only gives the tab its name and icon once it is open. */
+	if (m_pShellBrowser[iTabId]->IsLocationFolder())
+	{
+		HandleTabText(iNewTabNum,iTabId);
+		SetTabIcon(iNewTabNum,iTabId,NULL);
+	}
 
 	if (bSwitchToNewTab)
 	{
@@ -215,7 +238,7 @@ void Explorerplusplus::CloseTab(const int TabNum)
 
 	// Closed tab stack history
 	ClosedTabInfo_t closedTabInfo;
-	closedTabInfo.pidlDirectory=m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
+	closedTabInfo.pPlace=m_pShellBrowser[iTabId]->QueryCurrentPlace();
 	m_ClosedTabs.push(closedTabInfo);
 	SetMenuItem_Enable(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,TRUE);
 
@@ -263,11 +286,9 @@ void Explorerplusplus::CloseTab(const int TabNum)
 
 void Explorerplusplus::RefreshTab(int iTabId)
 {
-	LPITEMIDLIST pidlDirectory=m_pShellBrowser[iTabId]->QueryCurrentDirectoryIdl();
-	HRESULT hr=m_pShellBrowser[iTabId]->BrowseFolder(pidlDirectory,SBSP_SAMEBROWSER|SBSP_ABSOLUTE|SBSP_WRITENOHISTORY);
+	HRESULT hr=m_pShellBrowser[iTabId]->Refresh();
 	if (SUCCEEDED(hr))
 		OnDirChanged(iTabId);
-	CoTaskMemFree(pidlDirectory);
 }
 
 LRESULT CALLBACK TabSubclassProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
@@ -524,7 +545,7 @@ void Explorerplusplus::AddDefaultTabIcons(HIMAGELIST himlTab)
 
 void Explorerplusplus::InsertNewTab(LPITEMIDLIST pidlDirectory,int iNewTabIndex,int iTabId)
 {
-	TCHAR szTabName[MAX_PATH], szExpandedTabText[MAX_PATH];
+	TCHAR szTabName[MAX_PATH]=EMPTY_STRING, szExpandedTabText[MAX_PATH];
 	
 	GetDisplayName(pidlDirectory,szTabName,SHGDN_INFOLDER);
 	ReplaceCharacterWithString(szTabName,szExpandedTabText,SIZEOF_ARRAY(szExpandedTabText),'&',_T("&&"));
@@ -534,8 +555,8 @@ void Explorerplusplus::InsertNewTab(LPITEMIDLIST pidlDirectory,int iNewTabIndex,
 	tcItem.pszText=szExpandedTabText;
 	tcItem.lParam =iTabId;
 	SendMessage(m_hTabCtrl,TCM_INSERTITEM,(WPARAM)iNewTabIndex,(LPARAM)&tcItem);
-
-	SetTabIcon(iNewTabIndex,iTabId,pidlDirectory);
+	if (pidlDirectory)
+		SetTabIcon(iNewTabIndex,iTabId,pidlDirectory);
 }
 
 void Explorerplusplus::OnDuplicateTab(const int iTab)
@@ -660,9 +681,7 @@ BOOL Explorerplusplus::OnMouseWheel(MousewheelSource_t MousewheelSource,WPARAM w
 
 void Explorerplusplus::DuplicateTab(int iTabInternal)
 {
-	LPITEMIDLIST pidlDirectory=m_pShellBrowser[iTabInternal]->QueryCurrentDirectoryIdl();
-	BrowseFolder(pidlDirectory,SBSP_ABSOLUTE,true,false);
-	CoTaskMemFree(pidlDirectory);
+	BrowsePlace(*m_pShellBrowser[iTabInternal]->QueryCurrentPlace(),SBSP_ABSOLUTE,true,false);
 }
 
 void Explorerplusplus::OpenParentInNewTab(const int iTab)
@@ -670,14 +689,9 @@ void Explorerplusplus::OpenParentInNewTab(const int iTab)
 	TCITEM tcItem;
 	tcItem.mask=TCIF_PARAM;
 	TabCtrl_GetItem(m_hTabCtrl,iTab,&tcItem);
-	LPITEMIDLIST pidlCurrent=m_pShellBrowser[(int)(tcItem.lParam)]->QueryCurrentDirectoryIdl();
-	LPITEMIDLIST pidlParent=NULL;
-	if (SUCCEEDED(GetVirtualParentPath(pidlCurrent,&pidlParent)))
-	{
-		BrowseFolder(pidlParent,SBSP_ABSOLUTE,true,true);
-		CoTaskMemFree(pidlParent);
-	}
-	CoTaskMemFree(pidlCurrent);
+	std::shared_ptr<HistoryEntry_t> pParent=m_pShellBrowser[(int)(tcItem.lParam)]->QueryParentPlace();
+	if (pParent)
+		BrowsePlace(*pParent,SBSP_ABSOLUTE,true,true);
 }
 
 void Explorerplusplus::ReopenClosedTab(void)
@@ -686,8 +700,7 @@ void Explorerplusplus::ReopenClosedTab(void)
 	{
 		ClosedTabInfo_t closedTab=m_ClosedTabs.top();
 		m_ClosedTabs.pop();
-		BrowseFolder(closedTab.pidlDirectory,SBSP_ABSOLUTE,true,true);
-		CoTaskMemFree(closedTab.pidlDirectory);
+		BrowsePlace(*closedTab.pPlace,SBSP_ABSOLUTE,true,true);
 	}
 	if (m_ClosedTabs.size()==0)
 		SetMenuItem_Enable(m_hTabRightClickMenu,IDM_TAB_REOPENTAB,FALSE);
@@ -726,7 +739,19 @@ void Explorerplusplus::RestoreTabs()
 void Explorerplusplus::SetTabIcon(int iIndex,int iTabId,LPITEMIDLIST pidlDirectory)
 {
 	SHFILEINFO shfi;
-	SHGetFileInfo((LPCTSTR)pidlDirectory,0,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_ICON|SHGFI_SMALLICON);
+	ZeroMemory(&shfi,sizeof(shfi));
+	if (pidlDirectory)
+		SHGetFileInfo((LPCTSTR)pidlDirectory,0,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_ICON|SHGFI_SMALLICON);
+	else if (m_pShellBrowser[iTabId]->IsLocationFolder())
+	{
+		/* The phone itself, or a folder in it. */
+		bool bDevice=(m_pShellBrowser[iTabId]->QueryCurrentLocation().strPath.find(_T('\\'))==std::wstring::npos);
+		SHSTOCKICONINFO sii={sizeof(sii)};
+		if (SUCCEEDED(SHGetStockIconInfo(bDevice ? SIID_DEVICECELLPHONE : SIID_FOLDER,SHGSI_ICON|SHGSI_SMALLICON,&sii)))
+			shfi.hIcon=sii.hIcon;
+	}
+	if (!shfi.hIcon)
+		return;
 	ICONINFO IconInfo;
 	GetIconInfo(shfi.hIcon,&IconInfo);
 	int iImage=ImageList_Add(TabCtrl_GetImageList(m_hTabCtrl),IconInfo.hbmColor,IconInfo.hbmMask);

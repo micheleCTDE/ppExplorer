@@ -261,7 +261,9 @@ void Explorerplusplus::SaveTabSettings()
 			if (RegCreateKeyEx(hKey,szItemKey,0,NULL,REG_OPTION_NON_VOLATILE,KEY_WRITE,NULL,&hTabKey,&Disposition)==ERROR_SUCCESS)
 			{
 				LPITEMIDLIST pidlDirectory=m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentDirectoryIdl();
-				RegSetValueEx(hTabKey,_T("Directory"),0,REG_BINARY,(LPBYTE)pidlDirectory,ILGetSize(pidlDirectory));
+				/* A folder of a device driver has no PIDL, and only its location is saved. */
+				if (pidlDirectory)
+					RegSetValueEx(hTabKey,_T("Directory"),0,REG_BINARY,(LPBYTE)pidlDirectory,ILGetSize(pidlDirectory));
 				CoTaskMemFree((LPVOID)pidlDirectory);
 				SaveTabLocation(hTabKey,m_pShellBrowser[(int)tcItem.lParam]->QueryCurrentLocation());
 
@@ -359,6 +361,11 @@ int Explorerplusplus::LoadTabSettings()
 				bool bCreated=false;
 				if (!bDeviceMissing && pidlDirectory)
 					bCreated=(CreateNewTab(pidlDirectory,&Settings,TRUE,NULL)==S_OK);
+				else if (!pidlDirectory && !Location.IsEmpty())
+				{
+					HistoryEntry_t Place(Location,std::wstring());
+					bCreated=(CreateLocationTab(Place,&Settings,TRUE,NULL)==S_OK);
+				}
 
 				if (bCreated)
 					nTabsCreated++;

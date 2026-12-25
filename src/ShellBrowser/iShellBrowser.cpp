@@ -102,6 +102,7 @@ CShellBrowser::CShellBrowser(HWND hOwner,HWND hListView,InitialSettings_t *pSett
 	m_iDropped=-1;
 	m_iUniqueFolderIndex=0;
 	m_pidlDirectory=NULL;
+	m_pDeviceProvider=NULL;
 	TCHAR szUserDir[MAX_PATH];
 	if (!(GetUserHomeDir(szUserDir,SIZEOF_ARRAY(szUserDir)) && SUCCEEDED(GetIdlFromParsingName(szUserDir,&m_pidlUserDir))))
 		m_pidlUserDir=NULL;
@@ -327,6 +328,13 @@ bool CShellBrowser::QueryFullItemName(int iIndex,TCHAR *FullItemPath)
 	lvItem.mask=LVIF_PARAM;
 	lvItem.iItem=iIndex;
 	lvItem.iSubItem=0;
+	/* An item of a device driver has no path that anything outside the driver understands. */
+	if (IsLocationFolder())
+	{
+		FullItemPath[0]=_T('\0');
+		return false;
+	}
+
 	if (ListView_GetItem(m_hListView,&lvItem))
 	{
 		LPITEMIDLIST pidlComplete=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lvItem.lParam].pridl);
@@ -337,15 +345,16 @@ bool CShellBrowser::QueryFullItemName(int iIndex,TCHAR *FullItemPath)
 	return false;
 }
 
-bool CShellBrowser::CreateHistoryPopup(HWND hParent,LPITEMIDLIST *pidl,POINT *pt,bool bBackOrForward)
+std::shared_ptr<HistoryEntry_t> CShellBrowser::CreateHistoryPopup(HWND hParent,POINT *pt,bool bBackOrForward)
 {
 	int iSel=m_pHistoryManager->CreateHistoryPopupMenu(hParent,pt,bBackOrForward);
 	if (!iSel)
-		return false;
+		return nullptr;
+
 	if (bBackOrForward)
 		iSel=-iSel;
-	*pidl=m_pHistoryManager->RetrievePath(iSel);
-	return true;
+
+	return m_pHistoryManager->RetrievePath(iSel);
 }
 
 void CShellBrowser::SelectFiles(TCHAR *FileNamePattern)
@@ -462,7 +471,9 @@ void CShellBrowser::OnListViewGetDisplayInfo(LPARAM lParam)
 			AddToThumbnailFinderQueue(plvItem->lParam);
 		return;
 	}
-	if (plvItem->mask & LVIF_IMAGE)
+	if ((plvItem->mask & LVIF_IMAGE) && IsLocationFolder())
+		plvItem->iImage=GetFileTypeIcon((int)plvItem->lParam); // By file type, which is quick
+	else if (plvItem->mask & LVIF_IMAGE)
 	{
 		if (!(m_pwfdFiles[plvItem->lParam].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
 			plvItem->iImage=m_iFileIcon;
@@ -476,6 +487,10 @@ void CShellBrowser::OnListViewGetDisplayInfo(LPARAM lParam)
 
 void CShellBrowser::AddToIconFinderQueue(LVITEM *plvItem)
 {
+	/* The icons of a device folder are already set, and there is no PIDL to ask with. */
+	if (IsLocationFolder())
+		return;
+
 	EnterCriticalSection(&g_icon_cs);
 
 	FolderListViewInfo_t lvil;
@@ -647,6 +662,11 @@ LPITEMIDLIST CShellBrowser::QueryItemRelativeIdl(int iItem)
 bool CShellBrowser::CanCreate(void)
 {
 	bool bCanCreate=false;
+
+	/* The device folders of a driver are only read so far. */
+	if (IsLocationFolder())
+		return false;
+
 	LPITEMIDLIST pidl;
 	if (SUCCEEDED(SHGetFolderLocation(NULL,CSIDL_DESKTOP,NULL,0,&pidl)))
 	{
