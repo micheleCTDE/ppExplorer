@@ -9,12 +9,15 @@
 #include <windows.h>
 #include <objbase.h>
 #include <objidl.h>
+#include <cfgmgr32.h>
 #include <propvarutil.h>
 #include <PortableDeviceApi.h>
 #include <PortableDevice.h>
 #include <wrl/client.h>
 
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <condition_variable>
 #include <deque>
 #include <functional>

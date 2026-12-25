@@ -64,6 +64,12 @@ public:
 	/* Runs a task on the thread that talks to the device. */
 	HRESULT	Run(const std::function<HRESULT()> &Task) { return m_Worker.Run(Task); }
 
+	/* Called when the phone is pulled out. Cancels what is being done with it, without waiting. */
+	void	Disconnect();
+
+	/* Whether the phone still answers. Only to be called on the worker thread. */
+	bool	IsConnected();
+
 private:
 
 	/* A folder that is being listed. */
@@ -89,8 +95,9 @@ private:
 	std::wstring							m_strPnpId;
 	std::wstring							m_strSerialId;
 	std::wstring							m_strName;
+	std::atomic<bool>						m_bDisconnected{false};
 
-	/* Only used on the worker thread. */
+	/* Only used on the worker thread, apart from the Cancel() calls in Disconnect(). */
 	Microsoft::WRL::ComPtr<IPortableDevice>				m_pDevice;
 	Microsoft::WRL::ComPtr<IPortableDeviceContent>		m_pContent;
 	Microsoft::WRL::ComPtr<IPortableDeviceProperties>	m_pProperties;

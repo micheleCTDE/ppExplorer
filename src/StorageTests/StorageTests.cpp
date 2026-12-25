@@ -302,8 +302,10 @@ int main(int argc,char *argv[])
 	TestChangeEvents();
 	RunShellProviderTests(argc>1 && strcmp(argv[1],"--recycle")==0);
 
-	/* --android-list "Phone\Storage\folder" also prints the items of that folder. */
-	if (argc>1 && (strcmp(argv[1],"--android")==0 || strcmp(argv[1],"--android-list")==0))
+	/* --android-list "Phone\Storage\folder" also prints the items of that folder, and --android-watch [seconds] waits for a
+	phone to be pulled out and plugged in. */
+	if (argc>1 && (strcmp(argv[1],"--android")==0 || strcmp(argv[1],"--android-list")==0 ||
+		strcmp(argv[1],"--android-watch")==0))
 		RunAndroidTests();
 
 	CoUninitialize();

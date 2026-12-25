@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include <new>
 #include "Device.h"
+#include "Watcher.h"
 #include "../Storage/Paths.h"
 #include "../Storage/Storage.h"
 
@@ -368,8 +369,54 @@ namespace
 			return E_NOTIMPL;
 		}
 
-		HRESULT Watch(IChangeSink *) override { return E_NOTIMPL; }
-		HRESULT Unwatch(IChangeSink *) override { return E_NOTIMPL; }
+		/* Only phones that are plugged in or pulled out are reported, as items of the root that are created or deleted. The
+		sink is called on a thread of the driver, and must not release the provider from there. */
+		HRESULT Watch(IChangeSink *pSink) override
+		{
+			if (!pSink)
+				return E_INVALIDARG;
+
+			return Guard([&]() -> HRESULT
+			{
+				std::lock_guard<std::recursive_mutex> Lock(m_SinkMutex);
+
+				if (!m_bWatching)
+				{
+					/* Held until the phones that are there now are noted, so that the watcher waits. */
+					std::lock_guard<std::mutex> ReportLock(m_ReportMutex);
+					HRESULT hr=m_Watcher.Start([this](const std::vector<DeviceChange_t> &Changes) { OnDevicesChanged(Changes); });
+
+					if (FAILED(hr))
+						return hr;
+
+					m_bWatching=true;
+
+					std::vector<Listed_t> Devices;
+
+					if (SUCCEEDED(Refresh(&Devices)))
+					{
+						for (const Listed_t &Device : Devices)
+							m_Reported.insert(Device.strId);
+					}
+				}
+
+				m_Sinks.push_back(pSink);
+
+				return S_OK;
+			});
+		}
+
+		/* The sink is not called again once this returns. */
+		HRESULT Unwatch(IChangeSink *pSink) override
+		{
+			return Guard([&]() -> HRESULT
+			{
+				std::lock_guard<std::recursive_mutex> Lock(m_SinkMutex);
+				m_Sinks.erase(std::remove(m_Sinks.begin(),m_Sinks.end(),pSink),m_Sinks.end());
+
+				return S_OK;
+			});
+		}
 
 	private:
 
@@ -384,11 +431,15 @@ namespace
 			if (FAILED(hr))
 				return hr;
 
-			std::map<std::wstring,std::shared_ptr<CDevice>> Open;
-			std::set<std::wstring> Ignored;
+			std::map<std::wstring,std::shared_ptr<CDevice>,NameLess_t> Open;
+			NameSet_t Ignored;
 
 			for (const std::wstring &strPnpId : PnpIds)
 			{
+				/* Windows can still list a phone for a moment after it was pulled out. */
+				if (m_Gone.count(strPnpId))
+					continue;
+
 				auto Existing=m_Open.find(strPnpId);
 
 				if (Existing!=m_Open.end())
@@ -463,6 +514,101 @@ namespace
 			return NotFound();
 		}
 
+		/* Called by the watcher, on its thread. */
+		void OnDevicesChanged(const std::vector<DeviceChange_t> &Changes)
+		{
+			std::vector<std::pair<ChangeType_t,std::wstring>> Events;
+
+			{
+				std::lock_guard<std::mutex> ReportLock(m_ReportMutex);
+
+				for (const DeviceChange_t &Change : Changes)
+				{
+					if (Change.bArrival)
+					{
+						std::lock_guard<std::mutex> Lock(m_Mutex);
+						m_Gone.erase(Change.strPnpId);
+						m_Ignored.erase(Change.strPnpId);
+						continue;
+					}
+
+					std::shared_ptr<CDevice> pDevice;
+					std::wstring strId;
+					Forget(Change.strPnpId,&pDevice,&strId);
+
+					if (pDevice)
+					{
+						/* Stops whatever is being read from it. */
+						pDevice->Disconnect();
+
+						/* Reported here, so that a phone that is back already is reported as gone first. */
+						if (m_Reported.erase(strId))
+							Events.push_back({CHANGE_DELETED,strId});
+					}
+				}
+
+				std::vector<Listed_t> Devices;
+
+				if (SUCCEEDED(Refresh(&Devices)))
+				{
+					NameSet_t Current;
+
+					for (const Listed_t &Device : Devices)
+						Current.insert(Device.strId);
+
+					for (const std::wstring &strId : m_Reported)
+					{
+						if (!Current.count(strId))
+							Events.push_back({CHANGE_DELETED,strId});
+					}
+
+					for (const std::wstring &strId : Current)
+					{
+						if (!m_Reported.count(strId))
+							Events.push_back({CHANGE_CREATED,strId});
+					}
+
+					m_Reported.swap(Current);
+				}
+			}
+
+			std::lock_guard<std::recursive_mutex> Lock(m_SinkMutex);
+
+			/* A copy, since a sink may stop watching. */
+			std::vector<IChangeSink *> Sinks=m_Sinks;
+
+			for (const auto &Event : Events)
+			{
+				for (IChangeSink *pSink : Sinks)
+					pSink->OnChange(GetId(),Event.first,Event.second.c_str(),NULL);
+			}
+		}
+
+		/* Takes a phone that was pulled out from the lists. */
+		void Forget(const std::wstring &strPnpId,std::shared_ptr<CDevice> *ppDevice,std::wstring *pstrId)
+		{
+			std::lock_guard<std::mutex> Lock(m_Mutex);
+
+			m_Gone.insert(strPnpId);
+			auto itr=m_Open.find(strPnpId);
+
+			if (itr==m_Open.end())
+				return;
+
+			*ppDevice=itr->second;
+			m_Open.erase(itr);
+
+			for (auto Listed=m_Listed.begin(); Listed!=m_Listed.end(); ++Listed)
+			{
+				if (Listed->pDevice==*ppDevice)
+				{
+					*pstrId=Listed->strId;
+					m_Listed.erase(Listed);
+					break;
+				}
+			}
+		}
+
 		static HRESULT GetPnpIds(std::vector<std::wstring> *pPnpIds)
 		{
 			ComPtr<IPortableDeviceManager> pManager;
@@ -501,9 +647,22 @@ namespace
 
 		/* Guards the members below. */
 		std::mutex	m_Mutex;
-		std::map<std::wstring,std::shared_ptr<CDevice>>	m_Open;		// By PnP ID
-		std::set<std::wstring>							m_Ignored;	// Portable devices that are not phones
+		std::map<std::wstring,std::shared_ptr<CDevice>,NameLess_t>	m_Open;		// By PnP ID
+		NameSet_t										m_Ignored;	// Portable devices that are not phones
+		NameSet_t										m_Gone;		// Pulled out, and not plugged in since
 		std::vector<Listed_t>							m_Listed;
+
+		/* Guards the two members below. Recursive, so that a sink can stop watching from inside OnChange(). */
+		std::recursive_mutex			m_SinkMutex;
+		std::vector<IChangeSink *>		m_Sinks;
+		bool							m_bWatching=false;
+
+		/* Guards the member below. Taken before m_Mutex. */
+		std::mutex						m_ReportMutex;
+		NameSet_t						m_Reported;	// The IDs of the phones that the sinks know of
+
+		/* Last, so that its thread has stopped before the rest goes. */
+		CDeviceWatcher					m_Watcher;
 	};
 }
 

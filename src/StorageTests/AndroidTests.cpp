@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include <atomic>
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -168,6 +169,74 @@ namespace
 		}
 	}
 
+	/* Prints the phones that come and go. */
+	class CEvents : public IChangeSink
+	{
+	public:
+
+		std::atomic<int>	iCreated{0};
+		std::atomic<int>	iDeleted{0};
+
+		void OnChange(LPCWSTR,ChangeType_t Type,LPCWSTR pszPath,LPCWSTR) override
+		{
+			SYSTEMTIME st;
+			GetLocalTime(&st);
+			wprintf(L"%02d:%02d:%02d %s: %s\n",st.wHour,st.wMinute,st.wSecond,
+				Type==CHANGE_CREATED ? L"CREATED" : Type==CHANGE_DELETED ? L"DELETED" : L"OTHER",pszPath);
+			fflush(stdout);
+
+			if (Type==CHANGE_CREATED)
+				iCreated++;
+			else if (Type==CHANGE_DELETED)
+				iDeleted++;
+		}
+	};
+
+	/* Lists the camera folder of the first storage of each phone, over and over, so that a phone can be pulled out during a
+	listing. */
+	void ListCameras(IStorageProvider *pProvider)
+	{
+		CNames Devices;
+		pProvider->Enumerate(L"",&Devices,nullptr);
+
+		for (const std::wstring &strId : Devices.Names)
+		{
+			CNames Storages;
+
+			if (FAILED(pProvider->Enumerate(strId.c_str(),&Storages,nullptr)) || Storages.Names.empty())
+				continue;
+
+			CNames Camera;
+			ULONGLONG ullStart=GetTickCount64();
+			HRESULT hr=pProvider->Enumerate((strId+L"\\"+Storages.Names[0]+L"\\DCIM\\Camera").c_str(),&Camera,nullptr);
+			wprintf(L"  listing: %zu items, result 0x%08lX, %llu ms\n",Camera.Items.size(),static_cast<unsigned long>(hr),
+				GetTickCount64()-ullStart);
+			fflush(stdout);
+		}
+	}
+
+	/* Waits until a phone has been reported as both plugged in and pulled out. */
+	void WatchPhones(IStorageProvider *pProvider,int nSeconds)
+	{
+		CEvents Events;
+		CHECK(pProvider->Watch(&Events)==S_OK);
+
+		wprintf(L"Watching for %d seconds: pull the phone out and plug it in again (set to file transfer).\n",nSeconds);
+		fflush(stdout);
+
+		ULONGLONG ullEnd=GetTickCount64()+nSeconds*1000ULL;
+
+		while (GetTickCount64()<ullEnd && !(Events.iCreated && Events.iDeleted))
+		{
+			ListCameras(pProvider);
+			Sleep(1000);
+		}
+
+		CHECK(Events.iCreated>0);
+		CHECK(Events.iDeleted>0);
+		CHECK(pProvider->Unwatch(&Events)==S_OK);
+	}
+
 	void ListPhones(IStorageProvider *pProvider)
 	{
 		CNames Devices;
@@ -248,10 +317,17 @@ void RunAndroidTests()
 			CHECK(pProvider->Enumerate(L"no such phone",&None,nullptr)==HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND));
 			CHECK(pProvider->Delete(L"a\\b",0,nullptr)==E_ACCESSDENIED);
 
+			CEvents Events;
+			CHECK(pProvider->Watch(nullptr)==E_INVALIDARG);
+			CHECK(pProvider->Watch(&Events)==S_OK);
+			CHECK(pProvider->Unwatch(&Events)==S_OK);
+
 			int nArguments=0;
 			LPWSTR *pArguments=CommandLineToArgvW(GetCommandLineW(),&nArguments);
 
-			if (pArguments && nArguments>2)
+			if (pArguments && nArguments>1 && wcscmp(pArguments[1],L"--android-watch")==0)
+				WatchPhones(pProvider,nArguments>2 ? _wtoi(pArguments[2]) : 60);
+			else if (pArguments && nArguments>2)
 				PrintFolder(pProvider,pArguments[2]);
 			else
 				ListPhones(pProvider);

@@ -20,6 +20,11 @@ namespace
 		return HRESULT_FROM_WIN32(ERROR_CANCELLED);
 	}
 
+	HRESULT Disconnected()
+	{
+		return HRESULT_FROM_WIN32(ERROR_DEVICE_NOT_CONNECTED);
+	}
+
 	std::wstring GetString(IPortableDeviceValues *pValues,REFPROPERTYKEY Key)
 	{
 		LPWSTR pszValue=NULL;
@@ -148,6 +153,10 @@ namespace
 						ULONG ulRead=0;
 						HRESULT hrRead=m_pStream->Read(static_cast<BYTE *>(pv)+ulTotal,std::min(cb-ulTotal,m_dwChunk),&ulRead);
 
+						/* A phone that was pulled out must not look like the end of the file. */
+						if ((FAILED(hrRead) || ulRead==0) && !m_pDevice->IsConnected())
+							return Disconnected();
+
 						if (FAILED(hrRead))
 							return hrRead;
 
@@ -246,6 +255,28 @@ CDevice::~CDevice()
 	catch (...)
 	{
 	}
+}
+
+void CDevice::Disconnect()
+{
+	m_bDisconnected=true;
+
+	/* Both were set before the device was given out, and stay until it is destroyed. */
+	if (m_pContent)
+		m_pContent->Cancel();
+
+	if (m_pDevice)
+		m_pDevice->Cancel();
+}
+
+bool CDevice::IsConnected()
+{
+	if (m_bDisconnected)
+		return false;
+
+	ComPtr<IPortableDeviceValues> pValues;
+
+	return SUCCEEDED(m_pProperties->GetValues(WPD_DEVICE_OBJECT_ID,NULL,&pValues));
 }
 
 HRESULT CDevice::OpenOnWorker()
@@ -494,7 +525,7 @@ HRESULT CDevice::ReadBatch(Listing_t *pListing,ICancel *pCancel,std::vector<Obje
 	HRESULT hr=pListing->pEnum->Next(BATCH_SIZE,Ids,&uFetched);
 
 	if (FAILED(hr))
-		return hr;
+		return IsConnected() ? hr : Disconnected();
 
 	pListing->bDone=(uFetched==0);
 	hr=S_OK;
@@ -506,16 +537,28 @@ HRESULT CDevice::ReadBatch(Listing_t *pListing,ICancel *pCancel,std::vector<Obje
 
 		Object_t Object;
 
-		/* An item that cannot be read is left out. */
-		if (hr==S_OK && SUCCEEDED(ReadObject(Ids[i],&Object)) && !Object.strRawName.empty())
+		/* An item that cannot be read is left out, unless that is because the phone was pulled out. */
+		if (hr==S_OK)
 		{
-			Object.strName=MakeUniqueName(ToPathPart(Object.strRawName),&pListing->Taken);
-			m_Cache[JoinPath(pListing->strFolder,Object.strName)]=Object;
-			pObjects->push_back(Object);
+			if (FAILED(ReadObject(Ids[i],&Object)))
+			{
+				if (!IsConnected())
+					hr=Disconnected();
+			}
+			else if (!Object.strRawName.empty())
+			{
+				Object.strName=MakeUniqueName(ToPathPart(Object.strRawName),&pListing->Taken);
+				m_Cache[JoinPath(pListing->strFolder,Object.strName)]=Object;
+				pObjects->push_back(Object);
+			}
 		}
 
 		CoTaskMemFree(Ids[i]);
 	}
+
+	/* A listing that was cut short must not look complete. */
+	if (hr==S_OK && pListing->bDone && !IsConnected())
+		hr=Disconnected();
 
 	return hr;
 }
@@ -572,6 +615,10 @@ HRESULT CDevice::List(const std::wstring &strFolder,ICancel *pCancel,const Objec
 	}
 
 	m_Worker.Run([&Listing] { Listing.pEnum.Reset(); return S_OK; });
+
+	/* Whatever the phone gave as the reason. */
+	if (FAILED(hr) && m_bDisconnected)
+		hr=Disconnected();
 
 	return hr;
 }
