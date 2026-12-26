@@ -612,6 +612,9 @@ private:
 	/* Only started if m_bUseAndroidDriver is set. */
 	CPhoneDriver			m_PhoneDriver;
 
+	/* A folder of a phone typed into the location bar. NULL if the text does not name one. */
+	std::shared_ptr<HistoryEntry_t>	QueryTypedDeviceFolder(const std::wstring &strInput) const;
+
 	/* Undo support. */
 	CFileActionHandler		m_FileActionHandler;
 

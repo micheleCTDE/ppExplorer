@@ -42,6 +42,40 @@ LRESULT CALLBACK WndProcStub(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam)
 		return DefWindowProc(hwnd,Msg,wParam,lParam);
 }
 
+std::shared_ptr<HistoryEntry_t> Explorerplusplus::QueryTypedDeviceFolder(const std::wstring &strInput) const
+{
+	class CStringSink : public NStorage::IStringSink
+	{
+	public:
+
+		std::wstring m_strValue;
+
+		void OnString(LPCWSTR pszString) override
+		{
+			m_strValue=pszString;
+		}
+	};
+
+	NStorage::IStorageProvider *pProvider=m_PhoneDriver.GetProvider();
+
+	if (!pProvider)
+		return nullptr;
+
+	CStringSink Parsed;
+
+	if (FAILED(pProvider->Parse(strInput.c_str(),&Parsed)))
+		return nullptr;
+
+	NStorage::Location_t Location={pProvider->GetId(),Parsed.m_strValue};
+	std::wstring strName;
+
+	/* Only folders can be opened on a phone so far. */
+	if (!QueryDeviceFolder(pProvider,Location,&strName,NULL))
+		return nullptr;
+
+	return std::make_shared<HistoryEntry_t>(Location,strName);
+}
+
 LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wParam,LPARAM lParam)
 {
 	switch (Msg)
@@ -77,13 +111,43 @@ LRESULT CALLBACK Explorerplusplus::WindowProcedure(HWND hwnd,UINT Msg,WPARAM wPa
 				DecodePath(strPath.c_str(),strCurrentDirectory.c_str(),strFullFilePath);
 
 				LPITEMIDLIST pidl=NULL;
-				/* A path shown for a folder inside a device cannot be parsed by the shell, so it is looked up by name. */
-				if (SUCCEEDED(GetIdlFromParsingName(strFullFilePath.c_str(),&pidl)) || SUCCEEDED(GetIdlFromAddressBarName(strPath.c_str(),&pidl)))
+				std::shared_ptr<HistoryEntry_t> pDeviceFolder;
+
+				/* In a folder of a phone, a relative path is one inside that folder. */
+				if (m_pActiveShellBrowser->IsLocationFolder() && PathIsRelative(strPath.c_str()) &&
+					strPath.find_first_of(_T(":%"))==std::wstring::npos)
+				{
+					std::wstring strJoined=m_pActiveShellBrowser->QueryCurrentLocation().strPath+_T("\\")+strPath.c_str();
+					TCHAR szCanonical[MAX_PATH];
+
+					/* Removes any "." and ".." parts. */
+					if (strJoined.size()<MAX_PATH && PathCanonicalize(szCanonical,strJoined.c_str()))
+						strJoined=szCanonical;
+
+					pDeviceFolder=QueryTypedDeviceFolder(strJoined);
+				}
+
+				/* Disks come before phones, so that a phone can never take the place of a path on disk. */
+				if (!pDeviceFolder && FAILED(GetIdlFromParsingName(strFullFilePath.c_str(),&pidl)))
+				{
+					pDeviceFolder=QueryTypedDeviceFolder(strPath.c_str());
+
+					/* A path shown for a folder inside a device cannot be parsed by the shell, so it is looked up by name. */
+					if (!pDeviceFolder)
+						GetIdlFromAddressBarName(strPath.c_str(),&pidl);
+				}
+
+				if (pDeviceFolder || pidl)
 				{
 					Edit_SetModify(m_hAddressBar,FALSE);
 					HandleAddressBarTitle();
 					SetFocus(m_hActiveListView);
-					OpenItem(pidl,false);
+
+					if (pDeviceFolder)
+						BrowsePlace(*pDeviceFolder,SBSP_SAMEBROWSER|SBSP_ABSOLUTE);
+					else
+						OpenItem(pidl,false);
+
 					CoTaskMemFree(pidl);
 				}
 				else
