@@ -26,6 +26,7 @@ struct Object_t
 	bool			bHidden=false;
 	bool			bSystem=false;
 	bool			bStorage=false;
+	bool			bCanMove=false;	// The phone can move it by itself
 	bool			bSizeKnown=false;
 	bool			bDateKnown=false;
 	ULONGLONG		ullSize=0;
@@ -73,6 +74,18 @@ public:
 	/* Deletes a file, or a folder that has been emptied, for good. */
 	HRESULT	DeleteItem(const std::wstring &strPath);
 
+	/* A new file of the size given by Item, written through the stream. It only exists once Commit() succeeds on it, after
+	which fnCreated is called. */
+	HRESULT	CreateFile(const std::wstring &strFolder,const std::wstring &strName,const NStorage::ItemInfo_t &Item,
+		const std::function<void()> &fnCreated,IStream **ppStream);
+
+	/* Copies a file, or moves a file or folder, into a folder of the same storage, on the phone itself. E_NOTIMPL if the
+	phone cannot do it. */
+	HRESULT	Transfer(const std::wstring &strPath,const std::wstring &strFolder,bool bMove);
+
+	/* Removes what is left of a file that was not written in full. It must not have existed before. */
+	void	RemoveAbandoned(const std::wstring &strFolder,const std::wstring &strName);
+
 	/* Runs a task on the thread that talks to the device. */
 	HRESULT	Run(const std::function<HRESULT()> &Task) { return m_Worker.Run(Task); }
 
@@ -104,6 +117,9 @@ private:
 	HRESULT	ReadBatch(Listing_t *pListing,NStorage::ICancel *pCancel,std::vector<Object_t> *pObjects);
 	void	Forget(const std::wstring &strPath);
 
+	/* Deletes one object. */
+	HRESULT	DeleteObjectId(const std::wstring &strObjectId);
+
 	/* As FindOnWorker(), but also makes sure that no part of the path has been moved elsewhere since it was seen. */
 	HRESULT	FindForChange(const std::wstring &strPath,Object_t *pObject);
 
@@ -114,6 +130,8 @@ private:
 	std::wstring							m_strSerialId;
 	std::wstring							m_strName;
 	std::atomic<bool>						m_bDisconnected{false};
+	bool									m_bCanCopy=false;
+	bool									m_bCanMove=false;
 
 	/* Only used on the worker thread, apart from the Cancel() calls in Disconnect(). */
 	Microsoft::WRL::ComPtr<IPortableDevice>				m_pDevice;

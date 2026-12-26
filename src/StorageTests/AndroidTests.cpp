@@ -294,8 +294,162 @@ namespace
 		fflush(stdout);
 	}
 
-	/* Creates, renames and deletes folders on a phone, all inside a folder that it creates and removes again. Nothing else is
-	touched: if that folder is there already, nothing is done. */
+	bool HasName(IStorageProvider *pProvider,const std::wstring &strFolder,const std::wstring &strName)
+	{
+		CNames Listing;
+		pProvider->Enumerate(strFolder.c_str(),&Listing,nullptr);
+
+		for (const std::wstring &strFound : Listing.Names)
+		{
+			if (strFound==strName) // The case counts
+				return true;
+		}
+
+		return false;
+	}
+
+	std::string ReadAll(IStorageProvider *pProvider,const std::wstring &strPath)
+	{
+		std::string Data;
+		IStream *pStream=nullptr;
+
+		if (FAILED(pProvider->OpenRead(strPath.c_str(),&pStream)))
+			return "<missing>";
+
+		std::vector<char> Buffer(256*1024);
+		ULONG ulRead=0;
+
+		while (SUCCEEDED(pStream->Read(Buffer.data(),static_cast<ULONG>(Buffer.size()),&ulRead)) && ulRead>0)
+			Data.append(Buffer.data(),ulRead);
+
+		pStream->Release();
+
+		return Data;
+	}
+
+	/* Starts a new file of uSize bytes and writes Data to it. */
+	IStream *StartFile(IStorageProvider *pProvider,const std::wstring &strFolder,const wchar_t *pszName,size_t uSize,
+		const std::string &Data)
+	{
+		ItemInfo_t Item={};
+		Item.pszName=pszName;
+		Item.ullSize=uSize;
+		Item.bSizeKnown=TRUE;
+
+		IStream *pStream=nullptr;
+		HRESULT hr=pProvider->Create(strFolder.c_str(),Item,&pStream);
+		CHECK(hr==S_OK);
+
+		if (pStream && !Data.empty())
+		{
+			ULONG ulWritten=0;
+			CHECK(pStream->Write(Data.data(),static_cast<ULONG>(Data.size()),&ulWritten)==S_OK && ulWritten==Data.size());
+		}
+
+		return pStream;
+	}
+
+	/* Writes, copies, moves and deletes files inside strTest, which the caller created and removes. */
+	void CheckFiles(IStorageProvider *pProvider,const std::wstring &strTest)
+	{
+		std::string Data(3*1024*1024+123,'\0');
+
+		for (size_t i=0; i<Data.size(); i++)
+			Data[i]=static_cast<char>(i*31+i/4096);
+
+		std::wstring strFile=strTest+L"\\data.bin";
+		IStream *pStream=StartFile(pProvider,strTest,L"data.bin",Data.size(),Data);
+
+		if (!pStream)
+			return;
+
+		HRESULT hr=pStream->Commit(STGC_DEFAULT);
+		PrintResult(L"write file",hr);
+		CHECK(hr==S_OK);
+		pStream->Release();
+		CHECK(ReadAll(pProvider,strFile)==Data);
+
+		ItemInfo_t Item={};
+		Item.pszName=L"data.bin";
+		Item.bSizeKnown=TRUE;
+		IStream *pNone=nullptr;
+		CHECK(pProvider->Create(strTest.c_str(),Item,&pNone)==HRESULT_FROM_WIN32(ERROR_ALREADY_EXISTS) && !pNone);
+
+		pStream=StartFile(pProvider,strTest,L"empty.txt",0,"");
+
+		if (pStream)
+		{
+			hr=pStream->Commit(STGC_DEFAULT);
+			PrintResult(L"write empty file",hr);
+			CHECK(hr==S_OK);
+			pStream->Release();
+			CHECK(Exists(pProvider,strTest+L"\\empty.txt"));
+		}
+
+		/* Neither an abandoned file nor one that is short leaves anything behind. */
+		pStream=StartFile(pProvider,strTest,L"abandoned.bin",Data.size(),Data.substr(0,1024*1024));
+
+		if (pStream)
+			pStream->Release();
+
+		CHECK(!Exists(pProvider,strTest+L"\\abandoned.bin"));
+
+		pStream=StartFile(pProvider,strTest,L"short.bin",100,"short");
+
+		if (pStream)
+		{
+			CHECK(FAILED(pStream->Commit(STGC_DEFAULT)));
+			pStream->Release();
+		}
+
+		CHECK(!Exists(pProvider,strTest+L"\\short.bin"));
+
+		/* The phone still works after those. */
+		CHECK(ReadAll(pProvider,strFile)==Data);
+
+		std::wstring strRenamed=strTest+L"\\r \x00E9 \x6F22.bin";
+		hr=pProvider->Rename(strFile.c_str(),L"r \x00E9 \x6F22.bin");
+		PrintResult(L"rename file",hr);
+		CHECK(hr==S_OK && ReadAll(pProvider,strRenamed)==Data);
+
+		CHECK(pProvider->CreateFolder(strTest.c_str(),L"to")==S_OK);
+		std::wstring strTo=strTest+L"\\to";
+
+		hr=pProvider->CopyWithin(strRenamed.c_str(),strTo.c_str());
+		PrintResult(L"copy file on the phone",hr);
+		CHECK(hr==S_OK || hr==E_NOTIMPL);
+
+		if (hr==S_OK)
+		{
+			CHECK(ReadAll(pProvider,strTo+L"\\r \x00E9 \x6F22.bin")==Data);
+			CHECK(pProvider->CopyWithin(strRenamed.c_str(),strTo.c_str())==HRESULT_FROM_WIN32(ERROR_ALREADY_EXISTS));
+			CHECK(pProvider->Delete((strTo+L"\\r \x00E9 \x6F22.bin").c_str(),0,nullptr)==S_OK);
+		}
+
+		hr=pProvider->MoveWithin(strRenamed.c_str(),strTo.c_str());
+		PrintResult(L"move file on the phone",hr);
+		CHECK(hr==S_OK || hr==E_NOTIMPL);
+
+		if (hr==S_OK)
+		{
+			CHECK(!Exists(pProvider,strRenamed) && ReadAll(pProvider,strTo+L"\\r \x00E9 \x6F22.bin")==Data);
+
+			CHECK(pProvider->CreateFolder(strTest.c_str(),L"other")==S_OK);
+			hr=pProvider->MoveWithin(strTo.c_str(),(strTest+L"\\other").c_str());
+			PrintResult(L"move folder on the phone",hr);
+			CHECK(hr==S_OK || hr==E_NOTIMPL);
+
+			if (hr==S_OK)
+				CHECK(!Exists(pProvider,strTo) && ReadAll(pProvider,strTest+L"\\other\\to\\r \x00E9 \x6F22.bin")==Data);
+		}
+
+		hr=pProvider->Delete((strTest+L"\\empty.txt").c_str(),0,nullptr);
+		PrintResult(L"delete file",hr);
+		CHECK(hr==S_OK && !Exists(pProvider,strTest+L"\\empty.txt"));
+	}
+
+	/* Creates, renames, copies, moves and deletes items on a phone, all inside a folder that it creates and removes again.
+	Nothing else is touched: if that folder is there already, nothing is done. */
 	void CheckWriting(IStorageProvider *pProvider)
 	{
 		CNames Devices;
@@ -351,12 +505,14 @@ namespace
 
 			hr=pProvider->Rename((strTest+L"\\b").c_str(),L"B");
 			PrintResult(L"change of case",hr);
-			CHECK(hr==S_OK);
+			CHECK(hr==S_OK && HasName(pProvider,strTest,L"B"));
 
 			hr=pProvider->Delete((strTest+L"\\b").c_str(),0,nullptr);
 			PrintResult(L"delete empty folder",hr);
 			CHECK(hr==S_OK && !Exists(pProvider,strTest+L"\\b"));
 			CHECK(pProvider->Delete((strTest+L"\\b").c_str(),0,nullptr)==HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND));
+
+			CheckFiles(pProvider,strTest);
 
 			CCancelAfter Cancel;
 			Cancel.bCancel=true;
@@ -449,6 +605,7 @@ void RunAndroidTests()
 		CHECK(pProvider->Delete(L"a",0,nullptr)==E_ACCESSDENIED);
 		CHECK(pProvider->CreateFolder(L"a",L"b")==E_ACCESSDENIED);
 		CHECK(pProvider->CreateFolder(L"a\\b",L"c:d")==E_INVALIDARG);
+		CHECK(pProvider->CopyWithin(L"a",L"a\\b")==E_ACCESSDENIED);
 
 		CEvents Events;
 		CHECK(pProvider->Watch(nullptr)==E_INVALIDARG);

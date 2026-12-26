@@ -89,6 +89,228 @@ namespace
 		return S_OK;
 	}
 
+	/* A collection that holds the one ID. */
+	HRESULT CreateIdList(const std::wstring &strObjectId,IPortableDevicePropVariantCollection **ppIds)
+	{
+		ComPtr<IPortableDevicePropVariantCollection> pIds;
+		HRESULT hr=CoCreateInstance(CLSID_PortableDevicePropVariantCollection,NULL,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&pIds));
+
+		if (FAILED(hr))
+			return hr;
+
+		PROPVARIANT Id;
+		hr=InitPropVariantFromString(strObjectId.c_str(),&Id);
+
+		if (FAILED(hr))
+			return hr;
+
+		hr=pIds->Add(&Id);
+		PropVariantClear(&Id);
+
+		if (SUCCEEDED(hr))
+			*ppIds=pIds.Detach();
+
+		return hr;
+	}
+
+	/* An operation on a list of objects returns S_FALSE if it failed for one, and the results say why. */
+	HRESULT CheckResults(HRESULT hr,IPortableDevicePropVariantCollection *pResults)
+	{
+		if (hr!=S_FALSE)
+			return hr;
+
+		PROPVARIANT Result;
+		PropVariantInit(&Result);
+		hr=E_FAIL;
+
+		if (pResults && SUCCEEDED(pResults->GetAt(0,&Result)) && Result.vt==VT_ERROR && FAILED(Result.scode))
+			hr=Result.scode;
+
+		PropVariantClear(&Result);
+
+		return hr;
+	}
+
+	/* Writes a new file to a device. */
+	class CWriteStream : public IStream
+	{
+	public:
+
+		CWriteStream(const std::shared_ptr<CDevice> &pDevice,const ComPtr<IStream> &pStream,DWORD dwChunk,ULONGLONG ullSize,
+			const std::wstring &strFolder,const std::wstring &strName,const std::function<void()> &fnCreated) :
+			m_pDevice(pDevice),m_pStream(pStream),m_dwChunk(dwChunk ? dwChunk : 65536),m_ullSize(ullSize),
+			m_strFolder(strFolder),m_strName(strName),m_fnCreated(fnCreated)
+		{
+		}
+
+		HRESULT __stdcall QueryInterface(REFIID riid,void **ppv) override
+		{
+			if (!ppv)
+				return E_POINTER;
+
+			if (riid==IID_IUnknown || riid==IID_ISequentialStream || riid==IID_IStream)
+			{
+				*ppv=static_cast<IStream *>(this);
+				AddRef();
+
+				return S_OK;
+			}
+
+			*ppv=NULL;
+
+			return E_NOINTERFACE;
+		}
+
+		ULONG __stdcall AddRef() override
+		{
+			return InterlockedIncrement(&m_lRefCount);
+		}
+
+		ULONG __stdcall Release() override
+		{
+			LONG lRefCount=InterlockedDecrement(&m_lRefCount);
+
+			if (lRefCount==0)
+			{
+				try
+				{
+					Abandon();
+				}
+				catch (...)
+				{
+				}
+
+				delete this;
+			}
+
+			return lRefCount;
+		}
+
+		HRESULT __stdcall Write(const void *pv,ULONG cb,ULONG *pcbWritten) override
+		{
+			ULONG ulTotal=0;
+			HRESULT hr;
+
+			try
+			{
+				hr=m_pDevice->Run([this,pv,cb,&ulTotal]() -> HRESULT
+				{
+					if (!m_pStream)
+						return STG_E_REVERTED;
+
+					/* The phone was told how much to expect. */
+					if (cb>m_ullSize-m_ullWritten)
+						return STG_E_MEDIUMFULL;
+
+					while (ulTotal<cb)
+					{
+						ULONG ulWritten=0;
+						HRESULT hrWrite=m_pStream->Write(static_cast<const BYTE *>(pv)+ulTotal,std::min(cb-ulTotal,m_dwChunk),
+							&ulWritten);
+
+						if (FAILED(hrWrite) || ulWritten==0)
+						{
+							if (!m_pDevice->IsConnected())
+								return Disconnected();
+
+							return FAILED(hrWrite) ? hrWrite : STG_E_WRITEFAULT;
+						}
+
+						ulTotal+=ulWritten;
+						m_ullWritten+=ulWritten;
+					}
+
+					return S_OK;
+				});
+			}
+			catch (...)
+			{
+				hr=E_FAIL;
+			}
+
+			if (pcbWritten)
+				*pcbWritten=ulTotal;
+
+			return hr;
+		}
+
+		HRESULT __stdcall Commit(DWORD) override
+		{
+			try
+			{
+				HRESULT hr=m_pDevice->Run([this]() -> HRESULT
+				{
+					if (!m_pStream)
+						return STG_E_REVERTED;
+
+					if (m_ullWritten!=m_ullSize)
+						return HRESULT_FROM_WIN32(ERROR_HANDLE_EOF);
+
+					HRESULT hrCommit=m_pStream->Commit(STGC_DEFAULT);
+
+					if (FAILED(hrCommit))
+						return m_pDevice->IsConnected() ? hrCommit : Disconnected();
+
+					m_pStream.Reset();
+					m_bCommitted=true;
+
+					return S_OK;
+				});
+
+				if (SUCCEEDED(hr))
+					m_fnCreated();
+
+				return hr;
+			}
+			catch (...)
+			{
+				return E_FAIL;
+			}
+		}
+
+		HRESULT __stdcall Read(void *,ULONG,ULONG *) override { return E_ACCESSDENIED; }
+		HRESULT __stdcall Seek(LARGE_INTEGER,DWORD,ULARGE_INTEGER *) override { return E_NOTIMPL; }
+		HRESULT __stdcall SetSize(ULARGE_INTEGER) override { return E_NOTIMPL; }
+		HRESULT __stdcall CopyTo(IStream *,ULARGE_INTEGER,ULARGE_INTEGER *,ULARGE_INTEGER *) override { return E_NOTIMPL; }
+		HRESULT __stdcall Revert() override { return E_NOTIMPL; }
+		HRESULT __stdcall LockRegion(ULARGE_INTEGER,ULARGE_INTEGER,DWORD) override { return E_NOTIMPL; }
+		HRESULT __stdcall UnlockRegion(ULARGE_INTEGER,ULARGE_INTEGER,DWORD) override { return E_NOTIMPL; }
+		HRESULT __stdcall Stat(STATSTG *,DWORD) override { return E_NOTIMPL; }
+		HRESULT __stdcall Clone(IStream **) override { return E_NOTIMPL; }
+
+	private:
+
+		/* Leaves nothing behind of a file that was not committed. */
+		void Abandon()
+		{
+			if (m_bCommitted)
+				return;
+
+			m_pDevice->Run([this]
+			{
+				if (m_pStream)
+					m_pStream->Revert();
+
+				m_pStream.Reset();
+
+				return S_OK;
+			});
+
+			m_pDevice->RemoveAbandoned(m_strFolder,m_strName);
+		}
+
+		LONG						m_lRefCount=1;
+		std::shared_ptr<CDevice>	m_pDevice;
+		ComPtr<IStream>				m_pStream;
+		DWORD						m_dwChunk;
+		ULONGLONG					m_ullSize;
+		ULONGLONG					m_ullWritten=0;
+		bool						m_bCommitted=false;
+		std::wstring				m_strFolder;
+		std::wstring				m_strName;
+		std::function<void()>		m_fnCreated;
+	};
+
 	/* Reads a file of a device. The device is only talked to on its own thread. */
 	class CReadStream : public IStream
 	{
@@ -332,6 +554,28 @@ HRESULT CDevice::OpenOnWorker()
 	for (const PROPERTYKEY *pKey : Keys)
 		m_pObjectKeys->Add(*pKey);
 
+	/* Not every phone can copy or move by itself. */
+	ComPtr<IPortableDeviceCapabilities> pCapabilities;
+	ComPtr<IPortableDeviceKeyCollection> pCommands;
+	DWORD dwCommands=0;
+
+	if (SUCCEEDED(m_pDevice->Capabilities(&pCapabilities)) && SUCCEEDED(pCapabilities->GetSupportedCommands(&pCommands)) &&
+		SUCCEEDED(pCommands->GetCount(&dwCommands)))
+	{
+		for (DWORD i=0; i<dwCommands; i++)
+		{
+			PROPERTYKEY Command;
+
+			if (FAILED(pCommands->GetAt(i,&Command)))
+				continue;
+
+			if (IsEqualPropertyKey(Command,WPD_COMMAND_OBJECT_MANAGEMENT_COPY_OBJECTS))
+				m_bCanCopy=true;
+			else if (IsEqualPropertyKey(Command,WPD_COMMAND_OBJECT_MANAGEMENT_MOVE_OBJECTS))
+				m_bCanMove=true;
+		}
+	}
+
 	if (GetString(pValues.Get(),WPD_DEVICE_PROTOCOL).compare(0,3,L"MTP")!=0)
 		return S_FALSE;
 
@@ -367,6 +611,7 @@ HRESULT CDevice::ReadObject(const std::wstring &strObjectId,Object_t *pObject,IP
 
 	pObject->strObjectId=strObjectId;
 	pObject->strParentId=GetString(pValues.Get(),WPD_OBJECT_PARENT_ID);
+	pObject->bCanMove=m_bCanMove;
 	pObject->strRawName=GetString(pValues.Get(),WPD_OBJECT_ORIGINAL_FILE_NAME);
 
 	if (pObject->strRawName.empty())
@@ -937,39 +1182,7 @@ HRESULT CDevice::DeleteItem(const std::wstring &strPath)
 		if (Object.bStorage)
 			return E_ACCESSDENIED;
 
-		ComPtr<IPortableDevicePropVariantCollection> pIds;
-		hr=CoCreateInstance(CLSID_PortableDevicePropVariantCollection,NULL,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&pIds));
-
-		if (FAILED(hr))
-			return hr;
-
-		PROPVARIANT Id;
-		hr=InitPropVariantFromString(Object.strObjectId.c_str(),&Id);
-
-		if (FAILED(hr))
-			return hr;
-
-		hr=pIds->Add(&Id);
-		PropVariantClear(&Id);
-
-		if (FAILED(hr))
-			return hr;
-
-		ComPtr<IPortableDevicePropVariantCollection> pResults;
-		hr=m_pContent->Delete(PORTABLE_DEVICE_DELETE_NO_RECURSION,pIds.Get(),&pResults);
-
-		/* S_FALSE means that it was not deleted, and the results say why. */
-		if (hr==S_FALSE)
-		{
-			PROPVARIANT Result;
-			PropVariantInit(&Result);
-			hr=E_FAIL;
-
-			if (pResults && SUCCEEDED(pResults->GetAt(0,&Result)) && Result.vt==VT_ERROR && FAILED(Result.scode))
-				hr=Result.scode;
-
-			PropVariantClear(&Result);
-		}
+		hr=DeleteObjectId(Object.strObjectId);
 
 		if (FAILED(hr))
 			return IsConnected() ? hr : Disconnected();
@@ -977,5 +1190,178 @@ HRESULT CDevice::DeleteItem(const std::wstring &strPath)
 		Forget(strPath);
 
 		return S_OK;
+	});
+}
+
+HRESULT CDevice::DeleteObjectId(const std::wstring &strObjectId)
+{
+	ComPtr<IPortableDevicePropVariantCollection> pIds;
+	HRESULT hr=CreateIdList(strObjectId,&pIds);
+
+	if (FAILED(hr))
+		return hr;
+
+	ComPtr<IPortableDevicePropVariantCollection> pResults;
+	hr=m_pContent->Delete(PORTABLE_DEVICE_DELETE_NO_RECURSION,pIds.Get(),&pResults);
+
+	return CheckResults(hr,pResults.Get());
+}
+
+HRESULT CDevice::CreateFile(const std::wstring &strFolder,const std::wstring &strName,const ItemInfo_t &Item,
+	const std::function<void()> &fnCreated,IStream **ppStream)
+{
+	ComPtr<IStream> pStream;
+	DWORD dwChunk=0;
+
+	HRESULT hr=m_Worker.Run([this,&strFolder,&strName,&Item,&pStream,&dwChunk]() -> HRESULT
+	{
+		Object_t Folder;
+		HRESULT hrCreate=FindForChange(strFolder,&Folder);
+
+		if (FAILED(hrCreate))
+			return hrCreate;
+
+		if (!Folder.bFolder)
+			return HRESULT_FROM_WIN32(ERROR_DIRECTORY);
+
+		hrCreate=FindChild(strFolder,Folder,strName);
+
+		if (FAILED(hrCreate))
+			return hrCreate;
+
+		if (hrCreate==S_OK)
+			return HRESULT_FROM_WIN32(ERROR_ALREADY_EXISTS);
+
+		ComPtr<IPortableDeviceValues> pValues;
+		hrCreate=CoCreateInstance(CLSID_PortableDeviceValues,NULL,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&pValues));
+
+		if (FAILED(hrCreate))
+			return hrCreate;
+
+		pValues->SetStringValue(WPD_OBJECT_PARENT_ID,Folder.strObjectId.c_str());
+		pValues->SetStringValue(WPD_OBJECT_NAME,strName.c_str());
+		pValues->SetStringValue(WPD_OBJECT_ORIGINAL_FILE_NAME,strName.c_str());
+		pValues->SetUnsignedLargeIntegerValue(WPD_OBJECT_SIZE,Item.ullSize);
+		pValues->SetGuidValue(WPD_OBJECT_CONTENT_TYPE,WPD_CONTENT_TYPE_GENERIC_FILE);
+		pValues->SetGuidValue(WPD_OBJECT_FORMAT,WPD_OBJECT_FORMAT_UNSPECIFIED);
+
+		/* The phone is free to ignore the date. */
+		SYSTEMTIME stUtc;
+		SYSTEMTIME stLocal;
+		PROPVARIANT Date;
+		PropVariantInit(&Date);
+		Date.vt=VT_DATE;
+
+		if (Item.bDateKnown && FileTimeToSystemTime(&Item.ftModified,&stUtc) &&
+			SystemTimeToTzSpecificLocalTime(NULL,&stUtc,&stLocal) && SystemTimeToVariantTime(&stLocal,&Date.date))
+		{
+			pValues->SetValue(WPD_OBJECT_DATE_MODIFIED,&Date);
+		}
+
+		hrCreate=m_pContent->CreateObjectWithPropertiesAndData(pValues.Get(),&pStream,&dwChunk,NULL);
+
+		if (FAILED(hrCreate) && !IsConnected())
+			return Disconnected();
+
+		return hrCreate;
+	});
+
+	if (SUCCEEDED(hr))
+		*ppStream=new CWriteStream(shared_from_this(),pStream,dwChunk,Item.ullSize,strFolder,strName,fnCreated);
+
+	return hr;
+}
+
+void CDevice::RemoveAbandoned(const std::wstring &strFolder,const std::wstring &strName)
+{
+	m_Worker.Run([this,&strFolder,&strName]() -> HRESULT
+	{
+		Object_t Folder;
+
+		if (FAILED(FindForChange(strFolder,&Folder)) || FindChild(strFolder,Folder,strName)!=S_OK)
+			return S_OK;
+
+		std::wstring strPath=JoinPath(strFolder,strName);
+		auto itr=m_Cache.find(strPath);
+
+		if (itr!=m_Cache.end() && !itr->second.bFolder)
+		{
+			DeleteObjectId(itr->second.strObjectId);
+			Forget(strPath);
+		}
+
+		return S_OK;
+	});
+}
+
+HRESULT CDevice::Transfer(const std::wstring &strPath,const std::wstring &strFolder,bool bMove)
+{
+	return m_Worker.Run([this,&strPath,&strFolder,bMove]() -> HRESULT
+	{
+		Object_t Object;
+		HRESULT hr=FindForChange(strPath,&Object);
+
+		if (FAILED(hr))
+			return hr;
+
+		if (Object.bStorage)
+			return E_ACCESSDENIED;
+
+		if (IsSameOrInside(strFolder,strPath))
+			return E_INVALIDARG;
+
+		/* A folder is copied an item at a time by the caller, so that a copy is never left half done without it being known.
+		Between storages, the caller copies through this computer. */
+		if ((bMove ? !m_bCanMove : (!m_bCanCopy || Object.bFolder)) ||
+			!NamesEqual(strPath.substr(0,strPath.find(L'\\')),strFolder.substr(0,strFolder.find(L'\\'))))
+		{
+			return E_NOTIMPL;
+		}
+
+		Object_t Folder;
+		hr=FindForChange(strFolder,&Folder);
+
+		if (FAILED(hr))
+			return hr;
+
+		if (!Folder.bFolder)
+			return HRESULT_FROM_WIN32(ERROR_DIRECTORY);
+
+		std::wstring strName=NameFromPath(strPath);
+		hr=FindChild(strFolder,Folder,strName);
+
+		if (FAILED(hr))
+			return hr;
+
+		if (hr==S_OK)
+			return HRESULT_FROM_WIN32(ERROR_ALREADY_EXISTS);
+
+		ComPtr<IPortableDevicePropVariantCollection> pIds;
+		hr=CreateIdList(Object.strObjectId,&pIds);
+
+		if (FAILED(hr))
+			return hr;
+
+		ComPtr<IPortableDevicePropVariantCollection> pResults;
+		hr=bMove ? m_pContent->Move(pIds.Get(),Folder.strObjectId.c_str(),&pResults) :
+			m_pContent->Copy(pIds.Get(),Folder.strObjectId.c_str(),&pResults);
+		hr=CheckResults(hr,pResults.Get());
+
+		if (hr==E_NOTIMPL || hr==HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED))
+			return E_NOTIMPL;
+
+		if (FAILED(hr))
+			return IsConnected() ? hr : Disconnected();
+
+		if (bMove)
+			Forget(strPath);
+
+		/* Only believed once it is there. */
+		hr=FindChild(strFolder,Folder,strName);
+
+		if (FAILED(hr))
+			return hr;
+
+		return hr==S_OK ? S_OK : E_FAIL;
 	});
 }

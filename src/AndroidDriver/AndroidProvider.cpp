@@ -11,7 +11,7 @@ using Microsoft::WRL::ComPtr;
 /* The provider for Android phones, through Windows Portable Devices (MTP). A path is "ID\Storage\folder\file", where ID is the
 serial number of the phone; GetDisplayPath() puts the name of the phone in its place.
 
-Folders can be created, and items renamed and deleted. Files cannot be written to the phone yet. */
+Items can be created, renamed and deleted, and copied or moved where the phone can do that itself. */
 
 namespace
 {
@@ -62,7 +62,8 @@ namespace
 		Info.dwFlags=(Object.bFolder ? ITEM_FOLDER : 0) | (Object.bHidden ? ITEM_HIDDEN : 0) | (Object.bSystem ? ITEM_SYSTEM : 0);
 		/* A storage itself can only be filled. */
 		Info.dwCapabilities=Object.bStorage ? CAP_CREATE :
-			(CAP_COPY | CAP_RENAME | CAP_DELETE | (Object.bFolder ? CAP_CREATE : 0));
+			(CAP_COPY | CAP_RENAME | CAP_DELETE | (Object.bCanMove ? CAP_MOVE : 0) |
+			(Object.bFolder ? CAP_CREATE : 0));
 		Info.ullSize=Object.ullSize;
 		Info.ftModified=Object.ftModified;
 		Info.bSizeKnown=Object.bSizeKnown;
@@ -485,15 +486,50 @@ namespace
 				return hr;
 			});
 		}
-		HRESULT CopyWithin(LPCWSTR,LPCWSTR) override { return E_ACCESSDENIED; }
-		HRESULT MoveWithin(LPCWSTR,LPCWSTR) override { return E_ACCESSDENIED; }
-
-		HRESULT Create(LPCWSTR,const ItemInfo_t &,IStream **ppStream) override
+		HRESULT CopyWithin(LPCWSTR pszPath,LPCWSTR pszFolder) override
 		{
-			if (ppStream)
-				*ppStream=NULL;
+			return TransferWithin(pszPath,pszFolder,false);
+		}
 
-			return E_ACCESSDENIED;
+		HRESULT MoveWithin(LPCWSTR pszPath,LPCWSTR pszFolder) override
+		{
+			return TransferWithin(pszPath,pszFolder,true);
+		}
+
+		/* The size must be known: the phone is told it before the content. */
+		HRESULT Create(LPCWSTR pszFolder,const ItemInfo_t &Item,IStream **ppStream) override
+		{
+			if (!ppStream)
+				return E_INVALIDARG;
+
+			*ppStream=NULL;
+
+			if (!pszFolder || !Item.pszName || !IsValidName(Item.pszName) || !Item.bSizeKnown || (Item.dwFlags & ITEM_FOLDER))
+				return E_INVALIDARG;
+
+			return Guard([&]() -> HRESULT
+			{
+				std::wstring strDevice;
+				std::wstring strRest;
+				SplitPath(pszFolder,&strDevice,&strRest);
+
+				/* Only inside a storage. */
+				if (strRest.empty())
+					return E_ACCESSDENIED;
+
+				Listed_t Device;
+				HRESULT hr=FindDevice(strDevice,&Device);
+
+				if (FAILED(hr))
+					return hr;
+
+				/* The stream may outlive the caller's reference to the provider. */
+				ComPtr<IStorageProvider> pSelf(this);
+				std::wstring strPath=JoinPath(pszFolder,Item.pszName);
+
+				return Device.pDevice->CreateFile(strRest,Item.pszName,Item,
+					[this,pSelf,strPath] { Raise(CHANGE_CREATED,strPath); },ppStream);
+			});
 		}
 
 		HRESULT OpenRead(LPCWSTR pszPath,IStream **ppStream) override
@@ -627,6 +663,47 @@ namespace
 		}
 
 	private:
+
+		HRESULT TransferWithin(LPCWSTR pszPath,LPCWSTR pszFolder,bool bMove)
+		{
+			if (!pszPath || !pszFolder)
+				return E_INVALIDARG;
+
+			return Guard([&]() -> HRESULT
+			{
+				std::wstring strDevice;
+				std::wstring strRest;
+				std::wstring strFolderDevice;
+				std::wstring strFolderRest;
+				SplitPath(pszPath,&strDevice,&strRest);
+				SplitPath(pszFolder,&strFolderDevice,&strFolderRest);
+
+				/* Neither a phone nor a storage is moved, and items only go inside a storage. */
+				if (strRest.find(L'\\')==std::wstring::npos || strFolderRest.empty())
+					return E_ACCESSDENIED;
+
+				if (!NamesEqual(strDevice,strFolderDevice))
+					return E_NOTIMPL;
+
+				Listed_t Device;
+				HRESULT hr=FindDevice(strDevice,&Device);
+
+				if (SUCCEEDED(hr))
+					hr=Device.pDevice->Transfer(strRest,strFolderRest,bMove);
+
+				if (SUCCEEDED(hr))
+				{
+					std::wstring strNewPath=JoinPath(pszFolder,NameFromPath(pszPath));
+
+					if (bMove)
+						Raise(CHANGE_RENAMED,pszPath,strNewPath);
+					else
+						Raise(CHANGE_CREATED,strNewPath);
+				}
+
+				return hr;
+			});
+		}
 
 		/* Deletes the contents of a folder one item at a time, so that it can be cancelled, and then the folder. */
 		HRESULT DeleteTree(CDevice &Device,const std::wstring &strPath,ICancel *pCancel,bool *pbChanged)
