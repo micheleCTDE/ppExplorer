@@ -109,6 +109,11 @@ LPITEMIDLIST CHistoryManager::RetrieveAndValidateIdl(int iIndex)
 	{
 		CoTaskMemFree(pidl);
 		RemoveEntry(m_iCurrent+iIndex-1);
+
+		/* The current folder moves down when an entry before it is removed. */
+		if (iIndex<0)
+			m_iCurrent--;
+
 		return NULL;
 	}
 
