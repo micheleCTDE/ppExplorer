@@ -61,6 +61,9 @@ public:
 
 	HRESULT	OpenRead(const std::wstring &strPath,IStream **ppStream);
 
+	/* The picture that the phone keeps of a file, as an image file in memory. E_NOTIMPL if it has none. */
+	HRESULT	ReadThumbnail(const std::wstring &strPath,std::vector<BYTE> *pData);
+
 	/* Runs a task on the thread that talks to the device. */
 	HRESULT	Run(const std::function<HRESULT()> &Task) { return m_Worker.Run(Task); }
 

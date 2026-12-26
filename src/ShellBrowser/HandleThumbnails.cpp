@@ -4,6 +4,7 @@
 #include "ShellBrowser.h"
 #include "../Helper/Helper.h"
 #include "../Helper/FileOperations.h"
+#include "../Storage/Hold.h"
 
 #define THUMBNAIL_ITEM_SPACING	 20
 
@@ -19,7 +20,9 @@ struct ThumbnailRequest_t
 	unsigned int uGeneration;
 	int iItemInternal;
 	int iThumbnailSize;
-	LPITEMIDLIST pidlFull;
+	LPITEMIDLIST pidlFull; // NULL for a file of a device driver, which has the two below instead
+	std::shared_ptr<NStorage::IStorageProvider> pProvider;
+	std::wstring strPath;
 };
 
 struct ThumbnailLane_t
@@ -165,8 +168,15 @@ static void CALLBACK FindThumbnailAPC(ULONG_PTR dwParam)
 	ThumbnailRequest_t Request;
 	while (RemoveFromThumbnailsFinderQueue(pLane,&Request))
 	{
-		HBITMAP hThumbnailBitmap=ExtractThumbnail(Request.pidlFull,Request.iThumbnailSize);
+		HBITMAP hThumbnailBitmap=NULL;
+
+		if (!Request.pProvider)
+			hThumbnailBitmap=ExtractThumbnail(Request.pidlFull,Request.iThumbnailSize);
+		else if (FAILED(Request.pProvider->GetThumbnail(Request.strPath.c_str(),Request.iThumbnailSize,&hThumbnailBitmap)))
+			hThumbnailBitmap=NULL;
+
 		CoTaskMemFree(Request.pidlFull);
+		Request.pProvider.reset();
 		if (hThumbnailBitmap)
 		{
 			ThumbnailResult_t *pResult=new ThumbnailResult_t;
@@ -190,8 +200,8 @@ static unsigned __stdcall ThumbnailThreadProc(void *pParam)
 
 void CShellBrowser::AddToThumbnailFinderQueue(LPARAM lParam)
 {
-	/* A device folder shows the icons of its file types only, so far. */
-	if (IsLocationFolder())
+	/* A folder of a phone keeps its icon. */
+	if (IsLocationFolder() && (!m_pDeviceProvider || (m_pwfdFiles[(int)lParam].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)))
 		return;
 
 	ThumbnailRequest_t Request;
@@ -201,10 +211,22 @@ void CShellBrowser::AddToThumbnailFinderQueue(LPARAM lParam)
 	Request.uGeneration=m_uThumbnailGeneration;
 	Request.iItemInternal=(int)lParam;
 	Request.iThumbnailSize=m_ThumbnailSize;
-	Request.pidlFull=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lParam].pridl);
+	bool bHasPath=false;
+
+	if (IsLocationFolder())
+	{
+		Request.pidlFull=NULL;
+		Request.pProvider=NStorage::HoldProvider(m_pDeviceProvider);
+		Request.strPath=m_Location.strPath+L"\\"+m_pwfdFiles[(int)lParam].cFileName;
+	}
+	else
+	{
+		Request.pidlFull=ILCombine(m_pidlDirectory,m_pExtraItemInfo[(int)lParam].pridl);
+		bHasPath=m_pExtraItemInfo[(int)lParam].bHasPath;
+	}
 
 	EnterCriticalSection(&g_csThumbnails);
-	ThumbnailLane_t &Lane=g_ThumbnailLanes[m_pExtraItemInfo[(int)lParam].bHasPath ? THUMBNAIL_LANE_FILES : THUMBNAIL_LANE_DEVICES];
+	ThumbnailLane_t &Lane=g_ThumbnailLanes[bHasPath ? THUMBNAIL_LANE_FILES : THUMBNAIL_LANE_DEVICES];
 	if (!Lane.hThread)
 	{
 		Lane.hThread=(HANDLE)_beginthreadex(NULL,0,ThumbnailThreadProc,NULL,0,NULL);

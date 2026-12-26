@@ -149,6 +149,35 @@ namespace
 
 		wprintf(L"  %d items without a size or date\n",iUnknown);
 
+		/* The pictures of the first few files that have one. */
+		int iAsked=0;
+		int iThumbnails=0;
+		ULONGLONG ullStart=GetTickCount64();
+
+		for (const Found_t &Item : Camera.Items)
+		{
+			if (Item.bFolder || iAsked==5)
+				continue;
+
+			iAsked++;
+
+			HBITMAP hBitmap=NULL;
+			HRESULT hr=pProvider->GetThumbnail((strCamera+L"\\"+Item.strName).c_str(),96,&hBitmap);
+			CHECK(hr==S_OK || hr==E_NOTIMPL);
+
+			if (hBitmap)
+			{
+				BITMAP Bitmap={};
+				CHECK(GetObject(hBitmap,sizeof(Bitmap),&Bitmap)==sizeof(Bitmap));
+				CHECK(Bitmap.bmWidth>0 && Bitmap.bmWidth<=96 && Bitmap.bmHeight>0 && Bitmap.bmHeight<=96);
+				wprintf(L"  thumbnail %ldx%ld: %s\n",Bitmap.bmWidth,Bitmap.bmHeight,Item.strName.c_str());
+				DeleteObject(hBitmap);
+				iThumbnails++;
+			}
+		}
+
+		wprintf(L"  %d thumbnails of %d files in %llu ms\n",iThumbnails,iAsked,GetTickCount64()-ullStart);
+
 		if (pSmallest)
 		{
 			std::wstring strFile=strCamera+L"\\"+pSmallest->strName;

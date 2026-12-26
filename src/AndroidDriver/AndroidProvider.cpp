@@ -76,6 +76,101 @@ namespace
 		*pstrRest=(uSeparator==std::wstring::npos) ? std::wstring() : strPath.substr(uSeparator+1);
 	}
 
+	/* Turns an image file held in memory into a bitmap of no more than uSize pixels wide or high. */
+	HRESULT DecodeImage(std::vector<BYTE> &Data,UINT uSize,HBITMAP *phBitmap)
+	{
+		ComPtr<IWICImagingFactory> pFactory;
+		HRESULT hr=CoCreateInstance(CLSID_WICImagingFactory,NULL,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&pFactory));
+
+		ComPtr<IWICStream> pStream;
+
+		if (SUCCEEDED(hr))
+			hr=pFactory->CreateStream(&pStream);
+
+		if (SUCCEEDED(hr))
+			hr=pStream->InitializeFromMemory(Data.data(),static_cast<DWORD>(Data.size()));
+
+		ComPtr<IWICBitmapDecoder> pDecoder;
+
+		if (SUCCEEDED(hr))
+			hr=pFactory->CreateDecoderFromStream(pStream.Get(),NULL,WICDecodeMetadataCacheOnDemand,&pDecoder);
+
+		ComPtr<IWICBitmapFrameDecode> pFrame;
+
+		if (SUCCEEDED(hr))
+			hr=pDecoder->GetFrame(0,&pFrame);
+
+		UINT uWidth=0;
+		UINT uHeight=0;
+
+		if (SUCCEEDED(hr))
+			hr=pFrame->GetSize(&uWidth,&uHeight);
+
+		if (FAILED(hr))
+			return hr;
+
+		if (uWidth==0 || uHeight==0)
+			return E_FAIL;
+
+		ComPtr<IWICBitmapSource> pSource=pFrame;
+		UINT uLargest=(std::max)(uWidth,uHeight);
+
+		if (uLargest>uSize)
+		{
+			uWidth=(std::max)(1u,static_cast<UINT>(static_cast<ULONGLONG>(uWidth)*uSize/uLargest));
+			uHeight=(std::max)(1u,static_cast<UINT>(static_cast<ULONGLONG>(uHeight)*uSize/uLargest));
+
+			ComPtr<IWICBitmapScaler> pScaler;
+			hr=pFactory->CreateBitmapScaler(&pScaler);
+
+			if (SUCCEEDED(hr))
+				hr=pScaler->Initialize(pSource.Get(),uWidth,uHeight,WICBitmapInterpolationModeFant);
+
+			if (FAILED(hr))
+				return hr;
+
+			pSource=pScaler;
+		}
+
+		ComPtr<IWICFormatConverter> pConverter;
+		hr=pFactory->CreateFormatConverter(&pConverter);
+
+		if (SUCCEEDED(hr))
+		{
+			hr=pConverter->Initialize(pSource.Get(),GUID_WICPixelFormat32bppBGRA,WICBitmapDitherTypeNone,NULL,0.0,
+				WICBitmapPaletteTypeCustom);
+		}
+
+		if (FAILED(hr))
+			return hr;
+
+		BITMAPINFO Info={};
+		Info.bmiHeader.biSize=sizeof(Info.bmiHeader);
+		Info.bmiHeader.biWidth=static_cast<LONG>(uWidth);
+		Info.bmiHeader.biHeight=-static_cast<LONG>(uHeight); // Top down
+		Info.bmiHeader.biPlanes=1;
+		Info.bmiHeader.biBitCount=32;
+		Info.bmiHeader.biCompression=BI_RGB;
+
+		void *pBits=NULL;
+		HBITMAP hBitmap=CreateDIBSection(NULL,&Info,DIB_RGB_COLORS,&pBits,NULL,0);
+
+		if (!hBitmap)
+			return E_OUTOFMEMORY;
+
+		hr=pConverter->CopyPixels(NULL,uWidth*4,uWidth*4*uHeight,static_cast<BYTE *>(pBits));
+
+		if (FAILED(hr))
+		{
+			DeleteObject(hBitmap);
+			return hr;
+		}
+
+		*phBitmap=hBitmap;
+
+		return S_OK;
+	}
+
 	class CAndroidProvider : public IStorageProvider
 	{
 	public:
@@ -361,12 +456,37 @@ namespace
 			});
 		}
 
-		HRESULT GetThumbnail(LPCWSTR,UINT,HBITMAP *phBitmap) override
+		/* The caller must have initialised COM, which is used to decode the picture. */
+		HRESULT GetThumbnail(LPCWSTR pszPath,UINT uSize,HBITMAP *phBitmap) override
 		{
-			if (phBitmap)
-				*phBitmap=NULL;
+			if (!pszPath || !phBitmap || uSize==0)
+				return E_INVALIDARG;
 
-			return E_NOTIMPL;
+			*phBitmap=NULL;
+
+			return Guard([&]() -> HRESULT
+			{
+				std::wstring strDevice;
+				std::wstring strRest;
+				SplitPath(pszPath,&strDevice,&strRest);
+
+				if (strRest.empty())
+					return E_NOTIMPL;
+
+				Listed_t Device;
+				HRESULT hr=FindDevice(strDevice,&Device);
+
+				if (FAILED(hr))
+					return hr;
+
+				std::vector<BYTE> Data;
+				hr=Device.pDevice->ReadThumbnail(strRest,&Data);
+
+				if (FAILED(hr))
+					return hr;
+
+				return DecodeImage(Data,uSize,phBitmap);
+			});
 		}
 
 		/* Only phones that are plugged in or pulled out are reported, as items of the root that are created or deleted. The

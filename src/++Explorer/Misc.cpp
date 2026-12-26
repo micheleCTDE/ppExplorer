@@ -5,6 +5,7 @@
 #include "../Helper/Macros.h"
 #include "../Helper/ShellHelper.h"
 #include "../Helper/ShellFileOperations.h"
+#include "../Storage/Hold.h"
 #include "++Explorer.h"
 #include "DrivesToolbar.h"
 
@@ -538,7 +539,9 @@ status bar is filled in when the answer arrives. */
 struct DeviceSpaceRequest_t
 {
 	HWND hNotify;
-	LPITEMIDLIST pidlFolder;
+	LPITEMIDLIST pidlFolder; // NULL for a device driver, which has the two below instead
+	std::shared_ptr<NStorage::IStorageProvider> pProvider;
+	std::wstring strPath;
 	bool bKnown;
 	ULONGLONG ullTotal;
 	ULONGLONG ullFree;
@@ -551,7 +554,17 @@ static unsigned __stdcall DeviceSpaceThreadProc(void *pParam)
 {
 	DeviceSpaceRequest_t *pRequest=static_cast<DeviceSpaceRequest_t *>(pParam);
 	HRESULT hr=CoInitializeEx(NULL,COINIT_APARTMENTTHREADED);
-	pRequest->bKnown=GetDeviceSpace(pRequest->pidlFolder,&pRequest->ullTotal,&pRequest->ullFree);
+
+	if (pRequest->pProvider)
+	{
+		NStorage::Space_t Space={};
+		pRequest->bKnown=SUCCEEDED(pRequest->pProvider->GetSpace(pRequest->strPath.c_str(),&Space));
+		pRequest->ullTotal=Space.ullTotal;
+		pRequest->ullFree=Space.ullFree;
+	}
+	else
+		pRequest->bKnown=GetDeviceSpace(pRequest->pidlFolder,&pRequest->ullTotal,&pRequest->ullFree);
+
 	if (!PostMessage(pRequest->hNotify,WM_USER_DEVICESPACE,0,(LPARAM)pRequest))
 	{
 		CoTaskMemFree(pRequest->pidlFolder);
@@ -566,12 +579,28 @@ static unsigned __stdcall DeviceSpaceThreadProc(void *pParam)
 for, and the status bar is updated once it is known. */
 bool Explorerplusplus::CreateDeviceFreeSpaceString(TCHAR *szBuffer,int nBuffer)
 {
-	/* Not shown yet for a folder of a device driver. */
-	if (m_pActiveShellBrowser->IsLocationFolder())
-		return false;
+	/* A folder of a device driver has no PIDL. The space is that of its storage, so one answer does for all its folders. */
+	bool bLocation=m_pActiveShellBrowser->IsLocationFolder();
+	NStorage::IStorageProvider *pProvider=bLocation ? m_PhoneDriver.GetProvider() : NULL;
+	std::wstring strStorage;
 
-	LPITEMIDLIST pidlFolder=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-	bool bSameFolder=(m_pidlDeviceSpace && ILIsEqual(m_pidlDeviceSpace,pidlFolder));
+	if (bLocation)
+	{
+		if (!pProvider)
+			return false;
+
+		const std::wstring &strPath=m_pActiveShellBrowser->QueryCurrentLocation().strPath;
+		size_t uSeparator=strPath.find(L'\\');
+
+		if (uSeparator!=std::wstring::npos)
+			uSeparator=strPath.find(L'\\',uSeparator+1);
+
+		strStorage=strPath.substr(0,uSeparator);
+	}
+
+	LPITEMIDLIST pidlFolder=bLocation ? NULL : m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
+	bool bSameFolder=bLocation ? (m_strDeviceSpace==strStorage) :
+		(m_pidlDeviceSpace && ILIsEqual(m_pidlDeviceSpace,pidlFolder));
 	bool bResult=false;
 	if (bSameFolder && m_bDeviceSpaceKnown)
 	{
@@ -580,18 +609,27 @@ bool Explorerplusplus::CreateDeviceFreeSpaceString(TCHAR *szBuffer,int nBuffer)
 	}
 
 	bool bOld=(!bSameFolder || GetTickCount()-m_dwDeviceSpaceTick>=DEVICE_SPACE_MAX_AGE_MS);
-	bool bAsked=(m_pidlDeviceSpacePending && ILIsEqual(m_pidlDeviceSpacePending,pidlFolder));
+	bool bAsked=bLocation ? (m_strDeviceSpacePending==strStorage) :
+		(m_pidlDeviceSpacePending && ILIsEqual(m_pidlDeviceSpacePending,pidlFolder));
 	if (bOld && !bAsked)
 	{
 		DeviceSpaceRequest_t *pRequest=new DeviceSpaceRequest_t;
 		pRequest->hNotify=m_hContainer;
-		pRequest->pidlFolder=ILClone(pidlFolder);
+		pRequest->pidlFolder=bLocation ? NULL : ILClone(pidlFolder);
+
+		if (bLocation)
+		{
+			pRequest->pProvider=NStorage::HoldProvider(pProvider);
+			pRequest->strPath=strStorage;
+		}
+
 		HANDLE hThread=(HANDLE)_beginthreadex(NULL,0,DeviceSpaceThreadProc,pRequest,0,NULL);
 		if (hThread)
 		{
 			CloseHandle(hThread);
 			CoTaskMemFree(m_pidlDeviceSpacePending);
-			m_pidlDeviceSpacePending=ILClone(pidlFolder);
+			m_pidlDeviceSpacePending=bLocation ? NULL : ILClone(pidlFolder);
+			m_strDeviceSpacePending=strStorage;
 		}
 		else
 		{
@@ -607,8 +645,13 @@ void Explorerplusplus::OnDeviceSpace(LPARAM lParam)
 {
 	DeviceSpaceRequest_t *pRequest=reinterpret_cast<DeviceSpaceRequest_t *>(lParam);
 	/* Only the latest request counts. The user may have moved on since an earlier one was made. */
-	if (m_pidlDeviceSpacePending && ILIsEqual(m_pidlDeviceSpacePending,pRequest->pidlFolder))
+	bool bLatest=pRequest->pProvider ? (m_strDeviceSpacePending==pRequest->strPath) :
+		(m_pidlDeviceSpacePending && ILIsEqual(m_pidlDeviceSpacePending,pRequest->pidlFolder));
+
+	if (bLatest)
 	{
+		m_strDeviceSpacePending.clear();
+		m_strDeviceSpace=pRequest->strPath;
 		CoTaskMemFree(m_pidlDeviceSpacePending);
 		m_pidlDeviceSpacePending=NULL;
 		CoTaskMemFree(m_pidlDeviceSpace);

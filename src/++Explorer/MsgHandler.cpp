@@ -470,6 +470,8 @@ int Explorerplusplus::OnDestroy(void)
 	m_pidlDeviceSpace=NULL;
 	CoTaskMemFree(m_pidlDeviceSpacePending);
 	m_pidlDeviceSpacePending=NULL;
+	m_strDeviceSpace.clear();
+	m_strDeviceSpacePending.clear();
 
 	QueueUserAPC(QuitIconAPC,m_hIconThread,NULL);
 

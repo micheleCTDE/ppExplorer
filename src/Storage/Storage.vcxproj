@@ -70,6 +70,7 @@
     <ClCompile Include="Operations.cpp" />
     <ClCompile Include="ShellProvider.cpp" />
     <ClInclude Include="ChangeHub.h" />
+    <ClInclude Include="Hold.h" />
     <ClInclude Include="Driver.h" />
     <ClInclude Include="Operations.h" />
     <ClInclude Include="Paths.h" />

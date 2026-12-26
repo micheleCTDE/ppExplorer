@@ -10,6 +10,9 @@ namespace
 	/* How many items are read before they are passed on. */
 	const ULONG BATCH_SIZE=64;
 
+	/* Far more than a thumbnail should ever take. */
+	const size_t MAX_THUMBNAIL_BYTES=8*1024*1024;
+
 	HRESULT NotFound()
 	{
 		return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);
@@ -706,4 +709,55 @@ HRESULT CDevice::OpenRead(const std::wstring &strPath,IStream **ppStream)
 		*ppStream=new CReadStream(shared_from_this(),pStream,dwChunk);
 
 	return hr;
+}
+
+HRESULT CDevice::ReadThumbnail(const std::wstring &strPath,std::vector<BYTE> *pData)
+{
+	return m_Worker.Run([this,&strPath,pData]() -> HRESULT
+	{
+		Object_t File;
+		HRESULT hr=FindOnWorker(strPath,&File);
+
+		if (FAILED(hr))
+			return hr;
+
+		if (File.bFolder)
+			return E_NOTIMPL;
+
+		ComPtr<IPortableDeviceResources> pResources;
+		ComPtr<IStream> pStream;
+		DWORD dwChunk=0;
+		hr=m_pContent->Transfer(&pResources);
+
+		if (SUCCEEDED(hr))
+			hr=pResources->GetStream(File.strObjectId.c_str(),WPD_RESOURCE_THUMBNAIL,STGM_READ,&dwChunk,&pStream);
+
+		if (FAILED(hr))
+			return IsConnected() ? E_NOTIMPL : Disconnected();
+
+		std::vector<BYTE> Chunk(dwChunk ? dwChunk : 65536);
+		pData->clear();
+
+		for (;;)
+		{
+			ULONG ulRead=0;
+			hr=pStream->Read(Chunk.data(),static_cast<ULONG>(Chunk.size()),&ulRead);
+
+			if (FAILED(hr))
+				return IsConnected() ? hr : Disconnected();
+
+			if (ulRead==0)
+				break;
+
+			if (pData->size()+ulRead>MAX_THUMBNAIL_BYTES)
+				return E_NOTIMPL;
+
+			pData->insert(pData->end(),Chunk.begin(),Chunk.begin()+ulRead);
+		}
+
+		if (pData->empty())
+			return IsConnected() ? E_NOTIMPL : Disconnected();
+
+		return S_OK;
+	});
 }

@@ -549,6 +549,8 @@ private:
 	/* Free space of the device folder shown in the status bar, as last read, and the folder being asked about. */
 	LPITEMIDLIST	m_pidlDeviceSpace;
 	LPITEMIDLIST	m_pidlDeviceSpacePending;
+	std::wstring	m_strDeviceSpace;			// The same two for a storage of a device driver, which has no PIDL
+	std::wstring	m_strDeviceSpacePending;
 	bool					m_bDeviceSpaceKnown;
 	ULONGLONG			m_ullDeviceTotal;
 	ULONGLONG			m_ullDeviceFree;

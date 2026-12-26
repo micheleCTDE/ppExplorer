@@ -13,6 +13,7 @@
 #include <propvarutil.h>
 #include <PortableDeviceApi.h>
 #include <PortableDevice.h>
+#include <wincodec.h>
 #include <wrl/client.h>
 
 #include <algorithm>
