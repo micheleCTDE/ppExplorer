@@ -266,6 +266,112 @@ namespace
 		CHECK(pProvider->Unwatch(&Events)==S_OK);
 	}
 
+	/* Notes the changes that are reported. */
+	class CChanges : public IChangeSink
+	{
+	public:
+
+		std::vector<std::wstring>	Changes;
+
+		void OnChange(LPCWSTR,ChangeType_t Type,LPCWSTR pszPath,LPCWSTR pszNewPath) override
+		{
+			const wchar_t *pszType=Type==CHANGE_CREATED ? L"+" : Type==CHANGE_DELETED ? L"-" :
+				Type==CHANGE_RENAMED ? L">" : L"*";
+			Changes.push_back(pszType+std::wstring(pszPath)+(pszNewPath ? L"|"+std::wstring(pszNewPath) : L""));
+		}
+	};
+
+	bool Exists(IStorageProvider *pProvider,const std::wstring &strPath)
+	{
+		CNames Info;
+
+		return SUCCEEDED(pProvider->GetItemInfo(strPath.c_str(),&Info));
+	}
+
+	void PrintResult(const wchar_t *pszStep,HRESULT hr)
+	{
+		wprintf(L"  %-28s 0x%08lX\n",pszStep,static_cast<unsigned long>(hr));
+		fflush(stdout);
+	}
+
+	/* Creates, renames and deletes folders on a phone, all inside a folder that it creates and removes again. Nothing else is
+	touched: if that folder is there already, nothing is done. */
+	void CheckWriting(IStorageProvider *pProvider)
+	{
+		CNames Devices;
+		CNames Storages;
+		CHECK(pProvider->Enumerate(L"",&Devices,nullptr)==S_OK);
+
+		if (!Devices.Names.empty())
+			CHECK(pProvider->Enumerate(Devices.Names[0].c_str(),&Storages,nullptr)==S_OK);
+
+		CHECK(!Storages.Names.empty());
+
+		if (Storages.Names.empty())
+			return;
+
+		std::wstring strStorage=Devices.Names[0]+L"\\"+Storages.Names[0];
+		std::wstring strTest=strStorage+L"\\ppExplorerTest";
+
+		if (Exists(pProvider,strTest))
+		{
+			wprintf(L"  ppExplorerTest is on the phone already. Delete it there first.\n");
+			CHECK(false);
+			return;
+		}
+
+		const HRESULT hrExists=HRESULT_FROM_WIN32(ERROR_ALREADY_EXISTS);
+		CChanges Changes;
+		CHECK(pProvider->Watch(&Changes)==S_OK);
+
+		HRESULT hr=pProvider->CreateFolder(strStorage.c_str(),L"ppExplorerTest");
+		PrintResult(L"create test folder",hr);
+		CHECK(hr==S_OK);
+
+		if (SUCCEEDED(hr))
+		{
+			CHECK(Changes.Changes.size()==1 && Changes.Changes.back()==L"+"+strTest);
+			CHECK(pProvider->CreateFolder(strStorage.c_str(),L"PPEXPLORERTEST")==hrExists);
+
+			std::wstring strA=strTest+L"\\a";
+			CHECK(pProvider->CreateFolder(strTest.c_str(),L"a")==S_OK);
+			CHECK(pProvider->CreateFolder(strTest.c_str(),L"b")==S_OK);
+			CHECK(pProvider->CreateFolder(strA.c_str(),L"inner")==S_OK);
+			CHECK(pProvider->CreateFolder(strTest.c_str(),L"a")==hrExists);
+			CHECK(pProvider->Rename(strA.c_str(),L"b")==hrExists);
+			CHECK(pProvider->Rename(strA.c_str(),L"x?y")==E_INVALIDARG);
+
+			/* Not plain ASCII: "c e-acute" and a Chinese character. */
+			std::wstring strRenamed=strTest+L"\\c \x00E9 \x6F22";
+			hr=pProvider->Rename(strA.c_str(),L"c \x00E9 \x6F22");
+			PrintResult(L"rename folder",hr);
+			CHECK(hr==S_OK);
+			CHECK(Changes.Changes.back()==L">"+strA+L"|"+strRenamed);
+			CHECK(!Exists(pProvider,strA) && Exists(pProvider,strRenamed+L"\\inner"));
+
+			hr=pProvider->Rename((strTest+L"\\b").c_str(),L"B");
+			PrintResult(L"change of case",hr);
+			CHECK(hr==S_OK);
+
+			hr=pProvider->Delete((strTest+L"\\b").c_str(),0,nullptr);
+			PrintResult(L"delete empty folder",hr);
+			CHECK(hr==S_OK && !Exists(pProvider,strTest+L"\\b"));
+			CHECK(pProvider->Delete((strTest+L"\\b").c_str(),0,nullptr)==HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND));
+
+			CCancelAfter Cancel;
+			Cancel.bCancel=true;
+			CHECK(pProvider->Delete(strTest.c_str(),0,&Cancel)==HRESULT_FROM_WIN32(ERROR_CANCELLED));
+			CHECK(Exists(pProvider,strRenamed));
+
+			hr=pProvider->Delete(strTest.c_str(),DELETE_PERMANENT,nullptr);
+			PrintResult(L"delete full folder",hr);
+			CHECK(hr==S_OK && !Exists(pProvider,strTest));
+			CHECK(Changes.Changes.back()==L"-"+strTest);
+		}
+
+		CHECK(pProvider->Unwatch(&Changes)==S_OK);
+	}
+
 	void ListPhones(IStorageProvider *pProvider)
 	{
 		CNames Devices;
@@ -340,7 +446,9 @@ void RunAndroidTests()
 
 		CNames None;
 		CHECK(pProvider->Enumerate(L"no such phone",&None,nullptr)==HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND));
-		CHECK(pProvider->Delete(L"a\\b",0,nullptr)==E_ACCESSDENIED);
+		CHECK(pProvider->Delete(L"a",0,nullptr)==E_ACCESSDENIED);
+		CHECK(pProvider->CreateFolder(L"a",L"b")==E_ACCESSDENIED);
+		CHECK(pProvider->CreateFolder(L"a\\b",L"c:d")==E_INVALIDARG);
 
 		CEvents Events;
 		CHECK(pProvider->Watch(nullptr)==E_INVALIDARG);
@@ -352,6 +460,8 @@ void RunAndroidTests()
 
 		if (pArguments && nArguments>1 && wcscmp(pArguments[1],L"--android-watch")==0)
 			WatchPhones(pProvider,nArguments>2 ? _wtoi(pArguments[2]) : 60);
+		else if (pArguments && nArguments>1 && wcscmp(pArguments[1],L"--android-write")==0)
+			CheckWriting(pProvider);
 		else if (pArguments && nArguments>2)
 			PrintFolder(pProvider,pArguments[2]);
 		else

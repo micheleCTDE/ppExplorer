@@ -68,8 +68,8 @@ namespace
 		return bFound;
 	}
 
-	/* Who is asking. The device is only asked for read access. */
-	HRESULT CreateClientInfo(IPortableDeviceValues **ppClientInfo)
+	/* Who is asking, and for what access. */
+	HRESULT CreateClientInfo(DWORD dwAccess,IPortableDeviceValues **ppClientInfo)
 	{
 		ComPtr<IPortableDeviceValues> pClientInfo;
 		HRESULT hr=CoCreateInstance(CLSID_PortableDeviceValues,NULL,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&pClientInfo));
@@ -82,7 +82,7 @@ namespace
 		pClientInfo->SetUnsignedIntegerValue(WPD_CLIENT_MINOR_VERSION,0);
 		pClientInfo->SetUnsignedIntegerValue(WPD_CLIENT_REVISION,0);
 		pClientInfo->SetUnsignedIntegerValue(WPD_CLIENT_SECURITY_QUALITY_OF_SERVICE,SECURITY_IMPERSONATION);
-		pClientInfo->SetUnsignedIntegerValue(WPD_CLIENT_DESIRED_ACCESS,GENERIC_READ);
+		pClientInfo->SetUnsignedIntegerValue(WPD_CLIENT_DESIRED_ACCESS,dwAccess);
 
 		*ppClientInfo=pClientInfo.Detach();
 
@@ -285,7 +285,7 @@ bool CDevice::IsConnected()
 HRESULT CDevice::OpenOnWorker()
 {
 	ComPtr<IPortableDeviceValues> pClientInfo;
-	HRESULT hr=CreateClientInfo(&pClientInfo);
+	HRESULT hr=CreateClientInfo(GENERIC_READ|GENERIC_WRITE,&pClientInfo);
 
 	if (FAILED(hr))
 		return hr;
@@ -297,6 +297,10 @@ HRESULT CDevice::OpenOnWorker()
 		return hr;
 
 	hr=pDevice->Open(m_strPnpId.c_str(),pClientInfo.Get());
+
+	/* A device that cannot be written to can still be read. */
+	if (hr==E_ACCESSDENIED && SUCCEEDED(CreateClientInfo(GENERIC_READ,&pClientInfo)))
+		hr=pDevice->Open(m_strPnpId.c_str(),pClientInfo.Get());
 
 	if (FAILED(hr))
 		return hr;
@@ -323,7 +327,7 @@ HRESULT CDevice::OpenOnWorker()
 		return hr;
 
 	const PROPERTYKEY *Keys[]={&WPD_OBJECT_ORIGINAL_FILE_NAME,&WPD_OBJECT_NAME,&WPD_OBJECT_CONTENT_TYPE,&WPD_OBJECT_SIZE,
-		&WPD_OBJECT_DATE_MODIFIED,&WPD_OBJECT_ISHIDDEN,&WPD_OBJECT_ISSYSTEM,&WPD_FUNCTIONAL_OBJECT_CATEGORY};
+		&WPD_OBJECT_DATE_MODIFIED,&WPD_OBJECT_ISHIDDEN,&WPD_OBJECT_ISSYSTEM,&WPD_FUNCTIONAL_OBJECT_CATEGORY,&WPD_OBJECT_PARENT_ID};
 
 	for (const PROPERTYKEY *pKey : Keys)
 		m_pObjectKeys->Add(*pKey);
@@ -362,6 +366,7 @@ HRESULT CDevice::ReadObject(const std::wstring &strObjectId,Object_t *pObject,IP
 		return hr;
 
 	pObject->strObjectId=strObjectId;
+	pObject->strParentId=GetString(pValues.Get(),WPD_OBJECT_PARENT_ID);
 	pObject->strRawName=GetString(pValues.Get(),WPD_OBJECT_ORIGINAL_FILE_NAME);
 
 	if (pObject->strRawName.empty())
@@ -425,6 +430,7 @@ HRESULT CDevice::ReadStorages(std::vector<Object_t> *pStorages)
 		}
 
 		Storage.strName=MakeUniqueName(Storage.strRawName.empty() ? L"Storage" : ToPathPart(Storage.strRawName),&Taken);
+		Storage.bStorage=true;
 		m_Cache[Storage.strName]=Storage;
 		pStorages->push_back(Storage);
 	}
@@ -456,6 +462,7 @@ HRESULT CDevice::FindOnWorker(const std::wstring &strPath,Object_t *pObject)
 		if (SUCCEEDED(ReadObject(itr->second.strObjectId,&Current)) && Current.strRawName==itr->second.strRawName)
 		{
 			Current.strName=itr->second.strName;
+			Current.bStorage=itr->second.bStorage;
 			itr->second=Current;
 			*pObject=Current;
 
@@ -757,6 +764,217 @@ HRESULT CDevice::ReadThumbnail(const std::wstring &strPath,std::vector<BYTE> *pD
 
 		if (pData->empty())
 			return IsConnected() ? E_NOTIMPL : Disconnected();
+
+		return S_OK;
+	});
+}
+
+HRESULT CDevice::FindForChange(const std::wstring &strPath,Object_t *pObject)
+{
+	/* A second go reads again what has moved since it was seen. */
+	for (int i=0; i<2; i++)
+	{
+		std::wstring strParentId;
+		bool bMoved=false;
+
+		for (size_t uEnd=0; uEnd!=std::wstring::npos && !bMoved; )
+		{
+			uEnd=strPath.find(L'\\',uEnd ? uEnd+1 : 0);
+			std::wstring strPart=strPath.substr(0,uEnd);
+			HRESULT hr=FindOnWorker(strPart,pObject);
+
+			if (FAILED(hr))
+				return hr;
+
+			if (!strParentId.empty() && !pObject->strParentId.empty() && pObject->strParentId!=strParentId)
+			{
+				Forget(strPart);
+				bMoved=true;
+			}
+
+			strParentId=pObject->strObjectId;
+		}
+
+		if (!bMoved)
+			return S_OK;
+	}
+
+	return NotFound();
+}
+
+HRESULT CDevice::FindChild(const std::wstring &strFolder,const Object_t &Folder,const std::wstring &strName)
+{
+	Listing_t Listing;
+	HRESULT hr=BeginListing(strFolder,Folder.strObjectId,&Listing);
+
+	while (SUCCEEDED(hr) && !Listing.bDone)
+	{
+		std::vector<Object_t> Objects;
+		hr=ReadBatch(&Listing,NULL,&Objects);
+	}
+
+	if (FAILED(hr))
+		return hr;
+
+	return m_Cache.count(JoinPath(strFolder,strName)) ? S_OK : S_FALSE;
+}
+
+HRESULT CDevice::CreateFolder(const std::wstring &strParent,const std::wstring &strName)
+{
+	return m_Worker.Run([this,&strParent,&strName]() -> HRESULT
+	{
+		Object_t Parent;
+		HRESULT hr=FindForChange(strParent,&Parent);
+
+		if (FAILED(hr))
+			return hr;
+
+		if (!Parent.bFolder)
+			return HRESULT_FROM_WIN32(ERROR_DIRECTORY);
+
+		/* Checked here, since a phone may accept a name that is taken. */
+		hr=FindChild(strParent,Parent,strName);
+
+		if (FAILED(hr))
+			return hr;
+
+		if (hr==S_OK)
+			return HRESULT_FROM_WIN32(ERROR_ALREADY_EXISTS);
+
+		ComPtr<IPortableDeviceValues> pValues;
+		hr=CoCreateInstance(CLSID_PortableDeviceValues,NULL,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&pValues));
+
+		if (FAILED(hr))
+			return hr;
+
+		pValues->SetStringValue(WPD_OBJECT_PARENT_ID,Parent.strObjectId.c_str());
+		pValues->SetStringValue(WPD_OBJECT_NAME,strName.c_str());
+		pValues->SetStringValue(WPD_OBJECT_ORIGINAL_FILE_NAME,strName.c_str());
+		pValues->SetGuidValue(WPD_OBJECT_CONTENT_TYPE,WPD_CONTENT_TYPE_FOLDER);
+
+		LPWSTR pszObjectId=NULL;
+		hr=m_pContent->CreateObjectWithPropertiesOnly(pValues.Get(),&pszObjectId);
+		CoTaskMemFree(pszObjectId);
+
+		if (FAILED(hr) && !IsConnected())
+			return Disconnected();
+
+		return hr;
+	});
+}
+
+HRESULT CDevice::Rename(const std::wstring &strPath,const std::wstring &strNewName)
+{
+	return m_Worker.Run([this,&strPath,&strNewName]() -> HRESULT
+	{
+		Object_t Object;
+		HRESULT hr=FindForChange(strPath,&Object);
+
+		if (FAILED(hr))
+			return hr;
+
+		if (Object.bStorage)
+			return E_ACCESSDENIED;
+
+		/* A change of case only would find the item itself. */
+		if (!NamesEqual(NameFromPath(strPath),strNewName))
+		{
+			std::wstring strParent=ParentPath(strPath);
+			Object_t Parent;
+			hr=FindOnWorker(strParent,&Parent);
+
+			if (SUCCEEDED(hr))
+				hr=FindChild(strParent,Parent,strNewName);
+
+			if (FAILED(hr))
+				return hr;
+
+			if (hr==S_OK)
+				return HRESULT_FROM_WIN32(ERROR_ALREADY_EXISTS);
+		}
+
+		ComPtr<IPortableDeviceValues> pValues;
+		hr=CoCreateInstance(CLSID_PortableDeviceValues,NULL,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&pValues));
+
+		if (FAILED(hr))
+			return hr;
+
+		pValues->SetStringValue(WPD_OBJECT_ORIGINAL_FILE_NAME,strNewName.c_str());
+
+		ComPtr<IPortableDeviceValues> pResults;
+		hr=m_pProperties->SetValues(Object.strObjectId.c_str(),pValues.Get(),&pResults);
+
+		/* S_FALSE means that the property was not set, and the results say why. */
+		if (hr==S_FALSE)
+		{
+			HRESULT hrValue=E_FAIL;
+
+			if (pResults)
+				pResults->GetErrorValue(WPD_OBJECT_ORIGINAL_FILE_NAME,&hrValue);
+
+			hr=FAILED(hrValue) ? hrValue : E_FAIL;
+		}
+
+		if (FAILED(hr))
+			return IsConnected() ? hr : Disconnected();
+
+		Forget(strPath);
+
+		return S_OK;
+	});
+}
+
+HRESULT CDevice::DeleteItem(const std::wstring &strPath)
+{
+	return m_Worker.Run([this,&strPath]() -> HRESULT
+	{
+		Object_t Object;
+		HRESULT hr=FindForChange(strPath,&Object);
+
+		if (FAILED(hr))
+			return hr;
+
+		if (Object.bStorage)
+			return E_ACCESSDENIED;
+
+		ComPtr<IPortableDevicePropVariantCollection> pIds;
+		hr=CoCreateInstance(CLSID_PortableDevicePropVariantCollection,NULL,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&pIds));
+
+		if (FAILED(hr))
+			return hr;
+
+		PROPVARIANT Id;
+		hr=InitPropVariantFromString(Object.strObjectId.c_str(),&Id);
+
+		if (FAILED(hr))
+			return hr;
+
+		hr=pIds->Add(&Id);
+		PropVariantClear(&Id);
+
+		if (FAILED(hr))
+			return hr;
+
+		ComPtr<IPortableDevicePropVariantCollection> pResults;
+		hr=m_pContent->Delete(PORTABLE_DEVICE_DELETE_NO_RECURSION,pIds.Get(),&pResults);
+
+		/* S_FALSE means that it was not deleted, and the results say why. */
+		if (hr==S_FALSE)
+		{
+			PROPVARIANT Result;
+			PropVariantInit(&Result);
+			hr=E_FAIL;
+
+			if (pResults && SUCCEEDED(pResults->GetAt(0,&Result)) && Result.vt==VT_ERROR && FAILED(Result.scode))
+				hr=Result.scode;
+
+			PropVariantClear(&Result);
+		}
+
+		if (FAILED(hr))
+			return IsConnected() ? hr : Disconnected();
+
+		Forget(strPath);
 
 		return S_OK;
 	});

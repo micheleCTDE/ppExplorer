@@ -11,7 +11,7 @@ using Microsoft::WRL::ComPtr;
 /* The provider for Android phones, through Windows Portable Devices (MTP). A path is "ID\Storage\folder\file", where ID is the
 serial number of the phone; GetDisplayPath() puts the name of the phone in its place.
 
-The phone is only read so far. */
+Folders can be created, and items renamed and deleted. Files cannot be written to the phone yet. */
 
 namespace
 {
@@ -60,7 +60,9 @@ namespace
 		ItemInfo_t Info={};
 		Info.pszName=Object.strName.c_str();
 		Info.dwFlags=(Object.bFolder ? ITEM_FOLDER : 0) | (Object.bHidden ? ITEM_HIDDEN : 0) | (Object.bSystem ? ITEM_SYSTEM : 0);
-		Info.dwCapabilities=CAP_COPY;
+		/* A storage itself can only be filled. */
+		Info.dwCapabilities=Object.bStorage ? CAP_CREATE :
+			(CAP_COPY | CAP_RENAME | CAP_DELETE | (Object.bFolder ? CAP_CREATE : 0));
 		Info.ullSize=Object.ullSize;
 		Info.ftModified=Object.ftModified;
 		Info.bSizeKnown=Object.bSizeKnown;
@@ -394,10 +396,95 @@ namespace
 			});
 		}
 
-		/* The phone is read only so far. */
-		HRESULT CreateFolder(LPCWSTR,LPCWSTR) override { return E_ACCESSDENIED; }
-		HRESULT Rename(LPCWSTR,LPCWSTR) override { return E_ACCESSDENIED; }
-		HRESULT Delete(LPCWSTR,DWORD,ICancel *) override { return E_ACCESSDENIED; }
+		HRESULT CreateFolder(LPCWSTR pszParent,LPCWSTR pszName) override
+		{
+			if (!pszParent || !pszName || !IsValidName(pszName))
+				return E_INVALIDARG;
+
+			return Guard([&]() -> HRESULT
+			{
+				std::wstring strDevice;
+				std::wstring strRest;
+				SplitPath(pszParent,&strDevice,&strRest);
+
+				/* Only inside a storage. */
+				if (strRest.empty())
+					return E_ACCESSDENIED;
+
+				Listed_t Device;
+				HRESULT hr=FindDevice(strDevice,&Device);
+
+				if (SUCCEEDED(hr))
+					hr=Device.pDevice->CreateFolder(strRest,pszName);
+
+				if (SUCCEEDED(hr))
+					Raise(CHANGE_CREATED,JoinPath(pszParent,pszName));
+
+				return hr;
+			});
+		}
+
+		HRESULT Rename(LPCWSTR pszPath,LPCWSTR pszNewName) override
+		{
+			if (!pszPath || !pszNewName || !IsValidName(pszNewName))
+				return E_INVALIDARG;
+
+			return Guard([&]() -> HRESULT
+			{
+				std::wstring strDevice;
+				std::wstring strRest;
+				SplitPath(pszPath,&strDevice,&strRest);
+
+				/* Neither a phone nor a storage. */
+				if (strRest.find(L'\\')==std::wstring::npos)
+					return E_ACCESSDENIED;
+
+				Listed_t Device;
+				HRESULT hr=FindDevice(strDevice,&Device);
+
+				if (SUCCEEDED(hr))
+					hr=Device.pDevice->Rename(strRest,pszNewName);
+
+				if (SUCCEEDED(hr))
+					Raise(CHANGE_RENAMED,pszPath,JoinPath(ParentPath(pszPath),pszNewName));
+
+				return hr;
+			});
+		}
+
+		/* A phone has no Recycle Bin, so a delete is always for good. */
+		HRESULT Delete(LPCWSTR pszPath,DWORD,ICancel *pCancel) override
+		{
+			if (!pszPath)
+				return E_INVALIDARG;
+
+			return Guard([&]() -> HRESULT
+			{
+				std::wstring strDevice;
+				std::wstring strRest;
+				SplitPath(pszPath,&strDevice,&strRest);
+
+				/* Neither a phone nor a storage. */
+				if (strRest.find(L'\\')==std::wstring::npos)
+					return E_ACCESSDENIED;
+
+				Listed_t Device;
+				HRESULT hr=FindDevice(strDevice,&Device);
+
+				if (FAILED(hr))
+					return hr;
+
+				bool bChanged=false;
+				hr=DeleteTree(*Device.pDevice,strRest,pCancel,&bChanged);
+
+				if (SUCCEEDED(hr))
+					Raise(CHANGE_DELETED,pszPath);
+				else if (bChanged)
+					Raise(CHANGE_MODIFIED,pszPath); // Part of the folder is gone
+
+				return hr;
+			});
+		}
 		HRESULT CopyWithin(LPCWSTR,LPCWSTR) override { return E_ACCESSDENIED; }
 		HRESULT MoveWithin(LPCWSTR,LPCWSTR) override { return E_ACCESSDENIED; }
 
@@ -489,8 +576,9 @@ namespace
 			});
 		}
 
-		/* Only phones that are plugged in or pulled out are reported, as items of the root that are created or deleted. The
-		sink is called on a thread of the driver, and must not release the provider from there. */
+		/* Reports phones that are plugged in or pulled out, as items of the root that are created or deleted, and the changes
+		made through this provider (not those made on the phone). The sink is called on a thread of the driver or of the caller,
+		and must not release the provider from there. */
 		HRESULT Watch(IChangeSink *pSink) override
 		{
 			if (!pSink)
@@ -539,6 +627,54 @@ namespace
 		}
 
 	private:
+
+		/* Deletes the contents of a folder one item at a time, so that it can be cancelled, and then the folder. */
+		HRESULT DeleteTree(CDevice &Device,const std::wstring &strPath,ICancel *pCancel,bool *pbChanged)
+		{
+			if (pCancel && pCancel->IsCancelled())
+				return HRESULT_FROM_WIN32(ERROR_CANCELLED);
+
+			Object_t Object;
+			HRESULT hr=Device.Find(strPath,&Object);
+
+			if (FAILED(hr))
+				return hr;
+
+			if (Object.bFolder)
+			{
+				std::vector<std::wstring> Names;
+				hr=Device.List(strPath,pCancel,[&Names](const Object_t &Child) { Names.push_back(Child.strName); });
+
+				if (FAILED(hr))
+					return hr;
+
+				for (const std::wstring &strName : Names)
+				{
+					hr=DeleteTree(Device,JoinPath(strPath,strName),pCancel,pbChanged);
+
+					if (FAILED(hr))
+						return hr;
+				}
+			}
+
+			hr=Device.DeleteItem(strPath);
+
+			if (SUCCEEDED(hr))
+				*pbChanged=true;
+
+			return hr;
+		}
+
+		void Raise(ChangeType_t Type,const std::wstring &strPath,const std::wstring &strNewPath=std::wstring())
+		{
+			std::lock_guard<std::recursive_mutex> Lock(m_SinkMutex);
+
+			/* A copy, since a sink may stop watching. */
+			std::vector<IChangeSink *> Sinks=m_Sinks;
+
+			for (IChangeSink *pSink : Sinks)
+				pSink->OnChange(GetId(),Type,strPath.c_str(),Type==CHANGE_RENAMED ? strNewPath.c_str() : NULL);
+		}
 
 		/* Finds the phones that are connected now. Phones that were open already stay open. */
 		HRESULT Refresh(std::vector<Listed_t> *pDevices)

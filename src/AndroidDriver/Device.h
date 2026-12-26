@@ -19,11 +19,13 @@ typedef std::set<std::wstring,NameLess_t> NameSet_t;
 struct Object_t
 {
 	std::wstring	strObjectId;
+	std::wstring	strParentId;
 	std::wstring	strRawName;		// As the device gives it
 	std::wstring	strName;		// As used in paths: unique in its folder
 	bool			bFolder=false;
 	bool			bHidden=false;
 	bool			bSystem=false;
+	bool			bStorage=false;
 	bool			bSizeKnown=false;
 	bool			bDateKnown=false;
 	ULONGLONG		ullSize=0;
@@ -32,7 +34,7 @@ struct Object_t
 
 typedef std::function<void(const Object_t &)> ObjectFn;
 
-/* A phone that is connected through MTP, opened for reading. Paths are relative to the device, so that the first part names a
+/* A phone that is connected through MTP. Paths are relative to the device, so that the first part names a
 storage (the internal memory or a card). A locked phone, or one that only charges, has no storages. */
 class CDevice : public std::enable_shared_from_this<CDevice>
 {
@@ -64,6 +66,13 @@ public:
 	/* The picture that the phone keeps of a file, as an image file in memory. E_NOTIMPL if it has none. */
 	HRESULT	ReadThumbnail(const std::wstring &strPath,std::vector<BYTE> *pData);
 
+	/* Changes to the phone. None of them touches a storage itself. Names that exist already are refused. */
+	HRESULT	CreateFolder(const std::wstring &strParent,const std::wstring &strName);
+	HRESULT	Rename(const std::wstring &strPath,const std::wstring &strNewName);
+
+	/* Deletes a file, or a folder that has been emptied, for good. */
+	HRESULT	DeleteItem(const std::wstring &strPath);
+
 	/* Runs a task on the thread that talks to the device. */
 	HRESULT	Run(const std::function<HRESULT()> &Task) { return m_Worker.Run(Task); }
 
@@ -94,6 +103,12 @@ private:
 	HRESULT	BeginListing(const std::wstring &strFolder,const std::wstring &strObjectId,Listing_t *pListing);
 	HRESULT	ReadBatch(Listing_t *pListing,NStorage::ICancel *pCancel,std::vector<Object_t> *pObjects);
 	void	Forget(const std::wstring &strPath);
+
+	/* As FindOnWorker(), but also makes sure that no part of the path has been moved elsewhere since it was seen. */
+	HRESULT	FindForChange(const std::wstring &strPath,Object_t *pObject);
+
+	/* Looks in a folder as it is now. S_FALSE if there is nothing of that name in it. */
+	HRESULT	FindChild(const std::wstring &strFolder,const Object_t &Folder,const std::wstring &strName);
 
 	std::wstring							m_strPnpId;
 	std::wstring							m_strSerialId;
