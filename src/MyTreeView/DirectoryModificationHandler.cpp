@@ -449,7 +449,10 @@ void CMyTreeView::SynchronizeItemByPidl(LPITEMIDLIST pidl)
 	if (SUCCEEDED(SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidlDrives)))
 	{
 		if (ILIsEqual(pidlDrives,pidl))
+		{
 			SynchronizeDesktopDevices(TreeView_GetRoot(m_hTreeView));
+			RefreshDevices();
+		}
 		CoTaskMemFree(pidlDrives);
 	}
 }
@@ -495,7 +498,7 @@ void CMyTreeView::SynchronizeItemByPidlInternal(LPITEMIDLIST pidl)
 			{
 				LPCITEMIDLIST pidlItem=m_pItemInfo[(int)tvItem.lParam].pidl;
 				TCHAR szPath[MAX_PATH];
-				if (!SHGetPathFromIDList(pidlItem,szPath))
+				if (pidlItem && !SHGetPathFromIDList(pidlItem,szPath))
 				{
 					bool bPresent=false;
 					for (auto itr=pidlCurrentList.begin(); itr!=pidlCurrentList.end() && !bPresent; itr++)
@@ -1009,8 +1012,15 @@ int CMyTreeView::SortRootChildren(LPARAM lParam1,LPARAM lParam2)
 	ItemInfo_t *pItemInfo1=&m_pItemInfo[lParam1];
 	ItemInfo_t *pItemInfo2=&m_pItemInfo[lParam2];
 	TCHAR	szItem1[MAX_PATH], szItem2[MAX_PATH];
-	GetDisplayName(pItemInfo1->pidl,szItem1,SHGDN_FORPARSING);
-	GetDisplayName(pItemInfo2->pidl,szItem2,SHGDN_FORPARSING);
+	/* A phone of a device driver is sorted after the virtual folders, as the shell's entry for it is. */
+	if (pItemInfo1->pidl)
+		GetDisplayName(pItemInfo1->pidl,szItem1,SHGDN_FORPARSING);
+	else
+		StringCchPrintf(szItem1,SIZEOF_ARRAY(szItem1),_T("::{~%s"),m_DevicePaths[(int)lParam1].c_str());
+	if (pItemInfo2->pidl)
+		GetDisplayName(pItemInfo2->pidl,szItem2,SHGDN_FORPARSING);
+	else
+		StringCchPrintf(szItem2,SIZEOF_ARRAY(szItem2),_T("::{~%s"),m_DevicePaths[(int)lParam2].c_str());
   bool bIsRoot1=(PathIsRoot(szItem1)==TRUE);
   bool bIsRoot2=(PathIsRoot(szItem2)==TRUE);
 	if (bIsRoot1 && !bIsRoot2)

@@ -143,7 +143,8 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="DirectoryModificationHandler.cpp" />
+				<ClCompile Include="DeviceHandler.cpp" />
+				<ClCompile Include="DirectoryModificationHandler.cpp" />
     <ClCompile Include="EnumerationHandler.cpp" />
     <ClCompile Include="iDropSource.cpp" />
     <ClCompile Include="iDropTarget.cpp" />

@@ -31,6 +31,7 @@ CMyTreeView::CMyTreeView(HWND hTreeView,HWND hParent,CDirectoryMonitor *pDirMon,
 	m_hTreeView=hTreeView;
 	m_hParent=hParent;
 	m_hLocateScope=NULL;
+	m_pDeviceProvider=NULL;
 	
 	SetWindowSubclass(m_hTreeView,TreeViewProcStub,0,(DWORD_PTR)this);
 
@@ -588,6 +589,15 @@ HTREEITEM CMyTreeView::LocateItem(LPITEMIDLIST pidlDirectory,BOOL bOnlyLocateVis
 			continue;
 		}
 		ItemInfo_t *pItemInfo=&m_pItemInfo[(int)Item.lParam];
+		if (!pItemInfo->pidl)
+		{
+			/* A node of a device driver. */
+			hItem=TreeView_GetNextSibling(m_hTreeView,hItem);
+			Item.mask=TVIF_PARAM|TVIF_HANDLE;
+			Item.hItem=hItem;
+			TreeView_GetItem(m_hTreeView,&Item);
+			continue;
+		}
 		if (CompareIdls((LPCITEMIDLIST)pItemInfo->pidl,pidlDirectory))
 		{
 			bFound=true;
@@ -628,6 +638,13 @@ HTREEITEM CMyTreeView::LocateItemInSubtree(HTREEITEM hSubtreeRoot,LPITEMIDLIST p
 		if (!TreeView_GetItem(m_hTreeView,&Item))
 			return NULL;
 		LPCITEMIDLIST pidlItem=m_pItemInfo[(int)Item.lParam].pidl;
+		if (!pidlItem)
+		{
+			if (hItem==hSubtreeRoot)
+				return NULL;
+			hItem=TreeView_GetNextSibling(m_hTreeView,hItem);
+			continue;
+		}
 		if (CompareIdls(pidlItem,pidlDirectory))
 			return hItem;
 		if (ILIsParent(pidlItem,pidlDirectory,FALSE))
@@ -675,8 +692,9 @@ HTREEITEM CMyTreeView::LocateItemByPath(TCHAR *szItemPath)
 	Item.hItem=hItem;
 	TreeView_GetItem(m_hTreeView,&Item);
 	pItemInfo=&m_pItemInfo[(int)Item.lParam];
-	TCHAR szItemName[MAX_PATH];
-	GetDisplayName(pItemInfo->pidl,szItemName,SHGDN_FORPARSING);
+	TCHAR szItemName[MAX_PATH]=_T("");
+	if (pItemInfo->pidl)
+		GetDisplayName(pItemInfo->pidl,szItemName,SHGDN_FORPARSING);
 	while (StrCmpI(ItemText,szItemName)!=0)
 	{
 		hItem=TreeView_GetNextSibling(m_hTreeView,hItem);
@@ -686,7 +704,9 @@ HTREEITEM CMyTreeView::LocateItemByPath(TCHAR *szItemPath)
 		Item.hItem=hItem;
 		TreeView_GetItem(m_hTreeView,&Item);
 		pItemInfo=&m_pItemInfo[(int)Item.lParam];
-		GetDisplayName(pItemInfo->pidl,szItemName,SHGDN_FORPARSING);
+		szItemName[0]='\0';
+		if (pItemInfo->pidl)
+			GetDisplayName(pItemInfo->pidl,szItemName,SHGDN_FORPARSING);
 	}
 	Item.mask=TVIF_TEXT;
 	ptr=cstrtok_s(NULL,_T("\\"),&next_token);
@@ -788,6 +808,7 @@ void CMyTreeView::EraseItems(HTREEITEM hParent)
 
 		/* Free up this items id. */
 		m_uItemMap[(int)Item.lParam]=0;
+		m_DevicePaths.erase((int)Item.lParam);
 
 		LeaveCriticalSection(&m_csSubFolders);
 
@@ -1067,7 +1088,7 @@ void CMyTreeView::RefreshAllIconsInternal(HTREEITEM hFirstSibling)
 	HTREEITEM	hChild;
 	TVITEM		tvItem;
 	ItemInfo_t	*pItemInfo=NULL;
-	SHFILEINFO	shfi;
+	SHFILEINFO	shfi={};
 
 	hNextSibling=TreeView_GetNextSibling(m_hTreeView,hFirstSibling);
 
@@ -1077,9 +1098,10 @@ void CMyTreeView::RefreshAllIconsInternal(HTREEITEM hFirstSibling)
 
 	pItemInfo=&m_pItemInfo[(int)tvItem.lParam];
 
-	SHGetFileInfo((LPCTSTR)pItemInfo->pidl,0,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_SYSICONINDEX);
+	if (pItemInfo->pidl)
+		SHGetFileInfo((LPCTSTR)pItemInfo->pidl,0,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_SYSICONINDEX);
 
-	tvItem.mask=TVIF_HANDLE|TVIF_IMAGE|TVIF_SELECTEDIMAGE;
+	tvItem.mask=pItemInfo->pidl ? TVIF_HANDLE|TVIF_IMAGE|TVIF_SELECTEDIMAGE : TVIF_HANDLE;
 	tvItem.hItem=hFirstSibling;
 	tvItem.iImage=shfi.iIcon;
 	tvItem.iSelectedImage=shfi.iIcon;
@@ -1098,9 +1120,10 @@ void CMyTreeView::RefreshAllIconsInternal(HTREEITEM hFirstSibling)
 
 		pItemInfo=&m_pItemInfo[(int)tvItem.lParam];
 
-		SHGetFileInfo((LPCTSTR)pItemInfo->pidl,0,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_SYSICONINDEX);
+		if (pItemInfo->pidl)
+			SHGetFileInfo((LPCTSTR)pItemInfo->pidl,0,&shfi,sizeof(shfi),SHGFI_PIDL|SHGFI_SYSICONINDEX);
 
-		tvItem.mask=TVIF_HANDLE|TVIF_IMAGE|TVIF_SELECTEDIMAGE;
+		tvItem.mask=pItemInfo->pidl ? TVIF_HANDLE|TVIF_IMAGE|TVIF_SELECTEDIMAGE : TVIF_HANDLE;
 		tvItem.hItem=hNextSibling;
 		tvItem.iImage=shfi.iIcon;
 		tvItem.iSelectedImage=shfi.iIcon;
@@ -1133,8 +1156,9 @@ HRESULT CMyTreeView::OnBeginDrag(int iItemId,DragTypes_t DragType)
 	{
 		pItemInfo=&m_pItemInfo[iItemId];
 
-		hr=SHBindToParent(pItemInfo->pidl,IID_IShellFolder,
-			(LPVOID *)&pShellFolder,(LPCITEMIDLIST *)&ridl);
+		/* The folders of a device driver cannot be dragged. */
+		hr=pItemInfo->pidl ? SHBindToParent(pItemInfo->pidl,IID_IShellFolder,
+			(LPVOID *)&pShellFolder,(LPCITEMIDLIST *)&ridl) : E_FAIL;
 
 		if (SUCCEEDED(hr))
 		{

@@ -8,6 +8,7 @@
 #include <vector>
 #include "../Helper/DirectoryMonitor.h"
 #include "../Helper/DropHandler.h"
+#include "../Storage/Storage.h"
 
 #define WM_USER_TREEVIEW_GAINEDFOCUS	WM_APP+72
 #define WM_USER_TREEVIEW_DROPPED		WM_APP+73
@@ -18,7 +19,7 @@
 
 struct TVEnumItem_t
 {
-	LPITEMIDLIST	pidlRelative;
+	LPITEMIDLIST	pidlRelative;	// NULL for a folder of a device driver
 	std::wstring	strName;
 };
 
@@ -38,6 +39,12 @@ struct TVEnumState_t
 	std::vector<TVEnumItem_t>	items;
 	std::vector<LPITEMIDLIST>	removedPidls;
 	std::vector<std::wstring>	removedPaths;
+
+	/* Set when the folder is listed by a device driver, in place of pidlFolder. The DLL is held on to for as long as the
+	provider is. */
+	NStorage::IStorageProvider	*pProvider;
+	HMODULE						hModule;
+	std::wstring				strDevicePath;
 };
 
 class CMyTreeView : public IDropTarget, public IDropSource
@@ -79,6 +86,12 @@ public:
 	void					RenameItemByPidl(LPITEMIDLIST pidlOld,LPITEMIDLIST pidlNew);
 	void					RefreshItemByPidl(LPITEMIDLIST pidl);
 	void					SynchronizeItemByPidl(LPITEMIDLIST pidl);
+
+	/* The phones of a device driver. Their nodes have no pidl, so BuildPath() returns NULL for them. */
+	void					SetDeviceProvider(NStorage::IStorageProvider *pProvider);
+	void					RefreshDevices();
+	bool					GetDevicePath(HTREEITEM hItem,std::wstring &strPath) const;
+	HTREEITEM			LocateDeviceFolder(const std::wstring &strPath);
 
 	/* A device is shown under This PC and under the Desktop node. These make the tree follow the one that the user is working in. */
 	bool					IsSelectionInDeviceAlias();
@@ -165,7 +178,15 @@ private:
 	void			RefreshItemByPidlInternal(LPITEMIDLIST pidl);
 	void			SynchronizeItemByPidlInternal(LPITEMIDLIST pidl);
 
+	/* Devices. */
+	HTREEITEM	LocateDrivesItem();
+	HTREEITEM	FindDeviceChild(HTREEITEM hParent,const std::wstring &strPath) const;
+	HTREEITEM	InsertDeviceNode(HTREEITEM hParent,const std::wstring &strPath,const std::wstring &strName,int iIcon);
+	void			SynchronizeDeviceNodes(HTREEITEM hParent,const std::vector<std::wstring> &Devices);
+
 	/* Listing of folders on a worker thread. */
+	void			StartListing(HTREEITEM hParent,const std::shared_ptr<TVEnumState_t> &pState,bool bListHere);
+	void			InsertDeviceListing(HTREEITEM hParent,TVEnumState_t &State);
 	void			InsertListing(HTREEITEM hParent,TVEnumState_t &State);
 	bool			InsertFolderNode(HTREEITEM hParent,LPITEMIDLIST pidlComplete,LPCITEMIDLIST pidlRelative,const TCHAR *szName);
 	void			StartSubFoldersThread(HTREEITEM hParent,LPITEMIDLIST pidlDirectory);
@@ -243,7 +264,9 @@ private:
 	LPITEMIDLIST m_oldPidl;
 	std::map<HTREEITEM,std::shared_ptr<TVEnumState_t>> m_PendingListings;
 	HTREEITEM m_hLocateScope;	// When not NULL, LocateExistingItem() only looks inside this node (an alias of a device)
-	std::list<DriveEvent_t>	m_pDriveList;		
+	std::list<DriveEvent_t>	m_pDriveList;
+	NStorage::IStorageProvider	*m_pDeviceProvider;	// NULL if no driver is in use
+	std::map<int,std::wstring>	m_DevicePaths;	// The nodes of the driver, by item id
 };
 
 

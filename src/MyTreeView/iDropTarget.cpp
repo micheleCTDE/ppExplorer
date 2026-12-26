@@ -105,7 +105,9 @@ DWORD CMyTreeView::GetCurrentDragEffect(DWORD grfKeyState,DWORD dwCurrentEffect,
 	DWORD dwEffect;
 	BOOL bOnSameDrive;
 	TVHITTESTINFO tvht=GetHitItem();
-	if (tvht.hItem)
+	std::wstring strDevicePath;
+	/* Nothing can be dropped on a folder of a device driver. */
+	if (tvht.hItem && !GetDevicePath(tvht.hItem,strDevicePath))
 	{
 		bOnSameDrive=CheckItemLocations(m_pDataObject, tvht.hItem, 0);
 		dwEffect=DetermineCurrentDragEffect(grfKeyState, dwCurrentEffect, m_bDataAccept, bOnSameDrive);
@@ -263,7 +265,10 @@ HRESULT _stdcall CMyTreeView::Drop(IDataObject *pDataObject,DWORD grfKeyState,PO
 	KillTimer(m_hTreeView,DRAGEXPAND_TIMER_ID);
 
 	TVHITTESTINFO tvht=GetHitItem();
-	if (tvht.hItem && m_bDataAccept)
+	std::wstring strDevicePath;
+	if (GetDevicePath(tvht.hItem,strDevicePath))
+		*pdwEffect=DROPEFFECT_NONE;
+	else if (tvht.hItem && m_bDataAccept)
 	{
 		LPITEMIDLIST pidlDirectory=BuildPath(tvht.hItem);
 

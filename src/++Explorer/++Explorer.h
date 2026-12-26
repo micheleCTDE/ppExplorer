@@ -327,6 +327,7 @@ private:
 	/* Holder window private message handlers. */
 	LRESULT CALLBACK	TreeViewHolderWindowNotifyHandler(LPARAM lParam);
 	void					OnTreeViewHolderWindowTimer();
+	std::shared_ptr<HistoryEntry_t>	GetTreeDevicePlace(HTREEITEM hItem) const;
 
 	/* Tabs. */
 	void					SelectTab(const int iTabNum, const bool bUpdateState);

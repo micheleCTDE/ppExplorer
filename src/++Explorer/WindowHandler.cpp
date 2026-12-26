@@ -38,6 +38,7 @@ void Explorerplusplus::CreateFolderControls(void)
 	SetWindowTheme(m_hTreeView,_T("Explorer"),NULL);
 	SetWindowLongPtr(m_hTreeView,GWL_EXSTYLE,WS_EX_CLIENTEDGE);
 	m_pMyTreeView=new CMyTreeView(m_hTreeView,m_hHolder,m_pDirMon,m_hTreeViewIconThread);
+	m_pMyTreeView->SetDeviceProvider(m_PhoneDriver.GetProvider());
 	/* Now, subclass the treeview again. This is needed for messages such as WM_MOUSEWHEEL, which need to be intercepted before they
 	reach the window procedure provided by CMyTreeView. */
 	SetWindowSubclass(m_hTreeView,TreeViewSubclassStub,1,(DWORD_PTR)this);

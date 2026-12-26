@@ -145,10 +145,39 @@ void Explorerplusplus::OnPortableDeviceChanged(void)
 	CoTaskMemFree(pidlDrives);
 }
 
-/* A change reported by the Android driver. No view shows its items yet, so there is nothing to update. */
+/* A change reported by the Android driver: a phone has been plugged in or pulled out. */
 void Explorerplusplus::OnStorageChange(LPARAM lParam)
 {
-	delete reinterpret_cast<StorageChange_t *>(lParam);
+	std::unique_ptr<StorageChange_t> pChange(reinterpret_cast<StorageChange_t *>(lParam));
+	LPITEMIDLIST pidlDrives=NULL;
+
+	/* Tabs that show the phone which is gone go to This PC. */
+	if (pChange->Type==NStorage::CHANGE_DELETED && SUCCEEDED(SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidlDrives)))
+	{
+		int nTabs=TabCtrl_GetItemCount(m_hTabCtrl);
+		for (int i=0; i<nTabs; i++)
+		{
+			TCITEM tcItem;
+			tcItem.mask=TCIF_PARAM;
+			TabCtrl_GetItem(m_hTabCtrl,i,&tcItem);
+			int iTabId=(int)tcItem.lParam;
+
+			if (!m_pShellBrowser[iTabId]->IsLocationFolder())
+				continue;
+
+			std::wstring strPath=m_pShellBrowser[iTabId]->QueryCurrentPlace()->Location.strPath;
+
+			if (strPath.substr(0,strPath.find(L'\\'))!=pChange->strPath)
+				continue;
+
+			if (SUCCEEDED(m_pShellBrowser[iTabId]->BrowseFolder(pidlDrives,SBSP_SAMEBROWSER|SBSP_ABSOLUTE)))
+				OnDirChanged(iTabId);
+		}
+
+		CoTaskMemFree(pidlDrives);
+	}
+
+	m_pMyTreeView->RefreshDevices();
 }
 
 HRESULT Explorerplusplus::OnDeviceChange(WPARAM wParam,LPARAM lParam)
@@ -266,7 +295,7 @@ HRESULT Explorerplusplus::TestTreeViewSelectionAttributes(SFGAOF *pItemAttribute
 
 	hItem=TreeView_GetSelection(m_hTreeView);
 
-	if (hItem)
+	if (hItem && !GetTreeDevicePlace(hItem))
 	{
 		pidl=m_pMyTreeView->BuildPath(hItem);
 
@@ -320,7 +349,7 @@ bool Explorerplusplus::CanCutOrCopySelection(void)
 	else if (hFocus==m_hTreeView)
 	{
 		HTREEITEM hItem=TreeView_GetSelection(m_hTreeView);
-		if (hItem)
+		if (hItem && !GetTreeDevicePlace(hItem))
 		{
 			LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(hItem);
 			SFGAOF Attributes=SFGAO_CANCOPY;
@@ -354,7 +383,7 @@ bool Explorerplusplus::CanPaste(void)
 	else if (hFocus==m_hTreeView)
 	{
 		HTREEITEM hItem=TreeView_GetSelection(m_hTreeView);
-		if (hItem)
+		if (hItem && !GetTreeDevicePlace(hItem))
 		{
 			LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(hItem);
 			SFGAOF Attributes=SFGAO_FILESYSTEM;

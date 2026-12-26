@@ -19,7 +19,9 @@ TVEnumState_t::TVEnumState_t() :
 	lDone(0),
 	bEnumerated(false),
 	hTreeView(NULL),
-	pidlFolder(NULL)
+	pidlFolder(NULL),
+	pProvider(NULL),
+	hModule(NULL)
 {
 	hDoneEvent=CreateEvent(NULL,TRUE,FALSE,NULL);
 }
@@ -32,6 +34,12 @@ TVEnumState_t::~TVEnumState_t()
 		CoTaskMemFree(pidl);
 	CoTaskMemFree(pidlFolder);
 	CloseHandle(hDoneEvent);
+
+	if (pProvider)
+		pProvider->Release();
+
+	if (hModule)
+		FreeLibrary(hModule);
 }
 
 /* Returns the name shown for a folder, or false if the folder is not shown on the tree. */
@@ -102,9 +110,47 @@ static void EnumerateShellFolders(TVEnumState_t &State,IShellFolder *pShellFolde
 	}
 }
 
+/* Collects the folders that a device driver lists. */
+class CDeviceFolderSink : public NStorage::IItemSink, public NStorage::ICancel
+{
+public:
+
+	explicit CDeviceFolderSink(TVEnumState_t &State) :
+		m_State(State)
+	{
+	}
+
+	void OnItem(const NStorage::ItemInfo_t &Info) override
+	{
+		if (Info.dwFlags & NStorage::ITEM_FOLDER)
+		{
+			TVEnumItem_t Item;
+			Item.pidlRelative=NULL;
+			Item.strName=Info.pszName;
+			m_State.items.push_back(Item);
+		}
+	}
+
+	bool IsCancelled() override
+	{
+		return m_State.lCancelled!=0;
+	}
+
+private:
+
+	TVEnumState_t &m_State;
+};
+
 /* Reads the folders in a folder. It can be called from any thread, since it only uses shell objects of its own. */
 static void EnumerateFolders(TVEnumState_t &State)
 {
+	if (State.pProvider)
+	{
+		CDeviceFolderSink Sink(State);
+		State.bEnumerated=SUCCEEDED(State.pProvider->Enumerate(State.strDevicePath.c_str(),&Sink,&Sink));
+		return;
+	}
+
 	IShellFolder *pDesktopFolder;
 	if (FAILED(SHGetDesktopFolder(&pDesktopFolder)))
 		return;
@@ -152,8 +198,23 @@ void CMyTreeView::AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory)
 		return;
 
 	std::shared_ptr<TVEnumState_t> pState=std::make_shared<TVEnumState_t>();
-	pState->pidlFolder=ILClone(pidlDirectory);
 	pState->hTreeView=m_hTreeView;
+
+	/* A node of a device driver has no pidl, and is listed by the driver. */
+	if (!pidlDirectory)
+	{
+		if (GetDevicePath(hParent,pState->strDevicePath))
+		{
+			pState->pProvider=m_pDeviceProvider;
+			pState->pProvider->AddRef();
+			GetModuleHandleEx(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS,*reinterpret_cast<LPCTSTR *>(m_pDeviceProvider),&pState->hModule);
+			StartListing(hParent,pState,false);
+		}
+
+		return;
+	}
+
+	pState->pidlFolder=ILClone(pidlDirectory);
 
 	/* The Desktop and This PC are always listed here, since other code relies on the drives being in the tree. */
 	bool bListHere=IsDesktop(pidlDirectory);
@@ -164,6 +225,11 @@ void CMyTreeView::AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory)
 		CoTaskMemFree(pidlDrives);
 	}
 
+	StartListing(hParent,pState,bListHere);
+}
+
+void CMyTreeView::StartListing(HTREEITEM hParent,const std::shared_ptr<TVEnumState_t> &pState,bool bListHere)
+{
 	if (!bListHere)
 	{
 		std::shared_ptr<TVEnumState_t> *ppState=new std::shared_ptr<TVEnumState_t>(pState);
@@ -192,9 +258,44 @@ void CMyTreeView::AddDirectory(HTREEITEM hParent,LPITEMIDLIST pidlDirectory)
 	InsertListing(hParent,*pState);
 }
 
+void CMyTreeView::InsertDeviceListing(HTREEITEM hParent,TVEnumState_t &State)
+{
+	if (!State.bEnumerated)
+		return;
+
+	SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
+
+	for (auto &Item : State.items)
+	{
+		std::wstring strPath=State.strDevicePath+L"\\"+Item.strName;
+
+		if (!FindDeviceChild(hParent,strPath))
+			InsertDeviceNode(hParent,strPath,Item.strName,m_iFolderIcon);
+	}
+
+	if (TreeView_GetChild(m_hTreeView,hParent))
+		SortChildren(hParent);
+	else
+	{
+		TVITEM tvParent;
+		tvParent.mask=TVIF_HANDLE|TVIF_CHILDREN;
+		tvParent.hItem=hParent;
+		tvParent.cChildren=0;
+		TreeView_SetItem(m_hTreeView,&tvParent);
+	}
+
+	SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)TRUE,(LPARAM)NULL);
+}
+
 /* Inserts the folders that have been read under a node. Nodes that are there already are left as they are. */
 void CMyTreeView::InsertListing(HTREEITEM hParent,TVEnumState_t &State)
 {
+	if (State.pProvider)
+	{
+		InsertDeviceListing(hParent,State);
+		return;
+	}
+
 	SendMessage(m_hTreeView,WM_SETREDRAW,(WPARAM)FALSE,(LPARAM)NULL);
 
 	/* Folders that were inserted, or added by a change notification, while the listing was running.
@@ -205,7 +306,7 @@ void CMyTreeView::InsertListing(HTREEITEM hParent,TVEnumState_t &State)
 		TVITEMEX tvItem;
 		tvItem.mask=TVIF_PARAM|TVIF_HANDLE;
 		tvItem.hItem=hChild;
-		if (TreeView_GetItem(m_hTreeView,&tvItem))
+		if (TreeView_GetItem(m_hTreeView,&tvItem) && m_pItemInfo[(int)tvItem.lParam].pidl)
 			ExistingCopies.push_back(ILClone(m_pItemInfo[(int)tvItem.lParam].pidl));
 	}
 
@@ -228,6 +329,15 @@ void CMyTreeView::InsertListing(HTREEITEM hParent,TVEnumState_t &State)
 		/* The devices that This PC lists (for example a phone) are shown directly under the Desktop node as well */
 		if (IsDesktop(State.pidlFolder))
 			SynchronizeDesktopDevices(hParent);
+
+		/* The shell's entries for the phones of the driver are replaced, where this listing adds them. */
+		LPITEMIDLIST pidlDrives=NULL;
+		if (SUCCEEDED(SHGetFolderLocation(NULL,CSIDL_DRIVES,NULL,0,&pidlDrives)))
+		{
+			if (IsDesktop(State.pidlFolder) || CompareIdls(pidlDrives,State.pidlFolder))
+				RefreshDevices();
+			CoTaskMemFree(pidlDrives);
+		}
 
 		if (TreeView_GetChild(m_hTreeView,hParent))
 			SortChildren(hParent);
@@ -332,7 +442,7 @@ void CMyTreeView::EnsurePendingChild(HTREEITEM hParent,LPITEMIDLIST pidlTarget)
 		if (TreeView_GetItem(m_hTreeView,&tvItem))
 		{
 			LPCITEMIDLIST pidlChild=m_pItemInfo[(int)tvItem.lParam].pidl;
-			if (CompareIdls(pidlChild,pidlTarget) || ILIsParent(pidlChild,pidlTarget,FALSE))
+			if (pidlChild && (CompareIdls(pidlChild,pidlTarget) || ILIsParent(pidlChild,pidlTarget,FALSE)))
 				return;
 		}
 	}
@@ -369,7 +479,7 @@ void CMyTreeView::NoteRemovedItem(LPITEMIDLIST pidl)
 {
 	for (auto &Listing : m_PendingListings)
 	{
-		if (ILIsParent(Listing.second->pidlFolder,pidl,TRUE))
+		if (Listing.second->pidlFolder && ILIsParent(Listing.second->pidlFolder,pidl,TRUE))
 			Listing.second->removedPidls.push_back(ILClone(pidl));
 	}
 }

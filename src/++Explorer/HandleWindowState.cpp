@@ -57,11 +57,13 @@ void Explorerplusplus::SetProgramMenuItemStates(HMENU hProgramMenu)
 	}
 }
 
-/* True while commands would act on a folder of a device driver, or on the items in it. The treeview has its own selection,
-which is not affected. */
+/* True while commands would act on a folder of a device driver, or on the items in it. The treeview has its own selection. */
 bool Explorerplusplus::IsCommandTargetInDevice() const
 {
-	return m_pActiveShellBrowser && m_pActiveShellBrowser->IsLocationFolder() && GetFocus()!=m_hTreeView;
+	if (GetFocus()==m_hTreeView)
+		return GetTreeDevicePlace(TreeView_GetSelection(m_hTreeView))!=nullptr;
+
+	return m_pActiveShellBrowser && m_pActiveShellBrowser->IsLocationFolder();
 }
 
 /* The commands that work on a PIDL or a file system path, neither of which a folder of a device driver has. */

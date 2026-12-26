@@ -14,6 +14,29 @@ LRESULT CALLBACK TreeViewEditProcStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM l
 // Used to keep track of which item was selected in the treeview control
 HTREEITEM	g_NewSelectionItem;
 
+/* The folder of a device driver that a node of the tree shows. NULL for any other node. */
+std::shared_ptr<HistoryEntry_t> Explorerplusplus::GetTreeDevicePlace(HTREEITEM hItem) const
+{
+	std::wstring strPath;
+
+	if (!m_pMyTreeView->GetDevicePath(hItem,strPath))
+		return nullptr;
+
+	TCHAR szName[MAX_PATH];
+	TVITEM tvItem;
+	tvItem.mask=TVIF_TEXT|TVIF_HANDLE;
+	tvItem.hItem=hItem;
+	tvItem.pszText=szName;
+	tvItem.cchTextMax=SIZEOF_ARRAY(szName);
+
+	if (!TreeView_GetItem(m_hTreeView,&tvItem))
+		return nullptr;
+
+	NStorage::Location_t Location={m_PhoneDriver.GetProvider()->GetId(),strPath};
+
+	return std::make_shared<HistoryEntry_t>(Location,tvItem.pszText);
+}
+
 LRESULT CALLBACK TreeViewSubclassStub(HWND hwnd,UINT uMsg,WPARAM wParam,LPARAM lParam,UINT_PTR uIdSubclass,DWORD_PTR dwRefData)
 {
 	Explorerplusplus *pContainer=(Explorerplusplus *)dwRefData;
@@ -33,6 +56,18 @@ LRESULT CALLBACK Explorerplusplus::TreeViewSubclass(HWND hwnd,UINT uMsg,WPARAM w
 			TVHITTESTINFO tvht=m_pMyTreeView->GetHitItem();
 			if (tvht.hItem)
 			{
+				auto pPlace=GetTreeDevicePlace(tvht.hItem);
+				if (pPlace)
+				{
+					if (CtrlIsPressed())
+					{
+						BrowsePlace(*pPlace,SBSP_ABSOLUTE);
+						m_pMyTreeView->ToggleNode(tvht.hItem);
+					}
+					else
+						BrowsePlace(*pPlace,SBSP_ABSOLUTE,true,false);
+					break;
+				}
 				LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(tvht.hItem);
 				if (CtrlIsPressed())
 				{
@@ -88,7 +123,9 @@ void Explorerplusplus::OnTreeViewFileDelete(void)
 	HRESULT			hr;
 
 	hItem=TreeView_GetSelection(m_hTreeView);
-	hParentItem=TreeView_GetParent(m_hTreeView,hItem); 
+	if (GetTreeDevicePlace(hItem))
+		return;
+	hParentItem=TreeView_GetParent(m_hTreeView,hItem);
 
 	// Select the parent item to release the lock and allow deletion
 	TreeView_Select(m_hTreeView,hParentItem,TVGN_CARET);
@@ -114,7 +151,7 @@ void Explorerplusplus::OnTreeViewFileDelete(void)
 void Explorerplusplus::OnTreeViewClick()
 {
 	TVHITTESTINFO tvht=m_pMyTreeView->GetHitItem();
-	if (tvht.hItem && AltIsPressed())
+	if (tvht.hItem && AltIsPressed() && !GetTreeDevicePlace(tvht.hItem))
 	{
 		// Alt key pressed
 		LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(tvht.hItem);
@@ -135,6 +172,10 @@ void Explorerplusplus::OnTreeViewRightClick(WPARAM wParam,LPARAM lParam)
 
 	hItem=(HTREEITEM)wParam;
 	ppt=(POINT *)lParam;
+
+	/* A folder of a device driver has no context menu. */
+	if (GetTreeDevicePlace(hItem))
+		return;
 
 	m_bTreeViewRightClick=TRUE;
 
@@ -178,6 +219,8 @@ void Explorerplusplus::OnTreeViewRightClick(WPARAM wParam,LPARAM lParam)
 void Explorerplusplus::OnTreeViewShowFileProperties(void)
 {
 	HTREEITEM hItem=TreeView_GetSelection(m_hTreeView);
+	if (GetTreeDevicePlace(hItem))
+		return;
 	LPITEMIDLIST pidlDirectory=m_pMyTreeView->BuildPath(hItem);
 	ShowMultipleFileProperties(pidlDirectory,NULL,0);
 	CoTaskMemFree(pidlDirectory);
@@ -212,7 +255,11 @@ BOOL Explorerplusplus::OnTreeViewItemExpanding(LPARAM lParam)
 			if (hItem==tvItem->hItem)
 			{
 				LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(tvItem->hItem);
-				BrowseFolder(pidl,SBSP_SAMEBROWSER);
+				auto pPlace=GetTreeDevicePlace(tvItem->hItem);
+				if (pPlace)
+					BrowsePlace(*pPlace,SBSP_SAMEBROWSER);
+				else
+					BrowseFolder(pidl,SBSP_SAMEBROWSER);
 				CoTaskMemFree(pidl);
 			}
 		}
@@ -225,7 +272,7 @@ BOOL Explorerplusplus::OnTreeViewItemExpanding(LPARAM lParam)
 void Explorerplusplus::OnTreeViewCopyItemPath(void)
 {
 	HTREEITEM hItem=TreeView_GetSelection(m_hTreeView);
-	if (hItem)
+	if (hItem && !GetTreeDevicePlace(hItem))
 	{
 		LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(hItem);
 		TCHAR szFullFileName[MAX_PATH];
@@ -246,7 +293,7 @@ void Explorerplusplus::OnTreeViewCopyUniversalPaths(void)
 
 	hItem=TreeView_GetSelection(m_hTreeView);
 
-	if (hItem)
+	if (hItem && !GetTreeDevicePlace(hItem))
 	{
 		pidl=m_pMyTreeView->BuildPath(hItem);
 
@@ -267,7 +314,7 @@ void Explorerplusplus::OnTreeViewCopyUniversalPaths(void)
 void Explorerplusplus::OnTreeViewCopy(bool bCopy)
 {
 	HTREEITEM hItem=TreeView_GetSelection(m_hTreeView);
-	if (hItem)
+	if (hItem && !GetTreeDevicePlace(hItem))
 	{
 		LPITEMIDLIST pidl=m_pMyTreeView->BuildPath(hItem);
 		std::wstring strFileSystemPath;
@@ -355,10 +402,21 @@ void Explorerplusplus::OnTreeViewCopy(bool bCopy)
 
 void Explorerplusplus::OnTreeViewHolderWindowTimer(void)
 {
+	auto pPlace=GetTreeDevicePlace(g_NewSelectionItem);
 	LPITEMIDLIST pidlDirectory=m_pMyTreeView->BuildPath(g_NewSelectionItem);
 	LPITEMIDLIST pidlCurrentDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
-	if (!m_bSelectingTreeViewDirectory && !m_bTreeViewRightClick && !CompareIdls(pidlDirectory,pidlCurrentDirectory))
-		BrowseFolder(pidlDirectory,SBSP_SAMEBROWSER);
+	if (!m_bSelectingTreeViewDirectory && !m_bTreeViewRightClick)
+	{
+		if (pPlace)
+		{
+			if (!m_pActiveShellBrowser->IsLocationFolder() ||
+				lstrcmpi(m_pActiveShellBrowser->QueryCurrentPlace()->Location.strPath.c_str(),pPlace->Location.strPath.c_str())!=0)
+				BrowsePlace(*pPlace,SBSP_SAMEBROWSER|SBSP_ABSOLUTE);
+		}
+		else if (pidlDirectory && !CompareIdls(pidlDirectory,pidlCurrentDirectory))
+			BrowseFolder(pidlDirectory,SBSP_SAMEBROWSER);
+	}
+	CoTaskMemFree(pidlCurrentDirectory);
 	CoTaskMemFree(pidlDirectory);
 	KillTimer(m_hHolder,0);
 }
@@ -574,6 +632,9 @@ LRESULT CALLBACK Explorerplusplus::TreeViewHolderWindowNotifyHandler(LPARAM lPar
 		break;
 
 	case TVN_BEGINLABELEDIT:
+		/* Returning TRUE stops the edit. */
+		if (GetTreeDevicePlace(((NMTVDISPINFO *)lParam)->item.hItem))
+			return TRUE;
 		OnTreeViewBeginLabelEdit(lParam);
 		break;
 
@@ -611,7 +672,7 @@ LRESULT CALLBACK Explorerplusplus::TreeViewHolderWindowNotifyHandler(LPARAM lPar
 void Explorerplusplus::OnTreeViewSetFileAttributes(void)
 {
 	HTREEITEM hItem=TreeView_GetSelection(m_hTreeView);
-	if (!hItem)
+	if (!hItem || GetTreeDevicePlace(hItem))
 		return;
 
 	std::list<SetFileAttributesInfo_t> sfaiList;
@@ -633,7 +694,7 @@ void Explorerplusplus::OnTreeViewSetFileAttributes(void)
 void Explorerplusplus::OnTreeViewPaste(void)
 {
 	HTREEITEM hItem=TreeView_GetSelection(m_hTreeView);
-	if (hItem)
+	if (hItem && !GetTreeDevicePlace(hItem))
 	{
 		IDataObject *pClipboardObject;
 		if (OleGetClipboard(&pClipboardObject)==S_OK)
@@ -798,9 +859,18 @@ LRESULT CALLBACK Explorerplusplus::TreeViewEditProc(HWND hwnd,UINT Msg,WPARAM wP
 
 void Explorerplusplus::HandleTreeViewSelection(void)
 {
-	/* The tree does not show the folders of a device driver yet, so its selection is left as it is. */
 	if (m_pActiveShellBrowser->IsLocationFolder())
+	{
+		HTREEITEM hDeviceItem=m_pMyTreeView->LocateDeviceFolder(m_pActiveShellBrowser->QueryCurrentPlace()->Location.strPath);
+
+		if (hDeviceItem && TreeView_GetSelection(m_hTreeView)!=hDeviceItem)
+		{
+			m_bSelectingTreeViewDirectory=true;
+			SendMessage(m_hTreeView,TVM_SELECTITEM,(WPARAM)TVGN_CARET,(LPARAM)hDeviceItem);
+		}
+
 		return;
+	}
 
 	TCHAR	szDirectory[MAX_PATH];
 	LPITEMIDLIST pidlDirectory=m_pActiveShellBrowser->QueryCurrentDirectoryIdl();
